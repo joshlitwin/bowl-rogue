@@ -18,7 +18,7 @@
 const path=require('path'),fs=require('fs');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const PAGE=path.join(__dirname,'..','labs/advancing-ten-pin/index.html');
-const FONTS=process.env.FONTS||'/tmp/fonts/node_modules/@fontsource';
+const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const DIR=path.join(process.env.PLAYDIR||'/tmp/players',process.argv[2]||'');
 const [cmd,...args]=process.argv.slice(3);
 const TIMINGS=[-152,63,-8,105,52,35,26,16,46,24,-31,-16,27,-45,-16,-30,45,-110,41,16,-22,-38,41,-33,-8,-42,-7,-23,5,45,94,34,73,10,38,54,21,-44,33,-2,156,74,30,-75,5,49,-34,44,-28,-147,-67,-96,53,-45,-157,-17,-10,-84,-135,2,-258,123,9,-158,-6,-18,17,33,38,57,22,-5,-28,-55,-41,98,-3,-16,7,-16,-37,-40,2,28,23,-265,-3,4,-83,-44,54,1,47,-28,-30,18,-8,-59,-24,-17,-4,-17,33,-51,-224,131,-473,-42,-17,58,-18,36,14,119,-35,61,21,99,-26,-63,86,18,-40,-51,-92,-1,-21,174,120,69,12,-95,-48,-98,73,111,16,-19,63,2,-12,-52,126,-26,146,-84,104,30,-83,42,-42,-152,35,69,-93,17,39,-49,35,-194,48,20,42,2,7,-24,-85,-44,-68,-18,37,-78,10,-5,32,-38,-14,-27,-24,-10,-43,-38,-30,-17,-63,14,-36,-28,-33,160,78];
@@ -26,7 +26,7 @@ if(!process.argv[2]||!cmd){console.log(fs.readFileSync(__filename,'utf8').split(
 fs.mkdirSync(path.join(DIR,'shots'),{recursive:true});
 const STORE=path.join(DIR,'storage.json');
 const fontCss=()=>{try{const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')})}`;
-  return f('pixelify-sans','pixelify-sans-latin-500-normal.woff2','Pixelify Sans',500)+f('pixelify-sans','pixelify-sans-latin-700-normal.woff2','Pixelify Sans',700)+f('silkscreen','silkscreen-latin-400-normal.woff2','Silkscreen',400);}catch(e){return '';}};
+  return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('')+f('silkscreen','silkscreen-latin-400-normal.woff2','Silkscreen',400);}catch(e){return '';}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
   if(cmd==='new'){try{fs.rmSync(STORE);}catch(e){}}

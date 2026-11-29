@@ -111,6 +111,8 @@ Each is a page under `labs/` (linked from the labs page under "Studies to pick f
 - **Ball art round two** (`labs/ball-art/`, `docs/design/ball-art/`): he wanted balls that read as spheres at higher density. Every ball is a lit sphere with its pattern on the surface, in three densities; the study recommends double density.
 - **Balls audit:** Josh agrees with it. To build: Rush, Brake, Toll, Sweep and Seed move to gear; the nine text and code mismatches; the shelf's lab-ball slot.
 - **Powers audit** (`docs/design/powers-audit/`, `node tools/powers-test.js`, 149 tests, 18 failing until fixed): Josh asked that every pin power work and be obvious each time it acts. Bugs: a Shield never survives the ball; Huddle does almost nothing; a Bomb knocks down a Pegged pin; a lab multiplier can lower a ball (the x6 cap). Five text mismatches. Most powers show nothing when they act; the audit proposes one effect each.
+- **Josh's picks (29 November, 12:40):** font Mid-century sign (Fugaz One headings, Jost numbers and rules), now in the game, cover and labs list (`node tools/gamefonts-shots.js`); the lane canvas keeps its drawn 3x5 digits, and the cover keeps Silkscreen for one line inside its pixel art. Backdrops: ten of twelve kept (not The Lake Mural or The Fairground); he asked for a third look for levels 1 and 2, and round three offers The Streetcar Stop or League Night, and First Snow or The Arcade. Ball art: game pixels, shaded sphere.
+- **Merging:** Josh said to merge each piece as it is ready (29 November, 13:00).
 - **Not yet tried by Josh:** the Sound Lab.
 
 ## Plan

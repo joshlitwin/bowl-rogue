@@ -1,15 +1,15 @@
 // Screenshots for UI round 2 (docs/design/ui-round-2/), with puppeteer driving headless Chrome at the exact viewport
 // (plain `google-chrome --headless --window-size` gives a page at least 500 px wide).
 // Each scenario plays the real page into a state with its own helpers, then shoots at 390x700 and 360x600 and checks that nothing scrolls or clips.
-// Fonts: Google Fonts is served from local @fontsource files when FONTS points at a node_modules with @fontsource/pixelify-sans and @fontsource/silkscreen.
+// Fonts: Google Fonts is served from local @fontsource files when FONTS points at a node_modules with @fontsource/fugaz-one and @fontsource/jost (default /tmp/gamefonts).
 // usage: node tools/ui2-shots.js [name ...]   env: PAGE (default labs/advancing-ten-pin/index.html), OUT (default docs/design/ui-round-2), PREFIX
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..'),page0=path.resolve(root,process.env.PAGE||'labs/advancing-ten-pin/index.html');
 const out=path.resolve(root,process.env.OUT||'docs/design/ui-round-2'),PREFIX=process.env.PREFIX||'';fs.mkdirSync(out,{recursive:true});
-const FONTS=process.env.FONTS||'/tmp/fonts/node_modules/@fontsource';
+const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;
-  return f('pixelify-sans','pixelify-sans-latin-500-normal.woff2','Pixelify Sans',500)+f('pixelify-sans','pixelify-sans-latin-700-normal.woff2','Pixelify Sans',700)+f('silkscreen','silkscreen-latin-400-normal.woff2','Silkscreen',400);}
+  return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('')+(fs.existsSync(path.join(FONTS,'silkscreen'))?f('silkscreen','silkscreen-latin-400-normal.woff2','Silkscreen',400):'');}   // Silkscreen: only the cover's scene draws with it
 // helpers in the page: play n balls straight down the middle; win the game now with balls left; freeze the lane; hide the toast
 const KIT=`
 var play=function(n){for(let i=0;i<n&&g.mode==='aim';i++){g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBall();let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);g.mode='settle';resolve();let k=0;while(g.mode==='step'&&k++<10)stepAnim(1);}};
@@ -133,7 +133,7 @@ const S={
   'elsewhere':{js:`lockOut();`},
   'swap-plastic-night':{js:`run.game=3;run.hook='plastic';run.ball='plastic';startGame();applyKit();setBtn();quiet();`},
   'swap-house-night':{js:`run.game=3;run.hook='rush';run.ball='house';startGame();applyKit();setBtn();quiet();`},
-  'bands-sheet':{js:`quiet();const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:9;background:#1d100a;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;align-content:center;padding:10px;color:#f3e2b8;font:700 12px/1.2 "Pixelify Sans",sans-serif;text-align:center';
+  'bands-sheet':{js:`quiet();const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:9;background:#1d100a;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;align-content:center;padding:10px;color:#f3e2b8;font:400 12px/1.2 "Fugaz One",sans-serif;text-align:center';
     const put=(sp,w)=>{const cv=document.createElement('canvas');cv.width=sp.w;cv.height=sp.h;cv.getContext('2d').drawImage(sp.cv,0,0);cv.style.cssText='width:'+sp.w*2+'px;height:'+sp.h*2+'px;image-rendering:pixelated;vertical-align:bottom';w.appendChild(cv);};
     Object.keys(POWERS).forEach(k=>{const w=document.createElement('div'),r=document.createElement('div');r.style.cssText='display:flex;gap:8px;justify-content:center;align-items:flex-end;margin-bottom:4px';
       put(bigPin(innerHeight>=660?62:50,'p5',[k],{zone:[.235,.43]}),r);put(bigPin(innerHeight>=660?36:30,'p5',[k,k]),r);w.appendChild(r);const sw=bandCanvas(k).cloneNode();sw.getContext('2d').drawImage(bandCanvas(k),0,0);sw.style.cssText='width:24px;height:12px;image-rendering:pixelated;display:block;margin:0 auto 3px';w.appendChild(sw);

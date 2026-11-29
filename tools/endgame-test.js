@@ -53,7 +53,9 @@ setTimeout(()=>{
       ok('Next leads to the shop after a game that was not a boss',B.ev("$('win').hidden&&!$('shop').hidden&&$('claw').hidden"));
 
       // ---- 2: Fare is its own pay line ----
-      const F=open();F.ev(KIT);F.ev("run.rack.forEach(it=>it.pw=['toll']);startGame();if(!$('intro').hidden)$('introGo').click();");const fc0=F.ev('run.cash');F.ev('winAfter(5)');
+      const F=open();F.ev(KIT);F.ev("run.rack.forEach(it=>it.pw=['toll']);startGame();if(!$('intro').hidden)$('introGo').click();");const fc0=F.ev('run.cash');
+      // the fares are set to the game's cap of $3 before the last ball, the way resolve() books them (tips, cash, lifetime cash), so the case no longer depends on which pins a random throw fells on the front row
+      F.ev("run.target=1e9;play(4);{const c=3-run.tips;run.tips+=c;run.cash+=c;runTot().cash+=c;}run.target=Math.max(1,total());play(1);");
       const tips=F.ev('run.pay.toll'),frow=J(F,"[...$('winPay').querySelectorAll('.trow:not(.sum)')].map(r=>[r.className,num(r.lastElementChild)])");
       ok('precondition: fares were collected in the game',tips>0,'toll '+tips);
       ok('Fare shows as a line and the lines still add up to the cash paid',frow.some(r=>/toll/.test(r[0])&&r[1]===tips)&&frow.reduce((a,r)=>a+r[1],0)===F.ev('run.cash')-fc0&&F.ev("num($('winPay').querySelector('.trow.sum b'))")===F.ev('run.cash')-fc0,JSON.stringify(frow));
