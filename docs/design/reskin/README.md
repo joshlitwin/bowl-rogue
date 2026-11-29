@@ -13,7 +13,7 @@ Started 28 November 2026. Josh is trying out a new look before deciding on it.
 Mockups: Round 5 (the four levels) https://claude.ai/artifact/78mhsgXvazcPs6VFu9ynav, Round 6 (reading the pins) https://claude.ai/artifact/5SDVx9yhiNc7jC81JjcJCe.
 
 ## Dusk Lab (`labs/dusk/`)
-The game with level 1 in the new look, so the open questions get settled in play:
+The Pieces Lab (claw, game conditions, lab pieces, Next preview) with level 1 in the new look, so the open questions get settled in play:
 - Do the numbers read in a real throw: above the pin (`?num=above`, the default) or as a badge (`?num=badge`, `?num=badge1`)?
 - How do fallen pins look in the new style? For now a fallen pin is its standing art turned on its side.
 - Does the lit hall hold up at game speed? The hall is rendered once per game (about a tenth of a second, the first time a game is drawn), and a frame then costs well under a millisecond.
@@ -22,6 +22,6 @@ What's new: the hall, pins and ball for games 1 to 3 on the lane camera. The sun
 
 What's unchanged, drawn at 2x: the throw marks (dots, aim ring, bend handle), the red line, score pops, boss pieces, the top-down view, levels 2 to 4 (After Close from game 4, as today), and every sheet: shop, rack, win card, intro. Shop and rack pin art are still the old pins.
 
-Save, log and progress use their own keys (`dusk-save`, `dusk-log`, `dusk-progress`, `dusk-tab`). Tips flags are shared with the game.
+Save, log and tab use their own keys (`dusk-save`, `dusk-log`, `dusk-tab`). Progress (`piecelab-progress`), the lab-piece switches and tips flags are shared with the Pieces Lab, so the shop opens as far as it has there. The Next preview's faint pins are drawn in the new art too.
 
-Checked: the game's save test, tips test, peek test and run bot, all pointed at the lab copy, pass with no page errors. The level-4 dissolve and the top-down view draw without errors. `node tools/dusk-shots.js` writes screenshots at 390×700 and 360×600 to `dusk-lab/` (PNGs are not committed). Real touch input has no automated coverage.
+Checked: the Pieces Lab test, the game's save test, peek test and run bot, all pointed at the lab copy, pass with no page errors. The tips test fails two checks that fail the same way on the Pieces Lab itself (it was written for the game's log and save). The level-4 dissolve and the top-down view draw without errors. `node tools/dusk-shots.js` writes screenshots at 390×700 and 360×600 to `dusk-lab/` (PNGs are not committed). Real touch input has no automated coverage.
