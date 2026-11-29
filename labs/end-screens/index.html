@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>End Screens Lab · Temperance Lanes</title>
+<meta name="description" content="Three versions of the win card and the Run over screen.">
+<meta name="theme-color" content="#4c2a1a">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* The palettes, fonts and sheet components are copied from labs/advancing-ten-pin/index.html (no shared code).
+   Rule for this lab: no type under 12px, labels in the display face at full strength, never the dim colour under 14px. */
+:root{
+  --ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--go:#d83a2a;--go-ink:#fff8e8;
+  --paper:#f3e2b8;--paper-ink:#2a160e;--paper-dim:#7a4a2c;--coin:#ffd866;
+  --deck:#b98a4e;--deck-line:#a87a40;--deck-ink:#2a160e;
+  --display:"Pixelify Sans",system-ui,sans-serif;--num:"Silkscreen",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+body[data-stage="night"]{--ink:#05071a;--panel:#141a44;--chalk:#f2f6ff;--dim:#9aa8de;--accent:#3fe0ff;--go:#ff4fa8;--go-ink:#05071a;--paper:#0c1030;--paper-ink:#f2f6ff;--paper-dim:#9aa8de;--coin:#ffd23f;--deck:#0c1030;--deck-line:#141a44;--deck-ink:#f2f6ff}
+body[data-stage="computer"]{--ink:#000201;--panel:#04140a;--chalk:#c8ffd8;--dim:#3a9a5e;--accent:#3fd67a;--go:#3fd67a;--go-ink:#000201;--paper:#020a05;--paper-ink:#9affb8;--paper-dim:#2a7a4e;--coin:#ffd23f;--deck:#020a05;--deck-line:#06180c;--deck-ink:#c8ffd8}
+body[data-stage="arrival"]{--ink:#08060e;--panel:#1c1630;--chalk:#f0eeff;--dim:#9a92c0;--accent:#d4ff3a;--go:#d4ff3a;--go-ink:#08060e;--paper:#141024;--paper-ink:#f0eeff;--paper-dim:#9a92c0;--coin:#ffd23f;--deck:#141024;--deck-line:#1e1834;--deck-ink:#f0eeff}
+/* a loss must read as a loss in every hall: The Computer and The Arrival use one colour for go and accent, so the short side gets its own */
+:root{--short:#d83a2a;--short-ink:#fff8e8}
+body[data-stage="night"]{--short:#ff4fa8;--short-ink:#05071a}
+body[data-stage="computer"]{--short:#ff6a4a;--short-ink:#000201}
+body[data-stage="arrival"]{--short:#ff7a9a;--short-ink:#08060e}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--chalk);font-family:var(--display);font-size:14px;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;margin:0}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+img{image-rendering:pixelated}
+
+/* ---------- lab chrome ---------- */
+.tabs{flex:none;display:flex;gap:4px;padding:max(4px,env(safe-area-inset-top)) 6px 4px}
+.tabs button{flex:1;min-width:0;height:30px;padding:0 2px;border:2px solid var(--dim);border-radius:6px;background:transparent;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tabs button[aria-pressed="true"]{background:var(--chalk);border-color:var(--chalk);color:var(--ink)}
+.tabs button.picked::after{content:" ★"}
+.stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:3px 8px;background:rgba(0,0,0,.45)}
+.nav{flex:none;display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;padding:4px 6px 2px}
+.nav button,.tools button{height:34px;border:2px solid var(--dim);border-radius:6px;background:transparent;font-size:14px;font-weight:700}
+.nav .where{text-align:center;font-size:13px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden}
+.nav .where small{display:block;font-size:12px;font-weight:500;color:var(--chalk)}
+.tools{flex:none;display:flex;gap:6px;align-items:center;padding:2px 6px max(5px,env(safe-area-inset-bottom))}
+.tools button{flex:1;min-width:0;padding:0 4px;font-size:13px;white-space:nowrap}
+.tools .sw{flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:3px solid var(--ink);box-shadow:0 0 0 2px var(--dim)}
+.tools .sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--chalk)}
+.tools .sw.home::after{content:"";display:block;width:6px;height:6px;margin:auto;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000}
+.tools #pick[aria-pressed="true"]{background:var(--coin);border-color:var(--coin);color:#2a160e}
+.tri{display:inline-block;width:0;height:0;border:6px solid transparent;vertical-align:middle}
+.tri.r{border-left:9px solid currentColor;border-right:0;margin-left:7px}
+.tri.l{border-right:9px solid currentColor;border-left:0}
+
+/* ---------- the sheet's box, head, chip, buttons: as in the game ---------- */
+.box{position:relative;background:var(--panel);border-radius:10px;padding:10px;width:100%;max-width:380px;max-height:100%;overflow:hidden;display:flex;flex-direction:column;gap:8px;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px rgba(255,255,255,.07)}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.shead h2{margin:0;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.chip{position:relative;font-family:var(--num);font-size:20px;line-height:1;color:var(--ink);background:var(--accent);padding:5px 9px 6px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.chip.bump{animation:bump .3s steps(4)}
+@keyframes bump{50%{transform:translateY(-5px) scale(1.12)}}
+.row{display:flex;gap:8px;flex:none}
+.row button{flex:1;min-width:0;padding:11px 8px;border-radius:8px;border:2px solid var(--dim);background:transparent;font-size:15px;font-weight:700;white-space:nowrap}
+.row button.main{flex:1.7;background:var(--accent);border-color:var(--accent);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.num{font-family:var(--num);font-weight:400}
+.dg{font-family:var(--num);font-weight:400;font-size:1em;letter-spacing:0}
+.lb{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.1;white-space:nowrap}
+img.gl{flex:none;width:27px;height:27px;border-radius:2px}
+img.pin{flex:none;width:18px;height:36px}
+img.bd{flex:none;width:24px;height:16px}
+img.gear{flex:none;width:22px;height:22px}
+img.tile{background:#f3e2b8;padding:2px;border-radius:3px;box-sizing:content-box}
+img.coin{flex:none;width:14px;height:14px}
+
+/* reveal: every animated part starts hidden and steps in */
+.rv{opacity:0;transform:translateY(7px)}
+.rv.in{opacity:1;transform:none;transition:opacity .16s steps(2),transform .16s steps(3)}
+.pop{opacity:0;transform:scale(.3)}
+.pop.in{opacity:1;transform:none;animation:popIn .28s steps(5)}
+@keyframes popIn{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.25)}100%{transform:none}}
+.flash.in{animation:flash .5s steps(2) 2}
+@keyframes flash{50%{filter:brightness(1.7)}}
+
+/* the score against the target: one bar, the target a notch on it. Past the notch is gold; short of it is hatched */
+.meter{position:relative;height:18px;border-radius:3px;background:var(--ink);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
+.meter .fill{position:absolute;inset:3px;border-radius:1px;background:linear-gradient(90deg,var(--accent) 0 var(--tick),var(--coin) var(--tick) 100%);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0);transition:clip-path var(--fd,.9s) steps(24)}
+.meter .gap{position:absolute;top:3px;bottom:3px;left:var(--from);right:3px;background:repeating-linear-gradient(135deg,var(--short) 0 4px,transparent 4px 8px);opacity:0}
+.meter .gap.in{opacity:1;animation:flash .5s steps(2) 2}
+.meter .tick{position:absolute;top:-4px;bottom:-4px;left:calc(3px + (100% - 6px)*var(--t));width:3px;margin-left:-1.5px;background:var(--chalk);box-shadow:0 0 0 1px var(--ink)}
+.meter .seg{position:absolute;top:3px;bottom:3px;background:var(--accent);clip-path:inset(0 100% 0 0);transition:clip-path .5s steps(12)}
+.meter .seg.in{clip-path:inset(0 0 0 0)}
+.meter .seg.gold{background:var(--coin)}
+
+/* twelve games as pips, four levels of three; a boss game is the notched one. Nothing here is dimmed */
+.pips{display:flex;justify-content:center;gap:10px;flex:none}
+.pips .lvl{display:flex;gap:3px}
+.pips i{width:20px;height:20px;border:2px solid var(--dim);border-radius:3px;position:relative}
+.pips i.boss{border-radius:50%}
+.pips i.won{background:var(--chalk);border-color:var(--chalk)}
+.pips i.now{border-color:var(--chalk);box-shadow:0 0 0 2px var(--accent);animation:blink 1s steps(2) infinite}
+.pips i.lost{background:var(--short);border-color:var(--short)}
+.pips i.lost::after,.ladder span.lost::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;background:var(--short-ink);transform:rotate(-45deg)}
+@keyframes blink{50%{box-shadow:0 0 0 2px transparent}}
+
+/* next game and its boss */
+.ahead{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.go{display:grid;grid-template-columns:1fr auto;align-items:end;gap:1px 6px;padding:6px 9px 6px;border-radius:5px;background:var(--paper);color:var(--paper-ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+body:not([data-stage="rec"]) .go{box-shadow:inset 0 0 0 2px var(--dim)}
+.go .lb{grid-column:1/-1}
+.go span{font-size:15px;font-weight:700;line-height:1.1}
+.go b{font-size:26px;line-height:.9}
+.bossb{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 8px;border:2px dashed var(--short);border-radius:5px;background:rgba(0,0,0,.3);color:var(--chalk);text-align:left;font-size:14px;font-weight:700;line-height:1.15}
+.bossb.now{border-style:solid;background:var(--ink)}
+.bossb span{min-width:0}
+.bossb .lb{display:block;margin-bottom:2px}
+.bossb p{display:none;margin:0;font-size:12.5px;font-weight:500;line-height:1.2}
+.bossb.open>img,.bossb.open>span{display:none}.bossb.open p{display:block}
+.bossb.wide{width:100%;flex:none;min-height:46px}
+
+/* a boss beaten is the bigger win: gold head, gold edge */
+.s-boss{border-color:var(--coin)}
+.s-boss .shead h2{color:var(--coin)}
+/* ---------- version 1: counting tally ---------- */
+.panel{flex:none;display:flex;flex-direction:column;gap:7px;padding:9px 10px 9px;border-radius:6px;background:var(--ink)}
+.bigrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.bigrow .n{font-size:56px;line-height:.8;letter-spacing:-.04em}
+.bigrow .tg{text-align:right}
+.bigrow .tg b{display:block;font-size:24px;line-height:1}
+.under{display:flex;justify-content:space-between;align-items:center;min-height:16px}
+.tagb{font-family:var(--num);font-size:14px;line-height:1;padding:3px 6px 4px;border-radius:3px;background:var(--coin);color:#2a160e}
+.tagb.bad{background:var(--short);color:var(--short-ink)}
+.tally{flex:none;display:flex;flex-direction:column;gap:5px}
+.trow{display:grid;grid-template-columns:104px 1fr 54px;align-items:center;gap:6px;min-height:26px;padding:3px 8px;border-radius:5px;background:rgba(0,0,0,.25)}
+.trow .tl{font-size:14px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.trow .tl img.gl{width:18px;height:18px}
+.trow .cs{display:flex;gap:2px;align-items:center}
+.trow>b{font-family:var(--num);font-size:18px;text-align:right}
+.trow.sum{background:var(--coin);color:#2a160e}
+.trow.sum>b{font-size:20px;grid-column:2/-1}
+.ballt{position:relative;width:14px;height:14px;flex:none}
+.ballt::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--chalk);box-shadow:inset -2px -2px 0 rgba(0,0,0,.3)}
+.ballt img{position:absolute;inset:0;opacity:0}
+.ballt.in.pays::before{opacity:0}.ballt.in.pays img{opacity:1;animation:popIn .28s steps(5)}
+.ballt.nopay::before{background:transparent;box-shadow:inset 0 0 0 2px var(--dim)}
+.ladder{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.ladder span{position:relative;text-align:center;font-family:var(--num);font-size:13px;line-height:1;padding:7px 0 8px;border-radius:4px;border:2px solid var(--dim);color:var(--chalk)}
+.ladder span.boss{border-style:dashed;border-color:var(--chalk)}
+.ladder span.won{background:var(--chalk);border-color:var(--chalk);border-style:solid;color:var(--ink)}
+.ladder span.lost{background:var(--short);border-color:var(--short);border-style:solid;color:var(--short-ink)}
+.ladder span.lost::after{display:none}
+.recs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.recs>span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px 5px;border-radius:6px;background:var(--ink);border:2px solid var(--ink)}
+.recs b{font-family:var(--num);font-size:20px;line-height:1}
+.recs i{font-style:normal;font-size:12px;font-weight:500;line-height:1}
+.recs span.new{border-color:var(--coin)}.recs span.new b{color:var(--coin)}
+.recs span.new i{background:var(--coin);color:#2a160e;font-weight:700;padding:1px 5px 2px;border-radius:3px;letter-spacing:.08em;text-transform:uppercase}
+.recs span.new.in{animation:best .9s steps(2) 3}
+@keyframes best{50%{border-color:var(--ink)}}
+
+/* ---------- version 2: big number ---------- */
+.hero{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;border-radius:6px;background:var(--ink);overflow:hidden}
+.hero .n{font-size:84px;line-height:.78;letter-spacing:-.05em;transform-origin:50% 60%}
+.hero .n.slam{opacity:0}
+.hero .n.slam.in{opacity:1;animation:slam .42s steps(7)}
+@keyframes slam{0%{opacity:0;transform:scale(2.6)}55%{opacity:1;transform:scale(.9)}75%{transform:scale(1.08) rotate(-2deg)}100%{transform:none}}
+.hero.lostc .n{color:var(--chalk)}
+.hero .sub{display:flex;align-items:center;gap:10px;font-family:var(--num);font-size:20px;line-height:1}
+.hero .meter{align-self:stretch;margin-top:3px}
+.box.shake{animation:shake .3s steps(6)}
+@keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
+.why{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.why>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:70px;padding:6px 3px;border-radius:6px;border:2px solid var(--dim);background:rgba(0,0,0,.25);color:var(--chalk);text-align:center}
+.why .top{display:flex;align-items:center;gap:5px;font-family:var(--num);font-size:24px;line-height:1}
+.why .lb{white-space:normal;letter-spacing:.04em}
+.xm{position:relative;display:inline-block;flex:none;width:22px;height:22px;border-radius:3px;background:var(--chalk);color:var(--ink)}
+.xm::before,.xm::after{content:"";position:absolute;left:50%;top:50%;width:76%;height:3px;margin:-1.5px 0 0 -38%;background:currentColor;transform:rotate(45deg)}
+.xm::after{transform:rotate(-45deg)}
+.xm.gold{background:var(--coin);color:#2a160e}
+.dots{display:grid;grid-template-columns:repeat(5,8px);gap:2px}
+.dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--dim)}
+.dots i.on{background:var(--chalk);box-shadow:none}
+.payone{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.25)}
+.payone .cs{display:grid;grid-template-columns:repeat(6,14px);gap:2px}
+.payone b{font-family:var(--num);font-size:32px;line-height:1;color:var(--coin)}
+.payone .lb{white-space:nowrap;text-align:left;line-height:1.35}
+.nextline{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 9px;border-radius:5px;background:var(--paper);color:var(--paper-ink);border:0;text-align:left;width:100%}
+body:not([data-stage="rec"]) .nextline{box-shadow:inset 0 0 0 2px var(--dim)}
+.nextline .nm{font-size:15px;font-weight:700;line-height:1.1;flex:1;min-width:0}
+.nextline .nm .lb{display:block;margin-bottom:2px}
+.nextline>b{font-family:var(--num);font-size:26px;line-height:1}
+.nextline .bs{display:flex;align-items:center;gap:6px;padding-left:8px;border-left:2px dashed var(--short);font-size:12.5px;font-weight:700;line-height:1.1;max-width:124px}
+.nextline .bs .lb{display:block;margin-bottom:2px}
+
+/* ---------- version 3: build recap ---------- */
+.sline{flex:none;display:flex;flex-direction:column;gap:7px;padding:8px 10px 9px;border-radius:6px;background:var(--ink)}
+.sline .top{display:flex;align-items:baseline;gap:8px}
+.sline .n{font-size:40px;line-height:.8;letter-spacing:-.04em}
+.sline .of{font-family:var(--num);font-size:18px;line-height:1}
+.sline .tagb{margin-left:auto;align-self:center}
+.segkey{display:flex;justify-content:space-between;gap:4px;font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap}
+.segkey span{display:flex;align-items:center;gap:4px}
+.segkey i{width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.segkey i.gold{background:var(--coin)}
+.segkey i.short{background:repeating-linear-gradient(135deg,var(--short) 0 3px,transparent 3px 6px)}
+.frames{flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}
+.fr{display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:46px;padding:5px 0 4px;border-radius:4px;border:2px solid var(--dim);background:rgba(0,0,0,.25)}
+.fr.used{border-color:var(--chalk)}
+.fr .mk{height:16px;display:grid;place-items:center;font-style:normal}
+.fr .pt{font-family:var(--num);font-size:12px;font-weight:400;line-height:1;min-height:12px;letter-spacing:-.5px;margin-right:-.5px}
+.fr .bdot{width:10px;height:10px;border-radius:50%;background:var(--chalk)}
+.fr .bdot.out{background:transparent;box-shadow:inset 0 0 0 2px var(--dim)}
+.fr.strike .xm,.fr.strike .pt{visibility:hidden}
+.fr.strike.in{background:var(--chalk);color:var(--ink);animation:popIn .28s steps(5)}
+.fr.strike.in .xm,.fr.strike.in .pt{visibility:visible}
+.fr.strike .xm{width:16px;height:16px;background:transparent;color:var(--ink)}
+.did{flex:none;display:flex;gap:6px}
+.did>button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:66px;padding:5px 2px;border-radius:6px;border:2px solid var(--dim);background:rgba(0,0,0,.25);font-size:12.5px;font-weight:700;line-height:1.05;text-align:center}
+.did>button.lit{border-color:var(--coin);box-shadow:0 0 0 2px var(--coin)}
+.did>button.sel{background:var(--chalk);color:var(--ink)}
+.did .ic{display:flex;align-items:center;gap:4px;height:36px}
+.did .ic b{font-family:var(--num);font-size:18px;font-weight:400}
+.paybar{flex:none;display:flex;align-items:center;gap:6px;min-height:30px;padding:4px 8px;border-radius:5px;background:rgba(0,0,0,.25)}
+.paybar .cs{display:flex;gap:2px}
+.paybar .plus{font-family:var(--num);font-size:14px}
+.paybar b{margin-left:auto;font-family:var(--num);font-size:20px;color:var(--coin)}
+.rackt{flex:none;display:flex;flex-direction:column;gap:6px;padding:7px 6px 6px;border-radius:6px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--deck) 0 25px,var(--deck-line) 25px 26px)}
+.rackt .r{display:flex;justify-content:center;gap:5px;align-items:center}
+.rackt button{padding:2px 3px;border:2px solid transparent;border-radius:4px;background:transparent;display:grid;place-items:center;min-width:26px;min-height:26px}
+.rackt .r.pins button{padding:1px 3px}
+.rackt .r.kit button{background:rgba(255,255,255,.16)}
+.rackt button.sel{border-color:var(--deck-ink);background:rgba(255,255,255,.3)}
+.rackt .sp{width:8px}
+.info{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:4px 9px;border-radius:6px;background:var(--ink);overflow:hidden}
+.info h3{margin:0;font-size:14px;font-weight:700;line-height:1.15}
+.info p{margin:0;font-size:12.5px;font-weight:500;line-height:1.15}
+.info.recline{justify-content:space-around;gap:4px}
+.info.recline span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.info.recline b{font-family:var(--num);font-size:17px;line-height:1}
+.info.recline b.new{color:var(--coin)}
+.info.recline i{font-style:normal;font-size:12px;font-weight:700;line-height:1;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- lab sheets (log, data) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px 8px;z-index:5}
+.sheet[hidden]{display:none}
+.sheet .box{gap:8px}
+.sheet pre{margin:0;flex:1 1 auto;min-height:0;max-height:300px;overflow:auto;padding:8px;border-radius:6px;background:var(--ink);font:12px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+.sheet ul{margin:0;padding:0 0 0 16px;font-size:13px;font-weight:500;line-height:1.3}
+.sheet h3{margin:0;font-size:14px}
+@media (max-height:640px){
+  .box{gap:6px;padding:8px 10px}
+  .hero .n{font-size:72px}.hero{padding:10px 8px 8px}
+  .why>*{min-height:62px}
+  .did>button{height:62px}
+}
+body.still *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body data-stage="rec">
+<div class="tabs" id="tabs" role="group" aria-label="Version"></div>
+<div class="stage"><div class="box" id="card"></div></div>
+<div class="nav"><button id="prev" type="button" aria-label="Previous screen"><i class="tri l"></i></button><div class="where" id="where"></div><button id="next" type="button" aria-label="Next screen"><i class="tri r" style="margin:0"></i></button></div>
+<div class="tools" id="tools"></div>
+<div class="sheet" id="logSheet" hidden><div class="box" style="overflow:hidden">
+  <div class="shead"><h2>Results log</h2></div>
+  <pre id="logText"></pre>
+  <h3>What is real on these screens</h3>
+  <ul><li>From the run of 28 November: scores, targets, balls, strikes, the 105, 60, 60, 60 and the 108, bosses, Fresh wood, the rack at the end.</li><li>From the game’s code: pay ($5, $6, $8, and $1 a ball left up to $4), targets, names, rules, art.</li><li>Cash, the run total (1492) and every ball’s score are from the pasted Results log. The bests are judged against the four runs in that log only; earlier records are not known here.</li></ul>
+  <div class="row"><button id="logClear" type="button">Clear</button><button id="logCopy" type="button">Copy</button><button class="main" id="logClose" type="button">Close</button></div>
+</div></div>
+<script>
+'use strict';
+// art pulled from the game by tools/end-screens-icons.js
+const ICONS={"pin_plain":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAASCAYAAACJgPRIAAAA2klEQVR4AZSRMQ/BUBSFD5tfYDGzmcTC1BhNBukuIZX4Cx36FyQaEntjMBmlE4uYDBLCxMJkM9Jzk/e8SEnb5Nz2vvfd0/vuy8J4asXCS8lYhoa4udptQS2WAZgrUENqIe6dDlofr5l6uSJGzYYN5pJEIZ0TG2XTUSFiGzcBQpQ/dvUJk/0uzoVOVN9piZs4HSwLpm52F5uOi+dwRvYzccl+BHEqhSFM5YMJqlMPuUFbygSSrz8hy8mqSX9zI38uk0/mxGrT7XE/4XLew+l54sJ97aRAXq4JEHoDAAD//5hIVj0AAAAGSURBVAMAre1amWHed3sAAAAASUVORK5CYII=","pin_crown":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAASCAYAAACJgPRIAAAA3ElEQVR4AZSRIQ7CQBREhxo8BkOQ3IFgKxAoLoABQ0hFAwlHIIFUNAQDhgugEIhawg0QFYSQGgweA3Q+7LJim7RNZtv/d/b1d+rAuFqN2lvJaEObuNlzI1DN+gaslVGbVMN2L2Y6xklpG7kCOt36YC1FuhQjcVAOnR6EdXDTQBNVdXz9hfleZ6OQRD0fbaEJaeAFMDVf7rCahtgvInr/iUuVsQhpHfowNRl1MZx56Iy/uYkpA6DbDpNVSevu76FcOUjy+Ug8ZNLi+IpLcsb9FQiF+5qkjPy5poGmDwAAAP//XyZ/vQAAAAZJREFUAwAqxVqZJw7uoQAAAABJRU5ErkJggg==","pin_huddle":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAASCAYAAACJgPRIAAAA2ElEQVR4AZSRMQrCQBBFv6mscoIUVhaWYqU5gngALQQrG0vBIwiWNlaChR5APIHEFCJWYmGlkBOkstP8CbuuYQNJ4E8yu29+ZmcdGE+n7n2UjGVoiJvBPoBotgJzBWpILdje5aDTI6r4PV+M/PkYzCVJQjknNsqmk0IEtsZNgBC1bY/0CYv9zuZCJ2riNsUtdapVAVP9FuKhh8aiS/Y3cclyQur0fAOmdhe4mwj36UHKUkg+84PDyapJZ7FlfJXJF3Ni9Z9beMPreMYgXIsL97WTAnm5JkDoCwAA//8WRP+fAAAABklEQVQDAMfIVJmVQMmZAAAAAElFTkSuQmCC","pin_glass":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAASCAYAAACJgPRIAAAA2klEQVR4AZSRIQvCUBSFj2JY0zwWTCazxToxafInGCxWmzCwWS0Gf4JJk7hgEcFsEDEYxljUtiDozoX3fMiUbXDudt/77tl99xVhPM2a81IylqEhbo6PJ1DuygdzBWpILaS980H7S1CYNOpi5HddMJckCfmc2CibTgqR2rgJEKJK07k+YbbfpbnQiQp6fXETp7YVw5RXrWBWDrFu2WQ/E5fsRxCnTWzBlHe7Y/iw0dmGUiaQfP0JRU5WTfqbc5YLmXw2J1abbocowu58xXM0EBfuaycF8nJNgNAbAAD//46PN7oAAAAGSURBVAMA+LNamfsvi1EAAAAASUVORK5CYII=","pow_lantern":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAiUlEQVR4AXyOsQmAMBBFz5QWYmmjtVsIDiAu4BoO4Qi2LuAIjmGtC4iFrfJCLgRBA4/7+fc/iRF38jS+YRmzOwQPXExsAWMaEgFd6MQDMngGgcHlDzJk7QtVU/ts158S4hdO2AKaEqD/8AUNbWsrIerrNPtxRUU56/1z8k2y9gUEJXg3CAIZdg8AAAD//2KvWrUAAAAGSURBVAMAlZk/6U82iWcAAAAASUVORK5CYII=","pow_bomb":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAn0lEQVR4AWyPMQqDQBBFJ1skkCqksDJHCKSQFHuF5LjJFSxSBTyC1mIlaKHyPqtM4cLb/TvzP7MbLK3b5TxDluWzhxokmylAYTheDdbGLwYDaoCHXkBQ4IKBE57lZIAGPHg1oSgiNRlOY2seNdymwPfRGCFwvV2pwOufb817fJvHPxNTqLv+UJUftGCaRNrWf/BMvJqAIAR+GhmMgIf7AgAA//8oJ29CAAAABklEQVQDAGIqS42SE/6DAAAAAElFTkSuQmCC","pow_quick":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAh0lEQVR4AXyOsQmAMBBFzxQWVi5g5QaWKoJLOIcjOIIb2Vm6hAtYWdhEXsiFIJjA437+/U9ixJ+qLCzUS29j8MDHxBUw8rkR0IVOPCCDZxAYXFKQIete6KYhZJ/1kJiw8MIV0JQAnSIUNDTus8Sor9Oc151t7ar338k3yboXEJTg2yAIZNi9AAAA//9FPXPUAAAABklEQVQDAKGzPZ1g+/IAAAAAAElFTkSuQmCC","pow_head":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAh0lEQVR4AXyOMQqAMBAEz5SCYC34AV9hLWhp4QssfYql+A3BDwnWgmCrTMiFIGhguM3eLokRd/I0vqHo5jsED1xMbAEjqUYBXejEAzJ4BoHB5Q8yZO0LZdP67LkOEuIXTtgCmhKg//AFDdXTLiHq6zTbcUVLn+n9c/JNsvYFBCV4NwgCGXYPAAAA//8pf1T6AAAABklEQVQDAHhpPu3AkZYKAAAAAElFTkSuQmCC","gear_home":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAYAAACprHcmAAAAgElEQVR4AYzOOwqDQBQF0JmpUqUMWUP2v5VYWFqJpZWdcgaU5wdRuFzf/TElXXy/z3u+kNMpLPjv2oSPhVO4GcacX9+Mb8PW5qmvT8DuWNgtW7MqgN3+V2xhK9YYkek02MJWrBEj02lQw9pxjRFvPq2GteMaI958WtF6iqL1FAsAAAD//5lteBwAAAAGSURBVAMA7pZ0F7HcoBIAAAAASUVORK5CYII=","gear_livewood":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAYAAACprHcmAAAAe0lEQVR4AZSNMQ6AQAgETx9gaWVp5XN8qM+xsrSy9AOaIYFsCM2ZEGQY9sbW8YW8zdNX3Sk3GXCsS6PrAbNyk8/nHfbrbnRkJDqzcpN9QUfUNA7gVMgMFEtNg3mFTKJDDvxfuckAfVpF5SaTVD2duckksaDnUh5ylqr5BwAA//9OxKXBAAAABklEQVQDAGXMSxeycRByAAAAAElFTkSuQmCC","ball_big":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAATCAYAAAByUDbMAAABfUlEQVR4AYzTvS6EURSF4WMqboGCkLgAkVCKVuMaFGqFRqHWKNQKhUpHo1UpSMQFSAgFiSugY56TrM+Zz0iINXuv/fNmHzGD8o+fyfnpr3+MlbEwy60+Hl9L6+Xj4L9gGQQ4uDoudPRyWaOcgDInj0ZgBkAIYGd2o84lVjP80Ac1P7TdbwfTMKQDlAgUr0bxK4db9flqVGFADBkEkIu8vK+L+5uyubRay9mvMBVXZbEf9QkgEYh3nRp1MMYlYtR6iwG0MbNiB3MNKUZr5/s1Daia4Qc/DEUEltPAez2RiXKRwf6CGfVEfU/FGXw+vU1MLczodcqFBi2Kmm1s67e7JwWne6bhVhazkNjvt14+AgNQ/CvqtXq+e2jtz3dzb327/t8AucRUorxV6nPLi8UT06uXeW8KImBiFvlccnR8ypb47FeYjoLr5BFQwBZdoify72fX9Q+vRh2MAXQ28eNA6vp9kPoITAFQtBC5JLmonzl59AumYbAVQOvl5vr6BgAA//+u40P/AAAABklEQVQDAG6MGHkudlh7AAAAAElFTkSuQmCC","boss_sweep":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAaklEQVR4AYyOsQmAMBBFjz+ApUMYS8HOyhnEBVzFIawtxFqsrOwESzNPJAeBJHAhB8eDx/3PoSoLs6yHsYzXeVDGQN8jTedMlrqvAzqf16S6jdT1UYrc9Lw7fyaRj9pm4COJkNK+h5T2/Q8AAP//9pL8CgAAAAZJREFUAwBh7EXIjbEjDgAAAABJRU5ErkJggg==","boss_tentacle":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAdklEQVR4AXSOsQmAQBRDPw5gaW1hZeUo1k7gACLOIA7gBNYWDuQErnDyhMj/ggchXPLIXVYXefI65ishn2Xmzjyctu2rjUvpUrMA0XRtjwUFSAtNNf1DNICs8TR3FJYIKL//ChAAIEu49EICWFEpfyABhFrx2Q0AAP//bjyOyAAAAAZJREFUAwA/jCv8NH4iIwAAAABJRU5ErkJggg==","cond_fresh":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAYElEQVR4AWzN0QnAIAwE0KRfHaFj9LOzOFS3qLN0FEfwTznhQhIU5Mj51EPSKn8ZqZKACJjEAdWn6ne/giRABjR6W18xAbADQrHbhvJtPxvavcDOkJ6XskT62ZA/8AD9BAAA//97QtXvAAAABklEQVQDAMgAG/FmF6SXAAAAAElFTkSuQmCC","coin":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAHCAYAAADEUlfTAAAAXUlEQVR4AVyLsQ2AMAwEjSegZiQaqJgi42QKKmgYiZoNiO4VJ1Iiffx/b7vVd6X5D1VkKoFbOixEZsExQIItqwYZrksRiveRja+XQ8GC7/mb7nzim8hwXWIAITKbBQAA//9XFIzuAAAABklEQVQDACI/KZAnJ6LZAAAAAElFTkSuQmCC"};
+const TARGETS=[70,85,90,115,135,140,200,250,290,320,400,480],PAY=[5,6,8],NAMES=['Open play','League game','Match play'];
+const STAGES=['rec','night','computer','arrival'],STAGENAME={rec:'Level 1',night:'Level 2',computer:'Level 3',arrival:'Level 4'},SWATCH={rec:'#d86a28',night:'#3fe0ff',computer:'#3fd67a',arrival:'#d4ff3a'},SWBG={rec:'#3a2016',night:'#141a44',computer:'#04140a',arrival:'#1c1630'};
+const BOSS={sweep:{name:'Sweep bar',rule:'After ball 5, a bar sweeps every standing pin into the pit.'},tentacle:{name:'Rising tentacle',rule:'A tentacle rises at the back and advances a row each ball. It stops the ball.'}};
+// what each piece is, in the game's own words (PINS, POWERS, BALLOFFERS, GEAR, CONDS)
+const PIECE={
+  pin_crown:['Crown pin','A strike is ×3, not ×2, if it stood on the front two rows.'],pin_huddle:['Huddle pin','Knocked-down pins return in a tight group around it.'],
+  pin_glass:['Glass pin','Grows ×3 a ball, up to 81. Falls if any pin touches it.'],pin_plain:['Plain pin','Doubles each ball it stands.'],
+  pow_lantern:['Lantern','While it stands, pins next to it grow one step faster.'],pow_bomb:['Bomb','When it falls, the pins next to it fall too.'],
+  pow_quick:['Quick growth','Grows ×3 a ball instead of ×2.'],pow_head:['Head start','Starts each game worth 2, and returns worth 2.'],
+  ball_big:['Big ball','Wider. Strikes more often.'],gear_home:['Home rack','After a strike, pins return as the full triangle.'],gear_livewood:['Live wood','Pins knock each other down more easily.'],
+  cond_fresh:['Fresh wood','Pins come back worth 2.']};
+// Josh's run of 28 November (run 4), from his pasted Results log. The bests are judged against the four runs in that log only: see the Log sheet.
+const D={
+  win:{gi:7,title:'League game won',what:'League game',score:285,target:250,used:5,per:[0,105,60,60,60],strikes:4,mult:3,cond:'cond_fresh',base:6,left:5,extra:4,cash0:0,
+       next:{gi:8,boss:'tentacle',now:true},did:[['pin_crown','Crown pin','×3'],['gear_home','Home rack'],['cond_fresh','Fresh wood']]},
+  boss:{gi:5,title:'Sweep bar beaten',what:'Sweep bar',bossk:'sweep',score:158,target:140,used:7,per:[0,66,8,28,22,10,24],st:[0,1,0,1,1,0,1],strikes:4,base:8,left:3,extra:3,cash0:2,
+       next:{gi:6,boss:'tentacle',now:false},did:[['ball_big','Big ball'],['gear_livewood','Live wood']]},
+  over:{gi:8,title:'Run over',score:250,target:290,used:10,strike:108,rest:142,bossk:'tentacle',cash:5,
+       rec:[['Game','9','best 9',0],['Best ball','108','Best',1],['Run','1492','Best',1]],
+       pins:['pin_crown','pin_huddle','pin_glass','pin_glass','pin_plain','pin_plain','pin_plain','pin_plain','pin_plain','pin_plain'],pows:['pow_lantern','pow_bomb','pow_quick','pow_head'],kit:['ball_big','gear_home','gear_livewood']}
+};
+const VERS=[{k:'tally',name:'Counting tally'},{k:'big',name:'Big number'},{k:'recap',name:'Build recap'}];
+const SCR=[{k:'win',name:'Game won',sub:'game 8, League game'},{k:'boss',name:'Boss beaten',sub:'game 6, Sweep bar'},{k:'over',name:'Run over',sub:'game 9, Rising tentacle'}];
+const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
+let vi=Math.min(2,+Q.get('v')||0),si=Math.min(2,+Q.get('s')||0),pal=STAGES.includes(Q.get('pal'))?Q.get('pal'):null,STILL=Q.get('still')==='1'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pickV=null,LOG=[];try{pickV=localStorage.getItem('end-screens-pick');LOG=JSON.parse(localStorage.getItem('end-screens-log')||'[]');}catch(e){}
+const nz=s=>String(s).replace(/[0-9]+/g,m=>`<span class="dg">${m}</span>`);
+const img=(k,cls)=>`<img class="${cls}" src="${ICONS[k]||''}" alt="">`,coin=()=>img('coin','coin');
+const stageOf=gi=>STAGES[Math.min(3,Math.floor(gi/3))],kind=gi=>NAMES[gi%3];
+
+// ---------- timeline: [data-at] steps in, [data-count] counts, [data-set] sets a style, [data-fx] runs an effect ----------
+let timers=[],tok=0;
+function at(ms,fn){if(STILL||ms<=0){fn();return;}const t=tok;timers.push(setTimeout(()=>{if(t===tok)fn();},ms));}
+function countTo(el,from,to,dur,pre){if(STILL){el.textContent=pre+to;return;}const t=tok,t0=performance.now();
+  (function f(now){if(t!==tok)return;const a=Math.min(1,(now-t0)/dur),e=el.dataset.lin?a:1-(1-a)*(1-a);el.textContent=pre+Math.round(from+(to-from)*e);if(a<1)requestAnimationFrame(f);})(t0);}
+function bump(){const c=$('card').querySelector('.chip');if(!c||STILL)return;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');}
+const FX={bump,shake(){if(STILL)return;const b=$('card');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}};
+function play(){const root=$('card');document.body.classList.toggle('still',STILL);timers.forEach(clearTimeout);timers=[];tok++;
+  root.querySelectorAll('[data-at]').forEach(el=>at(+el.dataset.at,()=>el.classList.add('in')));
+  root.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,from=+(el.dataset.from||0),pre=el.dataset.pre||'';el.textContent=pre+(STILL?to:from);at(+(el.dataset.cat||0),()=>countTo(el,from,to,+(el.dataset.dur||700),pre));});
+  root.querySelectorAll('[data-set]').forEach(el=>at(+(el.dataset.sat||0),()=>{const [p,v]=el.dataset.set.split('=');el.style.setProperty(p,v);}));
+  root.querySelectorAll('[data-fx]').forEach(el=>el.dataset.fx.split(',').forEach(s=>{const [n,ms]=s.split('@');at(+ms,FX[n]);}));}
+
+// ---------- parts shared by the versions ----------
+const head=(title,cashHtml)=>`<div class="shead"><h2>${title}</h2>${cashHtml}</div>`;
+// the cash chip steps up one dollar a coin, from `from`, starting at `t0`, `gap` ms apart
+function chip(from,n,t0,gap){if(!n)return `<b class="chip">$${from}</b>`;
+  return `<b class="chip" data-fx="${Array.from({length:n},(_,i)=>'bump@'+(t0+i*gap)).join(',')}" data-count="${from+n}" data-from="${from}" data-pre="$" data-cat="${t0}" data-dur="${Math.max(1,(n-1)*gap)}" data-lin="1">$${from}</b>`;}
+function meterWin(score,target,t0,dur){const tk=(target/score*100).toFixed(1);
+  return `<div class="meter" style="--tick:${tk}%;--t:${(target/score).toFixed(4)};--fd:${dur}ms" role="img" aria-label="${score} against a target of ${target}"><i class="fill" data-set="--p=100%" data-sat="${t0}"></i><i class="tick"></i></div>`;}
+function meterLost(score,target,t0,dur){const p=(score/target*100).toFixed(1);
+  return `<div class="meter" style="--tick:100%;--t:1;--fd:${dur}ms" role="img" aria-label="${score} against a target of ${target}"><i class="fill" data-set="--p=${p}%" data-sat="${t0}"></i><i class="gap" style="--from:calc(3px + (100% - 6px)*${(score/target).toFixed(4)})" data-at="${t0+dur}"></i><i class="tick"></i></div>`;}
+function pips(nextGi,lostGi){return `<div class="pips" role="img" aria-label="Game ${(lostGi??nextGi)+1} of ${TARGETS.length}">${[0,1,2,3].map(L=>`<span class="lvl">${[0,1,2].map(j=>{const gi=L*3+j;
+  return `<i class="${j===2?'boss ':''}${lostGi!=null?(gi<lostGi?'won':gi===lostGi?'lost':''):(gi<nextGi?'won':gi===nextGi?'now':'')}"></i>`;}).join('')}</span>`).join('')}</div>`;}
+function bossBtn(k,label,cls,t){return `<button type="button" class="bossb ${cls||''}${t!=null?' rv':''}"${t!=null?` data-at="${t}"`:''} aria-label="${BOSS[k].name}: ${BOSS[k].rule}">${img('boss_'+k,'gl')}<span><span class="lb">${label}</span>${BOSS[k].name}</span><p>${BOSS[k].rule}</p></button>`;}
+function ahead(nx,t){return `<div class="ahead rv" data-at="${t}"><div class="go"><span class="lb">Next</span><span>${kind(nx.gi)}</span><b class="num">${TARGETS[nx.gi]}</b></div>${bossBtn(nx.boss,nx.now?'Boss next':nz('Boss · game '+(nx.gi-nx.gi%3+3)),nx.now?'now':'')}</div>`;}
+const winBtn=(d,t)=>`<div class="row rv" data-at="${t}"><button class="main" type="button">${d.bossk?'Prize counter':'Shop'}<i class="tri r"></i></button></div>`;
+const overBtns=t=>`<div class="row rv" data-at="${t}"><button type="button">Results log</button><button class="main" type="button">New run</button></div>`;
+
+// ---------- version 1: counting tally. The score counts up along the bar, then each thing that paid lands on its own line ----------
+function tallyWin(d){const t1=1250,t2=t1+150+d.base*90+250,t3=t2+150+d.extra*130+250,tot=d.base+d.extra;
+  return head(d.title,chip(d.cash0,tot,t3+250,70))
+  +`<div class="panel"><div class="bigrow"><b class="num n" data-count="${d.score}" data-dur="900" data-cat="150">0</b><span class="tg"><span class="lb">Target</span><b class="num">${d.target}</b></span></div>
+    ${meterWin(d.score,d.target,150,900)}<div class="under"><span class="lb">${nz(d.used+' balls · '+d.strikes+' strikes')}</span><b class="tagb pop" data-at="1080">+${d.score-d.target}</b></div></div>`
+  +`<div class="tally"><div class="trow rv" data-at="${t1}"><span class="tl">${d.bossk?img('boss_'+d.bossk,'gl'):''}<span>${d.what}</span></span><i class="cs">${Array.from({length:d.base},(_,i)=>`<span class="pop" data-at="${t1+150+i*90}">${coin()}</span>`).join('')}</i><b>$${d.base}</b></div>
+    <div class="trow rv" data-at="${t2}"><span class="tl"><span>${nz(d.left)} balls left</span></span><i class="cs">${Array.from({length:d.left},(_,i)=>`<span class="ballt ${i<d.extra?'pays':'nopay'}" data-at="${t2+150+i*130}">${coin()}</span>`).join('')}</i><b>$${d.extra}</b></div>
+    <div class="trow sum rv flash" data-at="${t3}"><span class="tl">Paid</span><b>+$${tot}</b></div></div>`
+  +ahead(d.next,t3+500)+pips(d.next.gi)+winBtn(d,t3+700);}
+function tallyOver(d){
+  return head(d.title,chip(d.cash,0))
+  +`<div class="panel"><div class="bigrow"><b class="num n" data-count="${d.score}" data-dur="900" data-cat="150">0</b><span class="tg"><span class="lb">Target</span><b class="num">${d.target}</b></span></div>
+    ${meterLost(d.score,d.target,150,900)}<div class="under"><span class="lb">${nz('10 balls · 1 strike')}</span><b class="tagb bad pop" data-at="1150" data-fx="shake@1150">${d.target-d.score} short</b></div></div>`
+  +bossBtn(d.bossk,'Stopped by','now wide',1500)
+  +`<div class="ladder rv" data-at="1800" role="img" aria-label="Lost at game ${d.gi+1} of ${TARGETS.length}">${TARGETS.map((v,i)=>`<span class="${i%3===2?'boss ':''}${i<d.gi?'won':i===d.gi?'lost':''}">${v}</span>`).join('')}</div>`
+  +`<div class="recs">${d.rec.map(([l,v,b,nw],i)=>`<span class="rv${nw?' new':''}" data-at="${2100+i*200}"><span class="lb">${l}</span><b>${v}</b><i>${nz(b)}</i></span>`).join('')}</div>`
+  +overBtns(2700);}
+
+// ---------- version 2: big number. The verdict lands at once; three tiles say why; one line says what it paid ----------
+function bigWin(d){const tot=d.base+d.extra,tiles=[
+    `<div class="pop" data-at="650"><span class="top"><b>${d.strikes}</b><i class="xm${d.mult?' gold':''}"></i></span><span class="lb">Strikes${d.mult?nz(' ×'+d.mult):''}</span></div>`,
+    `<div class="pop" data-at="800"><span class="top"><b>${d.used}</b><span class="dots">${Array.from({length:10},(_,i)=>`<i class="${i<d.used?'on':''}"></i>`).join('')}</span></span><span class="lb">Balls</span></div>`,
+    d.cond?`<div class="pop" data-at="950">${img(d.cond,'gl')}<span class="lb">${PIECE[d.cond][0]}</span></div>`:`<div class="pop" data-at="950">${img('boss_'+d.bossk,'gl')}<span class="lb">${d.what}</span></div>`];
+  return head(d.title,chip(d.cash0,tot,1500,60))
+  +`<div class="hero"><b class="num n slam" data-at="120" data-fx="shake@330">${d.score}</b><div class="sub rv" data-at="450"><span>/ ${d.target}</span><b class="tagb">+${d.score-d.target}</b></div></div>`
+  +`<div class="why">${tiles.join('')}</div>`
+  +`<div class="payone rv" data-at="1250"><i class="cs">${Array.from({length:tot},(_,i)=>`<span class="pop" data-at="${1300+i*50}">${coin()}</span>`).join('')}</i><b class="flash" data-at="1500">+$${tot}</b><span class="lb">${nz('$'+d.base)} win<br>${nz('$'+d.extra)} balls left</span></div>`
+  +`<div class="nextline rv" data-at="1900"><span class="nm"><span class="lb">Next</span>${kind(d.next.gi)}</span><b>${TARGETS[d.next.gi]}</b><span class="bs">${img('boss_'+d.next.boss,'gl')}<span>${d.next.now?'':`<span class="lb">${nz('Game '+(d.next.gi-d.next.gi%3+3))}</span>`}${BOSS[d.next.boss].name}</span></span></div>`
+  +winBtn(d,2050);}
+function bigOver(d){
+  return head(d.title,chip(d.cash,0))
+  +`<div class="hero lostc"><b class="num n slam" data-at="120" data-fx="shake@330">${d.score}</b><div class="sub rv" data-at="450"><span>/ ${d.target}</span><b class="tagb bad">${d.target-d.score} short</b></div>${meterLost(d.score,d.target,500,500)}</div>`
+  +`<div class="why"><button type="button" class="pop whyboss" data-at="1150" aria-label="${BOSS[d.bossk].name}: ${BOSS[d.bossk].rule}">${img('boss_'+d.bossk,'gl')}<span class="lb">${BOSS[d.bossk].name}</span></button>
+     <div class="pop" data-at="1300"><span class="top"><i class="xm"></i><b>${d.strike}</b></span><span class="lb">${nz(1)} strike</span></div>
+     <div class="pop" data-at="1450"><span class="top"><b>${d.rest}</b></span><span class="lb">${nz(9)} other balls</span></div></div>`
+  +`<div class="rv" data-at="1750">${pips(null,d.gi)}</div>`
+  +`<div class="recs">${d.rec.map(([l,v,b,nw],i)=>`<span class="rv${nw?' new':''}" data-at="${1950+i*150}"><span class="lb">${l}</span><b>${v}</b><i>${nz(b)}</i></span>`).join('')}</div>`
+  +overBtns(2400);}
+
+// ---------- version 3: build recap. The ten balls as a score sheet, then the pieces that did the work (or the rack that fell short) ----------
+function frames(d,t0,gap){return `<div class="frames" role="img" aria-label="${d.used} balls bowled, ${10-d.used} left">${Array.from({length:10},(_,i)=>{
+    if(i>=d.used){const j=i-d.used,pays=d.extra!=null&&j<d.extra;return `<div class="fr"><i class="mk">${pays?`<span class="pop" data-at="${t0+d.used*gap+200+j*120}">${coin()}</span>`:'<i class="bdot out"></i>'}</i><b class="pt"></b></div>`;}
+    if(!d.per)return `<div class="fr used"><i class="mk"><i class="bdot"></i></i><b class="pt"></b></div>`;
+    const v=d.per[i];return (d.st?d.st[i]:v>=50)?`<div class="fr used strike" data-at="${t0+i*gap}"><i class="mk"><i class="xm"></i></i><b class="pt">${v}</b></div>`:`<div class="fr used"><i class="mk"><i class="bdot"></i></i><b class="pt">${v}</b></div>`;}).join('')}</div>`;}
+function recapWin(d){const gap=Math.min(380,Math.round(1900/d.used)),t0=300,tot=d.base+d.extra,tEnd=t0+d.used*gap,tPay=tEnd+200+d.extra*120+200;
+  // the score climbs with each ball; without ball-by-ball figures it counts once
+  let acc=0;const steps=d.per?d.per.map((v,i)=>({v,from:acc,to:acc+=v,t:t0+i*gap})).filter(s=>s.v>0):[{from:0,to:d.score,t:t0}];
+  const scoreEl=`<b class="num n" id="rs">0</b>`,did=d.per?d.did:[['x4','Strikes',String(d.strikes)],['boss_'+d.bossk,d.what]];
+  return head(d.title,chip(d.cash0,tot,tPay+150,70))
+  +`<div class="sline" data-steps='${JSON.stringify(steps)}'><div class="top">${scoreEl}<span class="of">/ ${d.target}</span><b class="tagb pop" data-at="${tEnd}">+${d.score-d.target}</b></div>${meterWin(d.score,d.target,t0,d.per?(d.used-1)*gap:700)}</div>`
+  +frames(d,t0,gap)
+  +`<div class="did">${did.map(([k,nm,x],i)=>`<button type="button" class="rv" data-at="${tEnd+100+i*120}" data-k="${k}"><span class="ic">${k==='x4'?'<i class="xm"></i>':img(k,k.startsWith('pin')?'pin':k.startsWith('gear')?'gear tile':'gl')}${x?`<b>${x}</b>`:''}</span>${nm}</button>`).join('')}</div>`
+  +`<div class="paybar rv" data-at="${tPay}"><span class="lb">${d.bossk?'Boss':'Win'}</span><i class="cs">${Array.from({length:d.base},coin).join('')}</i><span class="plus">+</span><i class="cs">${Array.from({length:d.extra},coin).join('')}</i><b class="flash" data-at="${tPay+150}">+$${tot}</b></div>`
+  +ahead(d.next,tPay+450)+winBtn(d,tPay+600);}
+function recapOver(d){const a=d.strike/d.target*100,b=d.rest/d.target*100;
+  return head(d.title,chip(d.cash,0))
+  +`<div class="sline"><div class="top"><b class="num n" data-count="${d.score}" data-dur="1000" data-cat="200">0</b><span class="of">/ ${d.target}</span><b class="tagb bad pop" data-at="1350" data-fx="shake@1350">${d.target-d.score} short</b></div>
+    <div class="meter" style="--t:1" role="img" aria-label="${d.score} against a target of ${d.target}"><i class="seg gold" style="left:3px;width:calc((100% - 6px)*${(a/100).toFixed(4)})" data-at="200"></i><i class="seg" style="left:calc(3px + (100% - 6px)*${(a/100).toFixed(4)});width:calc((100% - 6px)*${(b/100).toFixed(4)})" data-at="700"></i><i class="gap" style="--from:calc(3px + (100% - 6px)*${((a+b)/100).toFixed(4)})" data-at="1250"></i><i class="tick"></i></div>
+    <div class="segkey"><span class="rv" data-at="200"><i class="gold"></i>Strike ${nz(d.strike)}</span><span class="rv" data-at="700"><i></i>${nz('9 balls '+d.rest)}</span><span class="rv" data-at="1250"><i class="short"></i>Short ${nz(d.target-d.score)}</span></div></div>`
+  +bossBtn(d.bossk,'Stopped by','now wide',1600)
+  +`<div class="rackt rv" data-at="1850"><div class="r pins">${d.pins.map((k,i)=>`<button type="button" data-k="${k}" aria-label="${PIECE[k][0]}">${img(k,'pin')}</button>`).join('')}</div>
+     <div class="r kit">${d.pows.map(k=>`<button type="button" data-k="${k}" aria-label="${PIECE[k][0]}">${img(k,'bd')}</button>`).join('')}<i class="sp"></i>${d.kit.map(k=>`<button type="button" data-k="${k}" aria-label="${PIECE[k][0]}">${img(k,'gear tile')}</button>`).join('')}</div></div>`
+  +`<div class="info recline rv" id="info" data-at="2100">${recLine(d)}</div>`
+  +`<div class="rv" data-at="2250">${pips(null,d.gi)}</div>`+overBtns(2400);}
+const recLine=d=>d.rec.map(([l,v,b,nw])=>`<span><i>${l}</i><b class="${nw?'new':''}">${v}</b></span>`).join('');
+
+// ---------- render ----------
+const BUILD={tally:{win:tallyWin,boss:tallyWin,over:tallyOver},big:{win:bigWin,boss:bigWin,over:bigOver},recap:{win:recapWin,boss:recapWin,over:recapOver}};
+function render(){const v=VERS[vi],s=SCR[si],d=D[s.k],home=stageOf(d.gi),st=pal||home;document.body.dataset.stage=st;
+  $('tabs').innerHTML=VERS.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===vi}" class="${pickV===x.k?'picked':''}">${x.name}</button>`).join('');
+  $('where').innerHTML=`${s.name} · ${nz(vi*3+si+1)} of ${nz(9)}<small>${nz(s.sub)}</small>`;
+  $('tools').innerHTML=STAGES.map(k=>`<button type="button" class="sw${k===home?' home':''}" data-pal="${k}" aria-pressed="${k===st}" aria-label="${STAGENAME[k]} colours${k===home?' (where this game was played)':''}" style="background:linear-gradient(135deg,${SWBG[k]} 50%,${SWATCH[k]} 50%)"></button>`).join('')
+    +`<button type="button" id="replay">Replay</button><button type="button" id="pick" aria-pressed="${pickV===v.k}">${pickV===v.k?'Picked ★':'Pick'}</button><button type="button" id="log">Log</button>`;
+  const card=$('card');card.className='box v-'+v.k+' s-'+s.k;card.innerHTML=BUILD[v.k][s.k](d);
+  if(STILL)card.querySelectorAll('.strike').forEach(e=>e.classList.add('still'));
+  play();
+  // the recap's score climbs strike by strike
+  const sl=card.querySelector('.sline[data-steps]');if(sl){const el=card.querySelector('#rs'),steps=JSON.parse(sl.dataset.steps);if(STILL)el.textContent=steps[steps.length-1].to;else steps.forEach(x=>at(x.t,()=>{countTo(el,x.from,x.to,steps.length>1?260:700,'');})) ;}
+  card.querySelectorAll('.bossb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.classList.toggle('open');}));
+  card.querySelectorAll('.whyboss').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const l=b.querySelector('.lb'),o=b.classList.toggle('open');l.textContent=o?'Stops the ball':BOSS[d.bossk].name;}));
+  card.querySelectorAll('.rackt button,.did button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.k,was=b.classList.contains('sel');card.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+    const info=$('info');if(!PIECE[k])return;if(!was)b.classList.add('sel');
+    if(info){info.className='info'+(was?' recline':'')+' in';info.innerHTML=was?recLine(d):`${img(k,k.startsWith('pin')?'pin':k.startsWith('pow')?'bd':k.startsWith('cond')?'gl':'gear tile')}<div><h3>${PIECE[k][0]}</h3><p>${PIECE[k][1]}</p></div>`;}}));
+  note('view');}
+function finish(){const was=STILL;STILL=true;render();STILL=was;}
+function note(act){LOG.push({t:new Date().toISOString().slice(0,19),act,version:VERS[vi].name,screen:SCR[si].name,colours:document.body.dataset.stage,w:innerWidth,h:innerHeight});if(LOG.length>300)LOG=LOG.slice(-300);try{localStorage.setItem('end-screens-log',JSON.stringify(LOG));}catch(e){}}
+function logText(){const views={};for(const e of LOG)if(e.act==='view'||e.act==='replay'){const k=e.version+' / '+e.screen;views[k]=(views[k]||0)+1;}
+  return 'End Screens Lab log\nPick: '+(pickV?VERS.find(v=>v.k===pickV).name:'none yet')+'\n\nTimes shown (views and replays):\n'+(Object.entries(views).map(([k,n])=>'  '+k+': '+n).join('\n')||'  none')
+    +'\n\ntime,action,version,screen,colours,width,height\n'+LOG.map(e=>[e.t,e.act,e.version,e.screen,e.colours,e.w,e.h].join(',')).join('\n');}
+function go(dv){let n=(vi*3+si+dv+9)%9;vi=Math.floor(n/3);si=n%3;render();}
+$('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vi=+b.dataset.i;render();});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pal){const home=stageOf(D[SCR[si].k].gi);pal=b.dataset.pal===home?null:b.dataset.pal;STILL=true;render();STILL=Q.get('still')==='1';return;}
+  if(b.id==='replay'){LOG.pop();render();LOG.pop();note('replay');return;}
+  if(b.id==='pick'){pickV=pickV===VERS[vi].k?null:VERS[vi].k;try{pickV?localStorage.setItem('end-screens-pick',pickV):localStorage.removeItem('end-screens-pick');}catch(e){}note(pickV?'pick':'unpick');STILL=true;render();LOG.pop();STILL=Q.get('still')==='1';return;}
+  if(b.id==='log'){$('logText').textContent=logText();$('logSheet').hidden=false;}});
+// tap the card: skip to the end of the animation (as the game should allow)
+$('card').addEventListener('click',e=>{if(e.target.closest('button'))return;finish();LOG.pop();});
+$('logClose').addEventListener('click',()=>{$('logSheet').hidden=true;});
+$('logClear').addEventListener('click',()=>{LOG=[];try{localStorage.removeItem('end-screens-log');}catch(e){}$('logText').textContent=logText();});
+$('logCopy').addEventListener('click',()=>{const t=logText(),b=$('logCopy'),ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fallback());else fallback();
+  function fallback(){const r=document.createRange();r.selectNodeContents($('logText'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok();}catch(e){}}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+document.querySelectorAll('#logSheet li').forEach(li=>{li.innerHTML=nz(li.innerHTML);});
+render();
+</script>
+</body>
+</html>
