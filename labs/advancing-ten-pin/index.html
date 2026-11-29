@@ -150,6 +150,7 @@ body[data-stage="night"] .cell.done,body[data-stage="computer"] .cell.done,body[
 .stage{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;padding:0 8px}
 canvas{display:block;touch-action:none;border-radius:6px;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .toast{position:absolute;left:0;right:0;top:25%;margin:0 auto;width:max-content;max-width:94%;transform:translateY(-50%);display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2px 10px;padding:6px 12px 7px;background:var(--ink);color:var(--chalk);border:3px solid var(--accent);border-radius:3px;box-shadow:0 4px 0 rgba(0,0,0,.5);font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;max-width:96%}
+body[data-toast=low] .toast{top:58%}   /* ?toast=low: the score card sits on the open lane below the red line, so it does not cover the back rows while their effects play (a trial switch) */
 .toast em{grid-row:span 2;font-style:normal;font-size:40px;line-height:40px;color:var(--accent)}
 .toast strong{font-weight:500;font-size:30px;line-height:30px}
 .toast em+strong{text-align:left}
@@ -938,7 +939,8 @@ function knockAt(p,by){if(p.bolt&&BOSS)return BOSS.boltK;if(p.item&&p.item.t==='
 function pinRest(){return gearOn('livewood')?Math.min(.9,REST*1.5):gearOn('deadwood')?REST*.4:REST;}
 // Kickback: a pin that falls flies off harder (×1.6, ×2, ×2.3), never faster than the ball
 function kick(p,s){const n=pc(p,'kick');if(!n)return;const f=[1,1.6,2,2.3][Math.min(3,n)],v=Math.hypot(p.vx,p.vy),cap=s&&s.ball?s.ball.speed:500;if(!v)return;const k=Math.min(f,cap/v);p.vx*=k;p.vy*=k;}
-function newSim(pins,path,power,spin){return{pins,path,t:0,done:false,ball:{spin:spin||0,x:path.S.x,y:path.S.y,vx:0,vy:0,d:0,speed:POW[power].speed,free:false,gutter:false,out:false}};}
+function simEv(s,k,p,o){(s.ev||(s.ev=[])).push(Object.assign({k,p,t:s.t},o));}
+function newSim(pins,path,power,spin){return{pins,path,t:0,done:false,ev:[],ball:{spin:spin||0,x:path.S.x,y:path.S.y,vx:0,vy:0,d:0,speed:POW[power].speed,free:false,gutter:false,out:false}};}
 function stepSim(s,dt){
   const b=s.ball;s.t+=dt;
   if(!b.out){
@@ -952,7 +954,7 @@ function stepSim(s,dt){
     if(b.y<G.BACK-16)b.out=true;
   }
   const P=s.pins,rt=RT*(1+MESS*Math.abs(b.spin));
-  if(!b.out&&!b.gutter)for(const p of P){if(p.gone||p.inert)continue;const r=RB+(p.down?RP:RP);
+  if(!b.out&&!b.gutter)for(const p of P){if(p.gone||p.inert||p.guard===s)continue;const r=RB+(p.down?RP:RP);
     let nx=p.x-b.x,ny=p.y-b.y;const d=Math.hypot(nx,ny);if(d>=r||d===0)continue;nx/=d;ny/=d;
     const vr=(b.vx-p.vx)*nx+(b.vy-p.vy)*ny;
     if(vr>0&&run&&run.ball==='drop'&&!p.down){p.down=true;p.inert=true;p.vx=p.vy=0;p.by='ball';p.ord=s.ord=(s.ord||0)+1;b.drops=(b.drops||0)+1;b.free=true;b.vx*=.75;b.vy*=.75;if(b.drops>=4){b.vx=b.vy=0;b.out=true;}continue;}   // Drop ball: what it touches drops where it stands
@@ -967,7 +969,8 @@ function stepSim(s,dt){
     const r=pinR(a,rt)+pinR(c,rt);let nx=c.x-a.x,ny=c.y-a.y;const d=Math.hypot(nx,ny);if(d>=r||d===0)continue;nx/=d;ny/=d;
     const vr=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny;
     if(vr>0){
-      const aFixed=!a.down&&vr<knockAt(a,c),cFixed=!c.down&&vr<knockAt(c,a);
+      const aFixed=!a.down&&(a.guard===s||vr<knockAt(a,c)),cFixed=!c.down&&(c.guard===s||vr<knockAt(c,a));
+      for(const q of [aFixed&&a,cFixed&&c])if(q&&q.item&&q.item.t==='peg'&&vr>=KNOCK&&!(s.t-q.clank<.3)){q.clank=s.t;simEv(s,'clank',q);}   // drawing only: a pin bounced off a Pegged pin that a plain pin would have fallen to
       if(aFixed&&a.bolt&&vr>=(a.knock||KNOCK))a.held=s.t;if(cFixed&&c.bolt&&vr>=(c.knock||KNOCK))c.held=s.t;   // drawing only: a bolt held a pin that would have fallen
       if(aFixed){c.vx+=(1+.5)*vr*nx;c.vy+=(1+.5)*vr*ny;}
       else if(cFixed){a.vx-=(1+.5)*vr*nx;a.vy-=(1+.5)*vr*ny;}
@@ -1005,17 +1008,18 @@ function scoreFrames(fr){const flat=[].concat(...fr);let idx=0,tot=0;const out=[
 const LK=()=>BOSS&&BOSS.lastk?BOSS.lastk:ADV.LASTK;
 var ADV={LASTK:4,STEP:60,BACKY:50,GAP:68,STRIKEX:2,BREACH:1,GROW:'double',CAP:32};
 // per-type board rules: step (rows a ball), gx (growth ×), cap, freeBreak (breaking through costs 0), knock (pin hit needed to fell it)
-const PT={peg:{},iron:{mass:3,knock:124,fric:.75},gap:{},king:{},carry:{},late:{},slow:{slow:1,cap:64},spark:{},shield:{},plain:{},runner:{step:2,gx:4},anchor:{step:0,cap:32},glass:{gx:3,cap:81,knock:20},bomb:{},huddle:{},crown:{},rent:{gx:1,freeBreak:1},crowd:{},toll:{}};
+const PT={peg:{},iron:{mass:3,knock:124,fric:.75},gap:{},king:{},carry:{},late:{},slow:{slow:1,cap:64},spark:{},shield:{},plain:{},runner:{step:2,gx:4},anchor:{step:0,cap:32},glass:{gx:3,cap:81,knock:20},bomb:{},huddle:{},crown:{},rent:{gx:1,freeBreak:1,fixed:1},crowd:{},toll:{}};
 const ptOf=p=>PT[p.item.t]||{};
 // powers: up to three on a pin, in slots; the same power twice or three times stacks. p.P counts them (set when the pin is made)
 // quick (grows 1 faster each), head (comes back worth 2, 4, 8), spark (+1 × when taken fresh: before it has stood 1, 2, 3 balls), lantern (pins near it grow 1 faster while it stands),
-// slow (advances every 2nd, 3rd ball, never), shield (shrugs off 1, 2, 3 hits each time it comes back), bomb (falling, fells pins within 75, 100, 125),
+// slow (advances every 2nd, 3rd ball, never), shield (stands through 1, 2, 3 balls that would knock it down, each time it comes back), bomb (falling, fells pins within 75, 100, 125 of its spot),
 // rent (+2, +4, +6 each ball it stays up), toll ($1, $2, $3 when taken on the front row). No pin grows past ADV.CAP (32; ?cap=) or its type's cap
 const LANTR=[0,80,115,150];
 function pwc(item){const o={};for(const k of (item&&item.pw)||[])o[k]=(o[k]||0)+1;return o;}
 const pc=(p,k)=>p.P&&p.P[k]||0;
 const startV=item=>{const n=pwc(item).head||0;return n?2**n:1;};
-const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=t.gx||2;if(cond()==='warm'&&ctx&&ctx.ballNo<=3)x=Math.max(x,3);if(gear&&gear.hothouse&&x===2&&k>=LK()-1)x=3;x+=pc(p,'quick')+(lx||0);if(BOSS&&BOSS.cold)x=Math.min(x,3);return ADV.GROW==='add'?p.v+1:Math.min(t.cap||ADV.CAP,p.v*x);};
+const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=t.gx||2;if(!t.fixed&&cond()==='warm'&&ctx&&ctx.ballNo<=3)x=Math.max(x,3);if(gear&&gear.hothouse&&x===2&&k>=LK()-1)x=3;x+=pc(p,'quick')+(t.fixed?0:lx||0);   // fixed (Rent pin): never grows, whatever stands next to it; only Quick growth on the pin itself adds
+  if(BOSS&&BOSS.cold)x=Math.min(x,3);return ADV.GROW==='add'?p.v+1:Math.min(t.cap||ADV.CAP,p.v*x);};
 // how many standing Lantern pins reach p (each one: p grows 1 faster)
 const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern');return a+(n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0);},0);
 const pinY=p=>rowY(p.k)+(p.stand?30:0);
@@ -1028,16 +1032,23 @@ function boardStart(items){return START.slice(0,items?items.length:10).map(([c,k
 function shuffle(a,rnd){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 // what stands in the way of a returning pin: pins and the boss's posts
 function blockers(pins){return pins.map(p=>({x:p.x,y:p.y,h:p.item&&p.item.t==='huddle'})).concat(BOSS&&BOSS.posts?BOSS.posts.map(o=>({x:o.x,y:o.y,post:1})):[]);}
-// place returning pins as far back as they fit, at least GAP from every other pin (40 near a standing Huddle pin)
+// place returning pins as far back as they fit, at least GAP from every other pin; around a Huddle pin first when one is on the board (see refill)
 // the run's own random stream (mulberry32, state in run.rs, saved with the run): a ball replayed after a reload draws the same pin returns and the same shop
 function rng(){if(typeof run==='undefined'||!run)return Math.random();if(run.rs===undefined)run.rs=(Math.random()*4294967296)>>>0;let t=(run.rs=(run.rs+0x6D2B79F5)>>>0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}
 function refill(pins,items,rnd){rnd=rnd||rng;const out=[];
+  // Huddle: a returning Huddle pin is placed first; every other returning pin takes a free spot around a Huddle (standing or just returned) while one is left:
+  // the six spots next to it (back pair, side pair, front pair), then straight behind and in front; at least 40 from any pin. With no free spot there, the usual rule
+  const HUD=[[-1,-1],[1,-1],[-2,0],[2,0],[-1,1],[1,1],[0,-1],[0,1]];
+  if(items.some(it=>it.t==='huddle'))items=items.filter(it=>it.t==='huddle').concat(items.filter(it=>it.t!=='huddle'));
   for(const item of items){let put=null;
     const gapOn=pins.some(q=>q.item&&q.item.t==='gap'),mark=gearOn('mark')&&typeof g!=='undefined'?(g.mark||0):null;
-    for(const loose of [0,1]){for(let k=0;k<=LK()&&!put;k++){const cols=shuffle([-3,-2,-1,0,1,2,3],rnd);if(mark!==null)cols.sort((a,b)=>Math.abs(a-mark)-Math.abs(b-mark));for(const c of cols){const x=colX(c),y=rowY(k);
+    for(const h of pins.concat(out)){if(put)break;if(!h.item||h.item.t!=='huddle'||h.stand)continue;const sw=[0,1,2].map(()=>rnd()<.5);
+      for(let i=0;i<8&&!put;i++){const j=i<6&&sw[i>>1]?i^1:i,c=h.c+HUD[j][0],k=h.k+HUD[j][1];if(c<-3||c>3||k<0||k>LK())continue;const x=colX(c),y=rowY(k);
+        if(blockers(pins.concat(out)).every(b=>Math.hypot(b.x-x,b.y-y)>=40))put=mkPin(c,k,startV(item),item);}}
+    for(const loose of [0,1]){if(put)break;for(let k=0;k<=LK()&&!put;k++){const cols=shuffle([-3,-2,-1,0,1,2,3],rnd);if(mark!==null)cols.sort((a,b)=>Math.abs(a-mark)-Math.abs(b-mark));for(const c of cols){const x=colX(c),y=rowY(k);
         const ok=blockers(pins.concat(out)).every(b=>{const d=Math.hypot(b.x-x,b.y-y);if(b.post)return d>=40;if(loose)return d>=40;
           const near=pins.concat(out).some(h=>h.item&&h.item.t==='huddle'&&Math.hypot(h.x-x,h.y-y)<=90);return d>=(near?40:gapOn?100:ADV.GAP);});
-        if(ok){put=mkPin(c,k,startV(item),item);break;}}}if(put)break;}
+        if(ok){put=mkPin(c,k,startV(item),item);break;}}}}
     if(put)out.push(put);}
   return out;}
 // the step after a ball: returns the next board and what broke through
@@ -1061,25 +1072,32 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   if(gear.net&&!ctx.netUsed&&broke.length){const i=costs.indexOf(Math.max(...costs));if(costs[i]>0){costs[i]=0;netUsed=true;}}
   return{pins:kept.concat(fresh),kept,fresh,broke,swept,netUsed,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
 // what one ball is worth: values of the pins that fell, plus Rent and Crowd for pins left standing, times Mult (strike ×2; ×3 with a Crown taken on the front two rows)
-function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let pts=fell.reduce((a,p)=>a+p.v,0);const strike=fell.length>0&&(left.length===0||ctx.sweep&&left.every(p=>p.k===0));let m=1,cash=0;
-  if(fell.length){{let r=0;for(const p of left)r+=2*(pc(p,'rent')+(p.item.t==='rent'?1:0));r=Math.min(8,r);if(r){pts+=r;notes.push('Rent +'+r);}}if(left.some(p=>p.item.t==='crowd')){const n=Math.min(6,left.length-1);if(n){pts+=n;notes.push('Crowd +'+n);}}}   // only one Crowd pays a ball (more just make it likelier one stands)
+function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);const strike=fell.length>0&&(left.length===0||ctx.sweep&&left.every(p=>p.k===0));let m=1,cash=0;
+  // paid: what each type and power added on this ball, per pin, after its limit ({k,p,n} or {k,pins,n}); the lane draws from it, so the lane and the score cannot disagree
+  if(fell.length){{let r=0;for(const p of left){const a=Math.min(8-r,2*(pc(p,'rent')+(p.item.t==='rent'?1:0)));if(a>0){r+=a;paid.push({k:'rent',p,n:a});}}if(r){pts+=r;notes.push('Rent +'+r);}}
+    const cp=left.find(p=>p.item.t==='crowd');if(cp){const n=Math.min(6,left.length-1);if(n){pts+=n;notes.push('Crowd +'+n);paid.push({k:'crowd',p:cp,n,pins:left.filter(q=>q!==cp).sort((a,b)=>Math.hypot(a.x-cp.x,a.y-cp.y)-Math.hypot(b.x-cp.x,b.y-cp.y)).slice(0,6)});}}}   // only one Crowd pays a ball (more just make it likelier one stands)
   if(strike){m=gear.harvest?(ctx.ball>=ctx.max-1?5:1):ADV.STRIKEX+(gear.bell?1:0)+(cond()==='strike'?1:0);if(cond()==='strike'&&!gear.harvest)notes.push('Strike night');if(gear.harvest&&m===5)notes.push('Harvest ×5');
     if(gear.chain&&ctx.chain){const a=Math.min(3,ctx.chain);m+=a;notes.push('Chain +'+a);}
     if(gear.front){const a=Math.min(4,fell.filter(p=>p.k===LK()).length);if(a){m+=a;notes.push('Full front +'+a);}}
-    {const n=Math.min(2,fell.filter(p=>p.item.t==='crown'&&p.k>=LK()-1).length);if(n){m+=n;notes.push('Crown +'+n);}}}
-  for(const p of fell){const n=pc(p,'toll')+(p.item.t==='toll'?1:0);if(n&&p.k===LK()){cash+=n;notes.push('Fare +$'+n);}}
-  {const n=Math.min(2,fell.filter(p=>p.item.t==='spark'&&!p.b||pc(p,'spark')>(p.b||0)).length);if(n){m+=n;notes.push('Spark +'+n);}}   // at most two Sparks count on one ball   // fresh: stood fewer balls since it came back than it has Spark slots (1: not one ball)
-  let flat=0;{const o=oddScore(fell,left,gear,ctx,strike,notes);if(o.m){m=Math.min(6,m+o.m);}flat=o.flat;if(o.glassCap)pts-=o.glassCap;}
+    {const cr=fell.filter(p=>p.item.t==='crown'&&p.k>=LK()-1).slice(0,2),n=cr.length;if(n){m+=n;notes.push('Crown +'+n);paid.push({k:'crown',pins:cr,n});}}}
+  {let room=ctx.cashLeft===undefined?1e9:Math.max(0,ctx.cashLeft);   // cashLeft: what is left of the game's $3 (resolve passes it); a Fare shows and pays only that
+    for(const p of fell){const n=pc(p,'toll')+(p.item.t==='toll'?1:0);if(n&&p.k===LK()){const a=Math.min(n,room);room-=a;if(a){cash+=a;notes.push('Fare +$'+a);paid.push({k:'fare',p,n:a});}}}}
+  {const sp=fell.filter(p=>sparkLive(p)).slice(0,2),n=sp.length;if(n){m+=n;notes.push('Spark +'+n);paid.push({k:'spark',pins:sp,n});}}   // at most two Sparks count on one ball   // fresh: stood fewer balls since it came back than it has Spark slots (1: not one ball)
+  let flat=0;{const o=oddScore(fell,left,gear,ctx,strike,notes),m0=m;if(o.m)m=Math.max(m,Math.min(6,m+o.m));   // the lab pieces lift a ball to ×6 at most; they never lower one that was already higher
+    flat=o.flat;if(o.glassCap)pts-=o.glassCap;
+    if(o.king)paid.push({k:'king',p:fell[0],n:o.king,pins:left.slice()});if(o.tap&&m>m0)paid.push({k:'tap',p:left[0]});}
   if(cond()==='late'&&ctx.ball>=8&&(pts||flat)){m*=2;notes.push('Late harvest ×2');}
   if(BOSS&&BOSS.flat&&m>1){m=1+(m-1)/2;notes.push('Flat rate');}
-  if(BOSS&&BOSS.quota&&fell.length<BOSS.quota){pts=0;m=1;flat=0;if(fell.length)notes.push('Under quota');}
-  return{pts,m,score:Math.round(pts*m)+flat,strike,cleared:strike,notes,cash,flat};}
+  if(BOSS&&BOSS.quota&&fell.length<BOSS.quota){pts=0;m=1;flat=0;paid=paid.filter(q=>q.k==='fare');if(fell.length)notes.push('Under quota');}
+  return{pts,m,score:Math.round(pts*m)+flat,strike,cleared:strike,notes,cash,flat,paid};}
+// a Spark that counts if the pin falls now: a Spark pin on its first ball up, a Spark power while the pin has stood fewer balls than it has Sparks
+const sparkLive=p=>p.item.t==='spark'&&!p.b||pc(p,'spark')>(p.b||0);
 // ---------- Pieces Lab: odd multipliers. Each adds to the ball's ×, which tops out at ×6; Kingpin's payout is flat, after the × ----------
 function oddScore(fell,left,gear,ctx,strike,notes){let m=0,flat=0,glassCap=0;const n=fell.length,cols=a=>a.map(p=>p.c);
   if(!n)return{m,flat};
-  if(n===1&&fell[0].item.t==='king'){const v=Math.min(TUNE.kingCap,left.reduce((a,p)=>a+p.v,0));if(v){flat+=v;notes.push('Kingpin +'+v);}}
+  let king=0,tap=0;if(n===1&&fell[0].item.t==='king'){const v=Math.min(TUNE.kingCap,left.reduce((a,p)=>a+p.v,0));if(v){flat+=v;king=v;notes.push('Kingpin +'+v);}}
   if(n===1&&pc(fell[0],'clean')){m+=TUNE.cleanX-1;notes.push('Clean pick ×'+TUNE.cleanX);if(fell[0].item.t==='glass'&&fell[0].v>32)glassCap=fell[0].v-32;}
-  if(left.length===1&&pc(left[0],'tap')){m+=TUNE.tapX-1;notes.push('Tap ×'+TUNE.tapX);}
+  if(left.length===1&&pc(left[0],'tap')){m+=TUNE.tapX-1;tap=1;notes.push('Tap ×'+TUNE.tapX);}
   if(gear.frontline&&!strike){const fr=fell.filter(p=>p.k===LK()).length,st=left.filter(p=>p.k===LK()).length;if(fr>=TUNE.front&&!st){m+=1;notes.push('Front line ×2');}}
   if(gear.called&&typeof g!=='undefined'&&g.call&&n===g.call){m+=TUNE.callX-1;notes.push('Called shot ×'+TUNE.callX);}
   if(gear.held&&typeof g!=='undefined'&&g.heldN){m+=g.heldN;notes.push('Held ball +'+g.heldN);}
@@ -1089,7 +1107,7 @@ function oddScore(fell,left,gear,ctx,strike,notes){let m=0,flat=0,glassCap=0;con
   if(gear.board&&n>=2&&fell.every(p=>p.c===fell[0].c)){m+=2;notes.push('Down the board ×3');}
   if(gear.picket&&left.length>=3&&left.every(p=>p.k===left[0].k)){m+=1;notes.push('Picket fence ×2');}
   if(ctx.ball>=7&&fell.some(p=>p.item.t==='late')){m+=2;notes.push('Late frame ×3');}
-  return{m,flat,glassCap};}
+  return{m,flat,glassCap,king,tap};}
 const PWCODE={kick:'x',felt:'f',deadwood:'o',clean:'c',tap:'p',quick:'q',head:'h',spark:'k',lantern:'l',slow:'w',shield:'d',bomb:'b',rent:'r',toll:'t'};
 const pwText=item=>item&&item.pw&&item.pw.length?'['+item.pw.map(k=>PWCODE[k]).join('')+']':'';
 function boardText(pins){return pins.slice().sort((a,b)=>a.k-b.k||a.c-b.c).map(p=>`${p.c}:${p.k}=${p.v}${p.item&&p.item.t!=='plain'?p.item.t[0].toUpperCase()+p.item.t.slice(1,3):''}${pwText(p.item)}`).join(' ');}
@@ -1125,9 +1143,9 @@ const SLOTV=SPOTS.map(p=>p.v),SLOTN=['1 pin (headpin)','2 pin','3 pin','4 pin','
 const PINS={
   slow:{gone:1,name:'Slow pin',cost:4,text:()=>'Advances every other ball but doubles every ball, up to 64.'},
   spark:{gone:1,name:'Spark pin',cost:5,text:()=>'Knock it down on its first ball up: that ball scores ×2 (a strike ×3).'},
-  shield:{gone:1,name:'Shield pin',cost:5,text:()=>'Takes one hit without falling. Resets each time it’s knocked down and returns.'},
-  plain:{name:'Plain pin',text:()=>'Doubles each ball it stands.'},
-  runner:{name:'Runner pin',cost:6,text:()=>'Advances two rows a ball and grows ×4.'},
+  shield:{gone:1,name:'Shield pin',cost:5,text:()=>'Stands through one ball that would knock it down. Resets each time it’s knocked down and returns.'},
+  plain:{name:'Plain pin',text:()=>'Doubles each ball it stands, up to 32.'},
+  runner:{name:'Runner pin',cost:6,text:()=>'Advances two rows a ball and grows ×4, up to 32.'},
   anchor:{name:'Anchor pin',cost:5,text:()=>'Never advances. Doubles up to 32.'},
   glass:{name:'Glass pin',cost:6,text:()=>'Grows ×3 a ball, up to 81. Falls if any pin touches it.'},
   bomb:{gone:1,name:'Bomb pin',cost:6,text:()=>'When it falls, the pins next to it fall too.'},
@@ -1147,13 +1165,15 @@ const POWERS={
   spark:{s:n=>n>1?`×2 if down within ${n} balls`:'×2 if down on first ball',name:'Spark',cost:5,c:['#ff9a3a','#b8541a'],text:n=>n>1?`Knock it down within its first ${n} balls up: that ball scores ×2 (a strike ×3).`:`Knock it down on its first ball up: that ball scores ×2 (a strike ×3).`,more:'Twice on a pin: within 2 balls. Three times: 3. Two Sparks in one ball: ×3; more still count as two.'},
   lantern:{s:n=>`neighbours grow faster`,name:'Lantern',cost:5,c:['#ffe85a','#c09a18'],text:n=>`While it stands, pins next to it grow one step faster: ×2 becomes ×3.`,more:'More on a pin: reaches further.'},
   slow:{s:n=>n>=3?'never advances':`advances every ${['','2nd','3rd'][n]} ball`,name:'Slow',cost:3,c:['#4cc4c8','#1f7a80'],text:n=>n>=3?'Never advances.':`Advances only every ${['','2nd','3rd'][n]} ball. Still doubles every ball.`,more:'Twice on a pin: every 3rd ball. Three times: never.'},
-  shield:{s:n=>`takes ${n} hit${n>1?'s':''}`,name:'Shield',cost:4,c:['#f0f4fa','#8e98aa'],text:n=>`Takes ${n>1?n+' hits':'one hit'} without falling. Resets each time it’s knocked down and returns.`,more:'Twice on a pin: 2 hits. Three times: 3.'},
-  bomb:{s:n=>['','takes neighbours','wider','widest'][n],name:'Bomb',cost:5,c:['#4a4a56','#16161c'],text:n=>`When it falls, ${[0,'the pins next to it','pins up to 1½ spaces away','pins up to 2 spaces away'][n]} fall too.`,more:'More on a pin: wider.'},
-  rent:{s:n=>`+${2*n} a ball`,name:'Rent',cost:3,c:['#b48aee','#5a2f8a'],text:n=>`+${2*n} points each ball that knocks pins down while it stands.`,more:'Twice on a pin: +4. Three times: +6. All your Rent together pays at most +8 a ball.'},
-  toll:{s:n=>`$${n} on front row`,name:'Fare',cost:3,c:['#ff86aa','#b8406a'],text:n=>`Knock it down on the front row: +$${n}, up to $3 a game.`,more:'Twice on a pin: $2. Three times: $3.'},
+  shield:{s:n=>`stands through ${n} ball${n>1?'s':''}`,name:'Shield',cost:4,c:['#f0f4fa','#8e98aa'],text:n=>`Stands through ${n>1?n+' balls':'one ball'} that would knock it down. Resets each time it’s knocked down and returns.`,more:'Twice on a pin: 2 balls. Three times: 3.'},
+  bomb:{s:n=>['','takes neighbours','wider','widest'][Math.min(3,n)],name:'Bomb',cost:5,c:['#4a4a56','#16161c'],text:n=>`When it falls, ${[0,'the pins next to it','pins under 1½ spaces away','pins under 2 spaces away'][Math.min(3,n)]} fall too.`,more:'More on a pin: wider.'},
+  rent:{s:n=>`+${Math.min(8,2*n)} a ball`,name:'Rent',cost:3,c:['#b48aee','#5a2f8a'],text:n=>`+${Math.min(8,2*n)} points each ball that knocks pins down while it stands.`,more:'Twice on a pin: +4. Three times: +6. All your Rent together pays at most +8 a ball.'},
+  toll:{s:n=>`$${Math.min(3,n)} on front row`,name:'Fare',cost:3,c:['#ff86aa','#b8406a'],text:n=>`Knock it down on the front row: +$${Math.min(3,n)}, up to $3 a game.`,more:'Twice on a pin: $2. Three times: $3.'},
   tap:{lab:1,s:n=>'last standing: ×3',name:'Tap',cost:6,c:['#f08ad8','#9a3a84'],text:n=>'If it’s the only pin left standing, that ball scores ×3.',more:''}
 };
 const pwOf=it=>(it&&it.pw)||[],pwCount=(it,k)=>pwOf(it).filter(x=>x===k).length;
+// what a power on a pin adds up to: on a pin of the same-named type (Slow, Shield, Bomb, Rent, Fare) the type counts as one more, as the board rules count it. Spark on a Spark pin adds nothing
+const PWSAME=['slow','shield','bomb','rent','toll'],pwSame=(it,k)=>it&&it.t===k&&PWSAME.includes(k)?1:0,pwTotal=(it,k)=>pwCount(it,k)+pwSame(it,k);
 // ---------- bands: a power is shown as its band on a pin's neck, everywhere (shop cards, the rack, the build view, counts). Boss pictures stay 9x9 glyphs ----------
 // colours are the power's own; where two sit close, the band also carries a pattern drawn in pixels: Slow a check, Shield a white stripe on steel, Bomb sparks, Toll coins
 const BANDPAT={slow:{p:'check',c2:['#16585c','#0c3a3e']},shield:{p:'stripe',base:['#9aa4b4','#5e687a'],c2:['#ffffff','#d8dee8']},bomb:{p:'dots',c2:['#ff7a3a','#e0501e']},toll:{p:'dots',c2:['#ffe066','#e8a020']}};
@@ -1295,7 +1315,20 @@ function rackNames(){const n=run.rack.map((it,i)=>it.t==='plain'&&!pwOf(it).leng
 function ballsIn(frame){return 1;}
 function ballsLeftMax(){return FRAMES+(run&&run.gear&&run.gear.overtime?2:0);}
 // one step of the lane, plus pins that act when they fall
-function tick(s){stepSim(s,1/240);for(const p of s.pins){if(p.down&&!p.seen&&p.shield>0){p.shield--;p.cracked=true;p.hitNow=1;p.down=false;p.vx=p.vy=0;p.age=0;p.x=colX(p.c);p.y=pinY(p);delete p.by;continue;}if(p.down&&!p.seen){p.seen=true;const bn=pc(p,'bomb')+(p.item.t==='bomb'?1:0);if(bn)for(const q of s.pins){if(!q.down&&!q.bolt&&Math.hypot(q.x-p.x,q.y-p.y)<=50+25*Math.min(3,bn)){p.boom=(p.boom||0)+1;q.by='pin';q.ord=s.ord=(s.ord||0)+1;q.down=true;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;q.vx=dx/d*160;q.vy=dy/d*160;}}}}}
+// one step of a roll, then what falling sets off.
+// Shield: a pin with a shield left that is knocked down (by the ball, a pin or a Bomb) stands back on its spot and the shield drops by one; for the rest of that
+// ball nothing knocks it down (p.guard: the ball rolls on past it, pins bounce off it, a Bomb misses it), so one ball takes one shield at most.
+// Bomb: reach measured from the spot it stood on; it leaves bolted pins, Pegged pins (only the ball knocks those down) and a Shield already hit this ball.
+// s.ev collects what happened, for the lane to show (fxRoll); nothing here reads it back.
+function tick(s){stepSim(s,1/240);for(const p of s.pins){
+  if(p.down&&!p.seen&&p.shield>0){p.shield--;p.cracked=true;p.hitNow=1;p.guard=s;p.down=false;p.inert=false;p.vx=p.vy=0;p.age=0;p.x=colX(p.c);p.y=pinY(p);simEv(s,'shield',p,{left:p.shield});delete p.by;delete p.blast;continue;}
+  if(p.down&&!p.seen){p.seen=true;const ox=colX(p.c),oy=pinY(p);
+    if(sparkLive(p)&&(s.sparks=(s.sparks||0)+1)<=2){p.sparked=1;simEv(s,'spark',p);}   // only two Sparks count on a ball: a third shows nothing
+    {const n=pc(p,'toll')+(p.item.t==='toll'?1:0);if(n&&p.k===LK()){const a=Math.max(0,Math.min(n,3-(run&&run.tips||0)-(s.fare||0)));s.fare=(s.fare||0)+a;if(a)simEv(s,'fare',p,{n:a});}}   // the coin shows what is left of the game's $3
+    if(p.item.t==='glass'&&p.by==='pin'&&!p.blast)simEv(s,'glass',p);
+    const bn=pc(p,'bomb')+(p.item.t==='bomb'?1:0);if(bn){const reach=50+25*Math.min(3,bn),hit=[];
+      for(const q of s.pins){if(!q.down&&!q.bolt&&q.guard!==s&&!(q.item&&q.item.t==='peg')&&Math.hypot(q.x-ox,q.y-oy)<=reach){p.boom=(p.boom||0)+1;q.by='pin';q.blast=1;q.ord=s.ord=(s.ord||0)+1;q.down=true;const dx=q.x-ox,dy=q.y-oy,d=Math.hypot(dx,dy)||1;q.vx=dx/d*160;q.vy=dy/d*160;hit.push(q);}}
+      simEv(s,'bomb',p,{x:ox,y:oy,reach,hit});}}}}
 // what one ball is worth: points from the pins that fell, times Mult
 function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0,strike=cleared&&fresh,notes=[];let pts=0,m=1;
   const twins=fell.filter(p=>p.item.t==='twin').length;
@@ -1369,7 +1402,7 @@ function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
   const path=makePath(g.sx,g.ex+eff*70,g.bend);
   let clean=null;if(eff!==0){const cp=g.pins.map(q=>Object.assign({},q)),cs=newSim(cp,g.intended,1,g.bend/90);let k=0;while(!cs.done&&k++<2500)tick(cs);clean=cp.filter(q=>q.down).length;}
   g.pend={clean,ms,run:run.n,game:run.game+1,target:run.target,frame:g.frame+1,ball:g.frames[g.frame].balls.length+1,start:Math.round(g.sx-180),aim:Math.round(g.ex-180),bend:Math.round(g.bend),needle:+n.toFixed(2),drift:Math.round(eff*70),hz:+needleHz().toFixed(2),setup:+((performance.now()-g.t0)/1000).toFixed(1),standing:g.pins.length,rack:boardText(g.pins),ten:rackText(),cash:run.cash,ball:run.ball,value:g.pins.reduce((a,p)=>a+p.v,0),hot:g.pins.filter(p=>p.k===LK()).length,moved:g.lastLine?Math.round(Math.abs(g.sx-g.lastLine[0])+Math.abs(g.ex-g.lastLine[1])+Math.abs(g.bend-g.lastLine[2])/2):'',gear:gearNames().replace(/, /g,' + '),cam:T.cam,level:Math.floor(run.game/3)+1,kind:kindName(run.game),boss:BOSS?BOSS.name:'',layout:LAYOUTS[run.layout].name,open:progAll()?'all':PROG.open,offers:g.frame===0&&g.frames[0].balls.length===0?run.offerNote||'':'',next:g.peeked?1:0,cond:run.cond&&!BOSS?CONDS[run.cond].name:'',kit:run.kit?KITS[run.kit].name:''};g.peeked=0;
-  tipEnd();tipMark('throw');g.lastLine=[g.sx,g.ex,g.bend];g.sim=newSim(g.pins,path,1,g.bend/90);g.trail=[];g.mode='roll';run.thrown=true;saveRun('thrown');g.rackBalls++;
+  tipEnd();tipMark('throw');g.lastLine=[g.sx,g.ex,g.bend];g.sim=newSim(g.pins,path,1,g.bend/90);g.trail=[];g.fxBall=[];g.mode='roll';run.thrown=true;saveRun('thrown');g.rackBalls++;
   setBtn();hint();}
 $('throw').addEventListener('click',throwBall);
 // the swap button shows the ball waiting in the return; one tap puts it in your hand
@@ -1406,7 +1439,7 @@ function drawCross(o,cm,p){const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.rou
 const NK={Gold:'gold',Wing:'wing',Domino:'domino',Twin:'twin',Trophy:'trophy',Bomb:'bomb',Picket:'picket',Leader:'leader',Buddy:'buddy',Wallflower:'wall',Sweeper:'sweep',Crown:'crown',Tip:'tip'},NM={leader:1,buddy:1,wall:1,sweep:1,crown:1};
 function chip(n){const w=n.split(' '),k=NK[w[0]],v=/^[+×]/.test(w[w.length-1])?w[w.length-1]:'';
   return `<span class="${!k||NM[k]?'mu':k==='tip'?'ca':'pt'}">${k?`<img src="${icon(k)}" alt="${w[0]}">`:w[0]+' '}${v}</span>`;}
-function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),r=scoreAdv(fell,left,run.gear,{chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),sweep:run.ball==='sweep'});
+function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),r=scoreAdv(fell,left,run.gear,{chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),sweep:run.ball==='sweep',cashLeft:3-run.tips});
   g.chain=r.strike?(g.chain||0)+1:0;g.heldN=run.gear.held&&!fell.length?Math.min(3,(g.heldN||0)+1):0;if(run.gear.called)g.call=TUNE.callLo+Math.floor(rng()*(TUNE.callHi-TUNE.callLo+1));
   if(r.cash){const c=Math.min(r.cash,3-run.tips);if(c>0){run.tips+=c;run.cash+=c;runTot().cash+=c;topBar();}}
   const post0=BOSS&&BOSS.tent&&BOSS.posts&&BOSS.posts[0]?Object.assign({},BOSS.posts[0]):null;   // where the tentacle stood, so its advance can be drawn
@@ -1418,6 +1451,7 @@ function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filt
   g.toast=r.score||cost?'x':null;toastEl.className='toast';
   $('toast').innerHTML=(r.strike?'<em>X</em>':'')+`<strong>+${r.score}</strong>`+(r.m!==1?`<b><span class="pt">${r.pts}</span>×<span class="mu">${r.m}</span></b>`:'')+(cost||r.notes.length?`<p>${r.notes.map(n=>`<span class="pt">${n}</span>`).join('')}${cost>0?`<span class="neg">−${cost}</span>`:cost<0?`<span class="pt">Toll +${-cost}</span>`:''}</p>`:'')+(st&&st.swept.length?'<p><span class="neg">Swept</span></p>':'');
   g.toastT=cost?2.2:1.5;
+  fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(left,st,Object.assign({},bctx,{ballNo:g.frame+1}));
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):''});if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
   g.last=g.trail;g.sim=null;
@@ -1956,7 +1990,7 @@ const pinPic=(it,H)=>{const big=!!H;H=H||24;const pw=pwOf(it),k=kindOf(it),sp=bi
 const pwPic=k=>{const id='w'+POWLOOK+k;if(!PICU[id]){const t=mk(24,20);drawPowerArt(t.getContext('2d'),24,20,k);PICU[id]=t.toDataURL();}return `<img class="bp" src="${PICU[id]}" alt="" style="width:48px;height:40px">`;};
 let FULL=null;   // the pin a power was just tapped onto while all three slots were full
 function pinInfo(i,H){const t=itemInfo(run.rack[i],H);if(FULL!==i)return t;const j=t.lastIndexOf('</div>');return t.slice(0,j)+'<p class="now">All three slots are full.</p>'+t.slice(j);}
-function itemInfo(it,H,tag){const pw=pwOf(it);return `${pinPic(it,H)}<div><h3>${short(PINS[it.t].name)}${slots(it)}${tag||''}</h3><p>${pw.length?(it.t!=='plain'?rich(PINS[it.t].text(it.lv))+'<br>':'')+pwText2(it):rich(PINS[it.t].text(it.lv))}</p></div>`;}
+function itemInfo(it,H,tag){const pw=pwOf(it);return `${pinPic(it,H)}<div><h3>${short(PINS[it.t].name)}${slots(it)}${tag||''}</h3><p>${pw.length?(it.t!=='plain'&&!(['shield','bomb','toll'].includes(it.t)&&pwSame(it,it.t))?rich(PINS[it.t].text(it.lv))+'<br>':'')+pwText2(it):rich(PINS[it.t].text(it.lv))}</p></div>`;}   // a Shield, Bomb or Fare pin carrying its own power: the power's line says all of it, so the type's line is left out
 // one power across the rack: its rule, and which pins hold it
 function powInfo(k){const on=run.rack.map((it,i)=>[i,pwCount(it,k)]).filter(a=>a[1]);
   return `${pwPic(k)}<div><h3>${POWERS[k].name}<small>${on.length?'pin'+(on.length>1?'s ':' ')+on.map(([i,n])=>(i+1)+(n>1?' ×'+n:'')).join(', '):''}</small></h3><p>${rich(POWERS[k].text(1))} <small class="ag">${POWERS[k].more}</small></p></div>`;}
@@ -1966,7 +2000,7 @@ function bossInfo(k,gi){return `${bossImg(k,'big')}<div><h3>${BOSSES[k].name}<sm
 // three slots as three bands: filled in the power's colours and pattern, empty as outlines
 const slots=it=>`<span class="slots">${[0,1,2].map(j=>{const k=pwOf(it)[j];return k?pwImg(k):'<i class="e"></i>';}).join('')}</span>`;
 // a built pin's powers, each with what it adds up to on this pin
-const pwText2=it=>[...new Set(pwOf(it))].map(k=>`<b>${POWERS[k].name}${pwCount(it,k)>1?' ×'+pwCount(it,k):''}:</b> ${POWERS[k].text(pwCount(it,k),(PT[it.t]||{}).gx||2)}`).join('<br>');
+const pwText2=it=>[...new Set(pwOf(it))].map(k=>`<b>${POWERS[k].name}${pwCount(it,k)>1?' ×'+pwCount(it,k):''}${pwSame(it,k)?' + the pin':''}:</b> ${POWERS[k].text(pwTotal(it,k),(PT[it.t]||{}).gx||2)}`).join('<br>');   // the line says what the pin does in all: its powers and, where the type adds to them, the type
 // an offer's rule, read from the rules now (an offer saved in an older shop keeps its card, not its old wording)
 const offerText=o=>o.kind==='pow'&&POWERS[o.t]?POWERS[o.t].text(1):o.kind==='pin'&&PINS[o.t]?PINS[o.t].text(1):o.kind==='ball'&&BALLOFFERS[o.t]?BALLOFFERS[o.t].text+' Yours for the run: swap it with the house ball on the lane. Buying another replaces it.':o.kind==='gear'&&GEAR[o.t]?GEAR[o.t].text:o.text;
 function gearInfo(k){return `<img class="gear" src="${gicon(k)}" alt=""><div><h3>${GEAR[k].name}<small>Gear</small></h3><p>${rich(GEAR[k].text)}</p></div>`;}
@@ -2032,7 +2066,7 @@ function shopInfo(){const inf=$('shopInfo'),deck=$('shopDeck'),box=$('shop').fir
   if(INFO==='closeup'){
     if(o&&o.kind==='pow')inf.innerHTML=`<canvas class="bandcard tall" data-k="${o.t}" aria-hidden="true"></canvas><div class="cside"><h3>${o.name}</h3><p>${rich(offerText(o))}</p><p class="ag">${POWERS[o.t].more}</p></div>`;
     else if(o)inf.innerHTML=`<canvas class="closeup" data-t="${o.t}" aria-hidden="true"></canvas><div class="cside"><h3>${short(o.name)}</h3><p>${rich(offerText(o))}</p></div>`;
-    else{const it=run.rack[sel],pw=pwOf(it),n=k=>pwCount(it,k);
+    else{const it=run.rack[sel],pw=pwOf(it),n=k=>pwTotal(it,k);
       inf.innerHTML=`<canvas class="closeup" data-i="${sel}" aria-hidden="true"></canvas><div class="cside"><h3>${short(PINS[it.t].name)}</h3><div class="cslots">${[0,1,2].map(j=>{const k=pw[j];
         return k?`<span>${POWERS[k].name}${pw.indexOf(k)===j?` <b>${POWERS[k].s(n(k))}</b>`:''}</span>`:'<span class="free">free</span>';}).join('')}</div>${it.t!=='plain'||!pw.length?`<p>${rich(PINS[it.t].text(it.lv))}</p>`:''}</div>`;}}
   else if(INFO==='callout'){const pic=!o?'':o.kind==='pow'||o.kind==='move'?`<canvas class="bandcard" data-k="${o.t}" aria-hidden="true"></canvas>`:o.kind==='pin'?pinPic(newItem(o.t),30):`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
@@ -2177,7 +2211,7 @@ const px=(k,x,y,w,h,col)=>{k.fillStyle=col;k.fillRect(Math.round(x),Math.round(y
 function disc(k,cx,cy,r,col){k.fillStyle=col;for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y+.6));k.fillRect(cx-w,cy+y,w*2+1,1);}}
 function ringPx(k,cx,cy,rx,ry,col){k.fillStyle=col;const n=Math.ceil((rx+ry)*5);for(let i=0;i<n;i++){const a=i/n*6.28319;k.fillRect(Math.round(cx+Math.cos(a)*rx),Math.round(cy+Math.sin(a)*ry),1,1);}}
 function plotLine(k,x0,y0,x1,y1,col){const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));k.fillStyle=col;for(let i=0;i<=n;i++)k.fillRect(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1);}
-const FONT={'Z':'111001010100111','+':'000010111010000','x':'000101010101000','0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111',A:'111101111101101',B:'110101110101110',C:'111100100100111',D:'110101101101110',E:'111100111100111',F:'111100111100100',G:'111100101101111',H:'101101111101101',I:'111010010010111',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'111101101101101',O:'111101101101111',P:'111101111100100',R:'111101110101101',S:'111100111001111',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010','/':'001001010100100','-':'000000111000000',' ':'000000000000000'};
+const FONT={'Z':'111001010100111','+':'000010111010000','x':'000101010101000','0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111',A:'111101111101101',B:'110101110101110',C:'111100100100111',D:'110101101101110',E:'111100111100111',F:'111100111100100',G:'111100101101111',H:'101101111101101',I:'111010010010111',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'111101101101101',O:'111101101101111',P:'111101111100100',R:'111101110101101',S:'111100111001111',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010','/':'001001010100100','-':'000000111000000','.':'000000000000010',' ':'000000000000000'};
 function txt(k,s,x,y,col,m){m=m||1;k.fillStyle=col;for(const ch of s){const f=FONT[ch]||FONT[' '];for(let i=0;i<15;i++)if(f[i]==='1')k.fillRect(x+(i%3)*m,y+((i/3)|0)*m,m,m);x+=4*m;}}
 function sprite(rows,pal){const w=Math.max(...rows.map(r=>r.length)),k=mk(w,rows.length),q=k.getContext('2d');rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const col=pal[r[x]];if(col){q.fillStyle=col;q.fillRect(x,y,1,1);}}});return k;}
 function turned(s,flip){const k=mk(s.height,s.width),q=k.getContext('2d');if(flip){q.translate(0,s.width);q.rotate(-Math.PI/2);}else{q.translate(s.height,0);q.rotate(Math.PI/2);}q.drawImage(s,0,0);return k;}
@@ -2434,9 +2468,14 @@ function drawSweepBar(o,cm,y){const sweeping=g.step&&g.step.sweep,warn=sweepWarn
 // Rising tentacle: dots down its column show the rows it advances into; during the advance it slides (or rises again at the back)
 function drawTentNext(o,cm){const T=BOSS.tent;if(!T)return;for(let k=T.k+1;k<=LK();k++){const a=cm.proj(colX(T.c),rowY(k)),X=Math.round(a.X),Y=Math.round(a.Y);px(c,X-1,Y,3,1,'#9a6ad8');px(c,X,Y-1,1,3,'#9a6ad8');}}
 function postNow(q){const S=g.step;if(!S||!S.post0)return q;const u=Math.min(1,S.t/.35);if(S.post0.y<=q.y)return Object.assign({},q,{y:S.post0.y+(q.y-S.post0.y)*u*u*(3-2*u)});return S.t<.3?null:q;}
-function drawPin(o,cm,p){const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y);if(p.alpha!==undefined&&p.alpha<1)c.globalAlpha=Math.max(0,p.alpha);drawPinBody(o,cm,p,X,Y);if(p.item&&(p.item.t==='shield'||p.P&&p.P.shield)&&p.cracked&&!p.shield&&!p.down&&cm.id==='lane'){px(c,X-1,Y-15,2,3,'#1a1010');}
-  if(p.shield>0&&!p.down&&!p.broke&&cm.id==='lane'){for(let dx=-5;dx<=5;dx++){const dy=Math.round(Math.sqrt(25-dx*dx)*.5);px(c,X+dx,Y-16-dy,1,1,'#2a3040');px(c,X+dx,Y-17-dy,1,1,'#e8eef8');}}   // shield up: a steel arc over the pin, gone once the shield is spent
-  const pv=p.show!==undefined?p.show:p.v;if(!p.down&&!p.broke&&pv>1&&g.mode!=='roll'&&g.mode!=='settle'){const s=String(pv),w=s.length*4-1,ty=cm.id==='lane'?Y-24:Y-19,col=(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8';px(c,X-Math.floor(w/2)-1,ty-1,w+2,7,'rgba(20,10,6,.72)');txt(c,s,X-Math.floor(w/2),ty,col);}
+const shArc=(i,dx)=>Math.round(Math.sqrt(Math.max(0,1-(dx/(5+2*i))**2))*(2.5+2*i));   // how high arc i of a shield stands at dx from the pin's middle
+function drawPin(o,cm,p){const q=cm.proj(p.x,p.y),Y=Math.round(q.Y);let X=Math.round(q.X);if(p.shk!==undefined&&!still&&lastT-p.shk<160&&!p.down)X+=Math.floor((lastT-p.shk)/40)%2?1:-1;   // a Shield that takes its hit shakes
+  if(p.alpha!==undefined&&p.alpha<1)c.globalAlpha=Math.max(0,p.alpha);
+  const hy=cm.id==='lane'?17:12,arc=i=>{for(let dx=-5-2*i;dx<=5+2*i;dx++){const dy=shArc(i,dx);px(c,X+dx,Y-hy+1-dy,1,1,'#2a3040');px(c,X+dx,Y-hy-dy,1,1,'#e8eef8');}},arcs=p.shield>0&&!p.down&&!p.broke?Math.min(3,p.shield):0;
+  for(let i=arcs-1;i>=1;i--)arc(i);   // shield up: a steel arc over the pin for each one left (three drawn at most), each outside the last; the outermost breaks when it takes a hit
+  drawPinBody(o,cm,p,X,Y);if(p.item&&(p.item.t==='shield'||p.P&&p.P.shield)&&p.cracked&&!p.shield&&!p.down&&cm.id==='lane'){px(c,X-1,Y-15,2,3,'#1a1010');}
+  if(arcs)arc(0);
+  const pv=p.show!==undefined?p.show:p.v;if(!p.down&&!p.broke&&pv>1&&g.mode!=='roll'&&g.mode!=='settle'){const s=String(pv),w=s.length*4-1,ty=cm.id==='lane'?Y-24:Y-19,col=(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',tn=fxTint(p);if(tn)px(c,X-Math.floor(w/2)-2,ty-2,w+4,9,FXE);px(c,X-Math.floor(w/2)-1,ty-1,w+2,7,tn||'rgba(20,10,6,.72)');txt(c,s,X-Math.floor(w/2),ty,tn?FXE:col);}   // tn: an effect is on this pin, the label wears its colour
   if(!p.down&&!p.broke&&p.k===LK()&&g.mode==='aim'){const bl=Math.floor(lastT/260)%2;px(c,X-4,Y+(cm.id==='lane'?2:6),9,1,bl?'#ff4a32':'#a8231a');}
   c.globalAlpha=1;}
 function drawPinBody(o,cm,p,X,Y){if(p.bolt&&!p.down)drawBolt(o,cm,p);const K=pinKey(o,p.kind,p.item);
@@ -2496,7 +2535,7 @@ function draw(){
   const ents=[],nx=nextOn()&&drawNext(o,cm,ents);if(!nx)for(const p of g.pins)if(!p.gone)ents.push({y:p.y,p});if(BOSS&&BOSS.posts)for(const q0 of BOSS.posts){const q=postNow(q0);if(q)ents.push({y:q.y,q});}
   if(BOSS&&BOSS.sweep)ents.push({y:sweepWarn()||TIP&&TIP.barY!==undefined?1e9:sweepY(),by:sweepY(),bar:1});   // lowered for a sweep ball, it hangs in front of the back row
   const b=g.sim?g.sim.ball:{x:g.sx,y:G.SY};if(!g.sim||!b.out||b.stuck)ents.push({y:b.y+.5,b});
-  ents.sort((m,n)=>m.y-n.y);let ballPos=null;drawRings(o,cm);
+  ents.sort((m,n)=>m.y-n.y);let ballPos=null;drawRings(o,cm);fxUnder(o,cm);
   for(const e of ents){if(e.ghost)drawGhost(o,cm,e.ghost);else if(e.cross)drawCross(o,cm,e.cross);else if(e.p)drawPin(o,cm,e.p);else if(e.q){if(TIP&&TIP.rise!==undefined&&TIP.rise<1)drawRise(o,cm,e.q,TIP.rise);else drawPost(o,cm,e.q);}else if(e.bar)drawSweepBar(o,cm,e.by);else{if(g.mode==='aim')c.globalAlpha=al('ball');ballPos=drawBall(o,cm,e.b);
     if(g.mode==='aim'&&act==='ball')ringPx(c,ballPos.X,ballPos.Y,ballPos.r+3,ballPos.r+3,o.hi);c.globalAlpha=1;
     if(e.b.stuck&&g.sim){const u=Math.min(1,(g.sim.t-(g.sim.stuckT=g.sim.stuckT||g.sim.t))/.4);if(u<1){const r=ballPos.r+2+Math.round(u*8);ringPx(c,ballPos.X,ballPos.Y-2,r,Math.round(r*.7),'#fff8e8');}}}}
@@ -2512,6 +2551,7 @@ function draw(){
   if(g.mode==='aim')for(const q of g.pins)if(q.hold&&!q.down){const s=cm.proj(q.x,q.y),X=Math.round(s.X),Y=Math.round(s.Y)+(lane?4:6);c.fillStyle='#f3e2b8';for(let r=0;r<4;r++)c.fillRect(X-4+r,Y+r,9-2*r,1);c.fillStyle='#1c1210';c.fillRect(X-4,Y-1,9,1);}
   if(PEEK){if(g.mode!=='aim'||PEEK.down)peekOff();else{const q=cm.proj(PEEK.x,PEEK.y);ringPx(c,Math.round(q.X),Math.round(q.Y)+(lane?1:3),lane?8:7,lane?3:6,'#fff8e8');}}
   if(TIP&&TIP.draw&&!sheetUp())TIP.draw(o,cm,TIP.t);
+  fxOver(o,cm);
   for(const q of g.pops)drawPop(cm,q);
   drawNeedle(o);
 }
@@ -2519,18 +2559,112 @@ function draw(){
 function popLife(v){return v>=16?1.3:v>=4?1.05:.8;}
 function drawPop(cm,q){if(q.t<0)return;const a=cm.proj(q.x,q.y),v=q.v,big=v>=16&&!q.neg,mid=v>=4||q.neg,m=v>=64?3:mid?2:1,life=popLife(v),t=q.t,u=Math.min(1,t/.12);
   const s=(q.neg?'-':'+')+v,w=s.length*4*m-m,rise=(mid?18:12)*Math.min(1,t/life*1.6),X=Math.round(a.X-w/2),Y=Math.round(a.Y-26-rise-(mid?4*(1-u):0));
-  const col=q.neg?'#ff4a32':big?(Math.floor(t*14)%2?'#ffffff':'#ff5a3a'):mid?'#ffd866':v>=2?'#fff8e8':'#e8d8b8',edge=q.neg?'#3a0804':big?'#5a0e06':mid?'#6a3a08':'#2a160e';
+  const col=q.neg?'#ff4a32':big?(Math.floor(t*14)%2?'#ffffff':q.col||'#ff5a3a'):q.col||(mid?'#ffd866':v>=2?'#fff8e8':'#e8d8b8'),edge=q.neg?'#3a0804':big?'#5a0e06':mid?'#6a3a08':'#2a160e';
   c.globalAlpha=t>life-.25?Math.max(0,(life-t)/.25):1;
   if(big&&t<.5){const r=Math.round(6+t*40);ringPx(c,Math.round(a.X),Math.round(a.Y-12),r,Math.round(r*.6),'#ffd866');}
   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1]])txt(c,s,X+dx,Y+dy,edge,m);
   txt(c,s,X,Y,col,m);c.globalAlpha=1;}
+
+// ---------- lane effects: every pin type and power shows on the lane each time it acts (docs/design/powers-audit/) ----------
+// g.fx holds what is showing: loop ages it, draw paints it (fxUnder before the pins, fxOver after them and before the value pops). It is drawing only: nothing
+// reads it back, so input, the next throw and the bots never wait on it. Three beats: the roll (fxRoll, from the roll's own events in s.ev), the score (fxScore,
+// from scoreAdv's paid list, so the lane shows the numbers that scored), the advance (fxAdvance, from the old board and the new one).
+// Each effect is in its power's band colour (a type: its same-named power's, or its body colour), with a dark edge so it reads on every lane.
+// Limits: one effect per pin per beat (the larger change wins; a number carries the rest), besides the mark of how its type moves (Runner trail, Slow chock)
+// and a Lantern's own halo; at most three number pops per beat (Rent merges into one total); a lit pin glows once; nothing when a cap swallowed the payout.
+const FXC={shield:'#f0f4fa',bomb:'#ff7a3a',spark:'#ff9a3a',fare:'#ff86aa',glass:'#b8f0f0',clank:'#c8a8f0',rent:'#b48aee',crowd:'#8ab8f0',crown:'#ffd866',king:'#ffd866',blink:'#ffd866',tap:'#f08ad8',
+  lantern:'#ffe85a',lit:'#ffe85a',quick:'#5ed67a',slow:'#4cc4c8',runner:'#ff9e50',head:'#6aa8f0',huddle:'#ff9eb4',tick:'#8ab8f0'},FXE='#1c1210';
+const FXTIP={fare:'toll',lit:'lantern',tick:'crowd',blink:'king'};   // the first-time key a kind is logged under (fx:toll and the rest are older than the effects)
+function fxAdd(k,o){const f=Object.assign({k,t:0,dur:.35,col:FXC[k]},o),L=g.fx||(g.fx=[]);L.push(f);if(L.length>48)L.splice(0,L.length-48);
+  const B=g.fxBall||(g.fxBall=[]),tk=FXTIP[k]||k;if(!B.includes(tk))B.push(tk);return f;}
+// the roll: what tick and stepSim noted as it happened. A falling pin shows one thing: its Bomb, else its Fare coin, else its Spark, else its Glass breaking
+function fxRoll(s){if(!s||!s.ev||!s.ev.length)return;const by=new Map(),RANK={bomb:4,fare:3,spark:2,glass:1};
+  for(const e of s.ev.splice(0)){
+    if(e.k==='shield'){e.p.shk=lastT;fxAdd('shield',{p:e.p,left:e.left,dur:.3});}
+    else if(e.k==='clank')fxAdd('clank',{p:e.p,dur:.3});
+    else{const o=by.get(e.p);if(!o||RANK[e.k]>RANK[o.k])by.set(e.p,e);}}
+  for(const e of by.values()){const p=e.p;
+    if(e.k==='bomb')fxAdd('bomb',{x:e.x,y:e.y,reach:e.reach,hit:e.hit,dur:.32});
+    else if(e.k==='fare')fxAdd('fare',{x:p.x,y:p.y,n:e.n,dur:.45});
+    else if(e.k==='spark')fxAdd('spark',{x:p.x,y:p.y,dur:.3});
+    else fxAdd('glass',{x:p.x,y:p.y,dur:.3});}}
+// the score: one entry per pin that paid, from scoreAdv. now(p): the same pin on the next board, so the effect rides with it as it advances
+function fxScore(r,now){const paid=r.paid||[];if(!paid.length)return;const at=p=>now&&now(p)||p,mx='x'+(Number.isInteger(r.m)?r.m:r.m.toFixed(1));let L=[];const marks=[];
+  for(const q of paid){
+    if(q.k==='crown'){const near=q.pins.slice().sort((a,b)=>b.k-a.k)[0];for(const p of q.pins)L.push({k:'crown',pin:p,x:colX(p.c),y:pinY(p),s:p===near?mx:'',mult:1,dur:.5});}
+    else if(q.k==='tap')L.push({k:'tap',pin:q.p,p:at(q.p),s:mx,mult:1,dur:.45});
+    else if(q.k==='king'){L.push({k:'king',pin:q.p,x:colX(q.p.c),y:pinY(q.p),s:'+'+q.n,n:q.n,dur:.5});for(const p of q.pins)marks.push({k:'blink',p:at(p),tint:1,dur:.5});}
+    else if(q.k==='crowd'){L.push({k:'crowd',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45});for(const p of q.pins)marks.push({k:'tick',p:at(p),dur:.35});}
+    else if(q.k==='rent')L.push({k:'rent',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45});}
+  // one effect per pin: a multiplier wins over points; two kinds of points on one pin show as their sum in the larger one's colour
+  {const one=new Map();for(const e of L){const o=one.get(e.pin);if(!o){one.set(e.pin,e);continue;}if(o.mult)continue;if(e.mult){one.set(e.pin,e);continue;}
+      const big=e.n>o.n?e:o;big.n=e.n+o.n;big.s='+'+big.n;one.set(e.pin,big);}L=[...one.values()];}
+  // at most three number pops: Rent merges into one total on the nearest pin
+  if(L.filter(e=>e.s).length>3){const R=L.filter(e=>e.k==='rent').sort((a,b)=>b.p.y-a.p.y);if(R.length>1){R[0].n=R.reduce((a,e)=>a+e.n,0);R[0].s='+'+R[0].n;L=L.filter(e=>e.k!=='rent'||e===R[0]);}}
+  {let n=0;L=L.filter(e=>!e.s||++n<=3);}
+  for(const e of L.concat(marks)){const k=e.k;delete e.k;delete e.pin;fxAdd(k,e);}}
+// the advance: left is the board the ball left standing, st the step advance() returned for it, ctx what advance() was given (with ballNo)
+function fxAdvance(left,st,ctx){const gear=ctx.gear||{},now=p=>st.kept.find(q=>q.item===p.item),lit=[];
+  for(const p of left){const q=now(p);if(!q)continue;const lx=lantern(p,left),nq=pc(p,'quick');
+    // what a Lantern and what Quick growth really added: the value it got against the value without them (nothing at a cap, or where Cold lane already holds it)
+    const dL=lx?q.v-gv(p,q.k,gear,ctx,0):0,dQ=nq?q.v-gv(Object.assign({},p,{P:Object.assign({},p.P,{quick:0})}),q.k,gear,ctx,lx):0;
+    if(dQ>0&&dQ>=dL)fxAdd('quick',{p:q,t:-.3,dur:.4,tint:1});
+    else if(dL>0){fxAdd('lit',{p:q,t:-.3,dur:.4,tint:1});lit.push(p);}
+    const t=ptOf(p),base=t.step===undefined?1:t.step,sl=pc(p,'slow')+(t.slow?1:0);
+    if(base&&sl&&sl<3&&!ctx.brake&&!p.hold&&((p.w||0)+1)%(sl+1)!==0)fxAdd('slow',{p:q,dur:.35});   // held by Slow on this ball (Slow three times never advances: that is how it stands, like an Anchor)
+    if(p.item.t==='runner'&&q.k>p.k)fxAdd('runner',{p:q,y0:p.y,dur:.45});}
+  for(const L of left){const n=pc(L,'lantern'),q=now(L);if(n&&q&&lit.some(p=>p!==L&&Math.hypot(L.x-p.x,L.y-p.y)<=LANTR[Math.min(3,n)]))fxAdd('lantern',{p:q,t:-.05,dur:.3});}
+  // Head start: only when the 2, 4 or 8 is what the pin really came back worth (Fresh wood, the Seed ball and Rebound can give as much or more)
+  {const base=cond()==='fresh'||ctx.strike&&ctx.seed?2:1;if(!(ctx.strike&&gear.rebound))for(const q of st.fresh){const n=pc(q,'head');if(n&&q.v===2**n&&q.v>base)fxAdd('head',{p:q,t:-.5,dur:.4,tint:1});}}
+  // Huddle: pins came back into its group (a strike with Home rack sets the rack instead)
+  if(!(ctx.strike&&gear.home))for(const h of st.pins){if(h.item.t!=='huddle'||h.stand)continue;if(st.fresh.some(q=>q!==h&&Math.hypot(q.x-h.x,pinY(q)-pinY(h))<=90))fxAdd('huddle',{p:h,t:-.45,dur:.35});}}
+// drawing. u runs 0..1 over the effect; with motion reduced each one holds its last frame for its length
+const fxU=f=>still?1:clamp(f.t/f.dur,0,1),fxA=f=>still?1:f.t>f.dur*.75?Math.max(0,(f.dur-f.t)/(f.dur*.25)):1;
+function fxAt(cm,f){const s=f.p||f,q=cm.proj(s.x,s.y),lane=cm.id==='lane';return{X:Math.round(q.X),Y:Math.round(q.Y),lane,hy:lane?17:12,cy:Math.round(q.Y)-(lane?8:3),ty:Math.round(q.Y)-(lane?24:19)};}
+function pxe(x,y,w,h,col){px(c,x-1,y-1,w+2,h+2,FXE);px(c,x,y,w,h,col);}   // a small block with a dark edge
+function ring2(X,Y,rx,ry,col){ringPx(c,X,Y,rx+1,ry+1,FXE);ringPx(c,X,Y,rx,ry,col);}
+// a circle on the lane floor, R lane units about (x,y), through the camera: it touches exactly what is R away
+function fxFloor(cm,x,y,R,col,dash){const n=Math.max(12,Math.ceil(R*cm.proj(x,y).k*7));for(const [d,cl] of [[1,FXE],[0,col]])for(let i=0;i<n;i++){if(dash&&(i>>1)%2)continue;const a=i/n*6.28319,q=cm.proj(x+Math.cos(a)*R,y+Math.sin(a)*R);px(c,Math.round(q.X),Math.round(q.Y)+d,1,1,cl);}}
+const FXW=new WeakMap();function fxWhite(img){let w=FXW.get(img);if(!w){w=mk(img.width,img.height);const q=w.getContext('2d');if(q){q.drawImage(img,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#ffffff';q.fillRect(0,0,w.width,w.height);}FXW.set(img,w);}return w;}
+let fxCoinCv=null;const fxCoin=()=>fxCoinCv||(fxCoinCv=sprite(COIN,{'#':'#b06c10',y:'#ffd866',w:'#fff2b0'}));
+const CROWNG=['y..y..y','yy.y.yy','yyyyyyy','yyyyyyy'];let fxCrownCv=null;const fxCrown=()=>fxCrownCv||(fxCrownCv=sprite(CROWNG,{y:'#ffd866'}));
+// the value label's colours while an effect is on the pin (drawPin asks): the label turns the power's colour, so the number and the power read as one thing
+function fxTint(p){for(const f of g.fx||[])if(f.tint&&f.p===p&&f.t>=0){if(f.k==='blink'&&!still&&(f.t<.08||f.t>.3))continue;return f.col;}return null;}
+function fxUnder(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),A=fxAt(cm,f),{X,Y,lane}=A;c.globalAlpha=fxA(f);
+    if(f.k==='runner'){const p=f.p,q0=cm.proj(p.x,f.y0),Y0=Math.round(q0.Y),K=pinKey(o,p.kind,p.item);   // speed lines from the spot it left to its foot, either side of it, and a fading copy of it on that spot
+      if(o.pins[K]&&Y-Y0>3){c.globalAlpha=.4*fxA(f)*(1-u);drawPinUp(o,cm,K,Math.round(q0.X),Y0);c.globalAlpha=fxA(f);}
+      for(const dx of [-5,5]){const xa=Math.round(q0.X)+Math.sign(dx)*4,ya=Y0+1+Math.round((Y-Y0)*u*.5);if(Y-ya<2)continue;plotLine(c,xa+Math.sign(dx),ya,X+dx+Math.sign(dx),Y,FXE);plotLine(c,xa,ya,X+dx,Y,f.col);}}
+    else if(f.k==='lit'){const r=4+Math.round(u*2);if(lane)ring2(X,Y+1,r,2,f.col);else ring2(X,A.cy,r+2,r+2,f.col);}
+    else if(f.k==='head'){const r=3+Math.round(u*5);if(lane)ring2(X,Y+1,r,Math.max(2,Math.round(r*.4)),f.col);else ring2(X,A.cy,r+2,r+2,f.col);}
+    else if(f.k==='huddle')fxFloor(cm,f.p.x,f.p.y,85-35*ease(u),f.col,1);
+    else if(f.k==='slow'){if(still||u<.4||u>.6){const y=Y+(lane?2:6);px(c,X-4,y,9,3,FXE);px(c,X-3,y,7,2,f.col);px(c,X-3,y,7,1,'#b8f0f0');}}}
+  c.globalAlpha=1;}
+function fxOver(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),A=fxAt(cm,f),{X,Y,lane,cy,ty}=A,k=f.k;c.globalAlpha=fxA(f);
+    if(k==='shield'){const top=Y-A.hy,i=Math.min(2,f.left),R=5+2*i;   // the arc that broke: the outermost one that was drawn
+      if(u<.4){for(let dx=-R;dx<=R;dx++)px(c,X+dx,top-2-shArc(i,dx),1,4,FXE);for(let dx=-R;dx<=R;dx++)px(c,X+dx,top-1-shArc(i,dx),1,2,'#ffffff');}
+      else{const v=(u-.4)/.6;for(const dx of [-R,-2,2,R]){pxe(Math.round(X+dx+Math.sign(dx)*(3+Math.abs(dx))*v*1.3),Math.round(top-shArc(i,dx)-9*v+7*v*v),2,1,f.col);}}}
+    else if(k==='bomb'){const g0=still?1:Math.min(1,f.t/.2);fxFloor(cm,f.x,f.y,f.reach*ease(g0)+3,FXE);fxFloor(cm,f.x,f.y,f.reach*ease(g0),f.col);
+      if(!still&&f.t<.06){pxe(X-1,cy-1,3,3,'#ffffff');for(const q of f.hit||[]){if(q.gone)continue;const a=cm.proj(q.x,q.y),K=pinKey(o,q.kind,q.item),img=o.pins[K+(q.down?(Math.cos(q.ang)<0?'l':'r'):'')];if(img)c.drawImage(fxWhite(img),Math.round(a.X)-(q.down?9:4),Math.round(a.Y)-(q.down?(lane?7:4):(lane?17:12)));}}}
+    else if(k==='spark'){const r=3+7*u;for(let i=0;i<6;i++){const a=i*1.0472+.5236;pxe(Math.round(X+Math.cos(a)*r)-(u<.5?1:0),Math.round(cy+Math.sin(a)*r*.8)-(u<.5?1:0),u<.5?2:1,u<.5?2:1,u<.25?'#ffffff':f.col);}}
+    else if(k==='fare'){const y=Math.round(Y-A.hy-4-10*ease(u)),w=still?7:[7,5,3,1,3,5,7][Math.floor(f.t*24)%7],x=X+6;c.imageSmoothingEnabled=false;px(c,x+Math.floor((7-w)/2)-1,y,w+2,7,FXE);c.drawImage(fxCoin(),x+Math.floor((7-w)/2),y,w,7);tipTxt(String(f.n),x+11,y+1,f.col,FXE);}
+    else if(k==='glass'){for(let i=0;i<5;i++){const a=-2.6+i*.52,d=4+10*u;pxe(Math.round(X+Math.cos(a)*d),Math.round(cy+Math.sin(a)*d*.8+8*u*u),i%2?1:2,i%2?2:1,i%2?'#ffffff':f.col);}}
+    else if(k==='clank'){const r=4+Math.round(u*4);ring2(X,cy,r,Math.round(r*.75),u<.5?f.col:'#9a78d0');for(let i=0;i<4;i++){const a=i*1.571+.8,d=r+2;px(c,Math.round(X+Math.cos(a)*d),Math.round(cy+Math.sin(a)*d*.75),1,1,'#fff8e8');}}
+    else if(k==='rent'||k==='crowd'){const y=ty-10-Math.round(8*ease(u)),w=f.s.length*4-1;if(k==='rent'){pxe(X-Math.floor(w/2)-5,y+1,3,3,f.col);px(c,X-Math.floor(w/2)-4,y+1,1,1,'#ecd8ff');}tipTxt(f.s,X+(k==='rent'?2:0),y,f.col,FXE);}
+    else if(k==='tick'){if(still||u<.4||u>.6){const y=Y+(lane?2:6);px(c,X-3,y,7,2,FXE);px(c,X-3,y,7,1,f.col);}}
+    else if(k==='crown'){const y=Y-A.hy+2-Math.round(4*ease(u));px(c,X-4,y-1,9,6,FXE);c.drawImage(fxCrown(),X-3,y);if(f.s)tipTxt(f.s,X,y-14,f.col,'#6a3a08',2);}
+    else if(k==='king')tipTxt(f.s,X,Y-A.hy-8-Math.round(6*ease(u)),f.col,'#6a3a08',2);
+    else if(k==='tap'){const r=13-Math.round(8*ease(u));ring2(X,cy,r,Math.max(3,Math.round(r*.8)),f.col);tipTxt(f.s,X,ty-14,f.col,FXE,2);}
+    else if(k==='lantern'){const r=5+Math.round(u*4);ring2(X,cy,r,r,f.col);}
+    else if(k==='quick'){const y=ty-5-Math.round(2*u);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx-1,y+dy-1,3,3,FXE);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx,y+dy,1,1,f.col);}}
+  c.globalAlpha=1;}
 
 const toastEl=$('toast');
 let lastT=0,acc=0;
 function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
   if(g.mode==='aim'&&g.ready)g.phase+=needleHz()*dt;
   if(g.mode==='roll'){acc+=dt;while(acc>1/240){tick(g.sim);acc-=1/240;}
-    for(const p of g.sim.pins)if(p.down&&!p.popped){p.popped=true;g.live=(g.live||0)+p.v;g.pops.push({x:p.x,y:p.y,v:p.v,t:0});liveScore();}
+    for(const p of g.sim.pins)if(p.down&&!p.popped){p.popped=true;g.live=(g.live||0)+p.v;g.pops.push({x:p.x,y:p.y,v:p.v,t:0,col:p.sparked?FXC.spark:null});liveScore();}   // a live Spark's value pops in Spark orange
+    fxRoll(g.sim);
     const b=g.sim.ball;if(!b.out)g.trail.push({x:b.x,y:b.y});
     if(g.sim.done){g.mode='settle';g.wait=.55;}}
   else if(g.mode==='settle'){g.wait-=dt;if(g.wait<=0)resolve();}
@@ -2538,6 +2672,7 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
   tipTick(dt);
   if(g.toastT>0)g.toastT-=dt;
   for(const q of g.pops)q.t+=dt;g.pops=g.pops.filter(q=>q.t<popLife(q.v));
+  if(g.fx&&g.fx.length){for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.t<f.dur);}
   toastEl.style.opacity=g.toast&&g.toastT>0?Math.min(1,g.toastT*2):0;
   if(fx){fx.t+=dt;if(!fx.flip&&fx.t>=.9){fx.flip=true;setChrome(fx.to);}
     if(fx.t>=(still?1.9:2.7)){stage=fx.to;fx=null;}}
@@ -2547,7 +2682,7 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
 // ?tips=reset clears them on load, ?tips=off skips every tip (and shows the full shop); under jsdom (the bots) tips are off unless ?tips=on.
 // ?rings=on rings the pins changed in the last shop for the first ball of the next game.
 const TIPS_KEY='advten-tips',TQ=(()=>{try{return new URLSearchParams(location.search);}catch(e){return new URLSearchParams('');}})();
-const TOPT={rings:TQ.get('rings')==='on'};
+const TOPT={rings:TQ.get('rings')==='on'};if(TQ.get('toast')==='low')document.body.dataset.toast='low';
 const TIPS={seen:{},shops:0,off:false},TIPN={};let TIPLOG=[],TIP=null,tipKey='',TIPHOLD=false,SHOPTIP=null;
 (function tipsLoad(){const q=TQ.get('tips');let d=null;try{d=JSON.parse(localStorage.getItem(TIPS_KEY)||'null');}catch(e){}
   if(d&&d.seen)TIPS.seen=d.seen;if(d&&d.shops)TIPS.shops=d.shops;
@@ -2583,20 +2718,9 @@ function tipsResolve(fell,left,st,r){if(TIPS.off)return;
   const brk=st.broke.filter(p=>!st.swept.includes(p));
   if(brk.length&&st.cost>0&&moment('broke',{slow:2,dur:0,aim:1,pins:brk.slice(),cost:st.cost,draw:drawTipBroke,
     start(){$('tot').classList.add('tipneg');},end(){$('tot').classList.remove('tipneg');}}))return;
-  // each power's first effect: a pop in the power's colour where it acted, larger and longer than a value pop; first time only
-  const fx=[],add=(k,pops)=>{if(pops.length&&!tipSeen('fx:'+k))fx.push([k,pops]);};
-  add('spark',fell.filter(p=>pc(p,'spark')>(p.b||0)).map(p=>({p,s:'+1x'})));
-  if(fell.length)add('rent',left.filter(p=>pc(p,'rent')).map(p=>({p:now(p)||p,s:'+'+2*pc(p,'rent')})));
-  add('toll',fell.filter(p=>pc(p,'toll')&&p.k===LK()).map(p=>({p,s:'+'+pc(p,'toll'),coin:1})));
-  add('bomb',fell.filter(p=>p.boom&&pc(p,'bomb')).map(p=>({p,ring:30})));
-  add('shield',left.filter(p=>p.hitNow&&pc(p,'shield')).map(p=>({p:now(p)||p,ring:12})));
-  add('quick',st.kept.filter(p=>pc(p,'quick')&&was(p)&&p.v>was(p).v).map(p=>({p,s:'x'+Math.round(p.v/was(p).v)})));
-  add('head',st.fresh.filter(p=>pc(p,'head')).map(p=>({p,s:String(p.v)})));
-  {const pops=[];for(const L of left){const n=pc(L,'lantern');if(!n||!now(L))continue;const nb=left.filter(q=>q!==L&&now(q)&&Math.hypot(q.x-L.x,q.y-L.y)<=LANTR[Math.min(3,n)]);
-      if(nb.length){pops.push({p:now(L),ring:10});nb.forEach(q=>pops.push({p:now(q),ring:7}));}}add('lantern',pops);}
-  add('slow',left.filter(p=>pc(p,'slow')&&now(p)&&now(p).k===p.k&&(ptOf(p).step===undefined||ptOf(p).step>0)).map(p=>({p:now(p),s:'II'})));
-  if(fx.length){let [k,pops]=fx[0];if(pops.every(q=>q.s))pops=[pops.slice().sort((a,b)=>b.p.y-a.p.y)[0]];   // a number pops on one pin only, the nearest
-    moment('fx:'+k,{dur:1.5,pops,col:k==='bomb'?'#ff7a3a':POWERS[k].c[0],draw:drawTipFx});}}
+  // each piece's first effect: the lane effects (fxRoll, fxScore, fxAdvance) show it this time as every time; the moment only records that it has been seen
+  // (fx:<piece> in the Results log) and keeps this ball to one moment. g.fxBall: the kinds shown on this ball
+  {const k=(g.fxBall||[]).find(k=>!tipSeen('fx:'+k));if(k)moment('fx:'+k,{dur:.6});}}
 function drawTipAdvance(o,cm){const S=g.step;if(!S)return;const u=S.t/.35,lane=cm.id==='lane';
   for(const p of S.pins){const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y),ty=lane?Y-24:Y-19;
     if(p.fresh&&p.v===1&&(p.alpha||0)>.3){px(c,X-3,ty-1,5,7,'rgba(20,10,6,.72)');txt(c,'1',X-1,ty,'#e8d8b8');}
@@ -2604,11 +2728,6 @@ function drawTipAdvance(o,cm){const S=g.step;if(!S)return;const u=S.t/.35,lane=c
 function drawTipBroke(o,cm){const S=g.step;if(!S)return;const T=TIP,ps=T.pins,lane=cm.id==='lane',u=clamp((S.t-.2)/.45,0,1);if(u<=0)return;
   const x=ps.reduce((a,p)=>a+p.x,0)/ps.length,a=cm.proj(x,LINEY()),to=scoreSpot(o,cm),e=ease(u),X=a.X+(to.X-a.X)*e,Y=a.Y-12+(to.Y-(a.Y-12))*e;
   c.globalAlpha=u>.85?(1-u)/.15:1;tipTxt('-'+T.cost,X,Y-(lane?5:3),'#ff6a52','#5a0e06',2);c.globalAlpha=1;}
-function drawTipFx(o,cm,t){const T=TIP,lane=cm.id==='lane';c.globalAlpha=t>T.dur-.3?Math.max(0,(T.dur-t)/.3):1;
-  for(const pp of T.pops){const q=cm.proj(pp.p.x,pp.p.y),X=Math.round(q.X),Y=Math.round(q.Y);
-    if(pp.ring){const r=Math.round(4+Math.min(1,t/.5)*pp.ring*(lane?q.k*3:1));ringPx(c,X,Y-(lane?8:2),r,Math.max(2,Math.round(r*.6)),T.col);}
-    if(pp.s){const rise=Math.min(1,t/.6)*8,ty=Y-(lane?36:28)-rise;if(pp.coin){disc(c,X-9,Math.round(ty)+4,3,'#ffd866');}tipTxt(pp.s,X+(pp.coin?3:0),ty,T.col,'#2a160e',2);}}
-  c.globalAlpha=1;}
 // --- moment at aim: front row warning (a ghost of the pin slides past the red line; its value flies off the score), twice ---
 function tipsAim(){if(TIP&&TIP.aim)tipEnd();if(TIPS.off||!tipSeen('advance'))return;
   const front=g.pins.filter(p=>p.k===LK()&&!p.stand&&!p.broke).sort((a,b)=>b.v-a.v);

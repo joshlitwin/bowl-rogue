@@ -35,7 +35,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
     var dn=pins=>pins.map(p=>p.down?1:0);`);
 
   // ================= pin types =================
-  sec('Plain pin: "Doubles each ball it stands."');
+  sec('Plain pin: "Doubles each ball it stands, up to 32."');
   ok('Plain: 1 on the back row, three balls: rows 1,2,3 and worth 2,4,8',[[1,2],[2,4],[3,8]],J("track([P(0,0,1)],3)"));
   ok('Plain: worth 16 on the back row grows to 32 and stops there (no pin past 32)',[32,32],J("vals([P(0,0,16)],2)"));
   ok('Plain: on the front row it breaks through and costs its value',[['broke',8]],J("track([P(0,4,8)],1)"));
@@ -44,7 +44,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Slow pin: four balls: rows 0,1,1,2; worth 2,4,8,16',[[0,2],[1,4],[1,8],[2,16]],J("track([P(0,0,1,'slow')],4)"));
   ok('Slow pin: 32 grows to 64 and stops there',[64,64],J("vals([P(0,0,32,'slow')],2)"));
 
-  sec('Runner pin: "Advances two rows a ball and grows ×4."');
+  sec('Runner pin: "Advances two rows a ball and grows ×4, up to 32."');
   ok('Runner: 1 on the back row: row 2 worth 4, then row 4 worth 16',[[2,4],[4,16]],J("track([P(0,0,1,'runner')],2)"));
   ok('Runner: stops at 32 (16 grows to 32, not 64)',[32],J("vals([P(0,0,16,'runner')],1)"));
   ok('Runner: from row 3 it breaks through (two rows takes it past the line) at its value',[['broke',4]],J("track([P(0,3,4,'runner')],1)"));
@@ -113,7 +113,8 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Two fresh Sparks in one ball, a pin left: ×3',3,J("sc([P(0,2,1,'spark'),P(2,2,1,'spark')],[P(2,0,1)]).m"));
   ok('Three fresh Sparks in one ball: still ×3 (more count as two)',3,J("sc([P(0,2,1,'spark'),P(2,2,1,'spark'),P(-2,2,1,'spark')],[P(2,0,1)]).m"));
 
-  sec('Shield pin: "Takes one hit without falling. Resets each time it’s knocked down and returns."');
+  sec('Shield pin: "Stands through one ball that would knock it down. Resets each time it’s knocked down and returns."');
+  // the rule (29 Nov): a hit is a ball. The first knock of a ball takes one shield and the pin then stands for the rest of that ball
   ok('Shield pin, a pin slides into it hard (200, enough to fell a Plain pin): it stands, shield spent',[0,0,1],J("(()=>{const a=bump([P(0,2,1,'shield')],200);return [a[0].down?1:0,a[0].shield,dn(bump([P(0,2,1)],200))[0]];})()"));
   ok('Shield pin alone, the ball dead centre: it takes the hit and stands',0,J("dn(roll([P(0,2,1,'shield')],180))")[0]);
   ok('Shield pin alone, the ball half a pin off centre (16): it takes the hit and stands',0,J("dn(roll([P(0,2,1,'shield')],196))")[0]);
@@ -174,11 +175,11 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Slow twice: six balls: rows 0,0,1,1,1,2',[0,0,1,1,1,2],J("rows([P(0,0,1,'plain',['slow','slow'])],6)"));
   ok('Slow three times: never advances, still doubles',[[0,2],[0,4],[0,8]],J("track([P(0,0,1,'plain',['slow','slow','slow'])],3)"));
   ok('Slow power on a Plain pin: stops at 32 (only the Slow pin goes to 64)',[32],J("vals([P(0,0,32,'plain',['slow'])],1)"));
-  ok('Slow power on a Slow pin: the card reads "every other ball" and "Slow: Advances only every 2nd ball", so rows 0,1,1,2',[0,1,1,2],J("rows([P(0,0,1,'slow',['slow'])],4)"),'text');
+  ok('Slow power on a Slow pin: the card line reads "Slow + the pin: Advances only every 3rd ball", and it does: rows 0,0,1,1',[true,[0,0,1,1]],J("[/Slow \\+ the pin:<\\/b> Advances only every 3rd ball/.test(pwText2({t:'slow',lv:1,pw:['slow']})),rows([P(0,0,1,'slow',['slow'])],4)]"),'text');
   ok('Slow power on a Runner: it advances two rows every 2nd ball',[0,2,2,4],J("rows([P(0,0,1,'runner',['slow'])],4)"));
   ok('Slow: knocked down and back, the count starts again (first ball back it holds)',[0,1],J("(()=>{const a=P(0,0,1,'plain',['slow'],{w:1}),st=advance([],[a],null,1,{gear:{},strike:false});return rows([st.fresh[0]],2).map(k=>k-st.fresh[0].k);})()"));
 
-  sec('Shield (power): "Takes one hit without falling. ..." Twice: 2 hits. Three times: 3');
+  sec('Shield (power): "Stands through one ball that would knock it down. ..." Twice: 2 balls. Three times: 3');
   ok('Shield power: a pin sliding into it hard (200) leaves it standing, shield spent',[0,0],J("(a=>[a[0].down?1:0,a[0].shield])(bump([P(0,2,1,'plain',['shield'])],200))"));
   ok('Shield power, the ball dead centre: it takes the hit and stands',0,J("dn(roll([P(0,2,1,'plain',['shield'])],180))")[0]);
   ok('Shield twice, the ball dead centre: it stands with one hit left',[0,1],J("(a=>[a[0].down?1:0,a[0].shield])(roll([P(0,2,1,'plain',['shield','shield'])],180))"));
@@ -186,14 +187,15 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Shield power on a Shield pin: 2 hits; with two Shield powers: 3',[2,3],J("[P(0,0,1,'shield',['shield']).shield,P(0,0,1,'shield',['shield','shield']).shield]"));
   ok('Shield twice: two pins sliding into it one after the other both bounce; the third fells it',[0,0,1],J("(()=>{const a=P(0,2,1,'plain',['shield','shield']),o=[];for(let i=0;i<3;i++){bump([a],200);o.push(a.down?1:0);}return o;})()"));
 
-  sec('Bomb (power): "When it falls, the pins next to it / pins up to 1½ spaces away / pins up to 2 spaces away fall too."');
-  // one space is the distance between two pins side by side in a row: 69 (two columns). 1½ spaces is 104 (three columns), 2 spaces is 138 (four columns)
+  sec('Bomb (power): "When it falls, the pins next to it / pins under 1½ spaces away / pins under 2 spaces away fall too."');
+  // one space is the distance between two pins side by side in a row: 69 (two columns). 1½ spaces is 104 (three columns), 2 spaces is 138 (four columns).
+  // 29 Nov: the reach stayed (75, 100, 125) and the words changed from "up to" to "under", so these four checks now read the card and the lane together
   ok('Bomb once: pins next to it (60 and 69 away) fall; a pin 91 away stands',[1,1,1,0],J("dn(drop([P(0,2,1,'plain',['bomb']),P(1,3,1),P(0,1,1),P(2,3,1)]))"));
   ok('Bomb twice: a pin 91 away falls',[1,1],J("dn(drop([P(0,2,1,'plain',['bomb','bomb']),P(2,3,1)]))"));
-  ok('Bomb twice: a pin 1½ spaces along its row (three columns, 104 away) falls',[1,1],J("dn(drop([P(0,2,1,'plain',['bomb','bomb']),P(3,2,1)]))"),'text');
+  ok('Bomb twice: the card reads "pins under 1½ spaces away", so a pin exactly 1½ spaces along its row (three columns, 104 away) stands',[true,[1,0]],J("[/pins under 1½ spaces away fall too/.test(POWERS.bomb.text(2)),dn(drop([P(0,2,1,'plain',['bomb','bomb']),P(3,2,1)]))]"),'text');
   ok('Bomb three times: pins 104, 120 and 125 away fall',[1,1,1,1],J("dn(drop([P(0,2,1,'plain',['bomb','bomb','bomb']),P(3,2,1),P(0,0,1),P(-1,4,1)]))"));
-  ok('Bomb three times: a pin 2 spaces along its row (four columns, 138 away) falls',[1,1],J("dn(drop([P(-2,2,1,'plain',['bomb','bomb','bomb']),P(2,2,1)]))"),'text');
-  ok('Bomb power on a Bomb pin: the card reads "the pins next to it" twice, so a pin 91 away stands',[1,0],J("dn(drop([P(0,2,1,'bomb',['bomb']),P(2,3,1)]))"),'text');
+  ok('Bomb three times: the card reads "pins under 2 spaces away", so a pin exactly 2 spaces along its row (four columns, 138 away) stands',[true,[1,0]],J("[/pins under 2 spaces away fall too/.test(POWERS.bomb.text(3)),dn(drop([P(-2,2,1,'plain',['bomb','bomb','bomb']),P(2,2,1)]))]"),'text');
+  ok('Bomb power on a Bomb pin: the card line reads "Bomb + the pin: ... pins under 1½ spaces away", so a pin 91 away falls',[true,[1,1]],J("[/Bomb \\+ the pin:<\\/b> When it falls, pins under 1½ spaces away fall too/.test(pwText2({t:'bomb',lv:1,pw:['bomb']})),dn(drop([P(0,2,1,'bomb',['bomb']),P(2,3,1)]))]"),'text');
   ok('Bomb: with a Shield on the same pin, the first hit sets nothing off',[0,0],J("dn(bump([P(0,2,1,'plain',['bomb','shield']),P(1,3,1)],200))"));
   ok('Bomb: Bolted rack pins are not taken down by it',[1,0],J("(()=>{BOSS=BOSSES.bolted;const r=dn(drop([P(0,2,1,'plain',['bomb']),P(1,3,1)]));clean();return r;})()"));
 
