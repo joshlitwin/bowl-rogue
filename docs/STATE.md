@@ -1,5 +1,7 @@
 # State of the game
 
+Picking this up in a new session? Read [`docs/HANDOFF.md`](HANDOFF.md) next: what is in flight, what is waiting on Josh, and what comes next.
+
 Last updated 28 November 2026 (evening). Everything up to that date, in the order it happened, is in [`docs/history/STATE-to-2026-11-28.md`](history/STATE-to-2026-11-28.md).
 
 ## What the game is now
