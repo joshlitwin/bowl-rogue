@@ -5,15 +5,31 @@ Last updated 28 November 2026 (evening). Everything up to that date, in the orde
 ## What the game is now
 Temperance Lanes is a ten-pin roguelike on a board that never resets. Standing pins advance toward the bowler and grow in value; fallen pins come back at the back; a pin past the red line costs its value. A run is four levels of Open play, League game and Match play (a boss). Your ten pins keep their type and each holds three powers. A shop between games sells pins, powers, balls and gear. Progress carries from run to run (a starter shop that opens up, records, a boss wall).
 
-There are three copies of the game, and they do not share code:
+Since 29 November the Pieces Lab is the game (branch `game/pieces-lab-is-the-game`, not yet merged):
 
-| Page | What it has | Size |
-|---|---|---|
-| `labs/advancing-ten-pin/` (the cover's Play button) | The game as of 25 November, plus per-piece numbers in the log | 243 KB |
-| `labs/pieces-lab/` (what Josh plays) | The game plus ten lab pieces, game conditions, hold-only Next preview, move or sell a power, prize claw after bosses | 285 KB, about 1,270 changed statements from the game |
-| `labs/dusk/` | The Pieces Lab plus the new level-1 look at 360×600; numbers above the pins or as badges by URL (`?num=`) | 308 KB, about 725 changed statements from the Pieces Lab |
+| Page | What it is |
+|---|---|
+| `labs/advancing-ten-pin/` (the cover's Play button) | The game: the advancing run plus the ten lab pieces (all on, each with a switch), game conditions, the hold-only Next preview, move or sell a power, the prize counter. `?kit=hold`, `?kit=lone`, `?kit=strike` start a build attempt |
+| `labs/pieces-lab/` | Redirects to the game |
+| `labs/advancing-ten-pin-v2/` | The game as it was on 25 November, with its own keys |
+| `labs/dusk/` | The Dusk Lab, a separate copy; only its backdrop is being kept |
 
-Every fix now has to be made in up to three files. That is the main structural cost today, and it shapes the order of work below.
+What changed in the move:
+- On first load the game takes over the Pieces Lab's saved run, log, piece switches and per-piece numbers, once. What the game held before is kept under `advten-before-lab-*`. All pieces is left on, as it was in the lab.
+- The ten lab pieces sit last on the shop track, so a first-time player still gets the starter shop. With All pieces on they are in every shop.
+- The All pieces switch moved into the Lab pieces sheet (Your rack, Lab pieces), above the ten.
+- Build attempts: a kit run has its own save (`advten-kit-save`), fills the log's new `kit` column, and leaves records and the shop track alone. Links are on the labs page and the cover.
+- Fixed: a comma in the prize counter's shop line shifted every later log column (conditions and Next looks were misfiled on those rows); the claw's loop threw if the run changed under it.
+- Checked: `tools/kit-test.js` (new), `pieces-lab-test`, `progress-test`, `save-test`, `tips-test`, the run bot; a run saved by the old game opens in the new one; screens at 360x600 and 390x700. Real touch input has no automated coverage.
+
+## Josh's runs of 28 November (log pasted 29 November)
+Four runs, 176 balls.
+- **Run 4, a strike run:** lost at game 9 to Rising tentacle, 250 of 290. From game 2 on, every game opened with a deliberate gutter so the board doubled, then a strike on ball 2. Strikes were 64% of the run's points. Game 8 was four strikes on one unchanged line (Home rack with Fresh wood): 285 points in five balls.
+- **Run 2, a growing run:** lost at game 9 to Pin quota, 233 of 290. Strikes were 22% of its points. It did have a multiplier (a Crown, strikes x3).
+- Both long runs cleared game 8 (target 250) with room and died at game 9 (290) to a boss aimed at their plan. That is the hard moment Josh asked for; whether 290 is winnable for a good plan is still open.
+- **The shop lean crowds the shop:** Tap was in all 20 shops, a lab ball in all 20, Pegged pin in 16, Kingpin in 13; Spark was offered in 5. Offer counts for lab pieces mostly measure the lean.
+- **Kingpin** paid +9 on ball 1 in three games of run 2 and never again.
+- **Next preview:** looked at before 35 of 176 balls.
 
 ## What's working (with the evidence)
 - **The advancing board.** Josh, 22 November: "Ok this is cool", then "now we're cooking" with powers. The agent playtest (23 November) named ripen-and-harvest as the hook.
@@ -81,16 +97,11 @@ Recommendation first in each.
 - **Balance:** a route to a multiplier by level 2; a boss answer in the shop before it. Waits on the build attempts.
 
 ## Plan
-1. **First, alone:** make the Pieces Lab the game (decision 1). Everything after it edits one file.
-2. **In parallel, none of these touch the game file:**
-   - Backdrop study: mockups for the pool, then a small lab.
-   - Font specimen page.
-   - End-screen research and mockups.
-   - Balls audit (a doc, plus bot runs).
-   - Sound Lab (`labs/sound/`).
-   - Kit switch for build attempts: this one does edit the game file, so it goes straight after step 1, before the rest land.
-3. **Josh:** build-attempt runs with logs pasted; picks on backdrops, fonts and end screens as each comes back.
+1. **Done on a branch, waiting on Josh's go to merge:** the Pieces Lab is the game; the kit switch.
+2. **In parallel, none of these touch the game file:** backdrop study (mockups for the pool, then a small lab); font specimen page; end-screen research and mockups; balls audit (a doc, plus bot runs); Sound Lab (`labs/sound/`).
+3. **Josh:** a run or two on each build attempt, logs pasted; picks on backdrops, fonts and end screens as each comes back.
 4. **Land the picks in the game one at a time:** fonts, end screens, claw, ball changes and art, backdrops, sound. Each edits the same file.
+5. **Open question from the log:** whether the shop should keep leaning toward lab pieces now that kits exist.
 
 Not in the plan: anything that changes the throw's feel.
 

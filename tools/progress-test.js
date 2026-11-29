@@ -27,7 +27,7 @@ const P=x=>JSON.parse(x['advten-progress']||'null');
     ok('bots: whole shop open by default under jsdom',A.ev('progAll()&&gate()===null'));
     A.ev("run.bosses[0]='quota';winNow();$('winNext').click()");const s=JSON.parse(A.ev('shopKinds()'));
     ok('bots: first shop has balls, gear and reroll',s.ballTray&&s.gearTray&&s.reroll,JSON.stringify(s));
-    ok('bots: All pieces switch shows on and is disabled',A.ev("allBtn(),$('rackAll').getAttribute('aria-pressed')==='true'&&$('rackAll').disabled"));
+    ok('bots: All pieces switch shows on and is disabled',A.ev("openBuild(),$('rackAll').click(),(b=>b.getAttribute('aria-checked')==='true'&&b.disabled)($('labList').querySelector('[data-all]'))"));
     ok('pip steps: 150 points is one, 449 one, 450 two; 2 strikes one, 6 two',A.ev('psteps(150,150)===1&&psteps(449,150)===1&&psteps(450,150)===2&&psteps(2,2)===1&&psteps(6,2)===2&&psteps(0,50)===0'));
     ok('track: every piece is either in the starter shop or on the track, once',A.ev(`(()=>{const all=[...Object.keys(POWERS).map(k=>'pow:'+k),...Object.keys(PINS).filter(k=>k!=='plain'&&!PINS[k].gone).map(k=>'pin:'+k),...Object.keys(BALLOFFERS).map(k=>'ball:'+k),...Object.keys(GEAR).map(k=>'gear:'+k),'shop:reroll'];
       const have=[...STARTER.pin.map(k=>'pin:'+k),...STARTER.pow.map(k=>'pow:'+k),...TRACK.map(t=>t.join(':'))];return have.length===all.length&&all.every(k=>have.includes(k))&&new Set(have).size===have.length;})()`));}
@@ -88,10 +88,10 @@ const P=x=>JSON.parse(x['advten-progress']||'null');
     const C=open('?progress=on&new=1',B.store());await wait(200);
     ok('cover New run: the saved run counts once, then a fresh run',C.ev('PROG.runs')===r1+1&&C.ev('PROG.tot.pins')===pt+pins2&&C.ev('run.game===0&&!run.tot.balls'),`${C.ev('PROG.runs')} ${C.ev('PROG.tot.pins')}`);
     // All pieces: visible switch, persists
-    C.ev("openBuild()");ok('All pieces switch: off, enabled',C.ev("$('rackAll').getAttribute('aria-pressed')==='false'&&!$('rackAll').disabled"));
-    C.ev("$('rackAll').click()");ok('All pieces on: the whole shop',C.ev("progAll()&&gate()===null&&$('rackAll').getAttribute('aria-pressed')==='true'"));
+    C.ev("openBuild();$('rackAll').click()");ok('All pieces switch: off, enabled',C.ev("(b=>b.getAttribute('aria-checked')==='false'&&!b.disabled)($('labList').querySelector('[data-all]'))"));
+    C.ev("$('labList').querySelector('[data-all]').click()");ok('All pieces on: the whole shop',C.ev("progAll()&&gate()===null&&$('labList').querySelector('[data-all]').getAttribute('aria-checked')==='true'"));
     const D=open('?progress=on',C.store());await wait(200);ok('All pieces survives a reload',D.ev('PROG.all===true&&progAll()'));
-    D.ev("openBuild();$('rackAll').click()");ok('All pieces off again',D.ev('!progAll()&&gate()!==null'));}
+    D.ev("openBuild();$('rackAll').click();$('labList').querySelector('[data-all]').click()");ok('All pieces off again',D.ev('!progAll()&&gate()!==null'));}
 
   // ---- a won run counts a win ----
   {const W=open('?progress=on');await wait(200);W.ev(KIT);W.ev("run.game=11;startGame();if(!$('intro').hidden)$('introGo').click();winNow()");

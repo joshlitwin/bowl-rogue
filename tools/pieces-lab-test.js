@@ -2,13 +2,13 @@
 // off, Live wood and Dead wood replace each other, Wedges hold a pin for a ball (and the hold survives a reload), and the scoring pieces fire on the
 // boards they're meant for. Touch input is not covered (taps are clicks and direct calls). usage: node tools/pieces-lab-test.js
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
-const html=fs.readFileSync(require('path').join(__dirname,'../labs/pieces-lab/index.html'),'utf8');const errs=[];
+const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');const errs=[];
 function open(store){const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
   const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/',beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});return s=>dom.window.eval(s);}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined?'  '+x:''));if(!c)fails++;};
 const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.stringify(pw||[])}})`;
 (async()=>{const ev=open();await wait(250);
-  ok('separate storage keys from the game',ev("SAVE==='piecelab-save'&&PROG_KEY==='piecelab-progress'"));
+  ok('uses the game storage keys',ev("SAVE==='advten-save'&&PROG_KEY==='advten-progress'"));
   // the shop leans to lab pieces
   let lab=0,shops=40,pinsFirst=0;for(let i=0;i<shops;i++){ev('run.game=0;run.cash=99;rollOffers()');const o=JSON.parse(ev('JSON.stringify(run.offers.map(o=>o.kind+":"+o.t))'));
     if(o.some(x=>{const [k,t]=x.split(':');return ev(`LAB['${k}']&&LAB['${k}'].includes('${t}')`);}))lab++;if(ev("LAB.pin.includes(run.pinOffers[0].t)"))pinsFirst++;}
@@ -17,8 +17,8 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
   ev("LABOFF=new Set(['pin:peg','pin:king','pow:tap','ball:reactive','ball:drop','gear:livewood','gear:deadwood','gear:wedges','gear:frontline','gear:split'])");
   let any=0;for(let i=0;i<30;i++){ev('run.ballStock=[];rollOffers()');if(JSON.parse(ev("JSON.stringify(run.offers.some(o=>LAB[o.kind]&&LAB[o.kind].includes(o.t)))")))any++;}
   ok('with every lab piece off, none are offered',any===0,any);ev('LABOFF=new Set()');
-  ev("openBuild();$('rackAll').click()");ok('Lab pieces sheet lists ten switches',ev("!$('labSheet').hidden&&$('labList').querySelectorAll('button').length===10"));
-  ev("$('labList').querySelector('[data-k=\"pin:king\"]').click()");ok('a switch turns a piece off and is stored',ev("LABOFF.has('pin:king')&&localStorage.getItem('piecelab-off').includes('pin:king')"));
+  ev("openBuild();$('rackAll').click()");ok('Lab pieces sheet lists ten switches',ev("!$('labSheet').hidden&&$('labList').querySelectorAll('button[data-k]').length===10&&$('labList').querySelectorAll('button[data-all]').length===1"));
+  ev("$('labList').querySelector('[data-k=\"pin:king\"]').click()");ok('a switch turns a piece off and is stored',ev("LABOFF.has('pin:king')&&localStorage.getItem('advten-lab-off').includes('pin:king')"));
   ev("$('labList').querySelector('[data-k=\"pin:king\"]').click();$('labDone').click();$('rackDone')&&$('rackDone').click()");
   // Live wood and Dead wood replace each other
   ev("run.cash=99;buy({kind:'gear',t:'livewood',cost:1});buy({kind:'gear',t:'deadwood',cost:1})");ok('Dead wood replaces Live wood',ev("run.gear.deadwood&&!run.gear.livewood"));
@@ -28,7 +28,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
   ok('three holds a game',ev('g.holds===3'));
   ev("var hp=g.pins.find(p=>p.k===3);peek(hp)");ok('the pin readout shows Hold',ev("!!$('laneInfo').querySelector('button.hold')"));
   ev("$('laneInfo').querySelector('button.hold').click()");ok('Hold marks the pin and uses a wedge',ev('hp.hold&&g.holds===2'));
-  const save=ev("localStorage.getItem('piecelab-save')");{const ev2=open({'piecelab-save':save});await wait(250);ok('a hold survives a reload',ev2("g.holds===2&&g.pins.some(p=>p.hold)"));}
+  const save=ev("localStorage.getItem('advten-save')");{const ev2=open({'advten-save':save});await wait(250);ok('a hold survives a reload',ev2("g.holds===2&&g.pins.some(p=>p.hold)"));}
   // a held pin doesn't advance (throw wide of it, a sure gutter)
   ev("var hk=hp.k,hc=hp.c;g.sx=g.ex=62;g.bend=0;g.ready=true;g.phase=.25;throwBall();let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);resolve();let s=0;while(g.mode==='step'&&s++<10)stepAnim(1)");
   ok('the held pin stays on its row and doubles',ev("g.pins.some(p=>p.c===hc&&p.k===hk&&p.v===2)"),ev("boardText(g.pins)"));
@@ -55,7 +55,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     e("$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();g.frames[0].balls=[999];endGame()");
     ok('a won game counts for every piece in the build',e(`PROG.ps['pin:${o.t}'].g===1&&PROG.ps['pin:${o.t}'].w===1`));
     e("LOG.push({run:1,game:2,target:85,frame:1,ball:1,net:0});");ok('the log ends with the pieces table',e("/piece,kind,offered,bought,games,won,sold,in_case,prize\\n/.test(logText())&&(x=>logText().includes(pieceName(['pin','"+o.t+"'])+',pin,'+[x.o,x.b,x.g,x.w,x.s||0,x.z||0,x.p||0].join(',')))(PROG.ps['pin:"+o.t+"'])"));
-    ok('kept in the progress key',e("JSON.parse(localStorage.getItem('piecelab-progress')).ps['pin:"+o.t+"'].w===1"));}
+    ok('kept in the progress key',e("JSON.parse(localStorage.getItem('advten-progress')).ps['pin:"+o.t+"'].w===1"));}
   // moving a power to another pin ($1, then $2...) and selling one back for half its price
   {const e=open();await wait(250);e("run.game=0;rollOffers();run.cash=20;run.rack[2].pw=['spark','quick'];run.rack[4].pw=['rent','rent','rent'];showShop();shopTap(2)");
     ok('a tapped pin with powers shows them as bands',e("$('shopInfo').querySelectorAll('.pwact .bd').length===2&&!$('pwMove')"));
@@ -82,7 +82,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     ok('Soft line: a break-through costs half',e(`(()=>{run.cond='soft';const a=advance([P(0,LK(),16)],[],()=>.5,3,{gear:{}}).cost;run.cond='strike';const b=advance([P(0,LK(),16)],[],()=>.5,3,{gear:{}}).cost;return a===8&&b===16;})()`));
     ok('Fresh wood: pins come back worth 2',e(`(()=>{run.cond='fresh';const st=advance([P(0,1,4)],[P(1,1,4)],()=>.5,3,{gear:{}});return st.fresh.length===1&&st.fresh[0].v===2;})()`));
     ok('Warm start: ×3 for three balls, then ×2',e(`(()=>{run.cond='warm';const a=advance([P(0,1,2)],[],()=>.5,3,{gear:{}}).kept[0].v,b=advance([P(0,1,2)],[],()=>.5,4,{gear:{}}).kept[0].v;return a===6&&b===4;})()`));
-    e(`run.cond='${k1}'`);ok('the log names it',e("(()=>{LOG.push({run:1,game:2,target:85,frame:1,ball:1,net:0,cond:CONDS[run.cond].name});return /,condition\\n/.test(logText())&&logText().includes(','+CONDS[run.cond].name+'\\n');})()"));}
+    e(`run.cond='${k1}'`);ok('the log names it',e("(()=>{LOG.push({run:1,game:2,target:85,frame:1,ball:1,net:0,cond:CONDS[run.cond].name});return /,condition,kit\\n/.test(logText())&&logText().includes(','+CONDS[run.cond].name+',\\n');})()"));}
   // the prize counter: after a boss you beat, five prizes in a claw machine; the claw never drops one; one shake per case
   {const e=open();await wait(250);const run2=(n)=>e(`for(let i=0;i<${n};i++)clawStep(.016)`);
     e("run.game=1;run.cond=null;startGame();if(!$('intro').hidden)$('introGo').click();g.frames.forEach(f=>f.balls=[]);run.target=1;g.frames[0].balls=[99];endGame()");
@@ -97,7 +97,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     e("saveRun('claw');loadRun()");ok('a reload comes back to the counter with the prize in hand',e("!$('claw').hidden&&run.claw.took.t==='spark'&&!run.claw.placed&&!$('clawDeck').hidden"));
     e("clawPlace(6)");ok('a power goes on the pin you pick, then Shop',e("pwOf(run.rack[6]).includes('spark')&&!$('clawGo').disabled&&/Shop/.test($('clawGo').textContent)"));
     e("$('clawGo').click()");ok('Shop opens and the case is done',e("$('claw').hidden&&!$('shop').hidden&&run.claw.done"));
-    ok('the shop line names the case, the shake and the prize',e("run.seen.some(x=>/^prize counter: /.test(x))&&run.seen.some(x=>/^shook the case: /.test(x))&&run.seen.some(x=>/^won Spark at the prize counter, on 7 pin/.test(x))"),e("JSON.stringify(run.seen.slice(-4))"));
+    ok('the shop line names the case, the shake and the prize',e("run.seen.some(x=>/^prize counter: /.test(x))&&run.seen.some(x=>/^shook the case: /.test(x))&&run.seen.some(x=>/^won Spark at the prize counter on 7 pin/.test(x))"),e("JSON.stringify(run.seen.slice(-4))"));
     ok('the pieces table counts cases and prizes',e("PROG.ps['pow:spark'].p>=1&&Object.values(PROG.ps).reduce((a,x)=>a+(x.z||0),0)>=10"));}
   {const e=open();await wait(250);e("run.game=2;rollOffers();run.claw={prizes:[{kind:'gear',t:Object.keys(GEAR).find(k=>!run.gear[k]&&k!=='big')},{kind:'pin',t:'crown'},{kind:'pin',t:'anchor'},{kind:'pow',t:'rent'},{kind:'pow',t:'quick'}],shook:false,took:null,placed:false,done:false};showClaw();cancelAnimationFrame(clawRAF);clawRAF=0;for(let i=0;i<300;i++)clawStep(.016);clawPick(0);clawGrab();for(let i=0;i<600;i++)clawStep(.016)");
     ok('gear is yours at once, straight to Shop',e("run.gear[run.claw.took.t]===true&&run.claw.placed&&$('clawDeck').hidden&&!$('clawGo').disabled"));}
@@ -114,5 +114,5 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     const after=JSON.parse(e("JSON.stringify(g.pins.filter(p=>!p.fresh&&!p.broke).map(p=>p.c+':'+p.k+'='+p.v).sort())"));
     ok('after a ball that leaves every pin standing, the board is what the preview showed',e('fellN')===0&&JSON.stringify(after)===JSON.stringify(P.kept),JSON.stringify(P)+' vs '+JSON.stringify(after));
     ok('a throw ends a hold',e("NHOLD===false&&$('next').getAttribute('aria-pressed')==='false'"));
-    ok('the log marks that ball as previewed',e("LOG[LOG.length-1].next===1&&/,next,condition\\n/.test(logText())"));}
+    ok('the log marks that ball as previewed',e("LOG[LOG.length-1].next===1&&/,next,condition,kit\\n/.test(logText())"));}
   ok('no page errors',errs.length===0,errs[0]||'');console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();

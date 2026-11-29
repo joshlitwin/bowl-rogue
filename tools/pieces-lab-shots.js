@@ -3,7 +3,7 @@
 // usage: node tools/pieces-lab-shots.js [name ...]   env: OUT (default docs/design/pieces-lab); fonts as in ui2-shots.js
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),game=path.join(root,'labs/pieces-lab/index.html'),cover=path.join(root,'index.html');
+const root=path.join(__dirname,'..'),game=path.join(root,'labs/advancing-ten-pin/index.html'),cover=path.join(root,'index.html');
 const out=path.resolve(root,process.env.OUT||'docs/design/pieces-lab');fs.mkdirSync(out,{recursive:true});
 const FONTS=process.env.FONTS||'/tmp/fonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;

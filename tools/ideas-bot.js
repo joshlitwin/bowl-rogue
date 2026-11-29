@@ -2,10 +2,10 @@
 // and without a candidate piece. Each ball it samples LINES lines with a perfect release, picks by policy, then throws with a timing spread of SIG ms.
 // Reports per kit: mean game score over every ball (targets off), its spread, strikes and break-through cost per game, and "same-aim spread":
 // on the boards it meets, how widely one chosen line's score varies across timing errors (how chaotic a throw is), as a % of that line's perfect score.
-// usage: node tools/ideas-bot.js <kits.json> [games=24] [lines=120] [sig=60]   env PAGE (default labs/pieces-lab/index.html), QS (query string), GAME (game index for the look, default 3)
+// usage: node tools/ideas-bot.js <kits.json> [games=24] [lines=120] [sig=60]   env PAGE (default labs/advancing-ten-pin/index.html), QS (query string), GAME (game index for the look, default 3)
 // kits.json: [{name, pol:'strike'|'patient'|'hold', rack:[{t,pw:[]}x10], gear:{key:1}, set:"js run before each game", ball:"house"}]
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path');
-const page=path.resolve(__dirname,'..',process.env.PAGE||'labs/pieces-lab/index.html');
+const page=path.resolve(__dirname,'..',process.env.PAGE||'labs/advancing-ten-pin/index.html');
 const kits=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const GAMES=+(process.argv[3]||24),NL=+(process.argv[4]||120),SIG=+(process.argv[5]||60),GI=+(process.env.GAME||3);
 const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,600)));
 const dom=new JSDOM(fs.readFileSync(page,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/'+(process.env.QS||'')});const ev=s=>dom.window.eval(s);

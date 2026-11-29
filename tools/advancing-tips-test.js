@@ -62,7 +62,7 @@ let fails=0;const ok=(name,cond,extra)=>{console.log((cond?'ok   ':'FAIL ')+name
   ok('every moment fired exactly once',Object.values(firstFires).every(n=>n===1),A.ev('fires()'));
   const want=['advance','boss:'+bk,'bossgo:'+bb,'broke','early','fx:quick','onlane','pick','pw:'+pk,'redline','shop','throw'];
   ok('all the first-run moments were met',want.every(k=>firstFires[k]===1),want.filter(k=>!firstFires[k]).join(' '));
-  ok('Results log carries a tips column with the moments',A.ev("logText().split('\\n')[1].endsWith(',tips')&&/advance/.test(logText())&&/bossgo:/.test(logText())"));
+  ok('Results log carries a tips column with the moments',A.ev("logText().split('\\n')[1].includes(',tips,')&&/advance/.test(logText())&&/bossgo:/.test(logText())"));
   const tipsStore=JSON.parse(A.ev("localStorage.getItem('advten-tips')"));
   ok('flags stored in advten-tips, apart from the save',tipsStore&&tipsStore.seen&&tipsStore.seen.advance===1&&!/"seen":\{"advance/.test(A.ev("localStorage.getItem('advten-save')")));
 
