@@ -104,10 +104,19 @@ Each is a page under `labs/` (linked from the labs page under "Studies to pick f
 - **Balls** (`docs/design/balls-audit/`, `labs/ball-art/`): Toll, Sweep and Seed hit exactly like the house ball and have no downside, so "with it" offers no real choice; the study recommends a ball only ever changes how it hits, with Rush, Brake, Toll, Sweep and Seed moved to gear. In bots (fixed kits, no boss, no conditions, 20 to 60 games a row) Seed and Rush are the two strongest balls; Drop held all game is a loss on three of four kits; Small and Plastic show no difference. With lab pieces on, one of the two ball slots always goes to Reactive or Drop, so the other eight balls share one slot. Nine places where a ball's text and its code disagree are listed in the audit. A caution for all bot work: a bot that starts one run per kit plays that whole kit under one random game condition.
 - **Sound** (`labs/sound/`, `docs/design/sound/`): about thirty events with versions to compare and one music loop, as one `SND` object ready to lift into the game. Measured (no clipping, a rising value ladder, a seamless loop) but not yet heard by anyone.
 
+## Round two and the end screens (29 November, afternoon)
+- **End screens are in the game.** Josh's picks: Counting tally for a game won and a boss beaten, with a Game recap button (the ball-by-ball sheet and the pieces whose triggers fired); Build recap for Run over. The Run over target ladder gave way to twelve level pips. `node tools/endgame-test.js`.
+- **Backdrops round two** (`labs/backdrops/`): Josh found the new wide scenes far better than today's looks, so all twelve slots are now wide scenes. The study rates The Computer, Arrival and After Close below the rest. Open: his picks; whether the redrawn four replace today's looks.
+- **Fonts round two** (`labs/fonts/`): none of round one worked for him. Ten pairings in different directions, with Not this and a reason. The study's top three: Alley sign (Bungee, Barlow), Bricolage Grotesque for everything, Overhead monitor (Bitcount Single, Share Tech).
+- **Ball art round two** (`labs/ball-art/`, `docs/design/ball-art/`): he wanted balls that read as spheres at higher density. Every ball is a lit sphere with its pattern on the surface, in three densities; the study recommends double density.
+- **Balls audit:** Josh agrees with it. To build: Rush, Brake, Toll, Sweep and Seed move to gear; the nine text and code mismatches; the shelf's lab-ball slot.
+- **Powers audit** (`docs/design/powers-audit/`, `node tools/powers-test.js`, 149 tests, 18 failing until fixed): Josh asked that every pin power work and be obvious each time it acts. Bugs: a Shield never survives the ball; Huddle does almost nothing; a Bomb knocks down a Pegged pin; a lab multiplier can lower a ball (the x6 cap). Five text mismatches. Most powers show nothing when they act; the audit proposes one effect each.
+- **Not yet tried by Josh:** the Sound Lab.
+
 ## Plan
-1. **Josh:** try the five study pages and pick; a run or two on each build attempt, logs pasted.
-2. **Then land the picks in the game one at a time,** since each edits the same file: fonts; end screens; claw explanation and the drop into the tray; ball changes, then ball art; backdrops; sound.
-3. **Open:** whether the shop keeps leaning toward lab pieces (left on for now, Josh, 29 November); whether 290 at game 9 is winnable for a good plan.
+1. **Josh:** play the game with the new end screens; pick on backdrops, fonts and ball art; try the Sound Lab; a run on each build attempt, logs pasted.
+2. **Next on the game file, one at a time:** power fixes and effects (from the powers audit); then the ball changes; then fonts, ball art, backdrops, the claw and sound as each is picked.
+3. **Open:** whether the shop keeps leaning toward lab pieces; whether 290 at game 9 is winnable for a good plan; whether fixing Shield and Huddle to match their text needs a balance pass.
 
 Not in the plan: anything that changes the throw's feel.
 
