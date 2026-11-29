@@ -2,7 +2,7 @@
 
 The game is called **Temperance Lanes** (chosen 22 November 2026; see `docs/design/branding/`). "bowl-rogue" is only the repo name, kept so the Pages URL doesn't change. Player-facing text uses Temperance Lanes; "Advancing" is no longer a mode name shown to players.
 
-Read `docs/STATE.md` first. It says what is decided, what is open, and what is next.
+Read `docs/STATE.md` first. It says what the game is now, what is open, and what is next. The history up to 28 November is in `docs/history/`.
 
 ## Layout
 - `game/index.html` is Five-Pin Run. The labs under `labs/` are separate single files derived from it; they do not share code.
