@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
-/* Backdrop Study, round two: the game's own lane, pins and ball in front of twelve wide back walls. One screen, no scrolling. */
+/* Backdrop Study, round three: the game's own lane, pins and ball in front of the ten wide back walls Josh kept and four candidates for the two open slots. One screen, no scrolling. */
 :root{--ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#b08a5a;--accent:#d86a28;
   --display:"Pixelify Sans",system-ui,sans-serif;--num:"Silkscreen",ui-monospace,Menlo,monospace;color-scheme:dark}
 body[data-stage="night"]{--ink:#05071a;--panel:#141a44;--chalk:#f2f6ff;--dim:#9aa8de;--accent:#3fe0ff}
@@ -42,6 +42,10 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image
 .cell i{font-style:normal;font-size:8px;line-height:10px;white-space:nowrap;color:var(--chalk)}
 .cell.pk i{color:var(--accent)}
 .cell.pk i::before{content:"\25A0  "}
+.cell.cand canvas{outline:1px dashed var(--accent)}
+.cell.cand.cur canvas{outline:2px solid var(--accent)}
+.drop{display:flex;gap:6px;align-items:center;justify-content:center;height:22px;font-size:8px;letter-spacing:.08em;color:var(--dim)}
+.drop button{height:22px;padding:0 6px;border:1px solid var(--panel);border-radius:4px;background:none;color:var(--chalk);font:400 8px/1 var(--num);cursor:pointer;touch-action:manipulation}
 footer{flex:none;padding:8px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 .games,.nav{display:flex;gap:6px}
 button.k{flex:1;height:38px;border:2px solid var(--panel);border-radius:6px;background:transparent;color:var(--chalk);font:400 11px/1 var(--num);letter-spacing:.04em;cursor:pointer;touch-action:manipulation}
@@ -52,14 +56,14 @@ button.k{flex:1;height:38px;border:2px solid var(--panel);border-radius:6px;back
 </style>
 </head>
 <body>
-<header><button class="k hb" type="button" id="today" aria-label="Compare with today's look for this level">Today's</button><div class="ttl"><div id="slot"></div><h1 id="name"></h1></div><button class="k hb" type="button" id="pick">Pick</button><pre id="log" hidden aria-label="Your picks"></pre><button class="k hb" type="button" id="copy" hidden>Copy</button></header>
+<header><button class="k hb" type="button" id="today" aria-label="Compare with today's look for this level">Today's</button><div class="ttl"><div id="slot"></div><h1 id="name"></h1></div><button class="k hb" type="button" id="pick">Pick</button><pre id="log" hidden aria-label="Your picks for the two open slots"></pre><button class="k hb" type="button" id="copy" hidden>Copy</button></header>
 <div class="stage">
   <canvas id="lane" width="180" height="300" aria-label="The game's lane in front of the chosen backdrop"></canvas>
   <div id="grid" hidden></div>
 </div>
 <footer>
   <div class="games" id="games" role="group" aria-label="Game within the level"><button class="k" type="button" data-s="0"></button><button class="k" type="button" data-s="1"></button><button class="k" type="button" data-s="2"></button></div>
-  <div class="nav"><button class="k" type="button" id="prev" aria-label="Previous backdrop">&#9664;</button><button class="k" type="button" id="all">All twelve</button><button class="k" type="button" id="next" aria-label="Next backdrop">&#9654;</button></div>
+  <div class="nav"><button class="k" type="button" id="prev" aria-label="Previous backdrop">&#9664;</button><button class="k" type="button" id="all">Overview</button><button class="k" type="button" id="next" aria-label="Next backdrop">&#9654;</button></div>
 </footer>
 <script>
 'use strict';
@@ -741,11 +745,162 @@ function orbitLive(k,s,t){if(still)return;const n=Math.floor(t/1.7);for(let i=0;
   const u=(t+5)%23;if(u<14){const x=Math.round(170-u*11.5),y=Math.round(14+u*.5);if(x>9&&Math.floor(t*1.5)%2)px(k,x,y,1,1,'#d4ff3a');}}   // something else is up here, a long way off
 const ORBIT={level:3,name:'The View From Orbit',theme:'arrival',dispL:[31,1,18,8,'#0c0818','#a8a0d4'],dispR:[123,1,28,8,'#0c0818','#a8a0d4'],wall:orbitWall,live:orbitLive};
 
-// ---------- the twelve slots: four levels, three backdrops each. TODAY is the game's four current looks, kept only to compare ----------
+// =====================================================================================================
+// ROUND THREE: two candidates for level 1's third slot and two for level 2's. All four are places the hall
+// looks out on or has inside it, drawn with few, large shapes.
+// =====================================================================================================
+// ---------- level 1, early evening: THE STREETCAR STOP (candidate) ----------
+// The front window onto the road: the shops opposite, the stop, a streetcar. Game 1 it waits in the last sun; game 2 the lamps and windows are on and one is coming in; game 3 the shops are shut and they pass without stopping.
+const STOP_SKY=[['#3f7f8c','#6fa39a','#b9c492','#f2d286','#ffe6a4','#fff4cc'],['#1f3f66','#3f5a86','#7a6a90','#c47a70','#f0a060','#ffcf80'],['#0a1430','#12204a','#22295c','#40326a','#6c3e68','#9a5060']];
+const STOP_DUSK=['#2a160e','#261a3c','#0e0a22'],STOP_F=[0,.5,.8];
+const STOP_SHOPS=[[3,36,22,'#a5552c','#c63a2e',1],[39,30,25,'#c08a4a','#3f8f6a',1],[69,40,18,'#7e3a22','#f3e2b8',2],[109,32,24,'#b06838','#c63a2e',1],[141,36,21,'#96502c','#3f8f6a',1]];
+const STOP_FAR=skyline(71,3,177,6,12,(cx,r)=>3+r*9);
+const stopOpen=(x,s)=>s<2||x===39||x===109;
+function stopWall(k,s){const f=STOP_F[s],D=STOP_DUSK[s],m=c=>mixc(c,D,f),lit=s>0,ink=m('#2a160e');
+  beam(k,'#1d100a','#170c08');px(k,0,10,180,42,'#2a160e');
+  fillL(k,3,11,174,30,STOP_SKY[s],(x,y)=>{let L=(s?.08:.3)+Math.pow((y-11)/14,1.3)*(s?.9:.7);for(const [cx,cy,w] of [[10,14,34],[22,16,18],[104,13,30],[146,17,24]])if((y===cy&&x>=cx&&x<cx+w)||(y===cy+1&&x>=cx+5&&x<cx+w-4))L+=.17;return Math.min(L,.99);});
+  if(s===2)for(let y=11;y<20;y++)for(let x=3;x<177;x++)if(hash(x*3,y*5+2)<.014)px(k,x,y,1,1,hash(y,x)<.4?'#ffe6a4':'#9a7a90');
+  const far=mixc(STOP_SKY[s][2],STOP_SKY[s][0],.5);for(const b of STOP_FAR)px(k,b.x,30-b.h,b.w,b.h,far);px(k,54,12,11,6,far);px(k,56,11,7,1,far);px(k,55,18,1,6,far);px(k,63,18,1,6,far);px(k,59,18,1,6,far);
+  for(const [x,w,t,c,aw,rows] of STOP_SHOPS){const face=m(c),dark=m(mixc(c,'#2a160e',.4)),hi=m(mixc(c,'#fff2b0',.45)),open=stopOpen(x,s);
+    px(k,x,t,w,41-t,face);px(k,x,t,w,2,dark);px(k,x-(x>3?1:0),t-1,w+(x>3?2:1),1,hi);px(k,x+w-1,t+2,1,39-t,dark);if(s===0)px(k,x,t+2,1,30-t,hi);
+    for(let r=0;r<rows;r++)for(let wx=x+4;wx<x+w-5;wx+=8){const wy=t+4+r*7;if(wy>27)continue;const q=hash(wx*3+wy,x),on=lit&&q<[0,.5,.6][s];px(k,wx,wy,4,5,on?'#ffc85a':s?m('#3a2a44'):'#3f6a74');px(k,wx,wy,4,1,on?'#fff2b0':s?m('#241a30'):'#b9d4c0');}
+    px(k,x+1,35,w-2,6,ink);px(k,x+2,35,w-10,5,open&&lit?'#ffc85a':s?m('#352c48'):'#3f6a74');px(k,x+2,35,w-10,1,open&&lit?'#fff2b0':s?m('#463c5c'):'#b9d4c0');
+    px(k,x+w-7,35,4,6,open&&lit?'#f0a060':m('#5a2f1a'));
+    px(k,x,32,w,3,m(aw));px(k,x,34,w,1,m(mixc(aw,'#2a160e',.5)));px(k,x,32,w,1,m(mixc(aw,'#fff8e8',.35)));}
+  px(k,3,41,174,2,m('#c2ac86'));px(k,3,42,174,1,m('#8a7a60'));px(k,3,43,174,5,m('#6a5650'));
+  if(lit)for(const [x,w] of STOP_SHOPS)if(stopOpen(x,s))for(let y=41;y<46;y++)for(let i=x+1;i<x+w-1;i++)if(thr(i,y)<.8-(y-41)*.17)px(k,i,y,1,1,y<43?'#f0b060':'#a86a48');
+  [44,46].forEach(y=>{px(k,3,y,174,1,m('#3a2a2a'));for(let x=3;x<177;x++)if(hash(x>>2,y)<(s?.4:.65))px(k,x,y,1,1,s?(s>1?'#a88a70':'#e0b070'):'#ffe6a4');});
+  px(k,3,21,174,1,ink);
+  [50,136].forEach(x=>{px(k,x,13,1,29,ink);px(k,x-7,13,8,1,ink);px(k,x-8,14,4,1,lit?'#fff2b0':m('#8a7a60'));plotLine(k,x+1,14,x+6,21,ink);
+    if(lit){px(k,x-9,15,6,1,'#f0a060');px(k,x-8,16,4,1,m('#c8806e'));for(let y=41;y<48;y++)for(let i=x-24;i<x+12;i++){const d=Math.hypot((i-x+6)/17,(y-44)/4);if(d<1&&i>2&&i<177&&thr(i,y)<(1-d)*.8)px(k,i,y,1,1,d<.4?'#f0b060':'#a86a48');}}});
+  px(k,14,24,1,24,'#1d100a');px(k,12,24,5,5,m('#c63a2e'));px(k,13,26,3,1,m('#f3e2b8'));
+  px(k,0,10,180,1,'#1d100a');px(k,0,11,3,37,'#2a160e');px(k,177,11,3,37,'#2a160e');px(k,2,11,1,37,['#b97a36','#8a4e26','#4c2a1a'][s]);px(k,177,11,1,37,['#8a4e26','#6b3f2a','#3a2016'][s]);px(k,0,48,180,1,['#dba552','#b97a36','#7a4a2c'][s]);px(k,0,49,180,3,'#4c2a1a');
+  [36,90,144].forEach(x=>{px(k,x,0,1,5,'#0c0705');px(k,x-4,5,9,3,'#d86a28');px(k,x-3,8,7,1,'#ffe9a8');});
+  board(k,STOP.dispL,STOP.dispR,'#0c0705');pitBand(k,'#120a07','#0a0605',['#6b3f2a','#4c2a1a','#1d100a'][s],'#4c2a1a');}
+// the streetcar: cream over red, 84 long, nose at the dir end
+function tram(k,x,dir,s){const m=c=>mixc(c,STOP_DUSK[s],STOP_F[s]*.75),lit=s>0,X=i=>dir>0?x+i:x+83-i,R=(i,y,w,h,c)=>px(k,dir>0?x+i:x+84-i-w,y,w,h,c);
+  R(6,25,72,1,m('#b8a070'));R(2,26,80,1,m('#d6c08e'));R(0,27,84,8,m('#f3e2b8'));R(0,35,84,1,m('#e8a020'));R(0,36,84,6,m('#c63a2e'));R(0,41,84,1,m('#8f1e22'));R(2,42,80,1,'#1d100a');R(0,27,1,15,m('#8f1e22'));R(83,27,1,15,m('#d6c08e'));
+  [10,60].forEach(i=>{R(i,43,14,1,'#1d100a');R(i+1,42,4,3,m('#3a2a2a'));R(i+9,42,4,3,m('#3a2a2a'));});
+  for(let i=3;i<80;i+=9){const door=i===12||i===57,front=i===75;R(i,28,7,door?14:6,lit?(front?'#fff2b0':'#ffc85a'):front?'#b9d4c0':'#3f6a74');R(i,28,7,1,lit?'#fff2b0':'#b9d4c0');if(door){R(i+3,28,1,14,m('#8f1e22'));R(i,35,7,1,lit?'#f0a060':'#2a4a54');}else if(lit&&!front&&hash(i,x>>6)<.5){R(i+2,31,2,3,'#5a2f1a');R(i+2,30,2,1,'#8a4e26');}}
+  R(83,38,1,2,'#fff2b0');if(lit){const hx=X(83)+dir;px(k,hx,37,1,4,'#ffc85a');px(k,hx+dir,38,2,2,'#f0a060');}
+  plotLine(k,X(40),25,X(26),21,'#1d100a');}
+// where the streetcar is: game 1 it waits at the stop, pulls out, and the next comes in; game 2 one comes in, waits, goes; game 3 they pass without stopping
+function tramX(s,t){if(s===0){const u=t%36;return u<9?20:u<17?20+Math.pow(u-9,2)*3:u<27?null:20-Math.pow(36-u,2)*1.4;}
+  if(s===1){const u=t%40;return u<7?128-Math.pow(u/7,.7)*108:u<15?20:u<23?20-Math.pow(u-15,2)*1.9:null;}
+  const u=(t+3.6)%30;return u<9?-90+u*32:null;}
+function stopLive(k,s,t){const x=tramX(s,t);if(x==null)return;k.save();k.beginPath();k.rect(3,11,174,37);k.clip();tram(k,Math.round(x),s===1?-1:1,s);k.restore();px(k,14,24,1,24,'#1d100a');px(k,12,24,5,5,mixc('#c63a2e',STOP_DUSK[s],STOP_F[s]));}
+const STOP={level:0,cand:true,name:'The Streetcar Stop',theme:'rec',dispL:[31,1,26,8,'#f3e2b8','#3a2016'],dispR:[123,1,27,8,'#2a160e','#f3e2b8'],wall:stopWall,live:stopLive};
+
+// ---------- level 1, early evening: LEAGUE NIGHT (candidate) ----------
+// A long interior window onto the other hall: thirteen lanes running away from you. Game 1 every lane is lit; game 2 the outer ones are dark; game 3 two are left.
+const LG_WOOD=['#2a160e','#4c2a1a','#7a4a2c','#a86a30','#d09848','#f0cf86','#fff2c8'],LG_VX=90,LG_VY=23,LG_N=13,LG_W=10,LG_X0=LG_VX-LG_N*LG_W/2,LG_HW=LG_N*LG_W/2;
+const lgOn=(i,s)=>s===0?true:s===1?(i>=3&&i<=9):(i===5||i===6);
+function leagueWall(k,s){const top=LG_VY-6,fl=LG_VY+6;
+  beam(k,'#1d100a','#170c08');px(k,0,10,180,42,'#2a160e');px(k,3,11,174,38,'#120a07');
+  for(let y=11;y<49;y++)for(let x=3;x<177;x++){const kc=Math.abs(x-LG_VX)/LG_HW;if(kc<=1)continue;const yc=LG_VY-6*kc,yf=LG_VY+6*kc;   // side walls
+    if(y<yc||y>=yf)continue;const v=(y-yc)/(yf-yc);px(k,x,y,1,1,v>.34&&v<.46?(s<2?'#286248':'#16382a'):v>=.46&&v<.54?(s<2?'#f3e2b8':'#8a7a60'):v>=.54&&v<.6?(s<2?'#d86a28':'#6b3f2a'):v>.92?'#1d100a':(s<1?'#5a2f1a':s<2?'#4c2a1a':'#3a2016'));}
+  // the floor: lanes to the vanishing point, each lit lane brighter toward its pins
+  for(let y=fl;y<49;y++)for(let x=3;x<177;x++){const kk=(y+.5-LG_VY)/6,u=(x+.5-LG_VX)/kk,fi=(u+LG_HW)/LG_W,i=Math.floor(fi),fr=fi-i;if(i<0||i>=LG_N){if(Math.abs(u)<LG_HW+7)px(k,x,y,1,1,'#1d100a');continue;}
+    const on=lgOn(i,s);if(fr<.12||fr>.88){px(k,x,y,1,1,on?'#1d100a':'#0c0705');continue;}
+    let L=.34+.5*Math.pow(1-(y-fl)/(49-fl),1.5)+(Math.abs(fr-.5)<.13?.14:0);if(y<fl+3&&Math.abs(fr-.5)<.3)L+=.2;if(kk>3.0&&kk<3.16)L-=.2;if(!on)L=L*.28+.03;px(k,x,y,1,1,ramp(LG_WOOD,L,x,y));}
+  // the far wall: masking units, a score light over each pair, the pin decks
+  px(k,LG_X0,top,LG_N*LG_W,12,'#1d100a');px(k,LG_X0,top,LG_N*LG_W,3,s<2?'#286248':'#16382a');px(k,LG_X0,top+3,LG_N*LG_W,1,s<2?'#f3e2b8':'#8a7a60');px(k,LG_X0,top+4,LG_N*LG_W,1,s<2?'#d86a28':'#6b3f2a');
+  for(let i=0;i<LG_N;i++){const x=LG_X0+i*LG_W,on=lgOn(i,s);px(k,x+1,top+5,LG_W-2,7,on?'#4c2a1a':'#0c0705');px(k,x+1,top+5,LG_W-2,1,on?'#ffe9a8':'#2a160e');px(k,x,top+5,1,7,'#120a07');
+    if(on){px(k,x+1,top+11,LG_W-2,1,'#f0cf86');[2,5,8].forEach(j=>{px(k,x+j-(j>5?1:0),top+7,1,4,'#fff8e8');px(k,x+j-(j>5?1:0),top+8,1,1,'#d83a2a');});[3,6].forEach(j=>{px(k,x+j,top+8,1,3,'#efe2c4');});}
+    if(i%2===1){const o2=on||lgOn(i-1,s);px(k,x-3,top+1,6,2,o2?'#1d100a':'#16382a');if(o2){px(k,x-2,top+1,2,1,'#ffc85a');px(k,x+1,top+1,1,1,'#ffc85a');px(k,x-2,top+2,4,1,'#e8a020');}}}
+  // lamps over the lanes, two rows
+  [[1.5,2]].forEach(([kc,hw])=>{for(let i=0;i<LG_N;i++){if(!lgOn(i,s))continue;const x=Math.round(LG_VX+(-LG_HW+(i+.5)*LG_W)*kc),y=Math.round(LG_VY-6*kc);if(x<5||x>174)continue;px(k,x-hw,y,2*hw+1,1,'#ffe9a8');px(k,x-hw+(hw>1?1:0),y+1,hw>1?3:2*hw+1,1,'#d86a28');}});
+  px(k,0,10,180,1,'#1d100a');px(k,0,11,3,38,'#3a2016');px(k,177,11,3,38,'#3a2016');px(k,2,11,1,38,'#b97a36');px(k,177,11,1,38,'#8a4e26');
+  px(k,0,48,180,1,'#dba552');px(k,0,49,180,3,'#4c2a1a');
+  [36,90,144].forEach(x=>{px(k,x,0,1,5,'#0c0705');px(k,x-4,5,9,3,'#d86a28');px(k,x-3,8,7,1,'#ffe9a8');});
+  board(k,LEAGUE.dispL,LEAGUE.dispR,'#0c0705');pitBand(k,'#120a07','#0a0605','#1d100a','#4c2a1a');}
+// what moves: a ball goes down one lit lane at a time, and that lane's pins go and come back
+function leagueLive(k,s,t){if(t<.01)return;const lanes=[];for(let i=0;i<LG_N;i++)if(lgOn(i,s))lanes.push(i);const per=3.6,n=Math.floor(t/per),u=(t%per)/per,i=lanes[Math.floor(hash(n,31)*lanes.length)],uf=-LG_HW+(i+.35+hash(n,32)*.3)*LG_W,top=LG_VY-6;
+  if(u<.55){const kk=4.3-(4.3-1.05)*Math.pow(u/.55,.8),x=Math.round(LG_VX+uf*kk),y=Math.round(LG_VY+6*kk),r=kk>3?2:kk>1.7?1:0,col=['#c63a2e','#286248','#2a160e'][n%3];if(y<48&&x>3&&x<176){if(r>1){px(k,x-1,y-5,3,5,col);px(k,x-2,y-4,5,3,col);px(k,x-1,y-4,1,1,'#ffd9b0');}else if(r){px(k,x-1,y-2,2,2,col);}else px(k,x,y-1,1,1,col);}}
+  else if(u<.9){const x=LG_X0+i*LG_W;px(k,x+1,top+6,LG_W-2,5,'#4c2a1a');if(u>.75)px(k,x+1,top+7,LG_W-2,1,'#b97a36');}}
+const LEAGUE={level:0,cand:true,name:'League Night',theme:'rec',dispL:[31,1,26,8,'#f3e2b8','#3a2016'],dispR:[123,1,27,8,'#2a160e','#f3e2b8'],wall:leagueWall,live:leagueLive};
+
+// ---------- level 2, night: FIRST SNOW (candidate) ----------
+// A four-pane window onto the side street, one street lamp outside it. It snows harder each game: the car goes under, the tracks fill, the houses go dark, the drift climbs the glass.
+const SNOW_SKY=['#081030','#0c1c44','#102e58','#14465e','#1c5e6e','#2a7a84'],SNOW_G=['#141a44','#1c2550','#2c3a74','#445a9e','#7c93d6','#cfd8f6','#f2f6ff'];
+const SNOW_PANES=[[3,42],[47,42],[91,42],[135,42]],SNOW_LAMP=[66,14];
+const SNOW_HOUSES=[[5,34,29,0],[148,26,31,1]];
+function snowPine(k,x,base,h,s){px(k,x,base-2,1,2,'#05071a');for(let j=0;j<h-2;j++){const y=base-h+j,hw=1+Math.floor((j%5)*.7+j/h*2.6),edge=j%5===4;px(k,x-hw,y,2*hw+1,1,edge?'#05071a':'#0a1838');if(j%5===0&&j>0){px(k,x-hw-1,y,2*hw+2+(s>1?1:0),1,s?'#cfd8f6':'#445a9e');if(s>1)px(k,x-hw,y+1,hw+1,1,'#7c93d6');}}px(k,x,base-h-1,1,2,s?'#f2f6ff':'#445a9e');}
+function snowHouse(k,x,w,e,side,s,lit){const cap=1+s,ph=Math.round(w*.3);
+  if(side){px(k,x-1,e-6,w+2,6,'#0a0d28');px(k,x-1,e-6-cap,w+2,cap+1,'#cfd8f6');px(k,x-1,e-6-cap,w+2,1,'#f2f6ff');px(k,x+w-8,e-10-cap,4,5,'#0a0d28');px(k,x+w-9,e-11-cap,6,1+(s>0),'#f2f6ff');}
+  else for(let j=0;j<=ph;j++){const hw=Math.round((w/2+1)*j/ph),y=e-ph+j;px(k,x+w/2-hw,y,2*hw,1,'#0b0f2c');px(k,x+w/2-hw-1,y-cap,Math.min(hw+1,3+cap),cap+1,'#f2f6ff');px(k,x+w/2+hw+1-Math.min(hw+1,3+cap),y-cap,Math.min(hw+1,3+cap),cap+1,'#cfd8f6');}
+  px(k,x,e,w,40-e,'#0b0f2c');px(k,x,e,w,1,'#05071a');px(k,x,e+1,1,39-e,'#141a44');
+  [[x+4,e+3],[x+w-9,e+3],[x+(w>>1)-2,e-5]].forEach(([wx,wy],i)=>{if(i===2&&side)return;const on=lit.includes(i);px(k,wx,wy,5,4,on?'#ffd23f':'#141a44');px(k,wx+2,wy,1,4,on?'#b8901c':'#0b0f2c');if(on)px(k,wx,wy,5,1,'#fff2b0');px(k,wx-1,wy+4,7,1,s?'#cfd8f6':'#2c3a74');});}
+function snowWall(k,s){const lx=SNOW_LAMP[0],ly=SNOW_LAMP[1],cone=(x,y)=>y>ly+2&&Math.abs(x-lx)<3+(y-ly-2)*.72;
+  beam(k,'#04050f');px(k,0,10,180,42,'#05071a');
+  fillL(k,3,11,174,29,SNOW_SKY,(x,y)=>Math.pow((y-11)/27,1.2)*.9*(s===2?.8:1)+(cone(x,y)?.2:0)+.12*Math.max(0,1-Math.hypot(x-lx,(y-ly)*1.2)/20));
+  [[44,39,14],[52,40,21],[84,39,12],[96,40,18],[106,39,25],[116,40,15],[126,39,20],[138,40,13],[143,39,9]].forEach(([x,b,h])=>snowPine(k,x,b,h,s));
+  SNOW_HOUSES.forEach(([x,w,e,side],i)=>snowHouse(k,x,w,e,side,s,[[[0,1,2],[0,1]],[[1,2],[0]],[[2],[]]][s][i]));
+  // the ground: snow, lit under the lamp; the road is two tracks until they fill
+  fillL(k,3,39,174,10,SNOW_G,(x,y)=>{let L=.68+(y-39)*.004+(s===2?.03:0);const d=Math.hypot((x-lx)/34,(y-43)/6);if(d<1)L+=.48*(1-d);
+    const tr=42.6+(x-90)*.02;if(s<2&&(Math.abs(y-tr)<.6||Math.abs(y-tr-3)<.6))L-=s?.09:.22;return L;});
+  px(k,3,39,174,1,'#445a9e');
+  for(let y=40;y<48;y++)for(let x=lx-20;x<lx+21;x++){const d=Math.hypot((x-lx)/20,(y-43)/4.5);if(d<1&&thr(x,y)<(1-d)*.6)px(k,x,y,1,1,d<.45?'#fff2b0':'#ffe09a');}
+  // the lamp, close to the glass
+  px(k,lx+11,ly,1,34,'#05071a');px(k,lx+12,ly,1,34,'#1c2550');px(k,lx+10,46,4,1,'#05071a');px(k,lx-1,ly-1,13,1,'#05071a');px(k,lx-4,ly,9,2,'#05071a');px(k,lx-4,ly-1-Math.min(s,1),9,1+Math.min(s,1),'#f2f6ff');px(k,lx-3,ly+2,7,1,'#fff2b0');px(k,lx-2,ly+3,5,1,'#ffd23f');
+  // the car: clear, then capped, then a mound
+  {const x=98,y=46,w=30;if(s<2){car(k,x,y,w,'#1c2550','#445a9e','#ff4fa8');const h=Math.round(w*.28),ch=Math.round(w*.2),cx=x+Math.round(w*.24),cw=Math.round(w*.5);
+      px(k,cx-1,y-h-ch-1-s,cw+2,1+s,'#f2f6ff');px(k,x,y-h-1,cx-x,1,'#cfd8f6');px(k,cx+cw,y-h-1,x+w-cx-cw,1,'#cfd8f6');if(s){px(k,x+1,y-h-2,cx-x-1,1,'#f2f6ff');px(k,cx+cw,y-h-2,x+w-cx-cw-1,1,'#f2f6ff');px(k,cx+2,y-h-ch+1,cw-4,1,'#cfd8f6');px(k,x-2,y-1,w+4,2,'#cfd8f6');}}
+    else for(let i=-4;i<w+4;i++){const h=Math.round(2+7*Math.exp(-Math.pow((i-14)/7,2))+4*Math.exp(-Math.pow((i-14)/15,4)));px(k,x+i,y+1-h,1,h,'#cfd8f6');px(k,x+i,y+1-h,1,i<14?2:1,'#f2f6ff');if(i>17&&h>3)px(k,x+i,y+3-h,1,h-3,'#7c93d6');}}
+  // snow on the glass: the corners of each pane, and the sill
+  SNOW_PANES.forEach(([x0,w],p)=>{const r=[0,6,11][s];for(let i=0;i<r;i++){const h=Math.round((r-Math.sqrt(r*r-(r-i)*(r-i)))*.8);for(const X of [x0+i,x0+w-1-i]){px(k,X,48-h-1,1,h+1,'#cfd8f6');px(k,X,48-h-1,1,1,'#f2f6ff');}}
+    for(let x=x0;x<x0+w;x++){const h=[1,2,4][s]+(s?Math.round(Math.sin(x*.3+p)*.7+.5):0);px(k,x,48-h,1,h,'#cfd8f6');px(k,x,48-h,1,1,'#f2f6ff');}});
+  px(k,0,10,180,1,'#05071a');px(k,0,11,3,37,'#05071a');px(k,177,11,3,37,'#05071a');px(k,2,11,1,37,'#1c2550');[45,89,133].forEach(x=>{px(k,x,11,2,37,'#05071a');px(k,x+1,11,1,37,'#1c2550');});
+  px(k,0,48,180,1,'#2c3a74');px(k,0,49,180,3,'#0c1030');
+  px(k,90,0,1,5,'#020308');px(k,86,5,9,3,'#1d2558');
+  board(k,SNOW.dispL,SNOW.dispR,'#020308');pitBand(k,'#04050f','#020308','#04050f','#141a44');}
+function snowLive(k,s,t){k.save();k.beginPath();SNOW_PANES.forEach(([x,w])=>k.rect(x,11,w,37));k.clip();const n=[30,58,100][s],lx=SNOW_LAMP[0],ly=SNOW_LAMP[1];
+  for(let i=0;i<n;i++){const sp=4+hash(i,1)*7,y=11+((hash(i,2)*37+t*sp)%37),x=Math.round(3+((hash(i,3)*174+Math.sin(t*.6+i)*2.5+t*(s>1?3:1))%174+174)%174),near=i%4===0,inC=y>ly+2&&Math.abs(x-lx)<3+(y-ly-2)*.72;
+    px(k,x,Math.round(y),near&&s>0?2:1,1,inC?'#fff2b0':near?'#f2f6ff':i%3?'#7c93d6':'#cfd8f6');}
+  k.restore();}
+const SNOW={level:1,cand:true,name:'First Snow',theme:'night',dispL:[31,1,18,8,'#0a1a2a','#3fe0ff'],dispR:[123,1,28,8,'#0a1a2a','#3fe0ff'],wall:snowWall,live:snowLive};
+
+// ---------- level 2, night: THE ARCADE (candidate) ----------
+// The arcade corner with the house lights down: six cabinets. Game 4 all six are running; game 5 three; game 6 one, and one that should be off.
+const CABS=[[5,13,'#3fe0ff'],[34,15,'#ff4fa8'],[63,12,'#ffd23f'],[92,15,'#3fe0ff'],[121,13,'#ff4fa8'],[150,14,'#ffd23f']],CAB_W=25;
+const cabOn=(i,s)=>s===0?1:s===1?(i===0||i===2||i===5?1:0):i===3?1:i===1?2:0,cabCol=(i,s)=>cabOn(i,s)===2?'#5cff9a':CABS[i][2];
+function arcadeWall(k,s){
+  beam(k,'#04050f');px(k,0,10,180,42,'#05071a');px(k,3,11,174,38,'#070a20');
+  px(k,3,44,174,5,'#05071a');for(let y=44;y<49;y++)for(let x=3;x<177;x++){const q=hash(x*3+1,y*7+2);if(q<.06)px(k,x,y,1,1,q<.02?'#3a1648':q<.04?'#0e3a4a':'#1c2550');}
+  CABS.forEach(([x,top],i)=>{const on=cabOn(i,s),col=cabCol(i,s),dd=mixc(col,'#05071a',.78);   // the light each running screen throws on the wall
+    if(on)for(let y=11;y<44;y++)for(let X=x-8;X<x+CAB_W+8;X++){if(X<3||X>176)continue;const d=Math.hypot((X-x-12)/20,(y-top-10)/16);if(d<1&&thr(X,y)<(1-d)*.7)px(k,X,y,1,1,dd);}});
+  CABS.forEach(([x,top],i)=>{const on=cabOn(i,s),col=cabCol(i,s),dim=mixc(col,'#05071a',.5),dd=mixc(col,'#05071a',.75);
+    px(k,x,top,CAB_W,48-top,'#0b0f2c');px(k,x,top,1,48-top,'#141a44');px(k,x+CAB_W-1,top,1,48-top,'#05071a');
+    px(k,x-1,top,CAB_W+2,5,'#05071a');px(k,x,top+1,CAB_W,3,on?col:'#141a44');if(on){px(k,x,top+1,CAB_W,1,'#f2f6ff');px(k,x,top+3,CAB_W,1,dim);}else px(k,x,top+1,CAB_W,1,'#1c2550');
+    px(k,x+1,top+5,CAB_W-2,15,'#020308');px(k,x+3,top+6,CAB_W-6,12,on?'#05071a':'#0a0d28');if(on){px(k,x+2,top+5,CAB_W-4,1,dd);px(k,x+2,top+18,CAB_W-4,1,dd);px(k,x+2,top+5,1,14,dd);px(k,x+CAB_W-3,top+5,1,14,dd);}else{px(k,x+4,top+7,6,1,'#141a44');px(k,x+4,top+8,2,1,'#141a44');}
+    px(k,x-1,top+20,CAB_W+2,1,on?dim:'#2c3a74');px(k,x-1,top+21,CAB_W+2,2,'#141a44');px(k,x+6,top+18,1,2,'#7c93d6');px(k,x+5,top+17,3,1,on?'#ff4fa8':'#445a9e');px(k,x+14,top+21,2,1,on?'#ffd23f':'#2c3a74');px(k,x+18,top+21,2,1,on?'#3fe0ff':'#2c3a74');
+    px(k,x+1,top+23,CAB_W-2,1,'#05071a');px(k,x+3,top+25,CAB_W-6,1,on?dim:'#141a44');px(k,x+3,top+27,CAB_W-6,1,on?dd:'#10163a');
+    px(k,x+8,top+29,9,5,'#05071a');px(k,x+10,top+30,2,3,on?'#ffd23f':'#1c2550');px(k,x+13,top+30,2,3,on?'#ffd23f':'#1c2550');
+    if(on)for(let y=44;y<49;y++)for(let X=x-7;X<x+CAB_W+7;X++){if(X<3||X>176)continue;const d=Math.hypot((X-x-12)/19,(y-46.5)/3.2);if(d<1&&thr(X,y)<(1-d)*.9&&(y>47||X<x||X>=x+CAB_W))px(k,X,y,1,1,d<.5?dim:dd);}
+    if(on){px(k,x+1,47,CAB_W-2,1,dd);}
+    else{const l=i>0&&cabOn(i-1,s),r=i<5&&cabOn(i+1,s);if(l)px(k,x,top+5,1,43-top,mixc(cabCol(i-1,s),'#05071a',.6));if(r)px(k,x+CAB_W-1,top+5,1,43-top,mixc(cabCol(i+1,s),'#05071a',.6));}});
+  px(k,0,10,180,1,'#05071a');px(k,0,11,3,38,'#04050f');px(k,177,11,3,38,'#04050f');px(k,2,11,1,38,'#141a44');px(k,177,11,1,38,'#141a44');px(k,0,49,180,1,'#1c2550');px(k,0,50,180,2,'#0c1030');
+  px(k,90,0,1,5,'#020308');px(k,86,5,9,3,'#1d2558');
+  board(k,ARCADE.dispL,ARCADE.dispR,'#020308');pitBand(k,'#04050f','#020308','#04050f','#141a44');}
+// the screens: six different pictures, none of them a game anyone made
+function arcadeLive(k,s,t){CABS.forEach(([x,top],i)=>{const on=cabOn(i,s);if(!on)return;const col=cabCol(i,s),dim=mixc(col,'#05071a',.5),sx=x+3,sy=top+6,W=CAB_W-6,H=12,P=(a,b,w,h,c)=>{a=Math.round(a);b=Math.round(b);if(a<0||b<0||a>=W||b>=H)return;px(k,sx+a,sy+b,Math.min(w,W-a),Math.min(h,H-b),c);};
+    if(on===2){for(let b=0;b<H;b++)for(let a=0;a<W;a++){const q=hash(a+Math.floor(t*9)*17,b*5+i);if(q<.3)P(a,b,1,1,q<.06?'#d8ffe8':q<.16?'#5cff9a':'#145a3a');}return;}
+    if(i===0){for(let j=0;j<12;j++){const a=hash(j,41)*6.283,r=((hash(j,42)*10+t*4)%10);P(W/2+Math.cos(a)*r*1.1,H/2+Math.sin(a)*r*.7,r>6?2:1,1,r>4?'#f2f6ff':col);}}
+    else if(i===1){for(let a=1;a<W-1;a+=3){const h=2+Math.round((Math.sin(t*2+a*1.3)*.5+.5)*8);P(a,H-h,2,h,dim);P(a,H-h,2,1,col);}}
+    else if(i===2){P(0,5,W,1,col);for(let j=-4;j<=4;j++)for(let b=6;b<H;b++)P(W/2-.5+j*(b-5)*.8,b,1,1,dim);P(0,6+Math.floor((t*6)%6),W,1,dim);for(let d=-3;d<=3;d++)P(W/2+d,4-Math.round(Math.sqrt(9-d*d)),1,Math.round(Math.sqrt(9-d*d))+1,d*d>4?'#ff4fa8':'#ffd23f');}
+    else if(i===3){const r=1+Math.floor((t*3)%5);for(const rr of [r,r+5])for(let a=-rr;a<=rr;a++){const b=Math.round((rr-Math.abs(a))*.6);P(W/2+a,H/2-b,1,1,col);P(W/2+a,H/2+b,1,1,col);}P(W/2-1,H/2,2,1,'#f2f6ff');}
+    else if(i===4){const o=Math.floor(t*4);for(let b=0;b<H;b+=2)for(let a=1;a<W-1;a+=2)if(((a>>1)+(b>>1)+o)%4===0)P(a,b,2,2,((a>>1)+o)%3?dim:col);}
+    else{P(0,H/2,W,1,dim);for(let a=0;a<W;a++)P(a,H/2+Math.sin(a*.5+t*3)*4*Math.sin(t*.7+1.2),1,1,col);}});
+  if(s===2&&t%7>6.6)px(k,CABS[1][0],CABS[1][1]+1,CAB_W,3,'#141a44');}
+const ARCADE={level:1,cand:true,name:'The Arcade',theme:'night',dispL:[31,1,18,8,'#0a1a2a','#3fe0ff'],dispR:[123,1,28,8,'#0a1a2a','#3fe0ff'],wall:arcadeWall,live:arcadeLive};
+
+// ---------- the slots: four levels. Levels 1 and 2 have two kept looks and two candidates for the third; levels 3 and 4 have their three.
+// DROPPED is the two Josh did not pick in round two and TODAY is the game's four current looks: both kept only to compare ----------
 const LEVELS=[{tag:'early evening',theme:'rec'},{tag:'night',theme:'night'},{tag:'strange',theme:'computer'},{tag:'stranger',theme:'arrival'}];
 const TODAY=[{level:0,name:'The Rec Room',theme:'rec',game:1},{level:1,name:'After Close',theme:'night',game:1},{level:2,name:'The Computer',theme:'computer',game:1},{level:3,name:'Arrival',theme:'arrival',game:1}];
-const SLOTS=[[LOUNGE,SUNSET,MURAL],[LOT,NEONRAIN,FAIR],[CRT,TANK,FIELD],[TOWN,ECLIPSE,ORBIT]];
-const ORDER=[];SLOTS.forEach((row,l)=>row.forEach((k,i)=>{if(k){k.alt=i;ORDER.push(k);}}));
+const SLOTS=[[LOUNGE,SUNSET,STOP,LEAGUE],[LOT,NEONRAIN,SNOW,ARCADE],[CRT,TANK,FIELD],[TOWN,ECLIPSE,ORBIT]],DROPPED=[MURAL,FAIR];
+const ORDER=[];SLOTS.forEach(row=>row.forEach(k=>ORDER.push(k)));
+const cands=l=>SLOTS[l].filter(k=>k.cand),kept=l=>SLOTS[l].filter(k=>!k.cand);
 
 // a new look's still background for one game: the game's own floor for that level, with the new wall over rows 0 to 67
 function studyBg(look,o,cm,s){const key='study'+look.name+s;if(o.bg[key])return o.bg[key];const k=mk(LW,LH),q=k.getContext('2d');q.drawImage(getBg(o,cm).cv,0,0);if(look.floor)look.floor(q,o,cm,s);look.wall(q,s);return o.bg[key]={cv:k};}
@@ -771,37 +926,45 @@ function scene(ctx,look,s,t,isStill){c=ctx;still=isStill;lastT=t*1000;const cm=C
 
 // ---------- the page ----------
 const $=id=>document.getElementById(id),cv=$('lane'),ctx=cv.getContext('2d'),grid=$('grid');
-const st={i:0,s:0,all:false,today:false,t0:performance.now()};
-let picks=[];try{picks=(JSON.parse(localStorage.getItem('backdrops-picks'))||[]).filter(n=>ORDER.some(k=>k.name===n));}catch(_){}
-{const h=new URLSearchParams(location.hash.slice(1));if(h.has('look'))st.i=clamp(+h.get('look')||0,0,ORDER.length-1);if(h.has('game'))st.s=clamp((+h.get('game')||1)-1,0,2);st.all=h.has('all');st.today=h.has('today');}
-const shown=()=>st.today?TODAY[ORDER[st.i].level]:ORDER[st.i];
+const st={i:0,s:0,all:false,today:false,page:0,drop:-1,t0:performance.now()};
+// the picks: at most one candidate for each open slot
+let picks=[];try{picks=(JSON.parse(localStorage.getItem('backdrops-picks-3'))||[]).filter(n=>ORDER.some(k=>k.cand&&k.name===n));}catch(_){}
+{const h=new URLSearchParams(location.hash.slice(1));if(h.has('look'))st.i=clamp(+h.get('look')||0,0,ORDER.length-1);if(h.has('game'))st.s=clamp((+h.get('game')||1)-1,0,2);st.all=h.has('all');st.today=h.has('today');if(h.has('page'))st.page=h.get('page')==='2'?1:0;}
+const shown=()=>st.drop>=0?DROPPED[st.drop]:st.today?TODAY[ORDER[st.i].level]:ORDER[st.i];
 function fit(){const box=cv.parentElement.getBoundingClientRect();const s=Math.max(.5,Math.min((box.width-16)/LW,box.height/LH));cv.style.width=Math.floor(LW*s)+'px';cv.style.height=Math.floor(LH*s)+'px';if(st.all)paintGrid();}
-const TH=118,off=mk(LW,LH),offc=off.getContext('2d');
-function buildGrid(){grid.innerHTML=SLOTS.map((row,l)=>`<div class="row"><span><b>LEVEL ${l+1}</b> ${LEVELS[l].tag.toUpperCase()}</span><div class="cells">${row.map(k=>`<button type="button" class="cell" data-i="${ORDER.indexOf(k)}"><canvas width="${LW}" height="${TH}"></canvas><i>${k.name}</i></button>`).join('')}</div></div>`).join('');
-  grid.querySelectorAll('button.cell').forEach(b=>b.addEventListener('click',()=>{st.i=+b.dataset.i;st.all=st.today=false;st.t0=performance.now();sync();}));}
-function paintGrid(){const box=grid.getBoundingClientRect(),w=Math.floor(Math.min((box.width-16-12)/3,((box.height-15)/4-26)*LW/TH)),h=Math.round(w*TH/LW);
+// the overview, two pages: levels 1 and 2 (the kept two, then the two candidates, for each), and levels 3 and 4
+const TH=84,off=mk(LW,LH),offc=off.getContext('2d');
+function buildGrid(){const cell=k=>`<button type="button" class="cell${k.cand?' cand':''}" data-i="${ORDER.indexOf(k)}"><canvas width="${LW}" height="${TH}"></canvas><i>${k.name}</i></button>`,row=(label,L)=>`<div class="row"><span>${label}</span><div class="cells">${L.map(cell).join('')}</div></div>`;
+  grid.innerHTML=st.page?[2,3].map(l=>row(`<b>LEVEL ${l+1}</b> ${LEVELS[l].tag.toUpperCase()} · KEPT`,SLOTS[l])).join('')
+    :[0,1].map(l=>row(`<b>LEVEL ${l+1}</b> ${LEVELS[l].tag.toUpperCase()} · KEPT`,kept(l))+row(`<b>LEVEL ${l+1}</b> CANDIDATES · PICK ONE`,cands(l))).join('')+`<div class="drop">DROPPED${DROPPED.map((k,i)=>`<button type="button" data-d="${i}">${k.name}</button>`).join('')}</div>`;
+  grid.dataset.page=st.page;
+  grid.querySelectorAll('button.cell').forEach(b=>b.addEventListener('click',()=>{st.i=+b.dataset.i;st.drop=-1;st.all=st.today=false;st.t0=performance.now();sync();}));
+  grid.querySelectorAll('.drop button').forEach(b=>b.addEventListener('click',()=>{st.drop=+b.dataset.d;st.all=st.today=false;st.t0=performance.now();sync();}));}
+function paintGrid(){if(+grid.dataset.page!==st.page)buildGrid();const box=grid.getBoundingClientRect(),cols=st.page?3:2,rows=st.page?2:4,w=Math.floor(Math.min((box.width-16-6*(cols-1))/cols,((box.height-(st.page?0:27)-5*(rows-1))/rows-29)*LW/TH)),h=Math.round(w*TH/LW);
   grid.querySelectorAll('.cell').forEach(el=>{const k=el.querySelector('canvas');k.style.width=w+'px';k.style.height=h+'px';const look=ORDER[+el.dataset.i];scene(offc,look,st.s,0,true);k.getContext('2d').drawImage(off,0,0);
-    el.classList.toggle('cur',+el.dataset.i===st.i);el.classList.toggle('pk',picks.includes(look.name));});}
-// the picks log: four short lines on screen; Copy gives the same with the ones not picked
-const picked=l=>SLOTS[l].filter(k=>picks.includes(k.name)).map(k=>k.name);
-function logText(full){const L=SLOTS.map((row,l)=>(full?`Level ${l+1} (${LEVELS[l].tag}): `:`L${l+1} `)+(picked(l).join(', ')||'-'));
-  if(!full)return L.join('\n');const no=ORDER.filter(k=>!picks.includes(k.name)).map(k=>k.name);
-  return['Backdrop Study, round two: picks ('+picks.length+' of 12)',...L,'Not picked: '+(no.join(', ')||'-')].join('\n');}
-function sync(){const look=shown(),l=look.level;document.body.dataset.stage=st.all?'rec':look.theme;
+    el.classList.toggle('cur',st.drop<0&&+el.dataset.i===st.i);el.classList.toggle('pk',picks.includes(look.name));});}
+// the log: which candidate is picked for each open slot. Two short lines on screen; Copy gives the whole state
+const pickOf=l=>cands(l).find(k=>picks.includes(k.name));
+function logText(full){if(!full)return[0,1].map(l=>`L${l+1} THIRD LOOK\n  ${pickOf(l)?pickOf(l).name:'-'}`).join('\n');
+  return['Backdrop Study, round three: the third look for levels 1 and 2',
+    ...[0,1].map(l=>{const p=pickOf(l),rest=cands(l).filter(k=>k!==p).map(k=>k.name).join(', ');return`Level ${l+1} (${LEVELS[l].tag}) third look: ${p?p.name+' (not picked: '+rest+')':'none picked (candidates: '+rest+')'}`;}),
+    ...SLOTS.map((row,l)=>`Level ${l+1} kept: ${kept(l).map(k=>k.name).join(', ')}`),'Dropped in round two: '+DROPPED.map(k=>k.name).join(', ')].join('\n');}
+function sync(){const look=shown(),l=look.level,drop=st.drop>=0;document.body.dataset.stage=st.all?'rec':look.theme;
   ['today','pick'].forEach(id=>$(id).hidden=st.all);document.querySelector('.ttl').hidden=st.all;$('log').hidden=$('copy').hidden=!st.all;
-  $('slot').innerHTML=`LEVEL ${l+1} · ${LEVELS[l].tag.toUpperCase()} · <b>${st.today?'IN THE GAME TODAY':(look.alt+1)+' OF 3'}</b>`;
-  $('name').textContent=look.name;$('today').classList.toggle('on',st.today);
-  const on=picks.includes(look.name);$('pick').textContent=on?'Picked':'Pick';$('pick').classList.toggle('on',on);$('pick').style.visibility=st.today?'hidden':'visible';
+  $('slot').innerHTML=`LEVEL ${l+1} · ${LEVELS[l].tag.toUpperCase()} · <b>${drop?'DROPPED':st.today?'IN THE GAME TODAY':look.cand?'CANDIDATE':'KEPT'}</b>`;
+  $('name').textContent=look.name;$('today').classList.toggle('on',st.today);$('today').style.visibility=drop?'hidden':'visible';
+  const on=picks.includes(look.name);$('pick').textContent=on?'Picked':'Pick';$('pick').classList.toggle('on',on);$('pick').style.visibility=look.cand&&!st.today&&!drop?'visible':'hidden';
   $('log').textContent=logText(false);
   document.querySelectorAll('#games button').forEach(b=>{const s=+b.dataset.s;b.textContent=st.all?'Game '+(s+1)+' of 3':'Game '+(l*3+s+1);b.classList.toggle('on',s===st.s);});
-  $('all').textContent=st.all?'Back':'All twelve';$('all').classList.toggle('on',st.all);grid.hidden=!st.all;
-  $('prev').style.visibility=$('next').style.visibility=st.all?'hidden':'visible';
+  $('all').textContent=st.all?'Back':'Overview';$('all').classList.toggle('on',st.all);grid.hidden=!st.all;
+  $('prev').setAttribute('aria-label',st.all?'Levels 1 and 2':'Previous backdrop');$('next').setAttribute('aria-label',st.all?'Levels 3 and 4':'Next backdrop');
+  $('prev').style.visibility=st.all&&!st.page?'hidden':'visible';$('next').style.visibility=st.all&&st.page?'hidden':'visible';
   if(st.all)paintGrid();}
-function step(d){st.i=(st.i+d+ORDER.length)%ORDER.length;st.today=false;st.t0=performance.now();sync();}
+function step(d){if(st.all){st.page=d>0?1:0;sync();return;}if(st.drop>=0)st.drop=-1;else st.i=(st.i+d+ORDER.length)%ORDER.length;st.today=false;st.t0=performance.now();sync();}
 $('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
-$('all').addEventListener('click',()=>{st.all=!st.all;st.today=false;sync();});
+$('all').addEventListener('click',()=>{st.all=!st.all;st.today=false;if(st.all){st.page=st.drop<0&&ORDER[st.i].level>1?1:0;}else st.drop=-1;sync();});
 $('today').addEventListener('click',()=>{st.today=!st.today;st.t0=performance.now();sync();});
-$('pick').addEventListener('click',()=>{const n=ORDER[st.i].name,i=picks.indexOf(n);if(i<0)picks.push(n);else picks.splice(i,1);try{localStorage.setItem('backdrops-picks',JSON.stringify(picks));}catch(_){}sync();});
+$('pick').addEventListener('click',()=>{const k=ORDER[st.i];if(!k.cand)return;const had=picks.includes(k.name);picks=picks.filter(n=>!cands(k.level).some(c=>c.name===n));if(!had)picks.push(k.name);try{localStorage.setItem('backdrops-picks-3',JSON.stringify(picks));}catch(_){}sync();});
 $('copy').addEventListener('click',async()=>{const text=logText(true);let ok=false;try{await navigator.clipboard.writeText(text);ok=true;}catch(_){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy');}catch(e){}ta.remove();}
   $('copy').textContent=ok?'Copied':'Failed';setTimeout(()=>{$('copy').textContent='Copy';},1200);});
 document.querySelectorAll('#games button').forEach(b=>b.addEventListener('click',()=>{st.s=+b.dataset.s;st.t0=performance.now();sync();}));
@@ -809,7 +972,7 @@ cv.addEventListener('click',()=>step(1));
 window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if('123'.includes(e.key)){st.s=+e.key-1;sync();}});
 window.addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',()=>requestAnimationFrame(fit));
 function frame(now){if(!st.all)scene(ctx,shown(),st.s,(now-st.t0)/1000,false);requestAnimationFrame(frame);}
-window.STUDY={st,sync,scene,ORDER,TODAY,logText,picks};   // for the screenshot script
+window.STUDY={st,sync,scene,ORDER,TODAY,DROPPED,logText,get picks(){return picks;}};   // for the screenshot script
 buildGrid();sync();fit();requestAnimationFrame(frame);
 </script>
 </body>
