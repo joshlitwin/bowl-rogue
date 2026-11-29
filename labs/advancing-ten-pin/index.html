@@ -168,8 +168,17 @@ body[data-toast=low] .toast{top:58%}   /* ?toast=low: the score card sits on the
 .seg button{flex:1;border:0;background:transparent;padding:9px 10px;font-size:13px;font-weight:700}
 .seg button[aria-pressed="true"]{background:var(--chalk);color:var(--ink)}
 #throw{flex:1;border:3px solid var(--go);border-radius:4px;background:transparent;color:var(--chalk);font-family:var(--display);font-size:24px;font-weight:400;letter-spacing:.08em;min-height:52px;box-shadow:0 4px 0 rgba(0,0,0,.45)}
-#swap{flex:none;width:78px;border:3px solid var(--panel);border-radius:4px;background:transparent;padding:0 4px;display:flex;align-items:center;justify-content:space-between;gap:4px}#swap[hidden]{display:none}#swap img{image-rendering:pixelated}
-#swap img.on{width:36px;height:36px;padding:2px;border:2px solid var(--coin);border-radius:50%}#swap img.off{width:20px;height:20px;opacity:.45}#swap:disabled{opacity:.35}
+/* in hand: framed in gold with its name under it (tap: both balls' cards). The hook: the other ball at full colour in a cradle (tap: it goes in your hand) */
+#hand{flex:none;width:54px;border:3px solid var(--coin);border-radius:4px;background:transparent;padding:1px 0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--chalk)}#hand[hidden]{display:none}
+#hand img{width:32px;height:32px;image-rendering:pixelated}#hand span{font:400 10px/1 var(--display);letter-spacing:.03em;white-space:nowrap}
+#swap{flex:none;width:42px;margin-left:-4px;border:3px solid var(--panel);border-radius:4px;background:transparent;padding:0;display:grid;place-items:center}#swap[hidden]{display:none}
+#swap i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--panel);box-shadow:inset 0 0 0 2px var(--dim),inset 0 -4px 0 rgba(0,0,0,.25)}#swap img{width:24px;height:24px;image-rendering:pixelated}#swap:disabled{opacity:.5}
+/* Brake (gear): a button, once a game. Pressed: gold, and every pin shows a wedge. Used: greyed out */
+#brake{flex:none;width:46px;border:3px solid var(--panel);border-radius:4px;background:transparent;display:grid;place-items:center;padding:0}#brake[hidden]{display:none}#brake img{width:33px;height:33px;image-rendering:pixelated}
+#brake[aria-pressed=true]{border-color:var(--coin);background:var(--coin)}#brake:disabled{opacity:.5}#brake.spent{opacity:.3}#brake.spent img{filter:grayscale(1)}
+.lanepeek.balls{flex-direction:column;align-items:stretch;gap:7px}.lanepeek.balls>div{display:flex;align-items:center;gap:8px}.lanepeek.balls>div+div{padding-top:7px;border-top:2px solid var(--panel)}.lanepeek.balls h3,.lanepeek.balls p{white-space:normal}
+.pinfo p.repl{margin-top:4px;color:var(--coin);white-space:nowrap}.pinfo p.repl img.gl{margin:-2px 4px 0 3px;box-shadow:none;border-radius:50%}.strip p.repl{margin:2px 0 0;color:var(--coin)}.strip p.repl img.gl{margin:-2px 4px 0 3px;box-shadow:none}
+.shelf .ballb img,.r.kit .ballb img{border-radius:50%}
 #next{flex:none;width:52px;border:3px solid var(--panel);border-radius:4px;background:transparent;display:grid;place-items:center;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}#next img{width:33px;height:36px;image-rendering:pixelated;pointer-events:none}#next[aria-pressed=true]{border-color:var(--coin)}#next:disabled{opacity:.35}
 #throw.live{background:var(--go);color:var(--go-ink)}
 #throw:disabled{background:transparent;border-color:var(--panel);color:transparent;box-shadow:none}
@@ -791,7 +800,7 @@ body:not([data-stage="rec"]) .eg .nextgo{box-shadow:inset 0 0 0 2px var(--dim)}
 </div>
 <p class="hint" id="hint"></p>
 <div class="controls">
-  <button id="swap" type="button" hidden aria-label="Swap balls"></button><button id="throw" type="button">THROW</button><button id="next" type="button" aria-pressed="false" aria-label="Hold to see the next ball: where the pins will stand and what they will be worth if you miss them"><img alt=""></button>
+  <button id="hand" type="button" hidden aria-expanded="false"></button><button id="swap" type="button" hidden aria-label="Swap balls"></button><button id="throw" type="button">THROW</button><button id="brake" type="button" hidden aria-pressed="false"></button><button id="next" type="button" aria-pressed="false" aria-label="Hold to see the next ball: where the pins will stand and what they will be worth if you miss them"><img alt=""></button>
 </div>
 <div class="sheet" id="elsewhere" hidden><div class="box"><h2>Playing in another tab</h2><div class="row"><button class="main" id="playHere" type="button">Play here</button></div></div></div>
 <div class="sheet" id="win" hidden><div class="box eg">
@@ -903,7 +912,7 @@ const cond=()=>!BOSS&&run&&run.cond||null;
 let BOSS=null;
 function startRange(){const a=G.L+RB+2,b=G.R-RB-2;return !BOSS||!BOSS.side?[a,b]:BOSS.side<0?[a,170]:[190,b];}
 // a full-size ball (8.5 in) and pins (4.8 in) at the same scale
-let RB=16,MB=2.2,FRIC=1.5;const BALLS={reactive:{rb:16,mb:2.2,spr:'house',band:'#ff6a5a'},drop:{rb:16,mb:2.2,spr:'house',band:'#6a6a72'},plastic:{rb:16,mb:1,spr:'light'},rush:{rb:16,mb:2.2,spr:'house',band:'#1c1210'},brake:{rb:16,mb:2.2,spr:'house',band:'#f4f0e4'},toll:{rb:16,mb:2.2,spr:'house',band:'#e8b020'},sweep:{rb:16,mb:2.2,spr:'house',band:'#9a6ad8'},seed:{rb:16,mb:2.2,spr:'house',band:'#3fae62'},house:{rb:16,mb:2.2},big:{rb:20,mb:2.2},heavy:{rb:16,mb:3.6},light:{rb:16,mb:1.5},small:{rb:13,mb:2.2}};const RP=14,MP=1,REST=.78;var RT=18,KNOCK=62;   // ten-pin: fallen pins sweep less and need a firmer hit to fall, so about one line in nine strikes, as in five-pin
+let RB=16,MB=2.2,FRIC=1.5;const BALLS={house:{rb:16,mb:2.2},big:{rb:20,mb:2.2},small:{rb:13,mb:2.2},plastic:{rb:16,mb:1},reactive:{rb:16,mb:2.2},drop:{rb:16,mb:2.2}};/* a ball only changes how it hits: its size, its weight, or what a pin it touches does */const RP=14,MP=1,REST=.78;var RT=18,KNOCK=62;   // ten-pin: fallen pins sweep less and need a firmer hit to fall, so about one line in nine strikes, as in five-pin
 let CARRY=1.5,KICK=-.9,DRIVE=0,MESS=.8;
 const POW=[{speed:400,needle:.85},{speed:500,needle:1},{speed:620,needle:1.3}];
 function rack(){return RACK.map((p,i)=>({x:p.x,y:p.y,v:p.v,vx:0,vy:0,down:false,gone:false,age:0,ang:0,bolt:!!(BOSS&&BOSS.bolt&&BOSS.bolt.includes(i))}));}
@@ -929,7 +938,7 @@ function pinR(p,rt){if(!p.down)return RP;const r=p.rt||rt;return RP+(r-RP)*Math.
 const LAB={pin:['peg','king'],pow:['tap'],ball:['reactive','drop'],gear:['livewood','deadwood','wedges','frontline','split']};
 let LABOFF=new Set();try{LABOFF=new Set(JSON.parse(localStorage.getItem('advten-lab-off')||'[]'));}catch(e){}
 const labOn=(kind,k)=>!LAB[kind].includes(k)||!LABOFF.has(kind+':'+k);
-// the shop leans to lab pieces: the first pin and power offer, one shelf ball and most gear are lab pieces when any are on
+// the shop leans to lab pieces: the first pin and power offer and most gear are lab pieces when any are on (the ball shelf does not lean: both slots draw from every open ball)
 function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
 var TUNE={front:2,splitX:2,react:20,callX:3,callLo:1,callHi:4,kingCap:40,tapX:3,cleanX:3};   // Pieces Lab tuning (bots set these)
 const gearOn=k=>typeof run!=='undefined'&&run&&run.gear&&!!run.gear[k];
@@ -1023,7 +1032,8 @@ const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=t.gx||2;if(!t.fixed&&cond()
 // how many standing Lantern pins reach p (each one: p grows 1 faster)
 const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern');return a+(n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0);},0);
 const pinY=p=>rowY(p.k)+(p.stand?30:0);
-const gv=(p,k,gear,ctx,lx)=>{const v=grow(p,k,gear,lx,ctx);return ctx&&ctx.rush?grow(Object.assign({},p,{v}),k,gear,lx,ctx):v;};
+// Rush (gear): a pin that advanced this ball grows a second time; one that stayed where it was (an Anchor, a held or blocked pin, a Slow pin waiting) grows once
+const gv=(p,k,gear,ctx,lx,stand)=>{const v=grow(p,k,gear,lx,ctx);return ctx&&ctx.rush&&(k>p.k||stand)?grow(Object.assign({},p,{v}),k,gear,lx,ctx):v;};
 const LINEY=()=>ADV.BACKY+LK()*ADV.STEP+30;
 const colX=c=>180+c*34.5,rowY=k=>ADV.BACKY+k*ADV.STEP;
 function mkPin(c,k,v,item,stand,ex){item=item||{t:'plain',lv:1};const t=PT[item.t]||{},P=pwc(item);return{P,shield:ex&&'shield' in ex?ex.shield:(P.shield||0)+(item.t==='shield'?1:0),w:ex&&ex.w||0,b:ex&&ex.b||0,stand:!!stand,x:colX(c),y:rowY(k)+(stand?30:0),c,k,v,vx:0,vy:0,down:false,gone:false,age:0,ang:0,bolt:!!(BOSS&&BOSS.boltAll),knock:t.knock||0,mass:t.mass||0,fric:t.fric||0,slot:0,item,kind:item.t==='plain'?'p5':item.t};}
@@ -1058,7 +1068,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   const lit=new Map(left.map(p=>[p,lantern(p,left)]));   // Lanterns reach from where pins stood this ball
   for(const p of left.slice().sort((a,b)=>b.k-a.k)){const t=ptOf(p),base=t.step===undefined?1:t.step,sl=pc(p,'slow')+(t.slow?1:0),w=p.w||0;
     const st0=sl>=3?0:sl?((w+1)%(sl+1)===0?base:0):base,st=ctx.brake||p.hold?0:st0*(ctx.rush?2:1);let k=p.k+st;const ex={shield:p.shield,w:w+1,b:(p.b||0)+1},lx=lit.get(p);
-    if(k>LK()){if(gear.stand&&!p.stand){kept.push(mkPin(p.c,LK(),gv(p,LK(),gear,ctx,lx),p.item,true,ex));continue;}broke.push(p);continue;}
+    if(k>LK()){if(gear.stand&&!p.stand){kept.push(mkPin(p.c,LK(),gv(p,LK(),gear,ctx,lx,true),p.item,true,ex));continue;}broke.push(p);continue;}
     while(k>p.k&&kept.some(q=>Math.hypot(colX(p.c)-q.x,rowY(k)-q.y)<30))k--;
     kept.push(mkPin(p.c,k,gv(p,k,gear,ctx,lx),p.item,false,ex));}
   if(BOSS&&BOSS.tent){const T=BOSS.tent;T.k++;if(T.k>LK())T.k=0;BOSS.posts=[{x:colX(T.c),y:rowY(T.k),r:13}];}
@@ -1066,13 +1076,14 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   let fresh;
   if(strike&&gear.home){const occ=kept.map(q=>q.x+','+q.y);fresh=START.map(([c,k])=>[c,k]).filter(([c,k])=>!kept.some(q=>Math.hypot(q.x-colX(c),q.y-rowY(k))<40)).slice(0,back.length).map(([c,k],i)=>mkPin(c,k,startV(back[i]),back[i]));if(fresh.length<back.length)fresh=fresh.concat(refill(kept.concat(fresh),back.slice(fresh.length),rnd));}
   else fresh=refill(kept,back,rnd);
-  if(strike&&ctx.seed||cond()==='fresh')fresh.forEach(p=>p.v=Math.max(p.v,2));
+  if(cond()==='fresh')fresh.forEach(p=>p.v=Math.max(p.v,2));
   if(strike&&gear.rebound){const vals=fell.map(p=>Math.max(1,p.v>>1)).sort((a,b)=>b-a);fresh.slice().sort((a,b)=>a.k-b.k).forEach((p,i)=>{if(i<vals.length)p.v=vals[i];});}
+  if(strike&&ctx.seed)fresh.forEach(p=>p.v=Math.max(p.v,2));   // Seed is a floor, laid after Rebound: no returning pin is worth less than 2 (Head start pins and a Fresh wood game are already there)
   const costs=broke.map(p=>ctx.toll||ptOf(p).freeBreak?0:Math.ceil(p.v*(gear.overtime?2:1)/(cond()==='soft'?2:1)));let netUsed=false;
   if(gear.net&&!ctx.netUsed&&broke.length){const i=costs.indexOf(Math.max(...costs));if(costs[i]>0){costs[i]=0;netUsed=true;}}
   return{pins:kept.concat(fresh),kept,fresh,broke,swept,netUsed,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
 // what one ball is worth: values of the pins that fell, plus Rent and Crowd for pins left standing, times Mult (strike ×2; ×3 with a Crown taken on the front two rows)
-function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);const strike=fell.length>0&&(left.length===0||ctx.sweep&&left.every(p=>p.k===0));let m=1,cash=0;
+function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);const strike=fell.length>0&&(left.length===0||(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0));let m=1,cash=0;   // Back row pass: only back-row pins left standing
   // paid: what each type and power added on this ball, per pin, after its limit ({k,p,n} or {k,pins,n}); the lane draws from it, so the lane and the score cannot disagree
   if(fell.length){{let r=0;for(const p of left){const a=Math.min(8-r,2*(pc(p,'rent')+(p.item.t==='rent'?1:0)));if(a>0){r+=a;paid.push({k:'rent',p,n:a});}}if(r){pts+=r;notes.push('Rent +'+r);}}
     const cp=left.find(p=>p.item.t==='crowd');if(cp){const n=Math.min(6,left.length-1);if(n){pts+=n;notes.push('Crowd +'+n);paid.push({k:'crowd',p:cp,n,pins:left.filter(q=>q!==cp).sort((a,b)=>Math.hypot(a.x-cp.x,a.y-cp.y)-Math.hypot(b.x-cp.x,b.y-cp.y)).slice(0,6)});}}}   // only one Crowd pays a ball (more just make it likelier one stands)
@@ -1253,6 +1264,12 @@ const GEAR={
   steady:{name:'Steady hands',cost:4,text:'A wider green zone on the timing bar.'},
   breath:{name:'Slow breath',cost:4,text:'The timing needle moves slower.'},
   wrist:{name:'Strong wrist',cost:4,text:'The ball’s path bends further.'},
+  // the five that were balls until 29 November (docs/design/balls-audit/): a ball only changes the hit, a rule is gear
+  rush:{name:'Rush',cost:12,b:'ripen',text:'Pins advance two rows a ball. A pin that advances grows twice.'},
+  brake:{name:'Brake',cost:7,b:'ripen',text:'Once a game: press Brake, then throw. Pins grow but don’t advance that ball.'},
+  deepnet:{name:'Deep net',cost:9,b:'ripen',text:'Pins that cross the red line cost nothing. Replaces Catch net.'},
+  backrow:{name:'Back row pass',cost:7,b:'strike',text:'Knock down every pin in front of the back row: it counts as a strike.'},
+  seed:{name:'Seed',cost:14,b:'strike',text:'After a strike, the whole rack comes back worth at least 2.'},
   // Pieces Lab candidates
   wedges:{lab:1,name:'Wedges',cost:5,b:'harvest',text:'Three a game: tap a pin, then Hold. It doesn’t advance this ball.'},
   livewood:{lab:1,name:'Live wood',cost:7,b:'strike',text:'Pins knock each other down more easily. Replaces Dead wood.'},
@@ -1299,18 +1316,34 @@ const BALLOFFERS={
   big:{name:'Big ball',cost:6,text:'Wider. Strikes more often.'},
   small:{name:'Small ball',cost:5,text:'Narrower. Easier to pick off one pin.'},
   plastic:{name:'Plastic ball',cost:6,text:'Light as a pin: it stops on a full hit, so pins behind stay up.'},
-  rush:{name:'Rush ball',cost:12,text:'Each throw with it: standing pins advance two rows and double twice.'},
-  brake:{name:'Brake ball',cost:7,text:'Once a game, a throw with it: standing pins double but don’t advance.'},
-  toll:{name:'Toll ball',cost:7,text:'With it, pins that cross the red line cost nothing.'},
-  sweep:{name:'Sweep ball',cost:7,text:'With it, a strike counts even if back-row pins are left standing.'},
-  seed:{name:'Seed ball',cost:12,text:'A strike with it brings pins back worth 2.'},
-  reactive:{lab:1,name:'Reactive ball',cost:6,text:'Pins it hits fly out wide.'},
+  reactive:{lab:1,name:'Reactive ball',cost:6,text:'Pins it hits fly out wide. Good on a scattered rack; fewer strikes on a full one.'},
   drop:{lab:1,name:'Drop ball',cost:7,text:'Pins it hits drop where they stand. Stops after four.'}
-};;
+};
+const HOUSEBALL={name:'House ball',cost:0,text:'The lane’s own. No tricks, always yours.'},ballOf=k=>k==='house'?HOUSEBALL:BALLOFFERS[k]||HOUSEBALL;
+// the five balls that became gear on 29 November: old ball id -> gear id. Saves and the per-piece counts are carried over by these (moveBalls, progLoad)
+const MOVED={rush:'rush',brake:'brake',toll:'deepnet',sweep:'backrow',seed:'seed'};
+// a replaced ball pays back half its price, rounded up (what selling a power pays)
+const ballBack=k=>BALLOFFERS[k]?Math.ceil(BALLOFFERS[k].cost/2):0;
+// owning a piece of gear: Live wood and Dead wood replace each other, Deep net replaces Catch net
+function takeGear(r,k){r.gear[k]=true;if(k==='livewood')delete r.gear.deadwood;if(k==='deadwood')delete r.gear.livewood;if(k==='deepnet')delete r.gear.net;}
+const gearFree=k=>!run.gear[k]&&!(k==='net'&&run.gear.deepnet);
+// what the advance is given: the board rules the gear sets (Brake only on the ball it was pressed for)
+function ruleCtx(strike){return{gear:run.gear,netUsed:g.netUsed,rush:!!run.gear.rush,brake:!!(run.gear.brake&&g.brake&&!g.brakeUsed),toll:!!run.gear.deepnet,seed:!!run.gear.seed,strike};}
+// a run saved before the move: a moved ball on the hook (or in hand) becomes its gear, the house ball goes in hand, and shelves and prize cases drop or convert it
+function moveBalls(r){r.gear=r.gear||{};const was=[];
+  if(r.hook&&MOVED[r.hook]){was.push(r.hook);takeGear(r,MOVED[r.hook]);r.hook=null;}
+  if(MOVED[r.ball]&&!was.includes(r.ball)){was.push(r.ball);takeGear(r,MOVED[r.ball]);}
+  if(r.hook&&!BALLOFFERS[r.hook])r.hook=null;
+  if(r.ball!=='house'&&r.ball!==r.hook)r.ball='house';
+  r.ballStock=(r.ballStock||[]).filter(k=>BALLOFFERS[k]);if(r.ballOffers)r.ballOffers=r.ballOffers.filter(o=>BALLOFFERS[o.t]);
+  if(r.gearOffer&&(!GEAR[r.gearOffer.t]||r.gear[r.gearOffer.t]&&!r.gearOffer.bought))r.gearOffer=null;
+  if(r.claw){const fix=p=>p&&p.kind==='ball'&&MOVED[p.t]?{kind:'gear',t:MOVED[p.t]}:p;if(Array.isArray(r.claw.prizes))r.claw.prizes=r.claw.prizes.map(fix);if(r.claw.took)r.claw.took=fix(r.claw.took);}
+  if(was.length&&r.seen)r.seen.push(was.map(k=>k[0].toUpperCase()+k.slice(1)+' ball is now gear: '+GEAR[MOVED[k]].name).join('; '));
+  return was;}
 const SPOTCOST={5:6,6:8},LAYCOST=3;
 function rackRun(){return rack().map((p,i)=>{p.slot=i;p.item=run.rack[i];p.kind=kindOf(p.item,i);return p;});}
 function rackText(){return run.rack.map(it=>it.t+(it.lv>1?it.lv:'')+pwText(it)).join(' ');}
-function gearNames(){const n=Object.keys(GEAR).filter(k=>run.gear[k]).map(k=>GEAR[k].name);if(run.hook)n.unshift(BALLOFFERS[run.hook].name+(run.ball===run.hook?' (in hand)':''));return n.length?n.join(', '):'none';}
+function gearNames(){const n=Object.keys(GEAR).filter(k=>run.gear[k]).map(k=>GEAR[k].name);if(run.hook)n.unshift(ballOf(run.hook).name+(run.ball===run.hook?' (in hand)':''));return n.length?n.join(', '):'none';}
 function rackNames(){const n=run.rack.map((it,i)=>it.t==='plain'&&!pwOf(it).length?null:PINS[it.t].name+(it.lv>1?' L'+it.lv:'')+(pwOf(it).length?' ('+pwOf(it).map(k=>POWERS[k].name).join(', ')+')':'')).filter(Boolean);return n.length?n.join(', '):'plain pins';}
 function ballsIn(frame){return 1;}
 function ballsLeftMax(){return FRAMES+(run&&run.gear&&run.gear.overtime?2:0);}
@@ -1406,8 +1439,22 @@ function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
   setBtn();hint();}
 $('throw').addEventListener('click',throwBall);
 // the swap button shows the ball waiting in the return; one tap puts it in your hand
-function swapBtn(){const b=$('swap');if(!run||!run.hook){b.hidden=true;return;}b.hidden=false;const other=run.ball==='house'?run.hook:'house',nm=k=>k==='house'?'house ball':BALLOFFERS[k].name;
-  b.innerHTML=`<img class="on" alt="" src="${bicon(run.ball)}"><img class="off" alt="" src="${bicon(other)}">`;b.setAttribute('aria-label',`In hand: ${nm(run.ball)}. Swap to the ${nm(other)}`);b.disabled=!g||g.mode!=='aim';}   // both balls: the one in hand big and framed, the other small and dim
+function swapBtn(){const b=$('swap'),h=$('hand');brakeBtn();if(!run||!run.hook){b.hidden=h.hidden=true;ballCardOff();return;}b.hidden=h.hidden=false;const other=run.ball==='house'?run.hook:'house',nm=k=>ballOf(k).name;
+  h.innerHTML=`<img alt="" src="${bicon(run.ball)}"><span>${nm(run.ball).replace(' ball','')}</span>`;h.setAttribute('aria-label',`In hand: ${nm(run.ball)}. Tap to read both balls`);h.setAttribute('aria-expanded',String(BCARD));
+  b.innerHTML=`<i><img alt="" src="${bicon(other)}"></i>`;b.setAttribute('aria-label',`In hand: ${nm(run.ball)}. Swap to the ${nm(other)}`);b.disabled=!g||g.mode!=='aim';if(BCARD)ballCard();}   // the ball in hand framed and named; the other, at full colour, in the hook's cradle
+// both balls' cards, over the lane: opened from the ball in hand, closed by the next touch on the lane or the throw
+let BCARD=false;
+function ballCard(){const el=$('laneInfo'),other=run.ball==='house'?run.hook:'house';if(typeof PEEK!=='undefined')PEEK=null;BCARD=true;el.className='pinfo callout lanepeek balls';
+  el.innerHTML=`<div>${ballInfo(run.ball,'In hand')}</div><div>${ballInfo(other,'On the hook')}</div><i class="arw dn"></i>`;el.hidden=false;$('hand').setAttribute('aria-expanded','true');
+  const st=el.parentNode.getBoundingClientRect(),hb=$('hand').getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,left=Math.max(6,Math.min(st.width-w-6,hb.left-st.left));
+  el.style.left=left+'px';el.style.top=Math.max(4,st.height-h-12)+'px';el.querySelector('.arw').style.left=Math.max(12,Math.min(w-12,hb.left+hb.width/2-st.left-left))+'px';}
+function ballCardOff(){if(!BCARD)return;BCARD=false;const el=$('laneInfo');el.hidden=true;el.innerHTML='';el.className='pinfo callout lanepeek';$('hand').setAttribute('aria-expanded','false');}
+$('hand').addEventListener('click',()=>{if(!run||!run.hook)return;if(BCARD)ballCardOff();else ballCard();});
+// Brake (gear): press it before a throw and no pin advances on that ball; once a game. Pressed again before the throw it comes back off, unspent
+function brakeBtn(){const b=$('brake');if(!b)return;const has=!!(run&&run.gear&&run.gear.brake&&g);b.hidden=!has;if(!has)return;const used=!!g.brakeUsed,last=g.frame>=ballsLeftMax()-1,can=g.mode==='aim'&&!used&&!last;if(used||last)g.brake=false;
+  if(!b.firstElementChild)b.innerHTML=`<img alt="" src="${gicon('brake')}">`;b.disabled=!can;b.classList.toggle('spent',used);b.setAttribute('aria-pressed',String(!!g.brake));
+  b.setAttribute('aria-label',used?'Brake: used this game':g.brake?'Brake is on: pins grow but do not advance on this ball. Tap to take it off':'Brake: pins grow but do not advance on this ball. Once a game');}
+$('brake').addEventListener('click',()=>{if(!run.gear.brake||g.mode!=='aim'||g.brakeUsed||g.frame>=ballsLeftMax()-1)return;g.brake=!g.brake;setBtn();saveRun('aim');});
 $('swap').addEventListener('click',()=>{if(!run.hook||g.mode!=='aim')return;run.ball=run.ball==='house'?run.hook:'house';applyKit();if(g.ready){g.ready=false;}setBtn();saveRun('aim');});   // the choice survives closing the game
 // the next ball, before you throw: while you hold the button (never a toggle) the lane shows where the pins you leave standing will be and what they will be worth,
 // with any that would cross the red line shown past it at their cost. It runs the real advance on a copy (the ball in hand, holds and gear included).
@@ -1417,9 +1464,9 @@ function nextOn(){return NHOLD&&g&&g.mode==='aim'&&!!preview();}
 function nextBtn(){const b=$('next');if(!b)return;const img=b.firstElementChild;if(!img.src)img.src=sprite(NEXTICON,{'#':'#2a160e',w:'#fff8e8',r:'#d83a2a',y:'#ffd866'}).toDataURL();
   const can=!!(g&&g.mode==='aim'&&g.frame<ballsLeftMax()-1);if(!can)NHOLD=false;b.disabled=!can;b.setAttribute('aria-pressed',String(NHOLD));}
 function preview(){if(!g||g.mode!=='aim'||g.frame>=ballsLeftMax()-1)return null;const left=g.pins.filter(p=>!p.down&&!p.gone&&!p.broke);
-  const key=[g.frame,run.ball,g.brakeUsed?1:0,g.netUsed?1:0,boardText(left),left.map(p=>p.hold?1:0).join('')].join('|');if(NCACHE&&NCACHE.key===key)return NCACHE.v;
+  const key=[g.frame,run.ball,Object.keys(MOVED).map(k=>run.gear[MOVED[k]]?1:0).join(''),g.brake?1:0,g.brakeUsed?1:0,g.netUsed?1:0,boardText(left),left.map(p=>p.hold?1:0).join('')].join('|');if(NCACHE&&NCACHE.key===key)return NCACHE.v;
   const t0=BOSS&&BOSS.tent?Object.assign({},BOSS.tent):null,p0=BOSS?BOSS.posts:null;let st=null;
-  try{st=advance(left,[],()=>.5,g.frame+1,{gear:run.gear,netUsed:g.netUsed,rush:run.ball==='rush',brake:run.ball==='brake'&&!g.brakeUsed,toll:run.ball==='toll',seed:false,strike:false});}catch(e){st=null;}
+  try{st=advance(left,[],()=>.5,g.frame+1,Object.assign(ruleCtx(false),{seed:false}));}catch(e){st=null;}
   finally{if(t0)Object.assign(BOSS.tent,t0);if(BOSS)BOSS.posts=p0;}
   const v=st?{kept:st.kept,broke:st.broke.map((p,i)=>({x:colX(p.c),y:LINEY()+40,item:p.item,kind:p.kind,cost:st.costs?st.costs[i]:p.v})),swept:st.swept.length>0}:null;NCACHE={key,v};return v;}
 function drawNext(o,cm,ents){const P=preview();if(!P)return false;const lane=cm.id==='lane';
@@ -1439,11 +1486,11 @@ function drawCross(o,cm,p){const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.rou
 const NK={Gold:'gold',Wing:'wing',Domino:'domino',Twin:'twin',Trophy:'trophy',Bomb:'bomb',Picket:'picket',Leader:'leader',Buddy:'buddy',Wallflower:'wall',Sweeper:'sweep',Crown:'crown',Tip:'tip'},NM={leader:1,buddy:1,wall:1,sweep:1,crown:1};
 function chip(n){const w=n.split(' '),k=NK[w[0]],v=/^[+×]/.test(w[w.length-1])?w[w.length-1]:'';
   return `<span class="${!k||NM[k]?'mu':k==='tip'?'ca':'pt'}">${k?`<img src="${icon(k)}" alt="${w[0]}">`:w[0]+' '}${v}</span>`;}
-function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),r=scoreAdv(fell,left,run.gear,{chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),sweep:run.ball==='sweep',cashLeft:3-run.tips});
+function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),r=scoreAdv(fell,left,run.gear,{chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips});
   g.chain=r.strike?(g.chain||0)+1:0;g.heldN=run.gear.held&&!fell.length?Math.min(3,(g.heldN||0)+1):0;if(run.gear.called)g.call=TUNE.callLo+Math.floor(rng()*(TUNE.callHi-TUNE.callLo+1));
   if(r.cash){const c=Math.min(r.cash,3-run.tips);if(c>0){run.tips+=c;run.cash+=c;runTot().cash+=c;topBar();}}
   const post0=BOSS&&BOSS.tent&&BOSS.posts&&BOSS.posts[0]?Object.assign({},BOSS.posts[0]):null;   // where the tentacle stood, so its advance can be drawn
-  const sofar=total()+r.score,last=g.frame>=ballsLeftMax()-1||sofar>=run.target&&run.target>0,bctx=last?null:{gear:run.gear,netUsed:g.netUsed,rush:run.ball==='rush',brake:run.ball==='brake'&&!g.brakeUsed,toll:run.ball==='toll',seed:run.ball==='seed',strike:r.strike},st=last?null:advance(left,fell,null,g.frame+1,bctx);if(bctx&&bctx.brake)g.brakeUsed=true;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}
+  const sofar=total()+r.score,last=g.frame>=ballsLeftMax()-1||sofar>=run.target&&run.target>0,bctx=last?null:ruleCtx(r.strike),st=last?null:advance(left,fell,null,g.frame+1,bctx);if(bctx&&bctx.brake){g.brakeUsed=true;r.notes.push('Brake');}g.brake=false;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}
   const cost=st?st.cost:0,net=r.score-cost;
   {const T=runTot();T.pts+=net;T.pins+=fell.length;T.strikes+=r.strike?1:0;T.best=Math.max(T.best,net);T.balls++;}
   const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();   // the multiplier and the trigger notes ride with the ball, for the Game recap
@@ -1566,7 +1613,7 @@ let CL=null,clawRAF=0;
 function prizeOf(kind,t){const B={pin:PINS,pow:POWERS,ball:BALLOFFERS,gear:GEAR}[kind][t];return{kind,t,name:B.name,text:typeof B.text==='function'?B.text(1):B.text,cost:B.cost};}
 function rollPrizes(){const gt=gate(),w=k=>Math.pow(k,1.6),pick=(pool,cost,n)=>{const out=[];pool=pool.slice();while(out.length<n&&pool.length){const tot=pool.reduce((a,k)=>a+w(cost(k)),0);let r=rng()*tot,i=0;for(;i<pool.length-1;i++){r-=w(cost(pool[i]));if(r<=0)break;}out.push(pool.splice(i,1)[0]);}return out;};
   const pins=Object.keys(PINS).filter(k=>k!=='plain'&&!PINS[k].gone&&(!gt||gt.pin.includes(k))&&labOn('pin',k)),pws=Object.keys(POWERS).filter(k=>(!gt||gt.pow.includes(k))&&labOn('pow',k)),
-    balls=OPT.balls?Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&(!gt||gt.ball.includes(k))&&labOn('ball',k)):[],gear=Object.keys(GEAR).filter(k=>!run.gear[k]&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
+    balls=OPT.balls?Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&(!gt||gt.ball.includes(k))&&labOn('ball',k)):[],gear=Object.keys(GEAR).filter(k=>gearFree(k)&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
   const last=rng()<.5&&balls.length||!gear.length?pick(balls,k=>BALLOFFERS[k].cost,1).map(t=>['ball',t]):pick(gear,k=>GEAR[k].cost,1).map(t=>['gear',t]);
   const list=pick(pins,k=>PINS[k].cost,2).map(t=>['pin',t]).concat(pick(pws,k=>POWERS[k].cost,2).map(t=>['pow',t]),last);
   for(let i=list.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
@@ -1574,7 +1621,7 @@ function rollPrizes(){const gt=gate(),w=k=>Math.pow(k,1.6),pick=(pool,cost,n)=>{
 function prizeArt(p){const key='z'+p.kind+p.t;if(ICON[key]&&typeof ICON[key]!=='string')return ICON[key];let cv;
   if(p.kind==='pin')cv=bigPin(24,p.t,[]).cv;else if(p.kind==='pow')cv=bandCanvas(p.t);
   else if(p.kind==='gear'){const g0=sprite(GLYPH[p.t],{'#':'#2a160e',r:'#d83a2a',w:'#fff8e8',y:'#e8a020',g:'#3f8f6a',v:'#9a6ad8',d:'#7a1a10'});cv=mk(g0.width*2,g0.height*2);const q=cv.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(g0,0,0,cv.width,cv.height);}
-  else{const o=buildTheme(THEME.rec),BI=BALLS[p.t]||BALLS.house,B=o.ballsBy[BI.spr||p.t]||o.ballsBy.house,r=8;cv=mk(2*r+1,2*r+1);const q=cv.getContext('2d');q.drawImage(B[r],0,0);if(BI.band){q.fillStyle=BI.band;q.fillRect(1,r-1,2*r-1,2);}}
+  else{const id=BALLS[p.t]?p.t:'house',r=ICONR(id);cv=mk(2*r+1,2*r+1);cv.getContext('2d').drawImage(BALLART.get(id,r),0,0);}
   return ICON[key]=cv;}
 function clawSet(list,drop){const sl=CSLOTS.slice();for(let i=sl.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[sl[i],sl[j]]=[sl[j],sl[i]];}
   return list.map((p,i)=>{const a=prizeArt(p),sc=Math.min(1.25,24/Math.max(a.width,a.height)),[x,z]=sl[i%sl.length];
@@ -1588,7 +1635,7 @@ function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'
     m.innerHTML=prizeInfo(o);return;}
   b.textContent='Grab';b.disabled=CL.sel===null||CL.mode!=='idle';m.innerHTML=CL.sel!==null?prizeInfo(prizeOf(CL.items[CL.sel].p.kind,CL.items[CL.sel].p.t)):'<div><h3>Pick a prize.</h3></div>';}
 function prizeInfo(o){const pic=o.kind==='pin'?`<canvas class="bigpin" data-k="${o.t}"></canvas>`:o.kind==='pow'?`<img class="bd" src="${bandSrc(o.t)}" alt="">`:`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
-  return `${o.kind==='pin'?`<img class="gear" src="${prizeArt(o).toDataURL()}" alt="">`:pic}<div><h3>${o.name}</h3><p>${o.text}</p></div>`;}
+  return `${o.kind==='pin'?`<img class="gear" src="${prizeArt(o).toDataURL()}" alt="">`:pic}<div><h3>${o.name}</h3><p>${o.text}</p>${o.kind==='ball'?replLine(o.t):''}</div>`;}
 function clawCanPlace(){const C=run.claw;return C.took.kind==='pin'||run.rack.some(it=>pwOf(it).length<3);}
 function clawTap(e){if(!CL||CL.mode!=='idle'||run.claw.took)return;const r=$('clawCase').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CW,y=(e.clientY-r.top)/r.height*CH2;
   let best=null,bd=13;CL.items.forEach((it,i)=>{if(it.out)return;const k=zs(it.z),d=Math.hypot(x-zx(it.x,it.z),(y-(zy(it.z)-it.h*k/2))*.7);if(d<bd){bd=d;best=i;}});
@@ -1600,8 +1647,8 @@ function clawShakeIt(){const C=run.claw;if(!CL||C.shook||CL.mode!=='idle'||C.too
   C.prizes=rollPrizes();for(const p of C.prizes)pstat(pkey(p.kind,p.t),'z');progSave();run.seen.push('shook the case: '+C.prizes.map(p=>prizeOf(p.kind,p.t).name).join('; '));
   CL.next=clawSet(C.prizes,true);saveRun('claw');clawUI();}
 function clawGot(again){const C=run.claw;CL.mode='got';if(!again){const p=C.took,o=prizeOf(p.kind,p.t);pstat(pkey(p.kind,p.t),'p');progSave();
-    if(p.kind==='gear'){run.gear[p.t]=true;if(p.t==='livewood')delete run.gear.deadwood;if(p.t==='deadwood')delete run.gear.livewood;applyKit();C.placed=true;run.seen.push('won '+o.name+' at the prize counter');}
-    else if(p.kind==='ball'){run.hook=p.t;run.ball=p.t;run.ballStock=(run.ballStock||[]).filter(k=>k!==p.t);applyKit();swapBtn();C.placed=true;run.seen.push('won '+o.name+' at the prize counter');}
+    if(p.kind==='gear'){takeGear(run,p.t);applyKit();C.placed=true;run.seen.push('won '+o.name+' at the prize counter');}
+    else if(p.kind==='ball'){hookBall(p.t);C.placed=true;run.seen.push('won '+o.name+' at the prize counter');}
     saveRun('claw');}
   if((C.took.kind==='pin'||C.took.kind==='pow')&&!C.placed){$('clawCase').hidden=true;$('clawDeck').hidden=false;clawMap();}
   clawUI();topBar();}
@@ -1710,7 +1757,7 @@ function showOver(){const E=run.end,first=!E.shown,box=$('over').firstElementChi
   // the rack in pin order (1 pin first), then the ball and gear
   const R=$('overRack');R.className='rackt rv';R.dataset.at=1300;
   $('overMap').innerHTML=run.rack.map((it,i)=>`<button type="button" data-i="${i}" class="${osel===i?'sel':''}" aria-label="${SLOTN[i]}: ${PINS[it.t].name}">${pinPic(it)}</button>`).join('');
-  $('overGear').innerHTML=(run.hook?`<span><img src="${bicon(run.hook)}" alt="${BALLOFFERS[run.hook].name}"></span>`:'')+Object.keys(GEAR).filter(k=>run.gear[k]).map(k=>`<button type="button" data-k="${k}" class="${ogsel===k?'sel':''}" aria-label="${GEAR[k].name}"><img src="${gicon(k)}" alt=""></button>`).join('');
+  $('overGear').innerHTML=(run.hook?`<button type="button" data-k="ball:${run.hook}" class="ballb${ogsel==='ball:'+run.hook?' sel':''}" aria-label="${ballOf(run.hook).name}"><img src="${bicon(run.hook)}" alt=""></button>`:'')+Object.keys(GEAR).filter(k=>run.gear[k]).map(k=>`<button type="button" data-k="${k}" class="${ogsel===k?'sel':''}" aria-label="${GEAR[k].name}"><img src="${gicon(k)}" alt=""></button>`).join('');
   // records (this run's figure, the best under it; a new best is lit), or what the tapped piece does
   const m=$('overMsg'),pr=E.prog,any=osel!==null||!!ogsel||!!oprog;m.className='info rv';m.dataset.at=1500;m.hidden=!any&&!pr;
   m.innerHTML=osel!==null?pinInfo(osel):ogsel?gearInfo(ogsel):oprog==='next'?pipInfo(pr):oprog==='more'?`<div><h3>Also new<small>${nz(pr.fresh.length)} pieces</small></h3><p>${pr.fresh.slice(3).map(pieceName).join(' · ')}</p></div>`:oprog?pieceInfo(oprog)
@@ -1732,10 +1779,10 @@ function overProg(pr){const P=$('overProg'),N=$('overNew');if(!pr){P.hidden=true
       :`<span class="done">Every piece is open</span>`);
   N.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;oprog=oprog===k?null:k;osel=null;ogsel=null;showOver();}));}
 let oprog=null;
-const pieceName=([kind,k])=>kind==='pin'?PINS[k].name:kind==='pow'?POWERS[k].name:kind==='ball'?BALLOFFERS[k].name:kind==='gear'?GEAR[k].name:'Reroll';
+const pieceName=([kind,k])=>kind==='pin'?PINS[k].name:kind==='pow'?POWERS[k].name:kind==='ball'?ballOf(k).name:kind==='gear'?(GEAR[k]||{name:k}).name:'Reroll';
 function pieceImg([kind,k]){return kind==='pin'?`<img src="${iconOf(newItem(k))}" alt="">`:kind==='pow'?pwImg(k):kind==='ball'?`<img class="gear" src="${bicon(k)}" alt="">`:kind==='gear'?`<img class="gear" src="${gicon(k)}" alt="">`:'<span class="ro">⟳</span>';}
 function pieceInfo(key){const [kind,k]=key.split(':'),tag=['Pin','Power','Ball','Gear','Shop'][['pin','pow','ball','gear','shop'].indexOf(kind)];
-  const text=kind==='pin'?PINS[k].text(1):kind==='pow'?POWERS[k].text(1):kind==='ball'?BALLOFFERS[k].text:kind==='gear'?GEAR[k].text:'New pins and powers in the shop, for a little cash.';
+  const text=kind==='pin'?PINS[k].text(1):kind==='pow'?POWERS[k].text(1):kind==='ball'?ballOf(k).text:kind==='gear'?GEAR[k].text:'New pins and powers in the shop, for a little cash.';
   return `${kind==='pin'?pinPic(newItem(k),36):pieceImg([kind,k])}<div><h3>${short(pieceName([kind,k]))}<small>${tag}</small></h3><p>${rich(text)}</p></div>`;}
 // what this run's pips came from
 function pipInfo(pr){const NM={met:'Boss met',beat:'Boss beaten',lv:'New level',win:'Run won',pts:'Points',pins:'Pins down',strikes:'Strikes',cash:'Cash'},g=Object.keys(pr.got);
@@ -1778,9 +1825,15 @@ const GLYPH={
   bell:['.....#.....','....#y#....','...#yyy#...','..#ywyyy#..','..#ywyyy#..','..#yyyyy#..','.#yyyyyyy#.','#yyyyyyyyy#','###########','....#r#....','.....#.....'],
   fourth:['...........','.###..###..','#rrr##rrr#.','#rwr##rwr#.','.###..###..','.###..###..','#rrr##ggg#.','#rwr##gwg#.','.###..###..','...........','...........']
 };
-const BALLG=b=>['...#####...','..#rrrrr#..','.#rrwrrrr#.','#rrwrrrrrr#',b,b,'#rrrrrrrrr#','#rrrrrrrrr#','.#rrrrrrr#.','..#rrrrr#..','...#####...'];
-Object.assign(GLYPH,{house:BALLG('#rrrrrrrrr#'),plastic:GLYPH.light,rush:BALLG('#ddddddddd#'),brake:BALLG('#wwwwwwwww#'),toll:BALLG('#yyyyyyyyy#'),sweep:BALLG('#vvvvvvvvv#'),seed:BALLG('#ggggggggg#')});
-function bicon(k){const key='b'+k;if(ICON[key])return ICON[key];const o=buildTheme(THEME.rec),BI=BALLS[k]||BALLS.house,B=o.ballsBy[BI.spr||k]||o.ballsBy.house,r=9,cv=mk(2*r+1,2*r+1),q=cv.getContext('2d');q.drawImage(B[r],0,0);if(BI.band){q.fillStyle=BI.band;q.fillRect(1,r-1,2*r-1,2);}return ICON[key]=cv.toDataURL();}   // a ball's icon is the lane sprite itself, so the icon and the ball you throw always match
+// the five that were balls: Rush (two chevrons, the way pins advance), Brake (a stop sign), Deep net (the Catch net, twice as deep), Back row pass (the back row stands over a strike's X), Seed (a sprout)
+Object.assign(GLYPH,{
+  rush:['...........','#y#.....#y#','.#y#...#y#.','..#y#.#y#..','...#y#y#...','#y#.#y#.#y#','.#y#.#.#y#.','..#y#.#y#..','...#y#y#...','....#y#....','.....#.....'],
+  brake:['...#####...','..#rrrrr#..','.#rrrrrrr#.','#rrrrrrrrr#','#rwwwwwwwr#','#rwwwwwwwr#','#rrrrrrrrr#','.#rrrrrrr#.','..#rrrrr#..','...#####...','...........'],
+  deepnet:['rr.rr.rr.rr','rr.rr.rr.rr','...........','y.y.y.y.y.y','.#.#.#.#.#.','#.#.#.#.#.#','.#.#.#.#.#.','#.#.#.#.#.#','.#.#.#.#.#.','#.#.#.#.#.#','.y.y.y.y.y.'],
+  backrow:['.#..#..#..#','#w##w##w##w','#w##w##w##w','.#..#..#..#','...........','yyyyyyyyyyy','...........','...r...r...','....r.r....','.....r.....','....r.r....'],
+  seed:['...........','.##.....##.','#gg#...#gg#','#ggg#.#ggg#','.#gg###gg#.','..##g#g##..','....#g#....','....#g#....','..#######..','.#yyyyyyy#.','..#######..']});
+const ICONR=k=>k==='big'?10:k==='small'?6:8;   // icons keep the balls' true sizes against each other (20 : 16 : 13)
+function bicon(k){const key='b'+k;if(ICON[key])return ICON[key];const id=BALLS[k]?k:'house',r=ICONR(id),cv=mk(21,21);cv.getContext('2d').drawImage(BALLART.get(id,r),10-r,10-r);return ICON[key]=cv.toDataURL();}   // a ball's icon is the lane sprite itself, so the icon and the ball you throw always match
 function gicon(k){return ICON['g'+k]||(ICON['g'+k]=sprite(GLYPH[k],{'#':'#2a160e',r:'#d83a2a',w:'#fff8e8',y:'#e8a020',g:'#3f8f6a',v:'#9a6ad8',d:'#7a1a10'}).toDataURL());}
 const short=n=>n.replace(' pin','');
 const rich=s=>s.replace(/(\+\d+ points|\+\d+ Mult|Mult ×[\d.]+|\$\d+|\d+×)/g,'<b>$1</b>');
@@ -1794,9 +1847,9 @@ function composeOffers(){run.offers=(run.pinOffers||[]).concat(run.powOffers||[]
 // a new shop: pins rolled; balls stay on the shelf for a level (two at a time, a bought one replaced) and the whole shelf restocks after each boss; one piece of gear, new each shop, not refilled
 function rollOffers(){const gt=gate();if(run.game%3===2)run.ballStock=[];
   if(gt)run.ballStock=run.ballStock.filter(k=>gt.ball.includes(k));
-  if(OPT.balls){const pool=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!run.ballStock.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k));while(run.ballStock.length<2&&pool.length)run.ballStock.push(labPick(pool,'ball',!run.ballStock.some(k=>LAB.ball.includes(k)),0));
+  if(OPT.balls){const pool=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!run.ballStock.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k));while(run.ballStock.length<2&&pool.length)run.ballStock.push(pickOut(pool));   // both slots draw evenly from every open ball that is not on the hook or already on the shelf (no lean to lab balls)
     run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:false}));}else run.ballOffers=[];
-  const gear=Object.keys(GEAR).filter(k=>!run.gear[k]&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
+  const gear=Object.keys(GEAR).filter(k=>gearFree(k)&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
   run.gearOffer=gear.length?(k=>({kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false}))(labPick(gear,'gear',false,.6)):null;
   if(OPT.layout){const a=randLayout(),b=randLayout([a]),c=randLayout([a,b]);run.layoutOpts=[{id:a,cost:0},{id:b,cost:LAYCOST},{id:c,cost:LAYCOST}];run.nextLayout=a;run.layoutPaid=0;
     run.seen.push('next rack: '+LAYOUTS[a].name+' free; '+LAYOUTS[b].name+' $'+LAYCOST+'; '+LAYOUTS[c].name+' $'+LAYCOST);}
@@ -1981,7 +2034,8 @@ function repaintSheets(){for(const id of ['shopMap','overMap']){const el=$(id);i
   if(!$('shop').hidden){$('shopList').querySelectorAll('.offer:not(.got) canvas').forEach(c=>drawCard(c,c.dataset.t));$('shopPows').querySelectorAll('.offer:not(.got) canvas').forEach(c=>drawBandCard(c,c.dataset.k));placeInfo();}}
 window.addEventListener('resize',repaintSheets);
 if(window.ResizeObserver){const mapRO=new ResizeObserver(es=>{for(const e of es){const el=e.target;if(el._map&&el._sz!==el.clientWidth+'x'+el.clientHeight&&!el.closest('.sheet').hidden)drawMap(el,...el._map);}});['shopMap','overMap'].forEach(id=>mapRO.observe($(id)));}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(repaintSheets);
-function drawGear(el,onTap,selK){el.innerHTML='';if(run.hook){const w=document.createElement('span');w.innerHTML=`<img src="${bicon(run.hook)}" alt="${BALLOFFERS[run.hook].name}">`;el.appendChild(w);}Object.keys(GEAR).filter(k=>run.gear[k]).forEach(k=>{const b=document.createElement('button');b.type='button';b.className=selK===k?'sel':'';
+function drawGear(el,onTap,selK,house){el.innerHTML='';for(const bk of (house?['house']:[]).concat(run.hook?[run.hook]:[])){const key='ball:'+bk,w=document.createElement('button');w.type='button';w.className='ballb'+(selK===key?' sel':'');w.setAttribute('aria-label',ballOf(bk).name);w.innerHTML=`<img src="${bicon(bk)}" alt="">`;w.addEventListener('click',()=>onTap(key));el.appendChild(w);}   // your ball: tap it for its card, as gear (Your rack shows the house ball too)
+  Object.keys(GEAR).filter(k=>run.gear[k]).forEach(k=>{const b=document.createElement('button');b.type='button';b.className=selK===k?'sel':'';
   b.setAttribute('aria-label',GEAR[k].name);b.innerHTML=`<img src="${gicon(k)}" alt="">`;b.addEventListener('click',()=>onTap(k));el.appendChild(b);});}
 // small pictures for the info strips: a pin as it stands (its powers as bands, free slots as grooves), or a plain pin wearing one power's band wide
 const PICU={};
@@ -2002,11 +2056,17 @@ const slots=it=>`<span class="slots">${[0,1,2].map(j=>{const k=pwOf(it)[j];retur
 // a built pin's powers, each with what it adds up to on this pin
 const pwText2=it=>[...new Set(pwOf(it))].map(k=>`<b>${POWERS[k].name}${pwCount(it,k)>1?' ×'+pwCount(it,k):''}${pwSame(it,k)?' + the pin':''}:</b> ${POWERS[k].text(pwTotal(it,k),(PT[it.t]||{}).gx||2)}`).join('<br>');   // the line says what the pin does in all: its powers and, where the type adds to them, the type
 // an offer's rule, read from the rules now (an offer saved in an older shop keeps its card, not its old wording)
-const offerText=o=>o.kind==='pow'&&POWERS[o.t]?POWERS[o.t].text(1):o.kind==='pin'&&PINS[o.t]?PINS[o.t].text(1):o.kind==='ball'&&BALLOFFERS[o.t]?BALLOFFERS[o.t].text+' Yours for the run: swap it with the house ball on the lane. Buying another replaces it.':o.kind==='gear'&&GEAR[o.t]?GEAR[o.t].text:o.text;
-function gearInfo(k){return `<img class="gear" src="${gicon(k)}" alt=""><div><h3>${GEAR[k].name}<small>Gear</small></h3><p>${rich(GEAR[k].text)}</p></div>`;}
+const offerText=o=>o.kind==='pow'&&POWERS[o.t]?POWERS[o.t].text(1):o.kind==='pin'&&PINS[o.t]?PINS[o.t].text(1):o.kind==='ball'&&BALLOFFERS[o.t]?BALLOFFERS[o.t].text+' Swap it with the house ball on the lane.':o.kind==='gear'&&GEAR[o.t]?GEAR[o.t].text:o.text;
+const ballTag=b=>!run.hook?'Ball':run.ball===b?'Ball · in hand':'Ball · on the hook';
+function ballInfo(b,tag){const o=ballOf(b);return `<img class="gear" src="${bicon(b)}" alt=""><div><h3>${o.name}<small>${tag||ballTag(b)}</small></h3><p>${rich(o.text)}</p></div>`;}
+function gearInfo(k){if(k.slice(0,5)==='ball:')return ballInfo(k.slice(5));return `<img class="gear" src="${gicon(k)}" alt=""><div><h3>${GEAR[k].name}<small>Gear</small></h3><p>${rich(GEAR[k].text)}</p></div>`;}
+// a new ball goes on the hook and in hand; the one it replaces (the shop and the prize counter show it first) pays back half its price
+function hookBall(t){const old=run.hook&&run.hook!==t?run.hook:null;if(old){const v=ballBack(old);run.cash+=v;run.seen.push('replaced '+ballOf(old).name+' +$'+v);}
+  run.hook=t;run.ball=t;run.ballStock=(run.ballStock||[]).filter(k=>k!==t);applyKit();swapBtn();return old;}
+const replLine=t=>run.hook&&run.hook!==t?`<p class="now repl">Replaces <img class="gl" src="${bicon(run.hook)}" alt="">${ballOf(run.hook).name} <b>+$${ballBack(run.hook)}</b></p>`:'';
 function buy(o){if(run.cash<o.cost)return;run.cash-=o.cost;run.bought=true;if(o.kind==='gear'||o.kind==='ball'){pstat(pkey(o.kind,o.t),'b');progSave();}
-  if(o.kind==='gear'){run.gear[o.t]=true;if(o.t==='livewood')delete run.gear.deadwood;if(o.t==='deadwood')delete run.gear.livewood;o.bought=true;applyKit();}   // Live wood and Dead wood replace each other
-  else if(o.kind==='ball'){run.hook=o.t;run.ball=o.t;o.bought=true;run.ballStock=run.ballStock.filter(k=>k!==o.t);applyKit();swapBtn();}
+  if(o.kind==='gear'){takeGear(run,o.t);o.bought=true;applyKit();}   // Live wood and Dead wood replace each other; Deep net replaces Catch net
+  else if(o.kind==='ball'){hookBall(o.t);o.bought=true;}
   else if(o.kind==='spot'){run.rack.push(newItem('plain'));strip();}
   run.seen.push('bought '+o.name+' $'+o.cost);pick=null;topBar();showShop();}
 // a small picture of a layout: where your pins will stand (filled), over the standard spots (hollow); drawn from layoutSpots
@@ -2024,7 +2084,7 @@ function showShop(){const box=$('shop').firstElementChild,el=$('shopList'),chip=
   const have=powerCounts();
   run.offers.forEach(o=>{const b=document.createElement('button'),on=pending===o||pick===o,poor=!o.bought&&run.cash<o.cost;b.type='button';
     b.dataset.oi=run.offers.indexOf(o);b.className='offer '+o.kind+(o.bought?' got':'')+(on?' pend':'')+(poor?' poor':'');b.disabled=!!o.bought;
-    b.setAttribute('aria-label',o.bought?o.name+', sold':`${o.name}, $${o.cost}. ${offerText(o)}${o.kind==='pow'&&have[o.t]?' You have '+have[o.t]+'.':''}`);
+    b.setAttribute('aria-label',o.bought?o.name+', sold':`${o.name}, $${o.cost}. ${offerText(o)}${o.kind==='pow'&&have[o.t]?' You have '+have[o.t]+'.':''}${o.kind==='ball'&&run.hook?' Replaces the '+ballOf(run.hook).name+', which pays back $'+ballBack(run.hook)+'.':''}`);
     const tag=`<span class="c">${on?'×':'$'+o.cost}</span>`;
     b.innerHTML=o.kind==='pin'?`${tag}<canvas data-t="${o.t}" aria-hidden="true"></canvas><strong>${short(o.name)}</strong>`
       :o.kind==='pow'?`${tag}${tipNew(o)}<canvas class="bandcard" data-k="${o.t}" aria-hidden="true"></canvas>${have[o.t]&&!o.bought?`<em class="have" aria-hidden="true">×${have[o.t]}</em>`:''}<strong>${o.name}</strong>`
@@ -2042,7 +2102,7 @@ function showShop(){const box=$('shop').firstElementChild,el=$('shopList'),chip=
     b.addEventListener('click',()=>{if(on)return;run.cash+=run.layoutPaid;run.layoutPaid=l.cost;run.cash-=l.cost;run.nextLayout=l.id;topBar();showShop();});lays.appendChild(b);});
   // the header strip: ball and gear offers (with Buy), your gear, the next boss, the first shop's line; a pin's explanation shows by the rack (shopInfo)
   const m=$('shopMsg'),hp=INFO==='callout'?null:pick,head=hp||gsel||bsel||csel||SHOPTIP==='shop';m.className='strip'+(head?' info':' idle');
-  m.innerHTML=hp?`<img class="gear" src="${pick.kind==='spot'?icon(pick.t):pick.kind==='ball'?bicon(pick.t):gicon(pick.t)}" alt=""><div><h3>${short(pick.name)}</h3><p>${rich(pick.text)}</p></div><button type="button" class="buy" id="shopBuy"${run.cash<pick.cost?' disabled':''}>Buy <b>$${pick.cost}</b></button>`
+  m.innerHTML=hp?`<img class="gear" src="${pick.kind==='spot'?icon(pick.t):pick.kind==='ball'?bicon(pick.t):gicon(pick.t)}" alt=""><div><h3>${short(pick.name)}</h3><p>${rich(pick.text)}</p>${pick.kind==='ball'?replLine(pick.t):''}</div><button type="button" class="buy" id="shopBuy"${run.cash<pick.cost?' disabled':''}>Buy <b>$${pick.cost}</b></button>`
     :gsel?gearInfo(gsel):bsel?bossInfo(lvlBoss(run.game+1),bossGame(run.game+1)):csel&&condFor(run.game+1)?condInfo(condFor(run.game+1))
     :SHOPTIP==='shop'?'<div><h3>Fit a power to a pin.</h3></div>':'';
   $('shopResult').hidden=!m.classList.contains('idle');{const nk=lvlBoss(run.game+1);$('shopResult').innerHTML=(p?`<b>${p.t}<small> / ${p.target}</small></b><span><i>Won</i>+$${p.earn}</span>`:'')+(condFor(run.game+1)?`<button type="button" class="bchip cchip" id="shopCond" aria-label="Next game: ${CONDS[condFor(run.game+1)].name}">${condImg(condFor(run.game+1))}</button>`:'')+`<button type="button" class="bchip" id="shopBoss" aria-label="Boss: ${BOSSES[nk].name}">${bossImg(nk)}</button>`;
@@ -2070,8 +2130,8 @@ function shopInfo(){const inf=$('shopInfo'),deck=$('shopDeck'),box=$('shop').fir
       inf.innerHTML=`<canvas class="closeup" data-i="${sel}" aria-hidden="true"></canvas><div class="cside"><h3>${short(PINS[it.t].name)}</h3><div class="cslots">${[0,1,2].map(j=>{const k=pw[j];
         return k?`<span>${POWERS[k].name}${pw.indexOf(k)===j?` <b>${POWERS[k].s(n(k))}</b>`:''}</span>`:'<span class="free">free</span>';}).join('')}</div>${it.t!=='plain'||!pw.length?`<p>${rich(PINS[it.t].text(it.lv))}</p>`:''}</div>`;}}
   else if(INFO==='callout'){const pic=!o?'':o.kind==='pow'||o.kind==='move'?`<canvas class="bandcard" data-k="${o.t}" aria-hidden="true"></canvas>`:o.kind==='pin'?pinPic(newItem(o.t),30):`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
-    inf.innerHTML=(o?`${pic}<div><h3>${o.kind==='pow'?o.name:short(o.name)}<b class="pr">$${o.cost}</b></h3><p>${rich(offerText(o))}${o.kind==='pow'?` <small class="ag">${POWERS[o.t].more}</small>`:''}</p></div>`
-      +(o===pick?`<button type="button" class="buy" id="shopBuy"${run.cash<o.cost?' disabled':''}>Buy</button>`:''):pwActs(pinInfo(sel,24),sel))+'<button type="button" class="x" aria-label="Close">×</button>';
+    inf.innerHTML=(o?`${pic}<div><h3>${o.kind==='pow'?o.name:short(o.name)}<b class="pr">$${o.cost}</b></h3><p>${rich(offerText(o))}${o.kind==='pow'?` <small class="ag">${POWERS[o.t].more}</small>`:''}</p>${o.kind==='ball'?replLine(o.t):''}</div>`
+      +(o===pick?`<button type="button" class="buy" id="shopBuy"${run.cash<o.cost?' disabled':''}>${o.kind==='ball'&&run.hook?'Replace':'Buy'}</button>`:''):pwActs(pinInfo(sel,24),sel))+'<button type="button" class="x" aria-label="Close">×</button>';
     inf.querySelectorAll('.pwact .bd').forEach(b=>b.addEventListener('click',()=>{const j=+b.dataset.j;psel=psel&&psel.j===j?null:{i:sel,j};showShop();}));
     if($('pwMove'))$('pwMove').addEventListener('click',()=>pwMove(psel.i,psel.j));if($('pwSell'))$('pwSell').addEventListener('click',()=>pwSell(psel.i,psel.j));
     inf.querySelector('.x').addEventListener('click',()=>{pending=null;pick=null;sel=null;psel=null;showShop();});}
@@ -2129,7 +2189,7 @@ function showRack(){const m=$('rackMsg');$('rackCash').textContent='$'+run.cash;
   const pe=$('rackPows'),ks=Object.keys(POWERS).filter(k=>cnt[k]);
   pe.innerHTML=ks.length?ks.map(k=>`<button type="button" class="pwchip${rpw===k?' sel':''}" data-k="${k}" aria-label="${POWERS[k].name}, ${cnt[k]}">${pwImg(k)}×${cnt[k]}</button>`).join(''):'<span class="none">No powers yet</span>';
   pe.querySelectorAll('.pwchip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;rpw=rpw===k?null:k;rsel=null;rgsel=null;showRack();}));
-  drawGear($('rackGear'),k=>{rgsel=rgsel===k?null:k;rsel=null;rpw=null;showRack();},rgsel);
+  drawGear($('rackGear'),k=>{rgsel=rgsel===k?null:k;rsel=null;rpw=null;showRack();},rgsel,true);
   m.className='strip'+(rsel===null&&!rgsel&&!rpw?' tally':'');
   $('rackSheet').classList.toggle('reading',rsel!==null);m.innerHTML=rsel!==null?pinInfo(rsel):rgsel?gearInfo(rgsel):rpw?powInfo(rpw):'<span>Pins double each ball</span><span><i>Strike</i>×2</span>';}
 function openBuild(){allBtn();rsel=null;rgsel=null;rpw=null;newAsk=false;$('rackNew').textContent='New run';tipsAsk=false;$('rackTips').textContent='Tips again';$('rackTips').classList.remove('ask');$('rackTips').hidden=TIPS.off;showRack();}
@@ -2166,7 +2226,7 @@ let tap0=null,PEEK=null;
 function pinAt(p){const cm=CAM[T.cam],lane=cm.id==='lane';let best=null,bd=1e9;
   for(const q of g.pins){if(q.down||q.gone)continue;const s=cm.proj(q.x,q.y),dx=Math.abs(p.x-s.X),top=s.Y-(lane?24:18);
     if(dx<=6&&p.y>=top&&p.y<=s.Y+4&&dx<bd){bd=dx;best=q;}}return best;}
-function peek(q){PEEK=q;const el=$('laneInfo'),cm=CAM[T.cam],s=cm.proj(q.x,q.y),r=cv.getBoundingClientRect(),st=el.parentNode.getBoundingClientRect(),k=r.width/LW;
+function peek(q){ballCardOff();PEEK=q;const el=$('laneInfo'),cm=CAM[T.cam],s=cm.proj(q.x,q.y),r=cv.getBoundingClientRect(),st=el.parentNode.getBoundingClientRect(),k=r.width/LW;
   const sp=pc(q,'spark')+(q.item.t==='spark'?1:0),live=sp&&(q.item.t==='spark'&&!q.b||pc(q,'spark')>(q.b||0));
   let ht=itemInfo(q.item,30,`<small>worth ${q.v}</small>`);if(sp){const i=ht.lastIndexOf("</div>");ht=ht.slice(0,i)+`<p class="now">${live?'Spark is live: knock it down this ball.':'Spark is spent until it’s knocked down and returns.'}</p>`+ht.slice(i);}
   if(run.gear.wedges&&ptOf(q).step!==0&&g.frame<ballsLeftMax()-1){const i=ht.lastIndexOf("</div>");ht=ht.slice(0,i)+`<button class="hold${q.hold?' on':''}" type="button" aria-label="${q.hold?'Held: tap to take the wedge back':'Hold this pin for one ball'}, ${g.holds} left">${q.hold?'Held':'Hold'}<span>${'<i></i>'.repeat(g.holds)}</span></button>`+ht.slice(i);}
@@ -2185,9 +2245,9 @@ function bossWallIcon(k,st){if(st==='lit')return bossIcon(k);const key='w'+st+k;
 $('title').addEventListener('click',e=>{e.stopPropagation();ladder();});
 document.addEventListener('pointerdown',e=>{if(!$('ladder').hidden&&e.target.id!=='title'&&!e.target.closest('#title'))$('ladder').hidden=true;},true);
 $('title').setAttribute('role','button');
-function peekOff(){if(!PEEK)return;PEEK=null;const el=$('laneInfo');el.hidden=true;el.innerHTML='';}
+function peekOff(){ballCardOff();if(!PEEK)return;PEEK=null;const el=$('laneInfo');el.hidden=true;el.innerHTML='';}
 
-function logText(){const sg=v=>(v>0?'+':'')+v;let t='Temperance Lanes log. Lab pieces (switched off: '+([...LABOFF].join(' ')||'none')+'): Pegged pin (only the ball knocks it down; Peg), Kingpin (knocked down alone: + the standing pins’ value, up to 40; Kin), Tap power p (the only pin left standing: ×3), Reactive ball (pins it hits fly out 20° wider), Drop ball (pins it hits drop where they stand; stops after four), Live wood (pins topple each other more easily: ×0.7 the hit, bouncier), Dead wood (×1.6 the hit, much less bounce, pins slide half as far), Wedges (three holds a game: a held pin doesn’t advance that ball), Front line (clear 2+ front-row pins without a strike: ×2), Split pick (just two pins down with a gap between: ×2). Lab multipliers add to the ball’s ×, up to ×6. Next button (hold): shows where the standing pins will be next ball and what they will be worth if this ball misses them; the next column is 1 when it was looked at before that ball. Game conditions: every small and big game after the first has one, shown in the shop before it (Strike night: a strike scores ×3; Fresh wood: pins come back worth 2; Late harvest: balls 8 to 10 score double; Soft line: a break-through costs half; Warm start: pins grow ×3 for the first three balls); the condition column names it. Prize counter: after each boss you beat (not the last), a claw machine shows five prizes (two pins, two powers, a ball or gear; dearer pieces likelier); one is taken free, one shake per case swaps all five; the shop column lists the case, any shake and the prize taken. Shop: a power can be moved to another pin ($1, then $1 more each move in a run) or sold for half its price; the shop column lists moves and sales. Four levels of '+NAMES.join(', ')+' (small, big, boss); ten balls a game at most, ending as soon as the target is reached ($1 per ball left, up to $4). One board per game that never resets. After each ball, pins left standing advance one row toward you and double in value (1, 2, 4, 8, 16); pins that fell come back worth 1 at the back, as far back as they fit. A pin that would advance past the red line breaks through: it costs its value and comes back at the back. A strike (every pin on the board) is worth '+ADV.STRIKEX+'x. Growth: '+ADV.GROW+'. Powers: each pin has three slots; a pin shows them as letters in brackets, e.g. 0:3=8[qqh] (q Quick growth, h Head start, k Spark, l Lantern, w Slow, d Shield, b Bomb, r Rent, t Fare). No pin grows past '+ADV.CAP+'. Rows before the line: '+(ADV.LASTK+1)+' (Short line boss: 4). Bosses, one per level, drawn each run from seven (level 1 from Rising tentacle, Pin quota, Flat rate, Cold lane; no repeats): Short line (the line one row closer), Sweep bar (after ball 5: every standing pin swept off for nothing), Bolted rack (a pin hit by another pin falls only to a very hard hit), Rising tentacle (a post that rises at the back of a middle column and advances each ball; it stops the ball), Pin quota (a ball that knocks down fewer than 3 pins scores nothing), Flat rate (multipliers count half: x2 is x1.5), Cold lane (no pin grows faster than x3). Toll ball: break-throughs cost nothing. Crowd pays +1 per other standing pin, up to +6, and only one Crowd pays a ball; all Rent together pays at most +8 a ball; at most two Sparks count on one ball. Rent and Crowd pay only on a ball that knocks pins down. Your ten pins keep their type: Slow, Spark, Shield, Runner, Anchor, Glass, Bomb, Huddle, Crown, Rent, Crowd, Fare; the board lists a type by its first three letters after the value. Rack lists your ten by starting spot 1 to 10. Ball used: the house ball, or the one you bought (Big, Small, Plastic: size and weight; Rush, Brake, Toll, Sweep, Seed: the house ball with an effect on how the board advances). Positions are px from lane centre (lane edges -120/+120). Board lists each pin as column:row=value, columns -3..3 are half a pin spacing apart (34.5 px), row 0 is the back. Hot is how many pins stood on the front row (they break through unless knocked down). Moved is how far the line changed from the previous ball (start + aim + half the bend). Timing is ms early (-) or late (+); drift is how far the ball was pushed off the drawn line. Runs are listed newest first. Open is how many pieces of the shop track were open (all: the whole shop; 0: the starter shop of 5 powers and 3 pins). Tips lists the first-time tips that fired since the previous ball (advten-tips flags: throw, advance, redline, broke, strike, early, shop, pick, pw:<power>, onlane, fx:<power>, boss:<boss>, bossgo:<boss>; tips-again when they were reset).\n';
+function logText(){const sg=v=>(v>0?'+':'')+v;let t='Temperance Lanes log. Lab pieces (switched off: '+([...LABOFF].join(' ')||'none')+'): Pegged pin (only the ball knocks it down; Peg), Kingpin (knocked down alone: + the standing pins’ value, up to 40; Kin), Tap power p (the only pin left standing: ×3), Reactive ball (pins it hits fly out 20° wider; the ball is knocked back harder, so fewer strikes on a full rack), Drop ball (pins it hits drop where they stand; stops after four), Live wood (pins topple each other more easily: ×0.7 the hit, bouncier), Dead wood (×1.6 the hit, much less bounce, pins slide half as far), Wedges (three holds a game: a held pin doesn’t advance that ball), Front line (clear 2+ front-row pins without a strike: ×2), Split pick (just two pins down with a gap between: ×2). Lab multipliers add to the ball’s ×, up to ×6. Next button (hold): shows where the standing pins will be next ball and what they will be worth if this ball misses them; the next column is 1 when it was looked at before that ball. Game conditions: every small and big game after the first has one, shown in the shop before it (Strike night: a strike scores ×3; Fresh wood: pins come back worth 2; Late harvest: balls 8 to 10 score double; Soft line: a break-through costs half; Warm start: pins grow ×3 for the first three balls); the condition column names it. Prize counter: after each boss you beat (not the last), a claw machine shows five prizes (two pins, two powers, a ball or gear; dearer pieces likelier); one is taken free, one shake per case swaps all five; the shop column lists the case, any shake and the prize taken. Shop: a power can be moved to another pin ($1, then $1 more each move in a run) or sold for half its price; the shop column lists moves and sales. Four levels of '+NAMES.join(', ')+' (small, big, boss); ten balls a game at most, ending as soon as the target is reached ($1 per ball left, up to $4). One board per game that never resets. After each ball, pins left standing advance one row toward you and double in value (1, 2, 4, 8, 16); pins that fell come back worth 1 at the back, as far back as they fit. A pin that would advance past the red line breaks through: it costs its value and comes back at the back. A strike (every pin on the board) is worth '+ADV.STRIKEX+'x. Growth: '+ADV.GROW+'. Powers: each pin has three slots; a pin shows them as letters in brackets, e.g. 0:3=8[qqh] (q Quick growth, h Head start, k Spark, l Lantern, w Slow, d Shield, b Bomb, r Rent, t Fare). No pin grows past '+ADV.CAP+'. Rows before the line: '+(ADV.LASTK+1)+' (Short line boss: 4). Bosses, one per level, drawn each run from seven (level 1 from Rising tentacle, Pin quota, Flat rate, Cold lane; no repeats): Short line (the line one row closer), Sweep bar (after ball 5: every standing pin swept off for nothing), Bolted rack (a pin hit by another pin falls only to a very hard hit), Rising tentacle (a post that rises at the back of a middle column and advances each ball; it stops the ball), Pin quota (a ball that knocks down fewer than 3 pins scores nothing), Flat rate (multipliers count half: x2 is x1.5), Cold lane (no pin grows faster than x3). Crowd pays +1 per other standing pin, up to +6, and only one Crowd pays a ball; all Rent together pays at most +8 a ball; at most two Sparks count on one ball. Rent and Crowd pay only on a ball that knocks pins down. Your ten pins keep their type: Slow, Spark, Shield, Runner, Anchor, Glass, Bomb, Huddle, Crown, Rent, Crowd, Fare; the board lists a type by its first three letters after the value. Rack lists your ten by starting spot 1 to 10. Ball used: the house ball, or the one on the hook (Big, Small: size; Plastic: weight; Reactive, Drop: what a pin it hits does). A ball only changes the hit. A ball bought or won while one is on the hook replaces it and pays back half its price (the shop column lists it). Five pieces were balls until 29 November and are gear since, listed in the gear column: Rush (was Rush ball: pins advance two rows a ball; a pin that advanced grows twice, one that did not advance grows once), Brake (was Brake ball: a button, once a game, pressed before the throw; pins grow but do not advance on that ball, and the triggers column shows Brake), Deep net (was Toll ball: break-throughs cost nothing; replaces Catch net), Back row pass (was Sweep ball: a ball that leaves only back-row pins standing counts as a strike), Seed (was Seed ball: after a strike no returning pin is worth less than 2, Rebound included). Their counts in the pieces table carry on under the new names. Both ball-shelf slots draw evenly from the open balls. Positions are px from lane centre (lane edges -120/+120). Board lists each pin as column:row=value, columns -3..3 are half a pin spacing apart (34.5 px), row 0 is the back. Hot is how many pins stood on the front row (they break through unless knocked down). Moved is how far the line changed from the previous ball (start + aim + half the bend). Timing is ms early (-) or late (+); drift is how far the ball was pushed off the drawn line. Runs are listed newest first. Open is how many pieces of the shop track were open (all: the whole shop; 0: the starter shop of 5 powers and 3 pins). Tips lists the first-time tips that fired since the previous ball (advten-tips flags: throw, advance, redline, broke, strike, early, shop, pick, pw:<power>, onlane, fx:<power>, boss:<boss>, bossgo:<boss>; tips-again when they were reset).\n';
   t+='run,game,target,ball,ball_used,start,aim,bend,moved,timing_ms,drift_px,setup_seconds,board_value,hot,pins_down,value_down,clean_pins,mult,score,triggers,broke_through,cost,swept,net,result,board_before,board_after,boss,cash,your_ten,gear,shop_before_game,open,tips,next,condition,kit\n';
   // newest run first (balls in order within a run), so a paste cut short keeps the latest runs
   const runs=[];LOG.forEach(r=>{const l=runs.length&&runs[runs.length-1];if(l&&l[0].run===r.run)l.push(r);else runs.push([r]);});
@@ -2217,7 +2277,71 @@ function sprite(rows,pal){const w=Math.max(...rows.map(r=>r.length)),k=mk(w,rows
 function turned(s,flip){const k=mk(s.height,s.width),q=k.getContext('2d');if(flip){q.translate(0,s.width);q.rotate(-Math.PI/2);}else{q.translate(s.height,0);q.rotate(Math.PI/2);}q.drawImage(s,0,0);return k;}
 const PIN=['...ooo...','..owwlo..','..owwlo..','..owwlo..','...owo...','...owo...','..owwlo..','.owwwlmo.','.owwwlmo.','owwwwlmdo','oRRRRRrro','oRRRRRrro','owwwwlmdo','owwwwlmdo','.owwwlmo.','.owwwlmo.','..owlmo..','...ooo...'];
 const BOWLER=['.....oooooo.....','....ohhhhhho....','...ohhhhhhhho...','...ohhHhhhhho...','...ohhhhhhhho...','...oshhhhhhso...','....osssssso....','.....osssso.....','...ooAAAAAAoo...','..oAAAABBAAAAo..','.oAAAAABBAAAAAo.','.oAAAAABBAAAAAo.','.oAoAAABBAAAoAo.','.oAoAAABBAAAoAo.','.oaoAAABBAAAoao.','.osoAAABBAAAoso.','.osoaaaBBaaaoso.','..oopppppppoo...','...oppppppppo...','...opppoopppo...','...opppoopppo...','...opppoopppo...','...oqqqooqqqo...','...oqqqooqqqo...','..okkkkookkkko..','..oooooooooooo..'];
-function ballSprite(r,cols){const n=r*2+1,k=mk(n,n),q=k.getContext('2d');for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d2=x*x+y*y;if(d2>r*r+.6)continue;const edge=r>2&&d2>(r-1)*(r-1)+.2;let L=.62-(x*.5+y*.62)/r*.42+(Math.sin(x*1.3+y*.7)>.72?.12:0);q.fillStyle=edge?cols[0]:ramp(cols.slice(1),L,x+8,y+8);q.fillRect(x+r,y+r,1,1);}q.fillStyle=cols[cols.length-1];q.fillRect(r-Math.ceil(r/2.2),r-Math.ceil(r/2.2),1,1);return k;}
+// ---------- balls: each one a lit sphere with its pattern on its surface (from labs/ball-art, "Game pixels, shaded sphere") ----------
+// One light, upper left; five flat tones a colour; the pattern is defined on the ball, so it curves with the surface and turns when the ball rolls.
+// view space: x right, y down, z toward the eye. ballArt(id,r,frame) is the sprite, (2r+1) game pixels square; frame is the roll step (none: the still pose).
+const BALLART=(()=>{
+  const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l];},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const LIGHT=nrm([-.5,-.62,.62]),HALF=nrm([LIGHT[0],LIGHT[1],LIGHT[2]+1]),BOUNCE=nrm([.45,.8,-.25]),LXY=Math.hypot(LIGHT[0],LIGHT[1]);
+  const rotX=a=>{const c=Math.cos(a),s=Math.sin(a);return[[1,0,0],[0,c,-s],[0,s,c]];},rotY=a=>{const c=Math.cos(a),s=Math.sin(a);return[[c,0,s],[0,1,0],[-s,0,c]];},rotZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[[c,-s,0],[s,c,0],[0,0,1]];};
+  const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),tmv=(R,n)=>[R[0][0]*n[0]+R[1][0]*n[1]+R[2][0]*n[2],R[0][1]*n[0]+R[1][1]*n[1]+R[2][1]*n[2],R[0][2]*n[0]+R[1][2]*n[1]+R[2][2]*n[2]];
+  const pose=(a,b,c)=>mul(rotX(a),mul(rotY(b),rotZ(c)));   // how the ball sits when it is still: chosen so each pattern shows its wrap
+  // how a material takes the light: [tone 0..1, highlight steps (9: a white glint)]
+  const MAT={polished:{amb:.3,k:.95,g:.9,core:.6,bnc:.5,sp:70,hi:.5,halo:.1},matte:{amb:.36,k:.7,g:1.1,core:.5,bnc:.46,sp:0},iron:{amb:.34,k:.8,g:1,core:.5,bnc:.6,sp:0},clear:{kind:'clear',sp:90,hi:.45,halo:2}};
+  function shade(M,n){const d=dot(n,LIGHT),h=Math.max(0,dot(n,HALF)),b=Math.max(0,dot(n,BOUNCE));let t,sp=0;
+    if(M.kind==='clear'){const lit=(n[0]*LIGHT[0]+n[1]*LIGHT[1])/LXY,z=n[2];   // light passes through and pools on the far side; the shell is dark where it turns away
+      t=.4+.52*Math.pow(Math.max(0,-lit),1.15)-(z<.5?.34*(.5-z)/.5:0)-(lit>0?.12*lit:0);if(lit>.5&&z>.3&&z<.56)t=.82;}
+    else{t=d>=0?M.amb+(1-M.amb)*M.k*Math.pow(d,M.g):M.amb*(1-M.core*Math.min(1,-d/.3));if(d<.15)t+=M.bnc*b*b*(d<0?1:(.15-d)/.15);}
+    if(M.sp){const s=Math.pow(h,M.sp);sp=s>M.hi?9:s>M.halo?1:0;}
+    return[t,sp];}
+  // ramps, dark to light, five tones each
+  const R={red:['#3a0c14','#6e1218','#a8201e','#d8452c','#f58a58'],pine:['#04140f','#0a2c20','#12503a','#23805a','#5cc294'],vein:['#28584a','#5c9478','#9ccaa8','#d4eed4','#f6fff2'],
+    ivory:['#6e5a40','#a8926a','#d6c69c','#f0e6c6','#fffbea'],ice:['#124a6a','#2a86a8','#5cc0dc','#a4e6f4','#e6fcff'],
+    pink:['#5c0a3c','#9a1260','#d82484','#ff5aa8','#ffaed6'],night:['#07040c','#120a1a','#20142e','#34244a','#5a4878'],
+    iron:['#0c0c10','#1a1a20','#2c2c34','#42424c','#5e5e68'],steel:['#5a5a66','#84848e','#aeaeb8','#d2d2da','#f2f2f6']};
+  const OUT={house:'#22060c',big:'#020a07',small:'#3e3020',plastic:'#0a3450',reactive:'#0a0410',drop:'#050507'};
+  const RGB={},rgb=h=>RGB[h]||(RGB[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+  const TAU=Math.PI*2,near=(p,c,a)=>dot(p,c)>Math.cos(a);
+  const holes=s=>[[-.19,-.16],[.19,-.16],[0,.25]].map(h=>nrm([h[0]*s,h[1]*s,Math.sqrt(1-(h[0]*h[0]+h[1]*h[1])*s*s)]));
+  const RIVETS=[];for(let i=0;i<8;i++)RIVETS.push([Math.cos(i*TAU/8),0,Math.sin(i*TAU/8)]);
+  // every pattern gets the point on the ball's own surface (p, unit length) and says which ramp it is, a tone shift, a fixed colour if any, and how hard to fight for the pixel.
+  // X.fa is one game pixel as an angle at this size, X.r the radius: small sprites spread and thicken their marks so they survive at the pins
+  const LOOK={
+    house:{mat:'polished',base:pose(.2,.42,.2),   // oxblood resin; three finger holes, set wider apart when the ball is small so they stay three
+      f(p,X){const a=Math.max(.125,X.fa*.8);for(const c of X.holes)if(near(p,c,a))return{r:'red',col:OUT.house,w:3};return{r:'red'};}},
+    big:{mat:'polished',base:pose(.3,.5,.4),   // black-green marble; pale veins run round it, fewer and broader when small
+      f(p,X){const w=Math.max(.16,X.fa*.9),q=X.r<8?.72:1,s=Math.abs(Math.sin(3.1*q*p[0]+2.2*Math.sin(2.6*q*p[1]+1.1)+1.9*q*p[2]));return s<w?{r:'vein',w:1.5}:{r:'pine'};}},
+    small:{mat:'matte',base:pose(.5,.3,-.72),   // ivory rubber, no glint; one dark moulded seam
+      f(p,X){return Math.abs(p[1])<Math.max(.11,X.fa*1.15)?{r:'ivory',dt:-2,w:2.4}:{r:'ivory'};}},
+    plastic:{mat:'clear',base:pose(-.35,.2,.7),   // clear plastic: dark shell, light pooled on the far side, one white stripe
+      f(p,X){const w=Math.max(.085,X.fa*.75);return Math.abs(p[1]-.28)<w?{r:'ice',col:'#f4feff',w:1.6}:{r:'ice'};}},
+    reactive:{mat:'polished',base:pose(.35,-.3,0),   // hot pink and black resin; the swirl winds to a pole
+      f(p){const lon=Math.atan2(p[1],p[0]),col=Math.acos(Math.max(-1,Math.min(1,p[2])));return Math.sin(2*lon+4.2*col)>0?{r:'pink'}:{r:'night'};}},
+    drop:{mat:'iron',base:pose(.42,.3,-.75),   // raw iron, matte; a pale steel strap riveted round the middle
+      f(p,X){const a=Math.max(.13,X.fa);if(X.r>=8&&Math.abs(p[1])<.3)for(const c of RIVETS)if(near(p,c,a))return{r:'steel',dt:1,w:3};
+        return Math.abs(p[1])<Math.max(.22,X.fa*1.4)?{r:'steel',w:1.5}:{r:'iron'};}}};
+  const NF=24,C={};   // roll steps a turn; sprites are painted once each and kept
+  function paint(id,r,rot){const K=LOOK[id]||LOOK.house,M=MAT[K.mat],N=2*r+1,k=mk(N,N),q=k.getContext('2d'),rho=r+.4,c=N/2,Rm=rot?mul(rot,K.base):K.base,ow=r<=2?0:1.05,ss=3;
+    const X={fa:.55/r,r,holes:holes(r>=9?1:r<=5?1.7:1+.7*(9-r)/4)},out=OUT[id]||OUT.house;
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i+.5-c,y=j+.5-c,dd=x*x+y*y;if(dd>rho*rho)continue;
+      const u=x/rho,v=y/rho,n=[u,v,Math.sqrt(Math.max(0,1-u*u-v*v))];let col;
+      // which part of the pattern owns this pixel: a vote across the pixel, so small marks survive at small sizes
+      let m=null;{const tally={};let best=0;for(let b=0;b<ss;b++)for(let a=0;a<ss;a++){const uu=(x+(a+.5)/ss-.5)/rho,vv=(y+(b+.5)/ss-.5)/rho,z2=1-uu*uu-vv*vv;if(z2<0)continue;
+          const mm=K.f(tmv(Rm,[uu,vv,Math.sqrt(z2)]),X),key=mm.r+(mm.dt||0)+(mm.col||''),e=tally[key]||(tally[key]={m:mm,w:0});e.w+=mm.w||1;if(e.w>best){best=e.w;m=e.m;}}
+        if(!m)m=K.f(tmv(Rm,n),X);}
+      const cols=R[m.r],nt=cols.length,sh=shade(M,n);
+      if(ow&&Math.sqrt(dd)>rho-ow)col=dot(n,LIGHT)>.12&&r>=8?cols[0]:out;   // the outline is the ball's own darkest tone on the lit side, near-black only in shadow: a rim, not a ring (no room for that below 8)
+      else if(m.col)col=m.col;
+      else if(sh[1]===9)col='#ffffff';
+      else col=cols[Math.max(0,Math.min(nt-1,Math.floor(Math.max(0,Math.min(.999,sh[0]))*nt)+(m.dt||0)+sh[1]))];
+      q.fillStyle=col;q.fillRect(i,j,1,1);}
+    return k;}
+  return{NF,ids:Object.keys(LOOK),
+    get(id,r,f){const key=id+'|'+r+'|'+(f===undefined?'s':f);return C[key]||(C[key]=paint(id,r,f===undefined?null:rotX(f*TAU/NF)));},
+    paint,rotX,
+    // the contact shadow: an ellipse on the lane, pushed away from the light (X,Y: the ball's foot, bottom centre)
+    shadow(k,X,Y,r,col){const cx=X+.5+r*.24,cy=Y+.62,ax=r*.98,ay=Math.max(.95,r*.36);k.fillStyle=col;for(let j=Math.floor(cy-ay);j<=cy+ay;j++){let a=null,b=null;for(let i=Math.floor(cx-ax);i<=cx+ax;i++){if(((i+.5-cx)/ax)**2+((j+.5-cy)/ay)**2<=1){if(a===null)a=i;b=i;}}if(a!==null)k.fillRect(a,j,b-a+1,1);}}};
+})();
 function hash(a,b){let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296;}
 
 // ---------- the two looks of the hall ----------
@@ -2272,16 +2396,15 @@ arrival:{wood:['#1c1530','#2c2348','#403664','#5a4e80','#7c70a4'],gutter:['#0604
   strip(k){px(k,0,0,180,5,'#0c0818');px(k,0,5,180,1,'#3a3264');px(k,86,0,9,5,'#3a3264');px(k,88,0,5,5,'#8a84c0');}}
 };
 const GOLD={o:'#5a2f1a',w:'#fff2b0',l:'#ffd866',m:'#e8a020',d:'#b06c10'};
-const HEAVY=['#0c0a10','#1e1a26','#34304a','#544e78','#8a84b0','#e0dcff'],BIGP=['#08221a','#12503a','#1f7a56','#3fae7c','#8fe0b4','#ffffff'],LIGHTP=['#14304a','#2a5f86','#4a90c0','#80c0e8','#c4e6fa','#ffffff'],SMALLP=['#2a1606','#6a3a0c','#a8641a','#e0a040','#f6d890','#ffffff'];
-THEME.rec.ballPal={plastic:LIGHTP,house:THEME.rec.ball,heavy:HEAVY,big:BIGP,light:LIGHTP,small:SMALLP};THEME.rec.bandC=['#2c6fb0','#1c4a7a'];
-THEME.night.ballPal={plastic:LIGHTP,house:THEME.rec.ball,heavy:HEAVY,big:BIGP,light:LIGHTP,small:SMALLP};THEME.night.bandC=['#f2f6ff','#9aa8de'];
-THEME.computer.ballPal={plastic:LIGHTP,house:THEME.rec.ball,heavy:HEAVY,big:BIGP,light:LIGHTP,small:SMALLP};THEME.computer.bandC=['#3fd67a','#1f8a4a'];
-THEME.arrival.ballPal={plastic:LIGHTP,house:THEME.rec.ball,heavy:HEAVY,big:BIGP,light:LIGHTP,small:SMALLP};THEME.arrival.bandC=['#d4ff3a','#7e9c10'];
+THEME.rec.bandC=['#2c6fb0','#1c4a7a'];
+THEME.night.bandC=['#f2f6ff','#9aa8de'];
+THEME.computer.bandC=['#3fd67a','#1f8a4a'];
+THEME.arrival.bandC=['#d4ff3a','#7e9c10'];
 function buildTheme(o){if(o.built)return o;o.built=1;
   o._wood=o.wood.map(hex);o._gut=o.gutter.map(hex);o._line=hex(o.line);o._arrow=hex(o.arrow);o._cap=hex(o.cap);o._pit=hex(o.pit);o._wall=hex(o.wallBase);o._neon=o.neon&&o.neon.map(hex);
   o.pins={};const mkPin=(key,band,body)=>{const s=sprite(PIN,Object.assign({R:band[0],r:band[1]},body||o.pin));o.pins[key]=s;o.pins[key+'r']=turned(s,false);o.pins[key+'l']=turned(s,true);};
   [5,3,2].forEach(n=>mkPin('p'+n,o.band[n]));for(const t in PAL)mkPin(t,[PAL[t].R,PAL[t].r],Object.assign({o:o.pin.o},PAL[t]));
-  o.ballsBy={};for(const id in o.ballPal){o.ballsBy[id]={};for(let r=2;r<=11;r++)o.ballsBy[id][r]=ballSprite(r,o.ballPal[id]);}o.bg={};return o;}
+  o.bg={};return o;}
 const BOARD=240/13;
 // what colour the floor is at a point on the lane (flat lane units), dithered at the screen pixel it lands on
 function shade(o,x,y,sx,sy,k){
@@ -2494,9 +2617,15 @@ function pinKey(o,kind,it){const pw=pwOf(it);if(!pw.length)return kind;const key
   rows[10]=rows[11]=body;const sp=sprite(rows,pal),q=sp.getContext('2d');
   at.forEach((rr,i)=>rr.forEach((y,r)=>{for(let x=1;x<8;x++){q.fillStyle=bandCol(pw[i],'wl'.includes(body[x]),x,r,rr.length);q.fillRect(x,y,1,1);}}));   // each band in its power's colours and pattern
   o.pins[key]=sp;o.pins[key+'r']=turned(sp,false);o.pins[key+'l']=turned(sp,true);return key;}
-function drawBall(o,cm,b){const q=cm.proj(b.x,b.y),X=Math.round(q.X),Y=Math.round(q.Y),r=clamp(Math.round(RB*q.k),2,11),BI=BALLS[run.ball]||BALLS.house,B=o.ballsBy[BI.spr||run.ball]||o.ballsBy.house,band=BI.band?(run.ball==='brake'&&g.brakeUsed?'#8a8478':BI.band):null;
-  if(cm.id==='lane'){px(c,X-r+1,Y,2*r-1,2,o.shadow);c.drawImage(B[r],X-r,Y-2*r);if(band&&r>2)px(c,X-r+1,Y-r-1,2*r-1,2,band);return{X,Y:Y-r,r};}
-  disc(c,X+1,Y+2,r,o.shadow);c.drawImage(B[r],X-r,Y-r);return{X,Y,r};}
+// the ball on the lane is drawn at its true size: its physics radius through the camera (a Big ball is 13 game pixels at the line, the house ball 10, a Small ball 8)
+const ballR=k=>clamp(Math.round(RB*k),2,13);
+let ROLL={a:0,x:0,y:0,sim:null};
+function drawBall(o,cm,b){const q=cm.proj(b.x,b.y),X=Math.round(q.X),Y=Math.round(q.Y),r=ballR(q.k),id=BALLS[run.ball]?run.ball:'house';
+  // the pattern turns as the ball rolls, one turn for each circumference it travels, in BALLART.NF steps (each step's sprite is painted once and kept); it sits still while you aim
+  if(!g.sim||ROLL.sim!==g.sim)ROLL={a:0,x:b.x,y:b.y,sim:g.sim};else{ROLL.a+=Math.hypot(b.x-ROLL.x,b.y-ROLL.y)/RB;ROLL.x=b.x;ROLL.y=b.y;}
+  const f=g.sim?Math.round(ROLL.a/(2*Math.PI)*BALLART.NF)%BALLART.NF:0,S=BALLART.get(id,r,f||undefined);
+  if(cm.id==='lane'){BALLART.shadow(c,X,Y,r,o.shadow);c.drawImage(S,X-r,Y-2*r);return{X,Y:Y-r,r};}
+  disc(c,X+1,Y+2,r,o.shadow);c.drawImage(S,X-r,Y-r);return{X,Y,r};}
 function dots(o,cm,p,dim){let i=0;for(const q of p.pts){if(q.y<G.BACK)break;const s=cm.proj(q.x,q.y),X=Math.round(s.X),Y=Math.round(s.Y);
   if(dim){if(i%2===0)px(c,X,Y,1,1,o.dim);}else{px(c,X,Y+1,1,1,o.dotSh);px(c,X,Y,1,1,o.dot);}i++;}}
 function label(o,s,x,y){txt(c,s,x+1,y+1,o.mark);txt(c,s,x,y,o.ink);}
@@ -2548,7 +2677,8 @@ function draw(){
     px(c,X-4,Y,2,1,o.hi);px(c,X-3,Y-1,1,3,o.hi);px(c,X+3,Y,2,1,o.hi);px(c,X+3,Y-1,1,3,o.hi);c.globalAlpha=1;
     if(!tipSeen('throw')){label(o,'AIM',aimPos.X+aimPos.rx+8,aimPos.Y-2);label(o,'BEND',X+11,Y-2);if(ballPos)label(o,'START',ballPos.X+ballPos.r+4,ballPos.Y-2);}
   }
-  if(g.mode==='aim')for(const q of g.pins)if(q.hold&&!q.down){const s=cm.proj(q.x,q.y),X=Math.round(s.X),Y=Math.round(s.Y)+(lane?4:6);c.fillStyle='#f3e2b8';for(let r=0;r<4;r++)c.fillRect(X-4+r,Y+r,9-2*r,1);c.fillStyle='#1c1210';c.fillRect(X-4,Y-1,9,1);}
+  if(g.mode==='aim')for(const q of g.pins)if((q.hold||g.brake)&&!q.down){const s=cm.proj(q.x,q.y),X=Math.round(s.X),Y=Math.round(s.Y)+(lane?4:6);c.fillStyle='#f3e2b8';for(let r=0;r<4;r++)c.fillRect(X-4+r,Y+r,9-2*r,1);c.fillStyle='#1c1210';c.fillRect(X-4,Y-1,9,1);}
+  if(BCARD&&g.mode!=='aim')ballCardOff();
   if(PEEK){if(g.mode!=='aim'||PEEK.down)peekOff();else{const q=cm.proj(PEEK.x,PEEK.y);ringPx(c,Math.round(q.X),Math.round(q.Y)+(lane?1:3),lane?8:7,lane?3:6,'#fff8e8');}}
   if(TIP&&TIP.draw&&!sheetUp())TIP.draw(o,cm,TIP.t);
   fxOver(o,cm);
@@ -2607,7 +2737,7 @@ function fxScore(r,now){const paid=r.paid||[];if(!paid.length)return;const at=p=
 function fxAdvance(left,st,ctx){const gear=ctx.gear||{},now=p=>st.kept.find(q=>q.item===p.item),lit=[];
   for(const p of left){const q=now(p);if(!q)continue;const lx=lantern(p,left),nq=pc(p,'quick');
     // what a Lantern and what Quick growth really added: the value it got against the value without them (nothing at a cap, or where Cold lane already holds it)
-    const dL=lx?q.v-gv(p,q.k,gear,ctx,0):0,dQ=nq?q.v-gv(Object.assign({},p,{P:Object.assign({},p.P,{quick:0})}),q.k,gear,ctx,lx):0;
+    const sd=q.stand&&!p.stand,dL=lx?q.v-gv(p,q.k,gear,ctx,0,sd):0,dQ=nq?q.v-gv(Object.assign({},p,{P:Object.assign({},p.P,{quick:0})}),q.k,gear,ctx,lx,sd):0;
     if(dQ>0&&dQ>=dL)fxAdd('quick',{p:q,t:-.3,dur:.4,tint:1});
     else if(dL>0){fxAdd('lit',{p:q,t:-.3,dur:.4,tint:1});lit.push(p);}
     const t=ptOf(p),base=t.step===undefined?1:t.step,sl=pc(p,'slow')+(t.slow?1:0);
@@ -2793,8 +2923,8 @@ const tipNew=o=>o.kind==='pow'&&!o.bought&&!TIPS.off&&!TIPS.seen['pw:'+o.t]?'<i 
 // Under jsdom or a driven browser (the bots, the playtest agents) the whole shop is open unless ?progress=on; ?progress=off opens it anywhere.
 const PROG_KEY='advten-progress',STARTER={pin:['runner','anchor','crown'],pow:['quick','head','spark','rent','slow']};
 const TRACK=[['pow','lantern'],['pin','glass'],['ball','big'],['shop','reroll'],['gear','bell'],['pow','bomb'],['pin','huddle'],['ball','small'],
-  ['gear','net'],['pow','toll'],['ball','plastic'],['gear','hothouse'],['pin','crowd'],['pow','shield'],['gear','chain'],['ball','brake'],['gear','steady'],['gear','front'],
-  ['ball','toll'],['gear','stand'],['gear','home'],['ball','sweep'],['gear','harvest'],['gear','breath'],['gear','rebound'],['ball','rush'],['gear','wrist'],['ball','seed'],['gear','overtime'],
+  ['gear','net'],['pow','toll'],['ball','plastic'],['gear','hothouse'],['pin','crowd'],['pow','shield'],['gear','chain'],['gear','brake'],['gear','steady'],['gear','front'],
+  ['gear','deepnet'],['gear','stand'],['gear','home'],['gear','backrow'],['gear','harvest'],['gear','breath'],['gear','rebound'],['gear','rush'],['gear','wrist'],['gear','seed'],['gear','overtime'],   // Brake, Deep net, Back row pass, Rush and Seed keep the places they had as balls
   // the ten lab pieces, last on the track while they are on trial (with All pieces on they are in every shop)
   ['gear','livewood'],['pin','king'],['ball','reactive'],['gear','wedges'],['pow','tap'],['gear','deadwood'],['pin','peg'],['gear','split'],['ball','drop'],['gear','frontline']];
 const tcost=i=>2,spent=n=>{let a=0;for(let i=0;i<n;i++)a+=tcost(i);return a;};
@@ -2803,7 +2933,9 @@ const psteps=(v,b)=>{let k=0;while(b*(k+1)*(k+2)/2<=v)k++;return k;};
 const PQ=TQ.get('progress'),PROGOFF=PQ==='off'||(PQ!=='on'&&(/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true));
 const PROG0=()=>({v:1,met:{},beat:{},lv:{},wins:0,runs:0,tot:{pts:0,pins:0,strikes:0,cash:0},open:0,rec:{game:0,ball:0,run:0},all:false,ps:{}});
 let PROG=PROG0();
-(function progLoad(){try{const d=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(d&&d.v===1){PROG=Object.assign(PROG0(),d);PROG.tot=Object.assign(PROG0().tot,d.tot);PROG.rec=Object.assign(PROG0().rec,d.rec);}}catch(e){}})();
+// the five balls that became gear: their counts (ball:seed and the rest) are added to the gear's and the old key goes, so the pieces table reads on under the new name
+function progMoved(P){const ps=P.ps||{};let n=0;for(const old in MOVED){const a=ps['ball:'+old];if(!a)continue;const key='gear:'+MOVED[old],b=ps[key]||(ps[key]={o:0,b:0,g:0,w:0});for(const f in a)b[f]=(b[f]||0)+(a[f]||0);delete ps['ball:'+old];n++;}return n;}
+(function progLoad(){try{const d=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(d&&d.v===1){PROG=Object.assign(PROG0(),d);PROG.tot=Object.assign(PROG0().tot,d.tot);PROG.rec=Object.assign(PROG0().rec,d.rec);if(progMoved(PROG))progSave();}}catch(e){}})();
 function progSave(){try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG));}catch(e){}}
 // pieces, counted across runs for balancing (shown only in the log): shops each was offered in, times bought, games it was in your build, and how many of those were won
 function pkey(kind,t){return kind+':'+t;}
@@ -2854,13 +2986,13 @@ function saveRun(screen){if(!run||!g||LOCKED)return;try{
   const pins=g.pins.filter(p=>!p.broke&&run.rack.includes(p.item)).map(p=>({c:p.c,k:p.k,v:p.v,stand:!!p.stand,i:run.rack.indexOf(p.item),shield:p.shield||0,w:p.w||0,b:p.b||0,cracked:!!p.cracked,hold:!!p.hold}));
   const r=Object.assign({},run);delete r.offers;
   localStorage.setItem(SAVE,JSON.stringify({v:1,at:Date.now(),screen,run:r,stage:stageOf(run.game),boss:BOSS&&BOSS.tent?{tent:BOSS.tent,posts:BOSS.posts}:null,
-    g:{phase:g.phase,frames:g.frames,frame:g.frame,chain:g.chain||0,netUsed:!!g.netUsed,brakeUsed:!!g.brakeUsed,holds:g.holds,call:g.call||0,heldN:g.heldN||0,breaks:g.breaks||0,rackBalls:g.rackBalls||0,sx:g.sx,ex:g.ex,bend:g.bend,left:g.left||0,lastLine:g.lastLine,pins}}));}catch(e){}}
+    g:{phase:g.phase,frames:g.frames,frame:g.frame,chain:g.chain||0,netUsed:!!g.netUsed,brakeUsed:!!g.brakeUsed,brake:!!g.brake,holds:g.holds,call:g.call||0,heldN:g.heldN||0,breaks:g.breaks||0,rackBalls:g.rackBalls||0,sx:g.sx,ex:g.ex,bend:g.bend,left:g.left||0,lastLine:g.lastLine,pins}}));}catch(e){}}
 function loadRun(){let d=null;try{d=JSON.parse(localStorage.getItem(SAVE)||'null');}catch(e){}
   if(!d||d.v!==1||!d.run||!Array.isArray(d.run.rack))return false;
-  try{run=d.run;run.rack.forEach(it=>{if(!it.pw)it.pw=[];});runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
+  try{run=d.run;run.rack.forEach(it=>{if(!it.pw)it.pw=[];});moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
     const keep={tips:run.tips,seen:run.seen,offerNote:run.offerNote,rs:run.rs};TIPHOLD=true;startGame();TIPHOLD=false;Object.assign(run,keep);
     if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;}
-    const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,brakeUsed:q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine});
+    const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine});
     g.pins=q.pins.filter(o=>run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,run.rack[o.i],o.stand,{shield:o.shield,w:o.w,b:o.b});p.cracked=o.cracked;p.hold=!!o.hold;return p;});
     pending=null;pick=null;sel=null;gsel=null;board();strip();topBar();hint();setBtn();
     if(d.screen==='win'||d.screen==='shop'||d.screen==='claw'){g.mode='over';g.toastT=0;if(d.screen==='win')showWin();else if(d.screen==='claw'&&run.claw&&!run.claw.done)showClaw();else showShop();}
