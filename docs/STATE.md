@@ -5,7 +5,7 @@ Last updated 28 November 2026 (evening). Everything up to that date, in the orde
 ## What the game is now
 Temperance Lanes is a ten-pin roguelike on a board that never resets. Standing pins advance toward the bowler and grow in value; fallen pins come back at the back; a pin past the red line costs its value. A run is four levels of Open play, League game and Match play (a boss). Your ten pins keep their type and each holds three powers. A shop between games sells pins, powers, balls and gear. Progress carries from run to run (a starter shop that opens up, records, a boss wall).
 
-Since 29 November the Pieces Lab is the game (branch `game/pieces-lab-is-the-game`, not yet merged):
+Since 29 November the Pieces Lab is the game (merged to main that day):
 
 | Page | What it is |
 |---|---|
@@ -96,12 +96,18 @@ Recommendation first in each.
 - **Sound:** a standalone Sound Lab, made in code with Web Audio.
 - **Balance:** a route to a multiplier by level 2; a boss answer in the shop before it. Waits on the build attempts.
 
+## The five studies (29 November), waiting on Josh's picks
+Each is a page under `labs/` (linked from the labs page under "Studies to pick from") with notes beside it. None changed the game file.
+- **Backdrops** (`labs/backdrops/`, `docs/design/backdrops/`): five new backdrops by level slot beside today's four. A backdrop is about a sixth of the screen and costs 28 to 43 lines. Open: is that enough change; which to keep; three slots still undrawn; whether a look may bring its own lane colours; The Eclipse removes the neighbouring lanes.
+- **Fonts** (`labs/fonts/`, `docs/design/fonts/`): six pairings. The study's pick: Jersey 15 for everything with rules at 13 px; second, Jersey 15 with Atkinson Hyperlegible Next for rules. Fonts were never loaded from Google in testing. Pixelify Sans's 5 reads as S at label sizes.
+- **End screens** (`labs/end-screens/`, `docs/research/end-screens/`): Counting tally, Big number, Build recap. The study's pick: Build recap, with the tally's stepping cash chip, and Big number kept for a boss beaten. Adopting it means saving per-ball results in the run. Also found: The Computer and Arrival use one colour for a win and a loss.
+- **Balls** (`docs/design/balls-audit/`, `labs/ball-art/`): Toll, Sweep and Seed hit exactly like the house ball and have no downside, so "with it" offers no real choice; the study recommends a ball only ever changes how it hits, with Rush, Brake, Toll, Sweep and Seed moved to gear. In bots (fixed kits, no boss, no conditions, 20 to 60 games a row) Seed and Rush are the two strongest balls; Drop held all game is a loss on three of four kits; Small and Plastic show no difference. With lab pieces on, one of the two ball slots always goes to Reactive or Drop, so the other eight balls share one slot. Nine places where a ball's text and its code disagree are listed in the audit. A caution for all bot work: a bot that starts one run per kit plays that whole kit under one random game condition.
+- **Sound** (`labs/sound/`, `docs/design/sound/`): about thirty events with versions to compare and one music loop, as one `SND` object ready to lift into the game. Measured (no clipping, a rising value ladder, a seamless loop) but not yet heard by anyone.
+
 ## Plan
-1. **Done on a branch, waiting on Josh's go to merge:** the Pieces Lab is the game; the kit switch.
-2. **In parallel, none of these touch the game file:** backdrop study (mockups for the pool, then a small lab); font specimen page; end-screen research and mockups; balls audit (a doc, plus bot runs); Sound Lab (`labs/sound/`).
-3. **Josh:** a run or two on each build attempt, logs pasted; picks on backdrops, fonts and end screens as each comes back.
-4. **Land the picks in the game one at a time:** fonts, end screens, claw, ball changes and art, backdrops, sound. Each edits the same file.
-5. **Open question from the log:** whether the shop should keep leaning toward lab pieces now that kits exist.
+1. **Josh:** try the five study pages and pick; a run or two on each build attempt, logs pasted.
+2. **Then land the picks in the game one at a time,** since each edits the same file: fonts; end screens; claw explanation and the drop into the tray; ball changes, then ball art; backdrops; sound.
+3. **Open:** whether the shop keeps leaning toward lab pieces (left on for now, Josh, 29 November); whether 290 at game 9 is winnable for a good plan.
 
 Not in the plan: anything that changes the throw's feel.
 
