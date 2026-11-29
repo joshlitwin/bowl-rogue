@@ -20,10 +20,10 @@ Every fix now has to be made in up to three files. That is the main structural c
 - **The Pieces Lab's systems.** Josh plays the lab, not the main game. Conditions, the Next preview and move/sell came from the roguelike research (`docs/research/roguelike-depth/overview.md`) and pass `tools/pieces-lab-test.js` (all checks passed on 28 November).
 - **Some pieces carry runs.** In Josh's runs, Slow, Huddle and Hothouse were in most won games. In his latest run, Crown strikes carried Cold lane.
 - **The claw.** Josh likes it (28 November).
-- **The Dusk direction.** Six rounds of picks ended on Retro Sun with the warm lane, real-width pins at two-thirds height, body colour for type and a patterned band per power (`docs/design/reskin/`).
+- **The Dusk backdrop.** After playing the Dusk Lab, Josh kept the skyline and sun and nothing else (`docs/design/reskin/`).
 
 ## What isn't (with the evidence)
-- **Three lab pieces are being passed over.** Across Josh's runs: Tap offered 12 times, bought once; Pegged pin offered 9, never bought; Drop ball offered 6, never bought. The lab's shop leans toward lab pieces, so they are being seen and refused. The bot model already flagged two as narrow: Pegged pin +26 for a hold build and −41 for harvest; Drop ball +52 for hold and −211 for harvest (`docs/design/pieces-lab/`).
+- **Three lab pieces are rarely bought.** (Not a reason to drop them; see Josh's calls below.) Across Josh's runs: Tap offered 12 times, bought once; Pegged pin offered 9, never bought; Drop ball offered 6, never bought. The lab's shop leans toward lab pieces, so they are being seen and refused. The bot model already flagged two as narrow: Pegged pin +26 for a hold build and −41 for harvest; Drop ball +52 for hold and −211 for harvest (`docs/design/pieces-lab/`).
 - **Kingpin isn't doing its job.** It was built to pay the standing pins' value on a lone hit late in a game (up to +40). In Josh's latest run it was a ball-1 opener worth +9 in four games.
 - **A run without a multiplier dies at level 3.** Latest run: lost at game 9, Pin quota, 233 of 290, no multiplier going in. Targets jump from 140 at game 6 to 200 at game 7. This is one run, so it shows where the wall is, not whether the wall is fair.
 - **End screens are hard to read.** On Run over and the win card, labels are 9 px uppercase pixel type in the dim colour, the target ladder is 11 px dim numbers in dim outlines, and the win card's game pips sit at 55% opacity. Measured contrast is fine (5.4:1 to 8.6:1 for dim on the dark colours, lowest in The Computer), so the problem is size and thin pixel strokes, not colour alone.
@@ -32,58 +32,65 @@ Every fix now has to be made in up to three files. That is the main structural c
 - **No sound.**
 - **Not checked:** nothing has automated coverage of real touch input.
 
+## Josh's calls, 28 November (late)
+- **Dusk Lab:** not better than the current design. Only the backdrop (skyline, sun) is an improvement; the lane, pins and ball are not. The redraw of the game itself stops here. `labs/dusk/` stays as a lab.
+- **Level looks:** worth trying new ones, and more than four, so the path through a run isn't always the same; perhaps a set of 12 drawn per run.
+- **Fonts:** rethink the choices, and remove the plain system font (`--body`, system-ui) that carries every rule and description.
+- **Win cards and the Run over screen:** need to be clearer and better explained without spelling everything out. Look at how Balatro and other roguelikes do it first.
+- **Pieces Lab:** can become the main game, with judgment reserved on what stays. Nothing is dropped because Josh didn't buy it; more play, and runs that set out to build a named plan, decide.
+- **Balls:** among the most confusing pieces. Audit whether they make sense at all, then redraw the ones that stay.
+
+## What the code says about the balls and the type
+- Ten balls are sold, plus the free house ball. Five change how the ball hits (Big, Small, Plastic, Reactive, Drop). Five change a board rule only "with it" in hand (Rush, Brake, Toll, Sweep, Seed).
+- You hold the house ball and one on a hook and swap by tap, so a rule ball's rule is on or off from throw to throw.
+- Eight of the thirteen ball sprites are the house ball with a 2-pixel coloured band (`BALLS`, `bicon`, `drawBall`).
+- Three fonts: Pixelify Sans (headings), Silkscreen (numbers), and the system font for all rule text. The system font was there so rules read at 11 to 12 px.
+
 ## Open decisions
-Each is Josh's to make. The recommendation is first.
+Recommendation first in each.
 
-### 1. What graduates from the Pieces Lab into the game
-- **Make the Pieces Lab the game (recommended).** Copy the lab over `labs/advancing-ten-pin/` with the game's save keys (`advten-save`, `advten-progress`), so there is one file again. Conditions, the hold-only Next preview, move/sell and the claw all come with it.
-- **Port system by system into the game.** Same result, more work, and the two files drift while it happens.
-- **Keep the lab separate for longer.** Costs nothing now; every later change is made twice.
+### 1. Make the Pieces Lab the game
+- **Copy it over `labs/advancing-ten-pin/` with the game's save keys, every piece switched on (recommended).** One file to work in. The Lab pieces switches stay so a piece can be turned off for a test.
+- Keep both for longer.
 
-Pieces, on the evidence so far:
-- **Drop:** Pegged pin, Drop ball.
-- **Rework:** Kingpin (no payout on ball 1, or pay a multiple instead of a flat sum, so it is a late lone-hit piece), Tap (bought once in 12 offers; the condition may be too rare or the price too high).
-- **No evidence yet:** Live wood, Dead wood, Reactive ball, Wedges, Front line, Split pick. The pieces table at the end of a pasted Results log decides these. They go in switched on, and the table is read again after five more runs.
+### 2. How pieces get judged
+- **Build attempts (recommended):** a lab switch that starts a run with a named kit already on the rack, so a plan can be tried without waiting on the shop. First kits: hold and bank (Pegged pin, Drop ball, Dead wood, Anchors); lone hits (Kingpin, Tap, Split pick, Small ball); strike (Live wood, Reactive ball, Crowns). The bots play the same kits for a baseline. A piece is judged on runs where it was the plan.
+- Shop-only play: slower, and what gets tried depends on offers.
+- Known issue either way: Kingpin pays on ball 1, when a lone hit is easy and worth +9.
 
-### 2. Reskin
-- **Commit:** *Decide after two or three Dusk Lab runs (recommended)*; the lab was merged minutes before this was written. The tests are the lab's own: do the numbers read in a real throw, does the hall hold up at game speed. Or *commit now*; or *park it*.
-- **How it lands:** *As a look inside the one game, level by level (recommended)*, with old art at 2× for levels not yet drawn, so there is no third copy of the game. Or *all four levels before anything ships*.
-- **Numbers:** *Above the pins (recommended)*: it is today's behaviour, Josh said the current numbers were OK, and badges were a "maybe". Or *badges on the heads*, with or without 1s. Settle it by playing `?num=above` against `?num=badge`.
-- **Level looks for After Close, The Computer, Arrival:** Josh's picks from the round-5 mockups (https://claude.ai/artifact/78mhsgXvazcPs6VFu9ynav) are still owed. Nothing can be built until they are in.
-- **Fallen pins:** *A drawn lying-down pin in two angles (recommended)*, or *keep the standing pin on its side*, or *fade fallen pins out quickly*.
-- **Shop and rack pins:** *Redraw in the new style in the same session as the commit (recommended)*, because what a pin looks like is how the player reads its powers, and two pin styles in one run works against that. Or *leave the old pins until all four levels are done*.
+### 3. Level looks
+- **A pool with an arc (recommended):** keep four levels a run, each drawn from its own set of three backdrops (early evening, night, strange, stranger): 12 looks, 81 paths, and the hall still gets stranger as the run goes on. Backdrop only; the lane, pins and ball stay as they are. Start with three new backdrops in a lab to prove the cost of one.
+- Twelve looks drawn freely: more variety, but the escalation (the After Close moment Josh liked on 20 November) is lost.
+- Redraw the current four only.
 
-### 3. Run over and boss-won screens
-- **Bigger and brighter (recommended):** no type under 12 px; values in chalk, the dim colour only for captions; pips at full opacity; the target ladder cut to the current level to make the room. Check in all four palettes at 360×600.
-- **Fewer things only:** remove the ladder and records from these screens and leave the type as it is.
+### 4. Fonts
+- **A specimen page (recommended):** the shop callout, a pin's rule, the win card and Run over, each set in four or five font pairings at 360×600, for Josh to pick from. The test for any body font: a rule reads at 12 px on a phone.
+- Swap the body font for a pixel font without a trial.
 
-### 4. The claw
-- **Explain on the cabinet (recommended):** the marquee says the prize is free and you pick one; the Shake button shows its one use. No tip card.
-- **A first-visit tip card:** uses the tips system already in the game; more text.
-- **The drop:** the prize falls down the chute, lands in a tray at the bottom of the cabinet and settles there before it goes to your rack or shelf. No alternative offered; Josh asked for this.
+### 5. Win cards and Run over
+- **Short research, then three playable mockups (recommended):** how Balatro, Slay the Spire and two or three others show what just happened, what it paid and what's next; then three versions of our two screens on real run data. The earlier "bigger type" fix folds into this.
+- Type-size fix only.
 
-### 5. Sound and music
-A separate session starts a standalone Sound Lab (`labs/sound/`, its own file).
-- **Made in code with Web Audio (recommended):** no asset files, fits the one-file rule, and a pin's sound can scale with its value (Josh's ask of 22 November).
-- **Recorded samples:** richer, but adds files to load.
-Wiring sound into the game waits until the lab has graduated, so it is done once.
+### 6. Balls
+- **Audit, then art (recommended).** For each ball: what decision it gives, whether it has to be a ball, and what the bots and build attempts show. Working guess to test: a ball should change how it hits the pins; rules that apply "with it" read better as gear. Then each ball that stays gets its own material and look, not a band.
+- Art round on all ten first.
 
-### 6. Balance
-Josh's rule: a good plan carries a run but hits a hard moment; no plan wins every time.
-- **Guarantee a route to a multiplier by level 2 (recommended):** the first claw case always holds one multiplier piece, and the shop before each boss offers one piece that answers it (from the research; not built). Targets stay.
-- **Ease level 3's targets:** simpler, but it weakens the hard moment for builds that are already working.
-- **Leave it and collect more runs.**
-
-The pasted log from the game-9 loss would show whether a multiplier was offered and passed over, or never came up. Those call for different fixes.
+### 7. Still open from earlier
+- **Claw:** explain it on the cabinet (free, pick one, Shake once), and show the prize drop into a tray.
+- **Sound:** a standalone Sound Lab, made in code with Web Audio.
+- **Balance:** a route to a multiplier by level 2; a boss answer in the shop before it. Waits on the build attempts.
 
 ## Plan
-1. **Next session, one file (`labs/pieces-lab/`), in this order:** end-screen readability; claw explanation and the drop into the tray; drop Pegged pin and Drop ball; rework Kingpin and Tap. Then, with Josh's go-ahead, copy the lab over the game with the game's save keys and point the Pieces Lab link at it.
-2. **Can run at the same time as 1, with no shared game files:**
-   - Sound Lab in `labs/sound/`. It adds one line to `labs/index.html` and one row to `README.md`; do that last to avoid a conflict.
-   - Balance modelling with the bots (`tools/`, `docs/` only): whole runs with and without a multiplier by level 2, and a boss-answer offer.
-   - Josh, no code: two or three Dusk Lab runs with each number style; picks for levels 2 to 4; paste the latest Results log.
-3. **After 1 is merged:** if the reskin is a yes, move the Dusk drawing into the game as a look, with the shop and rack pins and the fallen pins. Then one level look a session.
-4. **After 3 has started:** wire sound into the game; tune balance from the logs and the model.
+1. **First, alone:** make the Pieces Lab the game (decision 1). Everything after it edits one file.
+2. **In parallel, none of these touch the game file:**
+   - Backdrop study: mockups for the pool, then a small lab.
+   - Font specimen page.
+   - End-screen research and mockups.
+   - Balls audit (a doc, plus bot runs).
+   - Sound Lab (`labs/sound/`).
+   - Kit switch for build attempts: this one does edit the game file, so it goes straight after step 1, before the rest land.
+3. **Josh:** build-attempt runs with logs pasted; picks on backdrops, fonts and end screens as each comes back.
+4. **Land the picks in the game one at a time:** fonts, end screens, claw, ball changes and art, backdrops, sound. Each edits the same file.
 
 Not in the plan: anything that changes the throw's feel.
 
