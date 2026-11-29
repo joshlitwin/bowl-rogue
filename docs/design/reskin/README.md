@@ -24,4 +24,4 @@ What's unchanged, drawn at 2x: the throw marks (dots, aim ring, bend handle), th
 
 Save, log and progress use their own keys (`dusk-save`, `dusk-log`, `dusk-progress`, `dusk-tab`). Tips flags are shared with the game.
 
-Checked: the game's save test, tips test, peek test and run bot, all pointed at the lab copy, pass with no page errors. The level-4 dissolve and the top-down view draw without errors. Screenshots at 390×700 and 360×600 are in `dusk-lab/` (`node tools/dusk-shots.js`). Real touch input has no automated coverage.
+Checked: the game's save test, tips test, peek test and run bot, all pointed at the lab copy, pass with no page errors. The level-4 dissolve and the top-down view draw without errors. `node tools/dusk-shots.js` writes screenshots at 390×700 and 360×600 to `dusk-lab/` (PNGs are not committed). Real touch input has no automated coverage.
