@@ -18,7 +18,7 @@ var winNow=function(){g.frames[0].balls.push(TARGETS[run.game]);play(1);};
 var build=function(){run.rack[0].pw=['quick','quick'];run.rack[1].pw=['spark'];run.rack[2].pw=['lantern','rent'];run.rack[4].pw=['shield'];run.rack[5].pw=['head','toll','bomb'];run.rack[7].pw=['slow'];run.rack[3]=Object.assign(newItem('glass'),{pw:[]});};
 var offers=function(){run.pinOffers=['huddle','glass','crowd'].map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));
   run.powOffers=['shield','quick','lantern'].map(t=>({kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false}));
-  run.ballOffers=['brake','seed'].map(t=>({kind:'ball',t,name:BALLOFFERS[t].name,text:BALLOFFERS[t].text,cost:BALLOFFERS[t].cost,bought:false}));run.gearOffer={kind:'gear',t:'bell',name:GEAR.bell.name,text:GEAR.bell.text,cost:GEAR.bell.cost,bought:false};composeOffers();};
+  run.ballOffers=['big','plastic'].map(t=>({kind:'ball',t,name:BALLOFFERS[t].name,text:BALLOFFERS[t].text,cost:BALLOFFERS[t].cost,bought:false}));run.gearOffer={kind:'gear',t:'bell',name:GEAR.bell.name,text:GEAR.bell.text,cost:GEAR.bell.cost,bought:false};composeOffers();};
 var toShop=function(){run.bosses[0]='bolted';winNow();$('winNext').click();run.cash=14;offers();showShop();};
 `;
 const S={
