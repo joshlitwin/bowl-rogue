@@ -39,7 +39,7 @@ function gauss(){let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/Math.
 const strikesNow=()=>g.frames.flatMap(f=>f.marks||[]).filter(m=>m==='X').length;
 const has=p=>K.on.includes(p)&&!(p==='seed'&&K.seedN&&strikesNow()>=K.seedN);
 function ctxNow(){return{chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),sweep:has('sweep')};}
-function actx(strike){return{gear:run.gear,netUsed:g.netUsed,rush:has('rush'),brake:BRAKEON&&!g.brakeUsed,toll:has('toll'),seed:has('seed'),strike};}
+function actx(strike){const c={gear:run.gear,netUsed:g.netUsed,rush:has('rush'),brake:BRAKEON&&!g.brakeUsed,toll:has('toll'),seed:has('seed'),strike};if(NEWPAGE){const r=ruleCtx(strike);if(c.toll)c.toll=r.toll;if(c.seed)c.seed=r.seed;}return c;}   // after the move the bot looks ahead with the game's own limits (Deep net three a game, Seed twice)
 var SIMC=new Map();
 function evalLine(L){const key=L.join();let c=SIMC.get(key);
   if(!c){const pins=g.pins.map(p=>Object.assign({},p,{vx:0,vy:0}));const s=newSim(pins,makePath(L[0],L[1],L[2]),1,L[2]/90);let k=0;while(!s.done&&k++<3000)tick(s);

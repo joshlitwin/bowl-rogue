@@ -28,13 +28,12 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - **Backdrops are settled: twelve looks.** Level 1 The Rec Room, Sunset Windows, League Night. Level 2 After Close, Neon Rain, The Machine Room. Level 3 The Computer, The Deep Tank, The Pin Field. Level 4 Arrival, The Eclipse, The View From Orbit. Dropped: The Lake Mural, The Fairground, The Streetcar Stop, First Snow, The Arcade, The Late Feature, The Storm Line.
 - **Score toast lower on the lane: yes.** Make what `?toast=low` does the default (the card sits on the open lane below the red line so it no longer covers the back two rows while power effects play). Check it against the bend handle, which it sits over while it shows.
 
-## Four ball decisions Josh handed to the next session
-He said: "four decisions tell the next chat to pick it up". Put these to him again, briefly, with a recommendation each, and build what he picks:
-1. **Seed is far too strong in the bots** at $14 with no limit: +248 points a game on a strike kit, +462 with the Reactive ball. A limit of two strikes a game brings it to about +57, level with Back row pass, at the cost of a counter to show and a longer rule. The last session recommended the limit.
-2. **Rush with Deep net** removes Rush's only cost (+200 on a harvest kit). Leave it, cap Deep net at a number of pins, or price it up.
-3. **Names:** Deep net (was the Toll ball) and Back row pass (was the Sweep ball) were the builder's. Keep or rename.
-4. **Refund:** a replaced ball pays back half its price. Keep, or pay nothing.
-Numbers are from `tools/ballsgame-bot.js`: 40 games a row, fixed kits, no boss, no conditions.
+## Four ball decisions: picked by Josh and built (29 November, evening)
+- **Seed: twice a game.** It works on a game's first two strikes; Your rack shows two pips on it. Bots (strike kit, 40 games): +69 a game (was +248), +135 with Reactive (was +462).
+- **Deep net: three a game.** The first three break-throughs a game are free, the dearest first; three pips in Your rack. Bots (harvest kit): Rush alone +52, Rush with Deep net +86 to +113 (was +200). Catch net shows its one pip too.
+- **Names:** Deep net kept; Back row pass is now **Short strike**.
+- **Refund:** a replaced ball still pays back half its price.
+- The log's triggers column shows Seed and Deep net when they act. `node tools/ballsgame-test.js` (102 checks); `tools/ballsgame-shots.js` has `rack-gear-pips`, `rack-deepnet-card`, `rack-net-pip`.
 
 ## Waiting on Josh
 - **Sound picks:** the pasted log from `labs/sound/`.

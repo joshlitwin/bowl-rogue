@@ -15,7 +15,7 @@ const KIT=`var P=(c,k,v,t,pw)=>mkPin(c,k,v,{t:t||'plain',lv:1,pw:pw||[]});
 var offers=function(balls,gear){run.pinOffers=[];run.powOffers=[];run.ballStock=balls.slice();run.ballOffers=balls.map(t=>({kind:'ball',t,name:BALLOFFERS[t].name,text:BALLOFFERS[t].text,cost:BALLOFFERS[t].cost,bought:false}));
   run.gearOffer=gear?{kind:'gear',t:gear,name:GEAR[gear].name,text:GEAR[gear].text,cost:GEAR[gear].cost,bought:false}:null;composeOffers();};
 var tapOffer=function(kind,t){const i=run.offers.findIndex(o=>o.kind===kind&&o.t===t);document.querySelector('#shop .offer[data-oi="'+i+'"]').click();};
-var adv=function(left,fell,gear,strike){run.gear=gear;g.netUsed=false;g.brake=false;g.brakeUsed=false;run.cond=null;return advance(left,fell||[],()=>.5,1,ruleCtx(!!strike));};
+var adv=function(left,fell,gear,strike){run.gear=gear;g.netUsed=false;g.tollUsed=0;g.seedUsed=0;g.brake=false;g.brakeUsed=false;run.cond=null;return advance(left,fell||[],()=>.5,1,ruleCtx(!!strike));};
 var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
 (async()=>{
   const e=open('');await wait(200);e(KIT);const J=e.J;
@@ -29,7 +29,7 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
   ok('every ball and gear is in STARTER or TRACK exactly once',J("[...Object.keys(BALLOFFERS).map(k=>['ball',k]),...Object.keys(GEAR).map(k=>['gear',k])].every(([a,b])=>TRACK.filter(t=>t[0]===a&&t[1]===b).length+((STARTER[a]||[]).includes(b)?1:0)===1)"));
   ok('the house ball has a name and a line',J("HOUSEBALL.name==='House ball'&&HOUSEBALL.text.length>8&&ballOf('house')===HOUSEBALL"),J('HOUSEBALL.text'));
   ok("Reactive's text names its cost",/fewer strikes/.test(J('BALLOFFERS.reactive.text')),J('BALLOFFERS.reactive.text'));
-  ok("the Results log's header lists the five as gear and what each was",J("(()=>{LOG.push({run:1,game:1,frame:1});const t=logText();LOG.pop();return ['was Rush ball','was Brake ball','was Toll ball','was Sweep ball','was Seed ball','Deep net','Back row pass','replaces it and pays back half'].every(s=>t.includes(s))&&!/the house ball with an effect/.test(t)})()"));
+  ok("the Results log's header lists the five as gear and what each was",J("(()=>{LOG.push({run:1,game:1,frame:1});const t=logText();LOG.pop();return ['was Rush ball','was Brake ball','was Toll ball','was Sweep ball','was Seed ball','Deep net','Short strike','replaces it and pays back half'].every(s=>t.includes(s))&&!/the house ball with an effect/.test(t)})()"));
   // ---------- Rush ----------
   {const a=J("vk(adv([P(0,0,1),P(2,0,1,'anchor'),P(-2,1,3)],[],{rush:true}))"),b=J("vk(adv([P(0,0,1),P(2,0,1,'anchor'),P(-2,1,3)],[],{}))");
     ok('Rush: a pin that advances goes two rows and grows twice (1 -> 4, 3 -> 12)',a.some(p=>p[0]==='plain'&&p[1]===2&&p[2]===4)&&a.some(p=>p[1]===3&&p[2]===12),a);
@@ -45,11 +45,16 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
   {const a=J("(()=>{const st=adv([P(0,4,8),P(2,4,4)],[],{deepnet:true});return{broke:st.broke.length,cost:st.cost,costs:st.costs};})()"),b=J("(()=>{const st=adv([P(0,4,8),P(2,4,4)],[],{});return{broke:st.broke.length,cost:st.cost};})()"),c=J("(()=>{const st=adv([P(0,4,8),P(2,4,4)],[],{net:true});return{cost:st.cost,net:st.netUsed};})()");
     ok('Deep net: pins that cross the red line cost nothing (two cross, cost 0)',a.broke===2&&a.cost===0,a);ok('without it they cost their value (12); Catch net frees only the dearest (4 left)',b.cost===12&&c.cost===4&&c.net===true,[b,c]);
     ok('Deep net with Overtime: still nothing',J("adv([P(0,4,8)],[],{deepnet:true,overtime:true}).cost")===0);
+    {const q=J("(()=>{run.gear={deepnet:true};g.netUsed=false;g.tollUsed=0;run.cond=null;const st=advance([P(-3,4,1),P(-1,4,8),P(1,4,2),P(3,4,4)],[],()=>.5,1,ruleCtx(false));return{cost:st.cost,used:st.tollUsed,costs:st.costs};})()");
+     ok('Deep net works three times a game: four pins cross, the dearest three (8, 4, 2) are free, the fourth costs 1',q.cost===1&&q.used===3,q);
+     const r=J("(()=>{run.gear={deepnet:true};g.tollUsed=2;const a=advance([P(-1,4,8),P(1,4,2)],[],()=>.5,1,ruleCtx(false));g.tollUsed=3;const b=advance([P(-1,4,8)],[],()=>.5,1,ruleCtx(false));g.tollUsed=0;run.gear={};return{a:a.cost,au:a.tollUsed,b:b.cost};})()");
+     ok('with one left it frees only the dearest (2 paid); with none left, a crossing pin costs its value (8)',r.a===2&&r.au===1&&r.b===8,r);
+     ok("Deep net's rule says three a game",/^Three a game/.test(J('GEAR.deepnet.text')),J('GEAR.deepnet.text'));}
     ok('Deep net replaces Catch net, and Catch net is no longer offered',J("(()=>{run.gear={net:true};takeGear(run,'deepnet');const r=!run.gear.net&&run.gear.deepnet&&!gearFree('net')&&!gearFree('deepnet');let seen=0;for(let i=0;i<200;i++){rollOffers();if(run.gearOffer&&run.gearOffer.t==='net')seen++;}run.gear={};return r&&seen===0;})()"));}
-  // ---------- Back row pass ----------
+  // ---------- Short strike ----------
   {const sc=(fell,left,gear)=>J(`scoreAdv(${fell},${left},${gear},{chain:0,ball:1,max:10})`);
     const a=sc('[P(0,3,1),P(-1,2,1)]','[P(-3,0,1),P(3,0,1)]','{backrow:true}'),b=sc('[P(0,3,1),P(-1,2,1)]','[P(-3,0,1),P(3,0,1)]','{}'),c=sc('[P(0,3,1)]','[P(-3,0,1),P(-1,2,1)]','{backrow:true}'),d=sc('[]','[P(-3,0,1)]','{backrow:true}'),f=sc('[P(0,3,1)]','[]','{}');
-    ok('Back row pass: every pin in front of the back row down counts as a strike (×2)',a.strike===true&&a.m===2&&a.score===4,{strike:a.strike,m:a.m,score:a.score});
+    ok('Short strike: every pin in front of the back row down counts as a strike (×2)',a.strike===true&&a.m===2&&a.score===4,{strike:a.strike,m:a.m,score:a.score});
     ok('without it the same ball is no strike; a pin left in front of the back row is no strike; a miss is no strike',!b.strike&&!c.strike&&!d.strike);
     ok('a true strike is unchanged',f.strike===true&&f.m===2);
     ok('it counts as a strike for the advance too (Home rack returns the triangle)',J("(()=>{run.gear={backrow:true,home:true};g.netUsed=false;const fell=[P(0,3,1),P(-1,2,1),P(1,2,1)],left=[P(-3,0,1)],r=scoreAdv(fell,left,run.gear,{chain:0,ball:1,max:10});const st=advance(left,fell,()=>.5,1,ruleCtx(r.strike));run.gear={};return r.strike&&st.fresh.some(p=>p.c===0&&p.k===3);})()"));}
@@ -62,6 +67,9 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
     ok('Seed with Rebound: Rebound no longer sets a returning pin back to 1 (8, 2, 2; without Seed 8, 1, 1)',r.slice().sort((x,y)=>y-x).join()==='8,2,2'&&r0.slice().sort((x,y)=>y-x).join()==='8,1,1',[r,r0]);
     const f=J("(()=>{run.gear={seed:true};g.netUsed=false;run.cond='fresh';const v=advance([],[P(0,3,1),P(1,2,1)],()=>.5,1,ruleCtx(true)).fresh.map(p=>p.v);run.cond=null;return v;})()");
     ok('Seed in a Fresh wood game: pins come back worth 2 either way, which "at least 2" says',f.every(v=>v===2)&&/at least 2/.test(J('GEAR.seed.text')),f);}
+  {const q=J("(()=>{run.gear={seed:true};run.cond=null;const out=[];for(const n of [0,1,2]){g.seedUsed=n;out.push(advance([],[P(0,3,1),P(1,2,1)],()=>.5,1,ruleCtx(true)).fresh.map(p=>p.v).join());}g.seedUsed=0;run.gear={};return out;})()");
+   ok('Seed works on a game\'s first two strikes only: worth 2 after strikes one and two, 1 after the third',q[0]==='2,2'&&q[1]==='2,2'&&q[2]==='1,1',q);
+   ok("Seed's rule says twice a game",/^Twice a game/.test(J('GEAR.seed.text')),J('GEAR.seed.text'));}
   // ---------- Brake: a button, once a game ----------
   {const b=open('');await wait(200);b(KIT);const B=b.J;b("run.gear.brake=true;run.target=9999;setBtn();");
     ok('Brake: the button shows when the gear is owned, ready and not pressed',B("!$('brake').hidden&&!$('brake').disabled&&$('brake').getAttribute('aria-pressed')==='false'"));
@@ -140,10 +148,10 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
   {const ps={'ball:seed':{o:10,b:0,g:0,w:0,z:2},'ball:toll':{o:5,b:2,g:6,w:4},'gear:deepnet':{o:1,b:0,g:1,w:1},'ball:rush':{o:0,b:0,g:0,w:0},'ball:sweep':{o:3,b:1,g:2,w:1,p:1},'ball:brake':{o:4,b:1,g:3,w:2},'ball:plastic':{o:3,b:1,g:2,w:2},'gear:bell':{o:7,b:2,g:5,w:3}};
     const P0={v:1,met:{},beat:{},lv:{},wins:0,runs:3,tot:{pts:100,pins:50,strikes:2,cash:10},open:4,rec:{game:3,ball:20,run:90},all:false,ps};
     const t=open('?progress=on',{'advten-progress':JSON.stringify(P0)});await wait(200);const q=t.J('PROG.ps'),st=JSON.parse(t.store()['advten-progress']).ps;
-    ok('the counts of the five move to the gear ids: Seed 10 offers, Deep net 5+1 offers and 2 bought and 6+1 games, Back row pass with its prize, Brake, Rush',q['gear:seed'].o===10&&q['gear:seed'].z===2&&q['gear:deepnet'].o===6&&q['gear:deepnet'].b===2&&q['gear:deepnet'].g===7&&q['gear:deepnet'].w===5&&q['gear:backrow'].o===3&&q['gear:backrow'].p===1&&q['gear:brake'].g===3&&!!q['gear:rush'],q['gear:deepnet']);
+    ok('the counts of the five move to the gear ids: Seed 10 offers, Deep net 5+1 offers and 2 bought and 6+1 games, Short strike with its prize, Brake, Rush',q['gear:seed'].o===10&&q['gear:seed'].z===2&&q['gear:deepnet'].o===6&&q['gear:deepnet'].b===2&&q['gear:deepnet'].g===7&&q['gear:deepnet'].w===5&&q['gear:backrow'].o===3&&q['gear:backrow'].p===1&&q['gear:brake'].g===3&&!!q['gear:rush'],q['gear:deepnet']);
     ok('the old ball keys are gone, real balls and other gear untouched, and the store was rewritten',!OLD.some(o=>q['ball:'+o]||st['ball:'+o])&&q['ball:plastic'].b===1&&q['gear:bell'].o===7&&st['gear:seed'].o===10);
     ok('the rest of his progress is as it was',t.J("PROG.open===4&&PROG.runs===3&&PROG.rec.run===90&&PROG.tot.pts===100"));
-    ok('the pieces table in the log reads on under the new names',t.J("(()=>{LOG.push({run:1,game:1,frame:1});const x=logText();LOG.pop();return x.includes('Seed,gear,10,0')&&x.includes('Deep net,gear,6,2,7,5')&&x.includes('Back row pass,gear,3,1,2,1,0,0,1');})()"));
+    ok('the pieces table in the log reads on under the new names',t.J("(()=>{LOG.push({run:1,game:1,frame:1});const x=logText();LOG.pop();return x.includes('Seed,gear,10,0')&&x.includes('Deep net,gear,6,2,7,5')&&x.includes('Short strike,gear,3,1,2,1,0,0,1');})()"));
     const u=open('?progress=on',t.store());await wait(200);ok('loading again does not count them twice',u.J("PROG.ps['gear:seed'].o===10&&PROG.ps['gear:deepnet'].o===6"));}
   // ---------- drawing ----------
   {const s=open('');await wait(200);s(KIT);const S=s.J;
