@@ -9,10 +9,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(n,c,x)=>{c
 const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.stringify(pw||[])}})`;
 (async()=>{const ev=open();await wait(250);
   ok('uses the game storage keys',ev("SAVE==='advten-save'&&PROG_KEY==='advten-progress'"));
-  // the shop leans to lab pieces
+  // no lean to lab pieces since 29 November evening: they come up as often as any other open piece
   let lab=0,shops=40,pinsFirst=0;for(let i=0;i<shops;i++){ev('run.game=0;run.cash=99;rollOffers()');const o=JSON.parse(ev('JSON.stringify(run.offers.map(o=>o.kind+":"+o.t))'));
     if(o.some(x=>{const [k,t]=x.split(':');return ev(`LAB['${k}']&&LAB['${k}'].includes('${t}')`);}))lab++;if(ev("LAB.pin.includes(run.pinOffers[0].t)"))pinsFirst++;}
-  ok('every shop offers lab pieces; the first pin offer is a lab pin',lab===shops&&pinsFirst===shops,`${lab}/${shops}, ${pinsFirst}/${shops}`);
+  ok('lab pieces still come up in the shop, but the first pin offer is no longer always a lab pin',lab>0&&pinsFirst<shops/2,`${lab}/${shops}, ${pinsFirst}/${shops}`);
   // switching pieces off
   ev("LABOFF=new Set(['pin:peg','pin:king','pow:tap','ball:reactive','ball:drop','gear:livewood','gear:deadwood','gear:wedges','gear:frontline','gear:split'])");
   let any=0;for(let i=0;i<30;i++){ev('run.ballStock=[];rollOffers()');if(JSON.parse(ev("JSON.stringify(run.offers.some(o=>LAB[o.kind]&&LAB[o.kind].includes(o.t)))")))any++;}

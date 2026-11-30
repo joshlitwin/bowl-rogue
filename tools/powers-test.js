@@ -241,12 +241,12 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('A lab multiplier never lowers a ball: Strike night strike, two Crowns, two fresh Sparks is ×7; with Split pick (×2) as well it is at least ×7',true,J("(()=>{run.cond='strike';const F=()=>[P(-3,4,1,'crown',['spark']),P(3,4,1,'crown',['spark'])],a=sc(F(),[]).m,b=sc(F(),[],{split:true}).m;clean();return b>=a;})()"));
   console.log('     measured: '+ev("(()=>{run.cond='strike';const F=()=>[P(-3,4,1,'crown',['spark']),P(3,4,1,'crown',['spark'])],a=sc(F(),[]).m,b=sc(F(),[],{split:true}).m;clean();return 'without Split pick ×'+a+', with it ×'+b;})()"));
 
-  sec('Cold lane boss: "Nothing grows faster than ×3 a ball: Runner, stacked Quick growth and Lanterns are held to ×3."');
+  sec('Cold lane boss (×2 since 29 November evening): "Nothing grows faster than ×2 a ball: Runner, Quick growth and Lanterns are held to ×2."');
   ev("var cold=f=>{BOSS=BOSSES.cold;const r=f();clean();return r;}");
-  ok('Cold lane: Runner grows 1 to 3',[3],J("cold(()=>vals([P(0,0,1,'runner')],1))"));
-  ok('Cold lane: Quick growth ×3 grows 1 to 3',[3],J("cold(()=>vals([P(0,0,1,'plain',['quick','quick','quick'])],1))"));
-  ok('Cold lane: a pin between two Lanterns grows 1 to 3',[3],J("cold(()=>vals([P(0,2,1,'anchor'),P(-1,1,1,'anchor',['lantern']),P(1,3,1,'anchor',['lantern'])],1))"));
-  ok('Cold lane: Glass with Quick growth grows 1 to 3; plain Glass still 3; a Plain pin still 2',[3,3,2],J("cold(()=>[vals([P(0,0,1,'glass',['quick'])],1)[0],vals([P(0,0,1,'glass')],1)[0],vals([P(0,0,1)],1)[0]])"));
+  ok('Cold lane: Runner grows 1 to 2',[2],J("cold(()=>vals([P(0,0,1,'runner')],1))"));
+  ok('Cold lane: Quick growth ×3 grows 1 to 2',[2],J("cold(()=>vals([P(0,0,1,'plain',['quick','quick','quick'])],1))"));
+  ok('Cold lane: a pin between two Lanterns grows 1 to 2',[2],J("cold(()=>vals([P(0,2,1,'anchor'),P(-1,1,1,'anchor',['lantern']),P(1,3,1,'anchor',['lantern'])],1))"));
+  ok('Cold lane: Glass with Quick growth, plain Glass and a Plain pin all grow 1 to 2',[2,2,2],J("cold(()=>[vals([P(0,0,1,'glass',['quick'])],1)[0],vals([P(0,0,1,'glass')],1)[0],vals([P(0,0,1)],1)[0]])"));
 
   sec('Flat rate boss: "Multipliers count half: a strike is ×1.5, not ×2."');
   ev("var flat=f=>{BOSS=BOSSES.flat;const r=f();clean();return r;}");

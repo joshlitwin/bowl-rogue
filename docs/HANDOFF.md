@@ -17,7 +17,7 @@ Written 29 November 2026 and last updated about 20:00 Toronto time, for a new se
 - The sandbox cannot reach Google Fonts. For screenshots, install the fonts locally (`npm i @fontsource/fugaz-one @fontsource/jost` in a temp folder) and inject them; `tools/gamefonts-shots.js` shows how. Puppeteer was at `/opt/npm-tools/node_modules/puppeteer`.
 
 ## Tests to run after any change to the game
-`node tools/<name>.js` for each of: `tutorial-mode-test`, `looks-test`, `bosses-track-test`, `kit-test`, `pieces-lab-test`, `progress-test`, `advancing-tips-test`, `advancing-save-test`, `peek-test`, `tab-lock-test`, `replay-test`, `endgame-test`, `cover-newrun-test`, `powers-test` (149 checks), `powersfx-test`. Also `npm run -s advancing-run-bot` (slow). Screenshot scripts: `gamefonts-shots`, `endgame-shots`, `powersfx-shots`, `pieces-lab-shots`.
+`node tools/<name>.js` for each of: `balance-nov29-test`, `tutorial-mode-test`, `looks-test`, `bosses-track-test`, `kit-test`, `pieces-lab-test`, `progress-test`, `advancing-tips-test`, `advancing-save-test`, `peek-test`, `tab-lock-test`, `replay-test`, `endgame-test`, `cover-newrun-test`, `powers-test` (149 checks), `powersfx-test`. Also `npm run -s advancing-run-bot` (slow). Screenshot scripts: `gamefonts-shots`, `endgame-shots`, `powersfx-shots`, `pieces-lab-shots`.
 
 ## In flight
 Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-2026-11-29` on GitHub is a stale snapshot from 17:10 that could not be deleted from this session; ignore it (Josh can delete it). The last two pieces to land on 29 November:
@@ -40,6 +40,8 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - The log's triggers column shows Seed and Deep net when they act. `node tools/ballsgame-test.js` (102 checks); `tools/ballsgame-shots.js` has `rack-gear-pips`, `rack-deepnet-card`, `rack-net-pip`.
 
 - **Tutorial button on the cover** (Josh, 20:20): `labs/advancing-ten-pin/?tutorial=1&new=1` plays a first run as a new player sees it (tips from scratch, the starter shop) with its own save, log and tips keys (`advten-tut-*`), and writes nothing to `advten-progress`; the real run waits. Reopening with `?tutorial=1` continues it. `node tools/tutorial-mode-test.js`. Same change: a build attempt no longer writes bosses met or beaten or levels reached (exploit playtester's bug 1).
+
+- **Balance from playtest round 3 (Josh, 20:38):** game 9 is beat 260 (was 290); Bolted rack softer (boltK 180, was 300) and its text says Bombs can't fell pins; Cold lane holds growth to ×2 (was ×3, which did nothing to a starter rack); every boss card ends "Hard on …" (the kind of plan it hurts), and the boss rules were shortened so the shop strip never cuts them; no shop lean toward lab pieces (`LABLEAN`); Reroll also redraws the ball shelf and the gear offer. A long gear name no longer pushes its card off a 360 screen. `node tools/balance-nov29-test.js`.
 
 ## Josh's calls, 29 November evening
 - **The gutter opener stays** ("It costs a ball which is already expensive"). In runs 4, 6 and 7 most games opened with a deliberate gutter and a strike on ball 2 (41-45% of each run's points); leave it.

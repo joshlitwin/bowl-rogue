@@ -331,7 +331,8 @@ i.pw.big{flex:none;width:22px;height:11px;border-radius:3px}
 .slots i{width:10px;height:6px;border-radius:2px;background:linear-gradient(90deg,var(--a) 45%,var(--b) 45%);box-shadow:0 0 0 1px #2a160e}
 .slots i.e{background:transparent;box-shadow:inset 0 0 0 1px var(--dim)}
 /* lower shelf: balls on a dark ball-return rack, gear on a hang tag */
-.trays{flex:none;display:grid;grid-template-columns:2fr 1fr;gap:6px}
+.trays{flex:none;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px}
+.gtray .offer strong{white-space:normal;line-height:1.05;text-align:center}   /* a long gear name (Steady hands) wraps inside its card instead of pushing the card off the screen */
 .trays.solo{grid-template-columns:1fr}
 .btray .offers{grid-template-columns:1fr 1fr}
 .gtray .offers{grid-template-columns:1fr}
@@ -470,6 +471,7 @@ body[data-power="ring"] img.bd{width:24px;height:16px}
 .tally .bchip{display:flex;align-items:center;padding:2px;border:2px solid var(--go);border-radius:4px;background:transparent}
 .tally .bchip img.gl{box-shadow:none}
 .bchip.cchip{border-color:var(--coin);margin-right:4px}
+i.hard{font-style:normal;color:var(--accent);white-space:nowrap}
 .tally .bosses{display:flex;gap:2px;padding:1px;border:none;border-radius:5px;background:rgba(0,0,0,.25)}
 .tally .bosses button{display:flex;padding:1px;border:2px solid transparent;border-radius:4px;background:transparent;min-width:0}
 .tally .bosses button img.gl{width:18px;height:18px;box-shadow:none}
@@ -900,11 +902,11 @@ let RACK=layoutSpots('standard',10);
 const BOSSES={
   short:{name:'Short line',lastk:3,kills:'ripen'},
   sweep:{name:'Sweep bar',sweep:true,kills:'ripen'},
-  bolted:{name:'Bolted rack',boltAll:true,boltK:300,kills:'strike'},
+  bolted:{name:'Bolted rack',boltAll:true,boltK:180,kills:'strike'},   // 300 until 29 November evening (the hardest boss for every plan in the playtest sims)
   tentacle:{name:'Rising tentacle',tent:true,kills:'strike'},
   quota:{name:'Pin quota',quota:3,kills:'snipe'},     // a ball that knocks down fewer than 3 pins scores nothing
-  flat:{name:'Flat rate',flat:true,kills:'mult'},     // every multiplier counts ×1
-  cold:{name:'Cold lane',cold:true,kills:'growth'}     // no pin grows faster than ×2
+  flat:{name:'Flat rate',flat:true,kills:'mult'},     // multipliers count half: ×2 is ×1.5
+  cold:{name:'Cold lane',cold:true,kills:'growth'}     // no pin grows faster than ×2 (×3 until 29 November evening, when it did nothing to a starter rack)
 };
 // bosses are drawn each run, so no plan is safe every time: level 1 from the milder four, then three of the rest, no repeats (Sweep bar never in level 1)
 const BOSSL1=['tentacle','quota','flat','cold'];
@@ -951,7 +953,8 @@ const LAB={pin:['peg','king'],pow:['tap'],ball:['reactive','drop'],gear:['livewo
 let LABOFF=new Set();try{LABOFF=new Set(JSON.parse(localStorage.getItem('advten-lab-off')||'[]'));}catch(e){}
 const labOn=(kind,k)=>!LAB[kind].includes(k)||!LABOFF.has(kind+':'+k);
 // the shop leans to lab pieces: the first pin and power offer and most gear are lab pieces when any are on (the ball shelf does not lean: both slots draw from every open ball)
-function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
+const LABLEAN=false;   // until 29 November evening the first pin and power slot were always lab pieces and gear leaned 60% to them; the playtests found it crowded the shop
+function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!LABLEAN||!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
 var TUNE={front:2,splitX:2,react:20,callX:3,callLo:1,callHi:4,kingCap:40,tapX:3,cleanX:3};   // Pieces Lab tuning (bots set these)
 const gearOn=k=>typeof run!=='undefined'&&run&&run.gear&&!!run.gear[k];
 // pin-on-pin: how hard a hit a standing pin needs to fall. Pegged pin: never from a pin. Felt base: ×2, ×3. Live wood ×0.7, Dead wood ×1.6. A Kickback pin hitting it: ×0.8
@@ -1040,7 +1043,7 @@ function pwc(item){const o={};for(const k of (item&&item.pw)||[])o[k]=(o[k]||0)+
 const pc=(p,k)=>p.P&&p.P[k]||0;
 const startV=item=>{const n=pwc(item).head||0;return n?2**n:1;};
 const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=t.gx||2;if(!t.fixed&&cond()==='warm'&&ctx&&ctx.ballNo<=3)x=Math.max(x,3);if(gear&&gear.hothouse&&x===2&&k>=LK()-1)x=3;x+=pc(p,'quick')+(t.fixed?0:lx||0);   // fixed (Rent pin): never grows, whatever stands next to it; only Quick growth on the pin itself adds
-  if(BOSS&&BOSS.cold)x=Math.min(x,3);return ADV.GROW==='add'?p.v+1:Math.min(t.cap||ADV.CAP,p.v*x);};
+  if(BOSS&&BOSS.cold)x=Math.min(x,2);return ADV.GROW==='add'?p.v+1:Math.min(t.cap||ADV.CAP,p.v*x);};
 // how many standing Lantern pins reach p (each one: p grows 1 faster)
 const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern');return a+(n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0);},0);
 const pinY=p=>rowY(p.k)+(p.stand?30:0);
@@ -1138,7 +1141,7 @@ function boardText(pins){return pins.slice().sort((a,b)=>a.k-b.k||a.c-b.c).map(p
 //SIM-END
 
 const OPT=(()=>{let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams('');}return{layout:false,balls:q.get('balls')!=='0',spots:false};})();
-const FRAMES=10,TARGETS=[70,85,90,115,135,140,200,250,290,320,400,480],NIGHT_FROM=3;   // a game ends as soon as you reach the target; $1 for each ball left, up to $4
+const FRAMES=10,TARGETS=[70,85,90,115,135,140,200,250,260,320,400,480],NIGHT_FROM=3;   // a game ends as soon as you reach the target; $1 for each ball left, up to $4
 const STAGES=['rec','night','computer','arrival'];
 function stageOf(gi){return STAGES[Math.min(3,Math.floor(gi/3))];}
 // four levels; in each, a small game, a big game and a boss game
@@ -1235,10 +1238,12 @@ const BOSSG={
   cold:['....b....','.b..b..b.','..b.b.b..','...bbb...','bbbbBbbbb','...bbb...','..b.b.b..','.b..b..b.','....b....']
 };
 // each boss's rule in one line (player-facing; pins advance, never "step")
-const BOSSUI={short:{rule:'The red line is one row closer to the pins.'},sweep:{rule:'After ball 5, a bar sweeps every standing pin into the pit.'},
-  bolted:{rule:'Only the ball knocks pins down easily. A pin hit by another pin stays up unless it’s hit hard.'},tentacle:{rule:'A tentacle rises at the back and advances a row each ball. It stops the ball.'},
-  quota:{rule:'A ball scores only if it knocks down 3 or more pins.'},flat:{rule:'Multipliers count half: a strike is ×1.5, not ×2.'},
-  cold:{rule:'Nothing grows faster than ×3 a ball: Runner, stacked Quick growth and Lanterns are held to ×3.'}};
+const BOSSUI={short:{rule:'The red line is one row closer to the pins.',hard:'ripening'},sweep:{rule:'After ball 5, a bar sweeps standing pins to the back.',hard:'late harvests'},
+  bolted:{rule:'Only the ball or a hard hit fells a pin. Bombs can’t.',hard:'strikes'},tentacle:{rule:'A tentacle rises and advances each ball. It stops the ball.',hard:'strikes'},
+  quota:{rule:'A ball scores only if it knocks down 3 or more pins.',hard:'lone hits'},flat:{rule:'Multipliers count half: a strike is ×1.5, not ×2.',hard:'multipliers'},
+  cold:{rule:'Nothing grows faster than ×2 a ball.',hard:'fast growth'}};
+// the rule with the kind of plan the boss is hard on, for the boss's card (shop, intro)
+const bossRule=k=>`${BOSSUI[k].rule}${BOSSUI[k].hard?` <i class="hard">Hard on ${BOSSUI[k].hard}.</i>`:''}`;
 const GLYC={};
 function bossIcon(k){if(GLYC['b'+k])return GLYC['b'+k];const t=mk(9,9),q=t.getContext('2d');q.fillStyle='#2a160e';q.fillRect(0,0,9,9);
   q.drawImage(sprite(BOSSG[k],{r:'#ff5a3a',w:'#f3e2b8',g:'#9aa4b4',W:'#2a2e38',v:'#b48aee',V:'#5a3a86',y:'#ffd866',d:'#7a4a2c',b:'#8fd3ff',B:'#3a6a9a'}),0,0);return GLYC['b'+k]=t.toDataURL();}
@@ -1410,7 +1415,7 @@ function startGame(){run.target=tgtOf(run.game);run.tips=0;
   if(BOSS){g.toast='boss';$('toast').innerHTML=`<strong class="nm">${BOSS.name}</strong><b>${kindName(run.game)} · beat ${run.target}</b>`;g.toastT=2.6;}saveRun('aim');tipsGame();}
 // the boss intro: shown as the boss game opens (from the shop, or reopening the page before its first ball)
 function showIntro(){const k=lvlBoss(run.game);g.toastT=0;$('introName').textContent=BOSSES[k].name;$('introCash').textContent='$'+run.cash;
-  $('introRule').innerHTML=`${bossImg(k,'big')}<div><h3>${kindName(run.game)} · beat ${run.target}</h3><p>${BOSSUI[k].rule}</p></div>`;$('intro').hidden=false;
+  $('introRule').innerHTML=`${bossImg(k,'big')}<div><h3>${kindName(run.game)} · beat ${run.target}</h3><p>${bossRule(k)}</p></div>`;$('intro').hidden=false;
   const cv=$('introPic'),t0=performance.now(),f=now=>{if($('intro').hidden)return;drawBossPic(cv,k,still?BOSSPIC[k].still:((now-t0)/1000)%BOSSPIC[k].T);if(!still)requestAnimationFrame(f);};f(t0);}
 function closeIntro(){$('intro').hidden=true;if(!tipsBossGo())tipsOnLane();}
 $('introGo').addEventListener('click',closeIntro);
@@ -2088,7 +2093,7 @@ function powInfo(k){const on=run.rack.map((it,i)=>[i,pwCount(it,k)]).filter(a=>a
 function condInfo(k){return `${condImg(k,'big')}<div><h3>${CONDS[k].name}<small>Next game</small></h3><p>${CONDS[k].rule}</p></div>`;}
 // the run's four bosses, drawn at run start, all shown from the first shop so a build can plan for them: beaten ones dim, the next one ringed, tap one for its rule
 function bossRow(gi){const nl=Math.floor(gi/3);return `<span class="bosses" role="group" aria-label="This run's bosses">${run.bosses.map((k,L)=>`<button type="button" data-l="${L}" class="${L<nl?'beat':L===nl?'next':''}${bsel===L+1?' sel':''}" aria-label="Level ${L+1} boss: ${BOSSES[k].name}${L<nl?', beaten':L===nl?', next':''}">${bossImg(k)}</button>`).join('')}</span>`;}
-function bossInfo(k,gi){return `${bossImg(k,'big')}<div><h3>${BOSSES[k].name}<small>Boss · game ${gi+1}</small></h3><p>${BOSSUI[k].rule}</p></div>`;}
+function bossInfo(k,gi){return `${bossImg(k,'big')}<div><h3>${BOSSES[k].name}<small>Boss · game ${gi+1}</small></h3><p>${bossRule(k)}</p></div>`;}
 // three slots as three bands: filled in the power's colours and pattern, empty as outlines
 const slots=it=>`<span class="slots">${[0,1,2].map(j=>{const k=pwOf(it)[j];return k?pwImg(k):'<i class="e"></i>';}).join('')}</span>`;
 // a built pin's powers, each with what it adds up to on this pin
@@ -2210,7 +2215,14 @@ function shopTap(i){gsel=null;pick=null;bsel=false;if(psel&&psel.i!==i)psel=null
   if(pending){const o=pending,it=run.rack[i];run.cash-=o.cost;run.rack[i]=Object.assign(newItem(o.t),{pw:pwOf(it)});o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);run.seen.push('bought '+o.name+' $'+o.cost+' at '+SLOTN[i]);pending=null;sel=null;topBar();showShop();return;}
   if(sel===null)sel=i;else if(sel===i)sel=null;else{const a=run.rack[sel];run.rack[sel]=run.rack[i];run.rack[i]=a;sel=null;}
   showShop();}
-$('shopReroll').addEventListener('click',()=>{const rc=2+run.rerolls;if(run.cash<rc)return;run.cash-=rc;run.rerolls++;pending=null;pick=null;topBar();rollPins();showShop();});
+$('shopReroll').addEventListener('click',()=>{const rc=2+run.rerolls;if(run.cash<rc)return;run.cash-=rc;run.rerolls++;pending=null;pick=null;topBar();rollShelf();rollPins();showShop();});
+// Reroll also redraws the ball shelf and the gear offer (what is still unbought), since 29 November evening
+function rollShelf(){const gt=gate();
+  if(OPT.balls){const pool=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!run.ballStock.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k));const keep=run.ballOffers.filter(o=>o.bought).map(o=>o.t);run.ballStock=run.ballStock.filter(k=>keep.includes(k));
+    while(run.ballStock.length<2&&pool.length)run.ballStock.push(pickOut(pool));run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:keep.includes(k)}));}
+  if(!run.gearOffer||!run.gearOffer.bought){const was=run.gearOffer&&run.gearOffer.t,gear=Object.keys(GEAR).filter(k=>k!==was&&gearFree(k)&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));if(gear.length){const k=pickOut(gear);run.gearOffer={kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false};}}
+  for(const o of run.ballOffers.filter(o=>!o.bought).concat(run.gearOffer&&!run.gearOffer.bought?[run.gearOffer]:[]))pstat(pkey(o.kind,o.t),'o');
+  run.seen.push('reroll: balls: '+(run.ballOffers.map(o=>o.name+' $'+o.cost).join('; ')||'none')+' | gear: '+(run.gearOffer?run.gearOffer.name+' $'+run.gearOffer.cost:'none'));}
 let skipAsk=false;
 $('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;e.currentTarget.textContent='Leave with nothing?';$('shop').firstElementChild.classList.add('nudge');return;}if(OPT.layout)run.seen.push('chose rack: '+LAYOUTS[run.nextLayout].name);if(!run.bought)run.seen.push('bought nothing');pending=null;pick=null;sel=null;gsel=null;bsel=false;run.game++;startGame();if(run.game%3===0&&run.game>0)startFx(stageOf(run.game));if(BOSS)showIntro();});
 $('shopMsg').addEventListener('click',e=>{if(bsel&&!e.target.closest('button')){bsel=false;showShop();}});
