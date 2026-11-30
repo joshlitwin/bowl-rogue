@@ -1,6 +1,6 @@
 # Handoff: picking up Temperance Lanes
 
-Written 29 November 2026 and last updated about 18:35 Toronto time, for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
+Written 29 November 2026 and last updated about 20:00 Toronto time, for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
 ## How Josh wants the work run
 - He plays on an iPhone from the live site, https://joshlitwin.github.io/bowl-rogue/ (GitHub Pages from `main`; a merge is live a minute or two later). The cover's Play button is the game (`labs/advancing-ten-pin/index.html`); the Labs link lists the study pages and build attempts.
@@ -26,6 +26,8 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 
 ## Built on 29 November, evening (merged)
 - **Score card lower on the lane by default** (`?toast=high` for the old place). Its top edge sits just under the aim handle, so taller cards grow down. `tools/toast-shots.js`.
+- **Tutorial checked in real time** (`node tools/tutorial-walk.js [games]`, timeline in /tmp/tutwalk/timeline.txt): the moments fire in order and nothing blocks. Fixed: the strike line no longer comes after the player has struck. `tools/play.js` now opens with `?tips=on&progress=on`, because a driven browser otherwise gets no tips and the whole shop (so earlier agent playtests never saw either).
+- **Playtest round three started (29 November, evening)**: five new players (Mara, casual; Theo, Balatro and Slay the Spire; Bev, league bowler; Sam, careful reader; Jun, impatient) and four experts (economy, exploits, builds, bosses and difficulty), on a frozen copy of main at /tmp/playbuild. Reports go to Josh when they come in.
 - **The run's four bosses on view from the start** (Josh, 18:53: so a build can plan for them). The top bar's boss game of each level shows its boss; the shop header shows all four, beaten dim, next ringed, tap one for its rule and game. `node tools/bosses-track-test.js`; `pieces-lab-shots.js shop-boss-rule`.
 - **The claw explained and the tray.** The marquee reads 1 FREE PRIZE, a card taped by the tray reads EVERY GRAB WINS, the shake light is labelled SHAKE. The prize drops through the chute into a tray in the lower cabinet, bounces, the tray lights, and a beat later the counter moves on (to the rack for a pin or power). It is counted and saved as it enters the tray. `tools/pieces-lab-test.js` (tray checks), `tools/pieces-lab-shots.js` `claw-explained`, `claw-tray-entering`, `claw-tray-bounce`, `claw-tray-landed`.
 - **The twelve backdrops in the game.** Level 1 The Rec Room, Sunset Windows, League Night; level 2 After Close, Neon Rain, The Machine Room; level 3 The Computer, The Deep Tank, The Pin Field; level 4 Arrival, The Eclipse, The View From Orbit. One per level per run, from the run's seed, saved in `run.looks`. Details and checks in `docs/design/backdrops/README.md`; `node tools/looks-test.js`, `node tools/looks-shots.js`.
