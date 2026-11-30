@@ -43,8 +43,8 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 
 ## Next on the game file, in order
 1. **The run's four bosses in the shop** (Josh, 29 November 18:53: let players see every boss from the start so a build can plan for them). They are already drawn at run start and show as icons in the target ladder (tap the game dots); proposed: a strip of the four in the shop, current one marked, tap for its rule.
-3. **Sound into the game** from his picks: the `SND` object and the call sites listed in `docs/design/sound/README.md`.
-4. **Balance, after more runs:** both of his long runs open every game with a deliberate gutter and then strike on ball 2; Home rack with Fresh wood let him repeat one line for four strikes; Shield and Huddle only started working on 29 November, so earlier evidence about them is void; whether 290 at game 9 and 480 at game 12 are winnable for a good plan; whether the shop should keep leaning toward lab pieces (Tap sat in every shop).
+2. **Sound into the game** from his picks: the `SND` object and the call sites listed in `docs/design/sound/README.md`.
+3. **Balance, after more runs:** both of his long runs open every game with a deliberate gutter and then strike on ball 2; Home rack with Fresh wood let him repeat one line for four strikes; Shield and Huddle only started working on 29 November, so earlier evidence about them is void; whether 290 at game 9 and 480 at game 12 are winnable for a good plan; whether the shop should keep leaning toward lab pieces (Tap sat in every shop).
 
 ## Known loose ends
 - `tools/tips-shots.js` has a screen that waited on the old first-time power pop; not updated.
