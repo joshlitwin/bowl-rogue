@@ -4,7 +4,7 @@
 // Anything not saved (a tapped-but-not-placed shop card, an open bubble) does not survive between calls: do it within one call.
 //
 // usage: node tools/play.js <player> <command> [args]
-//   new                      start fresh: empty storage, first-time tips on, a new run
+//   new                      start fresh: empty storage, first-time tips on, the starter shop, a new run (env PLAY_QS='?tips=on' for the whole shop)
 //   look                     screenshot of the current screen
 //   tap X Y [X Y ...]        tap screen points (CSS px, 390 wide x 700 tall, origin top left), in order, then screenshot
 //   aim START AIM BEND       preview a throw line without throwing (lane px from centre; lane edges -120/+120)
@@ -37,7 +37,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   p.on('request',r=>{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();});
   const errs=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.evaluateOnNewDocument(s=>{try{localStorage.clear();for(const k in s)localStorage.setItem(k,s[k]);}catch(e){}},store);
-  await p.goto('file://'+PAGE,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(500);
+  await p.goto('file://'+PAGE+(process.env.PLAY_QS??'?tips=on&progress=on'),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(500);   // a headless browser reports itself as automated, which turns first-time tips off and opens the whole shop unless asked: ?tips=on&progress=on plays as a new player does (PLAY_QS='?tips=on' for the whole shop)
   let note='';
   if(process.env.PLAY_EVAL)await p.evaluate(process.env.PLAY_EVAL);  // for testing the harness only
   const screen=()=>p.evaluate(`(()=>{const up=id=>{const e=document.getElementById(id);return e&&!e.hidden;};
