@@ -26,6 +26,7 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 
 ## Built on 29 November, evening (merged)
 - **Score card lower on the lane by default** (`?toast=high` for the old place). Its top edge sits just under the aim handle, so taller cards grow down. `tools/toast-shots.js`.
+- **The claw explained and the tray.** The marquee reads 1 FREE PRIZE, a card taped by the tray reads EVERY GRAB WINS, the shake light is labelled SHAKE. The prize drops through the chute into a tray in the lower cabinet, bounces, the tray lights, and a beat later the counter moves on (to the rack for a pin or power). It is counted and saved as it enters the tray. `tools/pieces-lab-test.js` (tray checks), `tools/pieces-lab-shots.js` `claw-explained`, `claw-tray-entering`, `claw-tray-bounce`, `claw-tray-landed`.
 - **The twelve backdrops in the game.** Level 1 The Rec Room, Sunset Windows, League Night; level 2 After Close, Neon Rain, The Machine Room; level 3 The Computer, The Deep Tank, The Pin Field; level 4 Arrival, The Eclipse, The View From Orbit. One per level per run, from the run's seed, saved in `run.looks`. Details and checks in `docs/design/backdrops/README.md`; `node tools/looks-test.js`, `node tools/looks-shots.js`.
 
 ## Four ball decisions: picked by Josh and built (29 November, evening)
@@ -41,8 +42,7 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - Small ones he has not answered: whether the shop's prompt headings should be Jost like the tips (they are Fugaz; he said the fonts look good); whether one leftover pixel-font line on the cover is fine.
 
 ## Next on the game file, in order
-1. **The claw:** explain it on the cabinet (free, pick one, Shake once) and show the prize drop into a tray before it goes to the rack. Josh asked for both on 28 November.
-2. **The run's four bosses in the shop** (Josh, 29 November 18:53: let players see every boss from the start so a build can plan for them). They are already drawn at run start and show as icons in the target ladder (tap the game dots); proposed: a strip of the four in the shop, current one marked, tap for its rule.
+1. **The run's four bosses in the shop** (Josh, 29 November 18:53: let players see every boss from the start so a build can plan for them). They are already drawn at run start and show as icons in the target ladder (tap the game dots); proposed: a strip of the four in the shop, current one marked, tap for its rule.
 3. **Sound into the game** from his picks: the `SND` object and the call sites listed in `docs/design/sound/README.md`.
 4. **Balance, after more runs:** both of his long runs open every game with a deliberate gutter and then strike on ball 2; Home rack with Fresh wood let him repeat one line for four strikes; Shield and Huddle only started working on 29 November, so earlier evidence about them is void; whether 290 at game 9 and 480 at game 12 are winnable for a good plan; whether the shop should keep leaning toward lab pieces (Tap sat in every shop).
 

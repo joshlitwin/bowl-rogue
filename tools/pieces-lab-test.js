@@ -93,6 +93,12 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     const before=e("JSON.stringify(run.claw.prizes)");e("$('clawShake').click()");run2(400);
     ok('Shake swaps the five once, then is spent',e(`JSON.stringify(run.claw.prizes)!==${JSON.stringify(before)}&&run.claw.shook&&$('clawShake').disabled&&CL.mode==='idle'&&CL.items.length===5`));
     e("run.claw.prizes[1]={kind:'pow',t:'spark'};CL.items=clawSet(run.claw.prizes,false);clawPick(1)");ok('picking shows its rule and enables Grab',e("$('clawMsg').textContent.includes('Spark')&&!$('clawGo').disabled"));
+    ok('the cabinet says what the counter is: one free prize, every grab wins, one shake (the explanation is drawn, so this reads the drawing code)',e("/'1 FREE PRIZE'/.test(clawDraw.toString())&&/'EVERY'/.test(clawDraw.toString())&&/'WINS'/.test(clawDraw.toString())&&/'SHAKE'/.test(clawDraw.toString())"));
+    e("$('clawGo').click()");{let k=0;while(k++<2000&&e("CL.phase!=='tray'"))run2(1);}
+    ok('the prize drops through the chute into the tray, and is yours as it enters (counted and saved before it lands)',e("CL.phase==='tray'&&run.claw.took&&run.claw.took.t==='spark'&&CL.mode==='grab'&&CL.doorY<0&&$('clawDeck').hidden&&JSON.parse(localStorage.getItem('advten-save')).run.claw.took.t==='spark'"),e("[CL.phase,CL.doorY]"));
+    {let k=0;while(k++<2000&&e("CL.restT==null"))run2(1);}
+    ok('it lands at the bottom of the tray, bounces, and stays in view for a beat',e("CL.landT!=null&&CL.restT!=null&&CL.bounces>=1&&Math.abs(CL.doorY-(TRAY[3]-2-CL.door.h))<.01&&$('clawDeck').hidden&&!$('clawCase').hidden"),e("[CL.bounces,CL.doorY]"));
+    run2(45);ok('then the counter moves on to the rack',e("CL.mode==='got'&&!$('clawDeck').hidden"));
     e("$('clawGo').click()");run2(600);ok('the claw always brings it to the chute',e("run.claw.took&&run.claw.took.t==='spark'&&CL.mode==='got'&&!$('clawDeck').hidden&&$('clawGo').disabled"));
     e("saveRun('claw');loadRun()");ok('a reload comes back to the counter with the prize in hand',e("!$('claw').hidden&&run.claw.took.t==='spark'&&!run.claw.placed&&!$('clawDeck').hidden"));
     e("clawPlace(6)");ok('a power goes on the pin you pick, then Shop',e("pwOf(run.rack[6]).includes('spark')&&!$('clawGo').disabled&&/Shop/.test($('clawGo').textContent)"));
