@@ -1104,12 +1104,12 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
   if(fell.length){{let r=0;for(const p of left){const a=Math.min(8-r,2*(pc(p,'rent')+(p.item.t==='rent'?1:0)));if(a>0){r+=a;paid.push({k:'rent',p,n:a});}}if(r){pts+=r;notes.push('Rent +'+r);}}
     const cp=left.find(p=>p.item.t==='crowd');if(cp){const n=Math.min(6,left.length-1);if(n){pts+=n;notes.push('Crowd +'+n);paid.push({k:'crowd',p:cp,n,pins:left.filter(q=>q!==cp).sort((a,b)=>Math.hypot(a.x-cp.x,a.y-cp.y)-Math.hypot(b.x-cp.x,b.y-cp.y)).slice(0,6)});}}}   // only one Crowd pays a ball (more just make it likelier one stands)
   if(strike){m=gear.harvest?(ctx.ball>=ctx.max-1?5:1):ADV.STRIKEX+(gear.bell?1:0)+(cond()==='strike'?1:0);if(cond()==='strike'&&!gear.harvest)notes.push('Strike night');if(gear.harvest&&m===5)notes.push('Harvest ×5');
-    if(gear.chain&&ctx.chain){const a=Math.min(3,ctx.chain);m+=a;notes.push('Chain +'+a);}
-    if(gear.front){const a=Math.min(4,fell.filter(p=>p.k===LK()).length);if(a){m+=a;notes.push('Full front +'+a);}}
-    {const cr=fell.filter(p=>p.item.t==='crown'&&p.k>=LK()-1).slice(0,2),n=cr.length;if(n){m+=n;notes.push('Crown +'+n);paid.push({k:'crown',pins:cr,n});}}}
+    if(gear.chain&&ctx.chain){const a=Math.min(3,ctx.chain);m+=a;notes.push('Chain +'+a+'×');}
+    if(gear.front){const a=Math.min(4,fell.filter(p=>p.k===LK()).length);if(a){m+=a;notes.push('Full front +'+a+'×');}}
+    {const cr=fell.filter(p=>p.item.t==='crown'&&p.k>=LK()-1).slice(0,2),n=cr.length;if(n){m+=n;notes.push('Crown +'+n+'×');paid.push({k:'crown',pins:cr,n});}}}
   {let room=ctx.cashLeft===undefined?1e9:Math.max(0,ctx.cashLeft);   // cashLeft: what is left of the game's $3 (resolve passes it); a Fare shows and pays only that
     for(const p of fell){const n=pc(p,'toll')+(p.item.t==='toll'?1:0);if(n&&p.k===LK()){const a=Math.min(n,room);room-=a;if(a){cash+=a;notes.push('Fare +$'+a);paid.push({k:'fare',p,n:a});}}}}
-  {const sp=fell.filter(p=>sparkLive(p)).slice(0,2),n=sp.length;if(n){m+=n;notes.push('Spark +'+n);paid.push({k:'spark',pins:sp,n});}}   // at most two Sparks count on one ball   // fresh: stood fewer balls since it came back than it has Spark slots (1: not one ball)
+  {const sp=fell.filter(p=>sparkLive(p)).slice(0,2),n=sp.length;if(n){m+=n;notes.push('Spark +'+n+'×');paid.push({k:'spark',pins:sp,n});}}   // at most two Sparks count on one ball   // fresh: stood fewer balls since it came back than it has Spark slots (1: not one ball)
   let flat=0;{const o=oddScore(fell,left,gear,ctx,strike,notes),m0=m;if(o.m)m=Math.max(m,Math.min(6,m+o.m));   // the lab pieces lift a ball to ×6 at most; they never lower one that was already higher
     flat=o.flat;if(o.glassCap)pts-=o.glassCap;
     if(o.king)paid.push({k:'king',p:fell[0],n:o.king,pins:left.slice()});if(o.tap&&m>m0)paid.push({k:'tap',p:left[0]});}
@@ -1393,7 +1393,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
     if(it.t==='bomb'&&p.boom)notes.push('Bomb knocked '+p.boom);
     pts+=a+b;}
   if(cleared)m+=1;   // a strike or a spare
-  if(strike&&run.gear.bell){m+=1;notes.push('Bell +1');}
+  if(strike&&run.gear.bell){m+=1;notes.push('Bell +1×');}
   for(const p of fell)if(p.item.t==='leader'&&p.ord===1){m+=p.item.lv;notes.push('Leader +'+p.item.lv);}
   if(fell.length===2||fell.length===3)for(const p of fell)if(p.item.t==='buddy'){m+=p.item.lv;notes.push('Buddy +'+p.item.lv);}
   if(fell.length)for(const p of left)if(p.item.t==='wall'){m+=p.item.lv;notes.push('Wallflower +'+p.item.lv);}
@@ -1600,7 +1600,8 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
   const P=$('winPay');P.innerHTML=h;P.setAttribute('aria-label',`+$${p.base} for the win, +$${p.extra} for balls left${p.toll?`, +$${p.toll} fare`:''}`);
   {const nt=$('winNote'),show=p.left>0&&!tipSeen('earlyend');nt.hidden=!show;if(show){nt.innerHTML=nz('Target reached, so the game ends here. Each ball left pays $1, up to $4.');tipMark('earlyend');}}
   // the cash chip steps up a dollar at a time once the total lands
-  const ch=$('winCash'),c0=run.cash-tot,tc=t+150;ch.textContent='$'+run.cash;ch.dataset.count=run.cash;ch.dataset.from=c0;ch.dataset.pre='$';ch.dataset.cat=tc;ch.dataset.dur=Math.max(1,(tot-1)*40);ch.dataset.bump=Array.from({length:tot},(_,i)=>tc+i*40).join(',');
+  const ch=$('winCash'),c0=run.cash,tc=t+150;   // from the new total: counting up from the old one read as $0 earned while the top bar already showed the new cash (playtest round 3)
+  ch.textContent='$'+run.cash;ch.dataset.count=run.cash;ch.dataset.from=c0;ch.dataset.pre='$';ch.dataset.cat=tc;ch.dataset.dur=Math.max(1,(tot-1)*40);ch.dataset.bump=Array.from({length:tot},(_,i)=>tc+i*40).join(',');
   const A=$('winAhead');A.className='ahead rv';A.dataset.at=t+200;
   A.innerHTML=`<div class="nextgo"><span class="lb">Next</span><span>${kindName(n)}</span><b class="num">${tgtOf(n)}</b></div>`
     +`<button type="button" class="bossb${nb?' now':''}" aria-label="${BOSSES[nk].name}: ${BOSSUI[nk].rule}">${bossImg(nk)}<span><span class="lb">${nb?'Boss next':nz('Boss · game '+(bossGame(n)+1))}</span>${BOSSES[nk].name}</span><p>${BOSSUI[nk].rule}</p></button>`;
@@ -2123,7 +2124,7 @@ function showShop(){const box=$('shop').firstElementChild,el=$('shopList'),chip=
   box.classList.toggle('placing',!!pending);box.classList.remove('nudge');box.classList.toggle('tipshop',SHOPTIP==='shop');box.classList.toggle('tippick',SHOPTIP==='pick'&&!!pending);
   {const gt=gate();box.querySelector('.ptray').hidden=!!gt&&!gt.pin.length;$('shopReroll').hidden=!!gt&&!gt.reroll;}const bEl=$('shopBalls'),gEl=$('shopGearBuy'),wEl=$('shopPows');[el,bEl,gEl,wEl].forEach(e=>e.innerHTML='');
   if(chip.textContent!=='$'+run.cash){chip.textContent='$'+run.cash;chip.classList.remove('bump');void chip.offsetWidth;chip.classList.add('bump');}
-  if(p&&p.fresh){p.fresh=false;chip.insertAdjacentHTML('beforeend',`<span class="fly">+$${p.earn}</span>`);}
+  if(p&&p.fresh)p.fresh=false;   // no "+$" fly beside the chip: it covered the run's bosses, and the Won chip says the same
   const have=powerCounts();
   run.offers.forEach(o=>{const b=document.createElement('button'),on=pending===o||pick===o,poor=!o.bought&&run.cash<o.cost;b.type='button';
     b.dataset.oi=run.offers.indexOf(o);b.className='offer '+o.kind+(o.bought?' got':'')+(on?' pend':'')+(poor?' poor':'');b.disabled=!!o.bought;
@@ -3382,7 +3383,8 @@ function drawTipBroke(o,cm){const S=g.step;if(!S)return;const T=TIP,ps=T.pins,la
 function tipsAim(){if(TIP&&TIP.aim)tipEnd();if(TIPS.off||!tipSeen('advance'))return;
   const front=g.pins.filter(p=>p.k===LK()&&!p.stand&&!p.broke).sort((a,b)=>b.v-a.v);
   if(front.length&&moment('redline',{dur:3.2,pin:front[0],line:'Past the red line, a pin costs you its value.',draw:drawTipRed}))return;
-  if(g.frame>=2)moment('strike',{dur:3.2,line:'Knock every pin down for a strike: that ball scores ×2.'});}   // two of five new players never learned what a strike is worth
+  if(g.frame>=2&&moment('strike',{dur:3.2,line:'Knock every pin down for a strike: that ball scores ×2.'}))return;
+  if(g.frame>=1)tipsOnLane();}   // "Tap a pin" in game 1: three of five new players had found it on their own before it came in game 2   // two of five new players never learned what a strike is worth
 function drawTipRed(o,cm,t){const p=TIP.pin,u=(t%1.6)/1.6,ly=LINEY(),lane=cm.id==='lane';
   if(Math.floor(t*5)%2===0)for(let x=G.L;x<=G.R;x+=6){const a=cm.proj(x,ly),b=cm.proj(Math.min(G.R,x+4),ly);plotLine(c,Math.round(a.X),Math.round(a.Y)-1,Math.round(b.X),Math.round(b.Y)-1,'#ff6a52');plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,'#ff6a52');}
   const ga=ease(u/.5),gy=p.y+ADV.STEP*ga,q=cm.proj(p.x,gy);
@@ -3392,11 +3394,11 @@ function drawTipRed(o,cm,t){const p=TIP.pin,u=(t%1.6)/1.6,ly=LINEY(),lane=cm.id=
 // --- moments as a game opens: the level's boss badge pulses the first time each boss is ahead; the first game with powers shows them on the lane ---
 function tipsGame(){if(TIPS.off||TIPHOLD)return;tipEnd();tipKey='';if(BOSS)return;   // the boss game waits for its intro card to close
   const k=lvlBoss(run.game);if(moment('boss:'+k,{dur:2.4,start(){const b=$('bossBtn');b.classList.remove('tip');void b.offsetWidth;b.classList.add('tip');},end(){$('bossBtn').classList.remove('tip');}}))return;
-  tipsOnLane();}
-function tipsOnLane(){if(run.rack.some(it=>pwOf(it).length))moment('onlane',{dur:3.2,line:'Tap a pin to see what it does.',draw:drawTipOnLane});}
-function drawTipOnLane(o,cm,t){const lane=cm.id==='lane',on=Math.floor(t*4)%2===0;
-  for(const p of g.pins){const pw=pwOf(p.item);if(!pw.length||p.down)continue;const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y);
-    if(on)ringPx(c,X,Y+(lane?1:3),lane?8:7,lane?3:6,POWERS[pw[0]].c[0]);c.drawImage(bandCanvas(pw[0]),X-6,Y-(lane?(p.v>1?33:27):(p.v>1?27:21)));}}
+  if(run.rack.some(it=>pwOf(it).length))tipsOnLane();}   // at a game's start only once there are powers to look at; otherwise it comes on a later ball (tipsAim)
+function tipsOnLane(){moment('onlane',{dur:3.2,line:'Tap a pin to see what it does.',draw:drawTipOnLane});}
+function drawTipOnLane(o,cm,t){const lane=cm.id==='lane',on=Math.floor(t*4)%2===0,any=g.pins.some(p=>!p.down&&pwOf(p.item).length);   // the pins with powers, or every standing pin when none has one
+  for(const p of g.pins){const pw=pwOf(p.item);if((any&&!pw.length)||p.down)continue;const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y);
+    if(on)ringPx(c,X,Y+(lane?1:3),lane?8:7,lane?3:6,pw.length?POWERS[pw[0]].c[0]:o.handle);if(pw.length)c.drawImage(bandCanvas(pw[0]),X-6,Y-(lane?(p.v>1?33:27):(p.v>1?27:21)));}}
 // --- the boss game's first ball, the first time each boss is met: its effect played on the real lane ---
 const BOSSGO={
   short:{draw(o,cm,t){const gy=ADV.BACKY+ADV.LASTK*ADV.STEP+30,ly=LINEY(),y=gy+(ly-gy)*ease((t%1.1)/.6);
@@ -3513,6 +3515,7 @@ function loadRun(){let d=null;try{d=JSON.parse(localStorage.getItem(SAVE)||'null
     const keep={tips:run.tips,seen:run.seen,offerNote:run.offerNote,rs:run.rs};TIPHOLD=true;startGame();TIPHOLD=false;Object.assign(run,keep);
     if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;}
     const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine});
+    if(g.frame>0||(g.frames[0]&&g.frames[0].balls&&g.frames[0].balls.length)){g.toastT=0;g.toast=null;}   // reopened mid-game: no game-start card over the lane
     g.pins=q.pins.filter(o=>run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,run.rack[o.i],o.stand,{shield:o.shield,w:o.w,b:o.b});p.cracked=o.cracked;p.hold=!!o.hold;return p;});
     pending=null;pick=null;sel=null;gsel=null;board();strip();topBar();hint();setBtn();
     if(d.screen==='win'||d.screen==='shop'||d.screen==='claw'){g.mode='over';g.toastT=0;if(d.screen==='win')showWin();else if(d.screen==='claw'&&run.claw&&!run.claw.done)showClaw();else showShop();}
