@@ -24,9 +24,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
-## Decided by Josh at 18:29 on 29 November, not yet built
-- **Backdrops are settled: twelve looks.** Level 1 The Rec Room, Sunset Windows, League Night. Level 2 After Close, Neon Rain, The Machine Room. Level 3 The Computer, The Deep Tank, The Pin Field. Level 4 Arrival, The Eclipse, The View From Orbit. Dropped: The Lake Mural, The Fairground, The Streetcar Stop, First Snow, The Arcade, The Late Feature, The Storm Line.
-- **Score toast lower on the lane: yes.** Make what `?toast=low` does the default (the card sits on the open lane below the red line so it no longer covers the back two rows while power effects play). Check it against the bend handle, which it sits over while it shows.
+## Built on 29 November, evening (merged)
+- **Score card lower on the lane by default** (`?toast=high` for the old place). Its top edge sits just under the aim handle, so taller cards grow down. `tools/toast-shots.js`.
+- **The twelve backdrops in the game.** Level 1 The Rec Room, Sunset Windows, League Night; level 2 After Close, Neon Rain, The Machine Room; level 3 The Computer, The Deep Tank, The Pin Field; level 4 Arrival, The Eclipse, The View From Orbit. One per level per run, from the run's seed, saved in `run.looks`. Details and checks in `docs/design/backdrops/README.md`; `node tools/looks-test.js`, `node tools/looks-shots.js`.
 
 ## Four ball decisions: picked by Josh and built (29 November, evening)
 - **Seed: twice a game.** It works on a game's first two strikes; Your rack shows two pips on it. Bots (strike kit, 40 games): +69 a game (was +248), +135 with Reactive (was +462).
@@ -41,9 +41,8 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - Small ones he has not answered: whether the shop's prompt headings should be Jost like the tips (they are Fugaz; he said the fonts look good); whether one leftover pixel-font line on the cover is fine.
 
 ## Next on the game file, in order
-0. **The score toast lower by default** (small; above).
-1. **Backdrops into the game**, now that all twelve are picked: twelve wide scenes, each level of a run draws one of its three, chosen at run start and stored in the run (`saveRun`/`loadRun`, `advancing-save-test`); each has three game-to-game states. The drawing code is in `labs/backdrops/index.html`; it plugs into `THEME.wall`, `hallBg`/`hallPaint`, `hallLive`, `dispL`/`dispR`. Not yet built for the new scenes: the top-down camera's strip, the lights-down transition between levels, a check under the game's floor steps.
-2. **The claw:** explain it on the cabinet (free, pick one, Shake once) and show the prize drop into a tray before it goes to the rack. Josh asked for both on 28 November.
+1. **The claw:** explain it on the cabinet (free, pick one, Shake once) and show the prize drop into a tray before it goes to the rack. Josh asked for both on 28 November.
+2. **The run's four bosses in the shop** (Josh, 29 November 18:53: let players see every boss from the start so a build can plan for them). They are already drawn at run start and show as icons in the target ladder (tap the game dots); proposed: a strip of the four in the shop, current one marked, tap for its rule.
 3. **Sound into the game** from his picks: the `SND` object and the call sites listed in `docs/design/sound/README.md`.
 4. **Balance, after more runs:** both of his long runs open every game with a deliberate gutter and then strike on ball 2; Home rack with Fresh wood let him repeat one line for four strikes; Shield and Huddle only started working on 29 November, so earlier evidence about them is void; whether 290 at game 9 and 480 at game 12 are winnable for a good plan; whether the shop should keep leaning toward lab pieces (Tap sat in every shop).
 
