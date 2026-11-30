@@ -39,6 +39,10 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - **Refund:** a replaced ball still pays back half its price.
 - The log's triggers column shows Seed and Deep net when they act. `node tools/ballsgame-test.js` (102 checks); `tools/ballsgame-shots.js` has `rack-gear-pips`, `rack-deepnet-card`, `rack-net-pip`.
 
+## Josh's calls, 29 November evening
+- **The gutter opener stays** ("It costs a ball which is already expensive"). In runs 4, 6 and 7 most games opened with a deliberate gutter and a strike on ball 2 (41-45% of each run's points); leave it.
+- **Run 8, a Kingpin plan:** five Kingpins and a Small ball. Ball 1 or 2 clips a lone Kingpin (+10 to +28), the board doubles, then the house ball harvests (+60 to +250). Kingpin balls paid 306 of 1,431 points, the harvests after them about 690. No strikes after game 4. Lost at game 9 to Cold lane, 234 of 290: the same game 9 wall as runs 2, 4 and 7 (only run 6 passed it). Kingpin, flagged as not doing its job on 28 November, carried a run here.
+
 ## Waiting on Josh
 - **Sound picks:** the pasted log from `labs/sound/`.
 - **Build attempts:** a run on each kit (`?kit=hold`, `?kit=lone`, `?kit=strike`) with the Results log pasted back, to judge lab pieces on runs where they were the plan. He objected to dropping pieces because he had not bought them. Runs before 29 November's fixes say nothing about Shield or Huddle.
