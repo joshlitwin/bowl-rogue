@@ -1930,13 +1930,14 @@ function rollPins(){const gt=gate(),pins=Object.keys(PINS).filter(k=>k!=='plain'
   const pws=Object.keys(POWERS).filter(k=>(!gt||gt.pow.includes(k))&&labOn('pow',k));run.powOffers=[0,1,2].map(i=>{const t=labPick(pws,'pow',i===0,0);return{kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false};});
   for(const o of run.pinOffers.concat(run.powOffers))pstat(pkey(o.kind,o.t),'o');progSave();run.seen.push('pins: '+run.pinOffers.map(o=>o.name+' $'+o.cost).join('; ')+' | powers: '+run.powOffers.map(o=>o.name+' $'+o.cost).join('; '));composeOffers();}
 function composeOffers(){run.offers=(run.pinOffers||[]).concat(run.powOffers||[],run.ballOffers||[],run.gearOffer?[run.gearOffer]:[]);}
-// a new shop: pins rolled; balls stay on the shelf for a level (two at a time, a bought one replaced) and the whole shelf restocks after each boss; one piece of gear, new each shop, not refilled
+// a new shop: pins rolled; balls stay on the shelf for a level (two at a time, a bought one replaced) and the whole shelf restocks after each boss; one piece of gear, which also stays until it is bought or the boss is beaten (a bought one is replaced next shop). Reroll redraws both
 function rollOffers(){const gt=gate();if(run.game%3===2)run.ballStock=[];
   if(gt)run.ballStock=run.ballStock.filter(k=>gt.ball.includes(k));
   if(OPT.balls){const pool=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!run.ballStock.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k));while(run.ballStock.length<2&&pool.length)run.ballStock.push(pickOut(pool));   // both slots draw evenly from every open ball that is not on the hook or already on the shelf (no lean to lab balls)
     run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:false}));}else run.ballOffers=[];
   const gear=Object.keys(GEAR).filter(k=>gearFree(k)&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
-  run.gearOffer=gear.length?(k=>({kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false}))(labPick(gear,'gear',false,.6)):null;
+  const stay=run.game%3!==2&&run.gearOffer&&!run.gearOffer.bought&&gear.includes(run.gearOffer.t)?run.gearOffer.t:null;   // gear not bought stays on its hook until the level's boss is beaten (Josh, 29 Nov: he saved up for Seed and it was gone)
+  run.gearOffer=stay||gear.length?(k=>({kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false}))(stay||labPick(gear,'gear',false,.6)):null;
   if(OPT.layout){const a=randLayout(),b=randLayout([a]),c=randLayout([a,b]);run.layoutOpts=[{id:a,cost:0},{id:b,cost:LAYCOST},{id:c,cost:LAYCOST}];run.nextLayout=a;run.layoutPaid=0;
     run.seen.push('next rack: '+LAYOUTS[a].name+' free; '+LAYOUTS[b].name+' $'+LAYCOST+'; '+LAYOUTS[c].name+' $'+LAYCOST);}
   for(const o of run.ballOffers.concat(run.gearOffer?[run.gearOffer]:[]))pstat(pkey(o.kind,o.t),'o');

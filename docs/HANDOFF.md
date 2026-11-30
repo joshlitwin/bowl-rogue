@@ -31,6 +31,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - **Playtest fixes**: the marquee reads PRIZE WON once the prize is out; reopening never reshuffles the prizes or moves the run's dice (fixed places, no draw); a reopened case no longer shows the taken prize in the case and the tray; a power with no free band is sold (Sell +$) rather than lost; the rack step is as tall as the cabinet so the button stays put. A pin lands in the tray on its side.
 - Checks: `node tools/pieces-lab-test.js` (claw section rewritten), `ballsgame-test`; stills via `tools/pieces-lab-shots.js claw claw-pick claw-carry claw-tray-landed claw-place claw-placed`.
 
+## Gear stays for the level (29 November, late; merged)
+- Josh: "I saw seed and saved up for it but it was gone when I got back to the shop." An unbought gear offer now stays on its hook until the level's boss is beaten, like the ball shelf; a bought one is replaced at the next shop; Reroll still redraws it. `node tools/gear-stays-test.js`.
+
 ## Built on 29 November, evening (merged)
 - **Score card lower on the lane by default** (`?toast=high` for the old place). Its top edge sits just under the aim handle, so taller cards grow down. `tools/toast-shots.js`.
 - **Tutorial checked in real time** (`node tools/tutorial-walk.js [games]`, timeline in /tmp/tutwalk/timeline.txt): the moments fire in order and nothing blocks. Fixed: the strike line no longer comes after the player has struck. `tools/play.js` now opens with `?tips=on&progress=on`, because a driven browser otherwise gets no tips and the whole shop (so earlier agent playtests never saw either).
