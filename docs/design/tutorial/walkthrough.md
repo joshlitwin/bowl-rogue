@@ -6,6 +6,8 @@ Josh, 21:47: "the tutorial sucks. We need a full tutorial walk through that expl
 - `docs/research/tutorial/mobile-sports.md`: Golf Rival and Golf Clash (drag and timing needle), Marvel Snap's scripted first matches, NN/g on coach marks (one at a time, at the moment, little text), Material's gesture hints.
 
 ## What it is
+Since 29 November, 22:39 it also runs for a first-time player on Play (no progress, no saved run, no tip seen): their real run, same fixed seed, key `advten-coach`, progress counts.
+
 The cover's **Tutorial** button (`labs/advancing-ten-pin/?tutorial=1&new=1`) plays the first run with a coach: the screen dims around one thing, one short line says what it is, and it moves on when you do it (drag, tap READY, tap THROW, tap a pin, pick a power and fit it) or, for things only to look at, when you tap Next or anywhere. A ghost touch shows each drag and tap. Skip tour ends it; the Tutorial button starts it over. Saved in `advten-tut-coach`, so a reload resumes at the step it was on.
 
 The run is fixed (`TUTSEED`, seed 12): Pin quota is level 1's boss, the plainest rule to meet first. The throw's feel is untouched: no wider green zone, no slower needle.
@@ -52,7 +54,6 @@ While the coach runs, the first-time tips still play their lane pictures (the sl
 - Not tested: real touch, iOS Safari, whether a person learns the drag and the needle from it (only Josh or real people can say).
 
 ## Not done yet (worth doing next)
-- New players who tap Play (not Tutorial) still get only the old first-time tips. The walkthrough could start for anyone with no progress and no save, with a Skip.
 - Balls, gear and Reroll aren't in a first run's shop, so they get no step; a one-beat coach mark the first time each opens on a later run would cover them.
 - The audit's tip defects: `bossgo` lane previews for Pin quota, Flat rate and Cold lane; the silent `fx:` moments taking a ball's tip slot; `tools/tips-shots.js` stale.
 - A one-screen picture How to Play reachable from Your rack (Balatro's top complaint was no way back to the lessons).

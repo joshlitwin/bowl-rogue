@@ -20,9 +20,44 @@ a span{color:var(--dim);font-size:16px}
 a:focus-visible,a:hover{border-color:var(--accent)}
 .offs{display:flex;gap:8px;margin-top:-4px}
 .offs a{flex:1;padding:8px 6px;font-size:14px;text-align:center;color:var(--dim)}
+/* the gate: Labs is behind a four-digit code, entered on a numpad. Remembered on this device once right. A light lock, not security: the pages themselves stay at their URLs. */
+body.locked main{display:none}
+#gate{display:none;min-height:100svh;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 18px}
+body.locked #gate{display:flex}
+#gate h1{margin:0;display:flex;align-items:center;gap:10px}
+#gate h1 svg{width:18px;height:23px;shape-rendering:crispEdges;color:var(--dim)}
+.dots{display:flex;gap:16px;height:18px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--dim)}
+.dots i.on{background:var(--chalk);border-color:var(--chalk)}
+.dots.bad{animation:shake .38s}
+.dots.bad i{border-color:var(--accent)}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+.pad button{height:64px;border:2px solid var(--panel);border-radius:10px;background:var(--panel);color:var(--chalk);font:500 26px/1 "Jost",sans-serif;font-variant-numeric:tabular-nums;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pad button:active{border-color:var(--accent);background:#4c2a1a}
+.pad button.del{font-size:20px;color:var(--dim)}
+.pad .gap{visibility:hidden}
+#gate a.back{display:inline;padding:8px 12px;border:0;background:none;color:var(--dim);font-size:15px}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('tl-labs')!=='1')document.body.classList.add('locked');}catch(e){document.body.classList.add('locked');}</script>
+<section id="gate" aria-label="Labs are locked">
+  <h1><svg viewBox="0 0 7 9" aria-hidden="true"><path d="M2 0h3v1h1v3h1v5H0V4h1V1h1zM2 2v2h3V2z M3 5v2h1V5z" fill="currentColor" fill-rule="evenodd"/></svg>Labs</h1>
+  <div class="dots" id="dots" role="status" aria-label="0 of 4 digits"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><span class="gap"></span><button type="button">0</button><button type="button" class="del" aria-label="Delete">&#9003;</button></div>
+  <a class="back" href="../">Back</a>
+</section>
+<script>
+(()=>{const KEY='1wjlnnr',h=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0;}return x.toString(36);};   // the code is checked by hash, so it isn't written here
+  let code='';const dots=document.getElementById('dots'),show=()=>{[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<code.length));dots.setAttribute('aria-label',code.length+' of 4 digits');};
+  const key=k=>{if(!document.body.classList.contains('locked'))return;dots.classList.remove('bad');
+    if(k==='del'){code=code.slice(0,-1);show();return;}if(code.length>=4)return;code+=k;show();
+    if(code.length===4){if(h('tl-labs:'+code)===KEY){try{localStorage.setItem('tl-labs','1');}catch(e){}setTimeout(()=>document.body.classList.remove('locked'),160);}
+      else setTimeout(()=>{dots.classList.add('bad');code='';show();},160);}};
+  document.getElementById('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)key(b.classList.contains('del')?'del':b.textContent);});
+  document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');});})();
+</script>
 <main>
 <h1>Temperance Lanes labs</h1>
 <a href="../"><strong>Play</strong><span>The front page: Temperance Lanes</span></a>

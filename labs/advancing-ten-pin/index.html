@@ -1417,7 +1417,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   if(cleared&&!strike)run.rack.forEach(it=>{if(it.t==='sweep'){m+=it.lv;notes.push('Sweeper +'+it.lv);}});
   if(strike)run.rack.forEach(it=>{if(it.t==='crown'){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
-function newRun(){if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=TUT&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+function newRun(){if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,n:runNo,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage='rec';fx=null;setChrome('rec');startGame();}
 function tgtOf(i){return TARGETS[i];}
 function startGame(){run.target=tgtOf(run.game);run.tips=0;
@@ -3601,10 +3601,13 @@ $('rackNew').addEventListener('click',e=>{if(!newAsk){newAsk=true;e.currentTarge
 // for its moment (a screen, a ball, a pin on the front row...). Taught by doing: the throw in three steps on ball 1, the bend and start on balls 2 and 3,
 // the shop by buying a power and fitting it. Research behind it: docs/research/tutorial/. Saved in advten-tut-coach, so a reload resumes at the step
 // it was on. Skip ends it; the Tutorial button starts it over. The first-time tips still play their lane pictures; their caption line gives way to the coach's.
-const COACH_KEY='advten-tut-coach',COACHQ=TQ.get('coach');let CO=null,HPOS={};
+const COACH_KEY=TUT?'advten-tut-coach':'advten-coach',COACHQ=TQ.get('coach');let CO=null,HPOS={};
 function coachOn(){return!!CO&&!CO.over;}
 function coachSave(){try{localStorage.setItem(COACH_KEY,JSON.stringify({i:CO.i,over:CO.over,log:CO.log}));}catch(e){}}
-function coachLoad(){if(!TUT||COACHQ==='off'||TIPS.off)return;let d=null;if(TQ.get('new')!=='1')try{d=JSON.parse(localStorage.getItem(COACH_KEY)||'null');}catch(e){}
+// It also runs, once, for a first-time player who opens the game (no progress, no saved run, no tip ever seen): their real first run is the coached one,
+// on the same fixed run, and it counts toward progress. ?coach=on forces that (tests); ?tips=on, a build attempt or a driven browser never get it unasked.
+function coachLoad(){if(COACHQ==='off'||TIPS.off||KIT)return;let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(localStorage.getItem(COACH_KEY)||'null');}catch(e){}
+  if(!TUT&&!d){let fresh=COACHQ==='on';try{fresh=fresh||TQ.get('tips')===null&&!localStorage.getItem('advten-progress')&&!localStorage.getItem(SAVE)&&!Object.keys(TIPS.seen).length;}catch(e){}if(!fresh)return;}
   CO={i:d&&d.i||0,over:!!(d&&d.over),log:d&&d.log||[],shown:null,fl:null,t0:0,away:0};document.body.classList.toggle('coaching',!CO.over);coachSave();}
 // where a thing is on screen: an element (by id or node), or a spot on the lane canvas (canvas pixels, with a radius) or the whole lane
 const elR=e=>{e=typeof e==='string'?$(e):e;if(!e||e.hidden||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return r.width||r.height?{l:r.left,t:r.top,w:r.width,h:r.height}:null;};
