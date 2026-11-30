@@ -24,6 +24,13 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
+## Prize counter redraw (29 November, late; merged)
+- **Three prizes**: a pin, a power and a ball or gear, each on its own stand with a name tag, much larger, in one row. No power is offered when every pin already holds three (a missing kind becomes another pin). A case saved with five opens with three.
+- **Sharper**: the cabinet is drawn on a 264x300 grid (twice the old density) and mapped onto the screen's own pixels every frame; the marquee, SHAKE and the taped card are set in Fugaz One and the tags in Jost.
+- **Easier to pick**: the middle prize is picked from the start (lit from above, gold tag, arrow), so Grab works without a tap; the strip names the prize and its kind (PIN, POWER, BALL, GEAR).
+- **Playtest fixes**: the marquee reads PRIZE WON once the prize is out; reopening never reshuffles the prizes or moves the run's dice (fixed places, no draw); a reopened case no longer shows the taken prize in the case and the tray; a power with no free band is sold (Sell +$) rather than lost; the rack step is as tall as the cabinet so the button stays put. A pin lands in the tray on its side.
+- Checks: `node tools/pieces-lab-test.js` (claw section rewritten), `ballsgame-test`; stills via `tools/pieces-lab-shots.js claw claw-pick claw-carry claw-tray-landed claw-place claw-placed`.
+
 ## Built on 29 November, evening (merged)
 - **Score card lower on the lane by default** (`?toast=high` for the old place). Its top edge sits just under the aim handle, so taller cards grow down. `tools/toast-shots.js`.
 - **Tutorial checked in real time** (`node tools/tutorial-walk.js [games]`, timeline in /tmp/tutwalk/timeline.txt): the moments fire in order and nothing blocks. Fixed: the strike line no longer comes after the player has struck. `tools/play.js` now opens with `?tips=on&progress=on`, because a driven browser otherwise gets no tips and the whole shop (so earlier agent playtests never saw either).
@@ -55,9 +62,8 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - Small ones he has not answered: whether the shop's prompt headings should be Jost like the tips (they are Fugaz; he said the fonts look good); whether one leftover pixel-font line on the cover is fine.
 
 ## Next on the game file, in order
-1. **Prize game redraw** (Josh, 20:20, "at some point"): sharper, the options easier to see, three prizes instead of five. Also from the playtests: Grab could work without a pick first (pre-select one); a power won with every pin full is lost (exploit bug 2); "1 FREE PRIZE" still lit after the prize is taken.
-2. **Sound into the game** from his picks: the `SND` object and the call sites listed in `docs/design/sound/README.md`.
-3. **Balance, after more runs:** both of his long runs open every game with a deliberate gutter and then strike on ball 2; Home rack with Fresh wood let him repeat one line for four strikes; Shield and Huddle only started working on 29 November, so earlier evidence about them is void; whether 290 at game 9 and 480 at game 12 are winnable for a good plan; whether the shop should keep leaning toward lab pieces (Tap sat in every shop).
+1. **Sound into the game** from his picks: the `SND` object and the call sites listed in `docs/design/sound/README.md`.
+2. **Balance, after more runs:** both of his long runs open every game with a deliberate gutter and then strike on ball 2; Home rack with Fresh wood let him repeat one line for four strikes; Shield and Huddle only started working on 29 November, so earlier evidence about them is void; whether 290 at game 9 and 480 at game 12 are winnable for a good plan; whether the shop should keep leaning toward lab pieces (Tap sat in every shop).
 
 ## Known loose ends
 - `tools/tips-shots.js` has a screen that waited on the old first-time power pop; not updated.

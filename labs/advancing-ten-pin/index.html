@@ -547,10 +547,12 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 .pinfo.closeup .cslots span{white-space:nowrap;overflow:hidden}
 .deck.split .rackmap{border-left:0}
 #claw .box{justify-content:center;gap:10px}
-#claw .clawcase{display:block;width:auto;height:min(390px,52vh);max-width:100%;margin:0 auto;aspect-ratio:132/150;image-rendering:pixelated;border-radius:6px;touch-action:manipulation}
+#claw .clawcase{display:block;width:auto;height:min(390px,52vh);max-width:100%;margin:0 auto;aspect-ratio:264/300;border-radius:6px;touch-action:manipulation}
 #claw .clawcase[hidden],#claw .deck[hidden]{display:none}
-#claw .deck{height:240px}
+#claw.sheet .deck{height:min(390px,52vh)}   /* as tall as the cabinet, so the button below stays put */
 #claw #clawMsg{height:auto;min-height:54px;flex:none}
+#claw #clawMsg h3 small{font-family:var(--body);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-left:3px}
+.strip img.pinpic{width:auto;height:42px}
 #claw #clawShake:disabled,#claw #clawGo:disabled{opacity:.4}
 /* ---- first-time tips (advten-tips): one short line over the lane, pulses on things that already exist ---- */
 .tipline{position:absolute;left:50%;top:2px;transform:translateX(-50%);max-width:92%;padding:4px 9px 5px;background:var(--ink);color:var(--chalk);border:2px solid var(--coin);border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.5);font:500 14px/1.2 var(--body);width:max-content;text-align:center;pointer-events:none}
@@ -831,7 +833,7 @@ body:not([data-stage="rec"]) .eg .nextgo{box-shadow:inset 0 0 0 2px var(--dim)}
 </div></div>
 <div class="sheet" id="claw" hidden><div class="box">
   <div class="shead"><h2>Prize counter</h2></div>
-  <canvas class="clawcase" id="clawCase" role="img" aria-label="A claw machine with five prizes, seen from the front"></canvas>
+  <canvas class="clawcase" id="clawCase" role="img" aria-label="A claw machine with three prizes on stands, seen from the front"></canvas>
   <div class="deck" id="clawDeck" hidden><div class="rackmap" id="clawMap"></div></div>
   <div class="strip" id="clawMsg" aria-live="polite"></div>
   <div class="row"><button id="clawShake" type="button">Shake</button><button class="main" id="clawGo" type="button" disabled>Grab</button></div>
@@ -1358,7 +1360,7 @@ function moveBalls(r){r.gear=r.gear||{};const was=[];
   if(r.ball!=='house'&&r.ball!==r.hook)r.ball='house';
   r.ballStock=(r.ballStock||[]).filter(k=>BALLOFFERS[k]);if(r.ballOffers)r.ballOffers=r.ballOffers.filter(o=>BALLOFFERS[o.t]);
   if(r.gearOffer&&(!GEAR[r.gearOffer.t]||r.gear[r.gearOffer.t]&&!r.gearOffer.bought))r.gearOffer=null;
-  if(r.claw){const fix=p=>p&&p.kind==='ball'&&MOVED[p.t]?{kind:'gear',t:MOVED[p.t]}:p;if(Array.isArray(r.claw.prizes))r.claw.prizes=r.claw.prizes.map(fix);if(r.claw.took)r.claw.took=fix(r.claw.took);}
+  if(r.claw){if(!r.claw.took)r.claw.prizes=trimPrizes(r.claw.prizes);const fix=p=>p&&p.kind==='ball'&&MOVED[p.t]?{kind:'gear',t:MOVED[p.t]}:p;if(Array.isArray(r.claw.prizes))r.claw.prizes=r.claw.prizes.map(fix);if(r.claw.took)r.claw.took=fix(r.claw.took);}
   if(was.length&&r.seen)r.seen.push(was.map(k=>k[0].toUpperCase()+k.slice(1)+' ball is now gear: '+GEAR[MOVED[k]].name).join('; '));
   return was;}
 const SPOTCOST={5:6,6:8},LAYCOST=3;
@@ -1629,144 +1631,189 @@ function drawTL(k,cx,cy){const x0=cx-8,y0=cy-5,R=(x,y,w,h,c)=>{k.fillStyle=c;k.f
 $('winNext').addEventListener('click',()=>{egStop();$('win').hidden=true;if(run.claw&&!run.claw.done){showClaw();return;}showShop();tipsShop();});
 $('winRecap').addEventListener('click',()=>winRecap($('winSheet').hidden));
 $('win').firstElementChild.addEventListener('click',e=>{if(!e.target.closest('button'))if(!$('winSheet').hidden)egSkip($('winSheet'));else if($('winCard')._eg)egPlayWin(true);});
-// ---------- prize counter: after each boss you beat, a claw machine holds five prizes (two pins, two powers, a ball or gear), drawn from the open shop
-// with the dearer pieces likelier. Tap one and the claw fetches it: it never drops a prize. One shake per case tumbles in five new ones.
-// A pin or power then goes on a pin you pick; a ball or gear is yours at once. Saved in run.claw, so a reload comes back here.
-const CW=132,CH2=150,CXC=60,FYF=90,FYB=66,CASEH=58,CHUTE=[13,31],CHOME=22,TRAY=[15,110,28,28];   // TRAY: the prize tray in the lower cabinet (x, y, w, h)
+// ---------- prize counter: after each boss you beat, a claw machine holds three prizes (a pin, a power, and a ball or gear), drawn from the open shop
+// with the dearer pieces likelier. The middle one is picked from the start; tap another to change it. Grab and the claw fetches it: it never drops a prize.
+// One shake per case tumbles in three new ones. A pin or power then goes on a pin you pick; a ball or gear is yours at once. Saved in run.claw, so a reload comes back here.
+// The cabinet is drawn on a 264x300 grid (twice the old density) and mapped onto the screen's own pixels every frame, so it stays sharp at any size;
+// its signs and the prizes' name tags are set in the game's fonts. Prize places are fixed (no draw), so reopening never reshuffles them or moves the run's dice.
+const CW=264,CH2=300,CXC=118,FYF=206,FYB=158,CASEH=140,CTOP=44,CHUTE=[22,62],CHOME=42,TRAY=[20,236,82,50],CZ=.15,CSPOT=[86,141,196],CPH=8,NPRIZE=3;   // TRAY: x, y, w, h
 const zs=z=>1-.28*z,zy=z=>FYF-(FYF-FYB)*z,zx=(x,z)=>CXC+(x-CXC)*zs(z);   // scale, floor line and x at depth z
-const CSLOTS=[[42,.12],[66,.06],[92,.14],[54,.72],[80,.78]];
 let CL=null,clawRAF=0;
 function prizeOf(kind,t){const B={pin:PINS,pow:POWERS,ball:BALLOFFERS,gear:GEAR}[kind][t];return{kind,t,name:B.name,text:typeof B.text==='function'?B.text(1):B.text,cost:B.cost};}
+const PRIZEKIND={pin:'Pin',pow:'Power',ball:'Ball',gear:'Gear'};
+// three prizes: a pin, a power and a ball or gear. No power when every pin already holds three (it would have nowhere to go); a missing kind is made up with another pin.
 function rollPrizes(){const gt=gate(),w=k=>Math.pow(k,1.6),pick=(pool,cost,n)=>{const out=[];pool=pool.slice();while(out.length<n&&pool.length){const tot=pool.reduce((a,k)=>a+w(cost(k)),0);let r=rng()*tot,i=0;for(;i<pool.length-1;i++){r-=w(cost(pool[i]));if(r<=0)break;}out.push(pool.splice(i,1)[0]);}return out;};
-  const pins=Object.keys(PINS).filter(k=>k!=='plain'&&!PINS[k].gone&&(!gt||gt.pin.includes(k))&&labOn('pin',k)),pws=Object.keys(POWERS).filter(k=>(!gt||gt.pow.includes(k))&&labOn('pow',k)),
+  const room=run.rack.some(it=>pwOf(it).length<3);
+  const pins=Object.keys(PINS).filter(k=>k!=='plain'&&!PINS[k].gone&&(!gt||gt.pin.includes(k))&&labOn('pin',k)),pws=room?Object.keys(POWERS).filter(k=>(!gt||gt.pow.includes(k))&&labOn('pow',k)):[],
     balls=OPT.balls?Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&(!gt||gt.ball.includes(k))&&labOn('ball',k)):[],gear=Object.keys(GEAR).filter(k=>gearFree(k)&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
   const last=rng()<.5&&balls.length||!gear.length?pick(balls,k=>BALLOFFERS[k].cost,1).map(t=>['ball',t]):pick(gear,k=>GEAR[k].cost,1).map(t=>['gear',t]);
-  const list=pick(pins,k=>PINS[k].cost,2).map(t=>['pin',t]).concat(pick(pws,k=>POWERS[k].cost,2).map(t=>['pow',t]),last);
+  const list=pick(pins,k=>PINS[k].cost,1).map(t=>['pin',t]).concat(pick(pws,k=>POWERS[k].cost,1).map(t=>['pow',t]),last);
+  while(list.length<NPRIZE){const more=pins.filter(k=>!list.some(([kk,t])=>kk==='pin'&&t===k)),mp=pws.filter(k=>!list.some(([kk,t])=>kk==='pow'&&t===k));
+    if(more.length)list.push(['pin',pick(more,k=>PINS[k].cost,1)[0]]);else if(mp.length)list.push(['pow',pick(mp,k=>POWERS[k].cost,1)[0]]);else break;}
   for(let i=list.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
   return list.map(([kind,t])=>({kind,t}));}
-function prizeArt(p){const key='z'+p.kind+p.t;if(ICON[key]&&typeof ICON[key]!=='string')return ICON[key];let cv;
-  if(p.kind==='pin')cv=bigPin(24,p.t,[]).cv;else if(p.kind==='pow')cv=bandCanvas(p.t);
-  else if(p.kind==='gear'){const g0=sprite(GLYPH[p.t],{'#':'#2a160e',r:'#d83a2a',w:'#fff8e8',y:'#e8a020',g:'#3f8f6a',v:'#9a6ad8',d:'#7a1a10'});cv=mk(g0.width*2,g0.height*2);const q=cv.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(g0,0,0,cv.width,cv.height);}
-  else{const id=BALLS[p.t]?p.t:'house',r=ICONR(id);cv=mk(2*r+1,2*r+1);cv.getContext('2d').drawImage(BALLART.get(id,r),0,0);}
+// a case saved when it held five: keep a pin, a power and a ball or gear (in that order of finding), then fill to three
+function trimPrizes(list){if(!Array.isArray(list)||list.length<=NPRIZE)return list;const out=[],has=f=>list.find(p=>f(p)&&!out.includes(p));
+  for(const f of [p=>p.kind==='pin',p=>p.kind==='pow',p=>p.kind==='ball'||p.kind==='gear']){const p=has(f);if(p)out.push(p);}
+  for(const p of list)if(out.length<NPRIZE&&!out.includes(p))out.push(p);return out;}
+// a prize's look, at the case's density: the shop's pin, the shop's power token, the ball as thrown (at its true size against the others), gear glyphs at 4x
+function prizeArt(p){const key='Z'+p.kind+p.t;if(ICON[key]&&typeof ICON[key]!=='string')return ICON[key];let cv;
+  if(p.kind==='pin')cv=bigPin(66,p.t,[]).cv;
+  else if(p.kind==='pow'){cv=mk(46,46);const q=cv.getContext('2d');if(q){q.imageSmoothingEnabled=false;drawPowerArt(q,46,46,p.t);}}
+  else if(p.kind==='gear'){const g0=sprite(GLYPH[p.t],{'#':'#2a160e',r:'#d83a2a',w:'#fff8e8',y:'#e8a020',g:'#3f8f6a',v:'#9a6ad8',d:'#7a1a10'});cv=mk(g0.width*4,g0.height*4);const q=cv.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(g0,0,0,cv.width,cv.height);}
+  else{const id=BALLS[p.t]?p.t:'house',r=Math.round(ICONR(id)*2.5);cv=mk(2*r+1,2*r+1);cv.getContext('2d').drawImage(BALLART.get(id,r),0,0);}
   return ICON[key]=cv;}
-function clawSet(list,drop){const sl=CSLOTS.slice();for(let i=sl.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[sl[i],sl[j]]=[sl[j],sl[i]];}
-  return list.map((p,i)=>{const a=prizeArt(p),sc=Math.min(1.25,24/Math.max(a.width,a.height)),[x,z]=sl[i%sl.length];
-    return{p,art:a,w:Math.round(a.width*sc),h:Math.round(a.height*sc),x:x+Math.round((rng()-.5)*4),z:z+(rng()-.5)*.06,y:drop?60+i*16+rng()*10:0,vy:0,rest:!drop};});}
-function showClaw(){const C=run.claw;$('claw').hidden=false;$('clawCase').hidden=false;$('clawDeck').hidden=true;
-  CL={items:clawSet(C.prizes,!C.seenFall),mode:C.took?'got':'fall',claw:{x:CHOME,z:0,drop:0,open:1},sel:null,t:0,shake:0,phase:null,carry:null,last:0,door:C.took?{art:prizeArt(C.took),w:Math.round(prizeArt(C.took).width*Math.min(1.25,24/Math.max(prizeArt(C.took).width,prizeArt(C.took).height))),h:Math.round(prizeArt(C.took).height*Math.min(1.25,24/Math.max(prizeArt(C.took).width,prizeArt(C.took).height)))}:null};
+// a pin lies on its side in the tray: the same art turned a quarter
+function trayArt(p){const a=prizeArt(p);if(p.kind!=='pin')return a;const key='Zt'+p.t;if(ICON[key])return ICON[key];const cv=mk(a.height,a.width),q=cv.getContext('2d');
+  if(q){q.imageSmoothingEnabled=false;q.translate(cv.width,0);q.rotate(Math.PI/2);q.drawImage(a,0,0);}return ICON[key]=cv;}
+function clawSet(list,drop){return list.map((p,i)=>{const a=prizeArt(p);return{p,art:a,w:a.width,h:a.height,x:CSPOT[i%CSPOT.length],z:CZ,y:drop?120+i*26:CPH,vy:0,rest:!drop};});}
+function showClaw(){const C=run.claw;try{document.fonts.load("700 12px Jost");document.fonts.load("12px 'Fugaz One'");}catch(e){}   // the canvas signs need these faces loaded; the page alone may not have asked for them yet
+  $('claw').hidden=false;$('clawCase').hidden=false;$('clawDeck').hidden=true;
+  let shown=C.prizes;if(C.took){const i=C.prizes.findIndex(p=>p.kind===C.took.kind&&p.t===C.took.t);if(i>=0)shown=C.prizes.filter((_,j)=>j!==i);}   // the prize you took is in the tray, not in the case
+  const da=C.took?trayArt(C.took):null;
+  CL={items:clawSet(shown,!C.seenFall),mode:C.took?'got':'fall',claw:{x:CHOME,z:0,drop:0,open:1},sel:C.took?null:Math.min(1,shown.length-1),t:0,shake:0,phase:null,carry:null,last:0,door:da?{art:da,w:da.width,h:da.height}:null};
   if(!C.seenFall){C.seenFall=true;for(const p of C.prizes)pstat(pkey(p.kind,p.t),'z');progSave();run.seen.push('prize counter: '+C.prizes.map(p=>prizeOf(p.kind,p.t).name).join('; '));}
   if(C.took)clawGot(true);else clawUI();saveRun('claw');if(!clawRAF)clawRAF=requestAnimationFrame(clawLoop);}
 function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake');sh.hidden=!!C.took;sh.disabled=C.shook||CL.mode!=='idle';
-  if(C.took){const o=prizeOf(C.took.kind,C.took.t),place=(C.took.kind==='pin'||C.took.kind==='pow')&&!C.placed;b.innerHTML=place?'Pick a pin':'Shop<i class="tri r"></i>';b.disabled=place&&clawCanPlace();
+  if(C.took){const o=prizeOf(C.took.kind,C.took.t),place=(C.took.kind==='pin'||C.took.kind==='pow')&&!C.placed;
+    if(place&&!clawCanPlace()){b.innerHTML='Sell <b>+$'+sellVal(C.took.t)+'</b>';b.disabled=false;}   // a power with no free band anywhere (only from a case saved before powers were held back): sell it, don't lose it
+    else{b.innerHTML=place?'Pick a pin':'Shop<i class="tri r"></i>';b.disabled=place;}
     m.innerHTML=prizeInfo(o);return;}
-  b.textContent='Grab';b.disabled=CL.sel===null||CL.mode!=='idle';m.innerHTML=CL.sel!==null?prizeInfo(prizeOf(CL.items[CL.sel].p.kind,CL.items[CL.sel].p.t)):'<div><h3>Pick a prize.</h3></div>';}
-function prizeInfo(o){const pic=o.kind==='pin'?`<canvas class="bigpin" data-k="${o.t}"></canvas>`:o.kind==='pow'?`<img class="bd" src="${bandSrc(o.t)}" alt="">`:`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
-  return `${o.kind==='pin'?`<img class="gear" src="${prizeArt(o).toDataURL()}" alt="">`:pic}<div><h3>${o.name}</h3><p>${o.text}</p>${o.kind==='ball'?replLine(o.t):''}</div>`;}
+  b.textContent='Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t)):'';}
+function prizeInfo(o){const pic=o.kind==='pin'?`<img class="pinpic" src="${prizeArt(o).toDataURL()}" alt="">`:o.kind==='pow'?`<img class="bd" src="${bandSrc(o.t)}" alt="">`:`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
+  return `${pic}<div><h3>${o.name} <small>${PRIZEKIND[o.kind]}</small></h3><p>${o.text}</p>${o.kind==='ball'?replLine(o.t):''}</div>`;}
 function clawCanPlace(){const C=run.claw;return C.took.kind==='pin'||run.rack.some(it=>pwOf(it).length<3);}
+// a tap picks the prize whose stand is nearest across the case (its tag, the prize or the air above it all count)
 function clawTap(e){if(!CL||CL.mode!=='idle'||run.claw.took)return;const r=$('clawCase').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CW,y=(e.clientY-r.top)/r.height*CH2;
-  let best=null,bd=13;CL.items.forEach((it,i)=>{if(it.out)return;const k=zs(it.z),d=Math.hypot(x-zx(it.x,it.z),(y-(zy(it.z)-it.h*k/2))*.7);if(d<bd){bd=d;best=i;}});
-  CL.sel=best===CL.sel?null:best;clawUI();}
-function clawPick(i){if(!CL||CL.mode!=='idle'||run.claw.took)return;CL.sel=i;clawUI();}
+  if(y<CTOP||y>FYF+4)return;let best=null,bd=30;CL.items.forEach((it,i)=>{if(it.out)return;const d=Math.abs(x-zx(it.x,it.z));if(d<bd){bd=d;best=i;}});
+  if(best!==null&&best!==CL.sel){CL.sel=best;CL.pickT=CL.t;clawUI();}}
+function clawPick(i){if(!CL||CL.mode!=='idle'||run.claw.took)return;CL.sel=i;CL.pickT=CL.t;clawUI();}
 function clawGrab(){if(!CL||CL.mode!=='idle'||CL.sel===null)return;CL.mode='grab';CL.phase='move';CL.target=CL.items[CL.sel];clawUI();}
-function clawShakeIt(){const C=run.claw;if(!CL||C.shook||CL.mode!=='idle'||C.took)return;C.shook=true;CL.mode='shake';CL.shake=.5;CL.sel=null;
+function clawShakeIt(){const C=run.claw;if(!CL||C.shook||CL.mode!=='idle'||C.took)return;C.shook=true;CL.mode='shake';CL.shake=.5;CL.sel=1;
   for(const it of CL.items){it.rest=false;it.out=true;}
   C.prizes=rollPrizes();for(const p of C.prizes)pstat(pkey(p.kind,p.t),'z');progSave();run.seen.push('shook the case: '+C.prizes.map(p=>prizeOf(p.kind,p.t).name).join('; '));
-  CL.next=clawSet(C.prizes,true);saveRun('claw');clawUI();}
+  CL.next=clawSet(C.prizes,true);CL.sel=Math.min(1,C.prizes.length-1);saveRun('claw');clawUI();}
 // the prize is yours the moment it drops into the tray (counted, gear or ball taken, saved); clawGot then moves on once it has landed
 function clawCommit(){const C=run.claw,p=C.took,o=prizeOf(p.kind,p.t);pstat(pkey(p.kind,p.t),'p');progSave();
     if(p.kind==='gear'){takeGear(run,p.t);applyKit();C.placed=true;run.seen.push('won '+o.name+' at the prize counter');}
     else if(p.kind==='ball'){hookBall(p.t);C.placed=true;run.seen.push('won '+o.name+' at the prize counter');}
     saveRun('claw');}
 function clawGot(again){const C=run.claw;CL.mode='got';if(!again)clawCommit();
-  if((C.took.kind==='pin'||C.took.kind==='pow')&&!C.placed){$('clawCase').hidden=true;$('clawDeck').hidden=false;clawMap();}
+  if((C.took.kind==='pin'||C.took.kind==='pow')&&!C.placed&&clawCanPlace()){$('clawCase').hidden=true;$('clawDeck').hidden=false;clawMap();}
   clawUI();topBar();}
 function clawMap(){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.took.t);drawMap($('clawMap'),C.placed?null:i=>clawPlace(i),C.placed?C.placedAt:null,o);}
 function clawPlace(i){const C=run.claw,p=C.took,it=run.rack[i];if(C.placed)return;
   if(p.kind==='pow'){if(pwOf(it).length>=3)return;it.pw=pwOf(it).concat(p.t);}else run.rack[i]=Object.assign(newItem(p.t),{pw:pwOf(it)});
   C.placed=true;C.placedAt=i;tipsChanged(i);run.seen.push('won '+prizeOf(p.kind,p.t).name+' at the prize counter '+(p.kind==='pow'?'on ':'at ')+SLOTN[i]);saveRun('claw');clawMap();clawUI();strip();}
+function clawSell(){const C=run.claw,v=sellVal(C.took.t);run.cash+=v;C.placed=true;run.seen.push('sold '+prizeOf('pow',C.took.t).name+' from the prize counter for $'+v);saveRun('claw');topBar();}
 function clawDone(){const C=run.claw;C.done=true;$('claw').hidden=true;CL=null;showShop();tipsShop();}
-function clawStep(dt){if(!CL)return;CL.t+=dt;const C=run.claw,k=CL.claw,G=520;k.vx=0;k.vz=0;
-  const fall=it=>{if(it.rest)return;it.vy+=G*dt;it.y-=it.vy*dt;if(!it.out&&it.y<=0){it.y=0;if(it.vy>60)it.vy=-it.vy*.32;else{it.vy=0;it.rest=true;}}};
+function clawStep(dt){if(!CL)return;CL.t+=dt;const C=run.claw,k=CL.claw,G=900;k.vx=0;k.vz=0;
+  const fall=it=>{if(it.rest)return;it.vy+=G*dt;it.y-=it.vy*dt;if(!it.out&&it.y<=CPH){it.y=CPH;if(it.vy>90)it.vy=-it.vy*.32;else{it.vy=0;it.rest=true;}}};
   const go=(key,to,sp)=>{const d=to-k[key],st=Math.sign(d)*Math.min(sp,Math.abs(d));k[key]+=st;if(key==='x')k.vx=Math.sign(d);if(key==='z')k.vz=Math.sign(d);return k[key]===to;};
   if(CL.mode==='fall'){CL.items.forEach(fall);if(CL.items.every(it=>it.rest)){CL.mode='idle';clawUI();}}
-  else if(CL.mode==='shake'){CL.shake=Math.max(0,CL.shake-dt);CL.items.forEach(it=>{it.y+=200*dt;});if(CL.items.every(it=>it.y>90)){CL.items=CL.next;CL.next=null;CL.mode='fall';}}
-  else if(CL.mode==='grab'){const it=CL.target,sp=60*dt;
+  else if(CL.mode==='shake'){CL.shake=Math.max(0,CL.shake-dt);CL.items.forEach(it=>{it.y+=360*dt;});if(CL.items.every(it=>it.y>200)){CL.items=CL.next;CL.next=null;CL.mode='fall';}}
+  else if(CL.mode==='grab'){const it=CL.target,sp=120*dt;
     if(CL.phase==='move'){if(go('x',it.x,sp))CL.phase='deep';}
-    else if(CL.phase==='deep'){if(go('z',it.z,sp/60))CL.phase='down';}
-    else if(CL.phase==='down'){if(go('drop',CASEH-it.h-3,sp*.9)){CL.phase='close';CL.pt=0;}}
+    else if(CL.phase==='deep'){if(go('z',it.z,sp/120))CL.phase='down';}
+    else if(CL.phase==='down'){if(go('drop',CASEH-it.y-it.h-2,sp*.9)){CL.phase='close';CL.pt=0;}}
     else if(CL.phase==='close'){CL.pt+=dt;k.open=Math.max(0,1-CL.pt/.25);if(CL.pt>=.35){CL.phase='up';CL.carry=it;}}
     else if(CL.phase==='up'){if(go('drop',0,sp*.8))CL.phase='back';}
-    else if(CL.phase==='back'){if(go('z',0,sp/60))CL.phase='carry';}
+    else if(CL.phase==='back'){if(go('z',0,sp/120))CL.phase='carry';}
     else if(CL.phase==='carry'){if(go('x',CHOME,sp*.8)){CL.phase='drop';CL.pt=0;}}
-    else if(CL.phase==='drop'){CL.pt+=dt;k.open=Math.min(1,CL.pt/.15);if(CL.carry&&CL.pt>.12){const it2=CL.carry;CL.carry=null;it2.out=true;it2.rest=false;it2.vy=20;it2.x=CHOME;it2.z=0;}
+    else if(CL.phase==='drop'){CL.pt+=dt;k.open=Math.min(1,CL.pt/.15);if(CL.carry&&CL.pt>.12){const it2=CL.carry;CL.carry=null;it2.out=true;it2.rest=false;it2.vy=40;it2.x=CHOME;it2.z=0;}
       CL.items.forEach(x=>{if(x.out)fall(x);});
-      if(it.out&&it.y<-it.h-2){CL.items=CL.items.filter(x=>x!==it);CL.door=it;CL.doorY=(FYF-it.y-it.h)-TRAY[1];CL.doorV=it.vy;CL.bounces=0;CL.phase='tray';   // under the floor of the case: it comes out at the top of the tray
+      if(it.out&&it.y<-it.h-4){CL.items=CL.items.filter(x=>x!==it);const ta=trayArt(it.p);CL.door={art:ta,w:ta.width,h:ta.height};CL.doorY=-ta.height-(TRAY[1]-FYF);CL.doorV=it.vy;CL.bounces=0;CL.phase='tray';   // under the floor of the case: it comes out at the top of the tray
         C.took={kind:it.p.kind,t:it.p.t};clawCommit();clawUI();topBar();}}
-    else if(CL.phase==='tray'){const rest=TRAY[3]-2-CL.door.h;CL.doorV+=G*dt;CL.doorY+=CL.doorV*dt;   // it falls into the tray and bounces to rest; a beat later the counter moves on
-      if(CL.doorY>=rest){CL.doorY=rest;if(CL.landT==null)CL.landT=CL.t;if(CL.doorV>60&&CL.bounces<2){CL.doorV=-CL.doorV*.35;CL.bounces++;}else{CL.doorV=0;if(CL.restT==null)CL.restT=CL.t;}}
+    else if(CL.phase==='tray'){const rest=TRAY[3]-3-CL.door.h;CL.doorV+=G*dt;CL.doorY+=CL.doorV*dt;   // it falls into the tray and bounces to rest; a beat later the counter moves on
+      if(CL.doorY>=rest){CL.doorY=rest;if(CL.landT==null)CL.landT=CL.t;if(CL.doorV>90&&CL.bounces<2){CL.doorV=-CL.doorV*.35;CL.bounces++;}else{CL.doorV=0;if(CL.restT==null)CL.restT=CL.t;}}
       if(CL.restT!=null&&CL.t-CL.restT>.6){CL.phase=null;clawGot(true);}}
-    if(CL.carry){CL.carry.x=k.x+Math.round(Math.sin(CL.t*14)*.8);CL.carry.z=k.z;CL.carry.y=CASEH-k.drop-CL.carry.h-3;}}}
-function clawDraw(){const cv=$('clawCase');if(!CL||cv.hidden)return;if(cv.width!==CW||cv.height!==CH2){cv.width=CW;cv.height=CH2;}const q=cv.getContext('2d');q.imageSmoothingEnabled=false;q.clearRect(0,0,CW,CH2);
-  const jx=CL.shake>0?Math.round(Math.sin(CL.t*70)*2):0,poly=(c,pts)=>{q.fillStyle=c;q.beginPath();pts.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fill();},R=(c,x,y,w,h)=>{q.fillStyle=c;q.fillRect(x,y,w,h);};
-  const L=10,Rt=110,SD=14,SK=5;   // the front face runs L..Rt; the right side is SD wide and rises SK toward the back
-  q.save();q.translate(jx,0);
-  // the cabinet: side, top, marquee
-  poly('#7a1c12',[[Rt,4],[Rt+SD,4-SK+1],[Rt+SD,CH2-6-SK],[Rt,CH2-6]]);
-  poly('#e8a020',[[L,4],[Rt,4],[Rt+SD,4-SK+1],[L+SD,4-SK+1]]);
-  R('#b8321f',L,4,Rt-L,CH2-10);
-  R('#d83a2a',L+2,6,Rt-L-4,14);for(let i=0;i<9;i++){R((Math.floor(CL.t*3)+i)%3===0?'#ffd866':'#7a1a10',L+5+i*11,8,2,2);R((Math.floor(CL.t*3)+i)%3===1?'#ffd866':'#7a1a10',L+5+i*11,16,2,2);}
-  txt(q,'1 FREE PRIZE',CXC-23,10,'#fff8e8');
-  // inside the case: back wall, floor, side walls, then the chute box at the front left
-  const top=zy(0)-CASEH,btop=zy(1)-CASEH*zs(1),bl=zx(L+4,1),br=zx(Rt-4,1);
-  R('#0e161c',L+3,22,Rt-L-6,FYF-22);
-  R('#16222c',bl,btop,br-bl,FYB-btop);for(let i=0;i<4;i++)R('rgba(255,255,255,.04)',bl+6+i*16,btop,1,FYB-btop);
-  poly('#3a2416',[[L+3,FYF],[Rt-3,FYF],[br,FYB],[bl,FYB]]);for(let i=1;i<4;i++){const z=i/4;R('#43291a',zx(L+4,z),Math.round(zy(z)),zx(Rt-4,z)-zx(L+4,z),1);}
-  poly('#121c24',[[L+3,22],[bl,btop],[bl,FYB],[L+3,FYF]]);poly('#1a2630',[[Rt-3,22],[br,btop],[br,FYB],[Rt-3,FYF]]);
-  // the rail the claw rides, front to back, and the carriage
+    if(CL.carry){CL.carry.x=k.x+Math.round(Math.sin(CL.t*14)*1.2);CL.carry.z=k.z;CL.carry.y=CASEH-k.drop-CL.carry.h-2;}}}
+function clawDraw(){const cv=$('clawCase');if(!CL||cv.hidden)return;
+  // the backing store matches the screen's pixels; every block of the 264x300 grid is placed on whole screen pixels, so edges stay hard and seams never open
+  const br=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,BW=Math.max(CW*2,Math.round((br.width||0)*dpr)),BH=Math.round(BW*CH2/CW);
+  if(cv.width!==BW||cv.height!==BH){cv.width=BW;cv.height=BH;}const q=cv.getContext('2d');if(!q)return;const K=BW/CW;q.setTransform(1,0,0,1,0,0);q.imageSmoothingEnabled=false;q.clearRect(0,0,BW,BH);
+  const jx=CL.shake>0?Math.round(Math.sin(CL.t*70)*3):0,X=v=>Math.round((v+jx)*K),Y=v=>Math.round(v*K);
+  const R=(c,x,y,w,h)=>{const x0=X(x),y0=Y(y);q.fillStyle=c;q.fillRect(x0,y0,X(x+w)-x0,Y(y+h)-y0);};
+  const poly=(c,pts)=>{q.fillStyle=c;q.beginPath();pts.forEach(([x,y],i)=>i?q.lineTo((x+jx)*K,y*K):q.moveTo((x+jx)*K,y*K));q.closePath();q.fill();};
+  const img=(a,x,y,w,h)=>{const x0=X(x),y0=Y(y);q.drawImage(a,x0,y0,X(x+(w??a.width))-x0,Y(y+(h??a.height))-y0);};
+  const ell=(c,cx,cy,rx,ry)=>{q.fillStyle=c;q.beginPath();q.ellipse((cx+jx)*K,cy*K,rx*K,ry*K,0,0,6.2832);q.fill();};
+  const T=(s,x,y,size,font,col,max)=>{q.font=`${font==='d'?'400':'700'} ${size*K}px ${font==='d'?"'Fugaz One','Jost',sans-serif":"'Jost',sans-serif"}`;q.textAlign='center';q.textBaseline='middle';
+    if(max){const w=q.measureText(s).width;if(w>max*K)q.font=`${font==='d'?'400':'700'} ${size*K*max*K/w}px ${font==='d'?"'Fugaz One','Jost',sans-serif":"'Jost',sans-serif"}`;}q.fillStyle=col;q.fillText(s,(x+jx)*K,y*K);};
+  const clip=(x,y,w,h)=>{q.save();q.beginPath();q.rect(X(x),Y(y),X(x+w)-X(x),Y(y+h)-Y(y));q.clip();};
+  const C=run.claw,took=!!C.took,L=14,Rt=222,SD=28,SK=10,BOT=CH2-8;   // the front face runs L..Rt; the right side is SD wide and rises SK toward the back
+  // the cabinet: right side (with a seam), top, front face
+  poly('#6a170f',[[Rt,6],[Rt+SD,6-SK],[Rt+SD,BOT-SK],[Rt,BOT]]);poly('#561109',[[Rt+SD-3,6-SK+1],[Rt+SD,6-SK],[Rt+SD,BOT-SK],[Rt+SD-3,BOT-SK+1]]);
+  poly('#f0b838',[[L,6],[Rt,6],[Rt+SD,6-SK],[L+SD,6-SK]]);R('#c8861a',L,5,Rt-L,2);
+  R('#b8321f',L,6,Rt-L,BOT-6);R('#cf3d27',L,6,3,BOT-6);R('#8f2414',Rt-3,6,3,BOT-6);
+  // the marquee: a sign box with chasing bulbs, its words in the game's display face; once the prize is out it holds steady and says so
+  R('#7a1a10',L+5,9,Rt-L-10,32);R('#e04a30',L+7,11,Rt-L-14,28);R('#f06a48',L+7,11,Rt-L-14,2);
+  const nb=19;for(let i=0;i<nb;i++){const on=took?i%2===0:(Math.floor(CL.t*4)+i)%3===0,x=L+10+i*((Rt-L-22)/(nb-1));
+    for(const y of [13,35]){R(on?'#fff2a8':'#8a2a14',x-1,y-1,3,3);if(on)R('rgba(255,230,140,.35)',x-2,y-2,5,5);}}
+  T(took?'PRIZE WON':'1 FREE PRIZE',(L+Rt)/2+1,25.5,15,'d','#5a1208');T(took?'PRIZE WON':'1 FREE PRIZE',(L+Rt)/2,24.5,15,'d','#fff8e8');
+  // inside the case: back wall (soft light from the top), floor with boards, side walls
+  const btop=zy(1)-CASEH*zs(1),bl=zx(L+6,1),br2=zx(Rt-6,1);
+  R('#0b1218',L+5,CTOP,Rt-L-10,FYF-CTOP);
+  R('#14202a',bl,btop,br2-bl,FYB-btop);for(let i=0;i<6;i++)R('rgba(255,255,255,.035)',bl+8+i*20,btop,2,FYB-btop);
+  for(let i=0;i<10;i++)R(`rgba(255,226,160,${(.07-i*.007).toFixed(3)})`,bl,btop+i*3,br2-bl,3);
+  poly('#3a2416',[[L+5,FYF],[Rt-5,FYF],[br2,FYB],[bl,FYB]]);for(let i=1;i<6;i++){const z=i/6;R('#45291a',zx(L+6,z),zy(z),zx(Rt-6,z)-zx(L+6,z),1);}
+  for(let i=0;i<9;i++){const x0=L+16+i*22;poly('rgba(0,0,0,.12)',[[x0,FYF],[x0+1,FYF],[zx(x0,1)+1,FYB],[zx(x0,1),FYB]]);}
+  poly('#101a22',[[L+5,CTOP],[bl,btop],[bl,FYB],[L+5,FYF]]);poly('#18242e',[[Rt-5,CTOP],[br2,btop],[br2,FYB],[Rt-5,FYF]]);
+  // the rail the claw rides, front to back, and its carriage
   const k=CL.claw,kz=k.z,kx=zx(k.x,kz),ks=zs(kz),ry=zy(kz)-CASEH*ks;
-  R('#6b4a2a',zx(L+4,kz),Math.round(ry)-1,zx(Rt-4,kz)-zx(L+4,kz),2);R('#4a3020',L+3,22,Rt-L-6,2);
+  R('#3a2818',L+5,CTOP,Rt-L-10,4);R('#6b4a2a',zx(L+6,kz),ry-2,zx(Rt-6,kz)-zx(L+6,kz),3);R('#8a6438',zx(L+6,kz),ry-2,zx(Rt-6,kz)-zx(L+6,kz),1);
+  clip(L+5,CTOP,Rt-L-10,FYF-CTOP);
+  // the three stands, each with its prize's name tag; the picked one is lit from above and its tag turns gold
+  const idle=CL.mode==='idle'&&!took,seli=idle?CL.sel:null;
+  CL.items.forEach((it,i)=>{if(it.out)return;const cx=zx(it.x,it.z),fy=zy(it.z),on=i===seli;
+    if(on){const a=.16+.04*Math.sin(CL.t*5);poly(`rgba(255,226,150,${a.toFixed(3)})`,[[cx-9,ry+2],[cx+9,ry+2],[cx+26,fy],[cx-26,fy]]);}
+    ell('rgba(0,0,0,.35)',cx+2,fy+2,24,7);ell(on?'#8a5a1a':'#2a1a10',cx,fy,22,6.5);R(on?'#8a5a1a':'#2a1a10',cx-22,fy-CPH,44,CPH);ell(on?'#ffd866':'#5a3a22',cx,fy-CPH,22,6.5);ell(on?'#c88a28':'#3a2416',cx,fy-CPH,19,5);});
   // prizes, back to front, with the claw drawn at its own depth among them
-  const draw=it=>{const s2=zs(it.z),w=Math.max(1,Math.round(it.w*s2)),h=Math.max(1,Math.round(it.h*s2)),x=Math.round(zx(it.x,it.z)-w/2),y=Math.round(zy(it.z)-it.y*s2-h);
-      if(it.y<=1&&!it.out)R('rgba(0,0,0,.35)',x+1,Math.round(zy(it.z))-1,w-1,2);q.drawImage(it.art,x,y,w,h);};
-  const claw=()=>{const cy=Math.round(zy(kz)-(CASEH-k.drop)*ks),cx=Math.round(kx),o=Math.round(k.open*3*ks),hw=Math.max(2,Math.round(3*ks));
-    R('#c8c0b0',cx,Math.round(ry)+1,1,cy-Math.round(ry)-1);R('#e8a020',cx-hw,cy,2*hw+1,3);R('#b06c10',cx-hw,cy+2,2*hw+1,1);
-    const pl=Math.round(4*ks);R('#d8d0c0',cx-hw-o,cy+3,1,pl);R('#d8d0c0',cx-hw-o+1,cy+3+pl,2,1);R('#d8d0c0',cx+hw+o,cy+3,1,pl);R('#d8d0c0',cx+hw+o-1,cy+3+pl,2,1);
-    if(CL.carry)draw(CL.carry);};
-  q.save();q.beginPath();q.rect(L+3,22,Rt-L-6,FYF-22);q.clip();
-  const list=CL.items.filter(it=>it!==CL.carry).concat(CL.mode==='shake'?[]:CL.next||[]).sort((a,b)=>b.z-a.z);let clawDone=false;
-  for(const it of list){if(!clawDone&&it.z<kz){claw();clawDone=true;}draw(it);
-    const i=CL.items.indexOf(it);if(i===CL.sel&&CL.mode==='idle'){const s2=zs(it.z),y=Math.round(zy(it.z)-it.h*s2-6+Math.round(Math.sin(CL.t*6))),x=Math.round(zx(it.x,it.z));R('#ffd866',x-2,y,5,1);R('#ffd866',x-1,y+1,3,1);R('#ffd866',x,y+2,1,1);}}
-  if(!clawDone)claw();
+  const draw=it=>{const x=Math.round(zx(it.x,it.z)-it.w/2),y=Math.round(zy(it.z)-it.y*zs(it.z)-it.h);img(it.art,x,y,it.w,it.h);};
+  const claw=()=>{const cy=Math.round(zy(kz)-(CASEH-k.drop)*ks),cx=Math.round(kx),o=k.open*6*ks,hw=Math.max(4,Math.round(8*ks)),pl=Math.round(15*ks);
+    R('#c8c0b0',cx,ry+1,1,cy-ry-1);R('#8a8478',cx+1,ry+1,1,cy-ry-1);                       // the cable
+    R('#6b4a2a',cx-7,ry-4,15,5);R('#e8a020',cx-6,ry-4,13,2);                                  // the carriage on the rail
+    R('#d8d0c0',cx-hw,cy,2*hw+1,5);R('#f4efe4',cx-hw,cy,2*hw+1,1);R('#8a8478',cx-hw,cy+4,2*hw+1,1);    const prong=(sx)=>{const x0=cx+sx*(hw-1),x1=cx+sx*(hw+o+2);poly('#d8d0c0',[[x0,cy+5],[x0+sx*2,cy+5],[x1+sx*1,cy+5+pl*.6],[x1-sx*2,cy+5+pl],[x1-sx*3,cy+5+pl-1],[x1-sx*1,cy+5+pl*.6]]);};
+    if(CL.carry)draw(CL.carry);                                                                 // a carried prize hangs in the prongs, so they are drawn over it
+    R('#e8a020',cx-2,cy+1,5,2);prong(-1);prong(1);R('#b8b0a0',cx,cy+5,1,Math.round(pl*.7));};   // two side prongs and the one in front
+  const list=CL.items.filter(it=>it!==CL.carry).concat(CL.mode==='shake'?[]:CL.next||[]).sort((a,b)=>b.z-a.z);let clawIn=false;
+  for(const it of list){if(!clawIn&&it.z<kz){claw();clawIn=true;}draw(it);
+    const i=CL.items.indexOf(it);if(i===seli){const b=Math.round(Math.sin(CL.t*6)*1.5),x=Math.round(zx(it.x,it.z)),y=Math.round(zy(it.z)-it.y*zs(it.z)-it.h-10+b);
+      R('#2a160e',x-5,y-1,11,3);R('#ffd866',x-4,y,9,1);R('#2a160e',x-4,y+2,9,2);R('#ffd866',x-3,y+1,7,2);R('#ffd866',x-2,y+3,5,1);R('#ffd866',x-1,y+4,3,1);R('#ffd866',x,y+5,1,1);}}
+  if(!clawIn)claw();
+  // name tags on the floor in front of each stand
+  CL.items.forEach((it,i)=>{if(it.out||it.y>CPH+2)return;const cx=zx(it.x,it.z),on=i===seli,nm=prizeOf(it.p.kind,it.p.t).name;
+    R('rgba(0,0,0,.4)',cx-23,FYF-12,48,11);R(on?'#ffd866':'#efe3c4',cx-24,FYF-13,48,11);R(on?'#fff2b0':'#fff8e8',cx-24,FYF-13,48,1);T(nm,cx,FYF-7.2,8.5,'b','#3a1a0c',44);});
   q.restore();
-  // the chute: a clear box at the front left, open at the top
-  R('rgba(200,230,255,.12)',CHUTE[0],FYF-20,CHUTE[1]-CHUTE[0],20);R('rgba(220,240,255,.45)',CHUTE[0],FYF-20,CHUTE[1]-CHUTE[0],1);R('rgba(220,240,255,.3)',CHUTE[1]-1,FYF-20,1,20);
-  // the glass: a glint, and the side glass
-  for(let y=22;y<FYF;y++){R('rgba(255,255,255,.07)',L+30+(FYF-y)*.4,y,4,1);R('rgba(255,255,255,.04)',L+70+(FYF-y)*.4,y,2,1);}
-  poly('rgba(150,200,230,.18)',[[Rt,22],[Rt+SD-2,22-SK+1],[Rt+SD-2,FYF-SK],[Rt,FYF]]);
-  R('#e8a020',L,20,Rt-L,2);R('#e8a020',L,FYF,Rt-L,2);R('#e8a020',L,20,2,FYF-18);R('#e8a020',Rt-2,20,2,FYF-18);
-  // the control ledge: its top, the joystick (it leans the way the claw moves), the button and a one-digit light for the shake left
-  poly('#c8861a',[[Rt,FYF+2],[Rt+SD,FYF+2-SK+1],[Rt+SD,FYF+13-SK],[Rt,FYF+13]]);poly('#f0b838',[[L-2,FYF+2],[Rt,FYF+2],[Rt,FYF+8],[L-2,FYF+8]]);
-  R('#2a160e',L-2,FYF+8,Rt-L+2,5);
-  const jx2=40+(k.vx||0)*2,jy=FYF+1-(k.vz||0);R('#2a160e',38,FYF+5,5,2);R('#5a5a60',39+((k.vx||0)>0?1:0),jy+2,1,4);R('#d83a2a',jx2-1,jy-1,4,3);R('#ff7a5a',jx2-1,jy-1,1,1);
-  R('#2a160e',56,FYF+3,9,5);txt(q,String(run.claw.shook||run.claw.took?0:1),59,FYF+3,'#ff4a32');txt(q,'SHAKE',51,FYF+8,run.claw.shook||run.claw.took?'#7a5a30':'#e8a020');   // shakes left
-  R('#7a7a80',78,FYF+4,7,3);R('#d8d8e0',79,FYF+3,5,2);
-  // the lower cabinet: the prize door, where your prize lands, and the coin slot
-  const [dx,dy,dw,dh]=TRAY,lit=CL.landT!=null?Math.max(0,1-(CL.t-CL.landT)/.7):0;R(lit>0?'#e8a020':'#2a160e',dx-2,dy-2,dw+4,dh+4);R('#0a0604',dx,dy,dw,dh);
+  // the chute: a clear box at the front left, open at the top; then the glass (glints), the side glass and the gold frame
+  R('rgba(200,230,255,.10)',CHUTE[0],FYF-36,CHUTE[1]-CHUTE[0],36);R('rgba(220,240,255,.5)',CHUTE[0],FYF-36,CHUTE[1]-CHUTE[0],1);R('rgba(220,240,255,.28)',CHUTE[1]-1,FYF-36,1,36);R('rgba(220,240,255,.18)',CHUTE[0],FYF-36,1,36);
+  for(let y=CTOP;y<FYF;y+=2){R('rgba(255,255,255,.06)',L+44+(FYF-y)*.42,y,6,2);R('rgba(255,255,255,.035)',L+120+(FYF-y)*.42,y,3,2);}
+  poly('rgba(150,200,230,.16)',[[Rt,CTOP],[Rt+SD-4,CTOP-SK+1],[Rt+SD-4,FYF-SK],[Rt,FYF]]);
+  R('#e8a020',L,CTOP-3,Rt-L,3);R('#e8a020',L,FYF,Rt-L,3);R('#e8a020',L,CTOP-3,4,FYF-CTOP+6);R('#e8a020',Rt-4,CTOP-3,4,FYF-CTOP+6);R('#ffd866',L,CTOP-3,Rt-L,1);
+  // the control ledge: its top and side, the joystick (it leans the way the claw moves), the shake button with its one-digit light, and the coin button
+  const LY=FYF+3;poly('#c8861a',[[Rt,LY],[Rt+SD,LY-SK],[Rt+SD,LY+20-SK],[Rt,LY+20]]);poly('#f0b838',[[L-4,LY],[Rt,LY],[Rt,LY+12],[L-4,LY+12]]);R('#ffd866',L-4,LY,Rt-L+4,1);
+  R('#2a160e',L-4,LY+12,Rt-L+4,8);R('#5a3420',L-4,LY+19,Rt-L+4,1);
+  const jx2=74+(k.vx||0)*4,jy=LY+2-(k.vz||0)*2;ell('#2a160e',74,LY+8,7,2.5);R('#6a6a72',jx2-1,jy+3,3,LY+8-jy-3);ell('#d83a2a',jx2+.5,jy+1,5,4);R('#ff8a6a',jx2-2,jy-1,2,2);
+  const spent=C.shook||took;R('#2a160e',112,LY+2,24,9);R(spent?'#3a2014':'#4a0e08',113,LY+3,22,7);T(spent?'0':'1',124,LY+6.6,8,'b',spent?'#6a3a20':'#ff5a3a');
+  T('SHAKE',124,LY+15.6,7,'d',spent?'#7a5a30':'#ffd866');
+  ell('#7a7a80',170,LY+7,8,3);ell('#d8d8e0',170,LY+5.5,7,2.5);ell('#ffffff',168,LY+5,2,1);
+  // the lower cabinet: the prize tray, where your prize lands; a card taped to the cabinet; the coin door
+  const [dx,dy,dw,dh]=TRAY,lit=CL.landT!=null?Math.max(0,1-(CL.t-CL.landT)/.7):0;R(lit>0?'#ffd866':'#2a160e',dx-3,dy-3,dw+6,dh+6);R(lit>0?'#e8a020':'#4a2414',dx-2,dy-2,dw+4,dh+4);R('#0a0604',dx,dy,dw,dh);
   if(lit>0)R(`rgba(255,216,102,${(.3*lit).toFixed(3)})`,dx,dy,dw,dh);   // the tray lights up as the prize lands
-  if(CL.door){const it=CL.door,y=Math.round(CL.doorY??(dh-2-it.h)),u=Math.min(1,Math.max(0,-y/20)),x=Math.round(dx+dw/2+(CHOME-(dx+dw/2))*u-it.w/2);
-    q.save();q.beginPath();q.rect(dx,dy,dw,dh);q.clip();q.drawImage(it.art,x,dy+y,it.w,it.h);q.restore();
-    if(lit>.2)for(let i=0;i<5;i++){const a=i*1.26+CL.t*3,r=10+(1-lit)*8;R('#ffd866',Math.round(dx+dw/2+Math.cos(a)*r),Math.round(dy+dh-6+Math.sin(a)*r*.5),1,1);}}
-  R('rgba(200,230,255,.16)',dx,dy,dw,8);R('rgba(220,240,255,.45)',dx,dy+8,dw,1);   // the clear flap over the tray's mouth
-  {const x0=53,y0=dy+1;R('#c8b890',x0+1,y0+1,25,21);R('#fff2c8',x0,y0,25,21);R('rgba(255,255,255,.55)',x0-1,y0-1,4,2);R('rgba(255,255,255,.55)',x0+22,y0-1,4,2);   // a card taped to the cabinet
-    txt(q,'EVERY',x0+3,y0+2,'#7a1a10');txt(q,'GRAB',x0+5,y0+8,'#7a1a10');txt(q,'WINS',x0+5,y0+14,'#7a1a10');}
-  R('#7a1c12',86,dy+1,16,18);R('#2a160e',90,dy+4,8,12);R('#ffd866',93,dy+6,2,6);R('#d83a2a',91,dy+18,6,1);
-  R('#2a160e',L+2,CH2-8,6,3);R('#2a160e',Rt-8,CH2-8,6,3);
-  q.restore();}
+  if(CL.door){const it=CL.door,y=Math.round(CL.doorY??(dh-3-it.h)),u=Math.min(1,Math.max(0,-y/30)),x=Math.round(dx+dw/2+(CHOME-(dx+dw/2))*u-it.w/2);
+    clip(dx,dy,dw,dh);img(it.art,x,dy+y,it.w,it.h);q.restore();
+    if(lit>.2)for(let i=0;i<7;i++){const a=i*.9+CL.t*3,r=16+(1-lit)*12;R('#ffd866',Math.round(dx+dw/2+Math.cos(a)*r),Math.round(dy+dh-10+Math.sin(a)*r*.45),2,2);}}
+  R('rgba(200,230,255,.14)',dx,dy,dw,14);R('rgba(220,240,255,.45)',dx,dy+14,dw,1);   // the clear flap over the tray's mouth
+  {const x0=114,y0=dy+4;R('rgba(0,0,0,.3)',x0+2,y0+2,56,40);R('#fff2c8',x0,y0,56,40);R('#e8dab0',x0,y0+38,56,2);R('rgba(255,255,255,.6)',x0-2,y0-2,9,4);R('rgba(255,255,255,.6)',x0+49,y0-2,9,4);   // a card taped to the cabinet
+    T('EVERY',x0+28,y0+10,9,'d','#7a1a10');T('GRAB',x0+28,y0+20,9,'d','#7a1a10');T('WINS',x0+28,y0+30,9,'d','#7a1a10');}
+  R('#7a1c12',182,dy+3,30,36);R('#5a1209',182,dy+37,30,2);R('#2a160e',188,dy+8,18,24);R('#ffd866',195,dy+12,4,15);R('#d83a2a',188,dy+34,18,2);
+  R('#2a160e',L+4,BOT,12,6);R('#2a160e',Rt-16,BOT,12,6);
+  }
 function clawLoop(ts){clawRAF=0;if(CL&&!(run&&run.claw)){$('claw').hidden=true;CL=null;}   // the run changed under an open counter
   if(!CL||$('claw').hidden)return;const dt=Math.min(.05,CL.last?(ts-CL.last)/1000:.016);CL.last=ts;clawStep(dt);clawDraw();clawRAF=requestAnimationFrame(clawLoop);}
 $('clawCase').addEventListener('click',clawTap);
 $('clawShake').addEventListener('click',clawShakeIt);
-$('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took)clawGrab();else if(C.placed||!clawCanPlace())clawDone();});
+$('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took){clawGrab();return;}const place=(C.took.kind==='pin'||C.took.kind==='pow')&&!C.placed;
+  if(place&&!clawCanPlace()){clawSell();clawDone();return;}if(C.placed||!place)clawDone();});
 
 function endGame(){const t=total(),won=t>=run.target,final=run.game===TARGETS.length-1;
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
