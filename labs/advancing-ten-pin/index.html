@@ -778,6 +778,19 @@ body:not([data-stage="rec"]) .eg .nextgo{box-shadow:inset 0 0 0 2px var(--dim)}
 /* with Tips again showing too, both buttons and the title tighten to stay on one line */
 #rackSheet .shead.two{gap:6px}#rackSheet .shead.two #rackTips,#rackSheet .shead.two #rackAll{padding:4px 5px;font-size:11px}#rackSheet .shead.two #rackAll{gap:4px}#rackSheet .shead.two #rackAll i{width:9px;height:9px}
 @media (max-width:380px){#rackSheet .shead.two h2{font-size:17px;letter-spacing:.02em}}
+/* the walkthrough (tutorial mode): a dimmed screen with one thing lit, a short line, a ghost touch; taps reach the game unless the step is look-only */
+#coach{position:fixed;inset:0;z-index:50}
+#coach[hidden],#coach .chand[hidden],#coach .cnext[hidden]{display:none}
+#coach.pass{pointer-events:none}
+#coach .chole{position:fixed;border-radius:10px;box-shadow:0 0 0 200vmax rgba(8,4,2,.58);outline:2px solid var(--coin);outline-offset:0;pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+#coach .chole.none{outline:0}
+#coach .ccap{position:fixed;left:12px;right:12px;max-width:380px;margin:0 auto;padding:10px 12px 8px;background:var(--ink);color:var(--chalk);border:2px solid var(--coin);border-radius:8px;box-shadow:0 4px 0 rgba(0,0,0,.5);pointer-events:auto}
+#coach .ccap p{margin:0;font:500 16px/1.3 var(--body)}
+#coach .crow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+#coach .cskip{background:none;border:0;box-shadow:none;color:var(--dim);font:500 13px/1 var(--body);padding:6px 0;min-height:0;width:auto}
+#coach .ccap .cnext{flex:none;width:auto;min-height:0;padding:7px 18px;font-size:15px;background:var(--accent);border-color:var(--accent);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+#coach .chand{position:fixed;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:rgba(255,248,232,.85);border:2px solid var(--ink);box-shadow:0 0 0 5px rgba(255,216,102,.35);pointer-events:none;opacity:0}
+body.coaching .tipline{display:none}
 </style>
 </head>
 <body data-stage="rec">
@@ -875,6 +888,7 @@ body:not([data-stage="rec"]) .eg .nextgo{box-shadow:inset 0 0 0 2px var(--dim)}
   <div class="strip" id="introRule"></div>
   <div class="row"><button class="main" id="introGo" type="button">Bowl<i class="tri r"></i></button></div>
 </div></div>
+<div id="coach" hidden><div class="chole"></div><div class="chand" hidden></div><div class="ccap" role="dialog" aria-live="polite"><p></p><div class="crow"><button class="cskip" type="button">Skip tour</button><button class="cnext main" type="button">Next</button></div></div></div>
 <div class="sheet" id="log" hidden><div class="box">
   <h2>Results log</h2>
   <p>Every throw is recorded here and kept between runs. Copy it and paste it into our chat.</p>
@@ -1300,7 +1314,8 @@ const GEAR={
 {let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams('');}if(q.get('line'))ADV.LASTK=Math.max(2,Math.min(5,+q.get('line')));if(q.get('strike'))ADV.STRIKEX=+q.get('strike')||1;if(q.get('breach')==='0')ADV.BREACH=0;if(q.get('grow')==='add')ADV.GROW='add';if(q.get('cap'))ADV.CAP=Math.max(8,+q.get('cap')||32);}
 // ?tutorial=1 (the cover's Tutorial button): a run as a first-time player sees it, kept apart from the real one. Its own save, log and tips flags;
 // the shop as it is for a new player (the starter shop); nothing goes into advten-progress (records, the track, the boss wall). &new=1 starts it over, tips and all.
-const TUT=(()=>{try{return new URLSearchParams(location.search).get('tutorial')==='1';}catch(e){return false;}})(),LOGKEY=TUT?'advten-tut-log':'advten-log';
+const TUT=(()=>{try{return new URLSearchParams(location.search).get('tutorial')==='1';}catch(e){return false;}})(),TUTSEED=12,   // the walkthrough's run: Pin quota is level 1's boss (the plainest rule to meet first)
+  LOGKEY=TUT?'advten-tut-log':'advten-log';
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){}
 let runNo=LOG.length?LOG[LOG.length-1].run:0;
 const T={speed:.45,win:80,bend:90,risk:1,two:true,cam:'lane'};
@@ -1402,7 +1417,8 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   if(cleared&&!strike)run.rack.forEach(it=>{if(it.t==='sweep'){m+=it.lv;notes.push('Sweeper +'+it.lv);}});
   if(strike)run.rack.forEach(it=>{if(it.t==='crown'){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
-function newRun(){if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(Math.random()*4294967296)>>>0;run={rs,n:runNo,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage='rec';fx=null;setChrome('rec');startGame();}
+function newRun(){if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=TUT&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+  run={rs,n:runNo,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage='rec';fx=null;setChrome('rec');startGame();}
 function tgtOf(i){return TARGETS[i];}
 function startGame(){run.target=tgtOf(run.game);run.tips=0;
   if(OPT.layout&&run.game>0)run.layout=run.nextLayout||randLayout();run.nextLayout=null;run.layoutPaid=0;
@@ -3243,6 +3259,7 @@ function draw(){
     c.fillStyle=o.edge;for(let d=-7;d<=7;d++){const w=7-Math.abs(d);c.fillRect(X-w,Y+d,2*w+1,1);}
     c.fillStyle=o.handle;for(let d=-6;d<=6;d++){const w=6-Math.abs(d);c.fillRect(X-w,Y+d,2*w+1,1);}
     px(c,X-4,Y,2,1,o.hi);px(c,X-3,Y-1,1,3,o.hi);px(c,X+3,Y,2,1,o.hi);px(c,X+3,Y-1,1,3,o.hi);c.globalAlpha=1;
+    HPOS={aim:aimPos,bend:{X,Y},ball:ballPos};   // where the handles are, for the walkthrough
     if(!tipSeen('throw')){label(o,'AIM',aimPos.X+aimPos.rx+8,aimPos.Y-2);label(o,'BEND',X+11,Y-2);if(ballPos)label(o,'START',ballPos.X+ballPos.r+4,ballPos.Y-2);}
   }
   if(g.mode==='aim')for(const q of g.pins)if((q.hold||g.brake)&&!q.down){const s=cm.proj(q.x,q.y),X=Math.round(s.X),Y=Math.round(s.Y)+(lane?4:6);c.fillStyle='#f3e2b8';for(let r=0;r<4;r++)c.fillRect(X-4+r,Y+r,9-2*r,1);c.fillStyle='#1c1210';c.fillRect(X-4,Y-1,9,1);}
@@ -3473,7 +3490,8 @@ function tipsChanged(i){if(TOPT.rings){(run.changed=run.changed||[]).includes(i)
 function tipsWin(){const p=run.pay;if(TIPS.off||tipSeen('early')||!p||!p.extra)return false;tipMark('early');return true;}
 
 // --- the shop: the first one lifts the power cards in turn and lights the rings; the first pick shows where it goes ---
-function tipsShop(){if(TIPS.off||tipSeen('shop'))return;tipMark('shop');SHOPTIP='shop';showShop();
+function tipsShop(){if(TIPS.off||tipSeen('shop'))return;tipMark('shop');if(coachOn())return;   // the walkthrough teaches the first shop itself, with the bosses left in view
+  SHOPTIP='shop';showShop();
   setTimeout(()=>{if(SHOPTIP==='shop'&&!pending&&!$('shop').hidden)drawMap($('shopMap'),shopTap,sel,{kind:'pow',t:'tip'},OPT.layout?run.nextLayout:run.layout);},1100);}
 $('shop').addEventListener('pointerdown',()=>{FULL=null;if(SHOPTIP){SHOPTIP=null;$('shop').firstElementChild.classList.remove('tipshop','tippick');}},true);
 function tipsPick(o){if(TIPS.off||o.kind!=='pow'||pending!==o)return false;tipMark('pw:'+o.t);if(tipSeen('pick'))return false;tipMark('pick');SHOPTIP='pick';return true;}
@@ -3578,6 +3596,108 @@ $('shopNew').addEventListener('click',e=>{const b=e.currentTarget;if(!shopNewAsk
 // ?new=1 (New run on the cover): drop the save first, then take the flag off the URL so a reload doesn't drop the next run
 if(new URLSearchParams(location.search).get('new')==='1'){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.run&&d.run.tot&&d.run.tot.balls)progCommit(d.run,false);}catch(e){}clearSave();try{const u=new URL(location.href);u.searchParams.delete('new');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(e){}}
 $('rackNew').addEventListener('click',e=>{if(!newAsk){newAsk=true;e.currentTarget.textContent='Drop this run?';return;}newAsk=false;e.currentTarget.textContent='New run';$('rackSheet').hidden=true;newRun();});
+// ---------- the walkthrough (tutorial mode, ?tutorial=1; the cover's Tutorial button): a coach that dims the screen around one thing, says one short line
+// about it, and moves on when you do that thing (or tap Next, for things only to look at). Steps run in order through the first run, each waiting
+// for its moment (a screen, a ball, a pin on the front row...). Taught by doing: the throw in three steps on ball 1, the bend and start on balls 2 and 3,
+// the shop by buying a power and fitting it. Research behind it: docs/research/tutorial/. Saved in advten-tut-coach, so a reload resumes at the step
+// it was on. Skip ends it; the Tutorial button starts it over. The first-time tips still play their lane pictures; their caption line gives way to the coach's.
+const COACH_KEY='advten-tut-coach',COACHQ=TQ.get('coach');let CO=null,HPOS={};
+function coachOn(){return!!CO&&!CO.over;}
+function coachSave(){try{localStorage.setItem(COACH_KEY,JSON.stringify({i:CO.i,over:CO.over,log:CO.log}));}catch(e){}}
+function coachLoad(){if(!TUT||COACHQ==='off'||TIPS.off)return;let d=null;if(TQ.get('new')!=='1')try{d=JSON.parse(localStorage.getItem(COACH_KEY)||'null');}catch(e){}
+  CO={i:d&&d.i||0,over:!!(d&&d.over),log:d&&d.log||[],shown:null,fl:null,t0:0,away:0};document.body.classList.toggle('coaching',!CO.over);coachSave();}
+// where a thing is on screen: an element (by id or node), or a spot on the lane canvas (canvas pixels, with a radius) or the whole lane
+const elR=e=>{e=typeof e==='string'?$(e):e;if(!e||e.hidden||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return r.width||r.height?{l:r.left,t:r.top,w:r.width,h:r.height}:null;};
+function laneR(X,Y,rx,ry){const r=cv.getBoundingClientRect(),k=r.width/LW;ry=ry??rx;return{l:r.left+(X-rx)*k,t:r.top+(Y-ry)*k,w:2*rx*k,h:2*ry*k};}
+const laneAll=()=>elR(cv),inAim=()=>g&&g.mode==='aim'&&!sheetUp()&&$('claw').hidden&&!PEEK,onSheet=id=>!$(id).hidden&&!['win','shop','claw','intro','rackSheet','log','over'].some(s=>s!==id&&!$(s).hidden);
+const ballNo=()=>g?g.frame+1:0,first=()=>run.game===0,SEEN={},since=id=>SEEN[id]?(performance.now()-SEEN[id])/1000:0;   // since: how long a sheet has been up
+function coachSheets(){for(const id of ['win','shop','claw','intro']){if($(id).hidden)SEEN[id]=0;else if(!SEEN[id])SEEN[id]=performance.now();}}
+function coachStanding(){return g.pins.filter(p=>!p.down&&!p.broke);}
+function pinsR(){const ps=coachStanding();if(!ps.length)return laneAll();const cm=CAM[T.cam];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of ps){const s=cm.proj(p.x,p.y);x0=Math.min(x0,s.X);x1=Math.max(x1,s.X);y0=Math.min(y0,s.Y);y1=Math.max(y1,s.Y);}
+  return laneR((x0+x1)/2,(y0+y1)/2-6,(x1-x0)/2+12,(y1-y0)/2+16);}
+function lineR(){const cm=CAM[T.cam],a=cm.proj(60,LINEY()),b=cm.proj(300,LINEY());return laneR((a.X+b.X)/2,(a.Y+b.Y)/2,Math.abs(b.X-a.X)/2+6,9);}
+// The steps. at: when it may show; el: what to light (null dims everything); say: the line; done: what moves it on ('next' = the Next button);
+// hand: a ghost touch [from, to] in screen px (one point taps); pass: taps reach the game (default for steps that wait on an action); skip: drop the step.
+const COACH=[
+  // game 1, ball 1: what the game is, then the throw in three moves
+  {id:'goal',late:()=>!first()||ballNo()>1,at:()=>first()&&ballNo()===1&&inAim(),el:()=>elR('goal'),say:()=>`Score ${run.target} to win this game.`,done:'next'},
+  {id:'aim',late:()=>!first()||ballNo()>1,at:()=>first()&&ballNo()===1&&inAim(),el:()=>HPOS.aim&&laneR(HPOS.aim.X,HPOS.aim.Y,HPOS.aim.rx+8,10),say:'Drag the ring to aim.',
+    hand:()=>{const r=HPOS.aim&&laneR(HPOS.aim.X,HPOS.aim.Y,1,1);return r&&[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.12,r.t]];},on:()=>{CO.ex=g.ex;},done:()=>Math.abs(g.ex-CO.ex)>4||g.ready||g.mode!=='aim'},
+  {id:'ready',late:()=>!first()||ballNo()>1,at:()=>first()&&ballNo()===1&&inAim(),el:()=>elR('throw'),say:'Tap READY.',hand:()=>{const r=elR('throw');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>g.ready||g.mode!=='aim'},
+  {id:'needle',late:()=>!first()||ballNo()>1,at:()=>first()&&ballNo()===1&&inAim()&&g.ready,el:()=>{const a=laneR(LW/2,289,72,10),b=elR('throw');return a&&b?{l:Math.min(a.l,b.l),t:a.t,w:Math.max(a.l+a.w,b.l+b.w)-Math.min(a.l,b.l),h:b.t+b.h-a.t}:b;},
+    say:'Tap THROW while the needle is in the green.',done:()=>g.mode!=='aim'||!g.ready},
+  // after the first ball: the advance (the first-time tip plays it slowly), then the score
+  {id:'advance',late:()=>!first()||ballNo()>3,at:()=>first()&&g.mode==='step'&&TIP&&TIP.k==='advance',el:()=>pinsR(),say:'Pins left standing advance a row and double in value. Fallen pins come back at the back.',done:()=>g.mode==='aim',pass:true},
+  {id:'score',late:()=>!first()||ballNo()>3,at:()=>first()&&ballNo()===2&&inAim(),el:()=>elR('goal'),say:'Knocked-down pins score their value. Reach the target and the game ends early.',done:'next'},
+  // ball 2 and 3: the other two handles
+  {id:'bend',late:()=>!first()||ballNo()>3,at:()=>first()&&ballNo()===2&&inAim(),el:()=>HPOS.bend&&laneR(HPOS.bend.X,HPOS.bend.Y,11),say:'Drag the diamond to curve the ball.',
+    hand:()=>{const r=HPOS.bend&&laneR(HPOS.bend.X,HPOS.bend.Y,1,1);return r&&[[r.l,r.t],[r.l-cv.getBoundingClientRect().width*.1,r.t]];},on:()=>{CO.bend=g.bend;},done:()=>Math.abs(g.bend-CO.bend)>3||g.mode!=='aim'},
+  {id:'peek',late:()=>!first(),at:()=>first()&&ballNo()>=2&&inAim()&&coachStanding().length>0,el:()=>pinsR(),say:'Tap a pin to see what it is worth.',done:()=>!!PEEK||g.mode!=='aim'},
+  {id:'peekclose',late:()=>!first()||!PEEK&&CO.prev!=='peek',at:()=>first()&&!!PEEK,el:()=>elR('laneInfo'),say:'Each pin shows its value. Tap the lane to close.',done:()=>!PEEK||g.mode!=='aim'},
+  {id:'start',late:()=>!first(),at:()=>first()&&ballNo()>=3&&inAim()&&!PEEK,el:()=>HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,HPOS.ball.r+6),say:'Drag the ball to start from another spot.',
+    hand:()=>{const r=HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,1,1);return r&&[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.1,r.t]];},on:()=>{CO.sx=g.sx;},done:()=>Math.abs(g.sx-CO.sx)>4||g.mode!=='aim'},
+  {id:'redline',float:true,at:()=>run.game<=2&&inAim()&&g.pins.some(p=>!p.down&&!p.broke&&p.k===LK()),el:()=>lineR(),say:'A pin that passes the red line costs you its value. Knock the front row down.',done:'next'},
+  {id:'strike',late:()=>!first(),at:()=>first()&&ballNo()>=3&&inAim(),el:()=>pinsR(),say:'Knock every pin down at once for a strike: that ball scores ×2.',done:'next'},
+  {id:'dots',late:()=>!first(),at:()=>first()&&ballNo()>=4&&inAim(),el:()=>elR('title'),say:'A run is 12 games in four levels. The third game of each level is a boss.',done:'next'},
+  {id:'boss',late:()=>!first(),at:()=>first()&&ballNo()>=4&&inAim(),el:()=>elR('bossBtn'),say:'This level’s boss. Tap it any time to read its rule.',done:'next'},
+  // the win card
+  {id:'win',scr:'win',late:()=>run.game>=1,at:()=>run.game<=2&&onSheet('win')&&since('win')>2.6,el:()=>elR('winPay'),say:'Winning pays cash. Each ball you didn’t need pays $1 more.',done:'next'},
+  {id:'winnext',scr:'win',late:()=>run.game>=1,at:()=>run.game<=2&&onSheet('win'),el:()=>elR('winNext'),say:'Spend it in the shop.',hand:()=>{const r=elR('winNext');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('win').hidden},
+  // the first shop: money, a power bought and fitted, pins, the bosses, on to the next game
+  {id:'cash',scr:'shop',late:()=>run.game>=1,at:()=>onSheet('shop'),el:()=>elR('shopCash'),say:'Your cash. Spend it between games.',done:'next'},
+  {id:'pows',scr:'shop',late:()=>run.game>=1||run.bought,at:()=>onSheet('shop')&&!run.bought,el:()=>elR($('shopPows').closest('.tray')),say:'Powers go on your pins. Tap one to read it.',done:()=>!!(pending&&pending.kind==='pow')||run.bought},
+  {id:'fit',scr:'shop',late:()=>run.game>=1||run.bought,at:()=>onSheet('shop')&&!run.bought&&!!(pending&&pending.kind==='pow'),el:()=>elR('shopMap'),say:'Now tap a pin to buy it and fit it there. Each pin holds three.',done:()=>run.bought||!pending},
+  {id:'pins',scr:'shop',late:()=>run.game>=1,at:()=>onSheet('shop'),el:()=>elR($('shopList').closest('.tray')),say:'A new pin replaces one of yours and keeps that pin’s powers.',done:'next'},
+  {id:'bosses',scr:'shop',late:()=>run.game>=1,at:()=>onSheet('shop')&&!!$('shopResult').querySelector('.bosses'),el:()=>elR($('shopResult').querySelector('.bosses')),say:'The run’s four bosses. Tap one for its rule, and build for them.',done:'next'},
+  {id:'shopnext',scr:'shop',late:()=>run.game>=1,at:()=>onSheet('shop'),el:()=>elR('shopNext'),say:'Next game when you’re ready.',done:()=>$('shop').hidden},
+  // game 2: what you own, and the game's twist
+  {id:'rack',late:()=>run.game>=2,at:()=>run.game>=1&&ballNo()===1&&inAim(),el:()=>elR('rackBtn'),say:'Your rack: every pin and power you own. Tap it any time.',done:'next'},
+  {id:'cond',float:true,at:()=>run.game>=1&&ballNo()===1&&inAim(),skip:()=>$('condBtn').hidden,el:()=>elR('condBtn'),say:'This game’s twist. Tap to read it.',done:'next'},
+  {id:'nextball',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=2&&inAim()&&!$('next').hidden,el:()=>elR('next'),say:'Hold this to see where the pins will stand next ball.',done:()=>NHOLD||g.mode!=='aim',pass:true},
+  // the boss
+  {id:'intro',float:true,at:()=>onSheet('intro'),el:()=>elR('introRule'),say:'Boss game. Its rule holds all game.',done:'next'},
+  // the prize counter
+  {id:'claw',float:true,at:()=>onSheet('claw')&&CL&&CL.mode==='idle'&&!run.claw.took,el:()=>elR($('claw').firstElementChild),cap:'top',say:'A free prize for beating the boss. Tap one, then Grab.',done:()=>!!run.claw.took||CL&&CL.mode!=='idle'},
+  {id:'end',at:()=>run.game>=3&&ballNo()===1&&inAim(),el:()=>null,say:'That’s the game. Tap anything to read what it does. Good luck.',done:'next'},
+];
+// The ordered steps go one after another; a step whose moment has gone by (late) is dropped unseen. Floating steps (float) show once, whenever
+// their moment comes and no ordered step is up: the red line, a game's twist, the boss card, the prize counter.
+const COACHO=COACH.filter(s=>!s.float),COACHF=COACH.filter(s=>s.float);
+function coachCur(){if(CO.fl){const s=COACHF.find(x=>x.id===CO.fl);if(s)return s;CO.fl=null;}return COACHO[CO.i];}
+function coachStep(){if(!coachOn())return;coachSheets();const ov=$('coach');
+  if(CO.shown===null){while(CO.i<COACHO.length){const s=COACHO[CO.i];if(s.late&&s.late()){CO.log.push(s.id+':late');CO.i++;coachSave();continue;}if(s.skip&&s.at()&&s.skip()){CO.log.push(s.id+':skip');CO.i++;coachSave();continue;}break;}
+    if(CO.i>=COACHO.length){coachEnd(false);return;}
+    let s=COACHO[CO.i];CO.fl=null;
+    if(!s.at()){const sc=s.scr||'lane',j=COACHO.findIndex((x,n)=>n>CO.i&&n<CO.i+10&&(x.scr||'lane')!==sc&&x.at());   // its screen went by unseen (Shop tapped before the win card's step): on to the steps for the screen that is up
+      if(j>0){while(CO.i<j){CO.log.push(COACHO[CO.i].id+':missed');CO.i++;}coachSave();s=COACHO[CO.i];}}
+    if(!s.at()){const f=COACHF.find(x=>!CO.log.includes(x.id)&&!CO.log.includes(x.id+':skip')&&x.at());if(!f){ov.hidden=true;return;}
+      if(f.skip&&f.skip()){CO.log.push(f.id+':skip');coachSave();ov.hidden=true;return;}CO.fl=f.id;s=f;}
+    CO.shown=s.id;CO.t0=performance.now();CO.away=0;if(s.on)s.on();
+    ov.querySelector('.ccap p').textContent=typeof s.say==='function'?s.say():s.say;ov.querySelector('.cnext').hidden=s.done!=='next';
+    ov.classList.toggle('pass',s.done!=='next'||!!s.pass);ov.hidden=false;CO.handAt=null;}
+  const s=coachCur();if(!s){CO.shown=null;return;}
+  if(s.done!=='next'&&s.done()){coachNext();return;}
+  if(!s.at()){CO.away+=1;ov.hidden=true;if(CO.away>20){CO.log.push(s.id+':passed');coachNext();}return;}   // its moment went by (another screen, the ball rolled)
+  CO.away=0;ov.hidden=false;coachPlace(s);}
+function coachPlace(s){const ov=$('coach'),hole=ov.querySelector('.chole'),cap=ov.querySelector('.ccap'),hand=ov.querySelector('.chand'),r=s.el&&s.el(),W=innerWidth,H=innerHeight,pad=6;
+  if(r){hole.style.left=(r.l-pad)+'px';hole.style.top=(r.t-pad)+'px';hole.style.width=(r.w+2*pad)+'px';hole.style.height=(r.h+2*pad)+'px';hole.classList.remove('none');}
+  else{hole.style.left=W/2+'px';hole.style.top=H/2+'px';hole.style.width='0px';hole.style.height='0px';hole.classList.add('none');}
+  const ch=cap.offsetHeight||70,mid=r?r.t+r.h/2:H/2;let y;
+  if(s.cap==='top')y=8;else if(!r)y=H/2-ch/2;else if(mid>H*.5)y=Math.max(8,r.t-pad-ch-12);else y=Math.min(H-ch-8,r.t+r.h+pad+12);
+  if(r&&!s.cap&&y<r.t+r.h+pad&&y+ch>r.t-pad)y=Math.max(8,Math.min(H-ch-8,mid>H*.5?8:H-ch-8));   // never on top of what it points at
+  cap.style.top=Math.round(y)+'px';
+  const h=s.hand&&s.hand();if(h){const key=h.map(p=>p.map(Math.round).join(',')).join(';');if(CO.handAt!==key){CO.handAt=key;hand.hidden=false;hand.getAnimations&&hand.getAnimations().forEach(a=>a.cancel());
+      const [a,b]=h,fr=b?[{transform:`translate(${a[0]}px,${a[1]}px) scale(1)`,opacity:0},{transform:`translate(${a[0]}px,${a[1]}px) scale(.85)`,opacity:1,offset:.15},{transform:`translate(${b[0]}px,${b[1]}px) scale(.85)`,opacity:1,offset:.7},{transform:`translate(${b[0]}px,${b[1]}px) scale(1)`,opacity:0}]
+        :[{transform:`translate(${a[0]}px,${a[1]}px) scale(1.2)`,opacity:0},{transform:`translate(${a[0]}px,${a[1]}px) scale(.8)`,opacity:1,offset:.35},{transform:`translate(${a[0]}px,${a[1]}px) scale(1)`,opacity:0}];
+      if(hand.animate)hand.animate(fr,{duration:b?1500:1100,iterations:Infinity,delay:300});}}
+  else{hand.hidden=true;CO.handAt=null;}}
+function coachNext(){const s=coachCur();if(s){if(!/:passed$/.test(CO.log[CO.log.length-1]||'')||!CO.log[CO.log.length-1].startsWith(s.id))CO.log.push(s.id);CO.prev=s.id;if(!s.float)CO.i++;}CO.fl=null;CO.shown=null;coachSave();$('coach').hidden=true;}
+function coachEnd(skipped){if(!CO)return;CO.over=true;if(skipped)CO.log.push('skipped at '+((coachCur()||{}).id||'end'));coachSave();$('coach').hidden=true;document.body.classList.remove('coaching');}
+$('coach').querySelector('.cnext').addEventListener('click',e=>{e.stopPropagation();if(coachOn())coachNext();});
+$('coach').querySelector('.cskip').addEventListener('click',e=>{e.stopPropagation();coachEnd(true);});
+$('coach').addEventListener('click',e=>{if(!coachOn()||e.target.closest('.ccap'))return;const s=coachCur();if(s&&CO.shown&&s.done==='next'&&performance.now()-CO.t0>500)coachNext();});   // a look-only step: a tap anywhere moves on
+coachLoad();
+(function coachLoop(){try{coachStep();}catch(e){console.error(e);}requestAnimationFrame(coachLoop);})();
 if(!loadRun())newRun();fit();requestAnimationFrame(loop);
 // one live tab: the newest tab to open the game takes the run; any older tab stops saving and asks to be reloaded, so two tabs can't preview a reroll or a throw
 var LOCKED=false;const TAB=Math.random().toString(36).slice(2);

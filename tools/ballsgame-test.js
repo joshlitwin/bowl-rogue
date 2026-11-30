@@ -98,7 +98,7 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
     ok('with a ball on the hook the other four share the shelf evenly (each 45% to 55%), and the hooked ball is not offered',!H.plastic&&['big','small','reactive','drop'].every(k=>H[k]/SHOPS>.45&&H[k]/SHOPS<.55),Object.keys(H).sort().map(k=>`${k} ${(H[k]/SHOPS*100).toFixed(1)}%`).join(', '));
     const Z=s.J("(()=>{let bad=0,balls={},gear={};for(let i=0;i<1500;i++){for(const p of rollPrizes()){if(p.kind==='ball'){if(!BALLOFFERS[p.t])bad++;balls[p.t]=1;}if(p.kind==='gear')gear[p.t]=1;}}return{bad,balls:Object.keys(balls).sort(),gear:Object.keys(MOVED).map(k=>MOVED[k]).filter(k=>gear[k])};})()");
     ok('the prize counter: only real balls as balls; the five turn up as gear',Z.bad===0&&Z.balls.length===5&&Z.gear.length===5,Z);
-    const g5=s.J("(()=>{const seen={};for(let i=0;i<4000;i++){run.gear={};rollOffers();if(run.gearOffer)seen[run.gearOffer.t]=1;}return Object.keys(MOVED).map(k=>MOVED[k]).filter(k=>seen[k]);})()");
+    const g5=s.J("(()=>{const seen={};for(let i=0;i<4000;i++){run.gear={};run.gearOffer=null;rollOffers();if(run.gearOffer)seen[run.gearOffer.t]=1;}return Object.keys(MOVED).map(k=>MOVED[k]).filter(k=>seen[k]);})()");
     ok('each of the five can be the shop\'s gear offer',g5.length===5,g5);}
   // ---------- replacing a ball asks first ----------
   {const s=open('');await wait(200);s(KIT);const S=s.J;
