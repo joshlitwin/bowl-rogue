@@ -1291,7 +1291,10 @@ const GEAR={
   split:{lab:1,name:'Split pick',cost:7,text:'Knock down just two pins with a gap between them: ×2.'},
 };
 {let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams('');}if(q.get('line'))ADV.LASTK=Math.max(2,Math.min(5,+q.get('line')));if(q.get('strike'))ADV.STRIKEX=+q.get('strike')||1;if(q.get('breach')==='0')ADV.BREACH=0;if(q.get('grow')==='add')ADV.GROW='add';if(q.get('cap'))ADV.CAP=Math.max(8,+q.get('cap')||32);}
-let LOG=[];try{LOG=JSON.parse(localStorage.getItem('advten-log')||'[]');}catch(e){}
+// ?tutorial=1 (the cover's Tutorial button): a run as a first-time player sees it, kept apart from the real one. Its own save, log and tips flags;
+// the shop as it is for a new player (the starter shop); nothing goes into advten-progress (records, the track, the boss wall). &new=1 starts it over, tips and all.
+const TUT=(()=>{try{return new URLSearchParams(location.search).get('tutorial')==='1';}catch(e){return false;}})(),LOGKEY=TUT?'advten-tut-log':'advten-log';
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){}
 let runNo=LOG.length?LOG[LOG.length-1].run:0;
 const T={speed:.45,win:80,bend:90,risk:1,two:true,cam:'lane'};
 try{if(localStorage.getItem('pinrun-cam')==='top')T.cam='top';}catch(e){}
@@ -1428,7 +1431,7 @@ $('camBtn').addEventListener('click',()=>{T.cam=T.cam==='lane'?'top':'lane';drag
 let WARMK='';
 function ballWarm(){try{if(!run)return;const id=BALLS[run.ball]?run.ball:'house',key=id+T.cam;if(key===WARMK)return;const rs=new Set();for(let y=G.SY;y>=0;y-=6)rs.add(ballR(CAM[T.cam].proj(180,y).k));WARMK=key;BALLART.warm(id,[...rs]);}catch(e){}}   // (before the cameras exist, on the very first call, there is nothing to size by yet)
 function setBtn(){swapBtn();nextBtn();ballWarm();const b=$('throw');b.disabled=g.mode!=='aim';b.classList.toggle('live',g.mode==='aim'&&g.ready);b.textContent=g.mode==='aim'&&!g.ready?'READY':'THROW';}
-function saveLog(){try{localStorage.setItem('advten-log',JSON.stringify(LOG));}catch(e){}}
+function saveLog(){try{localStorage.setItem(LOGKEY,JSON.stringify(LOG));}catch(e){}}
 const tri=p=>4*Math.abs((((p%1)+1)%1)-.5)-1;
 function zone(){return Math.min(.6,T.win/1000*4*needleHz());}
 function fixBend(){const mid=(g.sx+g.ex)/2;g.bend=clamp(2*(g.bx-mid),-T.bend,T.bend);g.bx=mid+g.bend/2;}
@@ -3315,13 +3318,13 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
 // Flags live in advten-tips, apart from the run save, so New run, a lost run or a load never resets them.
 // ?tips=reset clears them on load, ?tips=off skips every tip (and shows the full shop); under jsdom (the bots) tips are off unless ?tips=on.
 // ?rings=on rings the pins changed in the last shop for the first ball of the next game.
-const TIPS_KEY='advten-tips',TQ=(()=>{try{return new URLSearchParams(location.search);}catch(e){return new URLSearchParams('');}})();
+const TIPS_KEY=TUT?'advten-tut-tips':'advten-tips',TQ=(()=>{try{return new URLSearchParams(location.search);}catch(e){return new URLSearchParams('');}})();
 const TOPT={rings:TQ.get('rings')==='on'};if(TQ.get('toast')!=='high')document.body.dataset.toast='low';
 const TIPS={seen:{},shops:0,off:false},TIPN={};let TIPLOG=[],TIP=null,tipKey='',TIPHOLD=false,SHOPTIP=null;
 (function tipsLoad(){const q=TQ.get('tips');let d=null;try{d=JSON.parse(localStorage.getItem(TIPS_KEY)||'null');}catch(e){}
   if(d&&d.seen)TIPS.seen=d.seen;if(d&&d.shops)TIPS.shops=d.shops;
-  TIPS.off=q==='off'||(q!=='on'&&q!=='reset'&&(/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true));
-  if(q==='reset'){TIPS.seen={};TIPS.shops=0;tipsSave();}})();
+  TIPS.off=q==='off'||(!TUT&&q!=='on'&&q!=='reset'&&(/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true));
+  if(q==='reset'||(TUT&&TQ.get('new')==='1')){TIPS.seen={};TIPS.shops=0;tipsSave();}})();
 function tipsSave(){if(TIPS.off)return;try{localStorage.setItem(TIPS_KEY,JSON.stringify({seen:TIPS.seen,shops:TIPS.shops}));}catch(e){}}
 function tipSeen(k){return TIPS.off||!!TIPS.seen[k];}
 // a moment that fires is kept for good and noted on the next Results log row (column tips)
@@ -3435,13 +3438,13 @@ const TRACK=[['pow','lantern'],['pin','glass'],['ball','big'],['shop','reroll'],
 const tcost=i=>2,spent=n=>{let a=0;for(let i=0;i<n;i++)a+=tcost(i);return a;};
 const PSTEP={pts:200,pins:80,strikes:3,cash:15};
 const psteps=(v,b)=>{let k=0;while(b*(k+1)*(k+2)/2<=v)k++;return k;};
-const PQ=TQ.get('progress'),PROGOFF=PQ==='off'||(PQ!=='on'&&(/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true));
+const PQ=TQ.get('progress'),PROGOFF=PQ==='off'||(!TUT&&PQ!=='on'&&(/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true));
 const PROG0=()=>({v:1,met:{},beat:{},lv:{},wins:0,runs:0,tot:{pts:0,pins:0,strikes:0,cash:0},open:0,rec:{game:0,ball:0,run:0},all:false,ps:{}});
 let PROG=PROG0();
 // the five balls that became gear: their counts (ball:seed and the rest) are added to the gear's and the old key goes, so the pieces table reads on under the new name
 function progMoved(P){const ps=P.ps||{};let n=0;for(const old in MOVED){const a=ps['ball:'+old];if(!a)continue;const key='gear:'+MOVED[old],b=ps[key]||(ps[key]={o:0,b:0,g:0,w:0});for(const f in a)b[f]=(b[f]||0)+(a[f]||0);delete ps['ball:'+old];n++;}return n;}
-(function progLoad(){try{const d=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(d&&d.v===1){PROG=Object.assign(PROG0(),d);PROG.tot=Object.assign(PROG0().tot,d.tot);PROG.rec=Object.assign(PROG0().rec,d.rec);if(progMoved(PROG))progSave();}}catch(e){}})();
-function progSave(){try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG));}catch(e){}}
+(function progLoad(){if(TUT)return;try{const d=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(d&&d.v===1){PROG=Object.assign(PROG0(),d);PROG.tot=Object.assign(PROG0().tot,d.tot);PROG.rec=Object.assign(PROG0().rec,d.rec);if(progMoved(PROG))progSave();}}catch(e){}})();
+function progSave(){if(TUT)return;try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG));}catch(e){}}
 // pieces, counted across runs for balancing (shown only in the log): shops each was offered in, times bought, games it was in your build, and how many of those were won
 function pkey(kind,t){return kind+':'+t;}
 function pstat(key,f){const s=PROG.ps||(PROG.ps={}),o=s[key]||(s[key]={o:0,b:0,g:0,w:0});o[f]=(o[f]||0)+1;}
@@ -3453,7 +3456,7 @@ function pipSrc(P){const n=o=>Object.keys(o||{}).length,t=P.tot||{};return{met:n
   pts:psteps(t.pts||0,PSTEP.pts),pins:psteps(t.pins||0,PSTEP.pins),strikes:psteps(t.strikes||0,PSTEP.strikes),cash:psteps(t.cash||0,PSTEP.cash)};}
 const pipsOf=P=>Object.values(pipSrc(P)).reduce((a,b)=>a+b,0);
 // a milestone, kept the moment it happens (the boss wall lights mid-run); a run's own totals wait for its end
-function progMark(kind,k){if(PROG[kind][k])return;PROG[kind][k]=1;progSave();}
+function progMark(kind,k){if(run&&run.kit||PROG[kind][k])return;PROG[kind][k]=1;progSave();}
 function runTot(){return run.tot||(run.tot={pts:0,pins:0,strikes:0,cash:0,best:0,balls:0});}
 // the end of a run (lost, won, or dropped with New run): its totals and records go in, and any pieces they pay for open
 function progCommit(r,won){if(!r||r.done)return null;if(r.kit){r.done=true;return null;}r.done=true;const t=r.tot||{},P=PROG,src0=r.p0||pipSrc(P);
@@ -3485,7 +3488,7 @@ $('rackTips').addEventListener('click',e=>{const b=e.currentTarget;if(!tipsAsk){
   tipsAsk=false;b.classList.remove('ask');b.textContent='Tips again';TIPS.seen={};TIPS.shops=0;tipsSave();TIPLOG.push('tips-again');tipEnd();tipKey='';$('rackSheet').hidden=true;});
 // ---------- save state: the run is kept at the start of each ball, on the win card and in the shop; opening the page picks it up there ----------
 const KITQ=new URLSearchParams(location.search).get('kit'),KIT=KITS[KITQ]?KITQ:null;
-const SAVE=KIT?'advten-kit-save':'advten-save';   // a build attempt keeps its own run, so the main run waits where it was left
+const SAVE=KIT?'advten-kit-save':TUT?'advten-tut-save':'advten-save';   // a build attempt keeps its own run, so the main run waits where it was left
 function clearSave(){try{localStorage.removeItem(SAVE);}catch(e){}}
 function saveRun(screen){if(!run||!g||LOCKED)return;try{
   const pins=g.pins.filter(p=>!p.broke&&run.rack.includes(p.item)).map(p=>({c:p.c,k:p.k,v:p.v,stand:!!p.stand,i:run.rack.indexOf(p.item),shield:p.shield||0,w:p.w||0,b:p.b||0,cracked:!!p.cracked,hold:!!p.hold}));

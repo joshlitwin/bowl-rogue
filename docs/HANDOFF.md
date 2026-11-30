@@ -17,7 +17,7 @@ Written 29 November 2026 and last updated about 20:00 Toronto time, for a new se
 - The sandbox cannot reach Google Fonts. For screenshots, install the fonts locally (`npm i @fontsource/fugaz-one @fontsource/jost` in a temp folder) and inject them; `tools/gamefonts-shots.js` shows how. Puppeteer was at `/opt/npm-tools/node_modules/puppeteer`.
 
 ## Tests to run after any change to the game
-`node tools/<name>.js` for each of: `looks-test`, `bosses-track-test`, `kit-test`, `pieces-lab-test`, `progress-test`, `advancing-tips-test`, `advancing-save-test`, `peek-test`, `tab-lock-test`, `replay-test`, `endgame-test`, `cover-newrun-test`, `powers-test` (149 checks), `powersfx-test`. Also `npm run -s advancing-run-bot` (slow). Screenshot scripts: `gamefonts-shots`, `endgame-shots`, `powersfx-shots`, `pieces-lab-shots`.
+`node tools/<name>.js` for each of: `tutorial-mode-test`, `looks-test`, `bosses-track-test`, `kit-test`, `pieces-lab-test`, `progress-test`, `advancing-tips-test`, `advancing-save-test`, `peek-test`, `tab-lock-test`, `replay-test`, `endgame-test`, `cover-newrun-test`, `powers-test` (149 checks), `powersfx-test`. Also `npm run -s advancing-run-bot` (slow). Screenshot scripts: `gamefonts-shots`, `endgame-shots`, `powersfx-shots`, `pieces-lab-shots`.
 
 ## In flight
 Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-2026-11-29` on GitHub is a stale snapshot from 17:10 that could not be deleted from this session; ignore it (Josh can delete it). The last two pieces to land on 29 November:
@@ -39,6 +39,8 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - **Refund:** a replaced ball still pays back half its price.
 - The log's triggers column shows Seed and Deep net when they act. `node tools/ballsgame-test.js` (102 checks); `tools/ballsgame-shots.js` has `rack-gear-pips`, `rack-deepnet-card`, `rack-net-pip`.
 
+- **Tutorial button on the cover** (Josh, 20:20): `labs/advancing-ten-pin/?tutorial=1&new=1` plays a first run as a new player sees it (tips from scratch, the starter shop) with its own save, log and tips keys (`advten-tut-*`), and writes nothing to `advten-progress`; the real run waits. Reopening with `?tutorial=1` continues it. `node tools/tutorial-mode-test.js`. Same change: a build attempt no longer writes bosses met or beaten or levels reached (exploit playtester's bug 1).
+
 ## Josh's calls, 29 November evening
 - **The gutter opener stays** ("It costs a ball which is already expensive"). In runs 4, 6 and 7 most games opened with a deliberate gutter and a strike on ball 2 (41-45% of each run's points); leave it.
 - **Run 8, a Kingpin plan:** five Kingpins and a Small ball. Ball 1 or 2 clips a lone Kingpin (+10 to +28), the board doubles, then the house ball harvests (+60 to +250). Kingpin balls paid 306 of 1,431 points, the harvests after them about 690. No strikes after game 4. Lost at game 9 to Cold lane, 234 of 290: the same game 9 wall as runs 2, 4 and 7 (only run 6 passed it). Kingpin, flagged as not doing its job on 28 November, carried a run here.
@@ -49,8 +51,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 - Small ones he has not answered: whether the shop's prompt headings should be Jost like the tips (they are Fugaz; he said the fonts look good); whether one leftover pixel-font line on the cover is fine.
 
 ## Next on the game file, in order
-1. **Sound into the game** from his picks: the `SND` object and the call sites listed in `docs/design/sound/README.md`.
-2. **Balance, after more runs:** both of his long runs open every game with a deliberate gutter and then strike on ball 2; Home rack with Fresh wood let him repeat one line for four strikes; Shield and Huddle only started working on 29 November, so earlier evidence about them is void; whether 290 at game 9 and 480 at game 12 are winnable for a good plan; whether the shop should keep leaning toward lab pieces (Tap sat in every shop).
+1. **Prize game redraw** (Josh, 20:20, "at some point"): sharper, the options easier to see, three prizes instead of five. Also from the playtests: Grab could work without a pick first (pre-select one); a power won with every pin full is lost (exploit bug 2); "1 FREE PRIZE" still lit after the prize is taken.
+2. **Sound into the game** from his picks: the `SND` object and the call sites listed in `docs/design/sound/README.md`.
+3. **Balance, after more runs:** both of his long runs open every game with a deliberate gutter and then strike on ball 2; Home rack with Fresh wood let him repeat one line for four strikes; Shield and Huddle only started working on 29 November, so earlier evidence about them is void; whether 290 at game 9 and 480 at game 12 are winnable for a good plan; whether the shop should keep leaning toward lab pieces (Tap sat in every shop).
 
 ## Known loose ends
 - `tools/tips-shots.js` has a screen that waited on the old first-time power pop; not updated.
