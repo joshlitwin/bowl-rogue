@@ -121,7 +121,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 #title i{width:9px;height:9px;border:2px solid var(--dim)}
 #title i.won{background:var(--dim)}
 #title i.cur{background:var(--chalk);border-color:var(--chalk)}
-#title{gap:2px}#title i{width:7px;height:7px}#title i.boss{border-radius:50%;border-color:var(--go)}#title i.boss.won{background:var(--go)}#title i:nth-child(3n){margin-right:4px}
+#title{gap:2px}#title i{width:7px;height:7px}#title i.boss{border-radius:50%;border-color:var(--go)}#title i.boss.won{background:var(--go)}
+#title i.boss{width:11px;height:11px;border-width:1px;border-radius:2px;margin-top:-2px;display:grid;place-items:center;overflow:hidden}   /* the boss game of each level: its boss, from the first ball of the run */
+#title i.boss img{width:9px;height:9px;image-rendering:pixelated;display:block}
+#title i.boss.won img{opacity:.45}
+#title i.boss.cur{border-color:var(--chalk);background:transparent}#title i:nth-child(3n){margin-right:4px}
 #cash{font-family:var(--num);font-weight:500;font-variant-numeric:tabular-nums;font-size:14px;line-height:1;color:var(--coin);margin-left:auto}
 #camBtn{width:32px;height:20px;padding:0;display:grid;place-items:center;background:transparent;border:2px solid var(--dim);border-radius:3px}
 #camBtn i{width:12px;height:10px;background:var(--chalk);clip-path:polygon(32% 0,68% 0,100% 100%,0 100%)}
@@ -466,6 +470,13 @@ body[data-power="ring"] img.bd{width:24px;height:16px}
 .tally .bchip{display:flex;align-items:center;padding:2px;border:2px solid var(--go);border-radius:4px;background:transparent}
 .tally .bchip img.gl{box-shadow:none}
 .bchip.cchip{border-color:var(--coin);margin-right:4px}
+.tally .bosses{display:flex;gap:2px;padding:1px;border:none;border-radius:5px;background:rgba(0,0,0,.25)}
+.tally .bosses button{display:flex;padding:1px;border:2px solid transparent;border-radius:4px;background:transparent;min-width:0}
+.tally .bosses button img.gl{width:18px;height:18px;box-shadow:none}
+.tally .bosses button.beat{opacity:.4}
+.tally .bosses button.next{border-color:var(--go)}
+.tally .bosses button.sel{border-color:var(--chalk)}
+@media (max-width:374px){.tally{gap:4px}.tally .bosses button img.gl{width:15px;height:15px}.tally span i{display:none}.bchip.cchip{margin-right:0}}   /* a 360-wide phone: the four bosses fit beside the score, the condition and the pay */
 #shopNext img.gl{margin:-3px 6px 0 0}
 @media (min-height:660px){.wtray .offer{height:84px}}
 /* bands as pictures: a swatch (counts, slots), a pin standing (info strips) */
@@ -1404,7 +1415,7 @@ $('introGo').addEventListener('click',closeIntro);
 function ruleToast(head,line){g.toast='rule';toastEl.className='toast wrap';toastEl.innerHTML=`<strong>${head}</strong>${line?`<b>${line}</b>`:''}`;g.toastT=3.4;}
 $('condBtn').addEventListener('click',()=>{const k=run.cond;if(k&&!BOSS)ruleToast(`${condImg(k)}${CONDS[k].name}`,CONDS[k].rule);});
 $('bossBtn').addEventListener('click',()=>{const k=lvlBoss(run.game),on=run.game%3===2;ruleToast(`${bossImg(k)}${BOSSES[k].name}`,(on?'':`Boss in game ${bossGame(run.game)+1}. `)+BOSSUI[k].rule);});
-function topBar(){const h=$('title');h.setAttribute('aria-label',`Game ${run.game+1} of ${TARGETS.length}`);h.innerHTML=TARGETS.map((_,i)=>`<i class="${i<run.game?'won':i===run.game?'cur':''}${i%3===2?' boss':''}"></i>`).join('');
+function topBar(){const h=$('title');h.setAttribute('aria-label',`Game ${run.game+1} of ${TARGETS.length}`);h.innerHTML=TARGETS.map((_,i)=>i%3===2?`<i class="boss ${i<run.game?'won':i===run.game?'cur':''}"><img src="${bossIcon(run.bosses[(i/3)|0])}" alt=""></i>`:`<i class="${i<run.game?'won':i===run.game?'cur':''}"></i>`).join('');
   $('cash').textContent='$'+run.cash;$('camBtn').dataset.cam=T.cam;
   const bk=lvlBoss(run.game),bb=$('bossBtn'),on=run.game%3===2;bb.innerHTML=`<img class="gl" src="${bossIcon(bk)}" alt="">`;bb.classList.toggle('on',on);bb.setAttribute('aria-label',(on?'Boss: ':'Boss of this level: ')+BOSSES[bk].name);
   const ck=BOSS?null:run.cond,cb=$('condBtn');cb.hidden=!ck;if(ck){cb.innerHTML=condImg(ck);cb.setAttribute('aria-label','This game: '+CONDS[ck].name);}}
@@ -2072,6 +2083,8 @@ function powInfo(k){const on=run.rack.map((it,i)=>[i,pwCount(it,k)]).filter(a=>a
   return `${pwPic(k)}<div><h3>${POWERS[k].name}<small>${on.length?'pin'+(on.length>1?'s ':' ')+on.map(([i,n])=>(i+1)+(n>1?' ×'+n:'')).join(', '):''}</small></h3><p>${rich(POWERS[k].text(1))} <small class="ag">${POWERS[k].more}</small></p></div>`;}
 // a boss in the info strip
 function condInfo(k){return `${condImg(k,'big')}<div><h3>${CONDS[k].name}<small>Next game</small></h3><p>${CONDS[k].rule}</p></div>`;}
+// the run's four bosses, drawn at run start, all shown from the first shop so a build can plan for them: beaten ones dim, the next one ringed, tap one for its rule
+function bossRow(gi){const nl=Math.floor(gi/3);return `<span class="bosses" role="group" aria-label="This run's bosses">${run.bosses.map((k,L)=>`<button type="button" data-l="${L}" class="${L<nl?'beat':L===nl?'next':''}${bsel===L+1?' sel':''}" aria-label="Level ${L+1} boss: ${BOSSES[k].name}${L<nl?', beaten':L===nl?', next':''}">${bossImg(k)}</button>`).join('')}</span>`;}
 function bossInfo(k,gi){return `${bossImg(k,'big')}<div><h3>${BOSSES[k].name}<small>Boss · game ${gi+1}</small></h3><p>${BOSSUI[k].rule}</p></div>`;}
 // three slots as three bands: filled in the power's colours and pattern, empty as outlines
 const slots=it=>`<span class="slots">${[0,1,2].map(j=>{const k=pwOf(it)[j];return k?pwImg(k):'<i class="e"></i>';}).join('')}</span>`;
@@ -2125,11 +2138,11 @@ function showShop(){const box=$('shop').firstElementChild,el=$('shopList'),chip=
   // the header strip: ball and gear offers (with Buy), your gear, the next boss, the first shop's line; a pin's explanation shows by the rack (shopInfo)
   const m=$('shopMsg'),hp=INFO==='callout'?null:pick,head=hp||gsel||bsel||csel||SHOPTIP==='shop';m.className='strip'+(head?' info':' idle');
   m.innerHTML=hp?`<img class="gear" src="${pick.kind==='spot'?icon(pick.t):pick.kind==='ball'?bicon(pick.t):gicon(pick.t)}" alt=""><div><h3>${short(pick.name)}</h3><p>${rich(pick.text)}</p>${pick.kind==='ball'?replLine(pick.t):''}</div><button type="button" class="buy" id="shopBuy"${run.cash<pick.cost?' disabled':''}>Buy <b>$${pick.cost}</b></button>`
-    :gsel?gearInfo(gsel):bsel?bossInfo(lvlBoss(run.game+1),bossGame(run.game+1)):csel&&condFor(run.game+1)?condInfo(condFor(run.game+1))
+    :gsel?gearInfo(gsel):bsel?bossInfo(run.bosses[bsel-1],(bsel-1)*3+2):csel&&condFor(run.game+1)?condInfo(condFor(run.game+1))
     :SHOPTIP==='shop'?'<div><h3>Fit a power to a pin.</h3></div>':'';
-  $('shopResult').hidden=!m.classList.contains('idle');{const nk=lvlBoss(run.game+1);$('shopResult').innerHTML=(p?`<b>${p.t}<small> / ${p.target}</small></b><span><i>Won</i>+$${p.earn}</span>`:'')+(condFor(run.game+1)?`<button type="button" class="bchip cchip" id="shopCond" aria-label="Next game: ${CONDS[condFor(run.game+1)].name}">${condImg(condFor(run.game+1))}</button>`:'')+`<button type="button" class="bchip" id="shopBoss" aria-label="Boss: ${BOSSES[nk].name}">${bossImg(nk)}</button>`;
+  $('shopResult').hidden=!m.classList.contains('idle');{const nk=lvlBoss(run.game+1);$('shopResult').innerHTML=(p?`<b>${p.t}<small> / ${p.target}</small></b><span><i>Won</i>+$${p.earn}</span>`:'')+(condFor(run.game+1)?`<button type="button" class="bchip cchip" id="shopCond" aria-label="Next game: ${CONDS[condFor(run.game+1)].name}">${condImg(condFor(run.game+1))}</button>`:'')+bossRow(run.game+1);
     if($('shopCond'))$('shopCond').addEventListener('click',()=>{csel=!csel;bsel=false;sel=null;gsel=null;pending=null;pick=null;showShop();});
-    $('shopBoss').addEventListener('click',()=>{bsel=true;csel=false;sel=null;gsel=null;pending=null;pick=null;showShop();});}   // the win card has the breakdown
+    $('shopResult').querySelectorAll('.bosses button').forEach(b=>b.addEventListener('click',()=>{const L=+b.dataset.l+1;bsel=bsel===L?false:L;csel=false;sel=null;gsel=null;pending=null;pick=null;showShop();}));}   // the win card has the breakdown
   shopInfo();if(pick&&$('shopBuy'))$('shopBuy').addEventListener('click',()=>buy(pick));
   drawMap($('shopMap'),shopTap,sel,pending,OPT.layout?run.nextLayout:run.layout);drawGear($('shopGear'),k=>{gsel=gsel===k?null:k;sel=null;pending=null;pick=null;bsel=false;showShop();},gsel);
   placeInfo();

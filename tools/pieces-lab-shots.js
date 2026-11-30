@@ -25,6 +25,7 @@ var toGame4=function(){run.bosses=['quota','sweep','short','bolted'];for(let i=0
 `;
 const S={
   'shop':{js:`winGame();$('winNext').click();run.cash=30;showShop();`},
+  'shop-boss-rule':{js:`winGame();$('winNext').click();run.cash=30;showShop();$('shopResult').querySelectorAll('.bosses button')[2].click();`},
   'shop-later':{js:`run.game=4;startGame();winGame();$('winNext').click();run.cash=30;showShop();`},
   'lab-pieces':{js:`quiet();openBuild();$('rackAll').click();`},
   'lab-pieces-some-off':{js:`LABOFF=new Set(['gear:deadwood','ball:drop','pin:king']);quiet();openBuild();$('rackAll').click();`},
