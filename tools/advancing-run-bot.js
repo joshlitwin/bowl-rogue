@@ -3,7 +3,8 @@
 // then throws with a timing spread of SIG ms. In the shop it buys the build's pins (onto plain spots) and gear when it can afford them.
 // Builds: strike (strike policy; Crown, Spark, Bomb, Huddle; Strike chain, Home rack, Full front), ripen (patient policy; Slow, Runner, Glass, Shield, Anchor, Toll; Hothouse, Last stand, Catch net),
 // harvest (patient policy; Crowd, Rent, Crown; Harvest bell, Rebound, Full front).
-// usage: node tools/advancing-run-bot.js [runs=2] [sig=60] [build=strike|ripen|harvest] [lines=all|N]   env ALL=1: targets off, every game played
+// wall (patient policy; Anchor and Kingpin, Quick growth / Head start / Lantern on Anchors: the build Josh won his first full run with, 1 December).
+// usage: node tools/advancing-run-bot.js [runs=2] [sig=60] [build=strike|ripen|harvest|wall] [lines=all|N]   env ALL=1: targets off, every game played; QS='?anchor=slip' etc.
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');const errs=[];
 const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
@@ -11,7 +12,8 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtua
 const RUNS=+(process.argv[2]||2),SIG=+(process.argv[3]||60),BUILD=process.argv[4]||'strike',NL=process.argv[5]||'all',ALL=!!process.env.ALL;
 const BUY={strike:{pins:['crown','spark','bomb','huddle'],gear:['chain','home','front','steady'],pol:'strike'},
   ripen:{pins:['slow','runner','glass','shield','anchor','toll'],gear:['hothouse','stand','net','steady'],pol:'patient'},
-  harvest:{pins:['crowd','crown','rent'],gear:['harvest','rebound','front','steady'],pol:'patient'}}[BUILD];
+  harvest:{pins:['crowd','crown','rent'],gear:['harvest','rebound','front','steady'],pol:'patient'},
+  wall:{pins:['anchor','king'],pows:['quick','head','lantern'],on:'anchor',gear:['steady','hothouse'],pol:'patient'}}[BUILD];
 setTimeout(()=>{if(errs.length){console.log(errs.join('\n'));process.exit(1);}
 ev(`
 var ALLL=[];for(let sx=74;sx<=286;sx+=16)for(let ex=90;ex<=270;ex+=10)for(let b=-90;b<=90;b+=30)ALLL.push([sx,ex,b]);
@@ -21,7 +23,8 @@ function evalLine(L){const pins=g.pins.map(p=>Object.assign({},p,{vx:0,vy:0}));c
   const fell=pins.filter(p=>p.down),left=pins.filter(p=>!p.down);return{r:scoreAdv(fell,left,run.gear,{chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax()}),left};}
 function pickLine(pol){const sr=startRange();let best=null,bestS=null;const last=g.frame>=ballsLeftMax()-1;
   for(const L of lines()){if(L[0]<sr[0]||L[0]>sr[1])continue;const e=evalLine(L);if(!e.r.pts&&!e.r.strike)continue;let u=e.r.score;
-    if(pol==='patient'&&!last){const hot=e.left.filter(p=>p.k===LK()||p.stand).reduce((a,p)=>a+p.v,0),gr=e.left.filter(p=>p.k<LK()&&!p.stand).reduce((a,p)=>a+grow(p,p.k+1,run.gear),0);u=e.r.score-(run.gear.stand?.5:1)*hot+1.2*gr;}
+    if(pol==='patient'&&total()+e.r.score>=run.target)u=1e6+e.r.score;   // reaching the target ends the game: take it
+    else if(pol==='patient'&&!last){const hot=e.left.filter(p=>p.k===LK()||p.stand).reduce((a,p)=>a+p.v,0),gr=e.left.filter(p=>p.k<LK()&&!p.stand).reduce((a,p)=>a+grow(p,p.k+1,run.gear),0);u=e.r.score-(run.gear.stand?.5:1)*hot+1.2*gr;}
     if(pol==='strike'&&e.r.strike&&(!bestS||e.r.score>bestS.u))bestS={u:e.r.score,L};
     if(!best||u>best.u)best={u,L};}
   return (bestS||best||{L:[180,180,0]}).L;}
@@ -31,6 +34,7 @@ function throwOne(pol){const L=pickLine(pol);g.sx=L[0];g.ex=L[1];g.bx=(L[0]+L[1]
 function shopBuy(B,depth){depth=depth||0;let guard=0;while(guard++<10){
     const o=run.offers.find(o=>!o.bought&&run.cash>=o.cost&&(o.kind==='pin'&&B.pins.includes(o.t)&&run.rack.some(it=>it.t==='plain')||o.kind==='gear'&&B.gear.includes(o.t)));if(!o)break;
     if(o.kind==='pin'){pending=o;shopTap(run.rack.findIndex(it=>it.t==='plain'));}else buy(o);}
+  if(B.pows){let g2=0;while(g2++<6){const o=run.offers.find(o=>!o.bought&&o.kind==='pow'&&B.pows.includes(o.t)&&run.cash>=o.cost);const i=run.rack.findIndex(it=>it.t===B.on&&pwOf(it).length<3);if(!o||i<0)break;pending=o;shopTap(i);}}
   if(!run.offers.some(o=>!o.bought&&(o.kind==='pin'&&B.pins.includes(o.t)||o.kind==='gear'&&B.gear.includes(o.t)))&&run.cash>=2+run.rerolls+6&&depth<2){document.getElementById('shopReroll').click();shopBuy(B,depth+1);}}
 `);
 const ends=[],per={};
