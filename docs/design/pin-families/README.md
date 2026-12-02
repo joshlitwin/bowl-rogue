@@ -25,10 +25,12 @@ Josh, after his first full-run win on Anchors and a Kingpin: more pin types coul
 | Veteran pin | Run scaling | Common $5 | Each time it falls, it comes back worth 1 more, for the rest of the run, up to 6. |
 | Trophy pin | Run scaling | Uncommon $6 | Each strike this run adds 1 to it. When it falls it scores that much on top, up to +6. |
 | Grudge pin | Run scaling | Uncommon $5 | Each pin that crosses the red line this run adds 1 to it. When it falls it scores that much on top, up to +8. |
-| Pennant pin | Run scaling | Rare $9 | The first time it falls in a game: +2×, and 1× more for each boss beaten this run. |
+| Pennant pin | Run scaling | Rare $9 | The first time it falls in a game: +1× for each boss beaten this run (from 2 December; was +2× and 1× more a boss). |
 | Fuse pin | Sacrifice | Uncommon $6 | When it crosses the red line it costs nothing, and every standing pin doubles. |
 | Burner pin | Sacrifice | Common $4 | The first time it falls in a game, that ball scores ×2, and it's out for the rest of the game. |
 | Furnace pin | Sacrifice | Rare $8 | Each power you sell adds 2 to the value it starts each game and comes back at, up to 6. |
+
+- **Rarity looks** (2 December, after card games such as NBA 2K MyTEAM's gem tiers, where each tier is a material and the top ones move): common is the plain card; uncommon a blue enamel frame with a blue gem; rare a gold frame that glows, a light sweeping across it, a twinkle, its name in gold. The readout's tier tag matches (rare's shimmers). Only in the lab.
 
 Caps live in `TUNE` (`vetCap`, `trophyCap`, `grudgeCap`, `furnaceCap`, `penBase`), so a retune is one number.
 
@@ -67,3 +69,7 @@ All fifteen are in the lab. None hurt a plan by more than noise, and none is abo
 - Whole runs with shopping: the model plays fixed kits. Whether tiers spread Anchors out in practice, and whether the new pins change which runs win, needs Josh's runs (the log's kit column says "New pins").
 - The cost of selling powers for a Furnace, and Mirror's cost in powers on the 1 pin.
 - Lane effects for Twin, Encore, Sleeper, Runaway, Tall, Fuse, Burner and the scaling pins (toasts only).
+
+## After Josh's first lab run (2 December)
+Run 12 won all twelve games with no Anchors: Pennant, Burner and Crown made the first ball of each game a ×4 to ×6 strike (174 a game from game 10), and Encore won games 11 and 12 late (a gutter let a Fuse cross and double the board, then Encore and Late harvest scored 372). Five games were won by 11 points or fewer. Ringer, Trophy and Twin were weak, as the model said; Mirror was offered five times and never bought. Echo, Sleeper, Tall, Grudge, Runaway and Furnace were never offered (the odds are right: any one uncommon is in about one shop in ten).
+Changes: Pennant to +1× a boss beaten (it reached the ×6 cap alone, so nothing else counted on that ball); the rarity looks above. A strike on a board with a Burner out (nine pins) counts, as it should (`pin-families-test`).

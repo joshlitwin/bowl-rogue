@@ -99,7 +99,7 @@ Recommendation first in each.
 - **Balance:** a route to a multiplier by level 2; a boss answer in the shop before it. Waits on the build attempts.
 
 ## New pin types (1 December)
-Fifteen new pins in five families (copy, score twice, rule-benders, run scaling, sacrifice) with rarity tiers, in the Pin families lab (`labs/advancing-ten-pin/?pins=new`). Pitches, the bot model and the tuned values: `docs/design/pin-families/`. The main game is unchanged until Josh picks.
+Fifteen new pins in five families (copy, score twice, rule-benders, run scaling, sacrifice) with rarity tiers, in the Pin families lab (`labs/advancing-ten-pin/?pins=new`). Pitches, the bot model and the tuned values: `docs/design/pin-families/`. The main game is unchanged until Josh picks (rarity looks and the Pennant change are lab-only). For every run since 2 December: the last ball scores on the lane before the card, boss games are lit red with the boss named on the lane, and beating a boss gets its own moment.
 
 ## The five studies (29 November), waiting on Josh's picks
 Each is a page under `labs/` (linked from the labs page under "Studies to pick from") with notes beside it. None changed the game file.
