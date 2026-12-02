@@ -1,0 +1,48 @@
+// Pin families lab (?pins=new on the game): each new pin checked against the text the player reads, through the page's own advance and scoreAdv;
+// then the lab's switches: the new pins only in a ?pins=new run, tiered pin offers there, its own save, no records.
+// usage: node tools/pin-families-test.js       design: docs/design/pin-families/
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');const errs=[];
+function open(qs){const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/'+(qs||'')});return {ev:s=>dom.window.eval(s),win:dom.window};}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let n=0,bad=0;
+function ok(name,exp,got){n++;const pass=JSON.stringify(exp)===JSON.stringify(got);if(!pass)bad++;console.log((pass?'ok   ':'FAIL ')+name+(pass?'':`   expected ${JSON.stringify(exp)}, got ${JSON.stringify(got)}`));}
+(async()=>{
+  const {ev}=open('?pins=new');await wait(300);const J=s=>JSON.parse(ev('JSON.stringify('+s+')'));
+  ev(`var P=(c,k,v,t,pw)=>mkPin(c,k,v,{t:t||'plain',lv:1,pw:pw||[]});var clean=()=>{BOSS=null;run.cond=null;run.conds={};run.gear={};};clean();
+    var sc=(F,L,ctx)=>{F.forEach(p=>p.down=true);const r=scoreAdv(F,L,{},Object.assign({ball:3,max:10},ctx||{}));return{pts:r.pts,m:r.m,score:r.score,strike:r.strike};};`);
+  console.log('# rules');
+  ok('Mirror: has the 1 pin’s powers as well as its own',{rent:1,quick:2},J(`(()=>{run.rack[0]={t:'plain',lv:1,pw:['quick','quick']};const it={t:'mirror',lv:1,pw:['rent']};run.rack[5]=it;return mkPin(0,1,1,it).P;})()`));
+  ok('Mirror: a Mirror on the 1 pin copies nothing',{},J(`(()=>{const it={t:'mirror',lv:1,pw:[]};run.rack[0]=it;return mkPin(0,1,1,it).P;})()`));
+  ok('Twin: comes back worth half the best pin that fell with it',16,J(`(()=>{clean();const t=P(-3,1,1,'twin'),a=P(0,2,32);const st=advance([],[t,a],()=>.5,3,{gear:{}});return st.fresh.find(p=>p.item.t==='twin').v;})()`));
+  ok('Twin: up to 16',16,J(`(()=>{clean();const t=P(-3,1,1,'twin'),a=P(0,2,64);const st=advance([],[t,a],()=>.5,3,{gear:{}});return st.fresh.find(p=>p.item.t==='twin').v;})()`));
+  ok('Echo: pins next to it that fell score twice (4+8 again)',{pts:4+8+1+12,m:1},J(`(()=>{clean();const e=P(0,2,1,'echo'),a=P(-1,2,4),b=P(1,2,8),far=P(3,0,2),st=P(-3,0,1);const r=sc([e,a,b],[far,st]);return{pts:r.pts,m:r.m};})()`));
+  ok('Encore: on ball 8 every pin that fell scores twice',26,J(`(()=>{clean();const e=P(0,2,1,'encore'),a=P(-2,2,4),b=P(2,2,8),s=P(3,0,1);return sc([e,a,b],[s],{ball:8}).pts;})()`));
+  ok('Encore: nothing extra on ball 7',13,J(`(()=>{clean();const e=P(0,2,1,'encore'),a=P(-2,2,4),b=P(2,2,8),s=P(3,0,1);return sc([e,a,b],[s],{ball:7}).pts;})()`));
+  ok('Ringer: standing pins next to it score too, and stay up',{pts:1+16+8,stand:2},J(`(()=>{clean();const r=P(0,2,1,'ringer'),a=P(-1,2,16),b=P(1,2,8),far=P(3,0,4);const o=sc([r],[a,b,far]);return{pts:o.pts,stand:[a,b].filter(p=>!p.down).length};})()`));
+  ok('Sleeper: every pin but the Sleeper down is a strike',{strike:true,m:2},J(`(()=>{clean();const s=P(0,0,1,'sleeper'),F=[P(-1,1,1),P(1,1,1),P(0,2,2)];const o=sc(F,[s]);return{strike:o.strike,m:o.m};})()`));
+  ok('Sleeper: one other pin standing is not',false,J(`(()=>{clean();const s=P(0,0,1,'sleeper'),F=[P(-1,1,1)];return sc(F,[s,P(1,1,1)]).strike;})()`));
+  ok('Runaway: crossing the red line scores its value (cost −32)',[-32],J(`(()=>{clean();const r=P(0,LK(),32,'runaway');return advance([r],[],()=>.5,3,{gear:{}}).costs;})()`));
+  ok('Tall: a pin next to it grows past 32 (64)',64,J(`(()=>{clean();const t=P(0,0,1,'tall'),a=P(2,0,32);const st=advance([t,a],[],()=>.5,3,{gear:{}});return st.kept.find(p=>p.item===a.item).v;})()`));
+  ok('Tall: not past 128',128,J(`(()=>{clean();const t=P(0,0,1,'tall'),a=P(2,0,128);const st=advance([t,a],[],()=>.5,3,{gear:{}});return st.kept.find(p=>p.item===a.item).v;})()`));
+  ok('Tall: a pin not next to it stops at 32',32,J(`(()=>{clean();const t=P(-3,0,1,'tall'),a=P(3,0,32);const st=advance([t,a],[],()=>.5,3,{gear:{}});return st.kept.find(p=>p.item===a.item).v;})()`));
+  ok('Veteran: comes back worth 1 more each time it falls, up to 6',[2,3,6],J(`(()=>{const it={t:'veteran',lv:1,pw:[]};const out=[];for(const x of [1,2,5]){it.xp=x;out.push(startV(it));}it.xp=40;return out.slice(0,2).concat([startV(it)]);})()`));
+  ok('Trophy: scores the run’s strikes on top (5)',6,J(`(()=>{clean();const t=P(0,1,1,'trophy');t.item.xp=5;return sc([t],[P(3,0,1)]).pts;})()`));
+  ok('Trophy: up to +6',7,J(`(()=>{clean();const t=P(0,1,1,'trophy');t.item.xp=99;return sc([t],[P(3,0,1)]).pts;})()`));
+  ok('Grudge: +1 for each pin that crossed (4 crossed: +4)',5,J(`(()=>{clean();const t=P(0,1,1,'grudge');t.item.xp=4;return sc([t],[P(3,0,1)]).pts;})()`));
+  ok('Pennant: +2× with no boss beaten, +4× after two',[3,5],J(`(()=>{clean();g.pen=null;const out=[];for(const gm of [0,6]){run.game=gm;const t=P(0,1,1,'pennant');out.push(sc([t],[P(3,0,1)]).m);}run.game=0;return out;})()`));
+  ok('Pennant: only the first time it falls in a game',1,J(`(()=>{clean();g.pen=null;const t=P(0,1,1,'pennant'),s=P(3,0,1);t.down=true;const r=scoreAdv([t],[s],{},{ball:3,max:10});famAfter([t],r);const t2=P(0,1,1,'pennant');t2.item=t.item;return sc([t2],[P(3,0,1)]).m;})()`));
+  ok('Fuse: costs nothing crossing and every standing pin doubles',{cost:0,v:[8,32]},J(`(()=>{clean();const f=P(0,LK(),16,'fuse'),a=P(-3,0,2),b=P(3,0,8);const st=advance([f,a,b],[],()=>.5,3,{gear:{}});return{cost:st.cost,v:[a,b].map(q=>st.kept.find(p=>p.item===q.item).v)};})()`));
+  ok('Burner: first fall ×2, and it doesn’t come back this game',{m:2,back:false},J(`(()=>{clean();g.burnt=new Set();const b=P(0,1,1,'burner'),a=P(-1,1,1),s=P(3,0,1);const r=sc([b,a],[s]);const st=advance([s],[b,a],()=>.5,3,{gear:{}});return{m:r.m,back:st.fresh.some(p=>p.item===b.item)};})()`));
+  ok('Furnace: 2 more a power sold (2 sold: starts at 5; up to 6)',[5,6],J(`(()=>{const it={t:'furnace',lv:1,pw:[]};run.rack[9]=it;famSold();famSold();const a=startV(it);famSold();famSold();return[a,startV(it)];})()`));
+  console.log('\n# the lab');
+  ok('a ?pins=new run is marked, saves under its own key, and opens the whole shop',{fam:1,save:'advten-fam-save',gate:null},J(`({fam:(newRun(),run.fam),save:SAVE,gate:gate()})`));
+  ok('pin offers come in tiers: about 60/30/10 over 2,000 offers',true,J(`(()=>{const c={c:0,u:0,r:0};for(let i=0;i<700;i++){rollPins();for(const o of run.pinOffers)c[PINS[o.t].tier||'c']++;}const t=c.c+c.u+c.r;return Math.abs(c.c/t-.6)<.06&&Math.abs(c.u/t-.3)<.06&&Math.abs(c.r/t-.1)<.04;})()`));
+  ok('every new pin turns up in the lab’s shop',true,J(`(()=>{const seen=new Set();for(let i=0;i<1500;i++){rollPins();run.pinOffers.forEach(o=>seen.add(o.t));}return Object.keys(PINS).filter(k=>PINS[k].fam).every(k=>seen.has(k));})()`));
+  ok('the shop card wears the tier gem; the readout names the tier',[true,true],J(`(()=>{rollOffers();showShop();const b=document.querySelector('#shopList .offer');return[!!b.querySelector('.tier'),/Common|Uncommon|Rare/.test(itemInfo({t:run.pinOffers[0].t,lv:1,pw:[]}))];})()`));
+  ok('a lab run writes no records',0,J(`(()=>{const r0=PROG.runs;progCommit(run,false);return PROG.runs-r0;})()`));
+  const plain=open('');await wait(300);const K=s=>JSON.parse(plain.ev('JSON.stringify('+s+')'));
+  ok('the game without ?pins=new never offers a new pin',false,K(`(()=>{for(let i=0;i<800;i++){rollPins();if(run.pinOffers.some(o=>PINS[o.t].fam))return true;}return false;})()`));
+  ok('the game without ?pins=new shows no tier gem',0,K(`(()=>{rollOffers();showShop();return document.querySelectorAll('#shopList .tier').length;})()`));
+  ok('no page errors',0,errs.length);if(errs.length)console.log(errs[0]);
+  console.log(`\n${n} checks, ${bad} failed`);process.exit(bad?1:0);})();

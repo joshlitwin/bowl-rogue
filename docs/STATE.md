@@ -98,6 +98,9 @@ Recommendation first in each.
 - **Sound:** a standalone Sound Lab, made in code with Web Audio.
 - **Balance:** a route to a multiplier by level 2; a boss answer in the shop before it. Waits on the build attempts.
 
+## New pin types (1 December)
+Fifteen new pins in five families (copy, score twice, rule-benders, run scaling, sacrifice) with rarity tiers, in the Pin families lab (`labs/advancing-ten-pin/?pins=new`). Pitches, the bot model and the tuned values: `docs/design/pin-families/`. The main game is unchanged until Josh picks.
+
 ## The five studies (29 November), waiting on Josh's picks
 Each is a page under `labs/` (linked from the labs page under "Studies to pick from") with notes beside it. None changed the game file.
 - **Backdrops** (`labs/backdrops/`, `docs/design/backdrops/`): five new backdrops by level slot beside today's four. A backdrop is about a sixth of the screen and costs 28 to 43 lines. Open: is that enough change; which to keep; three slots still undrawn; whether a look may bring its own lane colours; The Eclipse removes the neighbouring lanes.

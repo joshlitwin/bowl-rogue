@@ -12,7 +12,7 @@ Eight pin types: Runner, Anchor, Glass, Huddle, Crown, Crowd, Pegged pin, Kingpi
 | Uncommon | 30% | $6–7 | Glass, Pegged pin, Anchor, Crown |
 | Rare | 10% | $8–9 | Kingpin |
 
-The tier shows on the shop card (a coloured tag) and in the pin readout. Two effects: the new pins don't all arrive at once, and an Anchor drops from about one shop in three to about one in seven without changing what an Anchor does. A rare at the prize counter stays possible. No legendary tier yet; it could come later as a prize-counter-only draw.
+The tier shows on the shop card (a coloured tag) and in the pin readout. Two effects: the new pins don't all arrive at once, and an Anchor drops from about one shop in three to about one in seven (one in thirteen with all fifteen new pins in the pool) without changing what an Anchor does. A rare at the prize counter stays possible. No legendary tier yet; it could come later as a prize-counter-only draw.
 
 ## The pitches
 Every rule below is the player-facing text. "Next to it" means within one pin spacing, as Bomb and Lantern use it.
