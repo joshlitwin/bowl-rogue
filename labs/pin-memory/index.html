@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which pin is which · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* The pin-memory study (2 December): four ways to keep track of which pin is which, each a switch in the game (?memo=). My run opens the Pin families lab run;
+   Test rack starts a Mixed rack (one of most kinds of pin, its own save). Pick, then Copy the log; Use my Yes picks turns them on in the lab on this device (advten-memo). */
+:root{--ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--yes:#5ac85a;--no:#e8452e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--chalk);font:400 15px/1.3 "Jost",sans-serif;font-synthesis:none}
+main{max-width:34rem;margin:0 auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:7px;min-height:100svh}
+h1{margin:0;font:400 22px/1.15 "Fugaz One","Jost",sans-serif;letter-spacing:.02em}
+.opt{padding:7px 10px 8px;border:2px solid var(--panel);border-radius:8px;background:var(--panel);display:grid;gap:6px}
+.opt[data-p=yes]{border-color:var(--yes)}.opt[data-p=maybe]{border-color:var(--dim)}.opt[data-p=no]{opacity:.62}
+.opt h2{margin:0;font:400 17px/1.15 "Fugaz One","Jost",sans-serif}
+.opt p{margin:1px 0 0;color:var(--dim);font-size:14px;line-height:1.25}
+.row{display:flex;gap:6px;align-items:stretch}
+.row a,.row button{min-height:38px;display:flex;align-items:center;justify-content:center;padding:4px 8px;border:2px solid #5a3420;border-radius:6px;background:transparent;color:var(--chalk);font:500 14px/1.1 "Jost",sans-serif;text-decoration:none;text-align:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.row a{flex:1;background:#4c2a1a;border-color:#4c2a1a}
+.picks{display:flex;gap:4px}
+.picks button{min-width:46px;padding:4px 6px}
+.picks button[aria-pressed=true][data-v=yes]{background:var(--yes);border-color:var(--yes);color:var(--ink)}
+.picks button[aria-pressed=true][data-v=maybe]{background:var(--dim);border-color:var(--dim);color:var(--ink)}
+.picks button[aria-pressed=true][data-v=no]{background:var(--no);border-color:var(--no);color:var(--ink)}
+.why{display:flex;flex-wrap:wrap;gap:4px}
+.why[hidden]{display:none}
+.why button{min-height:32px;padding:3px 8px;border:2px solid #5a3420;border-radius:16px;background:transparent;color:var(--dim);font:500 13px/1 "Jost",sans-serif}
+.why button[aria-pressed=true]{border-color:var(--no);color:var(--chalk)}
+.foot{display:flex;gap:6px;margin-top:auto}
+.foot button{flex:1;min-height:44px;border:2px solid var(--panel);border-radius:8px;background:var(--panel);color:var(--chalk);font:400 15px/1.1 "Fugaz One","Jost",sans-serif}
+.foot button.main{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.foot button:disabled{opacity:.45}
+#state{margin:0;color:var(--dim);font-size:13px;min-height:17px;text-align:center}
+a.back{flex:none;display:flex;align-items:center;color:var(--dim);font-size:15px;text-decoration:none;padding:0 8px}
+.foot button.main{flex:1.6}
+@media (max-height:640px){main{gap:5px;padding-top:9px}.opt{padding:6px 9px 7px;gap:5px}.row a,.row button{min-height:36px}.opt p{font-size:13.5px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Which pin is which</h1>
+<div id="opts"></div>
+<div class="foot"><a class="back" href="../">Labs</a><button type="button" id="copy">Copy log</button><button type="button" id="useYes" class="main" aria-live="polite">Use my Yes picks</button></div>
+</main>
+<script>
+const G='../advancing-ten-pin/';
+const OPTS=[
+  {id:'hold',name:'Hold for names',say:'Hold Aa beside Next: every pin names itself.'},
+  {id:'start',name:'Names as a game starts',say:'Names for a few seconds as each game opens.'},
+  {id:'always',name:'Names always on',say:'Small names on every typed pin while you aim.'},
+  {id:'back',name:'Your rack when you come back',say:'Reopen your run: Your rack opens first.'}];
+const WHY=['too busy','covers pins','too quick','won’t use it'];
+const KEY='tl-pinmemo-picks';let P={};try{P=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+const el=document.getElementById('opts');
+el.innerHTML=OPTS.map(o=>`<section class="opt" data-id="${o.id}"><div><h2>${o.name}</h2><p>${o.say}</p></div>
+  <div class="row"><a href="${G}?pins=new&memo=${o.id}">My run</a><a href="${G}?pins=new&kit=mix&new=1&memo=${o.id}">Test rack</a>
+  <span class="picks" role="group" aria-label="Pick for ${o.name}"><button type="button" data-v="yes">Yes</button><button type="button" data-v="maybe">Maybe</button><button type="button" data-v="no">No</button></span></div>
+  <div class="why" hidden>${WHY.map(w=>`<button type="button">${w}</button>`).join('')}</div></section>`).join('');
+el.style.display='grid';el.style.gap=getComputedStyle(document.querySelector('main')).gap;
+function show(){for(const s of el.children){const p=P[s.dataset.id]||{};s.dataset.p=p.v||'';
+    s.querySelectorAll('.picks button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===p.v)));
+    const w=s.querySelector('.why');w.hidden=p.v!=='no';w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!!(p.why||[]).includes(b.textContent))));}
+  let cur='';try{cur=localStorage.getItem('advten-memo')||'';}catch(e){}
+  const yes=OPTS.filter(o=>(P[o.id]||{}).v==='yes').map(o=>o.id).join(',');const b=document.getElementById('useYes');
+  b.disabled=yes===cur;b.textContent=yes===cur?(cur?'Yes picks are on':'Names are off'):yes?'Use my Yes picks':'Turn names off';}
+el.addEventListener('click',e=>{const s=e.target.closest('.opt');if(!s)return;const id=s.dataset.id,b=e.target.closest('button');if(!b)return;P[id]=P[id]||{};
+  if(b.dataset.v){P[id].v=P[id].v===b.dataset.v?undefined:b.dataset.v;if(P[id].v!=='no')delete P[id].why;}
+  else{const w=P[id].why=P[id].why||[],t=b.textContent,i=w.indexOf(t);if(i<0)w.push(t);else w.splice(i,1);}
+  save();show();});
+document.getElementById('useYes').addEventListener('click',()=>{const yes=OPTS.filter(o=>(P[o.id]||{}).v==='yes').map(o=>o.id).join(',');try{if(yes)localStorage.setItem('advten-memo',yes);else localStorage.removeItem('advten-memo');}catch(e){}show();});
+document.getElementById('copy').addEventListener('click',async()=>{const t='Which pin is which (pin-memory study, 2 December). '+OPTS.map(o=>{const p=P[o.id]||{};return `${o.name}: ${p.v||'not picked'}${p.why&&p.why.length?' ('+p.why.join(', ')+')':''}`;}).join('; ')+'.';
+  const b=document.getElementById('copy');try{await navigator.clipboard.writeText(t);b.textContent='Copied';}catch(e){prompt('Copy this',t);}setTimeout(()=>b.textContent='Copy log',1400);});
+show();
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 // Builds: strike (strike policy; Crown, Spark, Bomb, Huddle; Strike chain, Home rack, Full front), ripen (patient policy; Slow, Runner, Glass, Shield, Anchor, Toll; Hothouse, Last stand, Catch net),
 // harvest (patient policy; Crowd, Rent, Crown; Harvest bell, Rebound, Full front).
 // wall (patient policy; Anchor and Kingpin, Quick growth / Head start / Lantern on Anchors: the build Josh won his first full run with, 1 December).
+// QS='?pins=new&len=8' plays the longer run (2 December).
 // usage: node tools/advancing-run-bot.js [runs=2] [sig=60] [build=strike|ripen|harvest|wall] [lines=all|N]   env ALL=1: targets off, every game played; QS='?anchor=slip' etc.
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');const errs=[];
@@ -39,10 +40,10 @@ function shopBuy(B,depth){depth=depth||0;let guard=0;while(guard++<10){
 `);
 const ends=[],per={};
 for(let r=0;r<RUNS;r++){ev(`newRun()`);let guard=0;const B=JSON.stringify(BUY);
-  while(guard++<300){const mode=ev('g.mode');
+  while(guard++<900){const mode=ev('g.mode');
     if(mode==='aim'){if(ALL)ev('if(!g.tgt){g.tgt=run.target;run.target=1e9;}');ev(`throwOne('${BUY.pol}')`);
       if(ALL&&ev("g.mode==='over'")){const x=JSON.parse(ev(`JSON.stringify({gi:run.game,t:total(),tgt:g.tgt,boss:BOSS?BOSS.name:'',strikes:g.frames.flatMap(f=>f.marks).filter(m=>m==='X').length,balls:g.frames.filter(f=>f.balls.length).length})`));
-        const k=x.gi;(per[k]=per[k]||[]).push(x);if(x.gi===11)break;ev(`document.getElementById('over').hidden=true;run.game++;startGame();if(run.game%3===0)startFx(stageOf(run.game));`);
+        const k=x.gi;(per[k]=per[k]||[]).push(x);if(x.gi===+ev('TARGETS.length')-1)break;ev(`document.getElementById('over').hidden=true;run.game++;startGame();if(run.game%3===0)startFx(stageOf(run.game));`);
         ev(`(function(){run.cash+=8;rollOffers();shopBuy(${B});})()`);}
       continue;}
     if(!ev("document.getElementById('win').hidden")){const x=JSON.parse(ev(`JSON.stringify({gi:run.game,t:total(),tgt:run.target,boss:BOSS?BOSS.name:'',strikes:g.frames.flatMap(f=>f.marks).filter(m=>m==='X').length,balls:g.frames.filter(f=>f.balls.length).length})`));
