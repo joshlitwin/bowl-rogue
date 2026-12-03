@@ -101,6 +101,9 @@ Recommendation first in each.
 ## New pin types (1 December)
 Fifteen new pins in five families (copy, score twice, rule-benders, run scaling, sacrifice) with rarity tiers, in the Pin families lab (`labs/advancing-ten-pin/?pins=new`). Pitches, the bot model and the tuned values: `docs/design/pin-families/`. The main game is unchanged until Josh picks (rarity looks and the Pennant change are lab-only). For every run since 2 December: the last ball scores on the lane before the card, boss games are lit red with the boss named on the lane, and beating a boss gets its own moment.
 
+## Longer run and which pin is which (2 December, evening)
+Both in the Pin families lab only. Six or eight bosses (`?pins=new&len=6|8`): the four-level targets, then about 10% a level to 1,300. Four ways to keep track of pins (`labs/pin-memory/`, `?memo=`), picked on that page. Details: `docs/design/longer-run/`.
+
 ## The five studies (29 November), waiting on Josh's picks
 Each is a page under `labs/` (linked from the labs page under "Studies to pick from") with notes beside it. None changed the game file.
 - **Backdrops** (`labs/backdrops/`, `docs/design/backdrops/`): five new backdrops by level slot beside today's four. A backdrop is about a sixth of the screen and costs 28 to 43 lines. Open: is that enough change; which to keep; three slots still undrawn; whether a look may bring its own lane colours; The Eclipse removes the neighbouring lanes.

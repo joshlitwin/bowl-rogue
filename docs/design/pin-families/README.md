@@ -65,6 +65,9 @@ Baselines: strike about 382, harvest 378 to 398, hold 306 to 330.
 
 All fifteen are in the lab. None hurt a plan by more than noise, and none is above what the game already allows (the Head start yardstick) at its tuned values. Four are untested as plans because the bots can't play them on purpose (Sleeper, Runaway, Fuse, and Pennant's timing); those are the ones to try by hand.
 
+## Combo search (2 December)
+Every pair of the fifteen on the strike and harvest builds: no pair is more than the sum of its parts once confirmed at 36 games. The flat-value pins (Trophy, Furnace, Veteran, Encore, Grudge) simply add on the strike build, two of them about doubling it. Trophy alone came in at the Head start yardstick. Josh's own combos (Kingpin opener, crossings for Grudge, Home rack repeats) are outside what the bots play. Write-up: `combos.md`.
+
 ## Not covered
 - Whole runs with shopping: the model plays fixed kits. Whether tiers spread Anchors out in practice, and whether the new pins change which runs win, needs Josh's runs (the log's kit column says "New pins").
 - The cost of selling powers for a Furnace, and Mirror's cost in powers on the 1 pin.
