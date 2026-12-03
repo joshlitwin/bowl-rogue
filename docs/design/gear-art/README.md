@@ -25,5 +25,11 @@ The eleven flagged pieces, each as round 1's drawing and two new takes; tap to s
 - Live wood / Dead wood, as pairs: Pins clacking / Pins slumped; Living log / Dead log.
 - Front line: Front row down from above; Two pins down on the line.
 
+## Round 2 picks (Josh, 3 December)
+Strike chain: Two big links. Home rack: Full triangle from above (but "still a bit weak"). None of these for the other nine. Then: "maybe it all should be in the same style as the pins".
+
+## Round 3 (`labs/gear-art-3/`)
+Every piece in the pins' look: the pins' light (`PLV`) and four tones at their thresholds, one brown outline (`PIN_OUT`) all round, one art pixel to two screen pixels. Pieces with pins in them use real pins (the game's `PROF` profile and palette; Dead wood's are grey). New drawings for the nine round 2 found none for: Hothouse a glass cloche over a pin; Harvest bell a hand bell with a green ribbon; Steady hands the timing bar with a wide green zone; Strong wrist the ball with a white hooking arrow; Deep net three pins in a deep net; Short strike the back row standing, the rest down; Live wood two pins knocking with a spark; Dead wood two grey pins; Front line the front two down under three standing. Strike chain and Home rack are round 2's picks. Three looks to compare: In the game now, Pins' look on the floor (standing on the shop's wood floor, as the pins are sold), Pins' look on the tag.
+
 ## In the game (3 December, merged)
 Shaded objects are the game's gear art everywhere gear shows: the shop's tag (26 pixels), Your rack, the shop and rack strips, callouts and Run over (22), the Brake button (33) and the prize counter (40). `GEARART` in `labs/advancing-ten-pin/index.html` holds the same drawing code and drawings as `labs/gear-art/`; the eleven flagged pieces still use their round-1 drawing until Josh picks in round 2, then their `ART` entries change in both places. Conditions keep their glyphs. Checks in `tools/longer-run-test.js`.
