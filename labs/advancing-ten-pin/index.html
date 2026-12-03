@@ -922,7 +922,7 @@ body.coaching .tipline{display:none}
   <canvas class="clawcase" id="clawCase" role="img" aria-label="A claw machine with three prizes on stands, seen from the front"></canvas>
   <div class="deck" id="clawDeck" hidden><div class="rackmap" id="clawMap"></div></div>
   <div class="strip" id="clawMsg" aria-live="polite"></div>
-  <div class="row"><button id="clawShake" type="button">Shake</button><button class="main" id="clawGo" type="button" disabled>Grab</button></div>
+  <div class="row"><button id="clawShake" type="button">New prizes</button><button class="main" id="clawGo" type="button" disabled>Grab</button></div>
 </div></div>
 <div class="sheet" id="over" hidden><div class="box eg">
   <div class="shead"><h2 id="overTitle"></h2><b class="chip" id="overCash"></b></div>
@@ -1917,7 +1917,9 @@ function clawStep(dt){if(!CL)return;CL.t+=dt;const C=run.claw,k=CL.claw,G=900;k.
   const fall=it=>{if(it.rest)return;it.vy+=G*dt;it.y-=it.vy*dt;if(!it.out&&it.y<=CPH){it.y=CPH;if(it.vy>90)it.vy=-it.vy*.32;else{it.vy=0;it.rest=true;}}};
   const go=(key,to,sp)=>{const d=to-k[key],st=Math.sign(d)*Math.min(sp,Math.abs(d));k[key]+=st;if(key==='x')k.vx=Math.sign(d);if(key==='z')k.vz=Math.sign(d);return k[key]===to;};
   if(CL.mode==='fall'){CL.items.forEach(fall);if(CL.items.every(it=>it.rest)){CL.mode='idle';clawUI();}}
-  else if(CL.mode==='shake'){CL.shake=Math.max(0,CL.shake-dt);CL.items.forEach(it=>{it.y+=360*dt;});if(CL.items.every(it=>it.y>200)){CL.items=CL.next;CL.next=null;CL.mode='fall';}}
+  // New prizes (3 December, was Shake): the case jolts, the old three drop through their stands and out of sight, then the new three fall in from the top
+  else if(CL.mode==='shake'){CL.shake=Math.max(0,CL.shake-dt);CL.st=(CL.st||0)+dt;if(CL.st>.32)CL.items.forEach(it=>{it.vy+=G*dt;it.y-=it.vy*dt;});
+    if(CL.items.every(it=>it.y<-it.h-70)){CL.items=CL.next;CL.next=null;CL.mode='fall';CL.st=0;}}
   else if(CL.mode==='grab'){const it=CL.target,sp=120*dt;
     if(CL.phase==='move'){if(go('x',it.x,sp))CL.phase='deep';}
     else if(CL.phase==='deep'){if(go('z',it.z,sp/120))CL.phase='down';}
@@ -1970,11 +1972,11 @@ function clawDraw(){const cv=$('clawCase');if(!CL||cv.hidden)return;
   clip(L+5,CTOP,Rt-L-10,FYF-CTOP);
   // the three stands, each with its prize's name tag; the picked one is lit from above and its tag turns gold
   const idle=CL.mode==='idle'&&!took,seli=idle?CL.sel:null;
-  CL.items.forEach((it,i)=>{if(it.out)return;const cx=zx(it.x,it.z),fy=zy(it.z),on=i===seli;
+  CL.items.forEach((it,i)=>{const cx=zx(it.x,it.z),fy=zy(it.z),on=i===seli;   // stands stay while their prizes drop through
     if(on){const a=.16+.04*Math.sin(CL.t*5);poly(`rgba(255,226,150,${a.toFixed(3)})`,[[cx-9,ry+2],[cx+9,ry+2],[cx+26,fy],[cx-26,fy]]);}
     ell('rgba(0,0,0,.35)',cx+2,fy+2,24,7);ell(on?'#8a5a1a':'#2a1a10',cx,fy,22,6.5);R(on?'#8a5a1a':'#2a1a10',cx-22,fy-CPH,44,CPH);ell(on?'#ffd866':'#5a3a22',cx,fy-CPH,22,6.5);ell(on?'#c88a28':'#3a2416',cx,fy-CPH,19,5);});
   // prizes, back to front, with the claw drawn at its own depth among them
-  const draw=it=>{const x=Math.round(zx(it.x,it.z)-it.w/2),y=Math.round(zy(it.z)-it.y*zs(it.z)-it.h);img(it.art,x,y,it.w,it.h);};
+  const draw=it=>{const x=Math.round(zx(it.x,it.z)-it.w/2),y=Math.round(zy(it.z)-it.y*zs(it.z)-it.h);if(CL.mode==='shake'){const top=zy(it.z)-CPH*zs(it.z);clip(L+5,CTOP,Rt-L-10,top-CTOP);img(it.art,x,y,it.w,it.h);q.restore();}else img(it.art,x,y,it.w,it.h);};   // shaken out: a prize sinks into its stand
   const claw=()=>{const cy=Math.round(zy(kz)-(CASEH-k.drop)*ks),cx=Math.round(kx),o=k.open*6*ks,hw=Math.max(4,Math.round(8*ks)),pl=Math.round(15*ks);
     R('#c8c0b0',cx,ry+1,1,cy-ry-1);R('#8a8478',cx+1,ry+1,1,cy-ry-1);                       // the cable
     R('#6b4a2a',cx-7,ry-4,15,5);R('#e8a020',cx-6,ry-4,13,2);                                  // the carriage on the rail
@@ -2000,7 +2002,7 @@ function clawDraw(){const cv=$('clawCase');if(!CL||cv.hidden)return;
   R('#2a160e',L-4,LY+12,Rt-L+4,8);R('#5a3420',L-4,LY+19,Rt-L+4,1);
   const jx2=74+(k.vx||0)*4,jy=LY+2-(k.vz||0)*2;ell('#2a160e',74,LY+8,7,2.5);R('#6a6a72',jx2-1,jy+3,3,LY+8-jy-3);ell('#d83a2a',jx2+.5,jy+1,5,4);R('#ff8a6a',jx2-2,jy-1,2,2);
   const spent=C.shook||took;R('#2a160e',112,LY+2,24,9);R(spent?'#3a2014':'#4a0e08',113,LY+3,22,7);T(spent?'0':'1',124,LY+6.6,8,'b',spent?'#6a3a20':'#ff5a3a');
-  T('SHAKE',124,LY+15.6,7,'d',spent?'#7a5a30':'#ffd866');
+  T('NEW',124,LY+15.6,7,'d',spent?'#7a5a30':'#ffd866');
   ell('#7a7a80',170,LY+7,8,3);ell('#d8d8e0',170,LY+5.5,7,2.5);ell('#ffffff',168,LY+5,2,1);
   // the lower cabinet: the prize tray, where your prize lands; a card taped to the cabinet; the coin door
   const [dx,dy,dw,dh]=TRAY,lit=CL.landT!=null?Math.max(0,1-(CL.t-CL.landT)/.7):0;R(lit>0?'#ffd866':'#2a160e',dx-3,dy-3,dw+6,dh+6);R(lit>0?'#e8a020':'#4a2414',dx-2,dy-2,dw+4,dh+4);R('#0a0604',dx,dy,dw,dh);
@@ -3978,7 +3980,7 @@ const COACH=[
   {id:'nextball',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=2&&inAim()&&!$('next').hidden,el:()=>elR('next'),say:'Hold this to see where the pins will stand next ball.',done:()=>NHOLD||g.mode!=='aim',pass:true},
   // the boss, the prize counter, the end
   {id:'intro',float:true,at:()=>onSheet('intro'),el:()=>elR('introRule'),say:'Boss game: this rule holds all game.',done:'next'},
-  {id:'claw',float:true,at:()=>onSheet('claw')&&CL&&CL.mode==='idle'&&!run.claw.took,el:()=>elR($('claw').firstElementChild),cap:'top',say:'A free prize. Tap one, then Grab. Shake swaps all three, once.',done:()=>!!run.claw.took||CL&&CL.mode!=='idle'},
+  {id:'claw',float:true,at:()=>onSheet('claw')&&CL&&CL.mode==='idle'&&!run.claw.took,el:()=>elR($('claw').firstElementChild),cap:'top',say:'A free prize. Tap one, then Grab. New prizes swaps all three, once.',done:()=>!!run.claw.took||CL&&CL.mode!=='idle'},
   {id:'over',float:true,last:true,at:()=>onSheet('over'),el:()=>elR('again'),say:'Lose a game and the run ends. Start a new run from here.',done:'next'},
   {id:'end',at:()=>run.game>=3&&inAim()&&!(ballNo()===1&&g.toastT>0),el:()=>null,say:'That’s the tour. Tap anything to read what it does. Good luck.',done:'next'},
 ];

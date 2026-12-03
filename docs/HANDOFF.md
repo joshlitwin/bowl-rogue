@@ -24,6 +24,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
+## New prizes at the counter (3 December; merged)
+Shake is now **New prizes** (button, ledge sign NEW, tip). Pressing it jolts the case, the old three sink through their stands and out of sight, then the new three fall in from the top. Still once per case. Josh said Shake wasn't clear and wanted old items to fall away and new ones come down.
+
 ## Throw cancel and Menu (3 December; merged)
 - With the needle live (after READY), a small × left of THROW goes back to aiming without throwing, as a touch on the lane already did (`#unready`). The throw itself is unchanged.
 - Your rack has **Menu**: saves the run where it stands and opens the cover, which offers Continue. `node tools/controls-test.js`.
