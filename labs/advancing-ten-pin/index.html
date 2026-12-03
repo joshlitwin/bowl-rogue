@@ -482,6 +482,15 @@ img.gl.boss{box-shadow:0 0 0 1px #2a160e,0 0 0 2px var(--go)}
 .toast.wrap b{display:block;font-family:var(--body);font-size:14px;line-height:1.3;color:var(--chalk);margin-top:4px}
 /* boss intro: the boss's name, a moving picture of what it does, its rule in one line */
 #intro .box{gap:10px}
+/* the run length, picked at the start of a run (3 December): each choice shows its games, boss games in red */
+#lenOpts{display:flex;flex-direction:column;gap:8px}
+#lenOpts button{display:grid;grid-template-columns:34px 1fr;row-gap:6px;column-gap:10px;align-items:center;padding:10px 12px;border-radius:8px;border:2px solid var(--dim);background:transparent;text-align:left}
+#lenOpts button.on{border-color:var(--accent)}
+#lenOpts b{grid-row:1/3;font:400 36px/1 var(--display);color:var(--chalk);text-align:center}
+#lenOpts span{font:400 17px/1 var(--display)}
+#lenOpts i{display:flex;flex-wrap:wrap;gap:2px;row-gap:3px}
+#lenOpts u{display:block;width:5px;height:9px;background:#8a6a50;border-radius:1px}
+#lenOpts u.bs{background:#ff6a3c;margin-right:4px}
 .bosspic{position:relative;flex:none;height:210px;border-radius:6px;border:2px solid var(--ink);background:#1d100a;overflow:hidden}
 .bosspic canvas{position:absolute;left:0;top:0;border-radius:0}
 #introRule{height:auto;min-height:58px}
@@ -943,6 +952,9 @@ body.coaching .tipline{display:none}
   <div class="deck" id="shopDeck"><div class="rackmap" id="shopMap"></div><div class="shelf" id="shopGear"></div><div class="pinfo" id="shopInfo" hidden aria-live="polite"></div></div>
   <div class="row"><button id="shopNew" type="button">New run</button><button class="main" id="shopNext" type="button"></button></div>
 </div></div>
+<div class="sheet" id="lenSheet" hidden><div class="box">
+  <h2>New run</h2><div id="lenOpts"></div><div class="row"><button id="lenBack" type="button">Back</button></div>
+</div></div>
 <div class="sheet" id="rackSheet" hidden><div class="box">
   <div class="shead"><h2 id="rackTitle"></h2><button id="rackTips" type="button">Tips again</button><button id="rackAll" type="button">Lab pieces</button><b class="chip" id="rackCash"></b></div>
   <div class="bgrid"><div id="rackGrid"></div><div class="shelf" id="rackGear"></div></div>
@@ -1127,7 +1139,7 @@ const ptOf=p=>PT[p.item.t]||{};
 // slip: holds its row two balls, then advances one. slow: never advances, but doubles only every second ball. limit: never advances; the shop and prize counter stop offering Anchors at three.
 const PINSQ=(()=>{try{return new URLSearchParams(location.search).get('pins')==='new';}catch(e){return false;}})();   // the Pin families lab: its own save, no records, the whole shop
 // the longer run (2 December, Pin families lab only): ?pins=new&len=6 or &len=8 plays six or eight levels (bosses) instead of four
-const LENQ=(()=>{if(!PINSQ)return 4;try{const n=+new URLSearchParams(location.search).get('len');return n===6||n===8?n:4;}catch(e){return 4;}})();
+const LENQ=(()=>{try{const n=+new URLSearchParams(location.search).get('len');return n===6||n===8?n:4;}catch(e){return 4;}})();
 const MEMO=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('memo');if(v===null)v=localStorage.getItem('advten-memo');}catch(e){}return new Set(String(v||'').split(',').filter(k=>['hold','start','always','back'].includes(k)));})();
 let TAGT=0,TAGP=false,THOLD=false;
 const ANCHORQ=(()=>{try{const a=new URLSearchParams(location.search).get('anchor');return['slip','slow','limit'].includes(a)?a:null;}catch(e){return null;}})();
@@ -1562,8 +1574,8 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   if(cleared&&!strike)run.rack.forEach(it=>{if(it.t==='sweep'){m+=it.lv;notes.push('Sweeper +'+it.lv);}});
   if(strike)run.rack.forEach(it=>{if(it.t==='crown'){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
-function newRun(){setRunLen(LENQ);if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
-  run={rs,n:runNo,anchor:ANCHORQ||undefined,fam:PINSQ?1:undefined,len:LENQ>4?LENQ:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage='rec';fx=null;setChrome('rec');startGame();}
+function newRun(n){const L=setRunLen(PINSQ||TUT||typeof KIT!=='undefined'&&KIT?LENQ:n||LENQ);if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+  run={rs,n:runNo,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT)?1:undefined,len:L>4?L:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage='rec';fx=null;setChrome('rec');startGame();}
 function tgtOf(i){return TARGETS[i];}
 function startGame(){run.target=tgtOf(run.game);if(MEMO.has('start'))TAGP=true;run.tips=0;
   if(OPT.layout&&run.game>0)run.layout=run.nextLayout||randLayout();run.nextLayout=null;run.layoutPaid=0;
@@ -2055,7 +2067,7 @@ function showOver(){const E=run.end,first=!E.shown,box=$('over').firstElementChi
   // records (this run's figure, the best under it; a new best is lit), or what the tapped piece does
   const m=$('overMsg'),pr=E.prog,any=osel!==null||!!ogsel||!!oprog;m.className='info rv';m.dataset.at=1500;m.hidden=!any&&!pr;
   m.innerHTML=osel!==null?pinInfo(osel):ogsel?gearInfo(ogsel):oprog==='next'?pipInfo(pr):oprog==='more'?`<div><h3>Also new<small>${nz(pr.fresh.length)} pieces</small></h3><p>${pr.fresh.slice(3).map(pieceName).join(' · ')}</p></div>`:oprog?pieceInfo(oprog)
-    :pr?`<div class="recs" id="overRec" role="img" aria-label="Game ${pr.this.game}, best ${PROG.rec.game}. Best ball ${pr.this.ball}, best ${PROG.rec.ball}. Run total ${pr.this.run}, best ${PROG.rec.run}.">${[['game','Game'],['ball','Ball'],['run','Run']].map(([k,l])=>`<span class="${pr.nb[k]?'new':''}"><i class="lb">${l}</i><b>${pr.this[k]}</b><em>${pr.nb[k]?'Best':nz('best '+pr.was[k])}</em></span>`).join('')}</div>`:'';
+    :pr?`<div class="recs" id="overRec" role="img" aria-label="Game ${pr.this.game}, best ${recOf(PROG,run.len||4).game}. Best ball ${pr.this.ball}, best ${recOf(PROG,run.len||4).ball}. Run total ${pr.this.run}, best ${recOf(PROG,run.len||4).run}.">${[['game','Game'],['ball','Ball'],['run','Run']].map(([k,l])=>`<span class="${pr.nb[k]?'new':''}"><i class="lb">${l}</i><b>${pr.this[k]}</b><em>${pr.nb[k]?'Best':nz('best '+pr.was[k])}</em></span>`).join('')}</div>`:'';
   overProg(pr);const P=$('overProg');if(osel!==null||ogsel)P.hidden=true;P.classList.add('rv');P.dataset.at=1600;
   const T=$('overTrack');T.className='lvls rv';T.dataset.at=1700;T.hidden=any;   // a readout can run to several lines: the pips make room for it
   if(E.won)egTrack(T,TARGETS.length,null);else egTrack(T,null,run.game);
@@ -3856,19 +3868,21 @@ function pipSrc(P){const n=o=>Object.keys(o||{}).length,t=P.tot||{};return{met:n
   pts:psteps(t.pts||0,PSTEP.pts),pins:psteps(t.pins||0,PSTEP.pins),strikes:psteps(t.strikes||0,PSTEP.strikes),cash:psteps(t.cash||0,PSTEP.cash)};}
 const pipsOf=P=>Object.values(pipSrc(P)).reduce((a,b)=>a+b,0);
 // a milestone, kept the moment it happens (the boss wall lights mid-run); a run's own totals wait for its end
-function progMark(kind,k){if(run&&(run.kit||run.fam)||PROG[kind][k])return;PROG[kind][k]=1;progSave();}
+function progMark(kind,k){if(run&&(run.kit||run.fam&&PINSQ)||PROG[kind][k])return;PROG[kind][k]=1;progSave();}
 function runTot(){return run.tot||(run.tot={pts:0,pins:0,strikes:0,cash:0,best:0,balls:0});}
 // the end of a run (lost, won, or dropped with New run): its totals and records go in, and any pieces they pay for open
-function progCommit(r,won){if(!r||r.done)return null;if(r.kit||r.fam){r.done=true;return null;}r.done=true;const t=r.tot||{},P=PROG,src0=r.p0||pipSrc(P);
+function progCommit(r,won){if(!r||r.done)return null;if(r.kit||r.fam&&PINSQ){r.done=true;return null;}r.done=true;const t=r.tot||{},P=PROG,src0=r.p0||pipSrc(P);
   for(const k of ['pts','pins','strikes','cash'])P.tot[k]+=Math.max(0,t[k]||0);P.runs++;if(won)P.wins++;
-  const reached=won?TARGETS.length:r.game+1,nb={game:reached>P.rec.game,ball:(t.best||0)>P.rec.ball,run:(t.pts||0)>P.rec.run};   // records never go below 0
-  const was=Object.assign({},P.rec);P.rec={game:Math.max(P.rec.game,reached),ball:Math.max(P.rec.ball,t.best||0),run:Math.max(P.rec.run,t.pts||0)};
+  const len=r.len||4,R=recOf(P,len),reached=won?TARGETS.length:r.game+1,nb={game:reached>R.game,ball:(t.best||0)>R.ball,run:(t.pts||0)>R.run};   // records never go below 0; each run length keeps its own
+  const was=Object.assign({},R),nr={game:Math.max(R.game,reached),ball:Math.max(R.ball,t.best||0),run:Math.max(R.run,t.pts||0)};if(len>4)P.recs[len]=nr;else P.rec=nr;
   const src=pipSrc(P),pips=pipsOf(P),fresh=[];while(P.open<TRACK.length&&spent(P.open+1)<=pips){fresh.push(TRACK[P.open]);P.open++;}
   progSave();const got={};for(const k in src)if(src[k]>(src0[k]||0))got[k]=src[k]-(src0[k]||0);
   return{fresh,nb,was,this:{game:reached,ball:Math.max(0,t.best||0),run:Math.max(0,t.pts||0)},got,gained:Object.values(got).reduce((a,b)=>a+b,0),have:pips-spent(P.open),need:P.open<TRACK.length?tcost(P.open):0};}
-// the shop's pools (null: everything), used by every roll and by the trays
-function gate(){if(progAll()||famRun())return null;const of=(kind,keys)=>keys.filter(k=>isOpen(kind,k));
-  return{pow:of('pow',Object.keys(POWERS)),pin:of('pin',Object.keys(PINS)),ball:of('ball',Object.keys(BALLOFFERS)),gear:of('gear',Object.keys(GEAR)),reroll:isOpen('shop','reroll')};}
+// records for a run length: four bosses keep P.rec (as before 3 December); six and eight keep their own in P.recs
+function recOf(P,n){if(!(n>4))return P.rec;P.recs=P.recs||{};return P.recs[n]=Object.assign({game:0,ball:0,run:0},P.recs[n]);}
+// the shop's pools (null: everything), used by every roll and by the trays. The new pins are open from the start (3 December: the families are the main game); the rest follow the track
+function gate(){if(progAll()||famRun()&&PINSQ)return null;const of=(kind,keys)=>keys.filter(k=>isOpen(kind,k));
+  return{pow:of('pow',Object.keys(POWERS)),pin:Object.keys(PINS).filter(k=>PINS[k].fam||isOpen('pin',k)),ball:of('ball',Object.keys(BALLOFFERS)),gear:of('gear',Object.keys(GEAR)),reroll:isOpen('shop','reroll')};}
 function tipsShopVisit(){if(TIPS.off)return;TIPS.shops++;tipsSave();}
 // All pieces, in the rack sheet's header: opens the whole shop from the next roll on (Reroll, or the next shop); progress keeps counting underneath
 function allBtn(){const b=$('rackAll');b.parentNode.classList.toggle('two',!TIPS.off);b.setAttribute('aria-label','Lab pieces: switch them on or off');}
@@ -3912,10 +3926,10 @@ function loadRun(){let d=null;try{d=JSON.parse(localStorage.getItem(SAVE)||'null
 let newAsk=false;
 // New run from the shop: the same second-tap confirm
 let shopNewAsk=false;
-$('shopNew').addEventListener('click',e=>{const b=e.currentTarget;if(!shopNewAsk){shopNewAsk=true;b.textContent='Drop run?';b.classList.add('ask');return;}shopNewAsk=false;b.textContent='New run';b.classList.remove('ask');$('shop').hidden=true;newRun();});
+$('shopNew').addEventListener('click',e=>{const b=e.currentTarget;if(!shopNewAsk){shopNewAsk=true;b.textContent='Drop run?';b.classList.add('ask');return;}shopNewAsk=false;b.textContent='New run';b.classList.remove('ask');if(lenPickOn())askRun(true);else{$('shop').hidden=true;newRun();}});
 // ?new=1 (New run on the cover): drop the save first, then take the flag off the URL so a reload doesn't drop the next run
 if(new URLSearchParams(location.search).get('new')==='1'){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.run&&d.run.tot&&d.run.tot.balls)progCommit(d.run,false);}catch(e){}clearSave();try{const u=new URL(location.href);u.searchParams.delete('new');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(e){}}
-$('rackNew').addEventListener('click',e=>{if(!newAsk){newAsk=true;e.currentTarget.textContent='Drop this run?';return;}newAsk=false;e.currentTarget.textContent='New run';$('rackSheet').hidden=true;newRun();});
+$('rackNew').addEventListener('click',e=>{if(!newAsk){newAsk=true;e.currentTarget.textContent='Drop this run?';return;}newAsk=false;e.currentTarget.textContent='New run';$('rackSheet').hidden=true;askRun(true);});
 // ---------- the walkthrough (tutorial mode, ?tutorial=1; the cover's Tutorial button): a coach that dims the screen around one thing, says one short line
 // about it, and moves on when you do that thing (or tap Next, for things only to look at). Steps run in order through the first run, each waiting
 // for its moment (a screen, a ball, a pin on the front row...). Taught by doing: the throw in three steps on ball 1, the bend and start on balls 2 and 3,
@@ -4028,7 +4042,17 @@ coachLoad();
 (function coachLoop(){try{coachStep();}catch(e){console.error(e);}requestAnimationFrame(coachLoop);})();
 // ?memo=back: Your rack opens on coming back to a run
 function memoBack(){if(MEMO.has('back')&&run.rack.some(it=>it.t!=='plain'))setTimeout(()=>{if(g.mode==='aim'&&!document.querySelector('.sheet:not([hidden])'))openBuild();},350);}
-if(!loadRun())newRun();else memoBack();
+// the run length (3 December): the main game asks at the start of every run; the lab, the walkthrough, a build attempt, ?len= and the bots don't
+const LEN_KEY='advten-len';
+function lenPickOn(){return !PINSQ&&!TUT&&!KIT&&!BOTPAGE&&!TQ.get('len');}
+function lenLast(){let d=4;try{d=+localStorage.getItem(LEN_KEY)||4;}catch(e){}return TGTS[d]?d:4;}
+function askRun(back){if(!lenPickOn())return newRun();const d=lenLast();
+  $('lenOpts').innerHTML=[4,6,8].map(n=>`<button type="button" data-n="${n}" class="${n===d?'on':''}" aria-label="${n} bosses, ${n*3} games"><b>${n}</b><span>bosses</span><i>${Array.from({length:n*3},(_,j)=>`<u class="${j%3===2?'bs':''}"></u>`).join('')}</i></button>`).join('');
+  $('lenBack').hidden=!back;$('lenSheet').hidden=false;}
+$('lenOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;try{localStorage.setItem(LEN_KEY,n);}catch(x){}
+  $('lenSheet').hidden=true;$('shop').hidden=true;$('rackSheet').hidden=true;newRun(n);});
+$('lenBack').addEventListener('click',()=>{$('lenSheet').hidden=true;});
+if(!loadRun()){newRun(lenPickOn()?lenLast():undefined);if(lenPickOn())askRun(false);}else memoBack();
 fit();requestAnimationFrame(loop);
 // one live tab: the newest tab to open the game takes the run; any older tab stops saving and asks to be reloaded, so two tabs can't preview a reroll or a throw
 var LOCKED=false;const TAB=Math.random().toString(36).slice(2);

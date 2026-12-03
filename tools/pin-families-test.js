@@ -43,7 +43,7 @@ function ok(name,exp,got){n++;const pass=JSON.stringify(exp)===JSON.stringify(go
   ok('a pin card carries its tier (uncommon and rare a gem, rare the shine); the readout names the tier',[true,true],J(`(()=>{rollOffers();run.pinOffers[0]=Object.assign(run.pinOffers[0],{t:'encore',name:PINS.encore.name});composeOffers();showShop();const b=document.querySelector('#shopList .offer.pin');return[/\\br-r\\b/.test(b.className)&&!!b.querySelector('.tier.t-r')&&!!b.querySelector('.shine'),/Common|Uncommon|Rare/.test(itemInfo({t:run.pinOffers[0].t,lv:1,pw:[]}))];})()`));
   ok('a lab run writes no records',0,J(`(()=>{const r0=PROG.runs;progCommit(run,false);return PROG.runs-r0;})()`));
   const plain=open('');await wait(300);const K=s=>JSON.parse(plain.ev('JSON.stringify('+s+')'));
-  ok('the game without ?pins=new never offers a new pin',false,K(`(()=>{for(let i=0;i<800;i++){rollPins();if(run.pinOffers.some(o=>PINS[o.t].fam))return true;}return false;})()`));
-  ok('the game without ?pins=new shows no tier gem',0,K(`(()=>{rollOffers();showShop();return document.querySelectorAll('#shopList .tier').length;})()`));
+  ok('since 3 December the main game (no ?pins=new) offers the new pins too',true,K(`(()=>{for(let i=0;i<800;i++){rollPins();if(run.pinOffers.some(o=>PINS[o.t].fam))return true;}return false;})()`));
+  ok('the main game\'s run is a family run',true,K('!!run.fam'));
   ok('no page errors',0,errs.length);if(errs.length)console.log(errs[0]);
   console.log(`\n${n} checks, ${bad} failed`);process.exit(bad?1:0);})();

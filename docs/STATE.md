@@ -7,6 +7,8 @@ Last updated 28 November 2026 (evening). Everything up to that date, in the orde
 ## What the game is now
 Temperance Lanes is a ten-pin roguelike on a board that never resets. Standing pins advance toward the bowler and grow in value; fallen pins come back at the back; a pin past the red line costs its value. A run is four levels of Open play, League game and Match play (a boss). Your ten pins keep their type and each holds three powers. A shop between games sells pins, powers, balls and gear. Progress carries from run to run (a starter shop that opens up, records, a boss wall).
 
+**Since 3 December the Pin families are the main game.** Every main-game run sells the fifteen new pins (offers drawn by tier) and starts by asking four, six or eight bosses (12, 18 or 24 games; last pick lit; `?len=6`/`8` skips the question). The new pins are open from the first shop; the other pieces still open along the track. Records are kept per run length (four bosses keeps the old ones). The walkthrough and build attempts stay classic. `?pins=new` still opens the old lab and its own saves.
+
 Since 29 November the Pieces Lab is the game (merged to main that day):
 
 | Page | What it is |

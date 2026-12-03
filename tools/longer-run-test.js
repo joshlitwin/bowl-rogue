@@ -12,7 +12,7 @@ const winNow="run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99
   {const e=open('?pins=new');await wait(250);const J=e.J;
     ok('the lab without len is four levels, as before',J("TARGETS.length===12&&run.bosses.length===4&&run.looks.length===4&&TARGETS[11]===480&&!run.len&&SAVE==='advten-fam-save'"));}
   {const e=open('?len=8');await wait(250);
-    ok('len outside the Pin families lab changes nothing',e.J("TARGETS.length===12&&run.bosses.length===4&&SAVE==='advten-save'"));}
+    ok('len=8 in the main game (as the picker would set it): 24 games, eight bosses, the main save',e.J("TARGETS.length===24&&run.bosses.length===8&&run.len===8&&run.fam===1&&SAVE==='advten-save'"));}
   for(const L of [6,8]){const e=open('?pins=new&len='+L);await wait(250);const J=e.J;
     ok(`len=${L}: ${L*3} games, the first twelve targets as in the four-level run, then climbing`,J(`TARGETS.length===${L*3}&&TARGETS.slice(0,12).join()==='70,85,90,115,135,140,200,250,260,320,400,480'&&TARGETS.every((t,i)=>!i||t>TARGETS[i-1])`),J('TARGETS'));
     let good=true;const seen=[];for(let i=0;i<40;i++){const b=J('(newRun(),run.bosses)');seen.push(b);
