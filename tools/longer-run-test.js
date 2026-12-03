@@ -65,5 +65,9 @@ const winNow="run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99
     ok('a won game shows WON with the game, the score and the target',J("$('gameWon').classList.contains('on')&&/Won/.test($('gameWon').textContent)&&$('gameWon').textContent.includes('44')&&$('gameWon').textContent.includes(kindName(run.game))"));
     e("$('gameWon').click();");ok('a tap on it brings the card on the next frame',J('g.endWait>0&&g.endWait<.01'));
     e("g.endWait=0;endGame();");ok('the card is up and WON is gone',J("!$('gameWon').classList.contains('on')&&!$('win').hidden"));}
+  // gear art (3 December): every piece of gear is drawn from the shaded objects, at the size asked
+  {const e=open('');await wait(250);
+    ok('every piece of gear has its shaded drawing',e.J("Object.keys(GEAR).every(k=>GEARART.has(k))"));
+    ok('the drawing comes at the size asked (22, 26, 33, 40)',e.J("[22,26,33,40].every(n=>{const c=GEARART.draw('bell',n);return c.width===n&&c.height===n;})"));}
   ok('no page errors',errs.length===0,errs.slice(0,2));
   console.log(`\n${n} checks, ${fails} failed`);process.exit(fails?1:0);})();

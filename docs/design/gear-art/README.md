@@ -25,5 +25,5 @@ The eleven flagged pieces, each as round 1's drawing and two new takes; tap to s
 - Live wood / Dead wood, as pairs: Pins clacking / Pins slumped; Living log / Dead log.
 - Front line: Front row down from above; Two pins down on the line.
 
-## Then
-The picked drawings go into the game: the shop's gear tag (art beside the name, as the balls are), Your rack's gear row, callouts, the prize counter and Run over.
+## In the game (3 December, merged)
+Shaded objects are the game's gear art everywhere gear shows: the shop's tag (26 pixels), Your rack, the shop and rack strips, callouts and Run over (22), the Brake button (33) and the prize counter (40). `GEARART` in `labs/advancing-ten-pin/index.html` holds the same drawing code and drawings as `labs/gear-art/`; the eleven flagged pieces still use their round-1 drawing until Josh picks in round 2, then their `ART` entries change in both places. Conditions keep their glyphs. Checks in `tools/longer-run-test.js`.
