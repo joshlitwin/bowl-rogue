@@ -1,0 +1,55 @@
+// The Level up lab (?lv=on, 3 December; docs/design/full-rack/): a copy of a pin dropped on a pin of its type levels it, to level 3.
+// Through the page's code under jsdom; real touch is not exercised.
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');let n=0,fails=0;
+const ok=(name,c,x)=>{n++;console.log((c?'ok   ':'FAIL ')+name+(x!==undefined&&!c?'  '+JSON.stringify(x):''));if(!c)fails++;};
+const open=q=>{const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e).slice(0,300)));
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/bowl-rogue/labs/advancing-ten-pin/'+q});return{ev:s=>dom.window.eval(s),errs};};
+const SHOP=`(()=>{if(!$('intro').hidden)$('introGo').click();run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99];endGame();$('winNext').click();if(!$('claw').hidden){$('claw').hidden=true;CL=null;showShop();}
+  pending=null;sel=null;REPL=null;run.cash=99;run.rack[4]=Object.assign(newItem('twin'),{pw:['quick']});
+  run.pinOffers=['twin','twin','echo'].map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();showShop();})()`;
+const tapOffer=i=>`document.querySelector('#shop .offer[data-oi="${i}"]').click()`;
+setTimeout(()=>{
+  {const {ev,errs}=open('?lv=on');
+    ok('the lab keeps its own save and marks the run',ev("SAVE==='advten-lv-save'&&run.lvl===1&&LVQ"));
+    ev(SHOP);
+    ok('an offer of a pin you have carries the up-arrow; one you lack does not',ev("!!document.querySelector('#shop .offer[data-oi=\"0\"] .lvup')&&!document.querySelector('#shop .offer[data-oi=\"2\"] .lvup')"));
+    ok('its label says it levels the one you have',/Levels up/.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
+    ev(tapOffer(0));ev("shopTap(4)");
+    ok('dropping it on the Twin asks first: Level up, showing the level 2 rule',ev("run.rack[4].lv===1&&!!$('shopRepl')&&$('shopRepl').textContent==='Level up'&&/up to 24/.test($('shopInfo').textContent)&&/L2/.test($('shopInfo').textContent)"));
+    ev("$('shopRepl').click()");
+    ok('Level up: level 2, paid, the powers kept, logged',ev("run.rack[4].lv===2&&run.rack[4].t==='twin'&&run.rack[4].pw.join()==='quick'&&run.cash===99-PINS.twin.cost&&run.seen.some(x=>/levelled Twin pin to L2/.test(x))"));
+    ok('the readout title shows L2',ev("sel=4;showShop();/L2/.test($('shopInfo').querySelector('h3').textContent)"));
+    ev("sel=null;"+tapOffer(1));ev("shopTap(4)");ev("$('shopRepl').click()");
+    ok('a second copy: level 3',ev("run.rack[4].lv===3"));
+    ev("run.pinOffers.push({kind:'pin',t:'twin',name:'Twin pin',text:'',cost:4,bought:false});composeOffers();sel=null;showShop()");
+    ok('at level 3 the offer has no up-arrow',ev("!document.querySelector('#shop .offer[data-oi=\"3\"] .lvup')"));
+    ev(tapOffer(3));ev("shopTap(4)");
+    ok('at level 3 a drop only reads the pin: no Level up, no Replace, nothing paid',ev("run.rack[4].lv===3&&!$('shopRepl')&&pending&&pending.t==='twin'"));
+    ev("pending=null;sel=null;showShop()");
+    ok('a copy on a different pin still asks Replace',ev("(()=>{run.rack[2]=newItem('glass');pending=run.offers[2];shopTap(2);return $('shopRepl')&&$('shopRepl').textContent==='Replace';})()"));
+    ev("pending=null;REPL=null;sel=null;showShop()");
+    ok('the level is saved and read back',ev("(()=>{saveRun('shop');const d=JSON.parse(localStorage.getItem('advten-lv-save'));return d.run.rack[4].lv===3;})()"));
+    ok('a level run keeps no records',ev("progCommit(Object.assign({},run,{done:false,tot:{pts:5000,best:900,balls:9}}),false)===null"));
+    // rules
+    ev(`var P=(c,k,v,t,lv)=>mkPin(c,k,v,{t:t||'plain',lv:lv||1,pw:[]});BOSS=null;run.cond=null;run.conds={};run.gear={};
+      var sc=(F,L,ctx)=>{F.forEach(p=>p.down=true);return scoreAdv(F,L,{},Object.assign({ball:3,max:10},ctx||{}));};`);
+    ok('Runner grows ×5 at level 2, ×6 at 3; Glass ×4; Anchor ×3; Pegged ×3',ev("grow(P(0,1,2,'runner',2),2)===10&&grow(P(0,1,2,'runner',3),2)===12&&grow(P(0,1,2,'glass',2),1)===8&&grow(P(0,1,2,'anchor',2),1)===6&&grow(P(0,1,2,'peg',2),1)===6&&grow(P(0,1,2,'runner',1),2)===8"));
+    ok('Kingpin: up to +60 at level 2',ev("(()=>{const L=[0,1,2,3,4,5,6].map(i=>P(i-3,0,16));return sc([P(0,2,1,'king',2)],L).notes.includes('Kingpin +60')&&sc([P(0,2,1,'king',1)],L.map(p=>P(p.c,0,16))).notes.includes('Kingpin +40');})()"));
+    ok('Crown at level 2 counts as two',ev("(()=>{const r=sc([P(0,LK(),1,'crown',2),P(1,0,1)],[]);return r.strike&&r.notes.includes('Crown +2×');})()"));
+    ok('Encore at level 3 pays from ball 6',ev("(()=>{const a=sc([P(0,1,4,'encore',3)],[P(2,0,1)],{ball:6}).notes.some(x=>/Encore/.test(x)),b=sc([P(0,1,4,'encore',1)],[P(2,0,1)],{ball:6}).notes.some(x=>/Encore/.test(x));return a&&!b;})()"));
+    ok('Sleeper at level 3: its strike scores 2× more',ev("(()=>{const r=sc([P(0,1,2)],[P(1,1,1,'sleeper',3)]);return r.strike&&r.notes.includes('Sleeper +2×');})()"));
+    ok('Crowd at level 3: +1½ a pin, up to +12',ev("(()=>{const L=[0,1,2,3,4,5,6,7].map(i=>P(i-3,0,1));L.push(P(3,1,1,'crowd',3));return sc([P(0,2,1)],L).notes.includes('Crowd +12');})()"));
+    ok('Burner at level 2: ×3',ev("(()=>{g.burnt=null;return famMult([P(0,1,1,'burner',2)],{},[])===2;})()"));
+    ok('Veteran, Trophy, Grudge, Furnace caps +2 a level',ev("lvCap({t:'veteran',lv:3})===TUNE.vetCap+4&&lvCap({t:'trophy',lv:2})===TUNE.trophyCap+2&&lvCap({t:'grudge',lv:1})===TUNE.grudgeCap&&lvCap({t:'furnace',lv:3})===TUNE.furnaceCap+4"));
+    ok('Echo at level 3 reaches 2 spaces',ev("(()=>{const e=P(0,1,1,'echo',3),far=P(4,1,5);return famReach(e,far)&&!famReach(P(0,1,1,'echo',1),far);})()"));
+    ok('Mirror at level 2 copies the 1 and 2 pins',ev("(()=>{run.rack[0]=Object.assign(newItem('plain'),{pw:['quick']});run.rack[1]=Object.assign(newItem('plain'),{pw:['spark']});const m=Object.assign(newItem('mirror'),{lv:2});run.rack[6]=m;const o=famP(m);return o.quick===1&&o.spark===1;})()"));
+    ok('every pin has a level 2 and level 3 rule that differs from level 1',ev("Object.keys(PINS).filter(k=>!PINS[k].gone&&k!=='plain').every(k=>LVTXT[k]&&pinText(k,2)!==PINS[k].text(1)&&pinText(k,3)!==pinText(k,2))"),ev("Object.keys(PINS).filter(k=>!PINS[k].gone&&k!=='plain'&&!(LVTXT[k]&&pinText(k,2)!==PINS[k].text(1)&&pinText(k,3)!==pinText(k,2)))"));
+    ok('no page errors (lab)',errs.length===0,errs);}
+  {const {ev,errs}=open('');
+    ev(SHOP);
+    ok('the main game: no up-arrow, and a copy on its own type asks Replace',ev("!document.querySelector('#shop .lvup')")&&ev(`(()=>{${tapOffer(0)};shopTap(4);return $('shopRepl').textContent==='Replace';})()`));
+    ok('the main game keeps its own save and records',ev("SAVE==='advten-save'&&!run.lvl"));
+    ok('no page errors (game)',errs.length===0,errs);}
+  console.log(n+' checks, '+fails+' failed');process.exit(fails?1:0);
+},400);

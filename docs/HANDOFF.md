@@ -33,6 +33,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 ## Gear art round 5 (3 December; study merged, waiting on Josh's pick)
 `labs/gear-art-5/` (on the labs page as Gear art), notes `docs/design/gear-art/round5.md`. Hand-placed pixels, one object or symbol per piece, in three directions: bold objects, build badges, close crops on tiles (the shop tag would grow 8 px). Weakest still: Dead wood and Steady hands everywhere, Wedges and Hothouse as badges. One designer did all three and reviewed them; not a blind read. The drawings are fixed grids, so in the game they would scale to each slot rather than redraw.
 
+## Level up lab (3 December, Josh: "Yes to the leveling up thing"; merged)
+`labs/advancing-ten-pin/?lv=on` (on the labs page as Level up). A pin bought onto one of its type levels it, to L3, for the pin's price; asks first (Level up, the next level's rule shown). Marks: gold up-arrow on offers you'd level, arrows over levelable pins while placing, gold pips under levelled pins, L2/L3 in the readout title. Rules (first drafts from docs/design/full-rack/README.md, untuned): `LVL(it)` is the level (1 outside the lab), `LVGROW` growth, `famReach` reach, `lvCap` the +2 caps, the rest inline (Crown, Crowd, Kingpin, Twin, Encore, Sleeper, Runaway, Pennant, Fuse, Burner, Huddle, Mirror). Own save `advten-lv-save`, no records, log kit column "Levels". Next: Josh's runs, then tune; the bots don't buy levels yet.
+
 ## Shop fixes from the playtest (3 December, Josh's picks; merged)
 Tapping a pin with powers picks its first power, so Move and Sell show at once (tap another band to switch). Move's price starts at $1 again each shop (`run.moves=0` when a game is won). Power offers no longer show how many you own ("×2" read as a multiplier). Josh also kept all fifteen new pins open from the first shop.
 
