@@ -228,6 +228,8 @@ body.memo-always #pinTags b{font-size:9.5px;padding:1px 3px 2px;background:rgba(
 #names[hidden]{display:none}#names[aria-pressed=true]{border-color:var(--coin)}#names:disabled{opacity:.35}
 #next{flex:none;width:52px;border:3px solid var(--panel);border-radius:4px;background:transparent;display:grid;place-items:center;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}#next img{width:33px;height:36px;image-rendering:pixelated;pointer-events:none}#next[aria-pressed=true]{border-color:var(--coin)}#next:disabled{opacity:.35}
 #throw.live{background:var(--go);color:var(--go-ink)}
+/* a small cancel while the needle is live (3 December): back to aiming, as a touch on the lane does */
+#unready{flex:none;width:40px;border:3px solid var(--panel);border-radius:4px;background:transparent;color:var(--chalk);font:500 30px/1 "Jost",sans-serif;padding:0 0 3px}#unready[hidden]{display:none}
 #throw:disabled{background:transparent;border-color:var(--panel);color:transparent;box-shadow:none}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2}
 .sheet[hidden]{display:none}
@@ -900,7 +902,7 @@ body.coaching .tipline{display:none}
 </div>
 <p class="hint" id="hint"></p>
 <div class="controls">
-  <button id="hand" type="button" hidden aria-expanded="false"></button><button id="swap" type="button" hidden aria-label="Swap balls"></button><button id="throw" type="button">THROW</button><button id="brake" type="button" hidden aria-pressed="false"></button><button id="names" type="button" hidden aria-pressed="false" aria-label="Hold to see every pin’s name">Aa</button><button id="next" type="button" aria-pressed="false" aria-label="Hold to see the next ball: where the pins will stand and what they will be worth if you miss them"><img alt=""></button>
+  <button id="hand" type="button" hidden aria-expanded="false"></button><button id="swap" type="button" hidden aria-label="Swap balls"></button><button id="unready" type="button" hidden aria-label="Cancel the throw">×</button><button id="throw" type="button">THROW</button><button id="brake" type="button" hidden aria-pressed="false"></button><button id="names" type="button" hidden aria-pressed="false" aria-label="Hold to see every pin’s name">Aa</button><button id="next" type="button" aria-pressed="false" aria-label="Hold to see the next ball: where the pins will stand and what they will be worth if you miss them"><img alt=""></button>
 </div>
 <div class="sheet" id="elsewhere" hidden><div class="box"><h2>Playing in another tab</h2><div class="row"><button class="main" id="playHere" type="button">Play here</button></div></div></div>
 <div class="sheet" id="win" hidden><div class="box eg">
@@ -946,7 +948,7 @@ body.coaching .tipline{display:none}
   <div class="bgrid"><div id="rackGrid"></div><div class="shelf" id="rackGear"></div></div>
   <div class="btot" id="rackPows"></div>
   <div class="strip" id="rackMsg" aria-live="polite"></div>
-  <div class="row"><button id="rackLog" type="button">Log</button><button id="rackNew" type="button">New run</button><button class="main" id="rackClose" type="button">Done</button></div>
+  <div class="row"><button id="rackMenu" type="button">Menu</button><button id="rackLog" type="button">Log</button><button id="rackNew" type="button">New run</button><button class="main" id="rackClose" type="button">Done</button></div>
 </div></div>
 <div class="sheet" id="labSheet" hidden><div class="box">
   <div class="shead"><h2>Lab pieces</h2></div>
@@ -1632,7 +1634,7 @@ function tagsDraw(){const el=$('pinTags');if(!el)return;const now=performance.no
 (()=>{const b=$('names');if(!b)return;document.body.classList.toggle('memo-always',MEMO.has('always'));const off=()=>{if(!THOLD)return;THOLD=false;namesBtn();};
   b.addEventListener('pointerdown',e=>{if(b.disabled)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}THOLD=true;namesBtn();});
   for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,off);b.addEventListener('contextmenu',e=>e.preventDefault());})();
-function setBtn(){swapBtn();nextBtn();namesBtn();ballWarm();const b=$('throw');b.disabled=g.mode!=='aim';b.classList.toggle('live',g.mode==='aim'&&g.ready);b.textContent=g.mode==='aim'&&!g.ready?'READY':'THROW';}
+function setBtn(){swapBtn();nextBtn();namesBtn();ballWarm();$('unready').hidden=!(g.mode==='aim'&&g.ready);const b=$('throw');b.disabled=g.mode!=='aim';b.classList.toggle('live',g.mode==='aim'&&g.ready);b.textContent=g.mode==='aim'&&!g.ready?'READY':'THROW';}
 function saveLog(){try{localStorage.setItem(LOGKEY,JSON.stringify(LOG));}catch(e){}}
 const tri=p=>4*Math.abs((((p%1)+1)%1)-.5)-1;
 function zone(){return Math.min(.6,T.win/1000*4*needleHz());}
@@ -1650,7 +1652,7 @@ function board(){let h='';
   $('goal').className='goal'+(won?' made':'');[...$('bonus').children].forEach((e,i)=>e.className=i<extra?'on':'');}
 function hint(t){$('hint').textContent=t!==undefined?t:(run.thrown?(run.game===0&&g.frame<3?'Standing pins advance and double. Past the red line they cost you. Reach the target to end the game early.':''):'Drag the ball, the bend handle and the aim ring. Only the one you touch moves. Then press Ready.');}
 function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
-  if(!g.ready){g.ready=true;g.phase=Math.random();setBtn();hint('The needle is live. Stop it in the green. Touch the lane to go back.');return;}
+  if(!g.ready){g.ready=true;g.phase=Math.random();setBtn();hint('The needle is live. Stop it in the green. × or a touch on the lane goes back.');return;}
   const n=tri(g.phase),z=zone(),hz0=needleHz(),ms=Math.round(n/(4*hz0)*1000);let eff=0;if(Math.abs(n)>z)eff=Math.sign(n)*(Math.abs(n)-z)/(1-z);
   g.stopped=n;g.zoneAt=z;g.err=eff;g.intended=makePath(g.sx,g.ex,g.bend);
   const path=makePath(g.sx,g.ex+eff*70,g.bend);
@@ -1659,6 +1661,9 @@ function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
   tipEnd();tipMark('throw');g.lastLine=[g.sx,g.ex,g.bend];g.sim=newSim(g.pins,path,1,g.bend/90);g.trail=[];g.fxBall=[];g.mode='roll';run.thrown=true;saveRun('thrown');g.rackBalls++;
   setBtn();hint();}
 $('throw').addEventListener('click',throwBall);
+// back to the cover without ending the run (3 December): the run is saved where it stands and the cover offers Continue
+$('rackMenu').addEventListener('click',()=>{if(g&&g.mode==='aim')saveRun('aim');location.href=new URL('../../',location.href).href;});
+$('unready').addEventListener('click',()=>{if(g.mode!=='aim'||!g.ready)return;g.ready=false;setBtn();hint();});
 // the swap button shows the ball waiting in the return; one tap puts it in your hand
 function swapBtn(){const b=$('swap'),h=$('hand');brakeBtn();if(!run||!run.hook){b.hidden=h.hidden=true;ballCardOff();return;}b.hidden=h.hidden=false;const other=run.ball==='house'?run.hook:'house',nm=k=>ballOf(k).name;
   h.innerHTML=`<img alt="" src="${bicon(run.ball)}"><span>${nm(run.ball).replace(' ball','')}</span>`;h.setAttribute('aria-label',`In hand: ${nm(run.ball)}. Tap to read both balls`);h.setAttribute('aria-expanded',String(BCARD));
