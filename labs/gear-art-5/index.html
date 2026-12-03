@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear art, round 5 · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Gear art round 5 (3 December). Josh on round 4: "All the gear icons are messy and unreadable." Three directions, each drawn for 22 to 26 pixels first:
+   Bold objects (one whole object, 13x13, the pins' light and outline), Build badges (a frame shape and colour per build, one cream symbol inside),
+   Close crops on tiles (16x16, the object cropped close on a tile in its build's colour; the shop's gear tag grows to fit). Beside the game's art now.
+   Look, pick, flag pieces, Copy the log. Notes: docs/design/gear-art/round5.md. */
+:root{--ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--yes:#5ac85a;--no:#e8452e;--paperdim:#7a4a2c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--chalk);font:400 15px/1.3 "Jost",sans-serif;font-synthesis:none}
+main{max-width:34rem;margin:0 auto;padding:10px 12px 8px;display:flex;flex-direction:column;gap:7px;min-height:100svh}
+h1{margin:0;font:400 21px/1.15 "Fugaz One","Jost",sans-serif}
+canvas{image-rendering:pixelated;display:block}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.styles button{min-height:36px;padding:3px 6px;border:2px solid var(--panel);border-radius:6px;background:var(--panel);color:var(--chalk);font:500 13.5px/1.1 "Jost",sans-serif;position:relative}
+.styles button[aria-selected=true]{border-color:var(--accent);background:#4c2a1a}
+.styles button i{position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%}
+.styles button i.yes{background:var(--yes)}.styles button i.maybe{background:var(--dim)}.styles button i.no{background:var(--no)}
+.say{margin:0;color:var(--dim);font-size:13px;line-height:1.2;min-height:32px}
+.top{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+/* the shop's gear tray at true size: the tray, its Gear label, one paper tag (88 wide; 56 tall, or 64 for the close crops) */
+.tray{position:relative;width:110px;border:2px solid #120804;border-radius:6px;background:#24120b;padding:14px 9px 8px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
+.tray .tt{position:absolute;top:-8px;left:8px;background:var(--panel);color:var(--dim);font:500 10px/1 "Jost";padding:3px 5px;border-radius:3px}
+.tag{position:relative;width:88px;min-height:56px;border:2px dashed var(--paperdim);border-radius:4px 4px 12px 12px;background:var(--dim);box-shadow:0 3px 0 rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:9px 3px 4px;color:#2a160e}
+.tag.big{min-height:64px}
+.tag::before{content:"";position:absolute;top:5px;left:6px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.tag .c{position:absolute;top:-11px;right:4px;background:#d83a2a;color:#fff;font:500 12px/1 "Jost";padding:3px 5px;border-radius:4px}
+.tag strong{font:400 12.5px/1.05 "Fugaz One","Jost",sans-serif;text-align:center}
+.close{background:var(--panel);border-radius:6px;padding:7px 8px;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-content:start;min-width:0}
+.close .big{grid-row:span 3;align-self:center}
+.close h2{margin:0;font:400 15px/1.1 "Fugaz One","Jost",sans-serif}
+.close p{margin:0;font-size:12.5px;line-height:1.2;color:var(--dim)}
+.close .sizes{display:flex;align-items:flex-end;gap:5px}
+.close button{grid-column:1/-1;justify-self:start;min-height:30px;padding:2px 10px;border:2px solid #5a3420;border-radius:15px;background:transparent;color:var(--dim);font:500 13px/1 "Jost"}
+.close button[aria-pressed=true]{border-color:var(--no);color:var(--chalk)}
+/* the set, at the shop tag's size (26 pixels) on the tag's paper */
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;background:var(--dim);border-radius:6px;padding:4px}
+.grid button{height:36px;display:flex;align-items:center;justify-content:center;border:2px solid transparent;border-radius:5px;background:transparent;padding:0;position:relative}
+.grid button[aria-pressed=true]{border-color:var(--accent);background:#b8956a}
+.grid button.flag::after{content:"";position:absolute;top:1px;right:1px;width:6px;height:6px;border-radius:50%;background:var(--no)}
+/* the set again at 22, on the dark of Your rack and the strips */
+.rack{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;background:#120a06;border-radius:6px;padding:4px 6px}
+.rack button{height:28px;display:flex;align-items:center;justify-content:center;border:2px solid transparent;border-radius:4px;background:transparent;padding:0}
+.rack button[aria-pressed=true]{border-color:var(--accent)}
+.pick{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.pick span{font-size:13px;color:var(--dim);margin-right:2px}
+.pick button{min-height:36px;min-width:52px;padding:3px 8px;border:2px solid #5a3420;border-radius:6px;background:transparent;color:var(--chalk);font:500 14px/1 "Jost"}
+.pick button[aria-pressed=true][data-v=yes]{background:var(--yes);border-color:var(--yes);color:var(--ink)}
+.pick button[aria-pressed=true][data-v=maybe]{background:var(--dim);border-color:var(--dim);color:var(--ink)}
+.pick button[aria-pressed=true][data-v=no]{background:var(--no);border-color:var(--no);color:var(--ink)}
+.why{display:flex;flex-wrap:wrap;gap:4px}.why[hidden]{display:none}
+.why button{min-height:30px;padding:2px 8px;border:2px solid #5a3420;border-radius:15px;background:transparent;color:var(--dim);font:500 13px/1 "Jost"}
+.why button[aria-pressed=true]{border-color:var(--no);color:var(--chalk)}
+.foot{display:flex;gap:6px;margin-top:auto}
+.foot a{flex:none;display:flex;align-items:center;color:var(--dim);font-size:15px;text-decoration:none;padding:0 8px}
+.foot button{flex:1;min-height:44px;border:2px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--ink);font:400 15px/1.1 "Fugaz One","Jost",sans-serif}
+@media (max-height:640px){main{gap:5px;padding-top:8px}.pick button{min-height:32px}.foot button{min-height:40px}.say{min-height:0}.grid button{height:32px}.rack button{height:26px}.styles button{min-height:30px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Gear art, round 5</h1>
+<div class="styles" role="tablist" id="styles"></div>
+<p class="say" id="say"></p>
+<section class="top"><div class="tray"><span class="tt">Gear</span><div class="tag" id="tag"></div></div><div class="close" id="close"></div></section>
+<div class="grid" id="grid" role="group" aria-label="All gear, at the shop tag's size"></div>
+<div class="rack" id="rack" role="group" aria-label="All gear, at Your rack's size"></div>
+<div class="pick" id="pick"><span>This look:</span><button type="button" data-v="yes">Yes</button><button type="button" data-v="maybe">Maybe</button><button type="button" data-v="no">No</button></div>
+<div class="why" id="why" hidden></div>
+<div class="foot"><a href="../">Labs</a><button type="button" id="copy">Copy log</button></div>
+</main>
+<script>
+// the twenty-three pieces as the game has them (labs/advancing-ten-pin, GEAR, 3 December)
+const GEAR={"bell":{"name":"Lane bell","b":"strike","cost":6,"text":"Strikes are ×3, not ×2."},"chain":{"name":"Strike chain","b":"strike","cost":7,"text":"Strikes in a row climb: ×2, ×3, ×4, up to ×5."},"home":{"name":"Home rack","b":"strike","cost":6,"text":"After a strike, pins return as the full triangle."},"overtime":{"name":"Overtime","b":"strike","cost":8,"text":"12 balls a game, but pins that cross the red line cost double."},"stand":{"name":"Last stand","b":"ripen","cost":8,"text":"A pin about to cross the red line waits one ball on it and doubles once more."},"hothouse":{"name":"Hothouse","b":"ripen","cost":7,"text":"Pins on the front two rows grow ×3, not ×2."},"net":{"name":"Catch net","b":"ripen","cost":5,"text":"The first pin to cross the red line each game costs nothing."},"harvest":{"name":"Harvest bell","b":"harvest","cost":7,"text":"Strikes are ×1, but ×5 on a game’s last two balls."},"rebound":{"name":"Rebound","b":"harvest","cost":8,"text":"After a strike, pins return worth half what they fell at."},"front":{"name":"Full front","b":"harvest","cost":6,"text":"A strike’s ×2 goes up 1 for each front-row pin it takes, up to ×6."},"steady":{"name":"Steady hands","b":"","cost":4,"text":"A wider green zone on the timing bar."},"breath":{"name":"Slow breath","b":"","cost":4,"text":"The timing needle moves slower."},"wrist":{"name":"Strong wrist","b":"","cost":4,"text":"The ball’s path bends further."},"rush":{"name":"Rush","b":"ripen","cost":12,"text":"Pins advance two rows a ball. A pin that advances grows twice."},"brake":{"name":"Brake","b":"ripen","cost":7,"text":"Once a game: press Brake, then throw. Pins grow but don’t advance that ball."},"deepnet":{"name":"Deep net","b":"ripen","cost":9,"text":"Three a game: a pin that crosses the red line costs nothing. Replaces Catch net."},"backrow":{"name":"Short strike","b":"strike","cost":7,"text":"Knock down every pin in front of the back row: it counts as a strike."},"seed":{"name":"Seed","b":"strike","cost":14,"text":"Twice a game: after a strike, the whole rack comes back worth at least 2."},"wedges":{"name":"Wedges","b":"harvest","cost":5,"text":"Three a game: tap a pin, then Hold. It doesn’t advance this ball."},"livewood":{"name":"Live wood","b":"strike","cost":7,"text":"Pins knock each other down more easily. Replaces Dead wood."},"deadwood":{"name":"Dead wood","b":"harvest","cost":6,"text":"Pins barely knock each other down. Replaces Live wood."},"frontline":{"name":"Front line","b":"","cost":6,"text":"Clear the front row (2+ pins) without a strike: ×2."},"split":{"name":"Split pick","b":"","cost":7,"text":"Knock down just two pins with a gap between them: ×2."}};
+const KEYS=Object.keys(GEAR),BUILD=k=>GEAR[k].b||'any';
+
+// ---- the game's gear art now (copied from labs/advancing-ten-pin: GEARART), drawn at the size it shows ----
+const GEARART=(()=>{
+// Light from the upper left. Each material is a ramp of five flat tones; shading picks a tone, never a blend. Edges get the material's own darkest tone
+// on the lit side and near-black on the shadow side.
+const RAMP={
+  brass:['#5a3008','#9a5a10','#d89a28','#f6cf5a','#fff2b8'],steel:['#24282f','#4e5866','#7f8c9c','#b9c4d0','#eef3f8'],
+  wood:['#4a2610','#7a4420','#b06a34','#d9985a','#f2c68c'],red:['#4a0c08','#8a1a10','#d83a2a','#f06a50','#ffb8a0'],
+  green:['#0e3020','#1f6040','#3f8f6a','#6fc08c','#c0f0c8'],white:['#6a5a48','#a89880','#e0d4bc','#fff4e0','#ffffff'],
+  glass:['#1c3a48','#2f6a80','#5aa8c0','#9ed8e8','#e8fbff'],grey:['#2a2622','#4a443c','#746c60','#a09684','#cfc6b4'],
+  paint:['#5a3a06','#a06a10','#e8b020','#ffd860','#fff0b0'],clay:['#4a1c0c','#8a3a1a','#c0602e','#e08a52','#f6b88a'],
+  soil:['#24140a','#3e2414','#5e3a20','#7e5632','#a07a50'],rubber:['#2a0e0a','#4e1a12','#7a2c1e','#a8442c','#d06a4a'],
+  rope:['#4a3618','#7a5e30','#b0905a','#d8bc84','#f2e2b8'],navy:['#0c1428','#1c2c50','#33508a','#5a7cc0','#a8c4f0']};
+const L=(()=>{const v=[-.45,-.58,.68],n=Math.hypot(...v);return v.map(x=>x/n);})();
+const lv=i=>i>.78?4:i>.52?3:i>.22?2:i>-.1?1:0;
+// shapes: inside(u,v) and a shading rule; t:'cut' erases
+const S={
+  circ:(cx,cy,r,m,o={})=>({in:(u,v)=>(u-cx)**2+(v-cy)**2<=r*r,m,sh:o.sh||'sphere',lv:o.lv,cx,cy,rx:r,ry:r,...o}),
+  ell:(cx,cy,rx,ry,m,o={})=>({in:(u,v)=>((u-cx)/rx)**2+((v-cy)/ry)**2<=1,m,sh:o.sh||'sphere',lv:o.lv,cx,cy,rx,ry,...o}),
+  ring:(cx,cy,rx,ry,t,m,o={})=>({in:(u,v)=>{const a=((u-cx)/rx)**2+((v-cy)/ry)**2,b=((u-cx)/(rx-t))**2+((v-cy)/(ry-t))**2;return a<=1&&b>=1;},m,sh:o.sh||'tube',cx,cy,rx,ry,t,...o}),
+  rect:(x,y,w,h,m,o={})=>({in:(u,v)=>u>=x&&u<=x+w&&v>=y&&v<=y+h,m,sh:o.sh||'bevel',lv:o.lv,...o}),
+  poly:(p,m,o={})=>({in:(u,v)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>v)!==(yj>v)&&u<(xj-xi)*(v-yi)/(yj-yi)+xi)c=!c;}return c;},m,sh:o.sh||'bevel',lv:o.lv,bx:[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0]))],...o}),
+  line:(x0,y0,x1,y1,w,m,o={})=>({in:(u,v)=>{const dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((u-x0)*dx+(v-y0)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(u-x0-t*dx,v-y0-t*dy)<=w/2;},m,sh:o.sh||'flat',lv:o.lv??2,...o}),
+  arc:(cx,cy,R,w,a0,a1,m,o={})=>({in:(u,v)=>{const d=Math.hypot(u-cx,v-cy);let a=Math.atan2(v-cy,u-cx)*180/Math.PI;if(a<0)a+=360;const inA=a0<=a1?a>=a0&&a<=a1:a>=a0||a<=a1;return inA&&Math.abs(d-R)<=w/2;},m,sh:o.sh||'flat',lv:o.lv??2,...o}),
+  mesh:(p,m,o={})=>{const q=S.poly(p,m,o);return {...q,mesh:1,sh:'flat',lv:o.lv??3};},
+  // a pin: top, height, width, rotation (degrees, about its middle); the neck band is red
+  pin:(cx,top,h,w,o={})=>{const prof=[[0,.0],[.02,.22],[.07,.33],[.14,.33],[.22,.2],[.3,.17],[.42,.3],[.58,.48],[.74,.5],[.88,.42],[1,.32]],rot=(o.rot||0)*Math.PI/180,my=top+h/2;
+    const R=([x,y])=>[cx+(x-cx)*Math.cos(rot)-(y-my)*Math.sin(rot),my+(x-cx)*Math.sin(rot)+(y-my)*Math.cos(rot)];
+    const pts=prof.map(([t,hw])=>R([cx+hw*w,top+t*h])).concat(prof.slice().reverse().map(([t,hw])=>R([cx-hw*w,top+t*h])));
+    const body=S.poly(pts,o.m||'white',{sh:'cyl',bx:[cx-w/2,cx+w/2],rot});
+    const band=S.poly([[cx-w,top+.21*h],[cx+w,top+.21*h],[cx+w,top+.29*h],[cx-w,top+.29*h]].map(R),'red',{sh:'cyl',bx:[cx-w/2,cx+w/2],clip:body,rot});
+    return [body,band];}};
+const pin=S.pin;
+// the twenty-three, each as what it is in an alley
+const ART={
+  bell:()=>[S.ring(.5,.13,.08,.08,.035,'brass'),S.ell(.5,.36,.22,.21,'brass'),S.poly([[.28,.37],[.72,.37],[.86,.74],[.14,.74]],'brass',{sh:'cyl',bx:[.14,.86]}),S.ell(.5,.75,.38,.07,'brass'),S.circ(.5,.85,.07,'steel')],
+  chain:()=>[S.ring(.25,.73,.23,.15,.1,'brass'),S.ring(.75,.27,.23,.15,.1,'brass'),S.ring(.5,.5,.15,.24,.1,'brass')],
+  home:()=>[S.poly([[.5,.06],[.95,.88],[.05,.88]],'wood'),S.poly([[.5,.32],[.76,.78],[.24,.78]],'wood',{t:'cut'}),...[[.5,.45],[.42,.6],[.58,.6],[.34,.73],[.5,.73],[.66,.73]].map(([x,y])=>S.circ(x,y,.065,'white'))],
+  overtime:()=>[S.rect(.42,.02,.16,.1,'steel'),S.line(.78,.2,.86,.12,.08,'steel',{lv:3}),S.circ(.5,.57,.41,'steel'),S.circ(.5,.57,.31,'white',{sh:'flat',lv:3}),
+    ...[0,90,180,270].map(a=>{const r=a*Math.PI/180;return S.line(.5+Math.cos(r)*.25,.57+Math.sin(r)*.25,.5+Math.cos(r)*.29,.57+Math.sin(r)*.29,.05,'steel',{lv:1});}),
+    S.line(.5,.57,.5,.34,.05,'steel',{lv:0}),S.line(.5,.57,.69,.66,.05,'red'),S.circ(.5,.57,.045,'red',{sh:'flat',lv:2})],
+  stand:()=>[...[0,1,2,3,4].map(i=>S.rect(.02+i*.2,.86,.15,.07,'red',{sh:'flat',lv:2})),...pin(.56,.06,.76,.34),S.poly([[.08,.46],[.34,.46],[.34,.62],[.21,.76],[.08,.62]],'brass')],
+  hothouse:()=>[S.line(.5,.66,.5,.36,.05,'green',{lv:2}),S.ell(.38,.44,.12,.055,'green'),S.ell(.62,.36,.12,.055,'green'),
+    S.poly([[.3,.7],[.7,.7],[.64,.95],[.36,.95]],'clay',{sh:'cyl',bx:[.3,.7]}),S.rect(.25,.65,.5,.07,'clay'),
+    S.ring(.5,.66,.4,.58,.05,'glass',{clipv:.66}),S.line(.22,.44,.28,.24,.04,'glass',{lv:4})],
+  net:()=>[...pin(.5,.36,.4,.18,{rot:35}),S.mesh([[.12,.22],[.88,.22],[.64,.9],[.36,.9]],'rope'),S.ring(.5,.2,.41,.1,.05,'steel')],
+  harvest:()=>[...[[.22,.26],[.5,.16],[.78,.26]].map(([x,y])=>S.line(.5,.95,x,y+.1,.05,'paint',{lv:1})),...[[.22,.26],[.5,.16],[.78,.26]].map(([x,y])=>S.ell(x,y,.1,.17,'paint')),S.rect(.36,.62,.28,.09,'red')],
+  rebound:()=>[...pin(.74,.22,.66,.26),S.arc(.44,.5,.27,.12,180,350,'green',{lv:3}),S.poly([[.04,.46],[.30,.46],[.17,.68]],'green',{sh:'flat',lv:3})],
+  front:()=>[...pin(.2,.08,.74,.28),...pin(.5,.08,.74,.28),...pin(.8,.08,.74,.28),S.rect(.02,.87,.96,.07,'red',{sh:'flat',lv:2})],
+  steady:()=>[S.rect(.04,.32,.92,.36,'paint'),S.rect(.04,.32,.1,.36,'steel'),S.rect(.86,.32,.1,.36,'steel'),S.rect(.26,.4,.48,.2,'glass',{sh:'flat',lv:3}),S.ell(.5,.5,.12,.07,'green',{sh:'flat',lv:2}),S.line(.36,.4,.36,.6,.03,'steel',{lv:1}),S.line(.64,.4,.64,.6,.03,'steel',{lv:1})],
+  breath:()=>[S.line(.2,.12,.2,.88,.06,'wood',{sh:'flat',lv:2}),S.line(.8,.12,.8,.88,.06,'wood',{sh:'flat',lv:2}),S.poly([[.26,.13],[.74,.13],[.53,.5],[.74,.87],[.26,.87],[.47,.5]],'glass',{sh:'flat',lv:3}),
+    S.poly([[.34,.26],[.66,.26],[.52,.47],[.48,.47]],'paint',{sh:'flat',lv:3}),S.line(.5,.48,.5,.72,.03,'paint',{lv:3}),S.poly([[.3,.87],[.7,.87],[.5,.68]],'paint',{sh:'flat',lv:2}),S.rect(.14,.04,.72,.09,'wood'),S.rect(.14,.87,.72,.09,'wood')],
+  wrist:()=>[S.arc(.98,.7,.56,.07,180,250,'paint',{lv:3}),S.poly([[.74,.16],[.9,.14],[.82,.3]],'paint',{sh:'flat',lv:3}),S.circ(.34,.68,.26,'red'),S.circ(.28,.6,.04,'red',{sh:'flat',lv:0}),S.circ(.39,.58,.04,'red',{sh:'flat',lv:0}),S.circ(.33,.73,.045,'red',{sh:'flat',lv:0})],
+  rush:()=>[S.poly([[.1,.06],[.32,.06],[.5,.28],[.68,.06],[.9,.06],[.5,.5]],'paint'),S.poly([[.1,.46],[.32,.46],[.5,.68],[.68,.46],[.9,.46],[.5,.9]],'paint')],
+  brake:()=>{const p=[...Array(8)].map((_,i)=>{const a=(22.5+45*i)*Math.PI/180;return[.5+Math.cos(a)*.46,.5+Math.sin(a)*.46];});const q=p.map(([x,y])=>[.5+(x-.5)*.82,.5+(y-.5)*.82]);
+    return [S.poly(p,'white'),S.poly(q,'red'),S.rect(.22,.43,.56,.14,'white')];},
+  deepnet:()=>[...pin(.5,.5,.36,.17,{rot:-30}),S.mesh([[.12,.16],[.88,.16],[.7,.95],[.3,.95]],'rope'),S.ring(.5,.14,.41,.1,.05,'steel'),S.ring(.5,.52,.31,.08,.045,'steel')],
+  backrow:()=>[...[.14,.38,.62,.86].map(x=>pin(x,.03,.42,.17)).flat(),S.line(.27,.55,.73,.95,.12,'red',{lv:2}),S.line(.73,.55,.27,.95,.12,'red',{lv:3})],
+  seed:()=>[S.line(.5,.82,.5,.42,.05,'green',{lv:2}),S.ell(.33,.42,.17,.08,'green'),S.ell(.67,.34,.17,.08,'green'),S.ell(.5,.93,.42,.16,'soil',{clipv:.95}),S.ell(.5,.8,.08,.06,'brass')],
+  wedges:()=>[S.rect(0,.88,1,.09,'wood',{sh:'flat',lv:2}),...pin(.5,.06,.82,.34),S.poly([[.04,.88],[.34,.88],[.34,.66]],'rubber'),S.poly([[.66,.88],[.96,.88],[.66,.66]],'rubber')],
+  livewood:()=>[S.rect(.08,.3,.84,.44,'wood'),S.line(.14,.42,.5,.42,.025,'wood',{lv:1}),S.line(.3,.6,.86,.6,.025,'wood',{lv:1}),S.poly([[.58,.04],[.3,.52],[.49,.52],[.4,.96],[.74,.42],[.55,.42],[.7,.04]],'paint')],
+  deadwood:()=>[S.rect(.08,.3,.84,.44,'grey'),S.line(.3,.3,.38,.5,.035,'grey',{lv:0}),S.line(.38,.5,.31,.74,.035,'grey',{lv:0}),S.line(.68,.3,.61,.48,.035,'grey',{lv:0}),S.line(.14,.5,.24,.5,.025,'grey',{lv:1}),S.line(.72,.62,.86,.62,.025,'grey',{lv:1})],
+  frontline:()=>[...pin(.32,.04,.44,.18),...pin(.68,.04,.44,.18),...pin(.27,.5,.34,.22,{rot:-90}),...pin(.73,.5,.34,.22,{rot:90}),S.rect(.02,.88,.96,.07,'red',{sh:'flat',lv:2})],
+  split:()=>[...pin(.16,.12,.72,.26,{rot:-18}),...pin(.84,.12,.72,.26,{rot:18}),S.poly([[.5,.32],[.55,.45],[.68,.48],[.56,.55],[.6,.68],[.5,.6],[.4,.68],[.44,.55],[.32,.48],[.45,.45]],'paint',{sh:'flat',lv:3})]};
+// rasterise: each pixel takes the topmost shape that covers its centre
+function paint(k,N,mode){const shapes=ART[k]().flat(),id=new Int16Array(N*N).fill(-1),tone=new Int8Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x+.5)/N,v=(y+.5)/N;
+    for(let s=shapes.length-1;s>=0;s--){const q=shapes[s];if(q.clipv!==undefined&&v>q.clipv)continue;if(!q.in(u,v))continue;if(q.clip&&!q.clip.in(u,v))continue;
+      if(q.mesh){const m=q.step||3;if(!(((x+y)%m===0)||((x-y+300)%m===0)))continue;}
+      if(q.t!=='cut')id[y*N+x]=s;break;}}   // a cut erases only what was drawn before it
+  const own=(x,y,s)=>x>=0&&y>=0&&x<N&&y<N&&id[y*N+x]===s;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const s=id[y*N+x];if(s<0)continue;const q=shapes[s],u=(x+.5)/N,v=(y+.5)/N;let t=2;
+    if(q.sh==='sphere'){const nx=(u-q.cx)/q.rx,ny=(v-q.cy)/q.ry,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));t=lv(nx*L[0]+ny*L[1]+nz*L[2]);}
+    else if(q.sh==='cyl'){const b=q.bx||[0,1],nx=Math.max(-1,Math.min(1,((u-(b[0]+b[1])/2)/((b[1]-b[0])/2||1))));t=lv(nx*L[0]+Math.sqrt(1-nx*nx)*L[2]+.1);}
+    else if(q.sh==='tube'){const a=Math.atan2((v-q.cy)/q.ry,(u-q.cx)/q.rx),nx=Math.cos(a),ny=Math.sin(a),r=Math.min(q.rx,q.ry),half=q.t/r/2,d=Math.hypot((u-q.cx)/q.rx,(v-q.cy)/q.ry),o=Math.max(-1,Math.min(1,(d-(1-half))/half));
+      t=lv(nx*o*L[0]+ny*o*L[1]+Math.sqrt(1-o*o)*L[2]);}
+    else if(q.sh==='bevel'){const up=own(x,y-1,s),lf=own(x-1,y,s),dn=own(x,y+1,s),rt=own(x+1,y,s);t=(!up||!lf)?3:(!dn||!rt)?1:2;if(q.lv!==undefined)t=Math.max(0,Math.min(4,t+q.lv-2));}
+    else t=q.lv??2;
+    if(mode==='flat')t=t>=2?(q.sh==='flat'?Math.min(t,3):2):1;
+    tone[y*N+x]=t;}
+  return {id,tone,shapes,N};}
+function toCanvas(P,pad=0,bg){const N=P.N,W=N+pad*2,c=document.createElement('canvas');c.width=W;c.height=W;const q=c.getContext('2d');if(bg)bg(q,W);
+  const col=(x,y)=>{const s=P.id[y*N+x];return s<0?null:RAMP[P.shapes[s].m][P.tone[y*N+x]];};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c0=col(x,y);if(c0){q.fillStyle=c0;q.fillRect(x+pad,y+pad,1,1);continue;}
+    // the outline: next to the shape, its darkest tone where the light falls (above, left), near-black in shadow
+    const nb=[[0,1,'lit'],[1,0,'lit'],[0,-1,'dark'],[-1,0,'dark']].map(([dx,dy,k])=>{const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)return null;const s=P.id[Y*N+X];return s<0?null:{s,k};}).filter(Boolean);
+    if(nb.length){const lit=nb.find(n=>n.k==='lit');q.fillStyle=lit?RAMP[P.shapes[lit.s].m][0]:'#140a06';q.fillRect(x+pad,y+pad,1,1);}}
+  return c;}
+return {has:k=>!!ART[k],draw:(k,N)=>toCanvas(paint(k,N,'shade'))};})();
+
+// ---- round 5: hand-placed pixels. A letter is a material: uppercase gets the pins' light (lit edge top and left, shade bottom and right),
+// lowercase is that material's shade, '+' a glint, 'o' the pins' outline brown, 'u' dark ink. The outline goes round every shape by itself. ----
+const PAL={
+  Y:['#fff2b8','#f6cf5a','#d89a28','#9a5a10'],   // gold / brass
+  W:['#ffffff','#fff8e8','#efe2c4','#d2bf9a'],   // pin white
+  R:['#ffb8a0','#f06a50','#d83a2a','#9c2218'],   // pin red
+  G:['#c0f0c8','#6fc08c','#3f8f6a','#1f6040'],   // green
+  S:['#ffffff','#eef3f8','#b9c4d0','#7f8c9c'],   // steel
+  K:['#f2c68c','#d9985a','#b06a34','#7a4420'],   // wood
+  C:['#ffffff','#e8fbff','#9ed8e8','#5aa8c0'],   // glass
+  E:['#e4dccc','#cfc6b4','#a09684','#746c60'],   // dead grey
+  B:['#c8dcff','#a8c4f0','#5a7cc0','#33508a'],   // blue
+  A:['#ffe0a0','#ffc070','#e88a28','#a85a14'],   // amber
+  Q:['#f6b88a','#e08a52','#c0602e','#8a3a1a'],   // copper
+  P:['#e08a6a','#d06a4a','#a8442c','#7a2c1e'],   // rubber
+  U:['#8a7ac0','#5a4a90','#3a2e6a','#221a44'],   // ball
+  N:['#a07a50','#7e5632','#5e3a20','#3e2414'],   // soil
+  Z:['#fff2b8','#f6cf5a','#d89a28','#9a5a10'],   // gold, a second piece of it
+  V:['#ffe0f0','#f4a8c8','#c86a9a','#8a3a6a']};  // spare
+const OUT='#3b261c',INK='#2a160e';
+// grid: array of strings. opts.outline (default true), opts.flat (no bevel)
+function spriteCanvas(grid,opts={}){const H=grid.length,W=grid[0].length,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');
+  const at=(x,y)=>x<0||y<0||x>=W||y>=H?'.':grid[y][x];const filled=ch=>ch!=='.'&&ch!==' ';
+  const mat=ch=>PAL[ch.toUpperCase()]?ch.toUpperCase():null;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ch=at(x,y);let col=null;
+    if(ch==='o')col=OUT;else if(ch==='u')col=INK;else if(ch==='+')col='#fffdf6';else if(ch==='-')col=opts.paper||'#c9a878';
+    else if(PAL[ch]){const r=PAL[ch];if(opts.flat)col=r[2];else{const same=(X,Y)=>at(X,Y)===ch||at(X,Y)==='+';
+        const lit=!same(x,y-1)||!same(x-1,y),dk=!same(x,y+1)||!same(x+1,y);col=lit&&!dk?r[1]:dk&&!lit?r[3]:lit&&dk?r[2]:r[2];
+        if(lit&&!same(x,y-1)&&!same(x-1,y))col=r[1];}}
+    else if(PAL[ch.toUpperCase()])col=PAL[ch.toUpperCase()][3];
+    else if(ch>='1'&&ch<='4'){}   // reserved
+    else if(opts.outline!==false&&!filled(ch)){}
+    if(col){q.fillStyle=col;q.fillRect(x,y,1,1);}
+    else if(opts.outline!==false&&!filled(ch)){const n=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const v=at(x+dx,y+dy);return filled(v)&&v!=='o'&&v!=='-';});
+      if(n){q.fillStyle=OUT;q.fillRect(x,y,1,1);}}}
+  return c;}
+
+// ---- Bold objects: one whole object per piece, 13x13 ----
+const ART_A={
+bell:[
+".............",
+"......Y......",
+".....YYY.....",
+"....YY+YY....",
+"...YY+YYYY...",
+"...YYYYYYY...",
+"...YYYYYYY...",
+"..YYYYYYYYY..",
+".YYYYYYYYYYY.",
+".yyyyyyyyyyy.",
+".....SSS.....",
+"......S......",
+"............."],
+chain:[
+".............",
+".............",
+".............",
+"..YYYY.ZZZZ..",
+".YYYYYZZZZZZ.",
+".YY..ZYY..ZZ.",
+".YY..ZYY..ZZ.",
+".YY..ZYY..ZZ.",
+".YYYYYYZZZZZ.",
+"..YYYY.ZZZZ..",
+".............",
+".............",
+"............."],
+home:[
+".............",
+".WW.WW.WW.WW.",
+".WW.WW.WW.WW.",
+".............",
+"..WW.WW.WW...",
+"..WW.WW.WW...",
+".............",
+"....WW.WW....",
+"....WW.WW....",
+".............",
+".....WW......",
+".....WW......",
+"............."],
+overtime:[
+".....SSS.....",
+"......S......",
+"....SSSSS....",
+"...SWWWWWS...",
+"..SWWWuWWWS..",
+"..SWWWuWWWS..",
+"..SWWWuWWWS..",
+"..SWWWWRWWS..",
+"..SWWWWWRWS..",
+"...SWWWWWS...",
+"....SSSSS....",
+".............",
+"............."],
+stand:[
+".............",
+"..SSSSSSSSS..",
+"..S+SSSSSSS..",
+"..S+SSSSSSS..",
+"..SSSSSSSSS..",
+"..RRRRRRRRR..",
+"..RRRRRRRRR..",
+"..SSSSSSSSS..",
+"...SSSSSSS...",
+"....SSSSS....",
+".....SSS.....",
+"......S......",
+"............."],
+hothouse:[
+".............",
+"......C......",
+".....CCC.....",
+"...CCCCCCC...",
+"..CC+CCCCCC..",
+"..C+CGCCGCC..",
+"..C+CGGGGCC..",
+"..CCCCGGCCC..",
+"..CCCCCGCCC..",
+"..CCCCCGCCC..",
+".KKKKKKKKKKK.",
+".kkkkkkkkkkk.",
+"............."],
+net:[
+".............",
+".............",
+".............",
+".K.........K.",
+".KWWWWWWWWWK.",
+".KW.W.W.W.WK.",
+".K.WWWWWWW.K.",
+".K..W.W.W..K.",
+".K...WWW...K.",
+".K.........K.",
+"KKK.......KKK",
+".............",
+"............."],
+harvest:[
+"......K......",
+".....KKK.....",
+".....KKK.....",
+"......K......",
+".....QQQ.....",
+"....QQQQQ....",
+"...QQ+QQQQ...",
+"...Q+QQQQQ...",
+"...QQQQQQQ...",
+"..QQQQQQQQQ..",
+".QQQQQQQQQQQ.",
+".qqqqqqqqqqq.",
+"......S......"],
+rebound:[
+".............",
+"....GGGGG....",
+"...GGGGGGG...",
+"..GGG...GGG..",
+"..GG.....GG..",
+"..GG.....GG..",
+"GGGGGG...GG..",
+".GGGG....GG..",
+"..GG.....GG..",
+".........GG..",
+".........GG..",
+".............",
+"............."],
+front:[
+".............",
+"..W...W...W..",
+".WWW.WWW.WWW.",
+"..R...R...R..",
+"..W...W...W..",
+".WWW.WWW.WWW.",
+".WWW.WWW.WWW.",
+".WWW.WWW.WWW.",
+".WWW.WWW.WWW.",
+"..W...W...W..",
+".............",
+".RRRRRRRRRRR.",
+"............."],
+steady:[
+".............",
+".....WWW.....",
+"......W......",
+"......W......",
+".uuGGGWGGGuu.",
+".uuGGGWGGGuu.",
+".uuGGGWGGGuu.",
+"......W......",
+".............",
+".............",
+".............",
+".............",
+"............."],
+breath:[
+".............",
+"..KKKKKKKKK..",
+"...CYYYYYC...",
+"...CYYYYYC...",
+"....CYYYC....",
+".....CYC.....",
+"......Y......",
+".....CYC.....",
+"....CCYCC....",
+"...CCYYYCC...",
+"...CYYYYYC...",
+"..KKKKKKKKK..",
+"............."],
+wrist:[
+".............",
+"..W..........",
+".WWWWWWW.....",
+"WWWWWWWWW....",
+".WW....WWW...",
+"........WW...",
+".......UUUU..",
+"......UUUuUU.",
+".....UUuUUUU.",
+".....UUUuUUU.",
+".....UUUUUUU.",
+"......UUUUU..",
+"............."],
+rush:[
+".............",
+".YY.......YY.",
+".YYY.....YYY.",
+"..YYY...YYY..",
+"...YYY.YYY...",
+"....YYYYY....",
+".YY..YYY..YY.",
+".YYY..Y..YYY.",
+"..YYY...YYY..",
+"...YYY.YYY...",
+"....YYYYY....",
+".....YYY.....",
+"............."],
+brake:[
+".............",
+"....RRRRR....",
+"...RRRRRRR...",
+"..RRRRRRRRR..",
+".RRRRRRRRRRR.",
+".RWWWWWWWWWR.",
+".RWWWWWWWWWR.",
+".RRRRRRRRRRR.",
+"..RRRRRRRRR..",
+"...RRRRRRR...",
+"....RRRRR....",
+".............",
+"............."],
+deepnet:[
+"..SSSSSSSSS..",
+".SS.......SS.",
+"..SSSSSSSSS..",
+"..W.W.W.W.W..",
+"..WWWWWWWWW..",
+"..W.W.W.W.W..",
+"..WWWWWWWWW..",
+"..W.W.W.W.W..",
+"..WWWWWWWWW..",
+"...W.W.W.W...",
+"....WWWWW....",
+".............",
+"............."],
+backrow:[
+".............",
+".............",
+".WWWWWWWWWWW.",
+".WRRWWWWWRRW.",
+".WWRRWWWRRWW.",
+".WWWWRRRWWWW.",
+".WWWWRRRWWWW.",
+".WWRRWWWRRWW.",
+".WRRWWWWWRRW.",
+".WWWWWWWWWWW.",
+".............",
+".............",
+"............."],
+seed:[
+".............",
+"..GGG...GGG..",
+".GGGGG.GGGGG.",
+"..GGGGGGGGG..",
+"......G......",
+"......G......",
+".....KKK.....",
+"....KKKKK....",
+"...KK+KKKK...",
+"...KKKKKKK...",
+"...KKKKKKK...",
+"....KKKKK....",
+"............."],
+wedges:[
+".............",
+"...W.........",
+"..WWW........",
+"..WWW........",
+"...R.........",
+"...W.........",
+"..WWW........",
+".WWWWW.....P.",
+".WWWWW...PPP.",
+".WWWWW.PPPPP.",
+".WWWWWPPPPPP.",
+"..WWWPPPPPPP.",
+"............."],
+livewood:[
+".............",
+"...W.....YY..",
+"..WWW...YY...",
+"..WWW..YY....",
+"...R..YYYYY..",
+"...W....YY...",
+"..WWW..YY....",
+".WWWWW.Y.....",
+".WWWWW.......",
+".WWWWW.......",
+".WWWWW.......",
+"..WWW........",
+"............."],
+deadwood:[
+".............",
+".............",
+".............",
+"..EEE........",
+".EEEEE...E...",
+".EEEEEEEEEE..",
+".EEEEEr.EEE..",
+".EEEEE...E...",
+"..EEE........",
+".KKKKKKKKKKK.",
+".kkkkkkkkkkk.",
+".............",
+"............."],
+frontline:[
+".............",
+"..........KK.",
+".........KK..",
+"........KK...",
+".......KK....",
+"......KK.....",
+"....RRRR.....",
+"...AAAAA.....",
+"..AAAAAAA....",
+".AAAAAAA.....",
+".AoAoAoA.....",
+".............",
+"............."],
+split:[
+".............",
+"..W.......W..",
+".WWW.....WWW.",
+".WWW.....WWW.",
+"..R.......R..",
+"..W.......W..",
+".WWW.....WWW.",
+".WWW.....WWW.",
+".WWW.....WWW.",
+".WWW.....WWW.",
+"..W.......W..",
+".............",
+"............."]};
+
+// ---- Build badges: a frame per build, one symbol inside, 13x13 ----
+const FRAMES_B={
+strike:[  // red, square
+".............",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+"............."],
+ripen:[   // green, round
+".............",
+"....XXXXX....",
+"..XXXXXXXXX..",
+"..XXXXXXXXX..",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+"..XXXXXXXXX..",
+"..XXXXXXXXX..",
+"....XXXXX....",
+"............."],
+harvest:[ // amber, shield with a point at the bottom
+".............",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+"..XXXXXXXXX..",
+"...XXXXXXX...",
+"....XXXXX....",
+"......X......",
+"............."],
+any:[     // blue, a ribbon with two tails at the bottom
+".............",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXXXXXXXXX.",
+".XXXX...XXXX.",
+".XXX.....XXX.",
+"............."]};
+const FRAMECOL_B={strike:'R',ripen:'G',harvest:'A',any:'B'};
+const SYM_B={
+bell:[
+"....W....",
+"...WWW...",
+"..WWWWW..",
+"..WWWWW..",
+"..WWWWW..",
+".WWWWWWW.",
+"WWWWWWWWW",
+".........",
+"....W...."],
+harvest:[
+"....W....",
+"...WWW...",
+"..WWWWW..",
+"..WWWWW..",
+"..WWWWW..",
+".WWWWWWW.",
+"WWWWWWWWW",
+".........",
+"....W...."],
+chain:[
+".........",
+".........",
+".WWW.WWW.",
+"W...W...W",
+"W...W...W",
+"W...W...W",
+".WWW.WWW.",
+".........",
+"........."],
+home:[
+"....W....",
+"...WWW...",
+"...W.W...",
+"..WWWWW..",
+"..W.W.W..",
+".WWWWWWW.",
+".W.W.W.W.",
+"WWWWWWWWW",
+"........."],
+overtime:[
+"...WWW...",
+"....W....",
+"..WWWWW..",
+".W..W..W.",
+".W..W..W.",
+".W..WW.W.",
+".W.....W.",
+"..WWWWW.."],
+stand:[
+"....W....",
+"...WWW...",
+"....W....",
+"...WWW...",
+"..WWWWW..",
+"..WWWWW..",
+"...WWW...",
+".........",
+"WWWWWWWWW"],
+hothouse:[
+"...WWW...",
+"..W...W..",
+".W..W..W.",
+".W.WWW.W.",
+".W..W..W.",
+".W..W..W.",
+"WWWWWWWWW",
+".........",
+"........."],
+net:[
+".WWWWWWW.",
+"W.......W",
+".WWWWWWW.",
+".W.W.W.W.",
+"..WWWWW..",
+"...W.W...",
+"....W....",
+".........",
+"........."],
+deepnet:[
+".WWWWWWW.",
+"W.......W",
+".WWWWWWW.",
+".W.W.W.W.",
+".WWWWWWW.",
+"..W.W.W..",
+"..WWWWW..",
+"...W.W...",
+"....W...."],
+rebound:[
+"..WWWW...",
+".WWWWWW..",
+".WW..WW..",
+".WW..WW..",
+"WWWW.WW..",
+".WW..WW..",
+".....WW..",
+".....WW..",
+"........."],
+front:[
+".W...W...W.",
+"WWW.WWW.WWW",
+".W...W...W.",
+"WWW.WWW.WWW",
+"WWW.WWW.WWW",
+"WWW.WWW.WWW",
+".W...W...W."],
+steady:[
+"..WW.WW..",
+"..WW.WW..",
+"WWWW.WWWW",
+"..WW.WW..",
+"..WW.WW.."],
+breath:[
+"WWWWWWWWW",
+".W.....W.",
+"..W...W..",
+"...W.W...",
+"....W....",
+"...W.W...",
+"..WWWWW..",
+".WWWWWWW.",
+"WWWWWWWWW"],
+wrist:[
+"......W..",
+"......WW.",
+"..WWWWWWW",
+".WWWWWWW.",
+".WW...W..",
+".WW......",
+".WW......",
+".WW......",
+".WW......"],
+rush:[
+"WW.....WW",
+".WW...WW.",
+"..WW.WW..",
+"...WWW...",
+"WW..W..WW",
+".WW...WW.",
+"..WW.WW..",
+"...WWW...",
+"....W...."],
+brake:[
+"..WWWWW..",
+".WWWWWWW.",
+"WWWWWWWWW",
+"W.......W",
+"W.......W",
+"WWWWWWWWW",
+".WWWWWWW.",
+"..WWWWW..",
+"........."],
+backrow:[
+".........",
+".........",
+"WW.....WW",
+"..WW.WW..",
+"....W....",
+"..WW.WW..",
+"WW.....WW",
+".........",
+"........."],
+seed:[
+".WW...WW.",
+"WWWW.WWWW",
+".WWW.WWW.",
+"....W....",
+"....W....",
+"...WWW...",
+"..WWWWW..",
+"..WWWWW..",
+"...WWW..."],
+wedges:[
+"..W......",
+".WWW.....",
+"..W......",
+".WWW.....",
+"WWWWW....",
+"WWWWW...W",
+"WWWWW.WWW",
+".WWWWWWWW",
+"........."],
+livewood:[
+"W...W...W",
+".W.WWW.W.",
+"....W....",
+"...WWW...",
+"..WWWWW..",
+"..WWWWW..",
+"..WWWWW..",
+"...WWW..."],
+deadwood:[
+"....W....",
+"...W.W...",
+"....W....",
+"...W.W...",
+"..W...W..",
+"..W...W..",
+"...WWW...",
+".........",
+"WWWWWWWWW"],
+frontline:[
+".......WW",
+"......WW.",
+".....WW..",
+"....WW...",
+"..WWWW...",
+".WWWWWW..",
+"WWWWWWW..",
+"WWWWWW...",
+"W.W.W...."],
+split:[
+".W.....W.",
+"WWW...WWW",
+".W.....W.",
+"WWW...WWW",
+"WWW...WWW",
+"WWW...WWW",
+".W.....W.",
+".........",
+"........."]};
+function drawB(k,GEARB){const b=GEARB[k]||'any',fr=FRAMES_B[b],R=PAL[FRAMECOL_B[b]],sym=SYM_B[k],N=13;
+  const c=document.createElement('canvas');c.width=N;c.height=N;const q=c.getContext('2d');
+  const inF=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&fr[y][x]==='X';
+  const sh=sym.length,sw=sym[0].length,oy=2+Math.floor((9-sh)/2),ox=1+Math.floor((11-sw)/2);
+  const inS=(x,y)=>{const X=x-ox,Y=y-oy;return X>=0&&Y>=0&&X<sw&&Y<sh&&sym[Y][X]==='W';};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let col=null;
+    if(inS(x,y)){const lit=!inS(x,y-1)||!inS(x-1,y),dk=!inS(x,y+1)||!inS(x+1,y);col=lit&&!dk?'#fff8e8':dk&&!lit?'#d2bf9a':'#efe2c4';}
+    else if(inF(x,y)){const lit=!inF(x,y-1)||!inF(x-1,y),dk=!inF(x,y+1)||!inF(x+1,y);col=inS(x-1,y-1)?R[3]:lit&&!dk?R[1]:dk&&!lit?R[3]:R[2];}
+    else if(inF(x+1,y)||inF(x-1,y)||inF(x,y+1)||inF(x,y-1))col=OUT;
+    if(col){q.fillStyle=col;q.fillRect(x,y,1,1);}}
+  return c;}
+
+// ---- Close crops on tiles: the object cropped close on a tile in its build's colour, 16x16 ----
+const ART_C={
+"bell": [
+".......YY.......",
+"......YYYY......",
+".....YY+YYY.....",
+"....YY+YYYYY....",
+"....Y+YYYYYY....",
+"...YYYYYYYYYY...",
+"...YYYYYYYYYY...",
+"...YYYYYYYYYY...",
+"..YYYYYYYYYYYY..",
+"..YYYYYYYYYYYY..",
+".YYYYYYYYYYYYYY.",
+"YYYYYYYYYYYYYYYY",
+"yyyyyyyyyyyyyyyy",
+"......SSSS......",
+".......SS.......",
+"................"
+],
+"harvest": [
+"................",
+".......KK.......",
+"......KKKK......",
+"......KKKK......",
+".......KK.......",
+"......QQQQ......",
+".....QQQQQQ.....",
+"....QQ+QQQQQ....",
+"....GGGGGGGG....",
+"...GGGGGGGGGG...",
+"...QQQQQQQQQQ...",
+"..QQQQQQQQQQQQ..",
+".QQQQQQQQQQQQQQ.",
+"QQQQQQQQQQQQQQQQ",
+"qqqqqqqqqqqqqqqq",
+".......SS......."
+],
+"chain": [
+"................",
+"...YYYYY........",
+"..YYYYYYY.......",
+".YY.....YY......",
+".YY.....YYZZZZ..",
+".YY.....ZZZZZZZ.",
+"..YYYYYZZY...ZZ.",
+"...YYYYZZYY..ZZ.",
+".......ZZ....ZZ.",
+".......ZZ....ZZ.",
+".......ZZZZZZZZ.",
+"........ZZZZZZ..",
+"................",
+"................",
+"................",
+"................"
+],
+"home": [
+"................",
+"..W...W...W...W.",
+".WWW.WWW.WWW.WWW",
+"..W...W...W...W.",
+"....W...W...W...",
+"...WWW.WWW.WWW..",
+"....W...W...W...",
+"......W...W.....",
+".....WWW.WWW....",
+"......W...W.....",
+"........W.......",
+".......WWW......",
+"........W.......",
+"................",
+"................",
+"................"
+],
+"overtime": [
+"......SSSS......",
+".......SS.......",
+".....SSSSSS..S..",
+"...SSWWWWWWSSSS.",
+"..SWWWWWWWWWWS..",
+"..SWWWWWuWWWWS..",
+".SWWWWWWuWWWWWS.",
+".SWWWWWWuWWWWWS.",
+".SWWWWWWuWWWWWS.",
+".SWWWWWWWRWWWWS.",
+".SWWWWWWWWRWWWS.",
+"..SWWWWWWWWRWS..",
+"..SWWWWWWWWWWS..",
+"...SSWWWWWWSS...",
+".....SSSSSS.....",
+"................"
+],
+"stand": [
+".......W........",
+"......WWW.......",
+"......WWW.......",
+".......R........",
+".......W........",
+"......WWW.......",
+".....WWWWW......",
+"....WWWWWWW.....",
+"....WWWWWWW.....",
+"....WWWWWWW.....",
+"....WWWWWWW.....",
+".....WWWWW......",
+"......WWW.......",
+"RRRRRRRRRRRRRRRR",
+"rrrrrrrrrrrrrrrr",
+"................"
+],
+"hothouse": [
+".......CC.......",
+"......CCCC......",
+"....CCCCCCCC....",
+"...CC+CCCCCCC...",
+"..CC+CCCCCCCCC..",
+"..C+CCCGGCCCCC..",
+"..C+CGGGCCGGCC..",
+"..CCCCGGGGGGCC..",
+"..CCCCCCGGCCCC..",
+"..CCCCCCGCCCCC..",
+"..CCCCCCGCCCCC..",
+"..CCCCCNNNCCCC..",
+".KKKKKKKKKKKKKK.",
+".KKKKKKKKKKKKKK.",
+".kkkkkkkkkkkkkk.",
+"................"
+],
+"net": [
+"................",
+"..SSSSSSSSSSSS..",
+".SS..........SS.",
+".SS..........SS.",
+"..SSSSSSSSSSSS..",
+"..W..W..W..W.W..",
+"..W..W..W..W.W..",
+"..WWWWWWWWWWWW..",
+"...W..W..W..W...",
+"...W..W..W..W...",
+"...WWWWWWWWWW...",
+".....W..W..W....",
+".....WWWWWWW....",
+".......WW.....KK",
+".............KK.",
+"............KK.."
+],
+"deepnet": [
+".SSSSSSSSSSSSSS.",
+"SS............SS",
+".SSSSSSSSSSSSSS.",
+".W..W..W..W..W..",
+".W..W..W..W..W..",
+".WWWWWWWWWWWWWW.",
+"..W..W..W..W.W..",
+"..W..W..W..W.W..",
+"..WWWWWWWWWWWW..",
+"...W..W..W..W...",
+"...W..W..W..W...",
+"...WWWWWWWWWW...",
+"....W..W..W.W...",
+"....W..W..W.W...",
+"....WWWWWWWWW...",
+".....W..W..W...."
+],
+"rebound": [
+"................",
+".....GGGGGG.....",
+"...GGGGGGGGGG...",
+"..GGGG....GGGG..",
+"..GGG......GGG..",
+"..GGG......GGG..",
+"..GGG......GGG..",
+"GGGGGGG....GGG..",
+".GGGGG.....GGG..",
+"..GGG......GGG..",
+"...G.......GGG..",
+"...........GGG..",
+"...........GGG..",
+"................",
+"................",
+"................"
+],
+"front": [
+"................",
+"..WW....WW....WW",
+".WWWW..WWWW..WWW",
+".WWWW..WWWW..WWW",
+"..RR....RR....RR",
+"..WW....WW....WW",
+".WWWW..WWWW..WWW",
+"WWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWW",
+".WWWW..WWWW..WWW",
+"RRRRRRRRRRRRRRRR",
+"rrrrrrrrrrrrrrrr",
+"................",
+"................"
+],
+"steady": [
+"................",
+"................",
+"......WWWW......",
+".......WW.......",
+".......WW.......",
+"uuuGGGGWWGGGGuuu",
+"uuuGGGGWWGGGGuuu",
+"uuuGGGGWWGGGGuuu",
+"uuuGGGGWWGGGGuuu",
+".......WW.......",
+"................",
+"................",
+"................",
+"................",
+"................",
+"................"
+],
+"breath": [
+"..KKKKKKKKKKKK..",
+"..kkkkkkkkkkkk..",
+"...CYYYYYYYYC...",
+"...CYYYYYYYYC...",
+"....CYYYYYYC....",
+".....CYYYYC.....",
+"......CYYC......",
+".......YY.......",
+"......CYYC......",
+".....CCCYCC.....",
+"....CCCYYYCC....",
+"...CCYYYYYYCC...",
+"...CYYYYYYYYC...",
+"..KKKKKKKKKKKK..",
+"..kkkkkkkkkkkk..",
+"................"
+],
+"wrist": [
+"..W.............",
+".WWWWWWWW.......",
+"WWWWWWWWWWW.....",
+".WW......WWW....",
+"...........WW...",
+"............WW..",
+"......RRRRRRWW..",
+"....RRRRRRRRRR..",
+"...RRRRRRRRRRRR.",
+"..RRRRRRRqRRRRR.",
+"..RRRRRRqqRRRRRR",
+"..RRRRRRRRRqRRRR",
+"..RRRRRRRRqqRRRR",
+"..RRRRRRRRRRRRRR",
+"...RRRRRRRRRRRR.",
+"....RRRRRRRRRR.."
+],
+"rush": [
+"YY............YY",
+"YYY..........YYY",
+".YYY........YYY.",
+"..YYY......YYY..",
+"...YYY....YYY...",
+"....YYY..YYY....",
+".....YYYYYY.....",
+"YY....YYYY....YY",
+"YYY....YY....YYY",
+".YYY........YYY.",
+"..YYY......YYY..",
+"...YYY....YYY...",
+"....YYY..YYY....",
+".....YYYYYY.....",
+"......YYYY......",
+".......YY......."
+],
+"brake": [
+".....RRRRRR.....",
+"....RRRRRRRR....",
+"...RRRRRRRRRR...",
+"..RRRRRRRRRRRR..",
+".RRRRRRRRRRRRRR.",
+"RRRRRRRRRRRRRRRR",
+"RWWWWWWWWWWWWWWR",
+"RWWWWWWWWWWWWWWR",
+"RWWWWWWWWWWWWWWR",
+"RRRRRRRRRRRRRRRR",
+".RRRRRRRRRRRRRR.",
+"..RRRRRRRRRRRR..",
+"...RRRRRRRRRR...",
+"....RRRRRRRR....",
+".....RRRRRR.....",
+"................"
+],
+"backrow": [
+"................",
+"................",
+"WWWWWWWWWWWWWWWW",
+"WRRWWWWWWWWWWRRW",
+"WRRRWWWWWWWWRRRW",
+"WWRRRRWWWWRRRRWW",
+"WWWWRRRRRRRRWWWW",
+"WWWWWWRRRRWWWWWW",
+"WWWWRRRRRRRRWWWW",
+"WWRRRRWWWWRRRRWW",
+"WRRRWWWWWWWWRRRW",
+"WRRWWWWWWWWWWRRW",
+"WWWWWWWWWWWWWWWW",
+"................",
+"................",
+"................"
+],
+"seed": [
+"................",
+".GGG........GGG.",
+"GGGGGG....GGGGGG",
+"GGGGGGG..GGGGGGG",
+".GGGGGGGGGGGGGG.",
+"...GGG.GG.GGG...",
+".......GG.......",
+".......GG.......",
+"......KKKK......",
+".....KK+KKK.....",
+"....KK+KKKKK....",
+"....KKKKKKKK....",
+"NNNNKKKKKKKKNNNN",
+"NNNNNKKKKKKNNNNN",
+"nnnnnnnnnnnnnnnn",
+"................"
+],
+"wedges": [
+"......W.........",
+".....WWW........",
+".....WWW........",
+"......R.........",
+"......W.........",
+".....WWW........",
+"....WWWWW.......",
+"...WWWWWWW......",
+"...WWWWWWW....PP",
+"...WWWWWWW..PPPP",
+"...WWWWWWWPPPPPP",
+"...WWWWWPPPPPPPP",
+"....WWPPPPPPPPPP",
+"KKKKKKKKKKKKKKKK",
+"kkkkkkkkkkkkkkkk",
+"................"
+],
+"livewood": [
+"......W.........",
+".....WWW.....Y..",
+"....WWWWW...YY..",
+"....WWWWW..YYY..",
+"....WWWWW.YYYYY.",
+".....WWW...YYY..",
+"......R....YY...",
+"......R....Y....",
+".....WWW........",
+"....WWWWW.......",
+"...WWWWWWW......",
+"..WWWWWWWWW.....",
+"..WWWWWWWWW.....",
+"..WWWWWWWWW.....",
+"..WWWWWWWWW.....",
+"..WWWWWWWWW....."
+],
+"deadwood": [
+"................",
+"................",
+"................",
+"................",
+"..EEEE..........",
+".EEEEEE.........",
+"EEEEEEEE....EEE.",
+"EEEEEEEEEEEEEEEE",
+"EEEEEEEEErrEEEEE",
+"EEEEEEEEEEEEEEEE",
+"EEEEEEEE....EEE.",
+".EEEEEE.........",
+"..EEEE..........",
+"KKKKKKKKKKKKKKKK",
+"kkkkkkkkkkkkkkkk",
+"................"
+],
+"frontline": [
+"..............KK",
+".............KK.",
+"............KK..",
+"...........KK...",
+"..........KK....",
+".........KK.....",
+"........KK......",
+"......RRRR......",
+".....RRRR.......",
+"...AAAAAA.......",
+"..AAAAAAAA......",
+".AAAAAAAAA......",
+"AAAAAAAAA.......",
+"AAoAoAoAo.......",
+"................",
+"................"
+],
+"split": [
+".W............W.",
+"WWW..........WWW",
+"WWW..........WWW",
+".R............R.",
+".W............W.",
+"WWW..........WWW",
+"WWWW........WWWW",
+"WWWWW......WWWWW",
+"WWWWW......WWWWW",
+"WWWWW......WWWWW",
+"WWWWW......WWWWW",
+"WWWW........WWWW",
+"WWW..........WWW",
+"................",
+"................",
+"................"
+]
+};
+const TILE_C={strike:['#8a2a1e','#6a1e16','#4e140e'],ripen:['#2a6646','#1d4a32','#123422'],harvest:['#8a5a18','#6a4210','#4e300a'],any:['#33508a','#22335e','#162244']};
+function drawC(k,GEARB){const N=16,t=TILE_C[GEARB[k]||'any'],c=document.createElement('canvas');c.width=N;c.height=N;const q=c.getContext('2d');
+  q.fillStyle=t[1];q.fillRect(1,0,N-2,N);q.fillRect(0,1,N,N-2);q.fillStyle=t[0];q.fillRect(1,0,N-2,1);q.fillRect(0,1,1,N-2);q.fillStyle=t[2];q.fillRect(1,N-1,N-2,1);q.fillRect(N-1,1,1,N-2);
+  q.drawImage(spriteCanvas(ART_C[k]),0,0);
+  // the tile's corners stay cut even where the object runs off the edge
+  q.clearRect(0,0,1,1);q.clearRect(N-1,0,1,1);q.clearRect(0,N-1,1,1);q.clearRect(N-1,N-1,1,1);return c;}
+
+const GB={};for(const k of KEYS)GB[k]=BUILD(k);
+const STYLES=[
+  {id:'now',name:'In the game now',say:'Today’s shaded objects, for comparison.',draw:(k,px)=>GEARART.draw(k,px),native:true},
+  {id:'objects',name:'Bold objects',say:'One whole object per piece, nothing else: 13 pixels, the pins’ light and outline.',draw:k=>spriteCanvas(ART_A[k])},
+  {id:'badges',name:'Build badges',say:'One symbol on a badge for its build: red square strike, green circle ripen, amber shield harvest, blue ribbon any.',draw:k=>drawB(k,GB)},
+  {id:'crops',name:'Close crops on tiles',say:'The object cropped close on a tile in its build’s colour, 16 pixels. The shop’s gear tag grows 8 pixels taller to fit it.',draw:k=>drawC(k,GB),big:true}];
+const WHY=['messy','unreadable','not my look']   // Josh's own words for round 4; which pieces mix up goes on each piece's flag,KEY='tl-gearart5-picks';
+let P={};try{P=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+let cur='objects',sel='bell';
+// a drawing at a CSS size: pixel art is scaled (pixelated); the game's art is drawn at the size itself
+function art(k,px){const s=STYLES.find(x=>x.id===cur),c=s.native?s.draw(k,px):s.draw(k);c.style.width=px+'px';c.style.height=px+'px';return c;}
+function $(id){return document.getElementById(id);}
+function show(){const p=P[cur]||{},s=STYLES.find(x=>x.id===cur),g=GEAR[sel];
+  $('styles').innerHTML=STYLES.map(x=>`<button type="button" role="tab" aria-selected="${x.id===cur}" data-s="${x.id}">${x.name}${(P[x.id]||{}).v?`<i class="${P[x.id].v}"></i>`:''}</button>`).join('');
+  $('say').textContent=s.say;
+  const tag=$('tag');tag.className='tag'+(s.big?' big':'');tag.innerHTML=`<span class="c">$${g.cost}</span>`;tag.appendChild(art(sel,s.big?32:26));tag.insertAdjacentHTML('beforeend',`<strong>${g.name}</strong>`);
+  const cl=$('close');cl.innerHTML='';const b=art(sel,s.big?64:52);b.classList.add('big');cl.appendChild(b);
+  const fl=(p.flags||[]).includes(sel);cl.insertAdjacentHTML('beforeend',`<h2>${g.name}</h2><p>${g.text}</p><div class="sizes" id="sizes"></div><button type="button" id="flag" aria-pressed="${fl}">Needs another go</button>`);
+  for(const px of [22,33,40])$('sizes').appendChild(art(sel,px));   // the other sizes gear shows at: Your rack and the strips, Brake, the prize counter (the tag above is 26)
+  const gr=$('grid');gr.innerHTML='';for(const k of KEYS){const bt=document.createElement('button');bt.type='button';bt.dataset.k=k;bt.setAttribute('aria-pressed',String(k===sel));bt.setAttribute('aria-label',GEAR[k].name);if((p.flags||[]).includes(k))bt.className='flag';bt.appendChild(art(k,26));gr.appendChild(bt);}
+  const rk=$('rack');rk.innerHTML='';for(const k of KEYS){const bt=document.createElement('button');bt.type='button';bt.dataset.k=k;bt.setAttribute('aria-pressed',String(k===sel));bt.setAttribute('aria-label',GEAR[k].name);bt.appendChild(art(k,22));rk.appendChild(bt);}
+  $('pick').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===p.v)));
+  const w=$('why');w.hidden=p.v!=='no';w.innerHTML=WHY.map(t=>`<button type="button" aria-pressed="${(p.why||[]).includes(t)}">${t}</button>`).join('');}
+$('styles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.s;show();});
+for(const id of ['grid','rack'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;show();});
+$('close').addEventListener('click',e=>{if(e.target.id!=='flag')return;const p=P[cur]=P[cur]||{},f=p.flags=p.flags||[],i=f.indexOf(sel);if(i<0)f.push(sel);else f.splice(i,1);save();show();});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[cur]=P[cur]||{};p.v=p.v===b.dataset.v?undefined:b.dataset.v;if(p.v!=='no')delete p.why;save();show();});
+$('why').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[cur]=P[cur]||{},w=p.why=p.why||[],i=w.indexOf(b.textContent);if(i<0)w.push(b.textContent);else w.splice(i,1);save();show();});
+function logText(){return 'Gear art round 5 (3 December). '+STYLES.map(s=>{const p=P[s.id]||{};return `${s.name}: ${p.v||'not picked'}${p.why&&p.why.length?' ('+p.why.join(', ')+')':''}${p.flags&&p.flags.length?'; needs another go: '+p.flags.map(k=>GEAR[k].name).join(', '):''}`;}).join('. ')+'.';}
+$('copy').addEventListener('click',async()=>{const t=logText(),b=$('copy');try{await navigator.clipboard.writeText(t);b.textContent='Copied';}catch(e){prompt('Copy this',t);}setTimeout(()=>b.textContent='Copy log',1400);});
+show();
+</script>
+</body>
+</html>
