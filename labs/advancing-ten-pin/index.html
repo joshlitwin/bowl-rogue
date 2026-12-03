@@ -2039,7 +2039,7 @@ function endGame(){$('gameWon').classList.remove('on');const t=total(),won=t>=ru
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
   if(won&&BOSS)progMark('beat',lvlBoss(run.game));
   if(won&&BOSS&&!final)run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};
-  if(won&&!final){const extra=Math.min(4,g.left||0),earn=PAY[run.game%3]+extra;run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.bought=false;topBar();tipsShopVisit();if(TOPT.rings)run.changed=[];rollOffers();
+  if(won&&!final){const extra=Math.min(4,g.left||0),earn=PAY[run.game%3]+extra;run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;topBar();tipsShopVisit();if(TOPT.rings)run.changed=[];rollOffers();
     run.pay={t,target:run.target,extra,earn,base:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
   run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;if(won&&BOSS&&!still&&!BOTPAGE)bossDown(showOver);else showOver();}
 // Run over is the Build recap: the bar split into what the strikes scored, what the other balls scored and the gap to the target; what stopped the run;
@@ -2514,7 +2514,7 @@ function showShop(){const box=$('shop').firstElementChild,el=$('shopList'),chip=
     b.setAttribute('aria-label',o.bought?o.name+', sold':`${o.name}, $${o.cost}. ${offerText(o)}${o.kind==='pow'&&have[o.t]?' You have '+have[o.t]+'.':''}${o.kind==='ball'&&run.hook?' Replaces the '+ballOf(run.hook).name+', which pays back $'+ballBack(run.hook)+'.':''}`);
     const tag=`<span class="c">${on?'×':'$'+o.cost}</span>`;
     b.innerHTML=o.kind==='pin'?`${tag}${tierGem(o.t)}<canvas data-t="${o.t}" aria-hidden="true"></canvas><strong>${short(o.name)}</strong>`
-      :o.kind==='pow'?`${tag}${tipNew(o)}<canvas class="bandcard" data-k="${o.t}" aria-hidden="true"></canvas>${have[o.t]&&!o.bought?`<em class="have" aria-hidden="true">×${have[o.t]}</em>`:''}<strong>${o.name}</strong>`
+      :o.kind==='pow'?`${tag}${tipNew(o)}<canvas class="bandcard" data-k="${o.t}" aria-hidden="true"></canvas><strong>${o.name}</strong>`
       :o.kind==='ball'?`${tag}<i class="cradle"><img class="gear" src="${bicon(o.t)}" alt=""></i><strong>${o.name.replace(' ball','')}</strong>`
       :`${tag}<img class="gear" src="${gicon(o.t,26)}" alt=""><strong>${o.name}</strong>`;
     b.addEventListener('click',()=>{if(o.bought)return;sel=null;gsel=null;bsel=false;psel=null;
@@ -2543,7 +2543,8 @@ function showShop(){const box=$('shop').firstElementChild,el=$('shopList'),chip=
 // where a pin's explanation shows in the shop (?info=): strip, a strip on the rack's top edge that the rack shares (it moves down);
 // callout, a bubble on the tapped pin (a picked offer's bubble sits on the rack's top edge, pointing in); closeup, the rack moves right and the pin stands big on the left, each band named beside it.
 // Shown for a tapped pin, and for a picked pin or power while you choose where it goes.
-function pwActs(t,i){const pw=pwOf(run.rack[i]);if(!pw.length||pending)return t;const j0=psel&&psel.i===i?psel.j:null,k=j0!==null?pw[j0]:null,mc=moveCost();
+function pwActs(t,i){const pw=pwOf(run.rack[i]);if(!pw.length||pending)return t;if(!psel||psel.i!==i||psel.j>=pw.length)psel={i,j:0};   // Move and Sell show straight away (playtest, 3 December): the first power is picked
+  const j0=psel.j,k=pw[j0],mc=moveCost();
   const row=`<div class="pwact">${pw.map((p,j)=>`<button type="button" class="bd${j===j0?' on':''}" data-j="${j}" aria-pressed="${j===j0}" aria-label="${POWERS[p].name}"><img src="${bandSrc(p)}" alt=""></button>`).join('')}`
     +(k?`<button type="button" class="act" id="pwMove"${run.cash<mc?' disabled':''} aria-label="Move ${POWERS[k].name} to another pin, $${mc}">Move <b>$${mc}</b></button><button type="button" class="act" id="pwSell" aria-label="Sell ${POWERS[k].name} for $${sellVal(k)}">Sell <b>+$${sellVal(k)}</b></button>`:'')+'</div>';
   const n=t.lastIndexOf('</div>');return t.slice(0,n)+row+t.slice(n);}
@@ -2562,7 +2563,7 @@ function shopInfo(){const inf=$('shopInfo'),deck=$('shopDeck'),box=$('shop').fir
       inf.insertAdjacentHTML('afterbegin','<i class="arw" aria-hidden="true"></i>');return;}
     inf.innerHTML=(o?`${pic}<div><h3>${o.kind==='pow'?o.name:short(o.name)}${o.kind==='pin'?tierTag(o.t):''}<b class="pr">$${o.cost}</b></h3><p>${rich(offerText(o))}${o.kind==='pow'?` <small class="ag">${POWERS[o.t].more}</small>`:''}</p>${o.kind==='ball'?replLine(o.t):''}</div>`
       +(o===pick?`<button type="button" class="buy" id="shopBuy"${run.cash<o.cost?' disabled':''}>${o.kind==='ball'&&run.hook?'Replace':'Buy'}</button>`:''):pwActs(pinInfo(sel,24),sel))+'<button type="button" class="x" aria-label="Close">×</button>';
-    inf.querySelectorAll('.pwact .bd').forEach(b=>b.addEventListener('click',()=>{const j=+b.dataset.j;psel=psel&&psel.j===j?null:{i:sel,j};showShop();}));
+    inf.querySelectorAll('.pwact .bd').forEach(b=>b.addEventListener('click',()=>{const j=+b.dataset.j;psel={i:sel,j};showShop();}));
     if($('pwMove'))$('pwMove').addEventListener('click',()=>pwMove(psel.i,psel.j));if($('pwSell'))$('pwSell').addEventListener('click',()=>pwSell(psel.i,psel.j));
     inf.querySelector('.x').addEventListener('click',()=>{pending=null;pick=null;sel=null;psel=null;REPL=null;showShop();});}
   else inf.innerHTML=o&&o.kind==='pow'?`<canvas class="bandcard" data-k="${o.t}" aria-hidden="true"></canvas><div><h3>${o.name}</h3><p>${rich(offerText(o))} <small class="ag">${POWERS[o.t].more}</small></p></div>`

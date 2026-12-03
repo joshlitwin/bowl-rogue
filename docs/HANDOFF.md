@@ -33,6 +33,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 ## Gear art round 5 (3 December; study merged, waiting on Josh's pick)
 `labs/gear-art-5/` (on the labs page as Gear art), notes `docs/design/gear-art/round5.md`. Hand-placed pixels, one object or symbol per piece, in three directions: bold objects, build badges, close crops on tiles (the shop tag would grow 8 px). Weakest still: Dead wood and Steady hands everywhere, Wedges and Hothouse as badges. One designer did all three and reviewed them; not a blind read. The drawings are fixed grids, so in the game they would scale to each slot rather than redraw.
 
+## Shop fixes from the playtest (3 December, Josh's picks; merged)
+Tapping a pin with powers picks its first power, so Move and Sell show at once (tap another band to switch). Move's price starts at $1 again each shop (`run.moves=0` when a game is won). Power offers no longer show how many you own ("×2" read as a multiplier). Josh also kept all fifteen new pins open from the first shop.
+
 ## Once the rack is full (3 December; ideas merged, waiting on Josh)
 `docs/design/full-rack/README.md`: why late pin buys go flat (a late buy destroys a pin for nothing; 75% of late shops offer a pin you already own), nine pitches, shop and value models (`tools/full-rack/`). Recommended first lab: **Copies level up** (drop a copy on the same type to level it, to level 3; first-draft rules for all 23 pins in the README). Not built: it needs level rules coded for each pin, so it waits for Josh's pick. Now that families are the main game it would be `?lv=on` on the game, with its own save.
 
