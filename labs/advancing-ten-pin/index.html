@@ -452,6 +452,8 @@ i.pw.big{flex:none;width:22px;height:11px;border-radius:3px}
 .rackmap{position:absolute;inset:0}
 .rackmap canvas{position:absolute;left:0;top:0;border-radius:0;touch-action:manipulation}
 .rackmap .spot{position:absolute;padding:0;border:0;border-radius:6px;background:transparent;pointer-events:none}
+#shopMap{touch-action:none}#shopMap canvas{touch-action:none}.rackmap .spot.drop{outline:3px dashed var(--accent);outline-offset:-2px;background:rgba(216,106,40,.18)}
+.rackmap canvas.dragpin{position:absolute;pointer-events:none;image-rendering:pixelated;opacity:.85;z-index:5;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
 /* pins for sale: each card a little stage, the pin standing on the wood with its name on a cream plate */
 .ptray .offer{height:var(--card,84px);display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:0;overflow:visible;border:2px solid var(--ink);background:var(--paper);box-shadow:0 3px 0 rgba(0,0,0,.4)}
 .ptray .offer canvas{flex:1;width:100%;min-height:0;border-radius:4px 4px 0 0;touch-action:manipulation}
@@ -2404,10 +2406,23 @@ function paintMap(el){const [,selI,o,lay]=el._map,cv=el.querySelector('canvas'),
 // the pins overlap in perspective, so a finger goes to the pin whose body is nearest the tap; the buttons over each pin carry the labels and the keyboard
 function drawMap(el,onTap,selI,o,lay){el.className='rackmap'+(o?' place':'');el._map=[onTap,selI,o,lay];el.innerHTML='<canvas aria-hidden="true"></canvas>';el._hit=[];
   if(!el._tap){el._tap=1;el.addEventListener('click',e=>{const f=el._map[0];if(!f||e.target.classList.contains('spot'))return;const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1.6;
-    for(const h of el._hit){const d=Math.hypot((x-h.x)/h.rx,(y-h.y)/h.ry);if(d<bd){bd=d;best=h.i;}}if(best!==null)f(best);});}
+    for(const h of el._hit){const d=Math.hypot((x-h.x)/h.rx,(y-h.y)/h.ry);if(d<bd){bd=d;best=h.i;}}if(best!==null)f(best);});
+    // a drag moves a pin: press on one, move past a few pixels, let go over another (3 December)
+    const near=(x,y,lim)=>{let best=null,bd=lim;for(const h of el._hit){const d=Math.hypot((x-h.x)/h.rx,(y-h.y)/h.ry);if(d<bd){bd=d;best=h;}}return best;};
+    const end=()=>{const D=el._drag;if(!D)return;el._drag=null;if(D.ghost)D.ghost.remove();el.querySelectorAll('.spot.drop').forEach(b=>b.classList.remove('drop'));return D;};
+    el.addEventListener('pointerdown',e=>{if(el._map[0]!==shopTap||pending||e.button>0)return;const r=el.getBoundingClientRect(),h=near(e.clientX-r.left,e.clientY-r.top,1.3);if(!h)return;
+      el._drag={h,x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false};});
+    el.addEventListener('pointermove',e=>{const D=el._drag;if(!D||e.pointerId!==D.id)return;const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+      if(!D.on){if(Math.hypot(e.clientX-D.x0,e.clientY-D.y0)<10)return;D.on=true;try{el.setPointerCapture(e.pointerId);}catch(_){}
+        const g=document.createElement('canvas'),sp=D.h.sp;g.width=sp.w;g.height=sp.h;g.getContext('2d').drawImage(sp.cv,0,0);g.className='dragpin';Object.assign(g.style,{width:sp.w*ART+'px',height:sp.h*ART+'px'});el.appendChild(g);D.ghost=g;}
+      e.preventDefault();D.ghost.style.left=(x-D.ghost.width*ART/2)+'px';D.ghost.style.top=(y-D.ghost.height*ART*.8)+'px';
+      const t=near(x,y,1.3);el.querySelectorAll('.spot').forEach(b=>b.classList.toggle('drop',!!t&&t.i!==D.h.i&&+b.dataset.i===t.i));D.over=t&&t.i!==D.h.i?t.i:null;});
+    el.addEventListener('pointerup',e=>{const D=el._drag;if(!D||e.pointerId!==D.id)return;const was=end();if(was&&was.on){el._eat=true;setTimeout(()=>el._eat=false,60);if(was.over!==null&&was.over!==undefined)shopSwap(was.h.i,was.over);}});
+    el.addEventListener('pointercancel',end);
+    el.addEventListener('click',e=>{if(el._eat){el._eat=false;e.stopPropagation();e.preventDefault();}},true);}
   for(const g of paintMap(el)){const it=run.rack[g.i],sp=bigPin(g.ph,kindOf(it,g.i),pwOf(it)),b=document.createElement(onTap?'button':'div'),w=Math.max(sp.w+6,g.w*.92);
-    el._hit.push({i:g.i,x:g.x*ART,y:(g.y-sp.base*.45)*ART,rx:g.w*ART/2,ry:sp.base*ART*.6});
-    b.className='spot';Object.assign(b.style,{left:(g.x-w/2)*ART+'px',width:w*ART+'px',top:(g.y-sp.base-2)*ART+'px',height:(sp.base+6)*ART+'px'});
+    el._hit.push({i:g.i,x:g.x*ART,y:(g.y-sp.base*.45)*ART,rx:g.w*ART/2,ry:sp.base*ART*.6,sp});
+    b.className='spot';b.dataset.i=g.i;Object.assign(b.style,{left:(g.x-w/2)*ART+'px',width:w*ART+'px',top:(g.y-sp.base-2)*ART+'px',height:(sp.base+6)*ART+'px'});
     b.setAttribute('aria-label',`${SLOTN[g.i]}: ${PINS[it.t].name}${pwOf(it).length?', '+pwOf(it).map(k=>POWERS[k].name).join(', '):''}${pwOf(it).length<3?', '+(3-pwOf(it).length)+' free slot'+(pwOf(it).length===2?'':'s'):''}`);
     if(onTap){b.type='button';b.setAttribute('aria-pressed',selI===g.i?'true':'false');b.addEventListener('click',()=>onTap(g.i));}else b.setAttribute('role','img');
     el.appendChild(b);}}
@@ -2563,8 +2578,10 @@ function shopTap(i){gsel=null;pick=null;bsel=false;if(psel&&psel.i!==i)psel=null
   if(pending&&pending.kind==='pow'){const o=pending,it=run.rack[i];if(pwOf(it).length>=3){sel=i;FULL=i;pending=null;showShop();return;}   // full: show its build instead
     run.cash-=o.cost;it.pw=pwOf(it).concat(o.t);o.bought=true;run.bought=true;pstat(pkey('pow',o.t),'b');progSave();tipsChanged(i);SHOPTIP=null;run.seen.push('bought '+o.name+' $'+o.cost+' on '+SLOTN[i]);pending=null;sel=i;topBar();strip();showShop();return;}
   if(pending){const o=pending,it=run.rack[i];run.cash-=o.cost;run.rack[i]=Object.assign(newItem(o.t),{pw:pwOf(it)});o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);run.seen.push('bought '+o.name+' $'+o.cost+' at '+SLOTN[i]);pending=null;sel=null;topBar();showShop();return;}
-  if(sel===null)sel=i;else if(sel===i)sel=null;else{const a=run.rack[sel];run.rack[sel]=run.rack[i];run.rack[i]=a;sel=null;}
+  sel=sel===i?null:i;   // a tap only reads a pin (3 December: tapping two pins used to swap them, and Josh moved pins by accident); moving is a drag
   showShop();}
+// drag a pin onto another to swap them (the shop's rack only, and not while placing a bought pin or power)
+function shopSwap(a,b){if(a===b)return;const x=run.rack[a];run.rack[a]=run.rack[b];run.rack[b]=x;run.seen.push('moved '+PINS[run.rack[b].t].name+' from '+SLOTN[a]+' to '+SLOTN[b]);sel=null;psel=null;gsel=null;pick=null;bsel=false;FULL=null;showShop();}
 $('shopReroll').addEventListener('click',()=>{const rc=2+run.rerolls;if(run.cash<rc)return;run.cash-=rc;run.rerolls++;pending=null;pick=null;topBar();rollShelf();rollPins();showShop();});
 // Reroll also redraws the ball shelf and the gear offer (what is still unbought), since 29 November evening
 function rollShelf(){const gt=gate();
