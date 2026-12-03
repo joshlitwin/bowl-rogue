@@ -1,4 +1,5 @@
-// Moving pins in the shop (3 December): a tap only reads a pin (two taps used to swap them); a drag from one pin onto another swaps them.
+// Moving pins in the shop (3 December): a tap only reads a pin (two taps used to swap them); a drag from one pin onto another swaps them;
+// a bought pin tapped onto a special pin asks Replace first.
 // Headless Chrome with mouse pointer events at 390x700 and 360x600. Real touch is not exercised; a phone's touch drag is the same pointer events, but check it in hand.
 // usage: node tools/drag-pins-test.js
 const fs=require('fs'),path=require('path');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
@@ -25,5 +26,14 @@ run.rack[0]=Object.assign(newItem('crown'),{pw:[]});run.rack[9]=Object.assign(ne
     await p.evaluate(()=>{pending={kind:'pow',t:'quick',name:'Quick growth',text:'',cost:0};showShop();});a=await at(1);z=await at(2);
     await p.mouse.move(a.x,a.y);await p.mouse.down();for(let s=1;s<=10;s++)await p.mouse.move(a.x+(z.x-a.x)*s/10,a.y+(z.y-a.y)*s/10);await p.mouse.up();await new Promise(r=>setTimeout(r,150));
     const r2=await rack();ok(`${w}x${h}: while placing a power, a drag doesn't move pins`,r2[1]===after[1]&&r2[2]===after[2]);
+    // buying a pin over a special pin asks first (3 December)
+    await p.evaluate(()=>{pending=null;sel=null;REPL=null;run.cash=99;run.rack[4]=Object.assign(newItem('glass'),{pw:[]});run.pinOffers=['huddle','crowd','runner'].map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();showShop();});
+    const buy=async t=>{await p.evaluate(t=>{const i=run.offers.findIndex(o=>o.kind==='pin'&&o.t===t);document.querySelector('#shop .offer[data-oi="'+i+'"]').click();},t);await new Promise(r=>setTimeout(r,150));};
+    await buy('huddle');a=await at(4);await p.mouse.click(a.x,a.y);await new Promise(r=>setTimeout(r,150));
+    ok(`${w}x${h}: a bought pin tapped onto a special pin doesn't replace it yet; Replace shows with that pin's card`,await p.evaluate(()=>run.rack[4].t==='glass'&&!!$('shopRepl')&&/Glass/.test($('shopInfo').textContent)&&pending&&pending.t==='huddle'));
+    await p.evaluate(()=>$('shopRepl').click());await new Promise(r=>setTimeout(r,150));
+    ok(`${w}x${h}: Replace puts it there`,await p.evaluate(()=>run.rack[4].t==='huddle'&&!pending));
+    await buy('crowd');const plainI=await p.evaluate(()=>run.rack.findIndex(it=>it.t==='plain'));a=await at(plainI);await p.mouse.click(a.x,a.y);await new Promise(r=>setTimeout(r,150));
+    ok(`${w}x${h}: onto a plain pin it goes straight in`,await p.evaluate(i=>run.rack[i].t==='crowd'&&!pending,plainI));
     ok(`${w}x${h}: no page errors`,errs.length===0,errs.slice(0,2));await p.close();}
   await b.close();console.log(`\n${n} checks, ${fails} failed`);process.exit(fails?1:0);})();

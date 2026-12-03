@@ -24,6 +24,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
+## Replace asks first (3 December; merged)
+- A bought pin (or a prize pin) tapped onto a spot holding a pin that isn't plain no longer replaces it at once: that pin's card shows with a Replace button (`REPL`, `REPLOK` in `shopTap`). Onto a plain pin it goes straight in. Checks in `tools/drag-pins-test.js`.
+
 ## Moving pins is a drag (3 December; merged)
 - Josh moved pins by accident: in the shop, tapping one pin then another swapped them. Now a tap only reads a pin (tapping another reads that one), and a pin moves by dragging it onto another (a ghost pin follows the finger, the target is outlined; let go elsewhere and nothing moves; off while placing a bought pin or power). `shopSwap()`, the drag in `drawMap()` (shop map only). `node tools/drag-pins-test.js` (mouse pointer events; real touch not exercised).
 
