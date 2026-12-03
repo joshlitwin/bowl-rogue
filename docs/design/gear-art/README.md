@@ -13,5 +13,17 @@ Sheet: `labs/gear-art/` (labs page, Waiting on a pick). Nothing is wired to the 
 ## How they're drawn
 Each piece is a few shapes in a unit square, painted into pixels at the size it shows: 18 pixels in the shop and the set (shown at 2x), 32 close up. Each material is a ramp of five flat tones (brass, steel, wood, red, green, pin white, glass, grey, paint yellow, clay, soil, rubber, rope); shading picks a tone, never a blend. The outline is the material's darkest tone where the light falls and near-black in shadow. So the same drawing works in the shop tag, a callout or the prize counter at any size.
 
-## Waiting on Josh
-Yes / Maybe / No for each look (reasons on No), pieces flagged "Needs another go", Copy log. Then the picked look goes into the game: the shop's gear tag (art beside the name, as the balls are), Your rack's gear row, callouts, the prize counter and Run over.
+## Round 1 picks (Josh, 3 December)
+Shaded objects yes; Objects on a league patch maybe; Today's glyphs no; Flat objects no (not my look). Needs another go: Strike chain, Home rack, Hothouse, Harvest bell, Steady hands, Strong wrist, Deep net, Short strike, Live wood, Dead wood, Front line.
+
+## Round 2 (`labs/gear-art-2/`)
+The eleven flagged pieces, each as round 1's drawing and two new takes; tap to see one close up and pick it, or None of these; Copy log.
+- Strike chain: Two big links; Straight chain. Home rack: Pin at home (a house with a pin in the door); Full triangle from above.
+- Hothouse: Greenhouse; Sprout in the warm. Harvest bell: Bell with wheat; One big ear.
+- Steady hands: Timing dial (a wide green zone and a needle); Bold level. Strong wrist: Ball and a hooking arrow; Wrist brace.
+- Deep net: Net with three pins; Deep net, bold mesh. Short strike: Strike box (a scorecard X under the back row); Rack from above (back row standing, the rest down).
+- Live wood / Dead wood, as pairs: Pins clacking / Pins slumped; Living log / Dead log.
+- Front line: Front row down from above; Two pins down on the line.
+
+## Then
+The picked drawings go into the game: the shop's gear tag (art beside the name, as the balls are), Your rack's gear row, callouts, the prize counter and Run over.
