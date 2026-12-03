@@ -36,6 +36,7 @@ const S={
   'len8-over':{qs:L8,js:`run.game=16;startGame();weak();`,wait:3200},
   'len6-game7':{qs:L6,js:`run.game=6;startGame();if(!$('intro').hidden)$('introGo').click();good(1);quiet();`},
   'len6-over':{qs:L6,js:`run.game=13;startGame();weak();`,wait:3200},
+  'game-won':{qs:'',js:`run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();quiet();run.target=40;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[44];gameWon();g.endWait=99;`,wait:900},
   'memo-hold':{qs:MIX+'&memo=hold',js:`quiet();THOLD=true;namesBtn();`},
   'memo-hold-later':{qs:MIX+'&memo=hold',js:`run.target=1e4;good(3);quiet();THOLD=true;namesBtn();`},
   'memo-start':{qs:MIX+'&memo=start',js:`quiet();`,wait:600},

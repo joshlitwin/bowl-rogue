@@ -1,4 +1,4 @@
-// The longer run (2 December, Pin families lab: ?pins=new&len=6 or 8) and the pin-name switches (?memo=hold, start, always, back) for the pin-memory study.
+// The longer run (2 December; the win moment, 3 December, Pin families lab: ?pins=new&len=6 or 8) and the pin-name switches (?memo=hold, start, always, back) for the pin-memory study.
 // Through the page's own code under jsdom. Touch input and how the names read are not covered (tools/longer-run-shots.js for that).
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');const errs=[];
@@ -59,5 +59,11 @@ const winNow="run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99
     ok('memo=back: coming back to a run opens Your rack',e.J("!$('rackSheet').hidden"));}
   {const e=open('?pins=new&kit=mix&new=1',{'advten-memo':'hold,start'});await wait(250);
     ok('a choice saved on this device (advten-memo) applies without the URL',e.J("MEMO.has('hold')&&MEMO.has('start')&&!$('names').hidden"));}
+  // winning a game (3 December): WON over the lane at once, tap to skip, gone when the card comes
+  {const e=open('');await wait(250);const J=e.J;
+    e("if(!$('intro').hidden)$('introGo').click();run.target=40;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[44];gameWon();g.endWait=1.3;");
+    ok('a won game shows WON with the game, the score and the target',J("$('gameWon').classList.contains('on')&&/Won/.test($('gameWon').textContent)&&$('gameWon').textContent.includes('44')&&$('gameWon').textContent.includes(kindName(run.game))"));
+    e("$('gameWon').click();");ok('a tap on it brings the card on the next frame',J('g.endWait>0&&g.endWait<.01'));
+    e("g.endWait=0;endGame();");ok('the card is up and WON is gone',J("!$('gameWon').classList.contains('on')&&!$('win').hidden"));}
   ok('no page errors',errs.length===0,errs.slice(0,2));
   console.log(`\n${n} checks, ${fails} failed`);process.exit(fails?1:0);})();
