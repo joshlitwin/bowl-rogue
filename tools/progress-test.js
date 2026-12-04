@@ -51,7 +51,7 @@ const P=x=>JSON.parse(x['advten-progress']||'null');
   ok('the run save holds the run totals, not the progress store',A.ev(`(()=>{const d=JSON.parse(localStorage.getItem('advten-save'));return !!d.run.tot&&d.run.tot.balls>0&&!('met' in d)&&!('PROG' in d.run);})()`));
   // the ladder's boss wall: quota lit, sweep (level 2, not met yet) dark, the rest dark
   A.ev('ladder()');const wall=JSON.parse(A.ev(`JSON.stringify([...document.querySelectorAll('#ladder .wall img')].map(i=>i.className))`));
-  ok('boss wall: seven bosses, the beaten one lit, the rest dark',wall.length===7&&wall.filter(c=>c==='lit').length===1&&wall.filter(c=>c==='dark').length===6&&wall[Object.keys({short:1,sweep:1,bolted:1,tentacle:1,quota:1,flat:1,cold:1}).indexOf('quota')]==='lit',JSON.stringify(wall));
+  ok('boss wall: all fifteen bosses, the beaten one lit, the rest dark',wall.length===15&&wall.filter(c=>c==='lit').length===1&&wall.filter(c=>c==='dark').length===14&&wall[4]==='lit',JSON.stringify(wall));
   A.ev('ladder()');
   // lose game 4: the run ends, its totals go in, pieces open
   const tot=JSON.parse(A.ev('JSON.stringify(run.tot)'));A.ev('loseNow()');

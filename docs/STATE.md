@@ -2,7 +2,7 @@
 
 Picking this up in a new session? Read [`docs/HANDOFF.md`](HANDOFF.md) next: what is in flight, what is waiting on Josh, and what comes next.
 
-Last updated 28 November 2026 (evening). Everything up to that date, in the order it happened, is in [`docs/history/STATE-to-2026-11-28.md`](history/STATE-to-2026-11-28.md).
+Last updated 3 December 2026 (late evening; see the section of that name). Before that, 28 November. Everything up to that date, in the order it happened, is in [`docs/history/STATE-to-2026-11-28.md`](history/STATE-to-2026-11-28.md).
 
 ## What the game is now
 Temperance Lanes is a ten-pin roguelike on a board that never resets. Standing pins advance toward the bowler and grow in value; fallen pins come back at the back; a pin past the red line costs its value. A run is four levels of Open play, League game and Match play (a boss). Your ten pins keep their type and each holds three powers. A shop between games sells pins, powers, balls and gear. Progress carries from run to run (a starter shop that opens up, records, a boss wall).
@@ -99,6 +99,11 @@ Recommendation first in each.
 - **Claw:** explain it on the cabinet (free, pick one, Shake once), and show the prize drop into a tray.
 - **Sound:** a standalone Sound Lab, made in code with Web Audio.
 - **Balance:** a route to a multiplier by level 2; a boss answer in the shop before it. Waits on the build attempts.
+
+## 3 December, late evening
+- Bosses: **fifteen** in the pool (eight new: Gutter fine, Pickpocket, Early close, Low ceiling, Steep toll, Single count, Shuffle, One side), each a felt patch team crest. `docs/design/boss-pool/`.
+- Pins: materials round 3 waiting on Josh (`labs/pin-looks-3/`, `labs/picks/`).
+- UI: felt patch crests everywhere a boss shows; the boss band fades; the ball buttons hide while the needle is live.
 
 ## New pin types (1 December)
 Fifteen new pins in five families (copy, score twice, rule-benders, run scaling, sacrifice) with rarity tiers, in the Pin families lab (`labs/advancing-ten-pin/?pins=new`). Pitches, the bot model and the tuned values: `docs/design/pin-families/`. The main game is unchanged until Josh picks (rarity looks and the Pennant change are lab-only). For every run since 2 December: the last ball scores on the lane before the card, boss games are lit red with the boss named on the lane, and beating a boss gets its own moment.

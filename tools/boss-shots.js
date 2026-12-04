@@ -37,6 +37,18 @@ const S={
   'band-faded':{js:`run.bosses=['quota','sweep','bolted','short'];run.game=8;startGame();if(!$('intro').hidden)$('introGo').click();quiet();`,wait:3600},
   'band-shown':{js:`run.bosses=['quota','sweep','bolted','short'];run.game=8;startGame();if(!$('intro').hidden)$('introGo').click();quiet();`,wait:700},
   'long-top':{qs:'?len=8',js:`run.game=13;startGame();if(!$('intro').hidden)$('introGo').click();quiet();`},
+  'intro-fine':{js:`run.bosses=['fine','sweep','short','bolted'];run.game=2;startGame();if($('intro').hidden)showIntro();`,wait:1900},
+  'intro-pick':{js:`run.bosses=['pick','sweep','short','bolted'];run.game=2;startGame();if($('intro').hidden)showIntro();`,wait:2200},
+  'intro-early':{js:`run.bosses=['early','sweep','short','bolted'];run.game=2;startGame();if($('intro').hidden)showIntro();`,wait:2200},
+  'intro-ceil':{js:`run.bosses=['ceil','sweep','short','bolted'];run.game=2;startGame();if($('intro').hidden)showIntro();`,wait:2400},
+  'intro-steep':{js:`run.bosses=['steep','sweep','short','bolted'];run.game=2;startGame();if($('intro').hidden)showIntro();`,wait:2400},
+  'intro-single':{js:`run.bosses=['single','sweep','short','bolted'];run.game=2;startGame();if($('intro').hidden)showIntro();`,wait:2300},
+  'intro-shuffle':{js:`run.bosses=['shuffle','sweep','short','bolted'];run.game=2;startGame();if($('intro').hidden)showIntro();`,wait:1100},
+  'intro-side':{js:`run.bosses=['side','sweep','short','bolted'];run.game=2;startGame();if($('intro').hidden)showIntro();`,wait:1600},
+  'lane-side':{js:`run.bosses=['side','sweep','short','bolted'];run.game=2;startGame();if(!$('intro').hidden)$('introGo').click();quiet();`,wait:3200},
+  'lane-early':{js:`run.bosses=['early','sweep','short','bolted'];run.game=2;startGame();if(!$('intro').hidden)$('introGo').click();good(2);quiet();`,wait:3200},
+  'wall-15':{js:`run.bosses=['quota','sweep','short','bolted'];run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();quiet();PROG.met={quota:1,sweep:1,cold:1,pick:1,steep:1,side:1};PROG.beat={quota:1,side:1};ladder();`},
+  'wall-15-long':{qs:'?len=8',js:`run.game=13;startGame();if(!$('intro').hidden)$('introGo').click();quiet();PROG.met={quota:1,sweep:1,cold:1,pick:1};PROG.beat={quota:1};ladder();`},
   'game-won':{js:`run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();winGame();`,wait:2600},
 };
 const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);

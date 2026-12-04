@@ -16,9 +16,9 @@ const winNow="run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99
   for(const L of [6,8]){const e=open('?pins=new&len='+L);await wait(250);const J=e.J;
     ok(`len=${L}: ${L*3} games, the first twelve targets as in the four-level run, then climbing`,J(`TARGETS.length===${L*3}&&TARGETS.slice(0,12).join()==='70,85,90,115,135,140,200,250,260,320,400,480'&&TARGETS.every((t,i)=>!i||t>TARGETS[i-1])`),J('TARGETS'));
     let good=true;const seen=[];for(let i=0;i<40;i++){const b=J('(newRun(),run.bosses)');seen.push(b);
-      const firstOk=['tentacle','quota','flat','cold'].includes(b[0]),distinct=new Set(b.slice(0,Math.min(7,b.length))).size===Math.min(7,b.length),late=b.slice(7).every((k,j)=>!b.slice(4+j,7+j).includes(k));
+      const L1=J('BOSSL1'),firstOk=L1.includes(b[0]),distinct=new Set(b).size===b.length,late=true;   // a pool of fifteen (3 December, evening): never a repeat in eight
       if(b.length!==L||!firstOk||!distinct||!late)good=false;}
-    ok(`len=${L}: ${L} bosses a run, level 1 from the milder four, no repeats until all seven are met, then none of the last three`,good,seen[0]);
+    ok(`len=${L}: ${L} bosses a run, level 1 from the milder seven, no boss twice`,good,seen[0]);
     let looksOk=true;for(let i=0;i<30;i++){const r=J('(newRun(),{l:run.looks,s:LVS.map(i=>STAGES[i]),pool:LOOKS})');const by={};r.l.forEach((id,j)=>{const st=r.s[j];if(!r.pool[st].includes(id))looksOk=false;(by[st]=by[st]||[]).push(id);});for(const k in by)if(new Set(by[k]).size!==by[k].length)looksOk=false;}
     ok(`len=${L}: one backdrop a level, from that level's set, never the same one twice in a set`,looksOk,J('run.looks'));
     ok(`len=${L}: the hall goes rec to arrival over the run, and each level's own backdrop is drawn`,J(`(()=>{const out=[];for(let gi=0;gi<TARGETS.length;gi+=3){run.game=gi;const st=stageOf(gi),lk=lookOf(THEME[st]);out.push(lk&&lk.id===run.looks[gi/3]);}return out.every(Boolean)&&stageOf(0)==='rec'&&stageOf(TARGETS.length-1)==='arrival';})()`));
