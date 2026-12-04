@@ -1,4 +1,4 @@
-// The Level up lab (?lv=on, 3 December; docs/design/full-rack/): a copy of a pin dropped on a pin of its type levels it, to level 3.
+// Levels (3 December; docs/design/full-rack/; in the game since Josh's "no lab, just add it to the game"): a copy of a pin dropped on a pin of its type levels it, to level 3.
 // Through the page's code under jsdom; real touch is not exercised.
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');let n=0,fails=0;
@@ -10,8 +10,8 @@ const SHOP=`(()=>{if(!$('intro').hidden)$('introGo').click();run.target=1;g.fram
   run.pinOffers=['twin','twin','echo'].map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();showShop();})()`;
 const tapOffer=i=>`document.querySelector('#shop .offer[data-oi="${i}"]').click()`;
 setTimeout(()=>{
-  {const {ev,errs}=open('?lv=on');
-    ok('the lab keeps its own save and marks the run',ev("SAVE==='advten-lv-save'&&run.lvl===1&&LVQ"));
+  {const {ev,errs}=open('');
+    ok('the main game has levels and its own save',ev("SAVE==='advten-save'&&LVQ_()"));
     ev(SHOP);
     ok('an offer of a pin you have carries the up-arrow; one you lack does not',ev("!!document.querySelector('#shop .offer[data-oi=\"0\"] .lvup')&&!document.querySelector('#shop .offer[data-oi=\"2\"] .lvup')"));
     ok('its label says it levels the one you have',/Levels up/.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
@@ -29,8 +29,8 @@ setTimeout(()=>{
     ev("pending=null;sel=null;showShop()");
     ok('a copy on a different pin still asks Replace',ev("(()=>{run.rack[2]=newItem('glass');pending=run.offers[2];shopTap(2);return $('shopRepl')&&$('shopRepl').textContent==='Replace';})()"));
     ev("pending=null;REPL=null;sel=null;showShop()");
-    ok('the level is saved and read back',ev("(()=>{saveRun('shop');const d=JSON.parse(localStorage.getItem('advten-lv-save'));return d.run.rack[4].lv===3;})()"));
-    ok('a level run keeps no records',ev("progCommit(Object.assign({},run,{done:false,tot:{pts:5000,best:900,balls:9}}),false)===null"));
+    ok('the level is saved and read back',ev("(()=>{saveRun('shop');const d=JSON.parse(localStorage.getItem('advten-save'));return d.run.rack[4].lv===3;})()"));
+    ok('records still count',ev("progCommit(Object.assign({},run,{done:false,tot:{pts:5000,best:900,balls:9}}),false)!==null"));
     // rules
     ev(`var P=(c,k,v,t,lv)=>mkPin(c,k,v,{t:t||'plain',lv:lv||1,pw:[]});BOSS=null;run.cond=null;run.conds={};run.gear={};
       var sc=(F,L,ctx)=>{F.forEach(p=>p.down=true);return scoreAdv(F,L,{},Object.assign({ball:3,max:10},ctx||{}));};`);
@@ -45,11 +45,10 @@ setTimeout(()=>{
     ok('Echo at level 3 reaches 2 spaces',ev("(()=>{const e=P(0,1,1,'echo',3),far=P(4,1,5);return famReach(e,far)&&!famReach(P(0,1,1,'echo',1),far);})()"));
     ok('Mirror at level 2 copies the 1 and 2 pins',ev("(()=>{run.rack[0]=Object.assign(newItem('plain'),{pw:['quick']});run.rack[1]=Object.assign(newItem('plain'),{pw:['spark']});const m=Object.assign(newItem('mirror'),{lv:2});run.rack[6]=m;const o=famP(m);return o.quick===1&&o.spark===1;})()"));
     ok('every pin has a level 2 and level 3 rule that differs from level 1',ev("Object.keys(PINS).filter(k=>!PINS[k].gone&&k!=='plain').every(k=>LVTXT[k]&&pinText(k,2)!==PINS[k].text(1)&&pinText(k,3)!==pinText(k,2))"),ev("Object.keys(PINS).filter(k=>!PINS[k].gone&&k!=='plain'&&!(LVTXT[k]&&pinText(k,2)!==PINS[k].text(1)&&pinText(k,3)!==pinText(k,2)))"));
-    ok('no page errors (lab)',errs.length===0,errs);}
-  {const {ev,errs}=open('');
-    ev(SHOP);
-    ok('the main game: no up-arrow, and a copy on its own type asks Replace',ev("!document.querySelector('#shop .lvup')")&&ev(`(()=>{${tapOffer(0)};shopTap(4);return $('shopRepl').textContent==='Replace';})()`));
-    ok('the main game keeps its own save and records',ev("SAVE==='advten-save'&&!run.lvl"));
     ok('no page errors (game)',errs.length===0,errs);}
+  {const {ev,errs}=open('?kit=strike');
+    ev(SHOP);
+    ok('a build attempt: no levels; a copy on its own type asks Replace',ev("!document.querySelector('#shop .lvup')")&&ev(`(()=>{${tapOffer(0)};shopTap(4);return $('shopRepl').textContent==='Replace';})()`));
+    ok('no page errors (build attempt)',errs.length===0,errs);}
   console.log(n+' checks, '+fails+' failed');process.exit(fails?1:0);
 },400);

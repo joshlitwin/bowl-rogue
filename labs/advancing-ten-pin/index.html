@@ -1142,7 +1142,8 @@ const PT={peg:{},iron:{mass:3,knock:124,fric:.75},gap:{},king:{},carry:{},late:{
 const ptOf=p=>PT[p.item.t]||{};
 // Anchor trials (1 December, after Josh's first full win on a wall of Anchors plus a Kingpin): ?anchor= picks a version for a new run, kept in run.anchor.
 // slip: holds its row two balls, then advances one. slow: never advances, but doubles only every second ball. limit: never advances; the shop and prize counter stop offering Anchors at three.
-const LVQ=(()=>{try{return new URLSearchParams(location.search).get('lv')==='on';}catch(e){return false;}})();   // the Level up lab (3 December): its own save, no records
+// levels (3 December): part of the game since Josh's "no lab, just add it to the game"; off in the walkthrough and build attempts. ?lv=on (the lab's old link) is the game
+const LVQ_=()=>!TUT&&!(typeof KIT!=='undefined'&&KIT);
 const PINSQ=(()=>{try{return new URLSearchParams(location.search).get('pins')==='new';}catch(e){return false;}})();   // the Pin families lab: its own save, no records, the whole shop
 // the longer run (2 December, Pin families lab only): ?pins=new&len=6 or &len=8 plays six or eight levels (bosses) instead of four
 const LENQ=(()=>{try{const n=+new URLSearchParams(location.search).get('len');return n===6||n===8?n:4;}catch(e){return 4;}})();
@@ -1585,7 +1586,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   if(strike)run.rack.forEach(it=>{if(it.t==='crown'){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
 function newRun(n){const L=setRunLen(PINSQ||TUT||typeof KIT!=='undefined'&&KIT?LENQ:n||LENQ);if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
-  run={rs,n:runNo,lvl:LVQ?1:undefined,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT)?1:undefined,len:L>4?L:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage='rec';fx=null;setChrome('rec');startGame();}
+  run={rs,n:runNo,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT)?1:undefined,len:L>4?L:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage='rec';fx=null;setChrome('rec');startGame();}
 function tgtOf(i){return TARGETS[i];}
 function startGame(){run.target=tgtOf(run.game);if(MEMO.has('start'))TAGP=true;run.tips=0;
   if(OPT.layout&&run.game>0)run.layout=run.nextLayout||randLayout();run.nextLayout=null;run.layoutPaid=0;
@@ -1679,7 +1680,7 @@ function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
   g.stopped=n;g.zoneAt=z;g.err=eff;g.intended=makePath(g.sx,g.ex,g.bend);
   const path=makePath(g.sx,g.ex+eff*70,g.bend);
   let clean=null;if(eff!==0){const cp=g.pins.map(q=>Object.assign({},q)),cs=newSim(cp,g.intended,1,g.bend/90);let k=0;while(!cs.done&&k++<2500)tick(cs);clean=cp.filter(q=>q.down).length;}
-  g.pend={clean,ms,run:run.n,game:run.game+1,target:run.target,frame:g.frame+1,ball:g.frames[g.frame].balls.length+1,start:Math.round(g.sx-180),aim:Math.round(g.ex-180),bend:Math.round(g.bend),needle:+n.toFixed(2),drift:Math.round(eff*70),hz:+needleHz().toFixed(2),setup:+((performance.now()-g.t0)/1000).toFixed(1),standing:g.pins.length,rack:boardText(g.pins),ten:rackText(),cash:run.cash,ball:run.ball,value:g.pins.reduce((a,p)=>a+p.v,0),hot:g.pins.filter(p=>p.k===LK()).length,moved:g.lastLine?Math.round(Math.abs(g.sx-g.lastLine[0])+Math.abs(g.ex-g.lastLine[1])+Math.abs(g.bend-g.lastLine[2])/2):'',gear:gearNames().replace(/, /g,' + '),cam:T.cam,level:Math.floor(run.game/3)+1,kind:kindName(run.game),boss:BOSS?BOSS.name:'',layout:LAYOUTS[run.layout].name,open:progAll()?'all':PROG.open,offers:g.frame===0&&g.frames[0].balls.length===0?run.offerNote||'':'',next:g.peeked?1:0,cond:run.cond&&!BOSS?CONDS[run.cond].name:'',kit:[run.kit?KITS[run.kit].name:'',run.anchor?'Anchor '+run.anchor:'',run.lvl?'Levels':'',run.fam?'New pins':'',run.len?run.len+' bosses':'',MEMO.size?'names '+[...MEMO].join('+'):''].filter(Boolean).join(' · ')};g.peeked=0;
+  g.pend={clean,ms,run:run.n,game:run.game+1,target:run.target,frame:g.frame+1,ball:g.frames[g.frame].balls.length+1,start:Math.round(g.sx-180),aim:Math.round(g.ex-180),bend:Math.round(g.bend),needle:+n.toFixed(2),drift:Math.round(eff*70),hz:+needleHz().toFixed(2),setup:+((performance.now()-g.t0)/1000).toFixed(1),standing:g.pins.length,rack:boardText(g.pins),ten:rackText(),cash:run.cash,ball:run.ball,value:g.pins.reduce((a,p)=>a+p.v,0),hot:g.pins.filter(p=>p.k===LK()).length,moved:g.lastLine?Math.round(Math.abs(g.sx-g.lastLine[0])+Math.abs(g.ex-g.lastLine[1])+Math.abs(g.bend-g.lastLine[2])/2):'',gear:gearNames().replace(/, /g,' + '),cam:T.cam,level:Math.floor(run.game/3)+1,kind:kindName(run.game),boss:BOSS?BOSS.name:'',layout:LAYOUTS[run.layout].name,open:progAll()?'all':PROG.open,offers:g.frame===0&&g.frames[0].balls.length===0?run.offerNote||'':'',next:g.peeked?1:0,cond:run.cond&&!BOSS?CONDS[run.cond].name:'',kit:[run.kit?KITS[run.kit].name:'',run.anchor?'Anchor '+run.anchor:'',run.fam?'New pins':'',run.len?run.len+' bosses':'',MEMO.size?'names '+[...MEMO].join('+'):''].filter(Boolean).join(' · ')};g.peeked=0;
   tipEnd();tipMark('throw');g.lastLine=[g.sx,g.ex,g.bend];g.sim=newSim(g.pins,path,1,g.bend/90);g.trail=[];g.fxBall=[];g.mode='roll';run.thrown=true;saveRun('thrown');g.rackBalls++;
   setBtn();hint();}
 $('throw').addEventListener('click',throwBall);
@@ -2432,7 +2433,7 @@ function paintMap(el){const [,selI,o,lay]=el._map,cv=el.querySelector('canvas'),
   for(const g of order){const sp=spr(g);q.drawImage(sp.cv,Math.round(g.x-sp.w/2),g.y-sp.base);}
   for(const g of order){const it=run.rack[g.i],l=LVL(it),x=Math.round(g.x);   // level pips (gold squares) under the pin; the up-arrow over it
     if(l>1)for(let n=0;n<l;n++){const px0=x-l*2+n*4;q.fillStyle='#3b261c';q.fillRect(px0-1,g.y+1,4,4);q.fillStyle='#ffd866';q.fillRect(px0,g.y+2,2,2);}
-    if(o&&o.kind==='pin'&&LVQ&&it.t===o.t&&l<3){const sp=spr(g),y=Math.max(2,g.y-sp.base-8)-(mapPhase&&g.y-sp.base-8>2?1:0);   // a back-row pin's arrow sits on its head rather than off the topq.fillStyle='#3b261c';q.fillRect(x-4,y+2,9,3);q.fillRect(x-3,y+1,7,1);q.fillRect(x-2,y,5,1);q.fillRect(x-1,y-1,3,1);q.fillRect(x-2,y+5,5,3);
+    if(o&&o.kind==='pin'&&LVQ_()&&it.t===o.t&&l<3){const sp=spr(g),y=Math.max(2,g.y-sp.base-8)-(mapPhase&&g.y-sp.base-8>2?1:0);   // a back-row pin's arrow sits on its head rather than off the topq.fillStyle='#3b261c';q.fillRect(x-4,y+2,9,3);q.fillRect(x-3,y+1,7,1);q.fillRect(x-2,y,5,1);q.fillRect(x-1,y-1,3,1);q.fillRect(x-2,y+5,5,3);
       q.fillStyle='#ffd866';q.fillRect(x-3,y+3,7,1);q.fillRect(x-2,y+2,5,1);q.fillRect(x-1,y+1,3,1);q.fillRect(x,y,1,1);q.fillRect(x-1,y+4,3,3);}}
   return order;}
 // o: a pin being placed (dashed rings on every spot); selI: the selected spot (solid ring); no onTap: read-only
@@ -2599,7 +2600,7 @@ function shopInfo(){const inf=$('shopInfo'),deck=$('shopDeck'),box=$('shop').fir
       inf.innerHTML=`<canvas class="closeup" data-i="${sel}" aria-hidden="true"></canvas><div class="cside"><h3>${short(PINS[it.t].name)}</h3><div class="cslots">${[0,1,2].map(j=>{const k=pw[j];
         return k?`<span>${POWERS[k].name}${pw.indexOf(k)===j?` <b>${POWERS[k].s(n(k))}</b>`:''}</span>`:'<span class="free">free</span>';}).join('')}</div>${it.t!=='plain'||!pw.length?`<p>${rich(pinText(it.t,it.lv))}</p>`:''}</div>`;}}
   else if(INFO==='callout'){const pic=!o?'':o.kind==='pow'||o.kind==='move'?`<canvas class="bandcard" data-k="${o.t}" aria-hidden="true"></canvas>`:o.kind==='pin'?pinPic(newItem(o.t),30):`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
-    if(o&&o.kind==='pin'&&REPL!==null&&pending===o){const up=LVQ&&run.rack[REPL].t===o.t,nx=up?Object.assign({},run.rack[REPL],{lv:LVL(run.rack[REPL])+1}):null;
+    if(o&&o.kind==='pin'&&REPL!==null&&pending===o){const up=LVQ_()&&run.rack[REPL].t===o.t,nx=up?Object.assign({},run.rack[REPL],{lv:LVL(run.rack[REPL])+1}):null;
       inf.innerHTML=(up?itemInfo(nx,24):pinInfo(REPL,24))+(up?`<button type="button" class="buy up" id="shopRepl" aria-label="Level ${short(o.name)} up to level ${nx.lv}">Level up</button>`:`<button type="button" class="buy" id="shopRepl" aria-label="Replace ${short(PINS[run.rack[REPL].t].name)} with ${short(o.name)}">Replace</button>`)+`<button type="button" class="x" aria-label="Close">×</button>`;
       $('shopRepl').addEventListener('click',()=>{const i=REPL;REPLOK=true;shopTap(i);});inf.querySelector('.x').addEventListener('click',()=>{REPL=null;sel=null;showShop();});
       inf.insertAdjacentHTML('afterbegin','<i class="arw" aria-hidden="true"></i>');return;}
@@ -2637,7 +2638,7 @@ function pwSell(i,j){const it=run.rack[i],k=pwOf(it)[j];if(!k)return;it.pw=pwOf(
   run.seen.push('sold '+POWERS[k].name+' from '+SLOTN[i]+' +$'+v);psel=null;topBar();strip();showShop();}
 function pwMove(i,j){const k=pwOf(run.rack[i])[j];if(!k||run.cash<moveCost())return;pending={kind:'move',t:k,from:i,j,name:'Move '+POWERS[k].name,text:POWERS[k].text(1),cost:moveCost()};psel=null;sel=null;showShop();}
 let REPL=null,REPLOK=false;
-const lvUp=t=>LVQ&&run.rack.some(it=>it.t===t&&LVL(it)<3);   // Level up lab: this pin would level one on the rack   // the spot a bought pin would replace, waiting on Replace
+const lvUp=t=>LVQ_()&&run.rack.some(it=>it.t===t&&LVL(it)<3);   // Level up lab: this pin would level one on the rack   // the spot a bought pin would replace, waiting on Replace
 function shopTap(i){gsel=null;pick=null;bsel=false;if(psel&&psel.i!==i)psel=null;if(!pending||pending.kind!=='pin')REPL=null;
   if(pending&&pending.kind==='move'){const o=pending,to=run.rack[i];if(i===o.from){pending=null;sel=i;showShop();return;}if(pwOf(to).length>=3){sel=i;FULL=i;pending=null;showShop();return;}
     const from=run.rack[o.from];from.pw=pwOf(from).filter((_,n)=>n!==o.j);to.pw=pwOf(to).concat(o.t);run.cash-=o.cost;run.moves=(run.moves||0)+1;run.bought=true;tipsChanged(o.from);tipsChanged(i);
@@ -2645,7 +2646,7 @@ function shopTap(i){gsel=null;pick=null;bsel=false;if(psel&&psel.i!==i)psel=null
   if(pending&&pending.kind==='pow'){const o=pending,it=run.rack[i];if(pwOf(it).length>=3){sel=i;FULL=i;pending=null;showShop();return;}   // full: show its build instead
     run.cash-=o.cost;it.pw=pwOf(it).concat(o.t);o.bought=true;run.bought=true;pstat(pkey('pow',o.t),'b');progSave();tipsChanged(i);SHOPTIP=null;run.seen.push('bought '+o.name+' $'+o.cost+' on '+SLOTN[i]);pending=null;sel=i;topBar();strip();showShop();return;}
   // Level up lab: a copy on a pin of its type: ask first (showing the next level), then level it. At level 3 it only reads the pin
-  if(pending&&pending.kind==='pin'&&LVQ&&run.rack[i].t===pending.t){const it=run.rack[i];if(LVL(it)>=3){REPL=null;sel=i;showShop();return;}
+  if(pending&&pending.kind==='pin'&&LVQ_()&&run.rack[i].t===pending.t){const it=run.rack[i];if(LVL(it)>=3){REPL=null;sel=i;showShop();return;}
     if(!REPLOK){REPL=i;sel=i;showShop();return;}REPL=null;REPLOK=false;const o=pending;run.cash-=o.cost;it.lv=LVL(it)+1;o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);
     run.seen.push('levelled '+PINS[it.t].name+' to L'+it.lv+' $'+o.cost+' at '+SLOTN[i]);pending=null;sel=i;topBar();showShop();return;}
   // a bought pin over a pin that isn't plain: show what's there and ask first (3 December: Josh tapped to check a pin and replaced it)
@@ -3950,7 +3951,7 @@ $('rackTips').addEventListener('click',e=>{const b=e.currentTarget;if(!tipsAsk){
   tipsAsk=false;b.classList.remove('ask');b.textContent='Tips again';TIPS.seen={};TIPS.shops=0;tipsSave();TIPLOG.push('tips-again');tipEnd();tipKey='';$('rackSheet').hidden=true;});
 // ---------- save state: the run is kept at the start of each ball, on the win card and in the shop; opening the page picks it up there ----------
 const KITQ=new URLSearchParams(location.search).get('kit'),KIT=KITS[KITQ]?KITQ:null;
-const SAVE=LVQ?'advten-lv-save':KIT==='mix'?'advten-mix-save':KIT?'advten-kit-save':PINSQ?(LENQ>4?'advten-fam'+LENQ+'-save':'advten-fam-save'):TUT?'advten-tut-save':'advten-save';   // a build attempt keeps its own run, so the main run waits where it was left
+const SAVE=KIT==='mix'?'advten-mix-save':KIT?'advten-kit-save':PINSQ?(LENQ>4?'advten-fam'+LENQ+'-save':'advten-fam-save'):TUT?'advten-tut-save':'advten-save';   // a build attempt keeps its own run, so the main run waits where it was left
 function clearSave(){try{localStorage.removeItem(SAVE);}catch(e){}}
 function saveRun(screen){if(!run||!g||LOCKED)return;try{
   const pins=g.pins.filter(p=>!p.broke&&run.rack.includes(p.item)).map(p=>({c:p.c,k:p.k,v:p.v,stand:!!p.stand,i:run.rack.indexOf(p.item),shield:p.shield||0,w:p.w||0,b:p.b||0,cracked:!!p.cracked,hold:!!p.hold}));
