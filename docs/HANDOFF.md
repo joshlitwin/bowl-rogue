@@ -26,7 +26,8 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 
 ## 4 December
 - **Home rack once a game** (Josh's call after run 18's log). `GEAR.home.per=1`; `advance()` takes `ctx.homeUsed` and returns `homeUsed`; `g.homeUsed` is reset each game, saved, and shown as a pip (`gearUsed`); the ball's log notes say "Home rack". Tests in `tools/ballsgame-test.js`.
-- Still open: the score-twice multiplier (Harmony, Echo chamber, × at L3) — Josh asked for a plainer explanation before deciding.
+- Score-twice multiplier: Josh dropped Harmony (hard to explain) and Echo chamber (too like Echo); **levelled × at L3 is wanted** (Echo, Ringer, Gutter at L3 also give +1×). Not built yet.
+- **Tiers, unused pins and powers** (`docs/design/tiers-and-powers/README.md`, `tools/power-value-bot.js`): proposed tier moves (Burner and Veteran up to uncommon, Trophy down to common, Kingpin and Encore down to uncommon, Crowd $5), what the least-used pins are worth, every power's value in the bot (Lantern and Spark about +70 a copy, Shield negative), and the combinations. Waiting on Josh.
 
 ## 3 December, late evening (merged unless said)
 - **Felt patch crests in the game** (Josh picked Varsity felt patch). `CR_BIG`/`CR_SMALL`/`CR_RIM`/`TEAM`, `bossIcon` (9-px sign), `bossCrest` (18-px crest), `bossImg(k,'big')` for the crest at 36. Top-bar boss pips are 20 px (the sign at 2x); boss band and wall at 3x; win card's next boss and intro at 36; beaten moment 108 with the team name. `tools/boss-shots.js` has the scenes.
