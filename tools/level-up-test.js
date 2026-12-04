@@ -31,6 +31,7 @@ setTimeout(()=>{
     ev("pending=null;REPL=null;sel=null;showShop()");
     ok('the level is saved and read back',ev("(()=>{saveRun('shop');const d=JSON.parse(localStorage.getItem('advten-save'));return d.run.rack[4].lv===3;})()"));
     ok('records still count',ev("progCommit(Object.assign({},run,{done:false,tot:{pts:5000,best:900,balls:9}}),false)!==null"));
+    ok('the prize counter: a Twin won onto the Twin levels it (no level past 3)',ev("(()=>{run.rack[5]=Object.assign(newItem('twin'),{pw:['spark']});run.claw={prizes:[],took:{kind:'pin',t:'twin'},placed:false,done:false};clawUI=()=>{};clawMap=()=>{};clawPlace(5);const a=run.rack[5].lv===2&&run.rack[5].pw.join()==='spark';run.rack[5].lv=3;run.claw.placed=false;clawPlace(5);return a&&run.rack[5].lv===3&&!run.claw.placed;})()"));
     // rules
     ev(`var P=(c,k,v,t,lv)=>mkPin(c,k,v,{t:t||'plain',lv:lv||1,pw:[]});BOSS=null;run.cond=null;run.conds={};run.gear={};
       var sc=(F,L,ctx)=>{F.forEach(p=>p.down=true);return scoreAdv(F,L,{},Object.assign({ball:3,max:10},ctx||{}));};`);

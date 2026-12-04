@@ -1938,8 +1938,11 @@ function clawGot(again){const C=run.claw;CL.mode='got';if(!again)clawCommit();
   clawUI();topBar();}
 function clawMap(){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.took.t);drawMap($('clawMap'),C.placed?null:i=>clawPlace(i),C.placed?C.placedAt:null,o);}
 function clawPlace(i){const C=run.claw,p=C.took,it=run.rack[i];if(C.placed)return;
-  if(p.kind==='pow'){if(pwOf(it).length>=3)return;it.pw=pwOf(it).concat(p.t);}else run.rack[i]=Object.assign(newItem(p.t),{pw:pwOf(it)});
-  C.placed=true;C.placedAt=i;tipsChanged(i);run.seen.push('won '+prizeOf(p.kind,p.t).name+' at the prize counter '+(p.kind==='pow'?'on ':'at ')+SLOTN[i]);saveRun('claw');clawMap();clawUI();strip();}
+  let lvd=false;   // a pin won onto a pin of its type levels it, as in the shop (3 December: Josh's Glass was replaced, not levelled)
+  if(p.kind==='pow'){if(pwOf(it).length>=3)return;it.pw=pwOf(it).concat(p.t);}
+  else if(LVQ_()&&it.t===p.t){if(LVL(it)>=3)return;it.lv=LVL(it)+1;lvd=true;}
+  else run.rack[i]=Object.assign(newItem(p.t),{pw:pwOf(it)});
+  C.placed=true;C.placedAt=i;tipsChanged(i);run.seen.push(lvd?'won '+PINS[p.t].name+' at the prize counter: levelled to L'+it.lv+' at '+SLOTN[i]:'won '+prizeOf(p.kind,p.t).name+' at the prize counter '+(p.kind==='pow'?'on ':'at ')+SLOTN[i]);saveRun('claw');clawMap();clawUI();strip();}
 function clawSell(){const C=run.claw,v=sellVal(C.took.t);run.cash+=v;famSold();C.placed=true;run.seen.push('sold '+prizeOf('pow',C.took.t).name+' from the prize counter for $'+v);saveRun('claw');topBar();}
 function clawDone(){const C=run.claw;C.done=true;$('claw').hidden=true;CL=null;showShop();tipsShop();}
 function clawStep(dt){if(!CL)return;CL.t+=dt;const C=run.claw,k=CL.claw,G=900;k.vx=0;k.vz=0;
