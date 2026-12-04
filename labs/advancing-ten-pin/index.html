@@ -1261,7 +1261,8 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     kept.forEach((p,i)=>{if(p.c!==sp[i][0]||p.k!==sp[i][1])shuffled=true;p.c=sp[i][0];p.k=sp[i][1];p.x=colX(p.c);p.y=rowY(p.k)+sp[i][2];});}   // Shuffle: the standing pins trade spots; each keeps its value and powers
   const back=fell.concat(broke,swept).map(p=>p.item).filter(it=>!(it.t==='burner'&&fell.some(p=>p.item===it))),strike=ctx.strike!==undefined?ctx.strike:left.length===0&&!swept.length&&fell.length>0;
   let fresh;
-  if(strike&&gear.home){const occ=kept.map(q=>q.x+','+q.y);fresh=START.map(([c,k])=>[c,k]).filter(([c,k])=>!kept.some(q=>Math.hypot(q.x-colX(c),q.y-rowY(k))<40)).slice(0,back.length).map(([c,k],i)=>mkPin(c,k,startV(back[i]),back[i]));if(fresh.length<back.length)fresh=fresh.concat(refill(kept.concat(fresh),back.slice(fresh.length),rnd));}
+  const home=!!(strike&&gear.home&&!ctx.homeUsed);   // Home rack: once a game
+  if(home){const occ=kept.map(q=>q.x+','+q.y);fresh=START.map(([c,k])=>[c,k]).filter(([c,k])=>!kept.some(q=>Math.hypot(q.x-colX(c),q.y-rowY(k))<40)).slice(0,back.length).map(([c,k],i)=>mkPin(c,k,startV(back[i]),back[i]));if(fresh.length<back.length)fresh=fresh.concat(refill(kept.concat(fresh),back.slice(fresh.length),rnd));}
   else fresh=refill(kept,back,rnd);
   if(cond()==='fresh')fresh.forEach(p=>p.v=Math.max(p.v,2));
   fresh.forEach(p=>{if(p.item.t==='twin'){const b=fell.filter(q=>q.item!==p.item).reduce((a,q)=>Math.max(a,q.v),0);p.v=Math.max(p.v,Math.min(16+8*(LVL(p.item)-1),b>>1));}});   // Twin
@@ -1270,7 +1271,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   const costs=broke.map(p=>p.item.t==='runaway'?-p.v*LVL(p.item):ptOf(p).freeBreak||p.item.t==='fuse'?0:Math.ceil(p.v*(gear.overtime?2:1)*(BOSS&&BOSS.steep||1)/(cond()==='soft'?2:1)));let netUsed=false,tollUsed=0;
   {let tl=ctx.toll===true?Infinity:(ctx.toll|0);while(tl>0){const i=costs.indexOf(Math.max(0,...costs));if(i<0||!(costs[i]>0))break;costs[i]=0;tl--;tollUsed++;}}   // Deep net: three a game, the dearest first
   if(gear.net&&!ctx.netUsed&&broke.length){const i=costs.indexOf(Math.max(...costs));if(costs[i]>0){costs[i]=0;netUsed=true;}}
-  return{pins:kept.concat(fresh),kept,fresh,broke,swept,netUsed,tollUsed,picked,shuffled,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
+  return{pins:kept.concat(fresh),kept,fresh,broke,swept,netUsed,homeUsed:home,tollUsed,picked,shuffled,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
 // what one ball is worth: values of the pins that fell, plus Rent and Crowd for pins left standing, times Mult (strike ×2; ×3 with a Crown taken on the front two rows)
 function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);const strike=fell.length>0&&(left.length===0||(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0)||left.length===1&&left[0].item.t==='sleeper');let m=1,cash=0;   // Short strike: only back-row pins left standing
   // paid: what each type and power added on this ball, per pin, after its limit ({k,p,n} or {k,pins,n}); the lane draws from it, so the lane and the score cannot disagree
@@ -1773,7 +1774,7 @@ Object.assign(PAL,{peg:PAL.wall,iron:PAL.bomb,gap:PAL.sweep,king:PAL.gold,carry:
 const GEAR={
   bell:{name:'Lane bell',cost:6,b:'strike',text:'Strikes are ×3, not ×2.'},
   chain:{name:'Strike chain',cost:7,b:'strike',text:'Strikes in a row climb: ×2, ×3, ×4, up to ×5.'},
-  home:{name:'Home rack',cost:6,b:'strike',text:'After a strike, pins return as the full triangle.'},
+  home:{name:'Home rack',cost:6,b:'strike',per:1,text:'Once a game: after a strike, pins return as the full triangle.'},
   overtime:{name:'Overtime',cost:8,b:'strike',text:'12 balls a game, but pins that cross the red line cost double.'},
   stand:{name:'Last stand',cost:8,b:'ripen',text:'A pin about to cross the red line waits one ball on it and doubles once more.'},
   hothouse:{name:'Hothouse',cost:7,b:'ripen',text:'Pins on the front two rows grow ×3, not ×2.'},
@@ -1853,7 +1854,7 @@ const ballBack=k=>BALLOFFERS[k]?Math.ceil(BALLOFFERS[k].cost/2):0;
 function takeGear(r,k){r.gear[k]=true;if(k==='livewood')delete r.gear.deadwood;if(k==='deadwood')delete r.gear.livewood;if(k==='deepnet')delete r.gear.net;}
 const gearFree=k=>!run.gear[k]&&!(k==='net'&&run.gear.deepnet);
 // what the advance is given: the board rules the gear sets (Brake only on the ball it was pressed for)
-function ruleCtx(strike){return{gear:run.gear,netUsed:g.netUsed,rush:!!run.gear.rush,brake:!!(run.gear.brake&&g.brake&&!g.brakeUsed),toll:run.gear.deepnet?Math.max(0,GEAR.deepnet.per-(g.tollUsed||0)):0,seed:!!run.gear.seed&&(g.seedUsed||0)<GEAR.seed.per,strike};}
+function ruleCtx(strike){return{gear:run.gear,netUsed:g.netUsed,homeUsed:!!g.homeUsed,rush:!!run.gear.rush,brake:!!(run.gear.brake&&g.brake&&!g.brakeUsed),toll:run.gear.deepnet?Math.max(0,GEAR.deepnet.per-(g.tollUsed||0)):0,seed:!!run.gear.seed&&(g.seedUsed||0)<GEAR.seed.per,strike};}
 // a run saved before the move: a moved ball on the hook (or in hand) becomes its gear, the house ball goes in hand, and shelves and prize cases drop or convert it
 function moveBalls(r){r.gear=r.gear||{};const was=[];
   if(r.hook&&MOVED[r.hook]){was.push(r.hook);takeGear(r,MOVED[r.hook]);r.hook=null;}
@@ -1912,7 +1913,7 @@ function startGame(){run.target=tgtOf(run.game);if(MEMO.has('start'))TAGP=true;r
   BOSS=bossOf(run.game);if(BOSS&&BOSS.sideBoss)BOSS.side=(run.game+(run.bosses||[]).length)%2?1:-1;else if(BOSS)delete BOSS.side;   // One side: a side each game, the same on reopening
   run.cond=condFor(run.game);RACK=layoutSpots(run.layout,run.rack.length);if(BOSS)progMark('met',lvlBoss(run.game));if(run.game%3===0&&run.game>0)progMark('lv',run.game/3+1);run.offerNote=run.seen.join(' / ');run.seen=[];
   const sr=startRange(),sx0=clamp(180,sr[0],sr[1]);
-  g={bx:180,zoneAt:.2,ready:false,t0:performance.now(),pend:null,frame:0,pops:[],live:0,frames:Array.from({length:12},()=>({balls:[],marks:[]})),chain:0,netUsed:false,tollUsed:0,seedUsed:0,pins:boardStart(run.rack),lastLine:null,breaks:0,rackBalls:0,sx:sx0,ex:180,bend:0,power:1,phase:.5,mode:'aim',sim:null,trail:[],intended:null,err:0,toast:null,toastT:0,wait:0,stopped:0,holds:3,respots:2,mark:0,heldN:0,call:run.gear.called?1+Math.floor(rng()*4):0};
+  g={bx:180,zoneAt:.2,ready:false,t0:performance.now(),pend:null,frame:0,pops:[],live:0,frames:Array.from({length:12},()=>({balls:[],marks:[]})),chain:0,netUsed:false,homeUsed:false,tollUsed:0,seedUsed:0,pins:boardStart(run.rack),lastLine:null,breaks:0,rackBalls:0,sx:sx0,ex:180,bend:0,power:1,phase:.5,mode:'aim',sim:null,trail:[],intended:null,err:0,toast:null,toastT:0,wait:0,stopped:0,holds:3,respots:2,mark:0,heldN:0,call:run.gear.called?1+Math.floor(rng()*4):0};
   ['over','win','shop','rackSheet','log','intro'].forEach(id=>$(id).hidden=true);  if(BOSS&&BOSS.tent){BOSS.tent={c:[-1,0,1][Math.floor(rng()*3)],k:0};BOSS.posts=[{x:colX(BOSS.tent.c),y:rowY(0),r:13}];g.pins=boardStart(run.rack).filter(p=>Math.hypot(p.x-BOSS.posts[0].x,p.y-BOSS.posts[0].y)>=40);g.pins=g.pins.concat(refill(g.pins,run.rack.filter(it=>!g.pins.some(p=>p.item===it))));}   // the displaced pins come back as themselves
   else if(BOSSES.tentacle.posts)delete BOSSES.tentacle.posts;
   toastEl.className='toast';
@@ -2041,7 +2042,7 @@ function nextOn(){return NHOLD&&g&&g.mode==='aim'&&!!preview();}
 function nextBtn(){const b=$('next');if(!b)return;const img=b.firstElementChild;if(!img.src)img.src=sprite(NEXTICON,{'#':'#2a160e',w:'#fff8e8',r:'#d83a2a',y:'#ffd866'}).toDataURL();
   const can=!!(g&&g.mode==='aim'&&g.frame<ballsLeftMax()-1);if(!can)NHOLD=false;b.disabled=!can;b.setAttribute('aria-pressed',String(NHOLD));}
 function preview(){if(!g||g.mode!=='aim'||g.frame>=ballsLeftMax()-1)return null;const left=g.pins.filter(p=>!p.down&&!p.gone&&!p.broke);
-  const key=[g.frame,run.ball,Object.keys(MOVED).map(k=>run.gear[MOVED[k]]?1:0).join(''),g.brake?1:0,g.brakeUsed?1:0,g.netUsed?1:0,g.tollUsed||0,g.seedUsed||0,boardText(left),left.map(p=>p.hold?1:0).join('')].join('|');if(NCACHE&&NCACHE.key===key)return NCACHE.v;
+  const key=[g.frame,run.ball,Object.keys(MOVED).map(k=>run.gear[MOVED[k]]?1:0).join(''),g.brake?1:0,g.brakeUsed?1:0,g.netUsed?1:0,g.homeUsed?1:0,g.tollUsed||0,g.seedUsed||0,boardText(left),left.map(p=>p.hold?1:0).join('')].join('|');if(NCACHE&&NCACHE.key===key)return NCACHE.v;
   const t0=BOSS&&BOSS.tent?Object.assign({},BOSS.tent):null,p0=BOSS?BOSS.posts:null;let st=null;
   try{st=advance(left,[],()=>.5,g.frame+1,Object.assign(ruleCtx(false),{seed:false}));}catch(e){st=null;}
   finally{if(t0)Object.assign(BOSS.tent,t0);if(BOSS)BOSS.posts=p0;}
@@ -2068,7 +2069,7 @@ function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filt
   if(r.cash){const c=Math.min(r.cash,3-run.tips);if(c>0){run.tips+=c;run.cash+=c;runTot().cash+=c;topBar();}}
   famAfter(fell,r);
   const post0=BOSS&&BOSS.tent&&BOSS.posts&&BOSS.posts[0]?Object.assign({},BOSS.posts[0]):null;   // where the tentacle stood, so its advance can be drawn
-  const sofar=total()+r.score,last=g.frame>=ballsLeftMax()-1||sofar>=run.target&&run.target>0,bctx=last?null:ruleCtx(r.strike),st=last?null:advance(left,fell,null,g.frame+1,bctx);if(bctx&&bctx.brake){g.brakeUsed=true;r.notes.push('Brake');}g.brake=false;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}if(st&&st.tollUsed){g.tollUsed=(g.tollUsed||0)+st.tollUsed;r.notes.push('Deep net');}if(bctx&&bctx.seed&&r.strike){g.seedUsed=(g.seedUsed||0)+1;r.notes.push('Seed');}
+  const sofar=total()+r.score,last=g.frame>=ballsLeftMax()-1||sofar>=run.target&&run.target>0,bctx=last?null:ruleCtx(r.strike),st=last?null:advance(left,fell,null,g.frame+1,bctx);if(bctx&&bctx.brake){g.brakeUsed=true;r.notes.push('Brake');}g.brake=false;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}if(st&&st.homeUsed){g.homeUsed=true;r.notes.push('Home rack');}if(st&&st.tollUsed){g.tollUsed=(g.tollUsed||0)+st.tollUsed;r.notes.push('Deep net');}if(bctx&&bctx.seed&&r.strike){g.seedUsed=(g.seedUsed||0)+1;r.notes.push('Seed');}
   if(st)famBroke(st,r);if(st&&st.picked)r.notes.push('Pickpocket: '+(PINS[st.picked.item.t]||{name:'pin'}).name.replace(/ pin$/,'')+' '+st.picked.v+' to 1');if(st&&st.shuffled)r.notes.push('Shuffle');
   const cost=st?st.cost:0,net=r.score-cost;
   {const T=runTot();T.pts+=net;T.pins+=fell.length;T.strikes+=r.strike?1:0;T.best=Math.max(T.best,net);T.balls++;}
@@ -3204,7 +3205,7 @@ function drawGear(el,onTap,selK,house){el.innerHTML='';for(const bk of (house?['
   const per=house&&g?gearPer(k):0,used=per?gearUsed(k):0;b.setAttribute('aria-label',GEAR[k].name+(per?`, ${per-used} of ${per} left this game`:''));b.innerHTML=`<img src="${gicon(k)}" alt="">`+(per?`<i class="gpips" aria-hidden="true">${Array.from({length:per},(_,i)=>`<i class="${i<per-used?'on':''}"></i>`).join('')}</i>`:'');b.addEventListener('click',()=>onTap(k));el.appendChild(b);});}
 // gear that works a set number of times a game (Catch net once, Seed twice, Deep net three times; Brake has its own button): what is left shows as pips in Your rack
 const gearPer=k=>k==='net'?1:(GEAR[k]&&GEAR[k].per)||0;
-function gearUsed(k){return k==='net'?(g.netUsed?1:0):k==='deepnet'?Math.min(gearPer(k),g.tollUsed||0):k==='seed'?Math.min(gearPer(k),g.seedUsed||0):0;}
+function gearUsed(k){return k==='net'?(g.netUsed?1:0):k==='home'?(g.homeUsed?1:0):k==='deepnet'?Math.min(gearPer(k),g.tollUsed||0):k==='seed'?Math.min(gearPer(k),g.seedUsed||0):0;}
 // small pictures for the info strips: a pin as it stands (its powers as bands, free slots as grooves), or a plain pin wearing one power's band wide
 const PICU={};
 function picOf(sp,id){return PICU[id]||(PICU[id]=sp.cv.toDataURL());}
@@ -4509,8 +4510,8 @@ function fxAdvance(left,st,ctx){const gear=ctx.gear||{},now=p=>st.kept.find(q=>q
   for(const L of left){const n=pc(L,'lantern'),q=now(L);if(n&&q&&lit.some(p=>p!==L&&Math.hypot(L.x-p.x,L.y-p.y)<=LANTR[Math.min(3,n)]))fxAdd('lantern',{p:q,t:-.05,dur:.3});}
   // Head start: only when the 2, 4 or 8 is what the pin really came back worth (Fresh wood, Seed and Rebound can give as much or more)
   {const base=cond()==='fresh'||ctx.strike&&ctx.seed?2:1;if(!(ctx.strike&&gear.rebound))for(const q of st.fresh){const n=pc(q,'head');if(n&&q.v===2**n&&q.v>base)fxAdd('head',{p:q,t:-.5,dur:.4,tint:1});}}
-  // Huddle: pins came back into its group (a strike with Home rack sets the rack instead)
-  if(!(ctx.strike&&gear.home))for(const h of st.pins){if(h.item.t!=='huddle'||h.stand)continue;if(st.fresh.some(q=>q!==h&&Math.hypot(q.x-h.x,pinY(q)-pinY(h))<=90))fxAdd('huddle',{p:h,t:-.45,dur:.35});}}
+  // Huddle: pins came back into its group (a strike that Home rack resets sets the rack instead)
+  if(!st.homeUsed)for(const h of st.pins){if(h.item.t!=='huddle'||h.stand)continue;if(st.fresh.some(q=>q!==h&&Math.hypot(q.x-h.x,pinY(q)-pinY(h))<=90))fxAdd('huddle',{p:h,t:-.45,dur:.35});}}
 // drawing. u runs 0..1 over the effect; with motion reduced each one holds its last frame for its length
 const fxU=f=>still?1:clamp(f.t/f.dur,0,1),fxA=f=>still?1:f.t>f.dur*.75?Math.max(0,(f.dur-f.t)/(f.dur*.25)):1;
 function fxAt(cm,f){const s=f.p||f,q=cm.proj(s.x,s.y),lane=cm.id==='lane';return{X:Math.round(q.X),Y:Math.round(q.Y),lane,hy:lane?17:12,cy:Math.round(q.Y)-(lane?8:3),ty:Math.round(q.Y)-(lane?24:19)};}
@@ -4756,13 +4757,13 @@ function saveRun(screen){if(!run||!g||LOCKED)return;try{
   const pins=g.pins.filter(p=>!p.broke&&run.rack.includes(p.item)).map(p=>({c:p.c,k:p.k,v:p.v,stand:!!p.stand,i:run.rack.indexOf(p.item),shield:p.shield||0,w:p.w||0,b:p.b||0,cracked:!!p.cracked,hold:!!p.hold}));
   const r=Object.assign({},run);delete r.offers;
   localStorage.setItem(SAVE,JSON.stringify({v:1,at:Date.now(),screen,run:r,stage:stageOf(run.game),boss:BOSS&&BOSS.tent?{tent:BOSS.tent,posts:BOSS.posts}:null,
-    g:{phase:g.phase,frames:g.frames,frame:g.frame,chain:g.chain||0,netUsed:!!g.netUsed,tollUsed:g.tollUsed||0,seedUsed:g.seedUsed||0,brakeUsed:!!g.brakeUsed,brake:!!g.brake,holds:g.holds,call:g.call||0,heldN:g.heldN||0,breaks:g.breaks||0,rackBalls:g.rackBalls||0,sx:g.sx,ex:g.ex,bend:g.bend,left:g.left||0,lastLine:g.lastLine,pins}}));}catch(e){}}
+    g:{phase:g.phase,frames:g.frames,frame:g.frame,chain:g.chain||0,netUsed:!!g.netUsed,homeUsed:!!g.homeUsed,tollUsed:g.tollUsed||0,seedUsed:g.seedUsed||0,brakeUsed:!!g.brakeUsed,brake:!!g.brake,holds:g.holds,call:g.call||0,heldN:g.heldN||0,breaks:g.breaks||0,rackBalls:g.rackBalls||0,sx:g.sx,ex:g.ex,bend:g.bend,left:g.left||0,lastLine:g.lastLine,pins}}));}catch(e){}}
 function loadRun(){let d=null;try{d=JSON.parse(localStorage.getItem(SAVE)||'null');}catch(e){}
   if(!d||d.v!==1||!d.run||!Array.isArray(d.run.rack))return false;
   try{run=d.run;setRunLen(run.len||4);run.rack.forEach(it=>{if(!it.pw)it.pw=[];});moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
     const keep={tips:run.tips,seen:run.seen,offerNote:run.offerNote,rs:run.rs};TIPHOLD=true;startGame();TIPHOLD=false;Object.assign(run,keep);
     if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;}
-    const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine});
+    const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,homeUsed:!!q.homeUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine});
     if(g.frame>0||(g.frames[0]&&g.frames[0].balls&&g.frames[0].balls.length)){g.toastT=0;g.toast=null;}   // reopened mid-game: no game-start card over the lane
     g.pins=q.pins.filter(o=>run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,run.rack[o.i],o.stand,{shield:o.shield,w:o.w,b:o.b});p.cracked=o.cracked;p.hold=!!o.hold;return p;});
     pending=null;pick=null;sel=null;gsel=null;board();strip();topBar();hint();setBtn();

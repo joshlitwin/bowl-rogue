@@ -57,7 +57,12 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
     ok('Short strike: every pin in front of the back row down counts as a strike (×2)',a.strike===true&&a.m===2&&a.score===4,{strike:a.strike,m:a.m,score:a.score});
     ok('without it the same ball is no strike; a pin left in front of the back row is no strike; a miss is no strike',!b.strike&&!c.strike&&!d.strike);
     ok('a true strike is unchanged',f.strike===true&&f.m===2);
-    ok('it counts as a strike for the advance too (Home rack returns the triangle)',J("(()=>{run.gear={backrow:true,home:true};g.netUsed=false;const fell=[P(0,3,1),P(-1,2,1),P(1,2,1)],left=[P(-3,0,1)],r=scoreAdv(fell,left,run.gear,{chain:0,ball:1,max:10});const st=advance(left,fell,()=>.5,1,ruleCtx(r.strike));run.gear={};return r.strike&&st.fresh.some(p=>p.c===0&&p.k===3);})()"));}
+    ok('it counts as a strike for the advance too (Home rack returns the triangle)',J("(()=>{run.gear={backrow:true,home:true};g.netUsed=false;g.homeUsed=false;const fell=[P(0,3,1),P(-1,2,1),P(1,2,1)],left=[P(-3,0,1)],r=scoreAdv(fell,left,run.gear,{chain:0,ball:1,max:10});const st=advance(left,fell,()=>.5,1,ruleCtx(r.strike));run.gear={};return r.strike&&st.fresh.some(p=>p.c===0&&p.k===3);})()"));}
+  // ---------- Home rack: once a game ----------
+  {const q=J("(()=>{run.gear={home:true};run.cond=null;g.homeUsed=false;const fell=[P(-2,1,1),P(2,1,1)],a=advance([],fell,()=>.5,1,ruleCtx(true));g.homeUsed=true;const b=advance([],fell,()=>.5,2,ruleCtx(true));run.gear={};g.homeUsed=false;const tri=st=>st.fresh.every(p=>START.some(([c,k])=>p.c===c&&p.k===k));return{a:a.homeUsed,aT:tri(a),b:b.homeUsed};})()");
+    ok('Home rack: the first strike of a game resets the triangle and uses it up',q.a===true&&q.aT===true,q);
+    ok('Home rack: a second strike in the same game refills as usual',q.b===false,q);
+    ok('Home rack shows one use a game',J("(()=>{g.homeUsed=false;const a=gearPer('home'),b=gearUsed('home');g.homeUsed=true;const c=gearUsed('home');g.homeUsed=false;return a===1&&b===0&&c===1;})()"));}
   // ---------- Seed ----------
   {const fresh=(fell,gear,strike)=>J(`adv([],${fell},${gear},${strike}).fresh.map(p=>p.v)`);
     const a=fresh('[P(0,3,1),P(-1,2,1),P(1,2,1)]','{seed:true}','true'),b=fresh('[P(0,3,1),P(-1,2,1),P(1,2,1)]','{seed:true}','false'),c=fresh('[P(0,3,1),P(-1,2,1),P(1,2,1)]','{}','true');

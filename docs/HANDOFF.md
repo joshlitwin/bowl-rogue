@@ -24,6 +24,10 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
+## 4 December
+- **Home rack once a game** (Josh's call after run 18's log). `GEAR.home.per=1`; `advance()` takes `ctx.homeUsed` and returns `homeUsed`; `g.homeUsed` is reset each game, saved, and shown as a pip (`gearUsed`); the ball's log notes say "Home rack". Tests in `tools/ballsgame-test.js`.
+- Still open: the score-twice multiplier (Harmony, Echo chamber, × at L3) — Josh asked for a plainer explanation before deciding.
+
 ## 3 December, late evening (merged unless said)
 - **Felt patch crests in the game** (Josh picked Varsity felt patch). `CR_BIG`/`CR_SMALL`/`CR_RIM`/`TEAM`, `bossIcon` (9-px sign), `bossCrest` (18-px crest), `bossImg(k,'big')` for the crest at 36. Top-bar boss pips are 20 px (the sign at 2x); boss band and wall at 3x; win card's next boss and intro at 36; beaten moment 108 with the team name. `tools/boss-shots.js` has the scenes.
 - **Boss band fades** (Josh's screenshot: it sat over the back row all game): shows 2.5 s once the intro is gone, then fades; gone at the first throw (`bandFor`, `bandOff`).
