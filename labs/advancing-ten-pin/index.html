@@ -450,7 +450,8 @@ i.pw.big{flex:none;width:22px;height:11px;border-radius:3px}
 #shop .shead #shopMsg .buy{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 8px;font-size:12px;line-height:1.1}#shop .shead #shopMsg .buy b{font-size:13px}
 @media (min-height:660px){#shop .shead #shopMsg div{font-size:13px}#shop .shead #shopMsg h3{font-size:15px}}
 .goal .marks{color:var(--chalk)}
-#over .deck{display:flex}.cell.sweep{box-shadow:inset 0 -3px 0 #c8321f}.toast p .pt{margin-right:4px}.toast .neg{color:#ff6a52;font-weight:700;font-size:20px}
+#over .deck{display:flex}.cell.sweep{box-shadow:inset 0 -3px 0 #c8321f}
+.cell.fresh span{display:none}.cell.fresh::after{content:attr(data-x);color:var(--coin);font:500 11px/1 var(--num)}.cell.now.fresh::after{color:#a8380e;font-weight:700}.toast p .pt{margin-right:4px}.toast .neg{color:#ff6a52;font-weight:700;font-size:20px}
 /* the rack canvas fills the deck; invisible labelled buttons sit over each pin for keyboard and screen readers, finger taps go to the nearest pin */
 .deck{overflow:hidden}
 .rackmap{position:absolute;inset:0}
@@ -1063,7 +1064,7 @@ const LABLEAN=false;   // until 29 November evening the first pin and power slot
 function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!LABLEAN||!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
 // a scaling pin's cap at its level (+2 a level)
 function lvCap(it){const b={veteran:TUNE.vetCap,trophy:TUNE.trophyCap,grudge:TUNE.grudgeCap,furnace:TUNE.furnaceCap}[it.t]||0;return b+2*(LVL(it)-1);}
-var TUNE={gutterX:.5,vetCap:6,trophyCap:6,grudgeCap:8,furnaceCap:6,penBase:0,front:2,splitX:2,react:20,callX:3,callLo:1,callHi:4,kingCap:40,tapX:3,cleanX:3};   // Pieces Lab tuning (bots set these)
+var TUNE={freshX:2,gutterX:.5,vetCap:6,trophyCap:6,grudgeCap:8,furnaceCap:6,penBase:0,front:2,splitX:2,react:20,callX:3,callLo:1,callHi:4,kingCap:40,tapX:3,cleanX:3};   // Pieces Lab tuning (bots set these)
 const gearOn=k=>typeof run!=='undefined'&&run&&run.gear&&!!run.gear[k];
 // pin-on-pin: how hard a hit a standing pin needs to fall. Pegged pin: never from a pin. Felt base: ×2, ×3. Live wood ×0.7, Dead wood ×1.6. A Kickback pin hitting it: ×0.8
 function knockAt(p,by){if(p.bolt&&BOSS)return BOSS.boltK;if(p.item&&p.item.t==='peg')return 1e9;let t=(p.knock||KNOCK);const f=pc(p,'felt');if(f)t*=1+f;
@@ -1255,10 +1256,12 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
 function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);const strike=fell.length>0&&(left.length===0||(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0)||left.length===1&&left[0].item.t==='sleeper');let m=1,cash=0;   // Short strike: only back-row pins left standing
   // paid: what each type and power added on this ball, per pin, after its limit ({k,p,n} or {k,pins,n}); the lane draws from it, so the lane and the score cannot disagree
   if(!fell.length&&ctx.gutter){const G=left.filter(p=>p.item.t==='gutter');if(G.length){const st=left.filter(p=>G.some(q=>famReach(q,p))),a=Math.floor(st.reduce((x,p)=>x+p.v,0)*TUNE.gutterX);if(a){pts+=a;notes.push('Gutter pin +'+a);paid.push({k:'gutter',pins:st,n:a});}}}
-  if(strike&&left.length===1&&left[0].item.t==='sleeper'){notes.push('Sleeper');const sl=LVL(left[0].item)-1;if(sl){m+=sl;notes.push('Sleeper +'+sl+'×');}}
+  if(strike&&left.length===1&&left[0].item.t==='sleeper')notes.push('Sleeper');
   if(fell.length){pts+=famScore(fell,left,ctx,notes,paid);{let r=0;for(const p of left){const a=Math.min(8-r,2*(pc(p,'rent')+(p.item.t==='rent'?1:0)));if(a>0){r+=a;paid.push({k:'rent',p,n:a});}}if(r){pts+=r;notes.push('Rent +'+r);}}
     const cp=left.find(p=>p.item.t==='crowd');if(cp){const cl=LVL(cp.item),n=Math.min(6+3*(cl-1),Math.floor((left.length-1)*(cl>2?1.5:1)));if(n){pts+=n;notes.push('Crowd +'+n);paid.push({k:'crowd',p:cp,n,pins:left.filter(q=>q!==cp).sort((a,b)=>Math.hypot(a.x-cp.x,a.y-cp.y)-Math.hypot(b.x-cp.x,b.y-cp.y)).slice(0,6)});}}}   // only one Crowd pays a ball (more just make it likelier one stands)
   if(strike){m=gear.harvest?(ctx.ball>=ctx.max-1?5:1):ADV.STRIKEX+(gear.bell?1:0)+(cond()==='strike'?1:0);if(cond()==='strike'&&!gear.harvest)notes.push('Strike night');if(gear.harvest&&m===5)notes.push('Harvest ×5');
+    if(ctx.ball===1&&!gear.harvest&&TUNE.freshX){m+=TUNE.freshX;notes.push('Fresh rack +'+TUNE.freshX+'×');}   // a strike on the game's first ball: ×4, not ×2 (3 December: a gutter on ball one was the obvious opening; ×4 is where a ball-one strike, 10 pins ×1 ×4 = 40, matches a gutter then a strike, 10 ×2 ×2)
+    if(left.length===1&&left[0].item.t==='sleeper'){const sl=LVL(left[0].item)-1;if(sl){m+=sl;notes.push('Sleeper +'+sl+'×');}}   // a levelled Sleeper's strike scores more
     if(gear.chain&&ctx.chain){const a=Math.min(3,ctx.chain);m+=a;notes.push('Chain +'+a+'×');}
     if(gear.front){const a=Math.min(4,fell.filter(p=>p.k===LK()).length);if(a){m+=a;notes.push('Full front +'+a+'×');}}
     {const cr=fell.filter(p=>p.item.t==='crown'&&p.k>=LK()-1).slice(0,2),n=cr.reduce((a,p)=>a+LVL(p.item),0);if(n){m+=n;notes.push('Crown +'+n+'×');paid.push({k:'crown',pins:cr,n});}}}
@@ -1673,7 +1676,7 @@ function liveScore(){const t=liveTot();$('tot').textContent=t;$('fill').style.wi
 function total(){let t=0;g.frames.forEach(f=>f.balls.forEach(v=>t+=v));return t;}
 function board(){let h='';
   for(let i=0;i<ballsLeftMax();i++){const f=g.frames[i];let m='';for(let k=0;k<ballsIn(i);k++)m+=`<span>${f.marks[k]||''}</span>`;
-    h+=`<div class="cell${i===g.frame&&g.mode!=='over'?' now':f.balls.length?' done':''}${BOSS&&BOSS.sweep&&i===4?' sweep':''}">${m}</div>`;}
+    h+=`<div class="cell${i===g.frame&&g.mode!=='over'?' now':f.balls.length?' done':''}${BOSS&&BOSS.sweep&&i===4?' sweep':''}${i===0&&!f.balls.length&&TUNE.freshX&&!(run.gear&&run.gear.harvest)?' fresh':''}"${i===0&&!f.balls.length&&TUNE.freshX?` data-x="X×${2+TUNE.freshX}"`:''}>${m}</div>`;}   // ball 1's box shows its strike pays more
   $('board').innerHTML=h;
   const t=total(),won=t>=run.target,extra=Math.min(6,Math.floor((t/run.target-1)*10));
   $('tot').textContent=t;$('tgt').textContent=run.target;$('fill').style.width=Math.min(100,t/run.target*100)+'%';

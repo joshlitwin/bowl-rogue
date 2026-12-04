@@ -26,7 +26,7 @@ const sec=s=>console.log('\n# '+s);
     var drop=pins=>{pins[0].down=true;return simOf(pins);};                                    // the first pin is knocked down where it stands
     var bump=(pins,speed)=>{const a=pins[0],m=P(a.c,a.k-1,1);m.down=true;m.seen=true;m.popped=true;m.x=a.x;m.y=a.y-33;m.vy=speed;return simOf([m].concat(pins));};   // a fallen pin slides into the first pin
     // the ball is scored: the first 'down' pins have fallen. Returns what resolve() queued before any time has passed
-    var ball=(pins,down)=>{g.frame=0;g.rackBalls++;g.fx=[];g.pops=[];pins.slice(0,down).forEach(p=>p.down=true);g.pins=pins;g.sim={ball:{gutter:false},pins,ev:[]};g.trail=[];g.mode='settle';resolve();
+    var ball=(pins,down)=>{g.frame=1;g.rackBalls++;g.fx=[];g.pops=[];pins.slice(0,down).forEach(p=>p.down=true);g.pins=pins;g.sim={ball:{gutter:false},pins,ev:[]};g.trail=[];g.mode='settle';resolve();
       const out=kinds();let i=0;while(g.mode==='step'&&i++<10)stepAnim(1);return out;};
     var twice=f=>{const a=f(),b=f();return JSON.stringify(a)===JSON.stringify(b)?a:['first play',a,'second play',b];};`);
   const T=(name,exp,expr)=>ok(name,exp,J(`twice(()=>${expr})`));

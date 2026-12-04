@@ -52,7 +52,7 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
      ok("Deep net's rule says three a game",/^Three a game/.test(J('GEAR.deepnet.text')),J('GEAR.deepnet.text'));}
     ok('Deep net replaces Catch net, and Catch net is no longer offered',J("(()=>{run.gear={net:true};takeGear(run,'deepnet');const r=!run.gear.net&&run.gear.deepnet&&!gearFree('net')&&!gearFree('deepnet');let seen=0;for(let i=0;i<200;i++){rollOffers();if(run.gearOffer&&run.gearOffer.t==='net')seen++;}run.gear={};return r&&seen===0;})()"));}
   // ---------- Short strike ----------
-  {const sc=(fell,left,gear)=>J(`scoreAdv(${fell},${left},${gear},{chain:0,ball:1,max:10})`);
+  {const sc=(fell,left,gear)=>J(`scoreAdv(${fell},${left},${gear},{chain:0,ball:2,max:10})`);
     const a=sc('[P(0,3,1),P(-1,2,1)]','[P(-3,0,1),P(3,0,1)]','{backrow:true}'),b=sc('[P(0,3,1),P(-1,2,1)]','[P(-3,0,1),P(3,0,1)]','{}'),c=sc('[P(0,3,1)]','[P(-3,0,1),P(-1,2,1)]','{backrow:true}'),d=sc('[]','[P(-3,0,1)]','{backrow:true}'),f=sc('[P(0,3,1)]','[]','{}');
     ok('Short strike: every pin in front of the back row down counts as a strike (×2)',a.strike===true&&a.m===2&&a.score===4,{strike:a.strike,m:a.m,score:a.score});
     ok('without it the same ball is no strike; a pin left in front of the back row is no strike; a miss is no strike',!b.strike&&!c.strike&&!d.strike);

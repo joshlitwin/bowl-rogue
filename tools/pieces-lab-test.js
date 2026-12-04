@@ -79,7 +79,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     e("$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();");
     ok('the game starts with it, on the top bar and in the save',e(`run.cond==='${k1}'&&!$('condBtn').hidden&&JSON.parse(localStorage.getItem(SAVE)).run.cond==='${k1}'`));
     e("var P=(c,k,v)=>Object.assign(mkPin(c,k,v,{t:'plain',lv:1}),{})");
-    ok('Strike night: a strike is ×3',e("(()=>{run.cond='strike';const a=scoreAdv([P(0,0,1),P(1,0,1)],[],{},{ball:1,max:10}).m;run.cond='late';const b=scoreAdv([P(0,0,1),P(1,0,1)],[],{},{ball:1,max:10}).m;return a===3&&b===2;})()"));
+    ok('Strike night: a strike is ×3',e("(()=>{run.cond='strike';const a=scoreAdv([P(0,0,1),P(1,0,1)],[],{},{ball:2,max:10}).m;run.cond='late';const b=scoreAdv([P(0,0,1),P(1,0,1)],[],{},{ball:2,max:10}).m;return a===3&&b===2;})()"));
     ok('Late harvest: balls 8 to 10 double',e("(()=>{run.cond='late';const a=scoreAdv([P(0,0,4)],[P(1,1,2)],{},{ball:7,max:10}).score,b=scoreAdv([P(0,0,4)],[P(1,1,2)],{},{ball:8,max:10}).score;return a===4&&b===8;})()"));
     ok('Soft line: a break-through costs half',e(`(()=>{run.cond='soft';const a=advance([P(0,LK(),16)],[],()=>.5,3,{gear:{}}).cost;run.cond='strike';const b=advance([P(0,LK(),16)],[],()=>.5,3,{gear:{}}).cost;return a===8&&b===16;})()`));
     ok('Fresh wood: pins come back worth 2',e(`(()=>{run.cond='fresh';const st=advance([P(0,1,4)],[P(1,1,4)],()=>.5,3,{gear:{}});return st.fresh.length===1&&st.fresh[0].v===2;})()`));
