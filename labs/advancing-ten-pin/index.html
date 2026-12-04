@@ -192,6 +192,7 @@ body.bdshake .stage{animation:bdThud .28s 1.05s both}
 canvas{display:block;touch-action:none;border-radius:6px;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .toast{position:absolute;left:0;right:0;top:25%;margin:0 auto;width:max-content;max-width:94%;transform:translateY(-50%);display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2px 10px;padding:6px 12px 7px;background:var(--ink);color:var(--chalk);border:3px solid var(--accent);border-radius:3px;box-shadow:0 4px 0 rgba(0,0,0,.5);font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;max-width:96%}
 body[data-toast=low] .toast{top:calc(58% - 24px);transform:none}   /* the score card sits on the open lane below the red line, so it does not cover the back rows while their effects play (the default since 29 November; ?toast=high puts it back at the top). Its top edge is fixed just under the aim handle, so a taller card grows down toward the ball, never up over the handle */
+.toast.gone{visibility:hidden}
 .toast em{grid-row:span 2;font-style:normal;font-size:40px;line-height:40px;color:var(--accent)}
 .toast strong{font-weight:500;font-size:30px;line-height:30px}
 .toast em+strong{text-align:left}
@@ -1062,7 +1063,7 @@ const LABLEAN=false;   // until 29 November evening the first pin and power slot
 function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!LABLEAN||!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
 // a scaling pin's cap at its level (+2 a level)
 function lvCap(it){const b={veteran:TUNE.vetCap,trophy:TUNE.trophyCap,grudge:TUNE.grudgeCap,furnace:TUNE.furnaceCap}[it.t]||0;return b+2*(LVL(it)-1);}
-var TUNE={vetCap:6,trophyCap:6,grudgeCap:8,furnaceCap:6,penBase:0,front:2,splitX:2,react:20,callX:3,callLo:1,callHi:4,kingCap:40,tapX:3,cleanX:3};   // Pieces Lab tuning (bots set these)
+var TUNE={gutterX:.5,vetCap:6,trophyCap:6,grudgeCap:8,furnaceCap:6,penBase:0,front:2,splitX:2,react:20,callX:3,callLo:1,callHi:4,kingCap:40,tapX:3,cleanX:3};   // Pieces Lab tuning (bots set these)
 const gearOn=k=>typeof run!=='undefined'&&run&&run.gear&&!!run.gear[k];
 // pin-on-pin: how hard a hit a standing pin needs to fall. Pegged pin: never from a pin. Felt base: ×2, ×3. Live wood ×0.7, Dead wood ×1.6. A Kickback pin hitting it: ×0.8
 function knockAt(p,by){if(p.bolt&&BOSS)return BOSS.boltK;if(p.item&&p.item.t==='peg')return 1e9;let t=(p.knock||KNOCK);const f=pc(p,'felt');if(f)t*=1+f;
@@ -1253,6 +1254,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
 // what one ball is worth: values of the pins that fell, plus Rent and Crowd for pins left standing, times Mult (strike ×2; ×3 with a Crown taken on the front two rows)
 function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);const strike=fell.length>0&&(left.length===0||(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0)||left.length===1&&left[0].item.t==='sleeper');let m=1,cash=0;   // Short strike: only back-row pins left standing
   // paid: what each type and power added on this ball, per pin, after its limit ({k,p,n} or {k,pins,n}); the lane draws from it, so the lane and the score cannot disagree
+  if(!fell.length&&ctx.gutter){const G=left.filter(p=>p.item.t==='gutter');if(G.length){const st=left.filter(p=>G.some(q=>famReach(q,p))),a=Math.floor(st.reduce((x,p)=>x+p.v,0)*TUNE.gutterX);if(a){pts+=a;notes.push('Gutter pin +'+a);paid.push({k:'gutter',pins:st,n:a});}}}
   if(strike&&left.length===1&&left[0].item.t==='sleeper'){notes.push('Sleeper');const sl=LVL(left[0].item)-1;if(sl){m+=sl;notes.push('Sleeper +'+sl+'×');}}
   if(fell.length){pts+=famScore(fell,left,ctx,notes,paid);{let r=0;for(const p of left){const a=Math.min(8-r,2*(pc(p,'rent')+(p.item.t==='rent'?1:0)));if(a>0){r+=a;paid.push({k:'rent',p,n:a});}}if(r){pts+=r;notes.push('Rent +'+r);}}
     const cp=left.find(p=>p.item.t==='crowd');if(cp){const cl=LVL(cp.item),n=Math.min(6+3*(cl-1),Math.floor((left.length-1)*(cl>2?1.5:1)));if(n){pts+=n;notes.push('Crowd +'+n);paid.push({k:'crowd',p:cp,n,pins:left.filter(q=>q!==cp).sort((a,b)=>Math.hypot(a.x-cp.x,a.y-cp.y)-Math.hypot(b.x-cp.x,b.y-cp.y)).slice(0,6)});}}}   // only one Crowd pays a ball (more just make it likelier one stands)
@@ -1361,6 +1363,7 @@ const PINS={
   pennant:{fam:1,tier:'r',name:'Pennant pin',cost:9,text:()=>TUNE.penBase?`The first time it falls in a game: +${TUNE.penBase}×, and 1× more for each boss beaten this run.`:'The first time it falls in a game: +1× for each boss beaten this run.'},
   fuse:{fam:1,tier:'u',name:'Fuse pin',cost:6,text:()=>'When it crosses the red line it costs nothing, and every standing pin doubles.'},
   burner:{fam:1,tier:'c',name:'Burner pin',cost:4,text:()=>'The first time it falls in a game, that ball scores ×2, and it’s out for the rest of the game.'},
+  gutter:{fam:1,tier:'u',name:'Gutter pin',cost:5,text:()=>`When a ball goes in the gutter, standing pins next to it score ${gutFrac()} their value.`},   // Josh, 3 December: a gutter ball that scores; TUNE.gutterX is the share
   furnace:{fam:1,tier:'r',name:'Furnace pin',cost:8,text:()=>`Each power you sell adds 2 to the value it starts each game and comes back at, up to ${TUNE.furnaceCap}.`},
 };
 // powers go in a pin's three slots; text(n) is what n of them do together. c: the band's light and dark colour on the pin's neck
@@ -1449,7 +1452,7 @@ Object.assign(PAL,{peg:PAL.wall,iron:PAL.bomb,gap:PAL.sweep,king:PAL.gold,carry:
 // Pin families lab: one body colour per family (copy teal, score twice lime, rule-benders navy, run scaling bronze, sacrifice ember), the neck band tells the pin
 {const F={copy:{w:'#a8f0d8',l:'#5ed0b0',m:'#2a9a80',d:'#16665a'},twice:{w:'#e8ffb0',l:'#c0f060',m:'#88c02a',d:'#507a14'},rule:{w:'#a8b8ff',l:'#7088e8',m:'#4050b0',d:'#262e78'},
   run:{w:'#f0d0a0',l:'#d0a060',m:'#a06c30',d:'#6a4418'},sac:{w:'#ff9a6a',l:'#d85a30',m:'#8a2e1a',d:'#4a160e'}},Bd={white:['#fff8e8','#d2bf9a'],black:['#2a2a30','#101014'],gold:['#ffd866','#e8a020'],red:['#e8452e','#9c2218']};
-  const S={mirror:['copy','white'],twin:['copy','black'],echo:['twice','black'],encore:['twice','gold'],ringer:['twice','red'],sleeper:['rule','white'],runaway:['rule','red'],tall:['rule','gold'],
+  const S={mirror:['copy','white'],twin:['copy','black'],echo:['twice','black'],encore:['twice','gold'],ringer:['twice','red'],gutter:['twice','white'],sleeper:['rule','white'],runaway:['rule','red'],tall:['rule','gold'],
     veteran:['run','black'],trophy:['run','gold'],grudge:['run','red'],pennant:['run','white'],fuse:['sac','gold'],burner:['sac','black'],furnace:['sac','white']};
   for(const k in S)PAL[k]=Object.assign({},F[S[k][0]],{R:Bd[S[k][1]][0],r:Bd[S[k][1]][1]});}
 const GEAR={
@@ -1630,7 +1633,8 @@ function bossDown(then){const k=lvlBoss(run.game),el=$('bossDown');let done=fals
 function gameWon(){const el=$('gameWon'),t=total();
   el.innerHTML=`<i class="sw"></i><div class="nm">${kindName(run.game)}</div><div class="st">Won</div><div class="sc"><b>${t}</b> / ${run.target}</div>`+
     Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2+.26,d=78+(i%3)*24;return `<i class="sp" style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;animation-delay:${200+(i%4)*35}ms"></i>`;}).join('');
-  el.classList.add('on');el.onclick=()=>{if(g.endWait>0)g.endWait=.0001;};}
+  el.classList.add('on');el.onclick=()=>{if(g.endWait>0)g.endWait=.0001;};
+  $('toast').classList.add('gone');}   // the last ball's score card sat on top of the score box (Josh, 3 December); WON shows the total, the next ball's card brings it back
 // the button that opens the build view: a rack of ten pin heads seen from above (headpin nearest), and the view's name. It doesn't change with the build
 function strip(){const el=$('rackBtn');if(el.dataset.on)return;el.dataset.on=1;const k=mk(15,12),q=k.getContext('2d');
   [[0,0],[4,0],[8,0],[12,0],[2,3],[6,3],[10,3],[4,6],[8,6],[6,9]].forEach(([x,y],i)=>{q.fillStyle='#2a160e';q.fillRect(x,y,3,3);q.fillStyle=i===9?'#d83a2a':'#f3e2b8';q.fillRect(x,y,2,2);});
@@ -1737,7 +1741,7 @@ function drawCross(o,cm,p){const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.rou
 const NK={Gold:'gold',Wing:'wing',Domino:'domino',Twin:'twin',Trophy:'trophy',Bomb:'bomb',Picket:'picket',Leader:'leader',Buddy:'buddy',Wallflower:'wall',Sweeper:'sweep',Crown:'crown',Tip:'tip'},NM={leader:1,buddy:1,wall:1,sweep:1,crown:1};
 function chip(n){const w=n.split(' '),k=NK[w[0]],v=/^[+×]/.test(w[w.length-1])?w[w.length-1]:'';
   return `<span class="${!k||NM[k]?'mu':k==='tip'?'ca':'pt'}">${k?`<img src="${icon(k)}" alt="${w[0]}">`:w[0]+' '}${v}</span>`;}
-function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),r=scoreAdv(fell,left,run.gear,{chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips});
+function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),r=scoreAdv(fell,left,run.gear,{gutter:!!(g.sim&&g.sim.ball&&g.sim.ball.gutter),chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips});
   g.chain=r.strike?(g.chain||0)+1:0;g.heldN=run.gear.held&&!fell.length?Math.min(3,(g.heldN||0)+1):0;if(run.gear.called)g.call=TUNE.callLo+Math.floor(rng()*(TUNE.callHi-TUNE.callLo+1));
   if(r.cash){const c=Math.min(r.cash,3-run.tips);if(c>0){run.tips+=c;run.cash+=c;runTot().cash+=c;topBar();}}
   famAfter(fell,r);
@@ -2871,7 +2875,9 @@ const LVTXT={
   pennant:l=>`The first time it falls in a game: +${TUNE.penBase+l-1}×, and 1× more for each boss beaten this run.`,
   fuse:l=>`When it crosses the red line it costs nothing, and every standing pin grows ×${1+l}.`,
   burner:l=>`The first time it falls in a game, that ball scores ×${1+l}, and it’s out for the rest of the game.`,
+  gutter:l=>`When a ball goes in the gutter, standing pins within ${REACH(l)} score ${gutFrac()} their value.`,
   furnace:l=>`Each power you sell adds 2 to the value it starts each game and comes back at, up to ${TUNE.furnaceCap+2*(l-1)}.`};
+const gutFrac=()=>TUNE.gutterX===.5?'half':TUNE.gutterX===1?'all':Math.round(TUNE.gutterX*100)+'% of';
 const pinText=(t,lv)=>lv>1&&LVTXT[t]?LVTXT[t](Math.min(3,lv)):PINS[t].text(lv);
 // a scaling pin's count so far this run
 const famCount=it=>!it||!it.xp?'':it.t==='veteran'?`<br>Comes back worth ${Math.min(lvCap(it),1+it.xp)}.`:it.t==='trophy'?`<br>Now +${Math.min(lvCap(it),it.xp)}.`:it.t==='grudge'?`<br>Now +${Math.min(lvCap(it),it.xp)}.`:it.t==='furnace'?`<br>Starts at ${Math.min(lvCap(it),1+2*it.xp)}.`:'';   // a Shield, Bomb or Fare pin carrying its own power: the power's line says all of it, so the type's line is left out
@@ -4056,7 +4062,7 @@ function fxScore(r,now){const paid=r.paid||[];if(!paid.length)return;const at=p=
     else if(q.k==='king'){L.push({k:'king',pin:q.p,x:colX(q.p.c),y:pinY(q.p),s:'+'+q.n,n:q.n,dur:.5});for(const p of q.pins)marks.push({k:'blink',p:at(p),tint:1,dur:.5});}
     else if(q.k==='crowd'){L.push({k:'crowd',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45});for(const p of q.pins)marks.push({k:'tick',p:at(p),dur:.35});}
     else if(q.k==='rent')L.push({k:'rent',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45});
-    else if(q.k==='ringer'||q.k==='echo')for(const p of q.pins)marks.push({k:q.k==='ringer'?'tick':'blink',p:at(p),tint:1,dur:.45});}   // Pin families lab: the pins Ringer and Echo scored a second time
+    else if(q.k==='ringer'||q.k==='echo'||q.k==='gutter')for(const p of q.pins)marks.push({k:q.k==='echo'?'blink':'tick',p:at(p),tint:1,dur:.45});}   // Pin families lab: the pins Ringer and Echo scored a second time
   // one effect per pin: a multiplier wins over points; two kinds of points on one pin show as their sum in the larger one's colour
   {const one=new Map();for(const e of L){const o=one.get(e.pin);if(!o){one.set(e.pin,e);continue;}if(o.mult)continue;if(e.mult){one.set(e.pin,e);continue;}
       const big=e.n>o.n?e:o;big.n=e.n+o.n;big.s='+'+big.n;one.set(e.pin,big);}L=[...one.values()];}

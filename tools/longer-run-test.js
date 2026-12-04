@@ -63,6 +63,7 @@ const winNow="run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99
   {const e=open('');await wait(250);const J=e.J;
     e("if(!$('intro').hidden)$('introGo').click();run.target=40;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[44];gameWon();g.endWait=1.3;");
     ok('a won game shows WON with the game, the score and the target',J("$('gameWon').classList.contains('on')&&/Won/.test($('gameWon').textContent)&&$('gameWon').textContent.includes('44')&&$('gameWon').textContent.includes(kindName(run.game))"));
+    ok('the last ball\'s score card hides under WON (3 December: they overlapped)',J("$('toast').classList.contains('gone')"));
     e("$('gameWon').click();");ok('a tap on it brings the card on the next frame',J('g.endWait>0&&g.endWait<.01'));
     e("g.endWait=0;endGame();");ok('the card is up and WON is gone',J("!$('gameWon').classList.contains('on')&&!$('win').hidden"));}
   // gear art (3 December): every piece of gear is drawn from the shaded objects, at the size asked
