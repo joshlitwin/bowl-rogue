@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Refresh picks · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Refresh picks (4 December): the pin and power refresh shortlist (docs/design/pin-power-refresh/shortlist.md) as one question at a time.
+   Single questions: tap one rule. Many questions: tap any number, then Next. Copy picks at the end, to paste back. */
+:root{--ink:#1d100a;--panel:#3a2016;--line:#5a3420;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--chalk);font:400 14px/1.3 "Jost",sans-serif;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+header{flex:none;display:flex;align-items:center;gap:8px}
+h1{font:400 20px/1 "Fugaz One",sans-serif}
+#step{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+#step i{width:8px;height:8px;border-radius:50%;background:var(--panel)}#step i.on{background:var(--accent)}#step i.done{background:var(--dim)}
+h2{flex:none;font:400 18px/1.1 "Fugaz One",sans-serif}
+h2 small{display:block;font:400 13px/1.25 "Jost",sans-serif;color:var(--dim);margin-top:3px}
+#opts,#sum{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.opt{flex:1 1 0;min-height:0;max-height:128px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 10px;border:2px solid var(--panel);border-radius:8px;background:var(--panel);color:var(--chalk);text-align:left;font:inherit;cursor:pointer;overflow:hidden}
+.opt.on{border-color:var(--accent);background:#4a2818}
+.opt b{font:500 15px/1.15 "Jost",sans-serif;display:flex;align-items:center;gap:6px}
+.opt b em{font:500 11px/1 "Jost",sans-serif;font-style:normal;color:#1d100a;background:var(--dim);border-radius:3px;padding:2px 5px}
+.opt b .tick{margin-left:auto;width:18px;height:18px;border:2px solid var(--dim);border-radius:4px;flex:none}
+.opt.on b .tick{background:var(--accent);border-color:var(--accent)}
+.opt q{font:500 13.5px/1.25 "Jost",sans-serif;color:#ffe9b8;quotes:"“" "”"}
+.opt span{font:400 12.5px/1.25 "Jost",sans-serif;color:var(--dim)}
+footer{flex:none;display:flex;gap:6px;align-items:center}
+footer button,footer a{min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:transparent;color:var(--dim);font:500 14px "Jost",sans-serif;display:flex;align-items:center;text-decoration:none}
+footer .main{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#1d100a;font:400 16px "Fugaz One",sans-serif}
+#sum .row{flex:1 1 0;min-height:0;max-height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:6px;background:var(--panel);cursor:pointer;overflow:hidden}
+#sum .row b{font:500 13px/1.1 "Jost",sans-serif;color:var(--dim);flex:none;width:34%}
+#sum .row span{font:500 13px/1.15 "Jost",sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+</style></head><body>
+<div id="app">
+  <header><h1>Refresh picks</h1><div id="step" aria-hidden="true"></div></header>
+  <h2 id="q"></h2>
+  <div id="opts"></div>
+  <div id="sum" hidden></div>
+  <footer><a href="../">Labs</a><button id="back" type="button">Back</button><button id="next" class="main" type="button">Next</button><button id="copy" class="main" type="button" hidden>Copy picks</button></footer>
+</div>
+<script>
+// one: pick one. many: any number (none is fine). rec: the shortlist's suggestion
+const Q=[
+ {k:'peg',name:'Pegged pin',what:'Offered 54 times, bought once',one:1,opts:[
+  {n:'Bumper pin',rec:1,r:'Only the ball knocks it down. Each pin that bounces off it: +1×, up to +2×.',w:'Pays a multiplier while it stands. The game already detects the bounce.'},
+  {n:'Ball-only payout',r:'Only the ball knocks it down. When it does, it scores triple.',w:'A safe grower that cashes in big.'},
+  {n:'Keep as is',r:'Only the ball knocks it down. Pins bounce off it.'},
+  {n:'Cut it'}]},
+ {k:'huddle',name:'Huddle',what:'Offered 43 times; you stopped buying it',one:1,opts:[
+  {n:'Huddle hub',rec:1,r:'Pins come back around it. Falls: +1× per neighbour down with it, up to +2×.',w:'Build a cluster, then cash it. Up to +4× at level 3.'},
+  {n:'Huddle of three',r:'Pins come back around it. Falls with 3 pins next to it: +1×.',w:'Simpler; a flat +1×.'},
+  {n:'Huddle worth 2',r:'Pins come back around it, worth 2.',w:'Numbers only: every returning pin starts a ball ahead.'},
+  {n:'Keep as is',r:'Knocked-down pins return in a tight group around it.'}]},
+ {k:'sleeper',name:'Sleeper',what:'Offered 3 times, never bought',one:1,opts:[
+  {n:'Waking Sleeper',rec:1,r:'When it falls: +1× per ball it stood, up to +3×. Gutter balls don’t count.',w:'Pays for letting it stand, then cashing it.'},
+  {n:'Strike Sleeper',r:'Only the ball knocks it down. Strikes don’t need it.',w:'Keeps the strike idea: throw past it while it grows.'},
+  {n:'Keep as is',r:'Knock down every pin but this one: it counts as a strike.'},
+  {n:'Cut it'}]},
+ {k:'mirror',name:'Mirror',what:'Offered 8 times, bought once; your 1 pin is often bare',one:1,opts:[
+  {n:'Value mirror',rec:1,r:'After each ball, it matches the best pin next to it, if that’s more.',w:'Works from ball 1; you can read it off the board.'},
+  {n:'Full copy (rare, $9)',r:'A copy of your 1 pin: its type and powers.',w:'Blueprint-style and wild: rack order matters.'},
+  {n:'Best neighbour’s powers',r:'Has the powers of the most valuable pin touching it.',w:'Copies what you built; tends to double Lanterns.'},
+  {n:'Keep as is',r:'Has your 1 pin’s powers as well as its own.'}]},
+ {k:'gutter',name:'Gutter pin',what:'"Mid, never paid off enough"',one:1,opts:[
+  {n:'Gutter harvest',rec:1,r:'Gutter ball: it falls, and the pins next to it score their full value.',w:'Cash in big pins without knocking them down. Once per placement.'},
+  {n:'Gutter cash-out',r:'Gutter ball: the pins next to it score and fall.',w:'Weaker; works against the gutter loop.'},
+  {n:'Keep as is',r:'Gutter ball: standing pins next to it score half their value.'},
+  {n:'Cut it'}]},
+ {k:'fuse',name:'Fuse and the gutter loop',what:'Run 20: gutter, gutter (Fuse crosses), one 1,000+ hit, every game',one:1,opts:[
+  {n:'Fuse only after a hit',rec:1,r:'Crosses the red line after a hit: costs nothing, and standing pins double.',w:'Keeps the build; ends the free start.'},
+  {n:'Keep as is',r:'Crossing the red line costs nothing, and every standing pin doubles.',w:'The loop stays.'}]},
+ {k:'pw1',name:'Weak powers',what:'Pick every change you want in the lab',many:1,opts:[
+  {n:'Shield: paid save',rec:1,r:'Stands through one hit, and scores its value anyway.',w:'Today −36: a shielded pin just walks to the line.'},
+  {n:'Tap becomes Untouched',rec:1,r:'Left standing while 5 or more fall: that ball +1×.',w:'An everyday multiplier for hitting around a pin.'},
+  {n:'Rent: half its value',rec:1,r:'While it stands, each ball that knocks pins down: +half its value.',w:'Today +2 flat, worth nothing late.'},
+  {n:'Bomb: blast scores twice',rec:1,r:'When it falls, its neighbours fall too and score twice.',w:'The blast becomes a payoff.'}]},
+ {k:'pw2',name:'Power numbers',what:'Pick every change you want in the lab',many:1,opts:[
+  {n:'Head start 4, 8, 16',rec:1,r:'Starts each game and returns worth 4. $5.',w:'Today worth 2.'},
+  {n:'Quick growth to 64',rec:1,r:'Grows ×3 a ball, up to 64.',w:'The 32 cap eats it today.'},
+  {n:'Slow grows faster',r:'Advances every 2nd ball; grows ×3 on balls it waits.'},
+  {n:'Lantern trim',r:'A pin lit by several Lanterns still grows one step faster. $6.',w:'Single Lanterns unchanged.'},
+  {n:'Spark band',r:'A lit band on the pin while Spark is armed.',w:'Looks only.'}]},
+ {k:'pw3',name:'New powers',what:'Any you want to try',many:1,opts:[
+  {n:'Full grown',r:'Falls worth 32 or more: that ball +1×.',w:'A multiplier for growing pins. Watch the gutter loop.'},
+  {n:'Pull back',r:'Falls: standing pins next to it go back a row.',w:'Buys grown pins another ball before the line.'},
+  {n:'Whole row',r:'Its next-to rules reach its whole row.',w:'Does nothing alone; Lantern or Bomb across a row.'}]},
+ {k:'pin1',name:'New pins',what:'Any you want to try',many:1,opts:[
+  {n:'Target pin (common, $5)',rec:1,r:'Hit it first with the ball: that ball +1×.',w:'Aim, every ball; never on a gutter.'},
+  {n:'Feeder pin (uncommon, $6)',r:'When it falls, standing pins next to it double.',w:'Growth on a hit.'},
+  {n:'Landslide pin (uncommon, $5)',r:'Falls with 5 or more other pins: that ball +1×.'},
+  {n:'Fading pin (common, $4)',r:'When it falls, that ball scores ×2. Wears out after 6 falls.'}]},
+ {k:'pin2',name:'More new pins',what:'Any you want to try',many:1,opts:[
+  {n:'Savings pin (common, $4)',r:'Each ball it stays up: +$1, up to $2 a game.',w:'Money for standing.'},
+  {n:'Collection pin (rare, $8)',r:'When it falls: +1× per 2 kinds of pin in your rack, up to +3×.',w:'A late × with no bosses or gutters.'},
+  {n:'Trophy rework',r:'Falls: +1× for every 4 strikes this run, up to +5×.',w:'A Pennant fed by strikes.'},
+  {n:'Grudge rework',r:'Falls: +1× per pin that crossed the red line this game, up to +4×.',w:'Turns the line into fuel.'}]},
+ {k:'roof',name:'Open roof',what:'Pin multipliers stop at ×6 today',one:1,opts:[
+  {n:'Try it (rare gear, $10)',r:'Pin multipliers can go past ×6, up to ×10.',w:'The one piece that lets a build go wild.'},
+  {n:'Not now'}]}
+];
+const KEY='advten-picks-refresh-r1';let P={};try{P=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+let at=0;const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+const ans=q=>q.many?(P[q.k]||[]):P[q.k];
+const said=q=>q.many?(P[q.k]?(P[q.k].length?P[q.k].join(', '):'none'):'not picked'):(P[q.k]||'not picked');
+function draw(){const done=at>=Q.length;
+  $('step').innerHTML=Q.map((q,i)=>`<i class="${i===at?'on':P[q.k]!==undefined?'done':''}"></i>`).join('');
+  $('opts').hidden=done;$('sum').hidden=!done;$('copy').hidden=!done;$('next').hidden=done||!Q[at].many;$('back').hidden=at===0;
+  if(done){$('q').innerHTML='Your picks<small>Tap one to change it, then Copy picks and paste it to Claude.</small>';
+    $('sum').innerHTML=Q.map((q,i)=>`<div class="row" data-i="${i}" role="button" tabindex="0"><b>${q.name}</b><span>${said(q)}</span></div>`).join('');
+    $('sum').querySelectorAll('.row').forEach(r=>r.addEventListener('click',()=>{at=+r.dataset.i;draw();}));return;}
+  const q=Q[at],a=ans(q);
+  $('q').innerHTML=`${q.name}<small>${q.what}. ${q.many?'Tap any, then Next.':'Tap one.'}</small>`;
+  $('opts').innerHTML=q.opts.map((o,i)=>{const on=q.many?a.includes(o.n):a===o.n;
+    return `<button type="button" class="opt${on?' on':''}" data-i="${i}" aria-pressed="${on}"><b>${o.n}${o.rec?'<em>Suggested</em>':''}${q.many?'<i class="tick"></i>':''}</b>${o.r?`<q>${o.r}</q>`:''}${o.w?`<span>${o.w}</span>`:''}</button>`;}).join('');
+  $('opts').querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const n=q.opts[+b.dataset.i].n;
+    if(q.many){const s=new Set(ans(q));s.has(n)?s.delete(n):s.add(n);P[q.k]=q.opts.map(o=>o.n).filter(x=>s.has(x));save();draw();}
+    else{P[q.k]=n;save();at++;draw();}}));}
+$('next').addEventListener('click',()=>{const q=Q[at];if(!P[q.k])P[q.k]=[];save();at++;draw();});
+$('back').addEventListener('click',()=>{at=Math.max(0,at-1);draw();});
+$('copy').addEventListener('click',async()=>{const t='Refresh picks (4 December). '+Q.map(q=>q.name+': '+said(q)).join('. ')+'.';
+  try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(_){}a.remove();}
+  const b=$('copy');b.textContent='Copied';setTimeout(()=>b.textContent='Copy picks',1400);});
+draw();
+</script></body></html>
