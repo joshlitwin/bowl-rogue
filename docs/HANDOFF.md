@@ -33,6 +33,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 ## Gear art round 5 (3 December; study merged, waiting on Josh's pick)
 `labs/gear-art-5/` (on the labs page as Gear art), notes `docs/design/gear-art/round5.md`. Hand-placed pixels, one object or symbol per piece, in three directions: bold objects, build badges, close crops on tiles (the shop tag would grow 8 px). Weakest still: Dead wood and Steady hands everywhere, Wedges and Hothouse as badges. One designer did all three and reviewed them; not a blind read. The drawings are fixed grids, so in the game they would scale to each slot rather than redraw.
 
+## Picks round 2 (3 December; merged)
+`labs/picks/` now asks only what's open: Team crests round 2 (`labs/crests-2/`, three styles; notes `docs/design/boss-art/round2.md`). Pin looks round 2 joins when its agent reports (it writes `labs/pin-looks-2/pick-list.json`; then run `python3 tools/picks/build.py`). The page is rebuilt from captures by that script; each round has its own storage key. Note: `.gitignore` ignores `*.png`, so captures need `git add -f`.
+
 ## Josh's picks, 3 December evening
 Picks page result: gear **Bold objects** (now in the game: `GEARBOLD`, the round-5 13x13 drawings, drawn at a multiple of 13; the old `GEARART` stays as a fallback), bosses **Team crests** ("still need to be improved in a better style, but I like that idea": a second round is with a design agent), pins **None of these** (Caps and Marks both rejected: a new round with a design agent).
 
