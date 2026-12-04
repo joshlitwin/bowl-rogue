@@ -33,6 +33,9 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 ## Gear art round 5 (3 December; study merged, waiting on Josh's pick)
 `labs/gear-art-5/` (on the labs page as Gear art), notes `docs/design/gear-art/round5.md`. Hand-placed pixels, one object or symbol per piece, in three directions: bold objects, build badges, close crops on tiles (the shop tag would grow 8 px). Weakest still: Dead wood and Steady hands everywhere, Wedges and Hothouse as badges. One designer did all three and reviewed them; not a blind read. The drawings are fixed grids, so in the game they would scale to each slot rather than redraw.
 
+## Josh's picks, 3 December evening
+Picks page result: gear **Bold objects** (now in the game: `GEARBOLD`, the round-5 13x13 drawings, drawn at a multiple of 13; the old `GEARART` stays as a fallback), bosses **Team crests** ("still need to be improved in a better style, but I like that idea": a second round is with a design agent), pins **None of these** (Caps and Marks both rejected: a new round with a design agent).
+
 ## Picks page (3 December; merged)
 Josh: "the pickers are confusing and force me to go into the game and back each time - can you make a simpler picker". `labs/picks/`: one question at a time (gear icons, boss icons, pin looks), each look shown whole as a picture; a tap picks and moves on; Your picks, then Copy picks. On the labs page in place of the three study links (the studies stay at their URLs). Pictures are static captures inlined in the page; if a study changes, recapture.
 

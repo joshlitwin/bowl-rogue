@@ -48,3 +48,7 @@ Tabs: In the game now, Bold objects, Build badges, Close crops on tiles. For the
 ## Notes for wiring
 - The round 5 drawings are fixed pixel grids, not shapes painted at each size. On a phone (3 device pixels per CSS pixel) a 13-pixel drawing at 22 px is about 5 device pixels per art pixel, close enough to even; on a 2x screen it is uneven. Close crops at 22 is 16 pixels at 1.375 each.
 - Close crops need the shop's gear tag 8 px taller (64) to show the art at 32.
+
+
+## Josh's pick (3 December, labs/picks/)
+Bold objects. In the game since the same evening (`GEARBOLD` in labs/advancing-ten-pin/).
