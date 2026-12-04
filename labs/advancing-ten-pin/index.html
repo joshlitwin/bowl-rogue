@@ -1287,7 +1287,8 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
     {const cr=fell.filter(p=>p.item.t==='crown'&&p.k>=LK()-1).slice(0,2),n=cr.reduce((a,p)=>a+LVL(p.item),0);if(n){m+=n;notes.push('Crown +'+n+'×');paid.push({k:'crown',pins:cr,n});}}}
   {let room=ctx.cashLeft===undefined?1e9:Math.max(0,ctx.cashLeft);   // cashLeft: what is left of the game's $3 (resolve passes it); a Fare shows and pays only that
     for(const p of fell){const n=pc(p,'toll')+(p.item.t==='toll'?1:0);if(n&&p.k===LK()){const a=Math.min(n,room);room-=a;if(a){cash+=a;notes.push('Fare +$'+a);paid.push({k:'fare',p,n:a});}}}}
-  {const sp=fell.filter(p=>sparkLive(p)).slice(0,2),n=sp.length;if(n){m+=n;notes.push('Spark +'+n+'×');paid.push({k:'spark',pins:sp,n});}}   // at most two Sparks count on one ball   // fresh: stood fewer balls since it came back than it has Spark slots (1: not one ball)
+  {const sp=fell.filter(p=>sparkLive(p)).slice(0,2),n=sp.length;if(n){m+=n;notes.push('Spark +'+n+'×');paid.push({k:'spark',pins:sp,n});}}
+  if(!(BOSS&&BOSS.single))for(const k of ['echo','ringer','gutter'])if(paid.some(q=>q.k===k)&&(k==='gutter'?left:fell).some(p=>p.item.t===k&&LVL(p.item)>=3)){m+=1;notes.push(PINS[k].name.replace(' pin','')+' L3 +1×');}   // Josh, 4 December: a level-3 Echo, Ringer or Gutter pin that pays also gives the ball +1×   // at most two Sparks count on one ball   // fresh: stood fewer balls since it came back than it has Spark slots (1: not one ball)
   let flat=0;{const o=oddScore(fell,left,gear,ctx,strike,notes),m0=m;if(o.m)m=Math.max(m,Math.min(6,m+o.m));   // the lab pieces lift a ball to ×6 at most; they never lower one that was already higher
     flat=o.flat;if(o.glassCap)pts-=o.glassCap;
     if(o.king)paid.push({k:'king',p:fell[0],n:o.king,pins:left.slice()});if(o.tap&&m>m0)paid.push({k:'tap',p:left[0]});}
@@ -1372,26 +1373,26 @@ const PINS={
   huddle:{tier:'c',name:'Huddle pin',cost:4,text:()=>'Knocked-down pins return in a tight group around it.'},
   crown:{tier:'u',name:'Crown pin',cost:7,text:()=>'A strike is ×3, not ×2, if it stood on the front two rows. Two Crowns there: ×4.'},
   rent:{gone:1,name:'Rent pin',cost:4,text:()=>'+2 points each ball that knocks pins down while it stands. Never grows. Breaking through costs nothing.'},
-  crowd:{tier:'c',name:'Crowd pin',cost:7,text:()=>'Each ball that knocks pins down while it stands: +1 per other pin standing, up to +6. Only one Crowd pays a ball.'},
+  crowd:{tier:'c',name:'Crowd pin',cost:5,text:()=>'Each ball that knocks pins down while it stands: +1 per other pin standing, up to +6. Only one Crowd pays a ball.'},
   toll:{gone:1,name:'Fare pin',cost:4,text:()=>'Knock it down on the front row: +$1, up to $3 a game.'},
   // Pieces Lab candidates
   peg:{lab:1,tier:'u',name:'Pegged pin',cost:5,text:()=>'Only the ball knocks it down. Pins bounce off it.'},
-  king:{lab:1,tier:'r',name:'Kingpin',cost:8,text:()=>'Knock down only this pin: also score the standing pins’ value, up to +40.'},
+  king:{lab:1,tier:'u',name:'Kingpin',cost:8,text:()=>'Knock down only this pin: also score the standing pins’ value, up to +40.'},
   // Pin families lab (1 December, docs/design/pin-families/): offered only in a ?pins=new run. tier: c common, u uncommon, r rare (shop odds 60/30/10 there)
   mirror:{fam:1,tier:'u',name:'Mirror pin',cost:7,text:()=>'Has your 1 pin’s powers as well as its own.'},
   twin:{fam:1,tier:'c',name:'Twin pin',cost:4,text:()=>'Comes back worth half the best pin that fell with it, up to 16.'},
   echo:{fam:1,tier:'u',name:'Echo pin',cost:6,text:()=>'When it falls, pins next to it that fell on the same ball score twice.'},
-  encore:{fam:1,tier:'r',name:'Encore pin',cost:9,text:()=>'Knock it down on ball 8, 9 or 10: every pin that fell scores twice.'},
+  encore:{fam:1,tier:'u',name:'Encore pin',cost:9,text:()=>'Knock it down on ball 8, 9 or 10: every pin that fell scores twice.'},
   ringer:{fam:1,tier:'c',name:'Ringer pin',cost:4,text:()=>'When it falls, standing pins next to it score their value too. They stay up.'},
   sleeper:{fam:1,tier:'u',name:'Sleeper pin',cost:6,text:()=>'Knock down every pin but this one: it counts as a strike.'},
   runaway:{fam:1,tier:'r',name:'Runaway pin',cost:8,text:()=>'Crossing the red line, it scores its value instead of costing it.'},
   tall:{fam:1,tier:'u',name:'Tall pin',cost:6,text:()=>'Pins next to it can grow past 32, up to 128.'},
-  veteran:{fam:1,tier:'c',name:'Veteran pin',cost:5,text:()=>`Each time it falls, it comes back worth 1 more, for the rest of the run, up to ${TUNE.vetCap}.`},
-  trophy:{fam:1,tier:'u',name:'Trophy pin',cost:6,text:()=>`Each strike this run adds 1 to it. When it falls it scores that much on top, up to +${TUNE.trophyCap}.`},
+  veteran:{fam:1,tier:'u',name:'Veteran pin',cost:5,text:()=>`Each time it falls, it comes back worth 1 more, for the rest of the run, up to ${TUNE.vetCap}.`},
+  trophy:{fam:1,tier:'c',name:'Trophy pin',cost:6,text:()=>`Each strike this run adds 1 to it. When it falls it scores that much on top, up to +${TUNE.trophyCap}.`},
   grudge:{fam:1,tier:'u',name:'Grudge pin',cost:5,text:()=>`Each pin that crosses the red line this run adds 1 to it. When it falls it scores that much on top, up to +${TUNE.grudgeCap}.`},
   pennant:{fam:1,tier:'r',name:'Pennant pin',cost:9,text:()=>TUNE.penBase?`The first time it falls in a game: +${TUNE.penBase}×, and 1× more for each boss beaten this run.`:'The first time it falls in a game: +1× for each boss beaten this run.'},
   fuse:{fam:1,tier:'u',name:'Fuse pin',cost:6,text:()=>'When it crosses the red line it costs nothing, and every standing pin doubles.'},
-  burner:{fam:1,tier:'c',name:'Burner pin',cost:4,text:()=>'The first time it falls in a game, that ball scores ×2, and it’s out for the rest of the game.'},
+  burner:{fam:1,tier:'u',name:'Burner pin',cost:4,text:()=>'The first time it falls in a game, that ball scores ×2, and it’s out for the rest of the game.'},
   gutter:{fam:1,tier:'u',name:'Gutter pin',cost:5,text:()=>`When a ball goes in the gutter, standing pins next to it score ${gutFrac()} their value.`},   // Josh, 3 December: a gutter ball that scores; TUNE.gutterX is the share
   furnace:{fam:1,tier:'r',name:'Furnace pin',cost:8,text:()=>`Each power you sell adds 2 to the value it starts each game and comes back at, up to ${TUNE.furnaceCap}.`},
 };
@@ -3227,9 +3228,9 @@ const LVTXT={
   king:l=>`Knock down only this pin: also score the standing pins’ value, up to +${TUNE.kingCap+20*(l-1)}.`,
   mirror:l=>`Has your ${l>2?'1, 2 and 3':'1 and 2'} pins’ powers as well as its own.`,
   twin:l=>`Comes back worth half the best pin that fell with it, up to ${16+8*(l-1)}.`,
-  echo:l=>`When it falls, pins within ${REACH(l)} that fell on the same ball score twice.`,
+  echo:l=>`When it falls, pins within ${REACH(l)} that fell on the same ball score twice.${l>2?' That ball +1×.':''}`,
   encore:l=>`Knock it down on ball ${9-l} to 10: every pin that fell scores twice.`,
-  ringer:l=>`When it falls, standing pins within ${REACH(l)} score their value too. They stay up.`,
+  ringer:l=>`When it falls, standing pins within ${REACH(l)} score their value too. They stay up.${l>2?' That ball +1×.':''}`,
   sleeper:l=>`Knock down every pin but this one: it counts as a strike, and the strike scores ${l-1}× more.`,
   runaway:l=>`Crossing the red line, it scores ${l>2?'three times':'twice'} its value instead of costing it.`,
   tall:l=>`Pins within ${REACH(l)} of it can grow past 32, up to 128.`,
@@ -3239,7 +3240,7 @@ const LVTXT={
   pennant:l=>`The first time it falls in a game: +${TUNE.penBase+l-1}×, and 1× more for each boss beaten this run.`,
   fuse:l=>`When it crosses the red line it costs nothing, and every standing pin grows ×${1+l}.`,
   burner:l=>`The first time it falls in a game, that ball scores ×${1+l}, and it’s out for the rest of the game.`,
-  gutter:l=>`When a ball goes in the gutter, standing pins within ${REACH(l)} score ${gutFrac()} their value.`,
+  gutter:l=>`When a ball goes in the gutter, standing pins within ${REACH(l)} score ${gutFrac()} their value.${l>2?' That ball +1×.':''}`,
   furnace:l=>`Each power you sell adds 2 to the value it starts each game and comes back at, up to ${TUNE.furnaceCap+2*(l-1)}.`};
 const gutFrac=()=>TUNE.gutterX===.5?'half':TUNE.gutterX===1?'all':Math.round(TUNE.gutterX*100)+'% of';
 const pinText=(t,lv)=>lv>1&&LVTXT[t]?LVTXT[t](Math.min(3,lv)):PINS[t].text(lv);

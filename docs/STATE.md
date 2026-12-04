@@ -105,6 +105,7 @@ Recommendation first in each.
 - Pins: every sold type is made of its own material (Josh's pick from `labs/pin-looks-3/`, one build); a bare typed pin has no neck band.
 - UI: felt patch crests everywhere a boss shows; the boss band fades; the ball buttons hide while the needle is live.
 - Gear: **Home rack is once a game** (4 December, Josh: a perfect throw after a reset repeated strikes: run 18 three in a row, run 13 five). The first strike of a game sets the triangle; later strikes refill as usual. One pip on its gear button.
+- Pins (4 December): Burner, Veteran, Kingpin and Encore are uncommon, Trophy common, Crowd $5. A level-3 Echo, Ringer or Gutter pin that pays gives the ball +1×.
 
 ## New pin types (1 December)
 Fifteen new pins in five families (copy, score twice, rule-benders, run scaling, sacrifice) with rarity tiers, in the Pin families lab (`labs/advancing-ten-pin/?pins=new`). Pitches, the bot model and the tuned values: `docs/design/pin-families/`. The main game is unchanged until Josh picks (rarity looks and the Pennant change are lab-only). For every run since 2 December: the last ball scores on the lane before the card, boss games are lit red with the boss named on the lane, and beating a boss gets its own moment.

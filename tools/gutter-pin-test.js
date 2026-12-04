@@ -13,7 +13,7 @@ setTimeout(()=>{
   ok('a ball that knocks pins down pays no gutter share',ev("!sc([P(2,0,4)],[P(0,1,2,'gutter'),P(1,1,8)],{gutter:true}).notes.some(x=>/Gutter/.test(x))"));
   ok('a ball that misses without going in the gutter pays nothing',ev("sc([],[P(0,1,2,'gutter'),P(1,1,8)],{gutter:false}).score===0"));
   ok('the share is TUNE.gutterX: at 1 it pays the whole value',ev("(()=>{TUNE.gutterX=1;const s=sc([],[P(0,1,2,'gutter'),P(1,1,8)],{gutter:true}).score;TUNE.gutterX=.5;return s===8;})()"));
-  ok('at level 3 it reaches two spaces',ev("sc([],[P(0,1,2,'gutter',3),P(4,1,8)],{gutter:true}).score===4&&sc([],[P(0,1,2,'gutter',1),P(4,1,8)],{gutter:true}).score===0"));
+  ok('at level 3 it reaches two spaces (and the ball is ×2)',ev("sc([],[P(0,1,2,'gutter',3),P(4,1,8)],{gutter:true}).score===8&&sc([],[P(0,1,2,'gutter',1),P(4,1,8)],{gutter:true}).score===0"));
   ok('its rule reads half, and its level texts exist',ev("/half their value/.test(PINS.gutter.text(1))&&/2 spaces/.test(pinText('gutter',3))"));
   ok('it is sold in the main game (a new pin, open from the first shop)',ev("pinSold('gutter')&&(!gate()||gate().pin.includes('gutter'))"));
   ok('resolve passes a gutter ball to the score',/gutter:!!\(g\.sim/.test(html));
