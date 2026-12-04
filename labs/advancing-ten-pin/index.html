@@ -234,6 +234,9 @@ body.memo-always #pinTags b{font-size:9.5px;padding:1px 3px 2px;background:rgba(
 #throw.live{background:var(--go);color:var(--go-ink)}
 /* a small cancel while the needle is live (3 December): back to aiming, as a touch on the lane does */
 #unready{flex:none;width:40px;border:3px solid var(--panel);border-radius:4px;background:transparent;color:var(--chalk);font:500 30px/1 "Jost",sans-serif;padding:0 0 3px}#unready[hidden]{display:none}
+/* once the needle is live the ball can't change: the ball buttons go and × takes their room, so THROW keeps its size (Josh, 3 December) */
+body.armed #hand,body.armed #swap{display:none}
+body.armed #unready{width:60px}
 #throw:disabled{background:transparent;border-color:var(--panel);color:transparent;box-shadow:none}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2}
 .sheet[hidden]{display:none}
@@ -1816,7 +1819,7 @@ function tagsDraw(){const el=$('pinTags');if(!el)return;const now=performance.no
 (()=>{const b=$('names');if(!b)return;document.body.classList.toggle('memo-always',MEMO.has('always'));const off=()=>{if(!THOLD)return;THOLD=false;namesBtn();};
   b.addEventListener('pointerdown',e=>{if(b.disabled)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}THOLD=true;namesBtn();});
   for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,off);b.addEventListener('contextmenu',e=>e.preventDefault());})();
-function setBtn(){swapBtn();nextBtn();namesBtn();ballWarm();$('unready').hidden=!(g.mode==='aim'&&g.ready);const b=$('throw');b.disabled=g.mode!=='aim';b.classList.toggle('live',g.mode==='aim'&&g.ready);b.textContent=g.mode==='aim'&&!g.ready?'READY':'THROW';}
+function setBtn(){swapBtn();nextBtn();namesBtn();ballWarm();$('unready').hidden=!(g.mode==='aim'&&g.ready);document.body.classList.toggle('armed',g.mode==='aim'&&g.ready);const b=$('throw');b.disabled=g.mode!=='aim';b.classList.toggle('live',g.mode==='aim'&&g.ready);b.textContent=g.mode==='aim'&&!g.ready?'READY':'THROW';}
 function saveLog(){try{localStorage.setItem(LOGKEY,JSON.stringify(LOG));}catch(e){}}
 const tri=p=>4*Math.abs((((p%1)+1)%1)-.5)-1;
 function zone(){return Math.min(.6,T.win/1000*4*needleHz());}

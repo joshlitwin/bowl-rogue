@@ -35,6 +35,8 @@ var toClaw=function(prize){run.game=2;run.bosses[0]='quota';startGame();if(!$('i
 const S={};
 for(const b of BALLS)for(const d in DEPTH)S[`lane-${b}-${d}`]={lane:1,js:`give('${b}');toY(${DEPTH[d]});`};
 Object.assign(S,{
+  'armed-two-balls':{js:`run.gear.brake=true;give('small');quiet();throwBall();`},
+  'aim-two-balls':{js:`run.gear.brake=true;give('small');quiet();`},
   'hand-and-hook':{js:`give('plastic');quiet();`},
   'hand-house-in-hand':{js:`give('big');$('swap').click();quiet();`},
   'ball-card-from-the-hand':{js:`give('reactive');quiet();$('hand').click();`},
