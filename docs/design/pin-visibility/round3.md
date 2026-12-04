@@ -52,4 +52,5 @@ Josh's picks from round 2: Materials, "not perfect, but it is the best so far. L
 
 Own + build measures best of any round so far. Family + head is weakest: a head is a few pixels on the lane, so family members still look alike there. The audit measures colour, lightness and outline, not surface texture, so it undersells what a material's pattern adds. Three materials were retuned after the first audit (zinc darker and flannel deeper, apart from the plain pin; Echo from jade to mother-of-pearl). One designer made and checked all of it; nobody has done a blind read.
 
-Josh's picks go here.
+## Josh's pick (3 December, 23:16)
+**Its own material.** "I think the visual dissimilarities of the build will add to the clutter", so one build for every pin. In the game since that night: `PMAT`, `POWN`, `ptex` and `matSprite` in `labs/advancing-ten-pin/index.html`; the lane sprite (bare and with powers) and `bigPin` (shop, rack, close-ups) draw each type in its material. A typed pin has no neck band when bare, so the neck holds only powers; Plain keeps its red band; Glass keeps its colours without a band.

@@ -49,6 +49,10 @@ const S={
   'lane-early':{js:`run.bosses=['early','sweep','short','bolted'];run.game=2;startGame();if(!$('intro').hidden)$('introGo').click();good(2);quiet();`,wait:3200},
   'wall-15':{js:`run.bosses=['quota','sweep','short','bolted'];run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();quiet();PROG.met={quota:1,sweep:1,cold:1,pick:1,steep:1,side:1};PROG.beat={quota:1,side:1};ladder();`},
   'wall-15-long':{qs:'?len=8',js:`run.game=13;startGame();if(!$('intro').hidden)$('introGo').click();quiet();PROG.met={quota:1,sweep:1,cold:1,pick:1};PROG.beat={quota:1};ladder();`},
+  'mat-lane':{qs:'?kit=mix',js:`run.rack[0].pw=['quick'];run.rack[3].pw=['head','lantern'];run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();quiet();`},
+  'mat-lane-night':{qs:'?kit=mix',js:`run.game=4;startGame();if(!$('intro').hidden)$('introGo').click();quiet();`},
+  'mat-shop':{qs:'?kit=mix',js:`run.game=0;startGame();winGame();`,then:`$('winNext').click();`,wait:2600},
+  'mat-rack':{qs:'?kit=mix',js:`run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();quiet();$('rackBtn')&&$('rackBtn').click();`},
   'game-won':{js:`run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();winGame();`,wait:2600},
 };
 const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);

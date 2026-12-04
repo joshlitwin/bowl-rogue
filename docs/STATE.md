@@ -102,7 +102,7 @@ Recommendation first in each.
 
 ## 3 December, late evening
 - Bosses: **fifteen** in the pool (eight new: Gutter fine, Pickpocket, Early close, Low ceiling, Steep toll, Single count, Shuffle, One side), each a felt patch team crest. `docs/design/boss-pool/`.
-- Pins: materials round 3 waiting on Josh (`labs/pin-looks-3/`, `labs/picks/`).
+- Pins: every sold type is made of its own material (Josh's pick from `labs/pin-looks-3/`, one build); a bare typed pin has no neck band.
 - UI: felt patch crests everywhere a boss shows; the boss band fades; the ball buttons hide while the needle is live.
 
 ## New pin types (1 December)

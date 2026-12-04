@@ -2981,7 +2981,7 @@ const bigPal=k=>k==='plain'||k==='p5'?Object.assign({},THEME.rec.pin,{R:THEME.re
 // opt.slots: grooves even with no powers (the close-up); opt.zone: one wide band there (the power cards, a close-up of the neck)
 const SLOTZ=[[.25,.345],[.355,.45],[.46,.555]];
 function bigPin(H,key,pw,opt){H=Math.max(12,Math.round(H));pw=pw||[];opt=opt||{};const id=key+H+pw.join()+(opt.slots?'s':'')+(opt.zone?opt.zone.join('-'):'');if(PCACHE[id])return PCACHE[id];
-  const bands=opt.zone?[[opt.zone[0],opt.zone[1],pw[0]]]:pw.length||opt.slots?SLOTZ.map((z,i)=>[z[0],z[1],pw[i]||'']):[[BAND[0],BAND[1],null]];
+  const mat=POWN[key],bands=opt.zone?[[opt.zone[0],opt.zone[1],pw[0]]]:pw.length||opt.slots?SLOTZ.map((z,i)=>[z[0],z[1],pw[i]||'']):mat||key==='glass'?[]:[[BAND[0],BAND[1],null]];   // a material pin (and Glass) has no type band
   const pal=bigPal(key),belly=H*.168,W=2*Math.ceil(belly)+4,cx=W/2,pad=2,extra=Math.ceil(belly*.44*SIN_EL)+1,CH=H+pad+extra+1;
   const k=mk(W,CH),q=k.getContext('2d'),hwAt=y=>belly*prof(y/H);
   const inside=(x,y)=>{if(y<0)return false;const yy=y-pad,dx=x+.5-cx;
@@ -2996,6 +2996,7 @@ function bigPin(H,key,pw,opt){H=Math.max(12,Math.round(H));pw=pw||[];opt=opt||{}
       if(bd&&bd[2])col=bandCol(bd[2],I>.42,x,br,bh,true);
       else if(bd&&bd[2]===null)col=I>.42?pal.R:pal.r;
       else if(bd&&br===Math.floor((bh-1)/2))col=I>.38?pal.m:pal.d;   // an empty slot: a groove round the neck
+      else if(mat)col=ptex(mat,I>.6?'w':I>.38?'l':I>.15?'m':'d',Math.floor((x+.5-cx)/(H/16)+4.5),Math.floor((y+.5-pad)/(H/16)+1),(u+1)/2);   // its material, on the lane sprite's grid so it reads the same at every size
       else if(metal)col=I>.8?pal.w:I>.62?pal.m:I>.4?pal.l:I>.18?pal.m:pal.d;   // Anchor: chrome
       else if(glass)col=(u>-.62&&u<-.3)?'#ffffff':I>.55?pal.w:I>.3?pal.l:I>.12?pal.m:pal.l;   // Glass: a glint, lit through
       else col=I>.6?pal.w:I>.38?pal.l:I>.15?pal.m:pal.d;}
@@ -3634,10 +3635,72 @@ THEME.rec.bandC=['#2c6fb0','#1c4a7a'];
 THEME.night.bandC=['#f2f6ff','#9aa8de'];
 THEME.computer.bandC=['#3fd67a','#1f8a4a'];
 THEME.arrival.bandC=['#d4ff3a','#7e9c10'];
+// ---------- pin materials (Josh, 3 December: "Its own material", from labs/pin-looks-3/): every sold type made of something that matches what it does,
+// one build for all. The material replaces the type's body colours and its neck band: a bare typed pin has no band, so the neck holds only powers.
+// Plain, Glass and the retired types keep their palettes. ptex(mat,tone,x,y,p): x y in lane-sprite pixels (y 0 at the top), p across the row, 0 left to 1 right.
+const phash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s);},PMATSTEP='wlmd',plighter=c=>PMATSTEP[Math.max(0,PMATSTEP.indexOf(c)-1)],pdarker=c=>PMATSTEP[Math.min(3,PMATSTEP.indexOf(c)+1)];
+const PMAT={
+  lacquer: {n:'orange racing lacquer',why:'fast and glossy, it advances two rows',r:{w:'#fff0d8',l:'#ff9e50',m:'#e86a20',d:'#8a3408'},tx:'gloss'},
+  iron:    {n:'cast iron',why:'heavy, it holds its row',r:{w:'#b8bcc4',l:'#7c8088',m:'#50545c',d:'#2a2c32'},tx:'speck'},
+  knit:    {n:'pink knit wool',why:'soft, it gathers pins round it',r:{w:'#ffd8e0',l:'#ff9eb4',m:'#e0607e',d:'#a8344e'},tx:'knit'},
+  royal:   {n:'royal purple enamel, gold flecks',why:'the crown’s colours',r:{w:'#c8a0f8',l:'#8454c8',m:'#5a2c98',d:'#2c1058'},tx:'flecks',fl:['#ffe680','#e8b030'],fd:.8},
+  terrazzo:{n:'blue terrazzo with coloured chips',why:'a crowd of chips, it pays per pin standing',r:{w:'#a8d8ff',l:'#4ea8f4',m:'#1c6cc8',d:'#0e3e80'},tx:'flecks',fl:['#ff86aa','#ffe066','#ffffff','#5ed67a'],fd:.72},
+  rubber:  {n:'slate rubber, no shine',why:'pins bounce off it',r:{w:'#7a9a98',l:'#557574',m:'#3a5453',d:'#203434'},tx:'matte'},
+  onyx:    {n:'black onyx, white and gold veins',why:'the king of the rack',r:{w:'#6a6470',l:'#3e3a46',m:'#26222c',d:'#121016'},tx:'veins'},
+  mirror:  {n:'mirror, a horizon across it',why:'it copies your 1 pin',r:{w:'#ffffff',l:'#e2ecfa',m:'#8a9ab8',d:'#2a3448'},tx:'mirror'},
+  split:   {n:'half ivory, half ebony',why:'two of a kind',r:{w:'#fffaf0',l:'#efe2c4',m:'#d2bf9a',d:'#a58f6e'},r2:{w:'#7a7a8a',l:'#44444f',m:'#2a2a32',d:'#141418'},tx:'split'},
+  ripple:  {n:'mother-of-pearl, ripple rings',why:'it echoes round it',r:{w:'#fff0f8',l:'#e8cce0',m:'#b494b8',d:'#6e5a80'},tx:'ripple'},   // not jade: jade is its family's in round 2
+  sequin:  {n:'magenta sequins',why:'showtime: balls 8 to 10',r:{w:'#ffc8ec',l:'#f060c0',m:'#b02890',d:'#601050'},tx:'sequin'},
+  bronze:  {n:'bell bronze, turned rings',why:'it rings the pins next to it',r:{w:'#ffe0a0',l:'#d8a050',m:'#a06a24',d:'#5a360c'},tx:'rings'},
+  flannel: {n:'pale blue flannel check',why:'pyjamas: it sleeps through',r:{w:'#d0e2fa',l:'#8cb0e4',m:'#5478b8',d:'#2e4a84'},tx:'check'},
+  hivis:   {n:'hi-vis with reflective bands',why:'it crosses the line safely',r:{w:'#f8ff9a',l:'#d8f028',m:'#9cb810',d:'#5a6a08'},tx:'bands'},
+  bamboo:  {n:'bamboo with nodes',why:'it lets its neighbours grow tall',r:{w:'#dcf4a8',l:'#9cc85a',m:'#6a9a30',d:'#3a5a14'},tx:'nodes'},
+  oldwood: {n:'old yellowed maple, scuffed and taped',why:'it’s been knocked down before',r:{w:'#f4e0b0',l:'#d8bc80',m:'#a88a50',d:'#6a5428'},tx:'scuff'},
+  gold:    {n:'polished gold',why:'a trophy',r:{w:'#fff6c0',l:'#ffd040',m:'#c88a10',d:'#6a4004'},tx:'polish'},
+  rust:    {n:'rusted iron',why:'it holds a grudge',r:{w:'#e89a5a',l:'#b05a24',m:'#7a3614',d:'#40180a'},tx:'rust'},
+  felt:    {n:'navy felt, a gold pennant stripe',why:'a team pennant',r:{w:'#7a8ad8',l:'#3a4ca8',m:'#26347a',d:'#141c48'},tx:'stripe'},
+  dynamite:{n:'red dynamite paper, wrapped',why:'it goes off at the line',r:{w:'#ff9a8a',l:'#e83a2a',m:'#a81a14',d:'#5a0808'},tx:'wrap'},
+  charcoal:{n:'charcoal with embers',why:'it burns out',r:{w:'#8a807a',l:'#5e5652',m:'#3c3634',d:'#221e1e'},tx:'embers'},
+  brick:   {n:'firebrick',why:'a furnace',r:{w:'#f0a070',l:'#c85a30',m:'#8c3418',d:'#4a1808'},tx:'brick'},
+  zinc:    {n:'galvanised zinc',why:'the gutter’s own metal',r:{w:'#c8d4e0',l:'#8c9cb0',m:'#5c6a7e',d:'#323a48'},tx:'spangle'}};
+const POWN={runner:'lacquer',anchor:'iron',huddle:'knit',crown:'royal',crowd:'terrazzo',peg:'rubber',king:'onyx',mirror:'mirror',twin:'split',echo:'ripple',encore:'sequin',
+  ringer:'bronze',sleeper:'flannel',runaway:'hivis',tall:'bamboo',veteran:'oldwood',trophy:'gold',grudge:'rust',pennant:'felt',fuse:'dynamite',burner:'charcoal',furnace:'brick',gutter:'zinc'};
+// a material's colour for a pixel: c the tone ('wlmd') the shape gives it, x y in lane pixels (y 0 top), p across its row (0 left to 1 right)
+function ptex(mat,c,x,y,p){const M=PMAT[mat],R=M.r,h=phash(x,y);
+  switch(M.tx){
+  case 'gloss':return y>=6&&y<=14&&p>.16&&p<.36?'#ffffff':R[c];
+  case 'speck':return R[h>.82?plighter(c):h<.2?pdarker(c):c];
+  case 'matte':return R[c==='w'?'l':h>.9?pdarker(c):c];
+  case 'knit':return R[y%2&&(x+(y>>1))%2?pdarker(c):c];
+  case 'flecks':return h>(M.fd||.8)&&c!=='w'?M.fl[Math.floor(phash(y,x)*M.fl.length)]:R[c];
+  case 'veins':return (x+y)%5===0&&h>.25?(h>.85?'#ffd866':'#e8e2d6'):R[c];
+  case 'mirror':if(y<=5)return R[c];if(y===11)return R.d;return y<11?R[p<.62?'w':'l']:R[p<.2||p>.85?'l':p<.55?'m':'d'];
+  case 'split':return (p<.5?R:M.r2)[c];
+  case 'ripple':return y%3===0?(c==='w'||c==='l'?'#c8f4e4':'#7ab8a8'):R[c];
+  case 'sequin':return (x+2*y)%3===0?(h>.45?'#ffffff':R.w):R[c];
+  case 'rings':return R[y%3===2?pdarker(c):y%3===0?plighter(c):c];
+  case 'check':return R[((x>>1)+(y>>1))%2?pdarker(c):c];
+  case 'bands':return y===9||y===13?(c==='w'||c==='l'?'#ffffff':'#b8bcc8'):R[c];
+  case 'nodes':return y===7||y===11||y===15?R.d:p>.18&&p<.36?R.w:R[c];
+  case 'scuff':return y===12?(c==='w'||c==='l'?'#f2f2ea':'#bcbcb0'):R[h>.84?pdarker(c):c];
+  case 'polish':return y<=5?R[c]:R[p<.15?'l':p<.38?'w':p<.55?'l':p<.8?'d':'m'];
+  case 'rust':return h>.78?'#e07a30':h<.12?'#2a1006':R[c];
+  case 'stripe':return ((x-y)%6+6)%6===0?(c==='w'||c==='l'?'#ffd866':'#d8a020'):R[c];
+  case 'wrap':return y%4===0&&y>4?R.d:R[c];
+  case 'embers':return h>.88?(c==='w'||c==='l'?'#ffc04a':'#ff6a1a'):R[c];
+  case 'brick':{const row=Math.floor(y/3);return y%3===0||(x+(row%2)*2)%4===0?(c==='d'?'#7a6a5a':'#d8c8b0'):R[c];}
+  case 'spangle':{const g=phash(x>>1,y>>1);return R[g>.62?plighter(c):g<.3?pdarker(c):c];}}
+  return R[c];}
+// a lane sprite (the 9x18 PIN rows) in a type's material: the band rows are body, the outline the floor's
+function matSprite(t,rows,o){rows=rows.slice();rows[10]=rows[11]='owwwwlmdo';const k=mk(9,rows.length),q=k.getContext('2d'),mat=POWN[t];
+  rows.forEach((r,y)=>{let x0=9,x1=-1;for(let x=0;x<r.length;x++)if('wlmd'.includes(r[x])){x0=Math.min(x0,x);x1=Math.max(x1,x);}
+    for(let x=0;x<r.length;x++){const ch=r[x];let col=null;if(ch==='o')col=o;else if('wlmd'.includes(ch))col=ptex(mat,ch,x,y,x1>x0?(x-x0)/(x1-x0):.5);if(col){q.fillStyle=col;q.fillRect(x,y,1,1);}}});
+  return k;}
+const hasMat=t=>!!POWN[t];
 function buildTheme(o){if(o.built)return o;o.built=1;
   o._wood=o.wood.map(hex);o._gut=o.gutter.map(hex);o._line=hex(o.line);o._arrow=hex(o.arrow);o._cap=hex(o.cap);o._pit=hex(o.pit);o._wall=hex(o.wallBase);o._neon=o.neon&&o.neon.map(hex);
   o.pins={};const mkPin=(key,band,body)=>{const s=sprite(PIN,Object.assign({R:band[0],r:band[1]},body||o.pin));o.pins[key]=s;o.pins[key+'r']=turned(s,false);o.pins[key+'l']=turned(s,true);};
-  [5,3,2].forEach(n=>mkPin('p'+n,o.band[n]));for(const t in PAL)mkPin(t,[PAL[t].R,PAL[t].r],Object.assign({o:o.pin.o},PAL[t]));
+  [5,3,2].forEach(n=>mkPin('p'+n,o.band[n]));for(const t in PAL){if(hasMat(t)){const s=matSprite(t,PIN,o.pin.o);o.pins[t]=s;o.pins[t+'r']=turned(s,false);o.pins[t+'l']=turned(s,true);}else if(t==='glass'){const s=sprite(PIN.map((r,y)=>y===10||y===11?'owwwwlmdo':r),Object.assign({o:o.pin.o},PAL[t]));o.pins[t]=s;o.pins[t+'r']=turned(s,false);o.pins[t+'l']=turned(s,true);}else mkPin(t,[PAL[t].R,PAL[t].r],Object.assign({o:o.pin.o},PAL[t]));}   // materials: no type band
   o.bg={};return o;}
 const BOARD=240/13;
 // what colour the floor is at a point on the lane (flat lane units), dithered at the screen pixel it lands on
@@ -4312,7 +4375,7 @@ function drawPinUp(o,cm,K,X,Y){
 // a pin wearing powers: the neck band split into one band per filled slot, each in its power's colours
 function pinKey(o,kind,it){const pw=pwOf(it);if(!pw.length)return kind;const key=kind+'|'+pw.join(',');if(o.pins[key])return key;
   const pal=kind==='p5'?Object.assign({R:o.band[5][0],r:o.band[5][1]},o.pin):Object.assign({o:o.pin.o},PAL[kind]),rows=PIN.slice(),body='owwwwlmdo',at=pw.length===1?[[10,11]]:pw.length===2?[[9,10],[12,13]]:[[9],[11],[13]];
-  rows[10]=rows[11]=body;const sp=sprite(rows,pal),q=sp.getContext('2d');
+  rows[10]=rows[11]=body;const sp=hasMat(kind)?matSprite(kind,rows,o.pin.o):sprite(rows,pal),q=sp.getContext('2d');
   at.forEach((rr,i)=>rr.forEach((y,r)=>{for(let x=1;x<8;x++){q.fillStyle=bandCol(pw[i],'wl'.includes(body[x]),x,r,rr.length);q.fillRect(x,y,1,1);}}));   // each band in its power's colours and pattern
   o.pins[key]=sp;o.pins[key+'r']=turned(sp,false);o.pins[key+'l']=turned(sp,true);return key;}
 // the ball on the lane is drawn at its true size: its physics radius through the camera (a Big ball is 13 game pixels at the line, the house ball 10, a Small ball 8)
