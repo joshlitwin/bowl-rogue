@@ -1,13 +1,13 @@
 # Rebuilds labs/picks/index.html's questions from SPEC: each question's looks are PNG captures in the repo, inlined as data URLs.
 # Run: python3 tools/picks/build.py   (from the repo root). Each round gets its own storage key, so old answers don't show.
 import base64,json,re,os
-ROUND='round 2 (3 December)'
-KEY='advten-picks-r2'
+ROUND='round 3 (3 December, evening)'
+KEY='advten-picks-r3'
 SPEC=[
- ('crest','Team crests','the seven bosses as rival teams',[('Varsity felt patch','labs/crests-2/pick-patch.png'),('Enamel league pin','labs/crests-2/pick-pin.png'),('Two-ink stamp','labs/crests-2/pick-stamp.png')]),
+ ('pins','Pin materials','every pin made of something that matches what it does, each wearing one power. The lab shows them bare, on every floor and up close',
+  [('Its own material','labs/pin-looks-3/pick-named.png'),('Its own material + build','labs/pin-looks-3/pick-namedb.png'),
+   ('Family body, own head','labs/pin-looks-3/pick-headown.png'),('Round 2 Materials','labs/pin-looks-3/pick-materials.png')]),
 ]
-if os.path.exists('labs/pin-looks-2/pick-list.json'):
-    SPEC.append(tuple(json.load(open('labs/pin-looks-2/pick-list.json'))))
 u=lambda f:'data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode()
 q=',\n'.join("{k:%s,name:%s,what:%s,opts:[%s]}"%(json.dumps(k),json.dumps(n),json.dumps(w),','.join("{name:%s,img:'%s'}"%(json.dumps(a),u(f)) for a,f in o)) for k,n,w,o in SPEC)
 p='labs/picks/index.html';s=open(p).read()
