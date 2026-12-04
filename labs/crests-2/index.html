@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team crests, round 2 · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Team crests, round 2 (3 December). Josh picked Team crests in round 1 ("Team icons still need to be improved in a better style, but I like that idea").
+   Three styles, each a full set of seven drawn by hand pixel by pixel at two sizes: a 9-pixel sign (shown at 9, 18 and 27 CSS px) and an 18-pixel crest (shown at 36 and 108).
+   Each boss at every place it shows, on the game's own backgrounds in any of the four looks; the intro card; the beaten moment. Pick per style, flag crests that need another go, Copy log. Nothing here is wired to the game. */
+:root{--ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--go:#d83a2a;--coin:#ffd866;--yes:#5ac85a;--no:#e8452e;color-scheme:dark;
+  --display:"Fugaz One","Jost",sans-serif;--body:"Jost",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#1d100a;color:#f3e2b8;font:400 15px/1.3 var(--body);font-synthesis:none;overflow:hidden;-webkit-tap-highlight-color:transparent}
+main{max-width:34rem;margin:0 auto;padding:8px 10px 8px;display:flex;flex-direction:column;gap:6px;height:100%}
+h1{margin:0;font:400 19px/1.1 var(--display)}
+canvas,img.px{image-rendering:pixelated;display:block}
+button{font-family:var(--body);color:inherit;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tabs button{min-height:38px;padding:2px 4px;border:2px solid #3a2016;border-radius:6px;background:#3a2016;color:#f3e2b8;font:500 13px/1.1 var(--body);position:relative}
+.tabs button[aria-selected=true]{border-color:#d86a28;background:#4c2a1a}
+.tabs button i{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%}
+i.yes{background:var(--yes)}i.maybe{background:#c9a878}i.no{background:var(--no)}
+.say{margin:0;color:#c9a878;font-size:13px;line-height:1.25;min-height:32px}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid #3a2016;border-radius:6px;overflow:hidden}
+.views button{min-height:30px;border:0;background:transparent;color:#c9a878;font:500 13.5px/1 var(--body)}
+.views button[aria-selected=true]{background:#3a2016;color:#f3e2b8}
+#panel{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:8px}
+.picker{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.picker button{height:40px;display:flex;align-items:center;justify-content:center;border:2px solid transparent;border-radius:6px;background:#2a160e;padding:0;position:relative}
+.picker button[aria-pressed=true]{border-color:#d86a28;background:#3a2016}
+.picker button.flag::after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--no)}
+.pick{display:flex;gap:5px;align-items:center}
+.pick button{min-height:34px;min-width:48px;padding:3px 8px;border:2px solid #5a3420;border-radius:6px;background:transparent;color:#f3e2b8;font:500 14px/1 var(--body)}
+.pick button[aria-pressed=true][data-v=yes]{background:var(--yes);border-color:var(--yes);color:#1d100a}
+.pick button[aria-pressed=true][data-v=maybe]{background:#c9a878;border-color:#c9a878;color:#1d100a}
+.pick button[aria-pressed=true][data-v=no]{background:var(--no);border-color:var(--no);color:#1d100a}
+.pick #flag{margin-left:auto;min-width:0;font-size:13px;color:#c9a878;border-radius:17px;white-space:nowrap;padding:3px 10px 3px 6px;display:flex;align-items:center;gap:5px}
+.pick #flag[aria-pressed=true]{border-color:var(--no);color:#f3e2b8}
+.why{display:flex;flex-wrap:wrap;gap:4px}.why[hidden]{display:none}
+.why button{min-height:28px;padding:2px 8px;border:2px solid #5a3420;border-radius:14px;background:transparent;color:#c9a878;font:500 13px/1 var(--body)}
+.why button[aria-pressed=true]{border-color:var(--no);color:#f3e2b8}
+.foot{display:flex;gap:6px}
+.foot a{flex:none;display:flex;align-items:center;color:#c9a878;font-size:15px;text-decoration:none;padding:0 8px}
+.foot button{flex:1;min-height:42px;border:2px solid #d86a28;border-radius:8px;background:#d86a28;color:#1d100a;font:400 15px/1.1 var(--display)}
+
+/* ---- the game's surfaces, in the chosen look ---- */
+.game{background:var(--ink);color:var(--chalk);height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:6px 8px;border:2px solid #3a2016;border-radius:8px;transition:background-color .3s}
+.game[data-look=night]{--ink:#05071a;--panel:#141a44;--chalk:#f2f6ff;--dim:#9aa8de;--accent:#3fe0ff;--go:#ff4fa8;--coin:#ffd23f}
+.game[data-look=computer]{--ink:#000201;--panel:#04140a;--chalk:#c8ffd8;--dim:#3a9a5e;--accent:#3fd67a;--go:#3fd67a;--coin:#ffd23f}
+.game[data-look=arrival]{--ink:#08060e;--panel:#1c1630;--chalk:#f0eeff;--dim:#9a92c0;--accent:#d4ff3a;--go:#d4ff3a;--coin:#ffd23f}
+.looks{display:flex;gap:3px}
+.looks button{flex:1;min-height:26px;padding:0 2px;border:2px solid var(--panel);border-radius:5px;background:transparent;color:var(--dim);font:500 11.5px/1 var(--body);white-space:nowrap}
+.looks button[aria-pressed=true]{border-color:var(--accent);color:var(--chalk)}
+.srow{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:6px;min-height:0}
+.srow>small{font-size:11px;line-height:1.1;color:var(--dim)}
+.srow>small b{display:block;font-weight:500;color:var(--chalk);opacity:.7}
+.srow>div{display:flex;align-items:center;gap:6px;min-width:0}
+/* the top bar's level pips, as the game draws them */
+.title{display:flex;gap:2px;align-items:center}
+.title i{width:7px;height:7px;border:2px solid var(--dim)}
+.title i.won{background:var(--dim)}
+.title i.cur{background:var(--chalk);border-color:var(--chalk)}
+.title i.boss{width:11px;height:11px;border:1px solid var(--go);border-radius:2px;margin-top:-2px;display:grid;place-items:center;overflow:hidden;background:transparent}
+.title i.boss.won{background:var(--go)}
+.title i.boss img{width:9px;height:9px}
+.title i.boss.won img{opacity:.45}
+.title i:nth-child(3n){margin-right:4px}
+.title.all i.boss{margin-right:5px}
+.cash{font:500 14px/1 var(--body);color:var(--coin);margin-left:auto}
+.bossBtn{flex:none;width:30px;height:26px;display:grid;place-items:center;border:2px solid var(--go);border-radius:4px;background:var(--panel)}
+.bossBtn img{width:18px;height:18px}
+/* the prize counter's header */
+.tally{display:flex;align-items:center;gap:7px;background:var(--ink);padding:4px 6px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--panel)}
+.tally b{font:500 19px/1 var(--body)}.tally b small{font-size:14px;color:var(--dim);margin-left:3px}
+.bosses{display:flex;gap:2px;padding:1px;border-radius:5px;background:rgba(0,0,0,.25)}
+.bosses span{display:flex;padding:1px;border:2px solid transparent;border-radius:4px}
+.bosses span img{width:18px;height:18px}
+.bosses span.beat{opacity:.4}.bosses span.next{border-color:var(--go)}
+/* the boss game: a red-lit lane top with the boss's band */
+.lanetop{position:relative;height:42px;border-radius:4px;background:linear-gradient(#2a1c16 0 55%,#3a2418 55% 60%,#1a0f0a 60%);box-shadow:0 0 0 2px #d83a2a,0 0 14px rgba(255,90,50,.5);display:flex;align-items:center;justify-content:center;flex:1}
+.game[data-look=night] .lanetop{background:linear-gradient(#0c1030 0 55%,#1c2250 55% 60%,#070a20 60%)}
+.game[data-look=computer] .lanetop{background:linear-gradient(#020a04 0 55%,#0a2a14 55% 60%,#000 60%)}
+.game[data-look=arrival] .lanetop{background:linear-gradient(#100c1c 0 55%,#241c40 55% 60%,#08060e 60%)}
+.band{display:flex;align-items:center;gap:7px;padding:3px 12px 3px 5px;border:2px solid #ff6a3c;border-radius:4px;background:rgba(40,8,6,.86);color:#ffe2c8;font:400 15px/1 var(--display);letter-spacing:.02em;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.band img{width:27px;height:27px}
+.band small{font:500 10px/1 var(--body);letter-spacing:.14em;color:#ff8a6a;text-transform:uppercase;margin-right:2px}
+/* the win card's next-boss button */
+.bossb{display:flex;align-items:center;gap:8px;min-width:0;flex:1;padding:3px 8px 3px 5px;border:2px dashed var(--go);border-radius:5px;background:rgba(0,0,0,.3);color:var(--chalk);font:400 14px/1.15 var(--display)}
+.bossb img{width:36px;height:36px;flex:none}
+.bossb .lb{display:block;margin-bottom:2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.toastb{flex:none;display:flex;align-items:center;gap:6px;padding:5px 8px;border:3px solid var(--accent);border-radius:3px;background:var(--ink);font:500 14px/1 var(--body);white-space:nowrap}
+.toastb img{width:18px;height:18px}
+/* the ladder's boss wall */
+.wall{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
+.wall img{width:27px;height:27px;border-radius:3px}
+.wall img.lit{box-shadow:0 0 0 2px var(--go),0 0 6px 1px rgba(255,216,102,.55)}
+.wall img.met{box-shadow:0 0 0 2px var(--dim)}
+.wall img.dark{box-shadow:0 0 0 2px #3a2418}
+.wall i{width:2px;align-self:stretch;background:var(--panel);margin:0 2px}
+
+/* ---- the intro card (the game's #intro sheet, its picture shorter here) ---- */
+.sheetbox{height:100%;background:#3a2016;border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:7px;border:3px solid #1d100a;box-shadow:inset 0 0 0 2px rgba(255,255,255,.07);overflow:hidden}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.shead h2{margin:0;font:400 20px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.shead h2 small{display:block;margin-top:3px;font:500 13px/1 var(--body);letter-spacing:.02em;text-transform:none;color:#d86a28}
+.chip{font:500 20px/1 var(--body);color:#1d100a;background:#d86a28;padding:5px 9px 6px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.bosspic{position:relative;flex:1;min-height:60px;border-radius:6px;border:2px solid #1d100a;background:#1d100a;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.bosspic img{width:332px;height:108px;flex:none;image-rendering:pixelated}
+.istrip{flex:none;display:flex;align-items:center;gap:9px;padding:5px 9px 5px 6px;border-radius:6px;background:#1d100a;color:#f3e2b8}
+.istrip img{flex:none;width:36px;height:36px}
+.istrip h3{margin:0;font:500 13px/1.2 var(--body);color:#c9a878}
+.istrip p{margin:0;font-size:14px;line-height:1.2;color:#f3e2b8}
+.istrip i.hard{font-style:normal;color:#d86a28}
+.bowl{flex:none;min-height:38px;border:0;border-radius:8px;background:#d86a28;color:#1d100a;font:400 16px/1 var(--display)}
+
+/* ---- the beaten moment, over a boss game's lane ---- */
+.down{position:absolute;inset:0;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  background:radial-gradient(circle at 50% 46%,rgba(255,190,80,.22),rgba(18,6,4,.82) 62%),repeating-linear-gradient(90deg,#c88a4a 0 14px,#b97a36 14px 16px,#d39c4e 16px 30px);box-shadow:inset 0 0 0 2px #d83a2a}
+.down .ic{position:relative;width:108px;height:108px}
+.down .ic img{position:absolute;inset:0;width:108px;height:108px}
+.down .nm{font:400 18px/1 var(--display);color:#ffe2c8;letter-spacing:.03em}
+.down .ep{font:500 13px/1 var(--body);color:#ffcfa8;margin-top:-2px}
+.down .st{font:400 46px/1 var(--display);color:#ffd866;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 3px 0 #8a4a10,0 0 24px rgba(255,200,80,.6);transform:rotate(-7deg)}
+.down .again{position:absolute;right:8px;bottom:8px;font-size:12px;color:#ffcfa8;opacity:.8}
+.down .ic .l{clip-path:inset(0 50% 0 0)}.down .ic .r{clip-path:inset(0 0 0 50%)}
+.down.play .ic{animation:bdShake .5s .2s both}
+.down.play .st{animation:bdStamp .32s 1s cubic-bezier(.2,1.6,.4,1) both}
+.down.play .ic .l{animation:bdL .55s .75s cubic-bezier(.4,0,.9,.6) both}
+.down.play .ic .r{animation:bdR .55s .75s cubic-bezier(.4,0,.9,.6) both}
+@keyframes bdShake{0%,100%{transform:none}20%{transform:translateX(-4px) rotate(-2deg)}40%{transform:translateX(4px) rotate(2deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes bdL{to{transform:translate(-40px,80px) rotate(-24deg);opacity:0}}
+@keyframes bdR{to{transform:translate(40px,80px) rotate(24deg);opacity:0}}
+@keyframes bdStamp{0%{transform:rotate(-7deg) scale(2.4);opacity:0}100%{transform:rotate(-7deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.down.play *{animation:none!important}}
+@media (max-height:640px){main{gap:5px;padding-top:6px}.tabs button{min-height:34px}.pick button{min-height:32px}.foot button{min-height:38px}.picker button{height:36px}.say{min-height:0}
+  .lanetop{height:38px}.game{gap:3px;padding:5px 7px}.looks button{min-height:24px}
+  .srow.toast{display:none}main.asking .say{display:none}}   /* short phones: the toast repeats the 18 px size; with No's reasons open, the line about the style gives way */
+</style>
+</head>
+<body>
+<main>
+<h1>Team crests, round 2</h1>
+<div class="tabs" role="tablist" id="tabs"></div>
+<p class="say" id="say"></p>
+<div class="views" role="tablist" id="views"><button type="button" role="tab" data-v="sizes">Sizes</button><button type="button" role="tab" data-v="intro">Intro card</button><button type="button" role="tab" data-v="down">Beaten</button></div>
+<section id="panel" aria-live="polite"></section>
+<div class="picker" id="picker" role="group" aria-label="The seven bosses"></div>
+<div class="pick" id="pick"><button type="button" data-v="yes">Yes</button><button type="button" data-v="maybe">Maybe</button><button type="button" data-v="no">No</button><button type="button" id="flag" aria-pressed="false">Needs another go</button></div>
+<div class="why" id="why" hidden></div>
+<div class="foot"><a href="../">Labs</a><button type="button" id="copy">Copy log</button></div>
+</main>
+<script>
+// ===================== the crests, drawn by hand =====================
+// Every crest is a grid of palette letters ('.' is clear). Two sizes per crest: a 9x9 sign (the top bar at 1x, 18 px at 2x, 27 px at 3x)
+// and an 18x18 crest (36 px at 2x, 108 px at 6x). The patch's felt edge, the pin's brass rim and the stamp's round field are added by
+// the same rule for all seven, so the family matches; everything inside is placed pixel by pixel.
+const KEYS=['short','sweep','bolted','tentacle','quota','flat','cold'];
+const PAL={O:'#3b261c',K:'#1c1818',W:'#fff4e0',c:'#f3e2b8',C:'#c9a878',
+  g:'#5ac85a',G:'#1f6040',h:'#9ae07a',r:'#e8452e',R:'#8a1a10',y:'#ffd866',Y:'#c8901a',Z:'#7a4a10',
+  t:'#9aa4b4',T:'#4e5866',i:'#d8e0ea',v:'#b48aee',V:'#5a3a86',u:'#d8c4ff',s:'#7e94a4',S:'#34424e',q:'#b8c8d4',
+  n:'#4a6cb0',N:'#1c2c50',b:'#8fd3ff',B:'#3a6a9a',d:'#e08a52',D:'#8a3a1a',o:'#ffa848'};
+// ===== Style A: Varsity felt patch (die-cut along the creature, one felt rim) =====
+const A_BIG={
+short:[
+"................",
+"............GGG.",
+"..GGG.....GGhhgG",
+".GhyyG..GGhhgggG",
+".GyKyGGGhhggggGW",
+"GgggggghggggGWKK",
+"GghgggggggGWKWKW",
+"GgggggggGWKKKKKK",
+"GggggggGRrrrrrrr",
+"GggggggGRRRRRRRR",
+"GgggggggGWKKKKKK",
+"GgggggggggGWKWKW",
+".GgggggggggggGWK",
+"..GGggggggggggGW",
+"....GGGGGGGGGGG.",
+"................"],
+sweep:[
+"..YYYY....YYYY..",
+".YyyyyY..YyyyyY.",
+"YyyZZyyYYyyZZyyY",
+"YyZYYZyccyZYYZyY",
+"YyZYZZcWWcZZYZyY",
+"YyyZZcWWWWcZZyyY",
+".YyyKrrWWrrKyyY.",
+"..YYcKWWWWKcYY..",
+"....cWWWWWWc....",
+"....CcWWWWcC....",
+".....cWWWWc.....",
+".....CcWWcC.....",
+".....KKccKK.....",
+".....CKccKC.....",
+"......CKKC......",
+"................"],
+bolted:[
+"................",
+".DD..........DD.",
+".DdD.dddddd.DdD.",
+"..DddddddddddD..",
+"..dDDDdddDDDdd..",
+".ddKrDddDrKdddD.",
+".dddddddddddddD.",
+".dddddKKKKdddddD",
+".dddddDKKDddddD.",
+".ddDDDDDDDDDdDD.",
+".dDKWKKKKKKWKDD.",
+"..DDWDDDDDDWDD..",
+"tTtTtTtTtTtTtTtT",
+"TTTTTTTyTTTTTTTT",
+".i...i...i...i..",
+"................"],
+tentacle:[
+".......VV.......",
+"......VuvV......",
+".....VuuvvV.....",
+".....VuvvvV.....",
+"....VuvvvvvV....",
+"....VvvvvvvV....",
+"...VVVVvvVVVV...",
+"...VyyKVVKyyV...",
+"...VvyKvvKyvV...",
+"..VvvvvvvvvvvV..",
+".VvVvVvvvvVvVvV.",
+"Vu.VvV.VV.VvV.uV",
+"Vv.Vv..Vv..vV.vV",
+".VVv..Vv....vVV.",
+"......vV........",
+"................"],
+quota:[
+"..S..........S..",
+".SsS........SsS.",
+".SqsS......SsqS.",
+".SqssSSSSSSssqS.",
+"..SssssssssssS..",
+"..SyKssssssKyS..",
+"..SsyKsssssKysS.",
+"...SssSqqSssS...",
+"...SsSqqqqSsS...",
+"....SSqqqqSS....",
+"....SKWqqWKS....",
+".....SKKKKS.....",
+".....SWKKWS.....",
+"......SqqS......",
+".......SS.......",
+"................"],
+flat:[
+"..........N.....",
+".........NnN....",
+"........NnnN....",
+"...NNNNNnnnN....",
+"..NnnnnnnnnnNN..",
+".NnnnnnnnnnnnnN.",
+"NnnyKnnnnnnnnnnN",
+"NnnnnnnnnKKKKKKK",
+"NnnnnnnKKWKWKWKW",
+"NnnnnnKK........",
+"NnnqqqKKWKWKWKW.",
+".NqqqqqqqqKKKKK.",
+"..NqqqqqqqqqqN..",
+"...NNqqqqqqNN...",
+".....NNNNNN.....",
+"................"],
+cold:[
+"................",
+".BBB........BBB.",
+"BbbbB......BbbbB",
+"BbbWWWWWWWWWWbbB",
+".BWWWWWWWWWWWWB.",
+"BWWBBBWWWWBBBWWB",
+"BWWWWKBWWBKWWWWB",
+"BWWWWWcccccWWWWB",
+"BWWWWcKKKKcWWWWB",
+".BWWWcWKKWcWWWB.",
+".BWWKWRRRRWKWWB.",
+"..BWKRrrrrRKWB..",
+"..BWWKKKKKKWWB..",
+"...BbBBBBBBbB...",
+"....b.bb.bb.b...",
+".......b........"]};
+const A_RIM={short:'c',sweep:'r',bolted:'c',tentacle:'n',quota:'g',flat:'c',cold:'n'};
+const A_SMALL={
+short:["........G","..G...GgW",".GyG.GgW.","GggggW...","GgggKrrrr","GggggW...",".GGgggggG","...GGGGG.","........."],
+sweep:[".YY...YY.","YyZY.YZyY","YZcWWWcZY","YyKrWrKyY",".YcWWWcY.","...cWc...","...cWc...","...KcK...","........."],
+bolted:["DD.....DD","DdddddddD",".DDdddDD.","dKrdddrKd","ddddKdddd","dWKKKKKWd","dDDDDDDDd","tTtTtTtTt",".i..i..i."],
+tentacle:["....V....","...VvV...","..VvvvV..","..VvvvV..","..yKvKy..",".VvvvvvV.","Vv.V.V.vV","u.Vv.vV.u","........."],
+quota:["q.......q","qsS...Ssq","qsssssssq",".yKqsqKy.",".sqqqqqs.","..sKWKs..","...sKs...","....s....","........."],
+flat:[".....n...","....nbn..","..nnbbbn.",".nbyKbbbn","nbbbbKKKK","nbbbKWKWK","nWWWWKKK.",".nWWWWWn.","..nnnnn.."],
+cold:[".BB...BB.","BbBBBBBbB","BWWWWWWWB","BBKWWWKBB",".WWWKWWW.",".WKRRRKW.","..WWKWW..","...bbb...","...b.b..."]};
+function grid(rows,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');rows.forEach((r,y)=>{[...r].forEach((ch,x)=>{if(PAL[ch]){q.fillStyle=PAL[ch];q.fillRect(x,y,1,1);}});});return c;}
+// die-cut felt rim: every clear pixel that touches the creature (8 ways) becomes the rim
+function rimmed(rows,rim){const N=rows.length+2,g=[...Array(N)].map((_,y)=>[...Array(N)].map((_,x)=>(rows[y-1]||'')[x-1]||'.'));
+  const o=g.map(r=>r.slice());for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(g[y][x]==='.'){let t=false;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const ch=(g[y+j]||[])[x+i];if(ch&&ch!=='.')t=true;}if(t)o[y][x]=rim;}
+  return o.map(r=>r.join(''));}
+const STYLES=[
+  {id:'patch',name:'Varsity felt patch',big:k=>rimmed(A_BIG[k],A_RIM[k]),small:k=>A_SMALL[k]}];
+const big=(st,k)=>{const r=st.big(k);return grid(r,r[0].length,r.length);};
+const small=(st,k)=>grid(st.small(k),9,9);
+// ===== Style B: Enamel league pin (a brass-rimmed badge, its own shape per team, a ribbon across) =====
+// authored as the badge's inside (16x16); the brass rim is added round it, lit on the top and left
+const B_BIG={
+short:[
+"................",
+".GGGGGGGGGGGGGG.",
+".GGhhGGGGGGGGGG.",
+".GhyKhGGGGGhhhG.",
+".GhhhhhhhhhhhWG.",
+".GgggggWGWGWKKG.",
+".GgggggKKKKKKKG.",
+".GgggggWGWGWKKG.",
+".GGggggggggggWG.",
+".GGGGGGGGGGGGGG.",
+"rrrrrrrrrrrrrrrr",
+".rrrrrrrrrrrrrr.",
+"RRRRRRRRRRRRRRRR",
+"...GGGGGGGGGG...",
+".....GGGGGG.....",
+".......GG......."],
+sweep:[
+".....RRRRRR.....",
+"...RRRRRRRRRR...",
+"..RyyRRRRRRyyR..",
+".RyZYyRRRRyYZyR.",
+".RyZZyWWWWyZZyR.",
+".RRyyWWWWWWyyRR.",
+".RRRKrWWWWrKRRR.",
+".RRRRWWWWWWRRRR.",
+".RRRRCWWWWCRRRR.",
+"..RRRRKWWKRRRR..",
+"cccccccccccccccc",
+".cccccccccccccc.",
+"CCCCCCCCCCCCCCCC",
+"...RRRRRRRRRR...",
+".....RRRRRR.....",
+"................"],
+bolted:[
+"................",
+"....TTTTTTTT....",
+"...TTDDTTDDTT...",
+"..TTDddddddDTT..",
+".TTdDDddddDDdTT.",
+"TTddKrddddrKddTT",
+"TTddddKKKKddddTT",
+"TTdddDKKKKDdddTT",
+"TTdWdKKKKKKdWdTT",
+".TTWDDDDDDDDWTT.",
+"cccccccccccccccc",
+".cTtTtTtTtTtTtc.",
+"CCCCCCCCCCCCCCCC",
+"...TTTTTTTTTT...",
+"....TTTTTTTT....",
+"................"],
+tentacle:[
+".......NN.......",
+"......NNNN......",
+".....NNvvNN.....",
+".....NvuvvN.....",
+"....NNvvvvNN....",
+"....NVVvvVVN....",
+"...NNyKvvKyNN...",
+"...NNvvvvvvNN...",
+"..NNvNvvvvNvNN..",
+"..NuNNvNNvNNuN..",
+"cccccccccccccccc",
+".cccccccccccccc.",
+"CCCCCCCCCCCCCCCC",
+".NNNNNNNNNNNNNN.",
+".NNNNNNNNNNNNNN.",
+".NNNNNNNNNNNNNN."],
+quota:[
+".......GG.......",
+"......GGGG......",
+".....GSGGSG.....",
+"....GSqGGqSG....",
+"...GGSsssssGG...",
+"..GGSyKsssKySGG.",
+".GGGSsssqssSGGG.",
+"GGGGGSsqqsSGGGGG",
+".GGGGSKWWKSGGGG.",
+"..GGGGSKKSGGGG..",
+"cccccccccccccccc",
+".cccccccccccccc.",
+"CCCCCCCCCCCCCCCC",
+".....GGGGGG.....",
+"......GGGG......",
+".......GG......."],
+flat:[
+".NNNNNNNNN......",
+".NNNNNnNNNN.....",
+".NNNNnnNNNN.....",
+".NNNnnnNNNNN....",
+".NNnnnnnnNNNNNN.",
+".NnnyKnnnnnnnNN.",
+".NnnnnnnKKKKKNN.",
+".NnnnnnKWKWKWNN.",
+".NqqqqqKKKKKKNN.",
+".NNqqqqqqqqNNNN.",
+"cccccccccccccccc",
+".cccccccccccccc.",
+"CCCCCCCCCCCCCCCC",
+"...NNNNNNNNNN...",
+".....NNNNNN.....",
+".......NN......."],
+cold:[
+".BBBBBBBBBBBBBB.",
+".BBWWBBBBBBWWBB.",
+".BWWWWWWWWWWWWB.",
+".BWBBBWWWWBBBWB.",
+".BWWWKBWWBKWWWB.",
+".BWWWWccccWWWWB.",
+".BWWWcKKKKcWWWB.",
+".BWWKWRrrRWKWWB.",
+".BBWWKKKKKKWWBB.",
+".BBBBBBBBBBBBBB.",
+"cccccccccccccccc",
+".cccccccccccccc.",
+"CCCCCCCCCCCCCCCC",
+".BBB.BBBB.BBB.B.",
+"..B...BB...B....",
+"......B........."]};
+function brassed(rows,sharp){const N=rows.length+2,g=[...Array(N)].map((_,y)=>[...Array(N)].map((_,x)=>(rows[y-1]||'')[x-1]||'.'));
+  const o=g.map(r=>r.slice()),at=(x,y)=>{const ch=(g[y]||[])[x];return ch&&ch!=='.';};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(g[y][x]==='.'){const below=at(x,y+1),right=at(x+1,y),above=at(x,y-1),left=at(x-1,y),diag=at(x+1,y+1)||at(x-1,y-1)||at(x+1,y-1)||at(x-1,y+1);
+    if(below||right)o[y][x]=(above||left)?'Y':'y';else if(above||left)o[y][x]='Y';else if(diag&&!sharp)o[y][x]=(at(x+1,y+1)?'y':'Y');}
+  return o.map(r=>r.join(''));}
+
+
+// 9-pixel pins: a 7x7 inside, rimmed in brass the same way
+const B_SMALL={
+short:["GhhGGGG","hyKhhhW","ghhhhWK","ggWKWKK","GggWKWK",".GGGGG.","...G..."],
+sweep:["..RRR..",".yRRRy.","yZWWWZy","yKrWrKy","RRWWWRR",".RRKRR.","..RRR.."],
+bolted:["TTDTDTT","TdddddT","TKrdrKT","TddKddT","TWKKKWT","TtTtTtT","TTTTTTT"],
+tentacle:["...N...","..NvN..","..vuv..",".yKvKy.",".vvvvv.","NvNvNvN","NNNNNNN"],
+quota:["...G...","..SGS..",".SsssS.","GyKsKyG",".SsqsS.","..SKS..","...G..."],
+flat:["NNNN...","NnnN...","NnnnN..","NyKnnN.","NnnnKKK",".NqKWKW","..NNNN."],
+cold:[".......","BWBBBWB","WKWWWKW","WWKKKWW","BBBBBBB","B.B.B.B","......."]};
+// ===== Style C: Two-ink stamp (black ink and one team ink on paper; the creature breaks out of a round stamp) =====
+const C_INK={short:'g',sweep:'r',bolted:'d',tentacle:'v',quota:'y',flat:'b',cold:'B'};
+const C_BIG={
+short:[
+"..................",
+"..................",
+"..................",
+"..................",
+"..................",
+"..................",
+".....KKK..........",
+"....KKcKK.........",
+"....KKKKKKKKKKKK..",
+"....KKKKKKKcKcKcKK",
+"....KKKKKK........",
+"....KKKKKccccccccc",
+"....KKKKKK........",
+"....KKKKKKKcKcKcK.",
+".....KKKKKKKKKKKK.",
+"..................",
+"..................",
+".................."],
+sweep:[
+"..................",
+"..................",
+"...KKKK....KKKK...",
+"..KKcKKK..KKKcKK..",
+".KKK..KKKKKK..KKK.",
+".KK....KKKK....KK.",
+".KK..K.KKKK.K..KK.",
+".KKK.KKKKKKKK.KKK.",
+"..KKKKcKKKKcKKKK..",
+"....KKKrKKrKKK....",
+".....KKKKKKKK.....",
+"......KKKKKK......",
+"......KKKKKK......",
+"......KKccKK......",
+".......KKKK.......",
+"..................",
+"..................",
+".................."],
+bolted:[
+"..................",
+"..................",
+"..................",
+"..................",
+"....KK......KK....",
+"...KKKKKKKKKKKK...",
+"...KKKKKKKKKKKK...",
+"...KcKKKKKKKKcK...",
+"...KKcdKKKKdcKK...",
+"..KKKKKKKKKKKKKK..",
+"..KKccccccccccKK..",
+"..KccccKKKKccccK..",
+"..KcccccKKcccccK..",
+"..KcKcKcKKcKcKcK..",
+".KKKKKKKKKKKKKKKK.",
+"KdKKdKKdKKdKKdKKdK",
+".KKKKKKKKKKKKKKKK.",
+".................."],
+tentacle:[
+"..................",
+"........KK........",
+".......KKKK.......",
+"......KKKKKK......",
+"......KKKKKK......",
+".....KKKKKKKK.....",
+".....KKKKKKKK.....",
+".....KcKKKKcK.....",
+".....KKcKKcKK.....",
+"....KKKKKKKKKK....",
+"..K.KK.KKKK.KK.K..",
+".KK.K..K..K..K.KK.",
+".K..KK.K..K.KK..K.",
+".KK..K.K..K.K..KK.",
+"..KK.K..KK..K.KK..",
+"......K....K......",
+"..................",
+".................."],
+quota:[
+"..................",
+"...K..........K...",
+"...KK........KK...",
+"...KcK......KcK...",
+"...KccK....KccK...",
+"...KcKKKKKKKKcK...",
+"....KKKKKKKKKK....",
+"....KcKKKKKKcK....",
+"....KKyKKKKyKK....",
+".....KKKKKKKK.....",
+".....KKKKKKKK.....",
+"......KKKKKK......",
+"......KKccKK......",
+".......KccK.......",
+".......KKKK.......",
+"..................",
+"..................",
+".................."],
+flat:[
+"..................",
+"..................",
+"..................",
+"..................",
+"..........K.......",
+".........KK.......",
+"........KKK.......",
+".......KKKK.......",
+"......KKKKKKK.....",
+".....KcKKKKKKK....",
+".....KKKKKKKKcKc..",
+".....KKKKKK.......",
+".....KcccKKKcKc...",
+"......KcccccccK...",
+".......KKKKKKK....",
+"..............xxx.",
+".............xxxxx",
+"..............xxx."],
+cold:[
+"..................",
+"..................",
+"..................",
+"...KKK......KKK...",
+"..KKcKKKKKKKKcKK..",
+"..KccccccccccccK..",
+"..KcKKccccccKKcK..",
+"..KccKKccccKKccK..",
+"..KccccccccccccK..",
+"...KcccKKKKcccK...",
+"...KccKKKKKKccK...",
+"....KcKcKKcKcK....",
+"....KKcKKKKcKK....",
+".....KKKKKKKK.....",
+"..................",
+"..................",
+"..................",
+".................."],
+};
+// the stamp: a round field in the team ink with a paper ring; the creature in black ink over it; where it breaks out of the stamp, a paper edge round it; 'x' clears the stamp (the Sharks' bite)
+function stamped(rows,ink){const N=18,g=[...Array(N)].map(()=>Array(N).fill('.'));
+  const inDisc=(x,y)=>Math.hypot(x+.5-9,y+.5-10)<=7.1,inRing=(x,y)=>Math.hypot(x+.5-9,y+.5-10)>6.1;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(inDisc(x,y))g[y][x]=inRing(x,y)?'c':ink;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const ch=rows[y][x];if(ch==='x')g[y][x]='.';else if(ch!=='.')g[y][x]=ch;}
+  const o=g.map(r=>r.slice());
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(g[y][x]==='.'&&rows[y][x]!=='x'){let t=false;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=N||Y>=N)continue;if(g[Y][X]==='K'&&!inDisc(X,Y))t=true;}if(t)o[y][x]='c';}
+  return o.map(r=>r.join(''));}
+const C_SMALL={
+short:["..ggggg..", ".KKggggg.", "KKcKKKKKg", "KKKKKcKcK", "KKKKccccc", "KKKKKcKcK", "gKKKKKKKg", ".ggggggg.", "..ggggg.."],
+sweep:["..rrrrr..","KKrrrrrKK","KcKKKKKcK","KKrKKKrKK",".KKKKKKK.",".rKKKKKr.","..rKKKr..","..rrKrr..","...rrr..."],
+bolted:["..ddddd..",".KKdddKK.","dKKKKKKKd","dKcKKKcKd","dKKKcKKKd","KKcKKKcKK","KKKKKKKKK","KdKdKdKdK","K.K.K.K.K"],
+tentacle:["....K....", "...KKK...", "..vKKKv..", ".vKcKcKv.", "vvKKKKKvv", "vKKvKvKKv", "KvKvKvKvK", "KvvKvKvvK", "..vvvvv.."],
+quota:["K.......K", "KK.....KK", "KcKKKKKcK", "yKyKKKyKy", "yKKKKKKKy", "yyKKKKKyy", "yyyKcKyyy", ".yyyKyyy.", "..yyyyy.."],
+flat:["....K....", "...KK....", ".nKKKKnn.", "nKcKKKKKn", "nKKKKcKcK", "nKccccccn", "nnKKKKK..", ".nnnnn...", "..nnn...."],
+cold:["..KK.KK..",".KbKKKbK.","BKcccccKB","KcKcccKcK","KcccccccK","KccKKKccK","BKcKcKcKB",".BKKKKKB.","..BBBBB.."]};
+STYLES.push({id:'stamp',name:'Two-ink stamp',big:k=>stamped(C_BIG[k],C_INK[k]),small:k=>C_SMALL[k]});
+STYLES.splice(1,0,{id:'pin',name:'Enamel league pin',big:k=>brassed(B_BIG[k]),small:k=>brassed(B_SMALL[k],true)});
+
+// ===================== the lab =====================
+// the rule pictures from the game's intro card (drawBossPic at each boss's still moment), as round 1 captured them
+const STILL={"short":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKYAAAA2CAYAAABN7uI0AAAD30lEQVR4AeyYP2tVMRjGY7FFiuBgR60OokJ3hy4uHdwEcXDXL1C/gfgBOrn5DRTRvRQHl4prpYiDiIhgEQQnwT/8bhs52HtycnKSe3OSp/A2J8n7PnnzvM+9ObkLy0uLf2TiIDcNLBj9iYEMGZAwMyyKUjJGwpQKsmRAwsyyLEpq4ezyosFOnTxhmvZ594GRiYPUGmhqjme0iLV+Y+4+eW6+vn1zzILH/8MSziG3tfPQdja0CrMtQONiYBYMSJizYFlr9GZAwuxNmQJmwYCEOQuWtUZvBiTM3pQpYBYMlCjMWfCmNRIzIGEmJljwYQxImGG8KSoxAxJmYoIFH8aAhBnGm6ISMyBhJiZY8GEMSJhhvB1G6X8yBooU5s3N7WSExQCOnV9svBh7HIpRnDAp0t7Hd2bz8f5QbpLE2/xoYywATs77Dd1jccIMJUJxeTFQnDBfbG2YtdXLZuve1byYPsrG5kd7NDSoASfn/YZurjhhcrQ9u3Qu66Oc/MgztGjNOHDAy/XVpZlrn+eihEmReN+6srNjaOn3ISO1L/mQV0B+U1OLjTd1kTkNFiXMOXGoZRMwIGEmIFWQwxkoSpj2IsBlAKM/nKJ4CORDXtboD0En3mLR0h+Cl1NsUcKEWIqD+dzKeUcjJpb54JGbta51++D57LdrvZzmixOmL7kUnYsIrW+Myw8c8GLdjsEBD1zXuqXOVSvMUgs6eF+ZAFQrTI7TmO9lFi/WkQpOzPwy0Zt3GtUKkyOSH6ZpvdlyOIIDHkeww817ChzwwPUOKsixSmFSbN7fcv2hO3Z+Y9RrlcIcY6Fqy1nCrK3iI9lvlcK0FxUuFxj9IfUiHhxr9HPCG5JLwlgndJXChBHEY42+y3jnc80zZ7G4TdN3mQ8eOBbThVXqXLXC9C0ot+O92xvGR0w+mODExPNZc4w+EuYYq1ZBzhJmR5E5UteebhuO1Q5Xr2lwYuJ5LTpCp1ZhXnj5w/x6tH/MahvnKL9/enlylDf5COWBo7yJF4rTzIXnseK0fWZahfnqyzdTu916/8nwPnj3xvqkpT+EE+Jj4g3JJZfY3sI8f2fVXH+4fsxc46X5TyPN7jGEh2l4ITg2h2Y7VpxpnDDW+o3JpEwMzIsBCdPBvL2ocFnB6DvcO6eIB8ca/c6gSh0kzI7CcytHQFiHq9c0ONa8Aip1kjArLXzu25Ywc69QpfmNVJiVVquibbcK88yHn+b364N/VPCM2QGeMduX/4GTL/Hj5sfqyLatwvx+ccksXFuxfpNnV1/+KxOOLGFwhdm++HHzY3mybaswrYNaMTAPBiTMebCuNTsZ+AsAAP//M9mgTQAAAAZJREFUAwBIKsjVKIKjlwAAAABJRU5ErkJggg==","sweep":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKYAAAA2CAYAAABN7uI0AAAE8ElEQVR4AeyaP4sUQRDF20NFTDX0TyIqnIFgZqDJYSoYGYiRufgNFD+AkYkYGgiCKBgeh4jJgaEnhxiJiCAYiZqI8rvjQd3sTM/sbu9ub3cdvKvuV29qeqofNzO7t3L44IF/Fo+evNoztzkf7+2V9yNNP9o8txL8xzuQYQfcmBluii8pBDemuyDLDrgxs9wWX9TKkcMHAji0f18AtIT4dfNecHgPZu0BvCbPMcaLoPMv5uazF+H7h3cjmJhv1PI6u72tvQ+Ysg2dxmwTO+cdmFcH3Jjz6rSfZ6wOuDHHapeL59WBIo159c76vPo30XlyX99EF5X4oOKMyaZvff4Y7jzeTtyqNOW0PmKaimVWKc6YIYQyd6qyqyrOmC8frIXVE6fDg1tns9xKrY+Y5QIzWVRxxuQW+fzUsaxv5ayPdWbigSyXUZQx2WyeL89sbAQi85y6znpYV67ry6lXRRkzp8b6WqbrgBtzuv750TPqQFHG5IWCFx+B+Yz6tlt2zN+sR2sjMh+zRDXyoozJrrHZYMhbOc98HJMKQ+qxNqHvvEPq9dVY1nxxxhy6EWw6LyLEocfEdNShXqoP9qlDPerGzltqrlpjlrqhpVxXtcbkdpryOU/1hjxCDDEPdVKub8g5c9JUa0xukSk/6FY9bsEpNpg6KdeXYk3zrFGlMTERz2+pPuieQ715eiKLc1VpzCw674uIdsCNGW2PJxfVgSqNqRcVXi4A82k2gOOpIzDPqd40a1nUsVUak2ZjHoF5DDxDxvLkqEXkbZoYw5B61KEmiNUqNVetMYduKG/HvCj1mYk8OvSx2tIRY7rac27M2h3QvP5M5m7Mno3glsqzY98tlTw69LGS0hFjutpzbsweB3BrHvJBN7dmdOhjJaUjxnS159yYEQdgHp4b+z6IT62LLKmalBuzmq1ergt1Yy7XflWzWjdmZKt5QeGFRmDeJoeXhsh8Gl3bsQVy0UsaMeaf37+iB9SW5C0bo4HYtZMH6Ifo0MZ0NeXaPDdizLu3b+z05MrN8+HUhaPh78PtPRBPDih/8vXPHR2chXjplFMd8YripROvOuIVxUsnXnXEK4qXTrzqiFcUL5141RGvKF468aojXlG8dOJVR7yieOnEq454RfHSiVcd8YripROvOuIVxUsnXnXEK4qXDrPJc4yFEWMq4dE7sMgOuDEX2X0/d2cHOo25eulpANc+fQkWcBY2x9jmGMNZwFnYHGObYwxnAWdhc4xtjjGcBZyFzTG2OcZwFnAWNsfY5hjDWcBZ2Bxjm2MMZwFnYXOMbY4xnAWchc0xtjnGcBZwFjbH2OYYw1nAWXQ5s9OYPMTzgN6E82uBnngf0vRhbGN2HRDjPecdSNWBzr+YqU7gdbwDk3TAjTlJ1/yYmXegemPyDxiA/woiCrbz4mxE36aBt7o2jc2jb9PAW53V1DCu3phs8tab68ECrgmbZ9zMM4e3gGvC5hk388y31s4FC7ja4MasbceX5HqX1JhL0l1f5sQd6DRm8ztQfddZGt/VOXu9fRq0fRr61qcZWgddE9Rvcsxz57t60mnMt99+hBpAY+w3EYzh7LUzh7eAm5lm/X1YNWiey5532cdcWxs6jXn8+olw+f7FEZTG8y0OaH6To2vnesk3gV4aovLwGhPJgZR1qNcE9Zsc89z5NlPCdRqTpMM7sKgO/AcAAP//oHe40AAAAAZJREFUAwCKD6PznkQ2gAAAAABJRU5ErkJggg==","bolted":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKYAAAA2CAYAAABN7uI0AAAElklEQVR4Aeyav2sUQRzFJ4cRSWsnmjSiov+BjQiWQsDKWvwDTGUnqJWNqezE0kYQA5YSLWwCtoYgNooEQbCy1cjn4ve4Hzt7N5vvrXszT3jMzHdm3sy+ed7ufrO9lePLB4I06JoHekH/pEAHFZAxO3go2lIIMqZc0EkFZMxOHos21Tu5shzAiWNLYRj7O/eDIA3m7YFhz1HHiyD6i7nz4lX4sfthAo3jY1ziOdS2dB1i94aoMWMTFJcCbSggY7ahstZIVkDGTJZME9pQIEtjrm+8aUO7xmt478+br/GFOU7Mzpgc0sevn8LG0z1HmfyobH+UHqzwdPl6m15jdsYMITTVQvM6pEB2xtzavBYurZ4Lm7cvzCQzvziAwZQG2vOA7Y/Sgx+elOv1WLMNjuyMibFenj09062csdwGbTx1A33zOAB4WY/Sgx8e+Lr66NL0GrMyJoeEsc5vbwdK2k2FOer8qnXZD7we+4Pfmw/OriArY3qKyu2R26Qnp7hmV6BoY2I8DHjj87f+Myl1A32zy6iR3gpkZUzMZMaipD1NMMYAxlEaaE9F4gC42ZeBdiLFyHDmGxcl7ZEBC9zIxpjrj/bD24Nb4c7j5wPQJh47H57Ron3/+L5cvNfnhQs05dt43evzjO+PeHQPNX8oYB/sZ5yPeIxvkeLZGHPr7qlwdenZAGu7D/p14lUHgil5EaGs6mcefMZDHRCvGg8PfLG3483rf/r7gWMYxKv44IEP3qp+9jHMY/skXjV+0WLZGHPRhNd+6xUo1pg8j3k+lxnfrIn9+mMJg5cxeKeNzbG/WGNyiyQxTelxsPDAxy3Ygw8e+OD14Fs0jiKNyWHz/NbVRHfF/hbNV0feb5HGPLJqIpi7AjLm3CXWAk0UKNKYvFDw4mOg3UQ8m8N846KkbX1NSubDY6DdhGeR5xRnTBLaVYlp4k0OkoR2FR/xKj6eH6viFmNeCp/Ny60szpgktIcT01Yn3uRwSWgbB2VdohtT8tJFGVvL+IwHTkA8NifHeHHGzPEQXa+pI2TFG5NfL8B5UBpoe4NnRZ4bKb25c+Mr2piYkFsriWwS2tQN9HkfNpysRenNnRtf0casO0wM6mkgM75XUr9u7zn0yZiRU9QtNyJMS+GijcmzHgbUF+wtuS1hmaKNiU6YEwzXrU3MC3x1xH8CwzzW8NprSzy1yxRvzJg6luhO+YI9xkWcBP741+Yk0onTL4wqIGOO6jFokdAmse2V6CaBD984iA8WVWWggIw5kEKVLikgYzqdBqklQFoISuqAupCugIyZrtnEDAxI3tNAm0Q6beoTExSYqoCMOVWi+gEYDwPWj1JvqgKuxkxdPIfxpH1IAeVwLV26BhnT4TTMnBgU0CZpb3WHJYqjkDGdjhwzAhLpUFIH1IV0BWTMdM1GZlginmQ5sIQ88ZGBaiQpIGMmyTU52BLxlji3hDzxydGKzKqAjDmrUhrXqgILasxWNdJi/0GBqDHX3v0Kv5/sTUDxQ02kg48OMc9Hjfn++88gSIN5eyDZmGduroYrDy9PQPFDTaSDjw7JxoxNUFwKtKHAXwAAAP//Yq/BgwAAAAZJREFUAwDLMB/kWXjPBgAAAABJRU5ErkJggg==","tentacle":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKYAAAA2CAYAAABN7uI0AAAEoElEQVR4Aeybz0tVQRTHT1ISEi1yE1HWQioIwkUUtQkkIggqatMPCAKDcBH5D4jZPiNIgqSgRS2isCCICGkRheEigsLCRURIELkIaRFE8Xk68t7z3Xlz352n984c4evcmTnne+d+58udmYu2tLWu+qdQDfLmgRbRH1UghwqoMXM4KTokETWmuiCXCqgxczktOqiW9rZVAlavXCHlmB6/LArVoNkeKPcc13gRJL4xxx+Myo+PE4vQcHsVl/LMaRu7DklrQ6IxkxK0XRVYCgXUmEuhst4jtQJqzNSSacJSKBCkMY/2vfCqXWx8XsVrkCw4Y2KiD18/S9/IZIOSVKbBAx+8lT2N1eBpBh/jbGxE+cwKzpgikk+ldVSpFAjOmI+HDsiOjq0y1LM9lRBJwfDAB29STJp2eJrBxzjTjCPvscEZk6XyUedGr0s5fPD6mEx4msGnS7mP2WkSB5PO/m3b2JhQUs9yK/LhiYUvi1a+c4N7Y/oWSPmWRwE15vLorneto0BQxjQHCw4XgHqd57d2kw+PAfWKhJQV8g0XJfWUFBXh5MNjQL0ioMCVoIzJPDA5wOWUyh6SHBvggQ/Y4uhz4YPHgBwb0vAxThtX0fqCM6brBDDpHGwoXXNscfDA5+t0DA988NruG2pftMYMdUJDea5ojclyyt6M0sdkwgOfryUVHvjg9TG+onFEa0yWyDx/6GYp9zk+NWYBFMCU7N8K9OG8AKr6HWK0b0y/MiqbbwXUmL4VVT4vCkRpTA4UHCwMqGdRk3zDRUk9T3xZxrJcuVEaE7ExjwF1G9iT2vrpM1ycpqnb4MIHj+G0cYXaF60xXSeU0zEHJRczuXDC45PP5Z5FjFFjFnHWmjnmnHCrMetMBEuqj32juQ3Ls08+wxtaqcasM6Ms5T4/dLOU++SrM/zCdqsxLVOHidgP5vVDvGXohe9SYxZ+CsN8ADVmmPNa+KdSY1qm0BxUOKwA6pbwul3kw2NAvW5SuAHWJ1NjWuWR0v+nYyCQFLrn/FsBSf3l7fAYlLfrdaUCasxKPVLXMOTdgfcCuE5NoAk1FVBj1pTFvXH81m45O7DTPUEjnRRQYzrJZA8y5uSteeratD1Ye50UUGM6yaRBS62AGtOD4uwteVt6oFKKeQW8GnOeM9qCveb9SxuifX6fD67GzKimeVveG72ZkUnTyxVQY5arkfGa5VwPPxlFnE9XY84LkaU4fPGPnD52QSjh6TwxTKHIoIAaM4N4GPDnzISc6b5dYnl6vVUOdfVK+7pdQh8odeiv1AqoMVNLNpdwsP9JyYCY8Nm74dJHdg4/XBNBO1BzokZ6FNSY6R/UZwZmez54xIly6mFv6e3pFKxBCwokGnPzy1n5e2NyEWJvx5SfursFHV53rRWD9Wt+iYFpo0RD4nnDcl0NeKrbqMfSvuDEqotEY776PiOKxRqgX7Uux6e+yUjnlgXMyEqhrTyuVl55f6zX6FILicbcdLJD9l/ZtwixtyMiuhgdrs7+LhmS9r13BilKwKj0EQtopKyG4Ym1HV1qIdGYtYK1TcS2Z3xzrn9Bop6pL8LfXdLA8u+6JyVeIfIfAAD//ystlPgAAAAGSURBVAMAl7NcHFPivC0AAAAASUVORK5CYII=","quota":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKYAAAA2CAYAAABN7uI0AAAEf0lEQVR4AeybP2sUQRjGX0MiktZWo0VQIY2FlY2NWNgIqQRbv0A+gvgBUtnZWglBGwuRYGETSGETiZJCREQQxMLCQtH77WVk73I7e3s7dzs78wjPzc7Mvs/OPu/jzh/I0urplb+CNIjNA0umf1IgQgVkzAiToiGZyZhyQZQKyJhRpkWDWjq7umLgzPIpK+PL3gMTpMG8PVD2HNd4EVR+MfeePrNv7/ZPYOb2MS7xDLXNXYequaHSmFUBapcCi1BAxlyEynpGYwVkzMaSKWARCiRpzDtbr4JqFztf0JeNhCw5Y2Kig08fbOvxYRCJ4YEP3hCE8ITkCzGmGDmSM6aZxaizxtRQgeSM+Xz7pm2sXbLt+1caSjH5dnjgg3fyHc1a4WnDxxecry7gyZSA65SQnDFJ0s76uaBTOXzwhkg8PLPyEcsyoMC1dVt/8tEOBiW49fZ3UactxDi75kjKmC5xl3d3jeRRbyMw8fDEwOfGYpu3rcDOC9vYP7L3P36ZHV8f3btoAHOCNu/edWxSxuxazHk+3y0BimcMjFiUFT+Ys6KrN80yZm9SZYY5GS5rVEB98+hz0DU1/DEgKWOSKBLmQL2NyMQ7LkrqI3wNK8TD40C9IUVxO3GACiXgOiUkZUwSQ5IAu2nqPrBu8/XTBw98gLoP0/DB4+Dj8vXVrR/r+n3csfQlZ8xphcVEbGwop43x3QcPfBzn+O5r2/fy6vLIBgcTgvKunDUmaPusLuOzNWaXood4NsYrwxmWthD8XXNka0ymU9Z6lCGSAA98TP2z8PHFdSCeLy91rnNEtsYk6bMedE8yiuPDUJP6fW3EsgwoMDgwZ2rm0Bxw7eDjSK0vS2M6I8RwcI6RMWRxaM7h+eCMcsLB+f91JWvJ1Ew46X2yNOYkIbpqY+pnCVA8f2DKoqz4SWX9WPF6I80y5ogc3VRYn/JkDAqou4NzrunLDVkak2RjAAfqbRJPvOOipD4LH3GAWL6k7pp6bsjSmCSZpDtQ94E1qa+fPseFoaj7UMXHJscXV9fvi+1bX7bGnDZRbnNSZaZpedx98LDZoXRtlKwfAeYDbHIoy6Cf80ruTx0yZmQZxnwAA1KWsZChRvIQGbMmEUzNbdaN4/RM+SH5xvlTqcuYNZlkKp/HQfz4VF4zjOy6ZUxPyjEP68EYDuI9w0yyS8ZMMq39fykZs/85TPINZExPWt1Ghc0KoO65vbaLeHgcqNcGpXuD981kTK88Vvx9OgYCNbcaa9K6e+BxqLs3534ZM1D2MSUbJXbxgSizppExs05/vC8vYwbKDdMza0cO5ANRZk0jYwZKP1M5B/GaysMIKmMG0BFTsr4MdRAfYEi9pwhqzN6roReIRgEZM5pUaCBlBWTMshozXruND5sfQH1GKoUdKyBjHgvRtsCMQLvytkoO42XMoQ76jUwBGTOyhGg4QwV6aszh4PWbrgKVxrzw+qf9eXR4AmofaiIdwuhQ9V+r0phvvn43QRrM2wONjXn+7prdeHj9BNQ+1EQ6hNGhsTGrAtQuBRahwD8AAAD//6FP9tUAAAAGSURBVAMAm7HH1Wq9/j4AAAAASUVORK5CYII=","flat":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKYAAAA2CAYAAABN7uI0AAAEo0lEQVR4AeyYMWsUURSFn0ElBLs0FhobEUELESsbLSwFwcrSwh9g/AdibyorLewsBNHeIoVNIFipBLESEUFiZSu63+xeGGdnJvPuzG7mzRzJybv3zb1n3p57XOWtrB0/9leQBn3zwErQHynQQwVkzB4ORUcKQcaUC3qpgIwZOZbVo0dCLCJfofKJAivra8cCKIr9fedhEOY1mGjW+Gf/+sUApOO8jqZJ0Xd4EVR+Y+68fB1+ftqdg3u/wJUqT96V++/vZml+JcaMgIfr2x8yDVP9vOaBRZ0fjcpQacyyYu39r8D65ecBI7JmTx7shgAmCYYEk1A/DgVkTIdo1mKmZLVvyPD4SshgRVpdCsiYLtmmTXxTZoacfUtiSPbAtEK/vQrImE7lMCSgnX+yAXH27Tn7vye54FNAxnToVmZIaPimNJALfgWGaEy/Gg07+XYEDctV5lAgaWPe2nwbNp/tZR+b2JBtOH7l+y02fqPbeXozgBf3L2UrcR7F/ZMnVgNcxkMMjC92hYd+QC8rIB4SkjUmw/j49XN4dfZUNnhiA89ih8TA6e+Kj/dzDjgN5PCTE1MTA3roNZAbH+eP4ep7bbLGrBOWwXU5KPgwQd07i8+op6+478275vOeY1l9gzTmhY1zYeve+c40hO/N1o0oPurpi2qqKe6ar+ZVvXiUrDFtULe/fAsWYwRAHqsuRqa3Kz7ezzngNJDDT05MTQzooddAbnycP4ar77XJGhNhGYwNhNjAMw/y/RYbfylfg80ij+UNWktLOE+eIx+XNiS6mbQxE9Vcx26ggIzZQCSVLF8BGXP5muuNDRQYhTG5agHowTUSMSD3osgDH/Dy0WuAw/iJx4jBG5Nhc5/IRbTF5IDcM3T66DeQw0+OoWI56afXQG58xLF8Q6gfvDHrhoQRYgdPPX11vDHPMHIDvhjKQdSO2pjcB3LdEjNJ6umL6amr5fqnS766d6X0bPDGNCNxEW0xRgDknmHRR7+BHH5yjBbLST+9BnLjI47lG0L94I3JkBguIMY4xIDciyIPfMDLR68BDuMnHiNGYcwxDjb1zyxjpj7BgZ5fxhzoYN0fqyeNMmZuEFwFAbZYAdc55F7AAYyHGHj5xtInY84mjXG4T+RiG+MQG8hnZVELfcbBSg6/xVFkIyuWMRsM3GMkTEhfA3qVlCggY5aIUtzifpGrnOJ+XU49fXU1elatgIw504Z7Q4zExbaZihyQz8qiFvroN5DDT04cRTayYhkzN3DMAthiBRiW3As4gPEQAy/fgPpqP4qMWSuPHh6WAjLmYSmv99YqIGPWyqOHh6WAjOlUnntProQAFKyAWGivgIzp0BADckdpILeLcwzroFRLQQEZsyDIQSkmxJAH1el5OwU6NWa7o6TRzVUP95BpnDbdU8qYjtmZOTEoILeLc7uvdNCqJaeAjJkTIybEgBgS0McKiIX2CsiY7TUUwwIUkDEXIKoo2ysgY7bXUAwLUCBRYy5ACVH2SoFKY57Z/h3+PNmbg/anmkiHbnSo+ttQacx3P34FQRos2gPRxjx9ZyNce3R1DtqfaiIdutEh2phVDdqXAstQ4B8AAAD//0rGp2gAAAAGSURBVAMAGAbZ1YEBMKEAAAAASUVORK5CYII=","cold":"data:image/png;base64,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"};
+const K=KEYS;
+const BOSS={short:{name:'Short line',rule:'The red line is one row closer to the pins.',hard:'ripening'},sweep:{name:'Sweep bar',rule:'After ball 5, a bar sweeps standing pins to the back.',hard:'late harvests'},
+  bolted:{name:'Bolted rack',rule:'Only the ball or a hard hit fells a pin. Bombs can’t.',hard:'strikes'},tentacle:{name:'Rising tentacle',rule:'A tentacle rises and advances each ball. It stops the ball.',hard:'strikes'},
+  quota:{name:'Pin quota',rule:'A ball scores only if it knocks down 3 or more pins.',hard:'lone hits'},flat:{name:'Flat rate',rule:'Multipliers count half: a strike is ×1.5, not ×2.',hard:'multipliers'},
+  cold:{name:'Cold lane',rule:'Nothing grows faster than ×2 a ball.',hard:'fast growth'}};
+const TEAM={short:'The Gators',sweep:'The Rams',bolted:'The Bulldogs',tentacle:'The Krakens',quota:'The Wolves',flat:'The Sharks',cold:'The Polar Bears'};
+const SAY={patch:'Cut along the creature like a letter-jacket patch: one felt edge, shaded in the team’s colours. The outline alone tells them apart.',
+  pin:'A brass-rimmed league pin with a ribbon: each team’s badge has its own shape, the creature in enamel inside.',
+  stamp:'Black ink and one team colour: the creature over a round stamp, ears, horns and jaws breaking out of it.'};
+const URLS={};
+function url(st,k,sz){const key=st.id+k+sz;if(!URLS[key])URLS[key]=(sz==='L'?big(st,k):small(st,k)).toDataURL();return URLS[key];}
+// the wall's states, from the 9-pixel sign: met = the crest in chalk, its darkest ink left dark so the creature still shows; dark = only its outline, faint
+const lum=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255);};
+function wallIcon(st,k,state){const key='w'+state+st.id+k;if(URLS[key])return URLS[key];const rows=st.small(k),c=document.createElement('canvas');c.width=9;c.height=9;const q=c.getContext('2d');
+  q.fillStyle=state==='dark'?'#1d100a':'#2a160e';q.fillRect(0,0,9,9);
+  if(state==='lit'){q.drawImage(small(st,k),0,0);}
+  else rows.forEach((r,y)=>[...r].forEach((ch,x)=>{const col=PAL[ch];if(!col)return;if(state==='dark'){q.fillStyle='#33201a';q.fillRect(x,y,1,1);}else if(lum(col)>66){q.fillStyle='#c9a878';q.fillRect(x,y,1,1);}}));
+  return URLS[key]=c.toDataURL();}
+const img=(src,cls,w)=>`<img class="px${cls?' '+cls:''}" src="${src}" alt=""${w?` style="width:${w}px;height:${w}px"`:''}>`;
+const WHY=['too cute','too busy','hard to tell apart','doesn’t say the rule','not my look'],KEY='tl-crests2-picks';
+let P={};try{P=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+let cur='patch',view='sizes',sel='short',look='rec';
+const $=id=>document.getElementById(id);
+const others=k=>K.filter(x=>x!==k);
+function sizes(st,k){const o=others(k),run=[o[2],k,o[4],o[0]];   // level 1's boss beaten, this boss next
+  const S=x=>url(st,x,'S'),pips=Array.from({length:12},(_,i)=>{const L=(i/3)|0;const s=i<3?'won':i===3?'cur':'';return i%3===2?`<i class="boss ${i<3?'won':''}">${img(S(run[L]))}</i>`:`<i class="${s}"></i>`;}).join('');
+  const wall=[...o.slice(0,4).map(x=>img(wallIcon(st,x,'lit'),'lit')),img(wallIcon(st,k,'lit'),'lit'),'<i></i>',img(wallIcon(st,k,'met'),'met'),img(wallIcon(st,k,'dark'),'dark')].join('');
+  return `<div class="game" data-look="${look}">
+  <div class="looks" role="group" aria-label="The alley's look">${[['rec','Rec Room'],['night','After Close'],['computer','The Computer'],['arrival','Arrival']].map(([v,n])=>`<button type="button" data-look="${v}" aria-pressed="${look===v}">${n}</button>`).join('')}</div>
+  <div class="srow"><small>Top bar<b>9 · 18</b></small><div><span class="title">${pips}</span><span class="cash">$9</span><span class="bossBtn">${img(S(k))}</span></div></div>
+  <div class="srow"><small>All seven<b>9</b></small><div><span class="title all">${K.map(x=>`<i class="boss">${img(S(x))}</i>`).join('')}</span></div></div>
+  <div class="srow"><small>Prize counter<b>18</b></small><div><span class="tally"><b>74<small>/ 70</small></b><span class="bosses">${run.map((x,L)=>`<span class="${L===0?'beat':L===1?'next':''}">${img(S(x))}</span>`).join('')}</span></span></div></div>
+  <div class="srow"><small>Boss game<b>27</b></small><div><span class="lanetop"><span class="band">${img(S(k))}<small>Boss</small>${BOSS[k].name}</span></span></div></div>
+  <div class="srow"><small>Win card<b>36</b></small><div><span class="bossb">${img(url(st,k,'L'))}<span><span class="lb">Boss · game 6</span>${BOSS[k].name}</span></span></div></div>
+  <div class="srow toast"><small>Tap the boss<b>18</b></small><div><span class="toastb">${img(S(k))}${BOSS[k].name}</span></div></div>
+  <div class="srow"><small>Boss wall<b>27</b></small><div class="wall">${wall}</div></div>
+  </div>`;}
+function intro(st,k){const B=BOSS[k];
+  return `<div class="sheetbox"><div class="shead"><h2>${B.name}<small>${TEAM[k]}</small></h2><b class="chip">$9</b></div>
+  <div class="bosspic"><img src="${STILL[k]}" alt=""></div>
+  <div class="istrip">${img(url(st,k,'L'))}<div><h3>Match play · beat 90</h3><p>${B.rule} <i class="hard">Hard on ${B.hard}.</i></p></div></div>
+  <button type="button" class="bowl" tabindex="-1">Bowl ▸</button></div>`;}
+function down(st,k){const a=url(st,k,'L');
+  setTimeout(()=>{const el=document.querySelector('.down');if(!el)return;el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},0);
+  return `<div class="down"><div class="ic">${img(a,'l')}${img(a,'r')}</div><div class="nm">${BOSS[k].name}</div><div class="ep">${TEAM[k]}</div><div class="st">Beaten</div><span class="again">Tap to replay</span></div>`;}
+function show(){const st=STYLES.find(x=>x.id===cur),p=P[cur]||{};
+  $('tabs').innerHTML=STYLES.map(x=>`<button type="button" role="tab" aria-selected="${x.id===cur}" data-d="${x.id}">${x.name}${(P[x.id]||{}).v?`<i class="${P[x.id].v}"></i>`:''}</button>`).join('');
+  $('say').textContent=SAY[cur];
+  $('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===view)));
+  $('panel').innerHTML=view==='sizes'?sizes(st,sel):view==='intro'?intro(st,sel):down(st,sel);
+  $('picker').innerHTML=K.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}" aria-label="${BOSS[k].name}, ${TEAM[k]}"${(p.flags||[]).includes(k)?' class="flag"':''}>${img(url(st,k,'S'),'',27)}</button>`).join('');
+  $('pick').querySelectorAll('button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===p.v)));
+  const fl=(p.flags||[]).includes(sel),f=$('flag');f.setAttribute('aria-pressed',String(fl));f.innerHTML=`${img(url(st,sel,'S'),'',18)}Needs another go`;f.setAttribute('aria-label',TEAM[sel]+' need another go');
+  const w=$('why');w.hidden=p.v!=='no';document.querySelector('main').classList.toggle('asking',p.v==='no');w.innerHTML=WHY.map(t=>`<button type="button" aria-pressed="${(p.why||[]).includes(t)}">${t}</button>`).join('');}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.d;show();});
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;show();});
+$('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;show();});
+$('panel').addEventListener('click',e=>{const lb=e.target.closest('.looks button');if(lb){look=lb.dataset.look;show();return;}if(e.target.closest('.down'))show();});
+$('flag').addEventListener('click',()=>{const p=P[cur]=P[cur]||{},f=p.flags=p.flags||[],i=f.indexOf(sel);if(i<0)f.push(sel);else f.splice(i,1);save();show();});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const p=P[cur]=P[cur]||{};p.v=p.v===b.dataset.v?undefined:b.dataset.v;if(p.v!=='no')delete p.why;save();show();});
+$('why').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[cur]=P[cur]||{},w=p.why=p.why||[],i=w.indexOf(b.textContent);if(i<0)w.push(b.textContent);else w.splice(i,1);save();show();});
+$('copy').addEventListener('click',async()=>{const t='Team crests, round 2 (3 December). '+STYLES.map(s=>{const p=P[s.id]||{};return `${s.name}: ${p.v||'not picked'}${p.why&&p.why.length?' ('+p.why.join(', ')+')':''}${p.flags&&p.flags.length?'; needs another go: '+p.flags.map(k=>`${TEAM[k]} (${BOSS[k].name})`).join(', '):''}`;}).join('. ')+'.';
+  const b=$('copy');try{await navigator.clipboard.writeText(t);b.textContent='Copied';}catch(e){prompt('Copy this',t);}setTimeout(()=>b.textContent='Copy log',1400);});
+const q=new URLSearchParams(location.search);if(q.get('d'))cur=q.get('d');if(q.get('v'))view=q.get('v');if(q.get('b'))sel=q.get('b');if(q.get('look'))look=q.get('look');
+show();
+</script>
+</body>
+</html>
