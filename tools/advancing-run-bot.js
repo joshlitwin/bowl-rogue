@@ -34,7 +34,7 @@ function throwOne(pol){const L=pickLine(pol);g.sx=L[0];g.ex=L[1];g.bx=(L[0]+L[1]
   let k=0;while(g.mode==='step'&&k++<10)stepAnim(1);}
 function shopBuy(B,depth){depth=depth||0;let guard=0;while(guard++<10){
     const o=run.offers.find(o=>!o.bought&&run.cash>=o.cost&&(o.kind==='pin'&&B.pins.includes(o.t)&&run.rack.some(it=>it.t==='plain')||o.kind==='gear'&&B.gear.includes(o.t)));if(!o)break;
-    if(o.kind==='pin'){pending=o;const i=run.rack.findIndex(it=>it.t==='plain');shopTap(i);if(REPL===i&&run.rack[i].t==='plain'){REPLOK=true;shopTap(i);}}else buy(o);}   // a plain pin with powers asks first since 5 December: confirm it
+    if(o.kind==='pin'){pending=o;const i=run.rack.findIndex(it=>it.t==='plain');shopTap(i);if(REPL===i&&run.rack[i].t==='plain'){REPLOK=true;shopTap(i);}}else buy(o);}   // a plain pin asks first (with powers since 5 December, bare too since round 3): confirm it
   if(B.pows){let g2=0;while(g2++<6){const o=run.offers.find(o=>!o.bought&&o.kind==='pow'&&B.pows.includes(o.t)&&run.cash>=o.cost);const i=run.rack.findIndex(it=>it.t===B.on&&pwOf(it).length<3);if(!o||i<0)break;pending=o;shopTap(i);}}
   if(!run.offers.some(o=>!o.bought&&(o.kind==='pin'&&B.pins.includes(o.t)||o.kind==='gear'&&B.gear.includes(o.t)))&&run.cash>=2+run.rerolls+6&&depth<2){document.getElementById('shopReroll').click();shopBuy(B,depth+1);}}
 `);
