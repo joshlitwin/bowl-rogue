@@ -43,3 +43,13 @@ New powers, second wave: **Full grown** (falls worth 32 or more: +1×), **Pull b
 Pins: Bumper, Huddle hub, Waking Sleeper, Value mirror, Gutter harvest, Fuse only after a hit.
 Powers: Shield paid save, Untouched, Rent half value, Bomb scores twice, Head start 4/8/16, Quick to 64.
 Then a bot check of each power against the target table in `ideas-powers.md` (aim: every power +30 to +50 a copy, Lantern and Spark about +70).
+
+## Josh's picks (4 December, 19:01)
+Pegged pin: Bumper pin. Huddle: Huddle hub. Sleeper: Waking Sleeper. Mirror: Value mirror. Gutter pin: Gutter harvest. Fuse: only after a hit. Weak powers: Shield paid save, Tap becomes Untouched, Rent half its value, Bomb blast scores twice. Power numbers: Head start 4/8/16, Quick growth to 64. New powers: Pull back. New pins: Target (common $5), Landslide (uncommon $5), Fading (common $4), Savings (common $4), Trophy rework. Open roof: try it (rare gear $10).
+
+Josh's principle: like Balatro, early in a run certain pins and powers make sense, and as the run goes on the strategy has to change. Balatro rewards raising the base early, then +mult, then ×mult jokers later.
+
+### How the picks map onto that (proposal)
+- **Base, early** (raise what pins are worth): Head start 4/8/16, Quick growth to 64, Rent half value, Lantern, Savings pin, Fading pin, Twin, Veteran, Runner.
+- **+×, mid** (add to the ball's ×): Target, Landslide, Huddle hub, Bumper, Waking Sleeper, Untouched, Spark, Crown, level-3 Echo/Ringer/Gutter.
+- **××, late** (multiply the ball's whole ×): today nothing does; every multiplier adds. Candidates: Pennant, Trophy rework, Burner, with Open roof lifting the ×6 ceiling. Open question to Josh before building.
