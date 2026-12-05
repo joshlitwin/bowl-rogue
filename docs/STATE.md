@@ -2,7 +2,7 @@
 
 Picking this up in a new session? Read [`docs/HANDOFF.md`](HANDOFF.md) next: what is in flight, what is waiting on Josh, and what comes next.
 
-Last updated 3 December 2026 (late evening; see the section of that name). Before that, 28 November. Everything up to that date, in the order it happened, is in [`docs/history/STATE-to-2026-11-28.md`](history/STATE-to-2026-11-28.md).
+Last updated 4 December 2026 (evening: the pin and power refresh, below). Before that, 3 December (late evening). Before that, 28 November. Everything up to that date, in the order it happened, is in [`docs/history/STATE-to-2026-11-28.md`](history/STATE-to-2026-11-28.md).
 
 ## What the game is now
 Temperance Lanes is a ten-pin roguelike on a board that never resets. Standing pins advance toward the bowler and grow in value; fallen pins come back at the back; a pin past the red line costs its value. A run is four levels of Open play, League game and Match play (a boss). Your ten pins keep their type and each holds three powers. A shop between games sells pins, powers, balls and gear. Progress carries from run to run (a starter shop that opens up, records, a boss wall).
@@ -99,6 +99,13 @@ Recommendation first in each.
 - **Claw:** explain it on the cabinet (free, pick one, Shake once), and show the prize drop into a tray.
 - **Sound:** a standalone Sound Lab, made in code with Web Audio.
 - **Balance:** a route to a multiplier by level 2; a boss answer in the shop before it. Waits on the build attempts.
+
+## 4 December, evening: pin and power refresh
+- **Reworked pins:** Bumper pin (was Pegged: +1× a pin that bounces off it, up to +2×), Huddle (+1× a neighbour that fell with it, up to +2×), Sleeper (+1× a hit ball it stood, up to +3×; no longer a strike), Mirror (matches its best neighbour's value), Gutter pin (falls on a gutter ball; neighbours score their full value), Fuse (doubles only after a hit).
+- **Powers:** Shield (a save scores the pin's value), Untouched (was Tap: standing while 5+ fall, +1×), Rent (half the pin's value, at least +4 a copy), Bomb (blasted pins score twice), Head start 4/8/16, Quick growth to 64, and the new Pull back.
+- **New:** Target, Landslide, Fading and Savings pins; Trophy reworked (+1× per 4 strikes); Open roof gear (×10 ceiling).
+- **Bot (one copy, against a plain rack):** Untouched +50, Quick +39, Head start +57, Bomb +68, Rent +24 to +37, Pull back +22, Shield −15. Huddle as a pin +176: too strong. Full table: `docs/design/pin-power-refresh/built.md`.
+- **Fixed:** a Runaway paying past the target after the check gave another ball (Josh's 262 of 250).
 
 ## 3 December, late evening
 - Bosses: **fifteen** in the pool (eight new: Gutter fine, Pickpocket, Early close, Low ceiling, Steep toll, Single count, Shuffle, One side), each a felt patch team crest. `docs/design/boss-pool/`.

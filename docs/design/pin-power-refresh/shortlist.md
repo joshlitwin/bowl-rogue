@@ -70,3 +70,5 @@ Josh's principle: like Balatro, early in a run certain pins and powers make sens
 - Head start: `startV` (2**(n+1)), price $5. Quick growth: `famCap` gives 64 to a pin with Quick.
 - New: Pull back power (in `advance`), Target pin (`by==='ball'&&ord===1`), Landslide, Fading (item.xp, keep `saveRun` in step), Savings (cash like Fare, own $2 a game), Trophy rework (+1× per 4 strikes, up to +5×, uncommon $6), Open roof gear (the `Math.min(6,…)` in `scoreAdv` → 10).
 - Each new pin needs a material in `POWN`; each new power and gear needs art and a place on `TRACK`/`STARTER` (`npm run progress-test`); update `LVTXT`, the Single count boss's paid list, `saveRun`/`loadRun`, tests and the bots.
+
+**Built (4 December, evening):** all of the above is in the game and merged; see `built.md` for what changed from the notes (Rent's +4 floor), the bot values and what is open.

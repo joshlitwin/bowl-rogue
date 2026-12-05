@@ -63,6 +63,7 @@ const SETS={
   'pin burner':P(4,'burner'),
   'pin gutter':P(4,'gutter'),
   'pin furnace':P(4,'furnace'),
+  'pin target':P(4,'target'),'pin landslide':P(4,'landslide'),'pin fading':P(4,'fading'),'pin savings':P(4,'savings'),'pin peg (bumper)':P(4,'peg'),
   '1 pin quick+head+lantern':P(0,0,['quick','head','lantern']),
   'pin mirror with 1 pin quick+head+lantern':P(4,'mirror')+P(0,0,['quick','head','lantern']),
   'pin sleeper+shield':P(4,'sleeper',['shield']),
