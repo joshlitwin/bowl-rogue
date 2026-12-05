@@ -139,7 +139,7 @@ In the shop a ball card adds: "Swap it with the house ball on the lane." when no
 - **peek**: Tap a pin to read it. You can tap almost anything to read it.
 - **peekclose**: The three empty boxes hold powers, bought in the shop. Tap the lane to close.
 - **start**: Drag the ball to start from another spot.
-- **strike**: A strike (every pin down): +1 Mult, so the ball scores ×2. On a game’s first ball: +3 Mult, ×4.
+- **strike**: A strike (every pin down) is +1 Mult. Mult starts at 1, so the ball scores ×2.
 - **card**: The card shows each ball’s sum: points × Mult. Tap it to see how a ball scores.
 - **track**: A run is 12 games. Every third is a boss. Lose a game and the run is over.
 - **winnext**: Spend your winnings in the shop.
@@ -149,8 +149,13 @@ In the shop a ball card adds: "Swap it with the house ball on the lane." when no
 - **bosses**: The run’s four bosses. Tap one to see its rule and what it’s hard on.
 - **shopnext**: Next game when you’re ready.
 - **cond**: Most games have a twist. Tap it any time to read it again.
-- **rack**: Your rack: every pin and power you own.
+- **fresh**: A strike on a game’s first ball: +1 Mult, +2 more for ball 1, so ×4. Its box shows it.
 - **nextball**: Hold this to see where the pins will stand next ball.
+- **card2**: The card shows each ball’s sum: points × Mult. Tap it to see how a ball scores.
+- **rack**: Your rack: every pin and power you own.
+- **growth**: This pin has Growth 3: its value triples each ball it stands, not doubles.
+- **dupe**: Only one Crown pin adds to a ball: the one that adds most.
+- **mult6**: Every +Mult adds on, up to Mult 6. Only strikes, and what strikes add, go past 6.
 - **intro**: Boss game: this rule holds all game.
 - **claw**: A free prize. Tap one, then Grab. Tap New prizes once to swap all three.
 - **over**: Lose a game and the run ends. Start a new run from here.

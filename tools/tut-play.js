@@ -38,7 +38,9 @@ const up=()=>new Promise(r=>{http.get(`http://127.0.0.1:${port}/json/version`,s=
   const b=await puppeteer.connect({browserURL:`http://127.0.0.1:${port}`,defaultViewport:null});
   const p=(await b.pages()).find(x=>x.url().includes('advancing-ten-pin'))||(await b.pages())[0];
   const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-  if(await p.evaluate(()=>innerWidth!==390||innerHeight!==700))await p.setViewport({width:390,height:700,deviceScaleFactor:2});   // the phone screen (kept by the browser between calls)
+  // the phone screen. The size set here lasts only while this call is connected (between calls headless Chrome lays the page out at its own window size,
+  // 500 wide), so after setting it, let the game re-lay itself out and the walkthrough re-place its highlight before acting or taking the screenshot (5 December)
+  if(await p.evaluate(()=>innerWidth!==390||innerHeight!==700)){await p.setViewport({width:390,height:700,deviceScaleFactor:2});await wait(350);}
   if(cmd==='start'){const css=fontCss();await p.setRequestInterception(true);
     p.on('request',r=>{try{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();}catch(e){}});
     await p.goto(PAGE+'?tutorial=1&new=1',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);}
