@@ -3,6 +3,8 @@
 // pin moves it, never buys; Move and Sell name the power; Reroll sits beside Next game and keeps the ball shelf full; the win card counts up from the target
 // and the winning ball's score card shows before WON; in the walkthrough the second-copy line shows in the first shop too.
 // Under jsdom with @napi-rs/canvas: logic and markup, not the look or real touch (screens: docs/design/shop-fixes-dec5.md).
+// Round 3 (docs/design/shop-fixes-dec5-r3.md): Level up from your own pin, every placed pin asks (Place or Replace), the level-lost line, Sell asks once,
+// the next Move and Reroll price, and (in headless Chrome, at both phone sizes) the × on a picked shop item cancels it.
 // usage: node tools/shop-fixes-test.js
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');const errs=[];
@@ -33,8 +35,41 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
     s(SHOP+";"+huddle+"shopTap(5)");
     ok('a plain pin carrying a power no longer goes at once: it asks first',s.J("REPL===5&&run.cash===25&&run.rack[5].t==='plain'"),s.J("[REPL,run.cash]"));
     s("$('shopInfo').querySelector('.x').click()");ok('   × backs out: nothing paid, nothing placed',s.J("REPL===null&&run.cash===25&&run.rack[5].t==='plain'&&run.rack[5].pw.join()==='rent'"));
+    // round 3 (docs/design/shop-fixes-dec5-r3.md): a bare plain pin asks too (Ines bought a Runner onto one by accident)
     s(SHOP+";"+huddle+"shopTap(3)");
-    ok('a bare plain pin with no preview open still takes the pin at once (one tap, as before)',s.J("run.rack[3].t==='huddle'&&run.cash===21"),s.J("[run.rack[3].t,run.cash]"));
+    ok('r3: a bare plain pin asks first too: "Huddle replaces a plain pin", Place $4, nothing paid',s.J("REPL===3&&run.cash===25&&run.rack[3].t==='plain'&&/Huddle replaces a plain pin/.test($('shopInfo').textContent)&&/^Place \\$4$/.test($('shopRepl').textContent)"),s.J("[REPL,run.cash,run.rack[3].t,$('shopRepl')&&$('shopRepl').textContent]"));
+    s("$('shopRepl').click()");ok('   Place: paid once, the pin stands there',s.J("run.rack[3].t==='huddle'&&run.cash===21&&REPL===null&&!pending"),s.J("[run.rack[3].t,run.cash]"));
+    s(SHOP+";"+huddle+"shopTap(3);$('shopInfo').querySelector('.x').click()");ok('   × backs out of Place: nothing paid, the plain pin stays',s.J("REPL===null&&run.cash===25&&run.rack[3].t==='plain'"));
+    // the level-lost line
+    s(SHOP+";run.rack[4].lv=2;"+huddle+"shopTap(4)");
+    ok('r3: replacing a levelled pin says the level goes',s.J("/Huddle replaces Runner L2/.test($('shopInfo').textContent)&&/Keeps Quick growth, Head start\\. The level goes\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    s(SHOP+";run.rack[1].lv=2;"+huddle+"shopTap(1)");
+    ok('   a levelled pin with no powers: "No powers to keep. The level goes."',s.J("/Huddle replaces Twin L2/.test($('shopInfo').textContent)&&/No powers to keep\\. The level goes\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    s(SHOP+";"+huddle+"shopTap(4)");ok('   a level-1 pin: no level line',s.J("!/level goes/.test($('shopInfo').textContent)"));
+    // level up from your own pin
+    s(SHOP+";sel=4;showShop()");
+    ok('r3: the shop has a copy of your Runner: the Runner\'s card shows Level up $6',s.J("!!$('pinLv')&&/^Level up \\$6$/.test($('pinLv').textContent)&&!$('pinLv').disabled"),s.J("$('pinLv')&&$('pinLv').textContent"));
+    s("$('pinLv').click()");
+    ok('   it picks the copy and opens the same L2 preview; nothing paid yet',s.J("pending&&pending.kind==='pin'&&pending.t==='runner'&&REPL===4&&run.cash===25&&/^Level up \\$6$/.test($('shopRepl').textContent)&&/L2/.test($('shopInfo').textContent)&&run.rack[4].lv!==2"),s.J("[pending&&pending.t,REPL,run.cash]"));
+    s("$('shopRepl').click()");
+    ok('   confirming levels it: L2, $6 paid, the copy sold, and no Level up left on the card',s.J("run.rack[4].lv===2&&run.cash===19&&run.offers.find(o=>o.t==='runner').bought&&sel===4&&!$('pinLv')"),s.J("[run.rack[4].lv,run.cash,!!$('pinLv')]"));
+    s(SHOP+";sel=1;showShop()");ok('   a pin the shop has no copy of (Twin): no Level up',s.J("!$('pinLv')"));
+    s(SHOP+";run.cash=3;sel=4;showShop()");ok('   too little money: Level up shows, turned off',s.J("!!$('pinLv')&&$('pinLv').disabled"));
+    s(SHOP+";pending=run.offers.find(o=>o.t==='runner');showShop()");
+    ok('r3: the copy\'s card says what it does: "Copy of your Runner: levels it up."',s.J("/Copy of your Runner: levels it up\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    s(SHOP+";"+huddle);ok('   (not on a pin you don\'t own)',s.J("!/Copy of your/.test($('shopInfo').textContent)"));
+    // a tap on the level-up arrow over a pin goes to that pin (Ines tapped the arrow and the pin went onto the pin behind it)
+    s(SHOP+";pending=run.offers.find(o=>o.t==='runner');showShop()");
+    const aw=s.J("(()=>{const el=$('shopMap'),a=(el._arw||[]).find(a=>a.i===4);if(!a)return null;const r=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+a.x*ART,clientY:r.top+a.y*ART}));return REPL;})()");
+    ok('r3: a tap on the level-up arrow over the Runner opens the Runner\'s preview',aw===4,aw);
+    // sell asks once
+    s(SHOP+";sel=0;showShop();$('pwSell').click()");
+    ok('r3: Sell asks first: "Sell Spark +$3?" with Sell +$3; nothing sold, Move hidden',s.J("pwOf(run.rack[0]).join()==='spark'&&run.cash===25&&/Sell Spark \\+\\$3\\?/.test($('shopInfo').textContent)&&/^Sell \\+\\$3$/.test($('pwSellOk').textContent)&&!$('pwMove')&&!$('pwSell')"),s.J("[$('shopInfo').textContent,run.cash]"));
+    s("$('shopInfo').querySelector('.x').click()");
+    ok('   × backs out to the pin\'s card: Move and Sell again, nothing sold',s.J("sel===0&&!!$('pwSell')&&!!$('pwMove')&&!$('pwSellOk')&&pwOf(run.rack[0]).join()==='spark'"));
+    s("$('pwSell').click();shopTap(4)");ok('   a tap on another pin drops the question',s.J("sel===4&&!$('pwSellOk')&&!!$('pwSell')"));
+    s("shopTap(0);$('pwSell').click();$('pwSellOk').click()");
+    ok('   confirming sells it once: +$3, the slot free',s.J("pwOf(run.rack[0]).length===0&&run.cash===28"),s.J("[pwOf(run.rack[0]),run.cash]"));
     s(SHOP+";pending=run.offers.find(o=>o.kind==='pin'&&o.t==='runner');showShop();shopTap(4)");
     ok('a copy on its own type: Level up shows its price, nothing paid yet',s.J("REPL===4&&run.cash===25&&/^Level up \\$6$/.test($('shopRepl').textContent)"),s.J("[REPL,run.cash,$('shopRepl')&&$('shopRepl').textContent]"));
     // 2. Move and Sell say what they act on
@@ -42,12 +77,13 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
     ok('a pin with powers: Move and Sell name the picked power, and that power is lit',s.J("/^Move Quick growth \\$1$/.test($('pwMove').textContent)&&/^Sell Quick growth \\+\\$2$/.test($('pwSell').textContent)&&!!document.querySelector('#shopInfo .pwact .bd.on[data-j=\"0\"]')&&/Quick growth/.test(document.querySelector('#shopInfo .pl.on').textContent)"),s.J("[$('pwMove')&&$('pwMove').textContent,$('pwSell')&&$('pwSell').textContent]"));
     s("document.querySelector('#shopInfo .pwact .bd[data-j=\"1\"]').click()");
     ok('   picking the other band switches both buttons and the lit line',s.J("/^Move Head start/.test($('pwMove').textContent)&&/^Sell Head start \\+\\$3$/.test($('pwSell').textContent)&&/Head start/.test(document.querySelector('#shopInfo .pl.on').textContent)"));
-    s("$('pwMove').click();shopTap(2);sel=4;showShop()");
+    s("$('pwMove').click()");ok('r3: while a move waits for its pin, its card shows the next move\'s price: "$1 next $2"',s.J("/\\$1\\s*next \\$2/.test($('shopInfo').querySelector('h3').textContent)"),s.J("$('shopInfo').querySelector('h3').textContent"));
+    s("shopTap(2);sel=4;showShop()");
     ok('   Move\'s rising price shows on the button',s.J("/^Move Quick growth \\$2$/.test($('pwMove').textContent)&&run.rack[2].pw.join()==='head'"),s.J("$('pwMove')&&$('pwMove').textContent"));
     s("sel=1;showShop()");ok('a pin with no powers: no Move, no Sell',s.J("!$('pwMove')&&!$('pwSell')"));
     // 3. Reroll: beside Next game, its price on it
-    ok('Reroll sits in the bottom row beside Next game, out of the Pins row, with its price',s.J("$('shopReroll').parentNode===$('shopNext').parentNode&&!$('shopList').closest('.tray').contains($('shopReroll'))&&/Reroll \\$2/.test($('shopReroll').textContent)"),s.J("$('shopReroll').textContent"));
-    s("$('shopReroll').click()");ok('   its price rises on the button',s.J("/Reroll \\$3/.test($('shopReroll').textContent)&&run.cash===22"),s.J("[$('shopReroll').textContent,run.cash]"));
+    ok('Reroll sits in the bottom row beside Next game, out of the Pins row, with its price',s.J("$('shopReroll').parentNode===$('shopNext').parentNode&&!$('shopList').closest('.tray').contains($('shopReroll'))&&/Reroll\\s*\\$2\\s*next \\$3/.test($('shopReroll').textContent)"),s.J("$('shopReroll').textContent"));
+    s("$('shopReroll').click()");ok('   its price rises on the button, and the next price shows before the tap (r3)',s.J("/Reroll\\s*\\$3\\s*next \\$4/.test($('shopReroll').textContent)&&run.cash===22"),s.J("[$('shopReroll').textContent,run.cash]"));
     // 4. the win card counts up from the target, the bar starts at the target's notch
     s("run.target=40;g.frames.forEach(f=>{f.balls=[];f.marks=[];});g.frames[0].balls=[44];g.mode='over';endGame()");
     ok('the win card\'s count starts at the target, not 0',s.J("+$('winPanel').querySelector('.num').dataset.from===40&&+$('winPanel').querySelector('.num').dataset.count===44&&/--p:90\\.9%/.test(meterWin(44,40,100,700,true))"),s.J("[$('winPanel').querySelector('.num').dataset.from,meterWin(44,40,100,700,true)]"));
@@ -65,19 +101,42 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
     ok('   during that time WON is not up and the card is not hidden',w.J("!$('gameWon').classList.contains('on')&&!$('toast').classList.contains('gone')"));
     w("document.dispatchEvent(window.PointerEvent?new PointerEvent('pointerdown'):new Event('pointerdown'));let t=performance.now()+600;for(let i=0;i<3;i++){t+=40;loop(t);}");
     ok('   a touch moves on to WON at once',w.J("$('gameWon').classList.contains('on')&&$('toast').classList.contains('gone')"));}
-  // 5. the walkthrough: the second-copy line in the first shop, while "Next game when you're ready" is up (Mara, 5 December re-test)
+  // 5. the walkthrough: the second-copy line in the first shop, while a step is up (Mara, 5 December re-test). The "Next game" step is gone since the tour pass
+  // (5 December evening): the first shop's last step is now the pins line, so this runs over that
   {    const f=open('?tutorial=1&new=1');await wait(400);
-    f("run.target=1;g.frames[0].balls=[99];g.frames[0].marks=['9'];endGame();$('winNext').click();if(!$('claw').hidden)$('clawGo').click();run.rack[0].pw=['spark'];run.cash=30;run.bought=true;CO.i=COACHO.findIndex(x=>x.id==='shopnext');CO.shown=null;for(let i=0;i<3;i++)coachStep()");
+    f("run.target=1;g.frames[0].balls=[99];g.frames[0].marks=['9'];endGame();$('winNext').click();if(!$('claw').hidden)$('clawGo').click();run.rack[0].pw=['spark'];run.cash=30;run.bought=true;CO.i=COACHO.findIndex(x=>x.id==='pins');CO.shown=null;for(let i=0;i<3;i++)coachStep()");
     const up=f.J('CO.shown');f("const o={kind:'pow',t:'spark',name:'Spark',cost:5,text:POWERS.spark.text(1)};run.offers.push(o);CO.quiet=performance.now()+5000;pending=o;showShop();for(let i=0;i<3;i++)coachStep()");
-    ok('first shop: a Spark on the rack, a second Spark picked while "Next game" is up: the line shows over "Next game", even just after a tapped step',up==='shopnext'&&f.J('CO.shown')==='dupe'&&f.J("$('coach').querySelector('.ccap p').textContent")==='Sparks on two pins: only one adds to each ball. Twice on one pin, it gets stronger: see its card.',[up,f.J('CO.shown')]);
+    ok('first shop: a Spark on the rack, a second Spark picked while the pins line is up: the line shows over it, even just after a tapped step',up==='pins'&&f.J('CO.shown')==='dupe'&&f.J("$('coach').querySelector('.ccap p').textContent")==='Two Sparks on two pins: only one counts each ball. On one pin, it gets stronger.',[up,f.J('CO.shown')]);
     f("shopTap(5);for(let i=0;i<3;i++)coachStep()");
-    ok('   fitting it moves on, and the first shop\'s own step comes back',f.J("CO.log.includes('dupe')")&&f.J('CO.shown')==='shopnext',f.J('[CO.shown,CO.log.slice(-3)]'));
-    ok('   the strike lines build on game 1\'s "×4 on ball 1"',f.J("/×2\\. On ball\\s1, \\+2 more:\\s×4\\./.test(COACHV.strikeX)&&/On ball\\s1, \\+2 more:\\s×4\\./.test(COACHV.cardS)&&/×4 on ball\\s1/.test(COACHV.cardSX)"));
-    ok('   Spark says plainly that each time it comes back it has a new first ball, and what a second copy does',f.J("/each time it comes back, it has a new first ball/.test(POWERS.spark.text(1))&&/still \\+1 Mult, but its first 2 balls count/.test(POWERS.spark.more)"));}
+    ok('   fitting it moves on, and the first shop\'s own step comes back (the pin card that comes with the buy doesn\'t hold it)',f.J("CO.log.includes('dupe')")&&f.J('CO.shown')==='pins',f.J('[CO.shown,CO.log.slice(-3)]'));
+    ok('   the strike and card lines use the shared Mult sentences (tour pass: no stacked "+1 Mult, ×2 … ×4" chains; ball 1\'s ×4 is in game 1\'s first line)',f.J("/every pin down\\. It scored double its points/.test(COACHV.strikeX)&&/Mult starts at 1; a strike adds 1/.test(COACHV.cardS)&&/score.×N/.test(COACHV.goal)&&!/×2/.test(COACHV.strikeX+COACHV.cardS+COACHV.cardSX)"));
+    ok('   Spark says plainly that each time it comes back it has a new first ball, and what a second copy does',f.J("/^\\+1 Mult if this pin falls on its first ball\\. Each time it comes back, it has a new first ball/.test(POWERS.spark.text(1))&&/Twice on a pin: its first 2 balls/.test(POWERS.spark.more)"));}
   // the score card: what added sits with points × Mult; a cost goes under the line on its own
   {const c=open('?tips=off&len=4');await wait(300);const h=c.J("cardHtml({score:26,pts:13,m:2,notes:['Spark +1 Mult','Rent +5'],cost:4})");
     ok('score card: Rent +5 sits with the bonuses, the −4 on its own line',/<p class="nt"><span class="pt">Spark \+1 Mult<\/span><span class="pt">Rent \+5<\/span><\/p><p><span class="neg">−4<\/span><\/p>/.test(h),h);
     c("g.frames[0].balls=[7];g.frames[0].marks=['7'];g.frames[1].balls=[10];g.frames[1].marks=['X'];g.frame=2;board()");
     ok('frame boxes: a count carries a pin mark, a strike does not',c.J("$('board').children[0].querySelector('span.pn')&&$('board').children[0].textContent==='7'&&!$('board').children[1].querySelector('span.pn')"));}
+  // r3: in headless Chrome (real layout), the × on a picked item's price tag cancels it: the callout's arrow used to sit over it (Owen, Nadia).
+  // Mouse clicks, not touch. Skipped if Chrome or puppeteer is missing.
+  {let puppeteer=null;try{puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');}catch(e){}
+    if(!puppeteer||!fs.existsSync(process.env.CHROME||'/usr/bin/google-chrome'))console.log('skip Chrome checks (no puppeteer or Chrome)');
+    else{const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--allow-file-access-from-files']});
+      for(const [w,h] of [[390,700],[360,600]]){const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2});p.on('pageerror',e=>errs.push(String(e)));
+        await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}});await p.goto('file://'+require('path').join(__dirname,'../labs/advancing-ten-pin/index.html')+'?tips=off&len=4');await wait(400);
+        await p.evaluate(SHOP);await wait(300);
+        for(const t of ['pow','pin','ball']){   // a power, a pin and a ball: the first of each on offer
+          const c=await p.evaluate(t=>{const o=run.offers.find(o=>o.kind===t),b=document.querySelector(`.offer[data-oi="${run.offers.indexOf(o)}"]`),r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};},t);
+          await p.mouse.click(c.x,c.y);await wait(200);
+          const x=await p.evaluate(()=>{const tg=document.querySelector('.offer.pend .c');if(!tg)return null;const r=tg.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,e=document.elementFromPoint(x,y);return{x,y,on:!!e&&tg.contains(e),txt:tg.textContent};},);
+          if(x)await p.mouse.click(x.x,x.y);await wait(200);
+          const st=await p.evaluate(()=>({pending:pending&&pending.t,pick:pick&&pick.t,dim:$('shop').firstElementChild.classList.contains('placing')}));
+          ok(`r3 ${w}x${h}: a picked ${t}: the × on its price tag is on top, and a tap on it cancels the pick`,!!x&&x.on&&x.txt==='×'&&!st.pending&&!st.pick&&!st.dim,{x,st});}
+        // the level-up arrow over the rack Runner, tapped with the mouse
+        await p.evaluate(()=>{pending=run.offers.find(o=>o.t==='runner');showShop();});await wait(200);
+        const a=await p.evaluate(()=>{const el=$('shopMap'),r=el.getBoundingClientRect(),a=el._arw.find(a=>a.i===4);return{x:r.left+a.x*ART,y:r.top+a.y*ART};});
+        await p.mouse.click(a.x,a.y);await wait(200);
+        ok(`r3 ${w}x${h}: a tap on the level-up arrow opens that pin's Level up preview`,await p.evaluate(()=>REPL===4&&!!$('shopRepl')&&/Level up/.test($('shopRepl').textContent)&&run.cash===25));
+        await p.close();}
+      await b.close();}}
   if(errs.length)console.log('page errors:\n'+errs.slice(0,5).join('\n'));
   console.log(`${n} checks, ${fails} failed`+(errs.length?`, ${errs.length} page errors`:''));process.exit(fails?1:0);})();

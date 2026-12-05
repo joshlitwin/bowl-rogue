@@ -1,5 +1,5 @@
 // Moving pins in the shop (3 December): a tap only reads a pin (two taps used to swap them); a drag from one pin onto another swaps them;
-// a bought pin tapped onto a special pin asks Replace first.
+// a bought pin tapped onto a special pin asks Replace first; since 5 December (round 3) a plain pin asks too (Place).
 // Headless Chrome with mouse pointer events at 390x700 and 360x600. Real touch is not exercised; a phone's touch drag is the same pointer events, but check it in hand.
 // usage: node tools/drag-pins-test.js
 const fs=require('fs'),path=require('path');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
@@ -34,6 +34,7 @@ run.rack[0]=Object.assign(newItem('crown'),{pw:[]});run.rack[9]=Object.assign(ne
     await p.evaluate(()=>$('shopRepl').click());await new Promise(r=>setTimeout(r,150));
     ok(`${w}x${h}: Replace puts it there`,await p.evaluate(()=>run.rack[4].t==='huddle'&&!pending));
     await buy('crowd');const plainI=await p.evaluate(()=>run.rack.findIndex(it=>it.t==='plain'));a=await at(plainI);await p.mouse.click(a.x,a.y);await new Promise(r=>setTimeout(r,150));
-    ok(`${w}x${h}: onto a plain pin it goes straight in`,await p.evaluate(i=>run.rack[i].t==='crowd'&&!pending,plainI));
+    // 5 December shop re-test (round 3): a plain pin asks too, Place $N (it used to go straight in)
+    ok(`${w}x${h}: onto a plain pin it asks first (Place), then goes in`,await p.evaluate(i=>run.rack[i].t==='plain'&&REPL===i&&/^Place/.test($('shopRepl').textContent),plainI)&&await p.evaluate(i=>{$('shopRepl').click();return run.rack[i].t==='crowd'&&!pending;},plainI));
     ok(`${w}x${h}: no page errors`,errs.length===0,errs.slice(0,2));await p.close();}
   await b.close();console.log(`\n${n} checks, ${fails} failed`);process.exit(fails?1:0);})();

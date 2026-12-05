@@ -51,7 +51,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
   // per-piece numbers: offered in a shop, bought, games with it in the build and games won; listed at the end of the log
   {const e=open();await wait(250);e("PROG.ps={};run.game=0;run.cash=99;rollOffers()");
     const o=JSON.parse(e("JSON.stringify(run.pinOffers[0])"));ok('a shop counts its offers',e(`PROG.ps['pin:${o.t}'].o===1&&PROG.ps['pow:'+run.powOffers[0].t].o>=1`));
-    e(`pending=run.pinOffers[0];shopTap(3);pending=run.powOffers[0];shopTap(3)`);ok('buying a pin and a power counts both',e(`PROG.ps['pin:${o.t}'].b===1&&PROG.ps['pow:'+run.powOffers[0].t].b===1`));
+    e(`pending=run.pinOffers[0];shopTap(3);$('shopRepl').click();pending=run.powOffers[0];shopTap(3)`);   // a plain pin asks too since 5 December (round 3): Placeok('buying a pin and a power counts both',e(`PROG.ps['pin:${o.t}'].b===1&&PROG.ps['pow:'+run.powOffers[0].t].b===1`));
     e("$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();g.frames[0].balls=[999];endGame()");
     ok('a won game counts for every piece in the build',e(`PROG.ps['pin:${o.t}'].g===1&&PROG.ps['pin:${o.t}'].w===1`));
     e("LOG.push({run:1,game:2,target:85,frame:1,ball:1,net:0});");ok('the log ends with the pieces table',e("/piece,kind,offered,bought,games,won,sold,in_case,prize\\n/.test(logText())&&(x=>logText().includes(pieceName(['pin','"+o.t+"'])+',pin,'+[x.o,x.b,x.g,x.w,x.s||0,x.z||0,x.p||0].join(',')))(PROG.ps['pin:"+o.t+"'])"));
@@ -66,7 +66,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     e("shopTap(4);shopTap(2);$('shopInfo').querySelector('.pwact .bd[data-j=\"0\"]').click();$('pwMove').click();shopTap(7)");
     ok('the power moves and costs $1',e("pwOf(run.rack[2]).join()==='quick'&&pwOf(run.rack[7]).join()==='spark'&&run.cash===19&&run.moves===1"));
     e("shopTap(7);shopTap(2);$('shopInfo').querySelector('.pwact .bd[data-j=\"0\"]').click()");ok('the next move costs $2',e("/\\$2/.test($('pwMove').textContent)"));
-    e("$('pwSell').click()");ok('selling Quick growth pays $2 and frees the slot',e("pwOf(run.rack[2]).length===0&&run.cash===21&&PROG.ps['pow:quick'].s>=1"));
+    e("$('pwSell').click();$('pwSellOk').click()");ok('selling Quick growth (Sell, then its confirm since 5 December, round 3) pays $2 and frees the slot',e("pwOf(run.rack[2]).length===0&&run.cash===21&&PROG.ps['pow:quick'].s>=1"));
     ok('Move costs $1 again after the next game is won (3 December)',e("(()=>{run.moves=3;run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99];endGame();return run.moves===0&&moveCost()===1;})()"));
     ok('the shop log notes both',e("run.seen.some(x=>/^moved Spark from 3 pin to 8 pin \\$1/.test(x))&&run.seen.some(x=>/^sold Quick growth/.test(x))"),e("JSON.stringify(run.seen.slice(-2))"));}
   // game conditions: one per small and big game after the first, drawn when the shop before it opens, shown there and on the lane
