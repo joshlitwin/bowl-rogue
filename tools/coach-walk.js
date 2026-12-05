@@ -46,6 +46,7 @@ var setGood=function(){let b=null,bs=-1e9;for(let t=0;t<60;t++){const L=rnd(),v=
       if(id==='winnext'){await click('#winNext');await wait(400);continue;}
       if(id==='shopnext'){await p.evaluate(()=>{skipAsk=true;});await click('#shopNext');await wait(400);continue;}
       if(id==='claw'){await click('#clawGo');await wait(400);continue;}
+      if(id==='card'){await wait(600);await shot('card-up');await click('#toast');await wait(500);await shot('card-help');continue;}   // the score card: tap it, How a ball scores opens (5 December)
       if(id==='advance'){await wait(1200);await click('#coach .cnext');await wait(250);continue;}
       if(id==='nextball'){await p.evaluate(()=>{NHOLD=true;nextBtn();});await wait(500);await p.evaluate(()=>{NHOLD=false;nextBtn();});continue;}
       await click('#coach .cnext');await wait(250);continue;}

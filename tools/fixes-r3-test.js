@@ -20,7 +20,7 @@ const THROW="g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwB
   const f=open('');await wait(250);f("newRun();saveRun('aim');");const r2=open('',f.store());await wait(300);
   ok('opening a game before its first ball still shows it',r2.J("g.toastT>0"));
   // multiplier notes
-  ok('Spark, Crown, Chain, and Full front add to the ball’s × and say so (+1×); Rent still adds points (+2)',J("(()=>{const src=scoreAdv.toString();return [\"'Spark +'+n+'×'\",\"'Crown +'+n+'×'\",\"'Chain +'+a+'×'\",\"'Full front +'+a+'×'\",\"'Rent +'+r\"].every(x=>src.includes(x));})()"));
+  ok('Spark, Crown, Strike chain and Close strike add to Mult and say so (+1 Mult, 5 December); Rent still adds points (+N)',J("(()=>{const src=scoreAdv.toString();return [\"'Spark +1 Mult'\",\"'Crown +'+b.n+' Mult'\",\"'Strike chain +'+a+' Mult'\",\"'Close strike +'+a+' Mult'\",\"'Rent +'+b.n\"].every(x=>src.includes(x));})()"));
   ok('the Game recap still reads the pieces from those notes',J("(()=>{const w=workOf([{n:60,x:1,m:3,nt:['Crown +2×','Spark +1×','Rent +2']}]);return w.length>=1;})()"),J("workOf([{n:60,x:1,m:3,nt:['Crown +2×','Spark +1×']}]).map(o=>o.id+' '+o.v)"));
   // Tap a pin in game 1
   const t=open('?tips=reset');await wait(300);t("newRun();if(!$('intro').hidden)$('introGo').click();TIPS.seen.advance=1;TIPS.seen.redline=1;TIPS.seen.strike=1;g.frame=1;g.pins.forEach(p=>p.k=Math.min(p.k,2));TIP=null;tipKey='';tipsAim();");

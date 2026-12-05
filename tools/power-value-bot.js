@@ -2,7 +2,7 @@
 // Level-1 games (game 1, no boss, no condition), every ball played (target off), the patient policy of advancing-powers-bot.js
 // (each ball tries LINES random lines and keeps the best mix of points now and growth kept), 60 ms timing spread.
 // Each set is played GAMES times from the same random seeds as the plain rack, so the difference is the set.
-// usage: node tools/power-value-bot.js [games=12] [lines=30] ; SETS=a,b to run some sets only
+// usage: node tools/power-value-bot.js [games=12] [lines=30] ; SETS=a,b to run some sets only; SEEDRS=1 also seeds the game's own random stream (run.rs) per game, so two versions of the game see the same pin returns (5 December)
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');const errs=[];
 const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
@@ -67,6 +67,13 @@ const SETS={
   '1 pin quick+head+lantern':P(0,0,['quick','head','lantern']),
   'pin mirror with 1 pin quick+head+lantern':P(4,'mirror')+P(0,0,['quick','head','lantern']),
   'pin sleeper+shield':P(4,'sleeper',['shield']),
+  // stacking (text audit, 5 December: "only one of each pin and each power counts per ball"): two of a piece on two pins, and levelled single pieces
+  'two sparks (2 pins)':P(4,0,['spark'])+P(1,0,['spark']),'two untouched (2 pins)':P(4,0,['tap'])+P(1,0,['tap']),'two rents (2 pins)':P(4,0,['rent'])+P(1,0,['rent']),
+  'two shields (2 pins)':P(4,0,['shield'])+P(1,0,['shield']),'two bombs (2 pins)':P(4,0,['bomb'])+P(1,0,['bomb']),'two pull backs (2 pins)':P(4,0,['pull'])+P(1,0,['pull']),
+  'two crowns (1 and 2 pins)':P(0,'crown')+P(1,'crown'),'two bumpers':P(4,'peg')+P(1,'peg'),'two sleepers':P(4,'sleeper')+P(1,'sleeper'),'two crowds':P(4,'crowd')+P(1,'crowd'),
+  'two echoes':P(4,'echo')+P(1,'echo'),'two ringers':P(4,'ringer')+P(1,'ringer'),'two kingpins':P(4,'king')+P(9,'king'),
+  'crown L2 (1 pin)':P(0,'crown')+'run.rack[0].lv=2;','kingpin L3':P(4,'king')+'run.rack[4].lv=3;','echo L3':P(4,'echo')+'run.rack[4].lv=3;','ringer L3':P(4,'ringer')+'run.rack[4].lv=3;',
+  'shield+spark (one pin)':P(4,0,['shield','spark']),'kingpin with spark on 10 pin':P(4,'king')+P(9,0,['spark']),
 };
 const COST={quick:4,head:5,spark:5,lantern:5,slow:3,shield:4,bomb:5,rent:4,toll:3,tap:5,pull:4};   // prices since 4 December
 setTimeout(()=>{if(errs.length){console.log(errs.join('\n'));process.exit(1);}
@@ -84,7 +91,7 @@ function pickLine(){const sr=startRange();let best=null;const last=g.frame>=ball
 function throwOne(){const L=pickLine();g.sx=L[0];g.ex=L[1];g.bx=(L[0]+L[1])/2+L[2]/2;fixBend();g.ready=true;
   const n=clamp(gauss()*${SIG}*4*needleHz()/1000,-1,1);g.phase=(1-n)/4;throwBall();let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);
   resolve();let k=0;while(g.mode==='step'&&k++<10)stepAnim(1);}
-function oneGame(seed,set){R0=seed;run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));eval(set);run.gear={};run.game=0;run.cash=0;startGame();run.target=1e9;run.cond=null;
+function oneGame(seed,set){R0=seed;run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));eval(set);run.gear={};run.game=0;run.cash=0;if(${!!process.env.SEEDRS})run.rs=seed>>>0;startGame();run.target=1e9;run.cond=null;
   const c0=run.cash;let b=0;while(g.mode==='aim'&&b++<12)throwOne();return{t:total(),cash:run.cash-c0};}
 `);
 ev('newRun()');if(process.env.TUNE)ev('Object.assign(TUNE,'+process.env.TUNE+')');   // TUNE='{"rentX":1}': try a number
