@@ -52,7 +52,8 @@ var setGood=function(){let b=null,bs=-1e9;for(let t=0;t<60;t++){const L=rnd(),v=
       if(id==='advance'){await wait(1200);await click('#coach .cnext');await wait(250);continue;}
       if(id==='nextball'){await p.evaluate(()=>{NHOLD=true;nextBtn();});await wait(500);await p.evaluate(()=>{NHOLD=false;nextBtn();});continue;}
       await click('#coach .cnext');await wait(250);continue;}
-    // no coach step up: play on
+    // no coach step up: play on (after a moment: a step never shows while a finger is down or just after a touch, 5 December)
+    if(!(await p.evaluate('!CO||!CO.touch||performance.now()-CO.touch>800'))){await wait(200);continue;}
     if(s.sheet==='intro'){await click('#introGo');await wait(300);continue;}
     if(s.sheet==='win'){if(await p.evaluate(()=>since('win')<3.4)){await wait(200);continue;}await click('#winNext');await wait(400);continue;}   // a player reads the card first
     if(s.sheet==='shop'){if(process.env.DUPE&&!(await p.evaluate('!!window.__dupeTried'))){await p.evaluate(()=>{window.__dupeTried=true;const o=[...$('shopPows').querySelectorAll('.offer:not(.got)')].find(b=>{const k=(b.querySelector('[data-k]')||{}).dataset;return k&&run.rack.some(it=>pwOf(it).includes(k.k));});if(o)o.click();});await wait(400);continue;}

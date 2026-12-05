@@ -30,6 +30,8 @@ setTimeout(()=>{const J=s=>JSON.parse(ev('JSON.stringify('+s+')'));
   P('\n## Walkthrough lines (first-time player)\n');
   ev(`try{run.target=run.target||120;}catch(e){}`);
   for(const r of J(`COACH.map(s=>{let t='';try{t=typeof s.say==='function'?s.say():s.say;}catch(e){t='(line built at play time)';}return{id:s.id,t:String(t||'')};})`))P(`- **${r.id}**: ${strip(r.t)}`);
+  P('\n## How a ball scores (tap the score card; items 4 to 6 show once they can happen)\n');
+  J(`howItems(true)`).forEach((x,i)=>P(`${i+1}. ${strip(x).replace(/\u00a0/g,' ')}`));
   P('\n## Lane tips (first time each happens)\n');
   const src=html;const tips=[...src.matchAll(/line:'([^']+)'/g)].map(m=>m[1]).filter(t=>/^[A-Z][a-z]/.test(t));[...new Set(tips)].forEach(t=>P('- '+t));
   P('\n## Short log notes shown on a ball (examples)\n');
