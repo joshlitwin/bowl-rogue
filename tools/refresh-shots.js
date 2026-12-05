@@ -36,6 +36,8 @@ const S={
   'pows-b':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['shield','tap','rent']);showShop();document.querySelectorAll('#shopPows .offer')[2].click();`},
   'pows-c':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['bomb','head','pull']);showShop();document.querySelectorAll('#shopPows .offer')[2].click();`},
   'pows-d':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['quick','head','pull']);showShop();document.querySelectorAll('#shopPows .offer')[1].click();`},
+  // the rack sheet with the new powers on pins, the Pull back pin picked
+  'rack':{js:`run.rack[0]=Object.assign(newItem('plain'),{pw:['pull','rent','tap']});run.rack[4]=Object.assign(newItem('peg'),{pw:['shield','head']});run.rack[5]=Object.assign(newItem('sleeper'),{pw:['quick']});startGame();if(!$('intro').hidden)$('introGo').click();openBuild();`,wait:500},
   // Pull back on the lane: the pin beside it sent back a row
   'pull-lane':{js:`run.rack[4]=Object.assign(newItem('plain'),{pw:['pull']});startGame();if(!$('intro').hidden)$('introGo').click();const pb=g.pins.find(p=>pc(p,'pull'));pb.down=true;g.sim={ball:{gutter:false},pins:g.pins,ev:[]};g.trail=[];g.mode='settle';g.frame=1;resolve();`,wait:520},
   // a ball where two pins bounce off a Bumper: its ring and the ball's × on the lane

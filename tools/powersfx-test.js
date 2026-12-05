@@ -53,10 +53,10 @@ const sec=s=>console.log('\n# '+s);
   T('Plain and Anchor pins knocked down: nothing',[],"rollFx(ballAt([P(0,2,1),P(0,1,1,'anchor')],180),'x').kinds");
 
   sec('The score: queued by resolve() from what scoreAdv paid');
-  T('Rent pin stands, a pin falls: +2 on it; Rent twice on a pin worth 4: +4 (its whole value)',[['rent +2'],['rent +4']],"[ball([P(-3,4,1),P(0,0,1,'rent')],1),ball([P(-3,4,1),P(0,0,4,'plain',['rent','rent'])],1)].map(a=>a.filter(k=>/rent/.test(k)))");
+  T('Rent pin stands, a pin falls: +4 on it (at least +4 a copy); Rent twice on a pin worth 4: +8',[['rent +4'],['rent +8']],"[ball([P(-3,4,1),P(0,0,1,'rent')],1),ball([P(-3,4,1),P(0,0,4,'plain',['rent','rent'])],1)].map(a=>a.filter(k=>/rent/.test(k)))");
   T('Rent pin stands, nothing falls: nothing',[],"ball([P(0,0,1,'rent')],0)");
-  T('Rent three times on two pins worth 4: each shows +6 (1½ times its value)',['rent +6','rent +6'],"ball([P(-3,4,1),P(0,0,4,'plain',['rent','rent','rent']),P(2,0,4,'plain',['rent','rent','rent'])],1).filter(k=>/rent/.test(k))");
-  T('Five Rent pins: two pay (+2 each, since 4 December), each shows its number',['rent +2','rent +2'],"ball([P(-3,4,1),P(-3,0,1,'rent'),P(-1,0,1,'rent'),P(1,0,1,'rent'),P(3,0,1,'rent'),P(0,1,1,'rent')],1).filter(k=>/rent/.test(k))");
+  T('Rent three times on two pins worth 4: each shows +12 (at least +12)',['rent +12','rent +12'],"ball([P(-3,4,1),P(0,0,4,'plain',['rent','rent','rent']),P(2,0,4,'plain',['rent','rent','rent'])],1).filter(k=>/rent/.test(k))");
+  T('Five Rent pins: two pay (+4 each, since 4 December), each shows its number',['rent +4','rent +4'],"ball([P(-3,4,1),P(-3,0,1,'rent'),P(-1,0,1,'rent'),P(1,0,1,'rent'),P(3,0,1,'rent'),P(0,1,1,'rent')],1).filter(k=>/rent/.test(k))");
   T('Crowd pin with three others standing, a pin falls: +3 and three ticks',['crowd +3','tick','tick','tick'],"ball([P(-3,4,1),P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1),A()],1)");
   T('Crowd pin, nothing falls: nothing',[],"ball([P(0,0,1,'crowd'),P(2,0,1)],0)");
   T('Crown on the front row, a strike: the crown and the ball\'s ×3',['crown x3'],"ball([P(0,4,2,'crown'),P(2,2,2)],2)");
@@ -68,7 +68,7 @@ const sec=s=>console.log('\n# '+s);
   T('Untouched (was Tap) standing while five fall: the ring and ×2',['tap x2'],"ball([P(-3,4,1),P(-1,4,1),P(1,4,1),P(3,4,1),P(0,3,1),P(0,0,8,'anchor',['tap'])],5)");
   T('Tap with two pins left standing: nothing',[],"ball([P(-3,4,4),P(0,0,8,'anchor',['tap']),A()],1)");
   T('Pin quota (fewer than 3 down scores nothing): Rent, Crowd and Tap show nothing',[[],[]],"(()=>{BOSS=Object.assign({},BOSSES.quota);const a=ball([P(-3,4,1),P(0,0,1,'rent'),P(2,0,1,'crowd'),A()],1).filter(k=>!/slow|lit|quick/.test(k)),b=ball([P(-3,4,4),P(0,0,8,'anchor',['tap'])],1);clean();return [a,b];})()");
-  T('One effect per pin: a Crowd pin worth 4 with Rent shows one number, the two added (+2 and +2)',['rent +4','tick','tick'],"ball([P(-3,4,1),P(0,0,4,'crowd',['rent']),P(2,0,1,'anchor'),P(-2,0,1,'anchor')],1)");
+  T('One effect per pin: a Crowd pin worth 4 with Rent shows one number, the two added (+4 and +2)',['rent +6','tick','tick'],"ball([P(-3,4,1),P(0,0,4,'crowd',['rent']),P(2,0,1,'anchor'),P(-2,0,1,'anchor')],1)");
 
   sec('The advance: queued by resolve() from the old board and the new');
   T('Lantern beside a pin: its halo, and the pin it sped up glows once',['lantern','lit'],"ball([P(-3,4,1),P(0,0,1,'anchor',['lantern']),P(1,1,1,'anchor'),A()],1)");
