@@ -24,6 +24,16 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
+## 5 December, afternoon: the walkthrough teaches Mult (merged)
+- **The walkthrough teaches Mult as each rule comes up** (`docs/design/tutorial/mult-update.md`): the strike sum, the ×4 strike on ball 1, Growth, one of each per ball, and the Mult 6 stop.
+- **Five new players played it live** (`docs/playtests/2026-12-05-mult-tutorial/`). Their findings were fixed (`docs/design/tutorial/mult-fixes.md`):
+  - How a ball scores is down to three items.
+  - ×4 is taught on game 1's first line, and the X×4 box can be tapped.
+  - Frame boxes and the score bar answer a tap, and the score card stays until the next touch.
+  - No step swallows a tap.
+  - Advance, the red line and scoring are one box on ball 2.
+- **Open for Josh:** the boss intro still follows the second shop's bosses line closely (the Balatro player skipped the tour there). A re-test of the fixed tour hasn't been run.
+
 ## 5 December: text audit and the Mult build (merged)
 Audit: `docs/design/text-audit/README.md` (a writing team and two rounds of blind new players; 22 lines were wrong against the code). Josh's picks (10:03): **Mult** notation (a Balatro homage); the design fixes, with balance retested; rename the gear that misused bowling words. Built (`docs/design/text-audit/built.md`):
 - Every rule line in Mult wording. Growth is its own stat ("Growth +1 (2 → 3)"). The score card shows `points × Mult` and opens "How a ball scores" when tapped.
