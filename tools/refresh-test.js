@@ -24,11 +24,11 @@ const sec=s=>console.log('\n# '+s);
 
   sec('Bumper pin (key peg)');
   ok('a pin bouncing off it (hard enough to fell a plain pin): it stands, and the pin is counted',{stand:true,bump:1},J(`(()=>{clean();const b=P(0,2,1,'peg');const r=slide(b,[],600,1);return{stand:!b.down,bump:(b.bump||[]).length};})()`));
-  ok('scored: one pin bounced: +1× (a ball of ×2)',{m:2,note:true},J(`(()=>{clean();const b=P(0,2,1,'peg');b.bump=[P(1,1,1)];const r=sc([P(1,1,1)],[b,A()]);return{m:r.m,note:r.notes.includes('Bumper +1×')};})()`));
+  ok('scored: one pin bounced: +1 Mult (a ball of ×2)',{m:2,note:true},J(`(()=>{clean();const b=P(0,2,1,'peg');b.bump=[P(1,1,1)];const r=sc([P(1,1,1)],[b,A()]);return{m:r.m,note:r.notes.includes('Bumper +1 Mult')};})()`));
   ok('three pins bounced: +2× (the cap); level 2: +3×; level 3: +4× with four',[3,4,5],J(`(()=>{clean();const out=[];for(const [lv,k] of [[1,3],[2,3],[3,4]]){const b=P(0,2,1,'peg',[],null,lv);b.bump=Array.from({length:k},()=>P(1,1,1));out.push(sc([P(1,1,1)],[b,A()]).m);}return out;})()`));
   ok('the ball knocks it down: no bounce, no ×',1,J(`(()=>{clean();const b=P(0,2,1,'peg');return sc([b],[A()]).m;})()`));
   ok('a ball where pins bounced off it queues its ring with the ball’s ×, in its colour',true,J(`(()=>{clean();const b=P(0,2,1,'peg'),f=P(1,1,1);b.bump=[f];ball([f,b,A()],1);return true;})()`)&&J(`(()=>{clean();const b=P(0,2,1,'peg'),f=P(1,1,1);b.bump=[f];const k=ball([f,b,A()],1);return k.includes('tap x2');})()`));
-  ok('its text names the bounce and the cap; the name is Bumper pin',[true,'Bumper pin'],J(`[/bounces off it: \\+1×, up to \\+2×/.test(PINS.peg.text(1)),PINS.peg.name]`));
+  ok('its text names the bounce and the cap; the name is Bumper pin',[true,'Bumper pin'],J(`[/bounces off it: \\+1 Mult, up to \\+2\\./.test(PINS.peg.text(1)),PINS.peg.name]`));
 
   sec('Huddle hub');
   ok('falls with two pins next to it: nothing (late 4 December: it needs 3)',1,J(`(()=>{clean();const h=P(0,2,1,'huddle'),a=P(-1,2,1),b=P(1,2,1);return sc([h,a,b],[A()]).m;})()`));
@@ -46,7 +46,7 @@ const sec=s=>console.log('\n# '+s);
   ok('Fuse crossing after a gutter ball: no Fuse note; after a hit: Fuse',[false,true],J(`(()=>{clean();const r=[];for(const d of [0,1]){const f=P(0,LK(),4,'fuse'),x=P(-3,0,1),a=P(3,0,8);g.frame=1;g.pins=[x,f,a];if(d)x.down=true;g.sim={ball:{gutter:!d},pins:g.pins,ev:[]};g.trail=[];g.mode='settle';resolve();r.push((g.frames[g.frame-1]||{nt:[]}).nt.includes('Fuse'));let i=0;while(g.mode==='step'&&i++<10)stepAnim(1);}return r;})()`));
 
   sec('Shield: a paid save');
-  ok('the ball hits a Shield pin worth 8 dead centre: it stands, the ball scores three times its 8, and the ball is ×2',{stand:true,pts:24,note:true},J(`(()=>{clean();const sp=P(0,2,8,'plain',['shield']);const s=newSim([sp,A()],makePath(180,180,0),1,0);run1(s);const F=s.pins.filter(p=>p.down),L=s.pins.filter(p=>!p.down);const r=scoreAdv(F,L,{},{ball:3,max:10});return{stand:!sp.down,pts:r.pts,note:r.notes.includes('Shield +24')&&r.notes.includes('Shield +1×')&&r.m===2};})()`));
+  ok('the ball hits a Shield pin worth 8 dead centre: it stands, the ball scores three times its 8, and the ball is ×2',{stand:true,pts:24,note:true},J(`(()=>{clean();const sp=P(0,2,8,'plain',['shield']);const s=newSim([sp,A()],makePath(180,180,0),1,0);run1(s);const F=s.pins.filter(p=>p.down),L=s.pins.filter(p=>!p.down);const r=scoreAdv(F,L,{},{ball:3,max:10});return{stand:!sp.down,pts:r.pts,note:r.notes.includes('Shield +24')&&r.notes.includes('Shield +1 Mult')&&r.m===2};})()`));
   ok('a save shows its number on the pin (three times 8)',true,J(`(()=>{clean();const sp=P(0,2,8,'plain',['shield']);sp.saved=1;return ball([P(-3,4,1),sp,A()],1).includes('crowd +24');})()`));
   ok('Single count: a save pays nothing',0,J(`(()=>{clean();BOSS=Object.assign({},BOSSES.single);const sp=P(0,2,8,'plain',['shield']);sp.saved=1;const r=sc([],[sp,A()]);clean();return r.pts;})()`));
   sec('Bomb: the blast scores twice');
@@ -76,7 +76,7 @@ const sec=s=>console.log('\n# '+s);
   ok('Trophy: a strike in a game adds 1 to it',1,J(`(()=>{clean();const it={t:'trophy',lv:1,pw:[]};run.rack[8]=it;famAfter([],{strike:true,notes:[]});const x=it.xp;run.rack[8]=newItem('plain');return x;})()`));
   ok('every new pin is sold in the main game, has its material and a level text',true,J(`['target','landslide','fading','savings','trophy'].every(k=>pinSold(k)&&POWN[k]&&PMAT[POWN[k]]&&LVTXT[k]&&PINS[k].fam)`));
   sec('Open roof (gear)');
-  ok('the lab ceiling: ×6 without it, ×7 with it (two Sparks, two Untouched, Front line, a Huddle with three beside it)',[6,7],J(`(()=>{clean();const F=()=>[P(-3,4,1,'plain',['spark']),P(3,4,1,'plain',['spark']),P(-1,4,1),P(1,4,1),P(0,3,1,'huddle'),P(0,2,1)],L=()=>[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap'])];return[sc(F(),L(),{},{frontline:true}).m,sc(F(),L(),{},{frontline:true,roof:true}).m];})()`));
+  ok('the Mult 6 stop: ×6 without Open roof, ×7 with it (a Spark, an Untouched, Row sweep, a level-3 Huddle with three beside it; one of each counts since 5 December)',[6,7],J(`(()=>{clean();const F=()=>{const h=P(0,3,1,'huddle');h.item.lv=3;return [P(-3,4,1,'plain',['spark']),P(3,4,1,'plain',['spark']),P(-1,4,1),P(1,4,1),h,P(0,2,1)];},L=()=>[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap'])];return[sc(F(),L(),{},{frontline:true}).m,sc(F(),L(),{},{frontline:true,roof:true}).m];})()`));
   ok('it is rare: offered in about a third of the shops it could be in',true,J(`(()=>{let n=0;const N=3000;for(let i=0;i<N;i++){run.gearOffer=null;run.gear={};rollOffers();if(run.gearOffer&&run.gearOffer.t==='roof')n++;}const all=Object.keys(GEAR).filter(k=>gearFree(k)).length;const r=n/N*all;return r>.2&&r<.6;})()`));
   ok('it is on the shop track, has its drawing, costs $10',[true,true,10],J(`[TRACK.some(t=>t[0]==='gear'&&t[1]==='roof'),GEARART.has('roof')||GEARBOLD.has('roof'),GEAR.roof.cost]`));
 

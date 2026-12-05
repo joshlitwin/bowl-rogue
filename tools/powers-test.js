@@ -79,8 +79,8 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Crown on row 3, strike: ×3',3,J("sc([P(0,3,2,'crown'),P(1,2,2)],[]).m"));
   ok('Crown on row 4, strike: ×3, score (2+2)×3 = 12',[3,12],J("(r=>[r.m,r.score])(sc([P(0,4,2,'crown'),P(1,2,2)],[]))"));
   ok('Crown on row 2, strike: ×2',2,J("sc([P(0,2,2,'crown'),P(1,3,2)],[]).m"));
-  ok('Two Crowns on the front two rows, strike: ×4',4,J("sc([P(0,3,2,'crown'),P(1,4,2,'crown')],[]).m"));
-  ok('Three Crowns there, strike: still ×4',4,J("sc([P(0,3,2,'crown'),P(1,4,2,'crown'),P(-1,4,2,'crown')],[]).m"));
+  ok('Two Crowns on the front two rows, strike: ×3 (one Crown counts a ball, since 5 December)',3,J("sc([P(0,3,2,'crown'),P(1,4,2,'crown')],[]).m"));
+  ok('Three Crowns there, strike: still ×3',3,J("sc([P(0,3,2,'crown'),P(1,4,2,'crown'),P(-1,4,2,'crown')],[]).m"));
   ok('Crown knocked down but a pin left standing: ×1',1,J("sc([P(0,4,2,'crown')],[P(2,0,1)]).m"));
 
   sec('Rent pin: "+2 points each ball that knocks pins down while it stands. Never grows. Breaking through costs nothing."');
@@ -90,7 +90,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Rent pin never grows: worth 1 after three balls',[1,1,1],J("vals([P(0,0,1,'rent')],3)"));
   ok('Rent pin breaking through costs 0',[['broke',0]],J("track([P(0,4,1,'rent')],1)"));
   ok('Rent pin beside a Lantern still never grows',[1],J("vals([P(0,0,1,'rent'),P(1,1,1,'anchor',['lantern'])],1)"),'text');
-  ok('Five Rent pins standing: +10, not +25 (two Rent pins pay a ball at most, since 4 December)',1+10,J("sc([P(0,4,1)],[-2,-1,0,1,2].map(c=>P(c,Math.abs(c)%2,1,'rent'))).score"));
+  ok('Five Rent pins standing: +5, not +25 (one Rent pin counts a ball, since 5 December)',1+5,J("sc([P(0,4,1)],[-2,-1,0,1,2].map(c=>P(c,Math.abs(c)%2,1,'rent'))).score"));
 
   sec('Crowd pin: "... +1 per other pin standing, up to +6. Only one Crowd pays a ball."');
   ok('Crowd and three others standing, a pin worth 1 falls: 1 + 3',4,J("sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1),P(1,1,1)]).score"));
@@ -110,8 +110,8 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Spark pin, first ball up, strike: ×3',3,J("sc([P(0,2,4,'spark')],[]).m"));
   ok('Spark pin that has stood one ball: ×1',1,J("sc([P(0,2,4,'spark',[],{b:1})],[P(2,0,1)]).m"));
   ok('Spark pin: after standing one ball (the page\'s advance) it is spent; knocked down and back, it is live again',[1,0],J("(()=>{const s=P(0,0,1,'spark'),st=advance([s],[],null,1,{gear:{}}),st2=advance([],[st.kept[0]],null,2,{gear:{}});return [st.kept[0].b,st2.fresh[0].b];})()"));
-  ok('Two fresh Sparks in one ball, a pin left: ×3',3,J("sc([P(0,2,1,'spark'),P(2,2,1,'spark')],[P(2,0,1)]).m"));
-  ok('Three fresh Sparks in one ball: still ×3 (more count as two)',3,J("sc([P(0,2,1,'spark'),P(2,2,1,'spark'),P(-2,2,1,'spark')],[P(2,0,1)]).m"));
+  ok('Two fresh Sparks in one ball, a pin left: ×2 (one Spark counts, since 5 December)',2,J("sc([P(0,2,1,'spark'),P(2,2,1,'spark')],[P(2,0,1)]).m"));
+  ok('Three fresh Sparks in one ball: still ×2',2,J("sc([P(0,2,1,'spark'),P(2,2,1,'spark'),P(-2,2,1,'spark')],[P(2,0,1)]).m"));
 
   sec('Shield pin: "Stands through one ball that would knock it down. Resets each time it’s knocked down and returns."');
   // the rule (29 Nov): a hit is a ball. The first knock of a ball takes one shield and the pin then stands for the rest of that ball
@@ -157,7 +157,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Spark twice on one pin is still one Spark: ×2, not ×3',2,J("sc([P(0,2,4,'plain',['spark','spark'])],[P(2,0,1)]).m"));
   ok('Spark power on a Spark pin, first ball up: ×2 (one pin, one Spark)',2,J("sc([P(0,2,4,'spark',['spark'])],[P(2,0,1)]).m"));
   ok('Spark power on a Spark pin, second ball up: spent, as both lines say "first ball up"',1,J("sc([P(0,2,4,'spark',['spark'],{b:1})],[P(2,0,1)]).m"));
-  ok('A Spark pin and a pin with the Spark power, both fresh, a pin left: ×3; with a third: still ×3',[3,3],J("[sc([P(0,2,1,'spark'),P(2,2,1,'plain',['spark'])],[P(2,0,1)]).m,sc([P(0,2,1,'spark'),P(2,2,1,'plain',['spark']),P(-2,2,1,'plain',['spark'])],[P(2,0,1)]).m]"));
+  ok('A Spark pin and a pin with the Spark power, both fresh, a pin left: ×2; with a third: still ×2 (one Spark counts)',[2,2],J("[sc([P(0,2,1,'spark'),P(2,2,1,'plain',['spark'])],[P(2,0,1)]).m,sc([P(0,2,1,'spark'),P(2,2,1,'plain',['spark']),P(-2,2,1,'plain',['spark'])],[P(2,0,1)]).m]"));
 
   sec('Lantern: "While it stands, pins next to it grow one step faster: ×2 becomes ×3." More on a pin: reaches further');
   // the Lantern sits on an Anchor at (0,2); neighbours on Anchors too so nothing moves: (1,3) is 69 away, (3,2) 104, (0,0) 120, (4-1,... ) see each check
@@ -192,18 +192,18 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   // 29 Nov: the reach stayed (75, 100, 125) and the words changed from "up to" to "under", so these four checks now read the card and the lane together
   ok('Bomb once: pins next to it (60 and 69 away) fall; a pin 91 away stands',[1,1,1,0],J("dn(drop([P(0,2,1,'plain',['bomb']),P(1,3,1),P(0,1,1),P(2,3,1)]))"));
   ok('Bomb twice: a pin 91 away falls',[1,1],J("dn(drop([P(0,2,1,'plain',['bomb','bomb']),P(2,3,1)]))"));
-  ok('Bomb twice: the card reads "pins under 1½ spaces away", so a pin exactly 1½ spaces along its row (three columns, 104 away) stands',[true,[1,0]],J("[/pins under 1½ spaces away fall too/.test(POWERS.bomb.text(2)),dn(drop([P(0,2,1,'plain',['bomb','bomb']),P(3,2,1)]))]"),'text');
+  ok('Bomb twice: the card reads "pins within 1½ spaces", so a pin three columns along its row (104 away, under 1½ spaces) falls (5 December: the same reach as every pin)',[true,[1,1]],J("[/pins within 1½ spaces fall too/.test(POWERS.bomb.text(2)),dn(drop([P(0,2,1,'plain',['bomb','bomb']),P(3,2,1)]))]"),'text');
   ok('Bomb three times: pins 104, 120 and 125 away fall',[1,1,1,1],J("dn(drop([P(0,2,1,'plain',['bomb','bomb','bomb']),P(3,2,1),P(0,0,1),P(-1,4,1)]))"));
-  ok('Bomb three times: the card reads "pins under 2 spaces away", so a pin exactly 2 spaces along its row (four columns, 138 away) stands',[true,[1,0]],J("[/pins under 2 spaces away fall too/.test(POWERS.bomb.text(3)),dn(drop([P(-2,2,1,'plain',['bomb','bomb','bomb']),P(2,2,1)]))]"),'text');
-  ok('Bomb power on a Bomb pin: the card line reads "Bomb + the pin: ... pins under 1½ spaces away", so a pin 91 away falls',[true,[1,1]],J("[/Bomb \\+ the pin:<\\/b> When it falls, pins under 1½ spaces away fall too/.test(pwText2({t:'bomb',lv:1,pw:['bomb']})),dn(drop([P(0,2,1,'bomb',['bomb']),P(2,3,1)]))]"),'text');
+  ok('Bomb three times: the card reads "pins within 2 spaces", so a pin four columns along its row (138 away, under 2 spaces) falls',[true,[1,1]],J("[/pins within 2 spaces fall too/.test(POWERS.bomb.text(3)),dn(drop([P(-2,2,1,'plain',['bomb','bomb','bomb']),P(2,2,1)]))]"),'text');
+  ok('Bomb power on a Bomb pin: the card line reads "Bomb + the pin: ... pins within 1½ spaces", so a pin 91 away falls',[true,[1,1]],J("[/Bomb \\+ the pin:<\\/b> When it falls, pins within 1½ spaces fall too/.test(pwText2({t:'bomb',lv:1,pw:['bomb']})),dn(drop([P(0,2,1,'bomb',['bomb']),P(2,3,1)]))]"),'text');
   ok('Bomb: with a Shield on the same pin, the first hit sets nothing off',[0,0],J("dn(bump([P(0,2,1,'plain',['bomb','shield']),P(1,3,1)],200))"));
   ok('Bomb: Bolted rack pins are not taken down by it',[1,0],J("(()=>{BOSS=BOSSES.bolted;const r=dn(drop([P(0,2,1,'plain',['bomb']),P(1,3,1)]));clean();return r;})()"));
 
   sec('Rent (power): "+2 points each ball that knocks pins down while it stands." Twice +4, three times +6; all Rent at most +8 a ball');
   ok('Rent once, twice, three times on a standing pin worth 8, a pin worth 1 falls: +5, +10, +15 (half its value a copy, at least +5 a copy, since 4 December)',[6,11,16],J("[1,2,3].map(n=>sc([P(0,4,1)],[P(0,0,8,'plain',Array(n).fill('rent'))]).score)"));
   ok('Rent power on a Rent pin: +10 (two copies, at least +10)',11,J("sc([P(0,4,1)],[P(0,0,1,'rent',['rent'])]).score"));
-  ok('Rent on three pins worth 8, 16 and 4: the two best pay (8 + 5), the third not',1+13,J("sc([P(0,4,1)],[P(0,0,8,'plain',['rent']),P(2,0,16,'plain',['rent']),P(-2,0,4,'plain',['rent'])]).score"));
-  ok('Rent pin with three Rent powers (four copies: +20) and another Rent pin (+5): +25',26,J("sc([P(0,4,1)],[P(0,0,1,'rent',['rent','rent','rent']),P(2,0,1,'rent')]).score"));
+  ok('Rent on three pins worth 8, 16 and 4: the best counts (+8), the others not (one Rent pin counts, since 5 December)',1+8,J("sc([P(0,4,1)],[P(0,0,8,'plain',['rent']),P(2,0,16,'plain',['rent']),P(-2,0,4,'plain',['rent'])]).score"));
+  ok('Rent pin with three Rent powers (four copies: +20) and another Rent pin (+5): +20, the best one',21,J("sc([P(0,4,1)],[P(0,0,1,'rent',['rent','rent','rent']),P(2,0,1,'rent')]).score"));
   ok('Rent: nothing falls, nothing paid',0,J("sc([],[P(0,0,1,'plain',['rent','rent'])]).score"));
   ok('Rent power: the pin still grows (only the Rent pin never grows)',[2],J("vals([P(0,0,1,'plain',['rent'])],1)"));
   ok('Rent is added to the points before the ball\'s ×: a live Spark worth 4 falls, Rent +5 stands: (4+5)×2 = 18 (Rent is points before the ×)',18,J("sc([P(0,2,4,'spark')],[P(0,0,1,'rent')]).score"));
@@ -227,17 +227,17 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ev("var F5=()=>[P(-3,4,1),P(-1,4,1),P(1,4,1),P(3,4,1),P(0,3,1)]");
   ok('Untouched standing while 5 fall: ×2; while 4 fall: ×1',[2,1],J("[sc(F5(),[P(2,1,8,'plain',['tap'])]).m,sc(F5().slice(0,4),[P(2,1,8,'plain',['tap'])]).m]"));
   ok('Untouched twice: 4 fall is enough; three times: 3',[2,2,1],J("[sc(F5().slice(0,4),[P(2,1,8,'plain',['tap','tap'])]).m,sc(F5().slice(0,3),[P(2,1,8,'plain',['tap','tap','tap'])]).m,sc(F5().slice(0,2),[P(2,1,8,'plain',['tap','tap','tap'])]).m]"));
-  ok('Three Untouched pins standing while 5 fall: +2× (two count)',3,J("sc(F5(),[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap']),P(0,0,8,'plain',['tap'])]).m"));
+  ok('Three Untouched pins standing while 5 fall: +1 Mult (one counts, since 5 December)',2,J("sc(F5(),[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap']),P(0,0,8,'plain',['tap'])]).m"));
   ok('Untouched knocked down itself: ×1',1,J("sc(F5().concat([P(2,1,8,'plain',['tap'])]),[P(-2,1,1)]).m"));
 
   // ================= stacking, caps, bosses =================
   sec('Stacking and caps');
   ok('No pin past 64 with Quick growth: Quick growth ×3 beside two Lanterns, worth 16: 64',[64],J("vals([P(0,2,16,'anchor',['quick','quick','quick']),P(-1,1,1,'anchor',['lantern']),P(1,3,1,'anchor',['lantern'])],1)"));
   ok('Head start ×2 (8) with Quick growth: 8, 24, 64 (72 held to 64)',[24,64],J("vals([P(0,0,8,'plain',['head','head','head'].slice(0,2).concat('quick'))],2)"));
-  ok('Strike with two Crowns on the front rows and two fresh Sparks: ×2 +2 +2 = ×6',6,J("sc([P(0,3,2,'crown',['spark']),P(1,4,2,'crown',['spark'])],[]).m"));
-  ok('Kingpin\'s flat payout is not multiplied: Kingpin (fresh Spark on it) alone down, 8 standing: 1×2 + 8 = 10',10,J("sc([P(0,2,1,'king',['spark'])],[P(2,0,8)]).score"));
+  ok('Strike with two Crowns on the front rows and two fresh Sparks: ×2 +1 (one Crown) +1 (one Spark) = ×4',4,J("sc([P(0,3,2,'crown',['spark']),P(1,4,2,'crown',['spark'])],[]).m"));
+  ok('Kingpin\'s payout is points before Mult (5 December): Kingpin (fresh Spark on it) alone down, 8 standing: (1 + 8)×2 = 18',18,J("sc([P(0,2,1,'king',['spark'])],[P(2,0,8)]).score"));
   ok('Untouched + a fresh Spark among the five: ×1 +1 +1 = ×3',3,J("sc(F5().slice(0,4).concat([P(0,2,4,'plain',['spark'])]),[P(2,1,8,'plain',['tap'])]).m"));
-  ok('Lab multipliers stop at ×6: two Sparks, two Untouched, Front line and a Huddle hub (×8 by the count): ×6',6,J("sc([P(-3,4,1,'plain',['spark']),P(3,4,1,'plain',['spark']),P(-1,4,1),P(1,4,1),P(0,3,1,'huddle')],[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap'])],{frontline:true}).m"));
+  ok('Pieces stop at Mult 6: a Spark, an Untouched, Row sweep, a level-3 Huddle hub and a level-3 Target (×10 by the count): ×6',6,J("(()=>{const h=P(0,3,1,'huddle'),t=P(-3,4,1,'target',['spark']);h.item.lv=3;t.item.lv=3;t.by='ball';t.ord=1;return sc([t,P(3,4,1),P(-1,4,1),P(1,4,1),h],[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap'])],{frontline:true}).m;})()"));
   ok('A lab multiplier never lowers a ball: Strike night strike, two Crowns, two fresh Sparks is ×7; with Split pick (×2) as well it is at least ×7',true,J("(()=>{run.cond='strike';const F=()=>[P(-3,4,1,'crown',['spark']),P(3,4,1,'crown',['spark'])],a=sc(F(),[]).m,b=sc(F(),[],{split:true}).m;clean();return b>=a;})()"));
   console.log('     measured: '+ev("(()=>{run.cond='strike';const F=()=>[P(-3,4,1,'crown',['spark']),P(3,4,1,'crown',['spark'])],a=sc(F(),[]).m,b=sc(F(),[],{split:true}).m;clean();return 'without Split pick ×'+a+', with it ×'+b;})()"));
 
@@ -252,7 +252,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ev("var flat=f=>{BOSS=BOSSES.flat;const r=f();clean();return r;}");
   ok('Flat rate: a strike of 4 + 4 is ×1.5 = 12',[1.5,12],J("flat(()=>(r=>[r.m,r.score])(sc([P(0,2,4),P(1,1,4)],[])))"));
   ok('Flat rate: a fresh Spark is ×1.5; a Spark strike (×3) is ×2',[1.5,2],J("flat(()=>[sc([P(0,2,4,'spark')],[P(2,0,1)]).m,sc([P(0,2,4,'spark')],[]).m])"));
-  ok('Flat rate: a Crown strike (×3) is ×2; two Crowns (×4) ×2.5',[2,2.5],J("flat(()=>[sc([P(0,4,4,'crown')],[]).m,sc([P(0,4,4,'crown'),P(2,4,4,'crown')],[]).m])"));
+  ok('Flat rate: a Crown strike (×3) is ×2; two Crowns (×3, one counts) ×2',[2,2],J("flat(()=>[sc([P(0,4,4,'crown')],[]).m,sc([P(0,4,4,'crown'),P(2,4,4,'crown')],[]).m])"));
   ok('Flat rate: Untouched (×2) is ×1.5',1.5,J("flat(()=>sc(F5(),[P(2,1,8,'plain',['tap'])]).m)"));
   ok('Flat rate: Rent, Crowd and Kingpin are not multipliers and pay in full: 1+5, 1+2, 1+8',[6,3,9],J("flat(()=>[sc([P(0,4,1)],[P(0,0,1,'rent')]).score,sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1)]).score,sc([P(0,2,1,'king')],[P(2,0,8)]).score])"));
 

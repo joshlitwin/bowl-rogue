@@ -17,7 +17,7 @@ setTimeout(()=>{
   // the rules
   ok('Gutter fine: a ball that knocks nothing down costs 20',ev("(B('fine'),(()=>{const r=sc([],[P(0,1,8)],{gutter:true});B();return r.score===-20&&r.notes.includes('Gutter fine −20');})())"));
   ok('Gutter fine: a ball that knocks pins down pays as usual',ev("(B('fine'),(()=>{const r=sc([P(0,1,8)],[P(1,1,2)]);B();return r.score===8;})())"));
-  ok('Low ceiling: a strike with two Crowns at the front is ×3, not ×4',ev("(()=>{const F=()=>[P(0,4,4,'crown'),P(1,4,4,'crown')];B();const a=sc(F(),[]).m;B('ceil');const b=sc(F(),[]);B();return a>3&&b.m===3&&b.notes.includes('Low ceiling ×3');})()"));
+  ok('Low ceiling: a strike with a level-2 Crown at the front is ×3, not ×4',ev("(()=>{const F=()=>{const c=P(0,4,4,'crown');c.item.lv=2;return [c,P(1,4,4)];};B();const a=sc(F(),[]).m;B('ceil');const b=sc(F(),[]);B();return a>3&&b.m===3&&b.notes.includes('Low ceiling: Mult 3');})()"));
   ok('Single count: an Echo adds nothing; the pins score their own values',ev("(()=>{const F=()=>[P(0,1,8,'echo'),P(1,1,8)],L=()=>[P(3,0,2)];B();const a=sc(F(),L()).score;B('single');const b=sc(F(),L());B();return a>16&&b.score===16&&b.notes.includes('Single count')&&!b.notes.some(x=>/^Echo/.test(x));})()"));
   ok('Single count: Rent on standing pins adds nothing',ev("(()=>{B('single');const r=sc([P(0,1,4)],[P(1,1,2,'rent')]);B();return r.score===4;})()"));
   ok('Steep toll: a break-through costs three times its value',ev("(()=>{B();const a=as([P(0,4,8)]).cost;B('steep');const b=as([P(0,4,8)]).cost;B();return a===8&&b===24;})()"));
