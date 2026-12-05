@@ -24,12 +24,20 @@ var clawRun=function(n){for(let i=0;i<n;i++)clawStep(.016);clawDraw();};
 var toGame4=function(){run.bosses=['quota','sweep','short','bolted'];for(let i=0;i<3;i++){winGame();$('winNext').click();leave();}};
 `;
 const OFFER=`var offer=function(ts){run.pinOffers=ts.map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();};`;
+const POWS=`var powo=function(ts){run.powOffers=ts.map(t=>({kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false}));composeOffers();};`;
 const S={
   // pins: the reworked five and Fuse, each picked so its whole rule shows in the callout
   'pins-a':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['peg','huddle','sleeper']);showShop();document.querySelectorAll('#shopList .offer')[2].click();`},
   'pins-b':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['mirror','gutter','fuse']);showShop();document.querySelectorAll('#shopList .offer')[2].click();`},
   'pins-c':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['mirror','gutter','fuse']);showShop();document.querySelectorAll('#shopList .offer')[1].click();`},
   'pins-d':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['peg','huddle','sleeper']);showShop();document.querySelectorAll('#shopList .offer')[0].click();`},
+  // powers: the changed ones and Pull back, each picked so its rule shows
+  'pows-a':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['shield','tap','rent']);showShop();document.querySelectorAll('#shopPows .offer')[0].click();`},
+  'pows-b':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['shield','tap','rent']);showShop();document.querySelectorAll('#shopPows .offer')[2].click();`},
+  'pows-c':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['bomb','head','pull']);showShop();document.querySelectorAll('#shopPows .offer')[2].click();`},
+  'pows-d':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['quick','head','pull']);showShop();document.querySelectorAll('#shopPows .offer')[1].click();`},
+  // Pull back on the lane: the pin beside it sent back a row
+  'pull-lane':{js:`run.rack[4]=Object.assign(newItem('plain'),{pw:['pull']});startGame();if(!$('intro').hidden)$('introGo').click();const pb=g.pins.find(p=>pc(p,'pull'));pb.down=true;g.sim={ball:{gutter:false},pins:g.pins,ev:[]};g.trail=[];g.mode='settle';g.frame=1;resolve();`,wait:520},
   // a ball where two pins bounce off a Bumper: its ring and the ball's × on the lane
   'bumper-lane':{js:`run.rack[4]=newItem('peg');startGame();if(!$('intro').hidden)$('introGo').click();const b=g.pins.find(p=>p.item.t==='peg');const f=g.pins.filter(p=>p!==b).slice(0,2);b.bump=f;f.forEach(p=>p.down=true);g.sim={ball:{gutter:false},pins:g.pins,ev:[]};g.trail=[];g.mode='settle';g.frame=1;resolve();`,wait:350},
 };

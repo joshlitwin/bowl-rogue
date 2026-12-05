@@ -90,7 +90,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Rent pin never grows: worth 1 after three balls',[1,1,1],J("vals([P(0,0,1,'rent')],3)"));
   ok('Rent pin breaking through costs 0',[['broke',0]],J("track([P(0,4,1,'rent')],1)"));
   ok('Rent pin beside a Lantern still never grows',[1],J("vals([P(0,0,1,'rent'),P(1,1,1,'anchor',['lantern'])],1)"),'text');
-  ok('Five Rent pins standing: +8, not +10 (all Rent together pays at most +8)',1+8,J("sc([P(0,4,1)],[-2,-1,0,1,2].map(c=>P(c,Math.abs(c)%2,1,'rent'))).score"));
+  ok('Five Rent pins standing: +4, not +10 (two Rent pins pay a ball at most, since 4 December)',1+4,J("sc([P(0,4,1)],[-2,-1,0,1,2].map(c=>P(c,Math.abs(c)%2,1,'rent'))).score"));
 
   sec('Crowd pin: "... +1 per other pin standing, up to +6. Only one Crowd pays a ball."');
   ok('Crowd and three others standing, a pin worth 1 falls: 1 + 3',4,J("sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1),P(1,1,1)]).score"));
@@ -137,16 +137,16 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   sec('Quick growth: "Grows ×3 a ball instead of ×2." Twice ×4, three times ×5');
   ok('Quick growth once: 1 grows to 3, then 9',[3,9],J("vals([P(0,0,1,'plain',['quick'])],2)"));
   ok('Quick growth twice: 1 grows to 4',[4],J("vals([P(0,0,1,'plain',['quick','quick'])],1)"));
-  ok('Quick growth three times: 1 grows to 5, then 25, then 32 (no pin past 32)',[5,25,32],J("vals([P(0,0,1,'plain',['quick','quick','quick'])],3)"));
+  ok('Quick growth three times: 1 grows to 5, then 25, then 64 (a pin with Quick growth grows to 64, since 4 December)',[5,25,64],J("vals([P(0,0,1,'plain',['quick','quick','quick'])],3)"));
   ok('Quick growth on a Runner ("Grows ×5 a ball instead of ×4"): 1 grows to 5',[5],J("vals([P(0,0,1,'runner',['quick'])],1)"));
   ok('Quick growth on a Glass pin (×4 instead of ×3): 1, 4, 16, 64, then 81',[4,16,64,81],J("vals([P(0,0,1,'glass',['quick','slow','slow'])],4)"));
   ok('Quick growth on a Rent pin ("Grows ×2 a ball instead of ×1"): 1 grows to 2',[2],J("vals([P(0,0,1,'rent',['quick'])],1)"));
-  ok('Quick growth on an Anchor: 16 grows to 32, not 48',[32],J("vals([P(0,0,16,'anchor',['quick'])],1)"));
+  ok('Quick growth on an Anchor: 16 grows to 48 (up to 64 with Quick growth)',[48],J("vals([P(0,0,16,'anchor',['quick'])],1)"));
 
   sec('Head start: "Starts each game worth 2, and returns worth 2 after it’s knocked down, instead of 1." Twice 4, three times 8');
-  ok('Head start once, twice, three times: the pin starts a game worth 2, 4, 8',[2,4,8],J("[1,2,3].map(n=>boardStart([{t:'plain',lv:1,pw:Array(n).fill('head')}])[0].v)"));
-  ok('Head start once, twice, three times: knocked down, it returns worth 2, 4, 8',[2,4,8],J("[1,2,3].map(n=>advance([],[P(0,2,16,'plain',Array(n).fill('head'))],null,1,{gear:{},strike:false}).fresh[0].v)"));
-  ok('Head start: breaking through, it also returns worth 2',[2],J("[advance([P(0,4,16,'plain',['head'])],[],null,1,{gear:{}}).fresh[0].v]"));
+  ok('Head start once, twice, three times: the pin starts a game worth 4, 8, 16 (since 4 December)',[4,8,16],J("[1,2,3].map(n=>boardStart([{t:'plain',lv:1,pw:Array(n).fill('head')}])[0].v)"));
+  ok('Head start once, twice, three times: knocked down, it returns worth 4, 8, 16',[4,8,16],J("[1,2,3].map(n=>advance([],[P(0,2,16,'plain',Array(n).fill('head'))],null,1,{gear:{},strike:false}).fresh[0].v)"));
+  ok('Head start: breaking through, it also returns worth 4',[4],J("[advance([P(0,4,16,'plain',['head'])],[],null,1,{gear:{}}).fresh[0].v]"));
   ok('No Head start: a pin returns worth 1',1,J("advance([],[P(0,2,16)],null,1,{gear:{},strike:false}).fresh[0].v"));
 
   sec('Spark (power): "Knock it down on its first ball up: that ball scores ×2 (a strike ×3)." Twice: within 2 balls. Three times: 3');
@@ -200,10 +200,10 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Bomb: Bolted rack pins are not taken down by it',[1,0],J("(()=>{BOSS=BOSSES.bolted;const r=dn(drop([P(0,2,1,'plain',['bomb']),P(1,3,1)]));clean();return r;})()"));
 
   sec('Rent (power): "+2 points each ball that knocks pins down while it stands." Twice +4, three times +6; all Rent at most +8 a ball');
-  ok('Rent once, twice, three times on a standing pin, a pin worth 1 falls: 3, 5, 7',[3,5,7],J("[1,2,3].map(n=>sc([P(0,4,1)],[P(0,0,1,'plain',Array(n).fill('rent'))]).score)"));
+  ok('Rent once, twice, three times on a standing pin worth 8, a pin worth 1 falls: +4, +8, +12 (half its value a copy, since 4 December)',[5,9,13],J("[1,2,3].map(n=>sc([P(0,4,1)],[P(0,0,8,'plain',Array(n).fill('rent'))]).score)"));
   ok('Rent power on a Rent pin: +4',5,J("sc([P(0,4,1)],[P(0,0,1,'rent',['rent'])]).score"));
-  ok('Rent three times on two pins (+12 by the count): pays +8',9,J("sc([P(0,4,1)],[P(0,0,1,'plain',['rent','rent','rent']),P(2,0,1,'plain',['rent','rent','rent'])]).score"));
-  ok('Rent pin with three Rent powers (+8 by the count) and another Rent pin: still +8',9,J("sc([P(0,4,1)],[P(0,0,1,'rent',['rent','rent','rent']),P(2,0,1,'rent')]).score"));
+  ok('Rent on three pins worth 8, 16 and 4: the two best pay (8 + 4), the third not',1+12,J("sc([P(0,4,1)],[P(0,0,8,'plain',['rent']),P(2,0,16,'plain',['rent']),P(-2,0,4,'plain',['rent'])]).score"));
+  ok('Rent pin with three Rent powers (+8, its old +2 a copy) and another Rent pin (+2): +10',11,J("sc([P(0,4,1)],[P(0,0,1,'rent',['rent','rent','rent']),P(2,0,1,'rent')]).score"));
   ok('Rent: nothing falls, nothing paid',0,J("sc([],[P(0,0,1,'plain',['rent','rent'])]).score"));
   ok('Rent power: the pin still grows (only the Rent pin never grows)',[2],J("vals([P(0,0,1,'plain',['rent'])],1)"));
   ok('Rent is added to the points before the ball\'s ×: a live Spark worth 4 falls, Rent +2 stands: (4+2)×2 = 12 (as coded; the text only says "+2 points")',12,J("sc([P(0,2,4,'spark')],[P(0,0,1,'rent')]).score"));
@@ -223,21 +223,21 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
     ok('In a game: the ball that pays $1 of its $2 does not show "Fare +$2"',false,J("(()=>{run.tips=2;const c0=run.cash;g.pins=[P(0,4,1,'toll',['toll']),P(3,0,1,'anchor')];g.pins[0].down=true;g.sim={ball:{gutter:false},pins:g.pins};g.trail=[];g.mode='settle';resolve();const t=$('toast').textContent;let i=0;while(g.mode==='step'&&i++<10)stepAnim(1);return run.cash-c0===1&&/Fare \\+\\$2/.test(t);})()"),'text');
     ok('A new game starts the $3 again',0,J("(()=>{run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();const t=run.tips;clean();return t;})()"));}
 
-  sec('Tap (lab power): "If it’s the only pin left standing, that ball scores ×3."');
-  ok('Tap on the only pin left standing, 4 + 4 fall: ×3, 24',[3,24],J("(r=>[r.m,r.score])(sc([P(0,2,4),P(1,1,4)],[P(2,3,8,'plain',['tap'])]))"));
-  ok('Tap standing with another pin: ×1',1,J("sc([P(0,2,4)],[P(2,3,8,'plain',['tap']),P(-2,3,1)]).m"));
-  ok('Tap twice on the pin: still ×3',3,J("sc([P(0,2,4)],[P(2,3,8,'plain',['tap','tap'])]).m"));
-  ok('Tap pin knocked down, one plain pin left: ×1',1,J("sc([P(2,3,8,'plain',['tap'])],[P(0,2,4)]).m"));
-  ok('Tap the only pin left and nothing falls: 0',0,J("sc([],[P(2,3,8,'plain',['tap'])]).score"));
+  sec('Untouched (was Tap, 4 December): "Left standing while 5 or more pins fall: that ball +1×." Twice: 4. Three times: 3. Two count a ball at most');
+  ev("var F5=()=>[P(-3,4,1),P(-1,4,1),P(1,4,1),P(3,4,1),P(0,3,1)]");
+  ok('Untouched standing while 5 fall: ×2; while 4 fall: ×1',[2,1],J("[sc(F5(),[P(2,1,8,'plain',['tap'])]).m,sc(F5().slice(0,4),[P(2,1,8,'plain',['tap'])]).m]"));
+  ok('Untouched twice: 4 fall is enough; three times: 3',[2,2,1],J("[sc(F5().slice(0,4),[P(2,1,8,'plain',['tap','tap'])]).m,sc(F5().slice(0,3),[P(2,1,8,'plain',['tap','tap','tap'])]).m,sc(F5().slice(0,2),[P(2,1,8,'plain',['tap','tap','tap'])]).m]"));
+  ok('Three Untouched pins standing while 5 fall: +2× (two count)',3,J("sc(F5(),[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap']),P(0,0,8,'plain',['tap'])]).m"));
+  ok('Untouched knocked down itself: ×1',1,J("sc(F5().concat([P(2,1,8,'plain',['tap'])]),[P(-2,1,1)]).m"));
 
   // ================= stacking, caps, bosses =================
   sec('Stacking and caps');
-  ok('No pin past 32: Quick growth ×3 beside two Lanterns, worth 16: 32',[32],J("vals([P(0,2,16,'anchor',['quick','quick','quick']),P(-1,1,1,'anchor',['lantern']),P(1,3,1,'anchor',['lantern'])],1)"));
-  ok('No pin past 32: Head start ×3 (8) with Quick growth: 8, 24, 32',[24,32],J("vals([P(0,0,8,'plain',['head','head','head'].slice(0,2).concat('quick'))],2)"));
+  ok('No pin past 64 with Quick growth: Quick growth ×3 beside two Lanterns, worth 16: 64',[64],J("vals([P(0,2,16,'anchor',['quick','quick','quick']),P(-1,1,1,'anchor',['lantern']),P(1,3,1,'anchor',['lantern'])],1)"));
+  ok('Head start ×2 (8) with Quick growth: 8, 24, 64 (72 held to 64)',[24,64],J("vals([P(0,0,8,'plain',['head','head','head'].slice(0,2).concat('quick'))],2)"));
   ok('Strike with two Crowns on the front rows and two fresh Sparks: ×2 +2 +2 = ×6',6,J("sc([P(0,3,2,'crown',['spark']),P(1,4,2,'crown',['spark'])],[]).m"));
   ok('Kingpin\'s flat payout is not multiplied: Kingpin (fresh Spark on it) alone down, 8 standing: 1×2 + 8 = 10',10,J("sc([P(0,2,1,'king',['spark'])],[P(2,0,8)]).score"));
-  ok('Tap + a fresh Spark: ×1 +1 +2 = ×4',4,J("sc([P(0,2,4,'plain',['spark'])],[P(2,3,8,'plain',['tap'])]).m"));
-  ok('Lab multipliers stop at ×6: Tap + two Sparks + Front line + Split pick (×7 by the count): ×6',6,J("sc([P(-3,4,1,'plain',['spark']),P(3,4,1,'plain',['spark'])],[P(0,0,8,'plain',['tap'])],{frontline:true,split:true}).m"));
+  ok('Untouched + a fresh Spark among the five: ×1 +1 +1 = ×3',3,J("sc(F5().slice(0,4).concat([P(0,2,4,'plain',['spark'])]),[P(2,1,8,'plain',['tap'])]).m"));
+  ok('Lab multipliers stop at ×6: two Sparks, two Untouched, Front line and a Huddle hub (×8 by the count): ×6',6,J("sc([P(-3,4,1,'plain',['spark']),P(3,4,1,'plain',['spark']),P(-1,4,1),P(1,4,1),P(0,3,1,'huddle')],[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap'])],{frontline:true}).m"));
   ok('A lab multiplier never lowers a ball: Strike night strike, two Crowns, two fresh Sparks is ×7; with Split pick (×2) as well it is at least ×7',true,J("(()=>{run.cond='strike';const F=()=>[P(-3,4,1,'crown',['spark']),P(3,4,1,'crown',['spark'])],a=sc(F(),[]).m,b=sc(F(),[],{split:true}).m;clean();return b>=a;})()"));
   console.log('     measured: '+ev("(()=>{run.cond='strike';const F=()=>[P(-3,4,1,'crown',['spark']),P(3,4,1,'crown',['spark'])],a=sc(F(),[]).m,b=sc(F(),[],{split:true}).m;clean();return 'without Split pick ×'+a+', with it ×'+b;})()"));
 
@@ -253,7 +253,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Flat rate: a strike of 4 + 4 is ×1.5 = 12',[1.5,12],J("flat(()=>(r=>[r.m,r.score])(sc([P(0,2,4),P(1,1,4)],[])))"));
   ok('Flat rate: a fresh Spark is ×1.5; a Spark strike (×3) is ×2',[1.5,2],J("flat(()=>[sc([P(0,2,4,'spark')],[P(2,0,1)]).m,sc([P(0,2,4,'spark')],[]).m])"));
   ok('Flat rate: a Crown strike (×3) is ×2; two Crowns (×4) ×2.5',[2,2.5],J("flat(()=>[sc([P(0,4,4,'crown')],[]).m,sc([P(0,4,4,'crown'),P(2,4,4,'crown')],[]).m])"));
-  ok('Flat rate: Tap (×3) is ×2',2,J("flat(()=>sc([P(0,2,4)],[P(2,3,8,'plain',['tap'])]).m)"));
+  ok('Flat rate: Untouched (×2) is ×1.5',1.5,J("flat(()=>sc(F5(),[P(2,1,8,'plain',['tap'])]).m)"));
   ok('Flat rate: Rent, Crowd and Kingpin are not multipliers and pay in full: 1+2, 1+2, 1+8',[3,3,9],J("flat(()=>[sc([P(0,4,1)],[P(0,0,1,'rent')]).score,sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1)]).score,sc([P(0,2,1,'king')],[P(2,0,8)]).score])"));
 
   ok('no page errors',0,errs.length);if(errs.length)console.log(errs.join('\n'));
