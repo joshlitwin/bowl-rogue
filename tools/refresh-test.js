@@ -45,6 +45,9 @@ const sec=s=>console.log('\n# '+s);
   ok('a Mirror beside a 16 that stands is worth 32 after the ball, and its value shows the change',{v:32,fx:true},J(`(()=>{clean();const m=P(0,1,1,'mirror'),a=P(1,1,16),f=P(-3,0,1);const k=ball([f,m,a,A()],1);const q=g.pins.find(p=>p.item===m.item);return{v:q.v,fx:k.includes('head')};})()`));
   ok('Fuse crossing after a gutter ball: no Fuse note; after a hit: Fuse',[false,true],J(`(()=>{clean();const r=[];for(const d of [0,1]){const f=P(0,LK(),4,'fuse'),x=P(-3,0,1),a=P(3,0,8);g.frame=1;g.pins=[x,f,a];if(d)x.down=true;g.sim={ball:{gutter:!d},pins:g.pins,ev:[]};g.trail=[];g.mode='settle';resolve();r.push((g.frames[g.frame-1]||{nt:[]}).nt.includes('Fuse'));let i=0;while(g.mode==='step'&&i++<10)stepAnim(1);}return r;})()`));
 
+  sec('A game ends once the target is reached, Runaway pay included');
+  ok('a Runaway crossing on a gutter ball pays 32 past a target 20 away: the game is over on that ball',{mode:'over',won:true},J(`(()=>{clean();run.target=total()+20;g.frame=2;g.pins=[P(0,LK(),32,'runaway'),P(-3,0,1)];g.sim={ball:{gutter:true},pins:g.pins,ev:[]};g.trail=[];g.mode='settle';resolve();const o={mode:g.mode,won:total()>=run.target};run.target=1e9;return o;})()`));
+
   await wait(200);
   ok('no page errors',[],errs);
   console.log(`\n${n} checks, ${failed.length} failed`);for(const f of failed)console.log('  '+f);
