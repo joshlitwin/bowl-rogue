@@ -35,17 +35,17 @@ setTimeout(()=>{
     // rules
     ev(`var P=(c,k,v,t,lv)=>mkPin(c,k,v,{t:t||'plain',lv:lv||1,pw:[]});BOSS=null;run.cond=null;run.conds={};run.gear={};
       var sc=(F,L,ctx)=>{F.forEach(p=>p.down=true);return scoreAdv(F,L,{},Object.assign({ball:3,max:10},ctx||{}));};`);
-    ok('Runner grows ×5 at level 2, ×6 at 3; Glass ×4; Anchor ×3; Pegged ×3',ev("grow(P(0,1,2,'runner',2),2)===10&&grow(P(0,1,2,'runner',3),2)===12&&grow(P(0,1,2,'glass',2),1)===8&&grow(P(0,1,2,'anchor',2),1)===6&&grow(P(0,1,2,'peg',2),1)===6&&grow(P(0,1,2,'runner',1),2)===8"));
+    ok('Runner grows ×5 at level 2, ×6 at 3; Glass ×4; Anchor ×3; the Bumper pin (was Pegged) grows ×2 at every level since 4 December',ev("grow(P(0,1,2,'runner',2),2)===10&&grow(P(0,1,2,'runner',3),2)===12&&grow(P(0,1,2,'glass',2),1)===8&&grow(P(0,1,2,'anchor',2),1)===6&&grow(P(0,1,2,'peg',2),1)===4&&grow(P(0,1,2,'runner',1),2)===8"));
     ok('Kingpin: up to +60 at level 2',ev("(()=>{const L=[0,1,2,3,4,5,6].map(i=>P(i-3,0,16));return sc([P(0,2,1,'king',2)],L).notes.includes('Kingpin +60')&&sc([P(0,2,1,'king',1)],L.map(p=>P(p.c,0,16))).notes.includes('Kingpin +40');})()"));
     ok('Crown at level 2 counts as two',ev("(()=>{const r=sc([P(0,LK(),1,'crown',2),P(1,0,1)],[]);return r.strike&&r.notes.includes('Crown +2×');})()"));
     ok('Encore at level 3 pays from ball 6',ev("(()=>{const a=sc([P(0,1,4,'encore',3)],[P(2,0,1)],{ball:6}).notes.some(x=>/Encore/.test(x)),b=sc([P(0,1,4,'encore',1)],[P(2,0,1)],{ball:6}).notes.some(x=>/Encore/.test(x));return a&&!b;})()"));
-    ok('Sleeper at level 3: its strike scores 2× more',ev("(()=>{const r=sc([P(0,1,2)],[P(1,1,1,'sleeper',3)]);return r.strike&&r.notes.includes('Sleeper +2×')&&r.m===ADV.STRIKEX+2;})()"));
+    ok('Waking Sleeper at level 3: up to +5× (8 hit balls stood: +5×)',ev("(()=>{const s=P(1,1,1,'sleeper',3);s.wk=8;const r=sc([s],[P(3,0,1)]);return !r.strike&&r.notes.includes('Sleeper +5×')&&r.m===6;})()"));
     ok('fresh rack: a strike on ball 1 is TUNE.freshX × more, and its box says so; ball 2 is not; Harvest bell games are left alone',ev("(()=>{const a=sc([P(0,1,1),P(1,1,1)],[],{ball:1}),b=sc([P(0,1,1),P(1,1,1)],[],{ball:2}),h=scoreAdv([P(0,1,1)].map(p=>(p.down=true,p)),[],{harvest:true},{ball:1,max:10});return a.m===ADV.STRIKEX+TUNE.freshX&&a.notes.includes('Fresh rack +'+TUNE.freshX+'×')&&b.m===ADV.STRIKEX&&!h.notes.some(x=>/Fresh/.test(x));})()"));
     ok('Crowd at level 3: +1½ a pin, up to +12',ev("(()=>{const L=[0,1,2,3,4,5,6,7].map(i=>P(i-3,0,1));L.push(P(3,1,1,'crowd',3));return sc([P(0,2,1)],L).notes.includes('Crowd +12');})()"));
     ok('Burner at level 2: ×3',ev("(()=>{g.burnt=null;return famMult([P(0,1,1,'burner',2)],{},[])===2;})()"));
     ok('Veteran, Trophy, Grudge, Furnace caps +2 a level',ev("lvCap({t:'veteran',lv:3})===TUNE.vetCap+4&&lvCap({t:'trophy',lv:2})===TUNE.trophyCap+2&&lvCap({t:'grudge',lv:1})===TUNE.grudgeCap&&lvCap({t:'furnace',lv:3})===TUNE.furnaceCap+4"));
     ok('Echo at level 3 reaches 2 spaces',ev("(()=>{const e=P(0,1,1,'echo',3),far=P(4,1,5);return famReach(e,far)&&!famReach(P(0,1,1,'echo',1),far);})()"));
-    ok('Mirror at level 2 copies the 1 and 2 pins',ev("(()=>{run.rack[0]=Object.assign(newItem('plain'),{pw:['quick']});run.rack[1]=Object.assign(newItem('plain'),{pw:['spark']});const m=Object.assign(newItem('mirror'),{lv:2});run.rack[6]=m;const o=famP(m);return o.quick===1&&o.spark===1;})()"));
+    ok('Value mirror at level 2 matches a pin 1½ spaces away (level 1 does not)',ev("(()=>{const r=[];for(const lv of [2,1]){const m=P(0,1,1,'mirror',lv),a=P(3,1,16);r.push(advance([m,a],[],()=>.5,3,{gear:{}}).kept.find(p=>p.item===m.item).v);}return r[0]===32&&r[1]===2;})()"));
     ok('every pin has a level 2 and level 3 rule that differs from level 1',ev("Object.keys(PINS).filter(k=>!PINS[k].gone&&k!=='plain').every(k=>LVTXT[k]&&pinText(k,2)!==PINS[k].text(1)&&pinText(k,3)!==pinText(k,2))"),ev("Object.keys(PINS).filter(k=>!PINS[k].gone&&k!=='plain'&&!(LVTXT[k]&&pinText(k,2)!==PINS[k].text(1)&&pinText(k,3)!==pinText(k,2)))"));
     ok('no page errors (game)',errs.length===0,errs);}
   {const {ev,errs}=open('?kit=strike');
