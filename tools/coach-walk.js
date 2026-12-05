@@ -1,7 +1,9 @@
 // Walks the tutorial walkthrough (?tutorial=1&new=1) in headless Chrome, step by step, doing what each step asks the way a player would where it can
 // (dragging the real handles with the mouse, tapping READY and THROW with the needle in the green, tapping buttons), and shooting every step.
 // Balls the walkthrough doesn't ask for are thrown on a good line from code. Writes stills and a timeline to OUT (default /tmp/coachwalk).
-// usage: node tools/coach-walk.js [width height]   env: OUT, GAMES (how many games to play, default 5)
+// usage: node tools/coach-walk.js [width height]   env: OUT, GAMES (how many games to play, default 5),
+//   PICK (a power to buy at the first shop's pows step if offered, e.g. spark; default the first offer),
+//   DUPE=1 (in later shops, pick a power you already own if one is offered, to reach the one-of-each step)
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..'),game=path.join(root,'labs/advancing-ten-pin/index.html');
@@ -41,24 +43,26 @@ var setGood=function(){let b=null,bs=-1e9;for(let t=0;t<60;t++){const L=rnd(),v=
       if(id==='needle'){await throwInGreen();await wait(200);continue;}
       if(id==='peek'){const pt=await p.evaluate(()=>{const q=g.pins.find(p=>!p.down&&!p.broke),s=CAM[T.cam].proj(q.x,q.y),r=cv.getBoundingClientRect(),k=r.width/LW;return[r.left+s.X*k,r.top+(s.Y-6)*k];});await p.mouse.click(pt[0],pt[1]);await wait(300);continue;}
       if(id==='peekclose'){await p.evaluate(()=>{PEEK=null;$('laneInfo').hidden=true;});await wait(150);continue;}   // (a tap on the lane would close it; the driver closes it directly so the tap can't start a drag)
-      if(id==='pows'){await click('#shopPows .offer');await wait(250);continue;}
-      if(id==='fit'){await p.evaluate(()=>{const i=run.rack.findIndex(it=>pwOf(it).length<3);shopTap(i);});await wait(250);continue;}
+      if(id==='pows'){const pk=process.env.PICK;if(!(pk&&await p.evaluate(k=>{const o=[...$('shopPows').querySelectorAll('.offer')].find(b=>b.querySelector(`[data-k="${k}"]`));if(o){o.click();return true;}return false;},pk)))await click('#shopPows .offer');await wait(250);continue;}
+      if(id==='fit'||id==='dupe'||id==='mult6'){await wait(300);await p.evaluate(()=>{if(pending&&pending.kind==='pow'){const i=run.rack.findIndex(it=>pwOf(it).length<3&&!pwOf(it).includes(pending.t));shopTap(i);}else pending=null;showShop();});await wait(250);continue;}   // fit on a pin without it (dupe and mult6: a second pin)
       if(id==='winnext'){await click('#winNext');await wait(400);continue;}
       if(id==='shopnext'){await p.evaluate(()=>{skipAsk=true;});await click('#shopNext');await wait(400);continue;}
       if(id==='claw'){await click('#clawGo');await wait(400);continue;}
-      if(id==='card'){await wait(600);await shot('card-up');await click('#toast');await wait(500);await shot('card-help');continue;}   // the score card: tap it, How a ball scores opens (5 December)
+      if(id==='card'||id==='card2'){await wait(600);await shot('card-up');await click('#toast');await wait(500);await shot('card-help');continue;}   // the score card: tap it, How a ball scores opens (5 December)
       if(id==='advance'){await wait(1200);await click('#coach .cnext');await wait(250);continue;}
       if(id==='nextball'){await p.evaluate(()=>{NHOLD=true;nextBtn();});await wait(500);await p.evaluate(()=>{NHOLD=false;nextBtn();});continue;}
       await click('#coach .cnext');await wait(250);continue;}
     // no coach step up: play on
     if(s.sheet==='intro'){await click('#introGo');await wait(300);continue;}
     if(s.sheet==='win'){if(await p.evaluate(()=>since('win')<3.4)){await wait(200);continue;}await click('#winNext');await wait(400);continue;}   // a player reads the card first
-    if(s.sheet==='shop'){await p.evaluate(()=>{skipAsk=true;});await click('#shopNext');await wait(400);continue;}
+    if(s.sheet==='shop'){if(process.env.DUPE&&!(await p.evaluate('!!window.__dupeTried'))){await p.evaluate(()=>{window.__dupeTried=true;const o=[...$('shopPows').querySelectorAll('.offer:not(.got)')].find(b=>{const k=(b.querySelector('[data-k]')||{}).dataset;return k&&run.rack.some(it=>pwOf(it).includes(k.k));});if(o)o.click();});await wait(400);continue;}
+      await p.evaluate(()=>{skipAsk=true;window.__dupeTried=false;});await click('#shopNext');await wait(400);continue;}
     if(s.sheet==='claw'){if(s.claw&&s.claw.took&&!s.claw.placed){await p.evaluate(()=>{const i=run.rack.findIndex(it=>run.claw.took.kind==='pin'||pwOf(it).length<3);clawPlace(i);});await wait(200);}
       if(s.claw&&(!s.claw.took&&s.claw.mode==='idle'||s.claw.placed)){await click('#clawGo');}await wait(400);continue;}
     if(s.sheet){await wait(200);continue;}
     if(s.mode==='aim'&&!s.coach){if(s.peek){await p.evaluate(()=>{PEEK=null;$('laneInfo').hidden=true;});}
-      await wait(s.game===1?1500:250);const s2=await st();if(s2.coach||s2.mode!=='aim')continue;
+      if(s.ball===1&&await p.evaluate('g.toastT>0')){await wait(200);continue;}   // a player waits out the game-start card (the first-ball steps come after it)
+      await wait(s.game===1||s.ball===1?1500:250);const s2=await st();if(s2.coach||s2.mode!=='aim')continue;
       await p.evaluate(()=>{if(g.frame>=6)run.target=Math.max(1,Math.min(run.target,total()+1));setGood();});await throwInGreen();await wait(300);continue;}
     await wait(150);}
   const fin=await p.evaluate(()=>({log:CO&&CO.log,over:CO&&CO.over,i:CO&&CO.i,n:COACHO.length}));
