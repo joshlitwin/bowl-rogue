@@ -16,7 +16,7 @@ setTimeout(()=>{
     ok('an offer of a pin you have carries the up-arrow; one you lack does not',ev("!!document.querySelector('#shop .offer[data-oi=\"0\"] .lvup')&&!document.querySelector('#shop .offer[data-oi=\"2\"] .lvup')"));
     ok('its label says it levels the one you have',/Levels up/.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
     ev(tapOffer(0));ev("shopTap(4)");
-    ok('dropping it on the Twin asks first: Level up, showing the level 2 rule',ev("run.rack[4].lv===1&&!!$('shopRepl')&&$('shopRepl').textContent==='Level up'&&/up to 24/.test($('shopInfo').textContent)&&/L2/.test($('shopInfo').textContent)"));
+    ok('dropping it on the Twin asks first: Level up, showing the level 2 rule',ev("run.rack[4].lv===1&&!!$('shopRepl')&&/^Level up \\$\\d+$/.test($('shopRepl').textContent)&&/up to 24/.test($('shopInfo').textContent)&&/L2/.test($('shopInfo').textContent)"));
     ev("$('shopRepl').click()");
     ok('Level up: level 2, paid, the powers kept, logged',ev("run.rack[4].lv===2&&run.rack[4].t==='twin'&&run.rack[4].pw.join()==='quick'&&run.cash===99-PINS.twin.cost&&run.seen.some(x=>/levelled Twin pin to L2/.test(x))"));
     ok('the readout title shows L2',ev("sel=4;showShop();/L2/.test($('shopInfo').querySelector('h3').textContent)"));
@@ -27,7 +27,7 @@ setTimeout(()=>{
     ev(tapOffer(3));ev("shopTap(4)");
     ok('at level 3 a drop only reads the pin: no Level up, no Replace, nothing paid',ev("run.rack[4].lv===3&&!$('shopRepl')&&pending&&pending.t==='twin'"));
     ev("pending=null;sel=null;showShop()");
-    ok('a copy on a different pin still asks Replace',ev("(()=>{run.rack[2]=newItem('glass');pending=run.offers[2];shopTap(2);return $('shopRepl')&&$('shopRepl').textContent==='Replace';})()"));
+    ok('a copy on a different pin still asks Replace',ev("(()=>{run.rack[2]=newItem('glass');pending=run.offers[2];shopTap(2);return $('shopRepl')&&/^Replace \\$\\d+$/.test($('shopRepl').textContent);})()"));
     ev("pending=null;REPL=null;sel=null;showShop()");
     ok('the level is saved and read back',ev("(()=>{saveRun('shop');const d=JSON.parse(localStorage.getItem('advten-save'));return d.run.rack[4].lv===3;})()"));
     ok('records still count',ev("progCommit(Object.assign({},run,{done:false,tot:{pts:5000,best:900,balls:9}}),false)!==null"));
@@ -50,7 +50,7 @@ setTimeout(()=>{
     ok('no page errors (game)',errs.length===0,errs);}
   {const {ev,errs}=open('?kit=strike');
     ev(SHOP);
-    ok('a build attempt: no levels; a copy on its own type asks Replace',ev("!document.querySelector('#shop .lvup')")&&ev(`(()=>{${tapOffer(0)};shopTap(4);return $('shopRepl').textContent==='Replace';})()`));
+    ok('a build attempt: no levels; a copy on its own type asks Replace',ev("!document.querySelector('#shop .lvup')")&&ev(`(()=>{${tapOffer(0)};shopTap(4);return /^Replace \\$\\d+$/.test($('shopRepl').textContent);})()`));
     ok('no page errors (build attempt)',errs.length===0,errs);}
   console.log(n+' checks, '+fails+' failed');process.exit(fails?1:0);
 },400);

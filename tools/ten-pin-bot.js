@@ -30,7 +30,7 @@ function shopBuy(){let guard=0;while(guard++<12){
     const o=run.offers.filter(o=>o.kind==='pin'&&!o.bought&&run.cash>=o.cost).sort((a,b)=>PREF.indexOf(a.t)-PREF.indexOf(b.t))[0];if(!o)break;
     let i=run.rack.findIndex(it=>it.t===o.t&&it.lv<3);if(i<0)i=run.rack.findIndex(it=>it.t==='plain');
     if(i<0){let w=-1,wi=-1;run.rack.forEach((it,j)=>{const r=PREF.indexOf(it.t);if(r>w){w=r;wi=j;}});if(w>PREF.indexOf(o.t))i=wi;}
-    if(i<0)break;pending=o;shopTap(i);}
+    if(i<0)break;pending=o;shopTap(i);if(REPL===i&&run.rack[i].t==='plain'){REPLOK=true;shopTap(i);}}   // a plain pin with powers asks first since 5 December: confirm it, as it used to go straight in
   const n=run.rack.length;if(n<SPOTS.length&&run.cash>=SPOTCOST[n])buy({kind:'spot',t:'p'+SLOTV[n],name:SLOTN[n]+' pin',text:'',cost:SPOTCOST[n]});
   if(run.gearOffer&&!run.gearOffer.bought&&run.cash>=run.gearOffer.cost)buy(run.gearOffer);}
 function playRun(){newRun();if('${BOSSLIST}'){run.bosses='${BOSSLIST}'.split(',');BOSS=bossOf(run.game);}if(${ALL}){TGT=run.target;run.target=0;}const out=[];let k=0;
