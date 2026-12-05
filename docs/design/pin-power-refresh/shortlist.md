@@ -53,3 +53,20 @@ Josh's principle: like Balatro, early in a run certain pins and powers make sens
 - **Base, early** (raise what pins are worth): Head start 4/8/16, Quick growth to 64, Rent half value, Lantern, Savings pin, Fading pin, Twin, Veteran, Runner.
 - **+×, mid** (add to the ball's ×): Target, Landslide, Huddle hub, Bumper, Waking Sleeper, Untouched, Spark, Crown, level-3 Echo/Ringer/Gutter.
 - **××, late** (multiply the ball's whole ×): today nothing does; every multiplier adds. Candidates: Pennant, Trophy rework, Burner, with Open roof lifting the ×6 ceiling. Open question to Josh before building.
+
+**Josh's answer (4 December, 19:13): no third layer for now.** Build the picks above as they are; every multiplier keeps adding. "I was already scoring pretty well above the benchmarks in some of my runs." Revisit the ×× layer only if runs show the need.
+
+### Build notes for the next session (where each rule lives in `labs/advancing-ten-pin/index.html`)
+- Bumper (key stays `peg` for saves): the bounce is already detected in the sim (`clank`, `simEv(s,'clank',q)`, ~line 1122, drawing only today); count distinct pins per ball and pay in `scoreAdv`.
+- Waking Sleeper: drop the old strike rule in `scoreAdv` (`left[0].item.t==='sleeper'`, two places); count balls stood that knocked pins down (sibling of `p.b` in `advance`'s `ex`).
+- Huddle hub: `famReach` for neighbours down with it; L2/L3 caps +3×/+4×.
+- Value mirror: remove the power copy in `famP` and `mirrorLine`; after `advance`, raise a Mirror to its best neighbour's value.
+- Gutter harvest: the gutter branch at the top of `scoreAdv` (TUNE.gutterX → full value); move the Gutter pin itself into `fell` in `resolve` before `advance` so it returns at the back.
+- Fuse: in `advance`, the doubling only when `fell.length>0`; crossing stays free.
+- Shield paid save: the shield block in the fall check (~line 1884, `p.shield--`) marks the pin; `scoreAdv` adds its value.
+- Bomb scores twice: blasted pins carry `q.blast=1` (~line 1890); add their value again in `scoreAdv`.
+- Untouched (key stays `tap`): `oddScore`'s tap line; 5/4/3 or more fall, at most two a ball.
+- Rent: the Rent block in `scoreAdv` (half the pin's value per copy step; two Rent pins a ball).
+- Head start: `startV` (2**(n+1)), price $5. Quick growth: `famCap` gives 64 to a pin with Quick.
+- New: Pull back power (in `advance`), Target pin (`by==='ball'&&ord===1`), Landslide, Fading (item.xp, keep `saveRun` in step), Savings (cash like Fare, own $2 a game), Trophy rework (+1× per 4 strikes, up to +5×, uncommon $6), Open roof gear (the `Math.min(6,…)` in `scoreAdv` → 10).
+- Each new pin needs a material in `POWN`; each new power and gear needs art and a place on `TRACK`/`STARTER` (`npm run progress-test`); update `LVTXT`, the Single count boss's paid list, `saveRun`/`loadRun`, tests and the bots.
