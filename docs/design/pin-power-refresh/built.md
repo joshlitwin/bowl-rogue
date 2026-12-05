@@ -53,3 +53,18 @@ Pins in the same bot (one game, so run-long pins show little): Huddle +176, Land
 ## Open for Josh
 - **Huddle is far too strong** at +176 (a common $4 pin): it gathers pins round itself and then pays for them falling together. The shortlist's simpler version ("falls with 3 pins next to it: +1×") would roughly halve it.
 - Shield, Pull back, Bomb and Head start are outside the band; numbers to try are above.
+
+## Balance fixes (4 December, late; Josh: "make any balance fixes")
+Bot runs of 48 to 96 games, one copy on the 5 pin against a plain rack. Switches are in `TUNE`.
+
+| Piece | Before | Now | Bot before → now |
+|---|---|---|---|
+| Huddle | +1× per neighbour that fell with it, up to +2× | Falls with 3 pins next to it: that ball +1× (L2 +2×, L3 +3×) | +176 → +68 |
+| Bomb | blasted pins score twice | blasted pins score half again | +68 → +35 |
+| Pull back | back a row | back two rows | +22 → +28 |
+| Shield | a save scores the pin's value | a save: that ball +1×, and it scores three times its value | −15 → +34 |
+| Rent | at least +4 a copy | at least +5 a copy | +24 → +28 |
+
+Head start stays at 4/8/16: +56, a little over, and the numbers are Josh's. Untouched +48, Quick growth +46.
+
+Pins with no target that the bot puts low (it doesn't aim for gutters and counts no money): Gutter +6, Savings +7, Mirror +19, Target +28. Not changed.

@@ -106,6 +106,7 @@ Recommendation first in each.
 - **New:** Target, Landslide, Fading and Savings pins; Trophy reworked (+1× per 4 strikes); Open roof gear (×10 ceiling).
 - **Bot (one copy, against a plain rack):** Untouched +50, Quick +39, Head start +57, Bomb +68, Rent +24 to +37, Pull back +22, Shield −15. Huddle as a pin +176: too strong. Full table: `docs/design/pin-power-refresh/built.md`.
 - **Fixed:** a Runaway paying past the target after the check gave another ball (Josh's 262 of 250).
+- **Balance (late):** Huddle pays +1× once 3 pins next to it fall with it (was up to +2×, +176 in the bot, now +68); Bomb's blast scores half again (+35); Pull back sends pins back two rows (+28); a Shield save adds +1× and scores three times the pin's value (+34); Rent at least +5 a copy (+28). Head start stays at +56.
 
 ## 3 December, late evening
 - Bosses: **fifteen** in the pool (eight new: Gutter fine, Pickpocket, Early close, Low ceiling, Steep toll, Single count, Shuffle, One side), each a felt patch team crest. `docs/design/boss-pool/`.
