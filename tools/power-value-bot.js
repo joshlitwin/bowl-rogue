@@ -13,7 +13,9 @@ const P=(i,t,pw)=>`run.rack[${i}]=newItem('${t||'plain'}');run.rack[${i}].pw=${J
 const SETS={
   plain:'',
   // one power, once, on the 5 pin
-  quick:P(4,0,['quick']),head:P(4,0,['head']),spark:P(4,0,['spark']),lantern:P(4,0,['lantern']),slow:P(4,0,['slow']),shield:P(4,0,['shield']),bomb:P(4,0,['bomb']),rent:P(4,0,['rent']),tap:P(4,0,['tap']),
+  quick:P(4,0,['quick']),head:P(4,0,['head']),spark:P(4,0,['spark']),lantern:P(4,0,['lantern']),slow:P(4,0,['slow']),shield:P(4,0,['shield']),bomb:P(4,0,['bomb']),rent:P(4,0,['rent']),tap:P(4,0,['tap']),pull:P(4,0,['pull']),
+  // their best partners (the refresh's targets, docs/design/pin-power-refresh/ideas-powers.md)
+  'shield on the 10 pin':P(9,0,['shield']),'shield on the 1 pin':P(0,0,['shield']),'shield+lantern (one pin)':P(4,0,['shield','lantern']),'tap, lantern next to it':P(4,0,['tap'])+P(1,0,['lantern']),'rent on anchor':P(4,'anchor',['rent']),'bomb+lantern (one pin)':P(4,0,['bomb','lantern']),'pull, lantern next to it':P(4,0,['pull'])+P(1,0,['lantern']),'quick on anchor':P(4,'anchor',['quick']),
   // the same power three times on the 5 pin
   quick3:P(4,0,['quick','quick','quick']),head3:P(4,0,['head','head','head']),lantern3:P(4,0,['lantern','lantern','lantern']),slow3:P(4,0,['slow','slow','slow']),spark3:P(4,0,['spark','spark','spark']),bomb3:P(4,0,['bomb','bomb','bomb']),
   // three copies spread over three pins
@@ -65,7 +67,7 @@ const SETS={
   'pin mirror with 1 pin quick+head+lantern':P(4,'mirror')+P(0,0,['quick','head','lantern']),
   'pin sleeper+shield':P(4,'sleeper',['shield']),
 };
-const COST={quick:4,head:4,spark:5,lantern:5,slow:3,shield:4,bomb:5,rent:3,toll:3,tap:6};
+const COST={quick:4,head:5,spark:5,lantern:5,slow:3,shield:4,bomb:5,rent:4,toll:3,tap:5,pull:4};   // prices since 4 December
 setTimeout(()=>{if(errs.length){console.log(errs.join('\n'));process.exit(1);}
 ev(`
 var ALLL=[];for(let sx=74;sx<=286;sx+=16)for(let ex=90;ex<=270;ex+=10)for(let b=-90;b<=90;b+=30)ALLL.push([sx,ex,b]);
@@ -84,7 +86,7 @@ function throwOne(){const L=pickLine();g.sx=L[0];g.ex=L[1];g.bx=(L[0]+L[1])/2+L[
 function oneGame(seed,set){R0=seed;run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));eval(set);run.gear={};run.game=0;run.cash=0;startGame();run.target=1e9;run.cond=null;
   const c0=run.cash;let b=0;while(g.mode==='aim'&&b++<12)throwOne();return{t:total(),cash:run.cash-c0};}
 `);
-ev('newRun()');
+ev('newRun()');if(process.env.TUNE)ev('Object.assign(TUNE,'+process.env.TUNE+')');   // TUNE='{"rentX":1}': try a number
 const only=process.env.SETS?process.env.SETS.split(','):null;
 const seeds=Array.from({length:N},(_,i)=>1000+i*7919);
 const res={};

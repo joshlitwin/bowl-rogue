@@ -67,7 +67,7 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
   {const fresh=(fell,gear,strike)=>J(`adv([],${fell},${gear},${strike}).fresh.map(p=>p.v)`);
     const a=fresh('[P(0,3,1),P(-1,2,1),P(1,2,1)]','{seed:true}','true'),b=fresh('[P(0,3,1),P(-1,2,1),P(1,2,1)]','{seed:true}','false'),c=fresh('[P(0,3,1),P(-1,2,1),P(1,2,1)]','{}','true');
     ok('Seed: after a strike every pin comes back worth 2',a.length===3&&a.every(v=>v===2),a);ok('no strike, or no Seed: they come back worth 1',b.every(v=>v===1)&&c.every(v=>v===1),[b,c]);
-    const h=fresh("[P(0,3,1,'plain',['head','head']),P(1,2,1)]",'{seed:true}','true');ok('Seed with Head start: a Head start pin keeps its own higher value (4), the plain pin gets 2',h.slice().sort().join()==='2,4',h);
+    const h=fresh("[P(0,3,1,'plain',['head','head']),P(1,2,1)]",'{seed:true}','true');ok('Seed with Head start: a Head start pin keeps its own higher value (8 for two, since 4 December), the plain pin gets 2',h.slice().sort().join()==='2,8',h);
     const r=fresh('[P(0,3,16),P(-1,2,2),P(1,2,1)]','{seed:true,rebound:true}','true'),r0=fresh('[P(0,3,16),P(-1,2,2),P(1,2,1)]','{rebound:true}','true');
     ok('Seed with Rebound: Rebound no longer sets a returning pin back to 1 (8, 2, 2; without Seed 8, 1, 1)',r.slice().sort((x,y)=>y-x).join()==='8,2,2'&&r0.slice().sort((x,y)=>y-x).join()==='8,1,1',[r,r0]);
     const f=J("(()=>{run.gear={seed:true};g.netUsed=false;run.cond='fresh';const v=advance([],[P(0,3,1),P(1,2,1)],()=>.5,1,ruleCtx(true)).fresh.map(p=>p.v);run.cond=null;return v;})()");

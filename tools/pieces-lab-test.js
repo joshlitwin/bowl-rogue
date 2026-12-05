@@ -37,7 +37,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
   ev('BOSS=null');
   let r=sc(pin(0,2,1,'king'),[pin(-1,1,8),pin(1,1,16),pin(2,3,32)].join(','));ok('Kingpin alone: + standing value, up to 40',r.score===1+40,JSON.stringify(r));
   r=sc([pin(0,2,1,'king'),pin(1,1,2)].join(','),pin(2,3,32));ok('Kingpin with another pin: nothing extra',r.score===3);
-  r=sc([pin(0,2,4),pin(1,1,4)].join(','),pin(2,3,8,'plain',['tap']));ok('Tap: the only one standing, ×3',r.m===3&&r.score===24,JSON.stringify(r));
+  r=sc([pin(-3,4,1),pin(-1,4,1),pin(1,4,1),pin(3,4,1),pin(0,3,1)].join(','),pin(2,1,8,'plain',['tap']));ok('Untouched (was Tap): standing while five fall, +1× (×2)',r.m===2&&r.score===10,JSON.stringify(r));
   r=sc([pin(-3,4,8),pin(-1,4,8),pin(0,1,1)].join(','),pin(2,2,4),'{frontline:true}');ok('Front line: front row cleared, ×2',r.m===2&&r.score===34,JSON.stringify(r));
   r=sc([pin(-3,4,8),pin(0,1,1)].join(','),pin(-1,4,8),'{frontline:true}');ok('Front line: a front pin left, no ×',r.m===1);
   r=sc([pin(-3,2,4),pin(3,2,4)].join(','),pin(0,1,1),'{split:true}');ok('Split pick: two apart, ×2',r.m===2&&r.score===16,JSON.stringify(r));
