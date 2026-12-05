@@ -34,8 +34,8 @@ function ok(name,exp,got){n++;const pass=JSON.stringify(exp)===JSON.stringify(go
   ok('Tall: not past 128',128,J(`(()=>{clean();const t=P(0,0,1,'tall'),a=P(2,0,128);const st=advance([t,a],[],()=>.5,3,{gear:{}});return st.kept.find(p=>p.item===a.item).v;})()`));
   ok('Tall: a pin not next to it stops at 32',32,J(`(()=>{clean();const t=P(-3,0,1,'tall'),a=P(3,0,32);const st=advance([t,a],[],()=>.5,3,{gear:{}});return st.kept.find(p=>p.item===a.item).v;})()`));
   ok('Veteran: comes back worth 1 more each time it falls, up to 6',[2,3,6],J(`(()=>{const it={t:'veteran',lv:1,pw:[]};const out=[];for(const x of [1,2,5]){it.xp=x;out.push(startV(it));}it.xp=40;return out.slice(0,2).concat([startV(it)]);})()`));
-  ok('Trophy: scores the run’s strikes on top (5)',6,J(`(()=>{clean();const t=P(0,1,1,'trophy');t.item.xp=5;return sc([t],[P(3,0,1)]).pts;})()`));
-  ok('Trophy: up to +6',7,J(`(()=>{clean();const t=P(0,1,1,'trophy');t.item.xp=99;return sc([t],[P(3,0,1)]).pts;})()`));
+  ok('Trophy (reworked 4 December): 5 strikes this run, +1×; 9 strikes, +2×; nothing on top of its value',[{m:2,pts:1},{m:3,pts:1}],J(`(()=>{clean();return[5,9].map(x=>{const t=P(0,1,1,'trophy');t.item.xp=x;const r=sc([t],[P(3,0,1)]);return{m:r.m,pts:r.pts};});})()`));
+  ok('Trophy: up to +5× (the ball ×6)',6,J(`(()=>{clean();const t=P(0,1,1,'trophy');t.item.xp=99;return sc([t],[P(3,0,1)]).m;})()`));
   ok('Grudge: +1 for each pin that crossed (4 crossed: +4)',5,J(`(()=>{clean();const t=P(0,1,1,'grudge');t.item.xp=4;return sc([t],[P(3,0,1)]).pts;})()`));
   ok('Pennant: nothing with no boss beaten, +2× after two, +3× after three',[1,3,4],J(`(()=>{clean();g.pen=null;const out=[];for(const gm of [0,6,9]){run.game=gm;const t=P(0,1,1,'pennant');out.push(sc([t],[P(3,0,1)]).m);}run.game=0;return out;})()`));
   ok('Pennant: only the first time it falls in a game',1,J(`(()=>{clean();g.pen=null;run.game=6;const t=P(0,1,1,'pennant'),s=P(3,0,1);t.down=true;const r=scoreAdv([t],[s],{},{ball:3,max:10});famAfter([t],r);const t2=P(0,1,1,'pennant');t2.item=t.item;return sc([t2],[P(3,0,1)]).m;})()`));
