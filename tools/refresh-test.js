@@ -63,6 +63,8 @@ const sec=s=>console.log('\n# '+s);
   ok('in a game: the note, and the two chevrons on the pin it sent back',{note:true,fx:true},J(`(()=>{clean();const pb=P(0,2,1,'plain',['pull']),a=P(1,2,4);const k=ball([pb,a,A()],1);return{note:(g.frames[g.frame-1].nt||[]).includes('Pull back'),fx:k.includes('pull')};})()`));
   ok('it is sold: in POWERS, on the shop track, with a log letter',[true,true,'u'],J(`[!!POWERS.pull,TRACK.some(t=>t[0]==='pow'&&t[1]==='pull'),PWCODE.pull]`));
   ok('a pin carrying it saves and reloads with it',['pull'],J(`(()=>{clean();run.rack[2]={t:'plain',lv:1,pw:['pull']};saveRun('shop');const d=JSON.parse(localStorage.getItem(SAVE));return d.run.rack[2].pw;})()`));
+  sec('A game ends once the target is reached, Runaway pay included');
+  ok('a Runaway crossing on a gutter ball pays 32 past a target 20 away: the game is over on that ball',{mode:'over',won:true},J(`(()=>{clean();run.target=total()+20;g.frame=2;g.pins=[P(0,LK(),32,'runaway'),P(-3,0,1)];g.sim={ball:{gutter:true},pins:g.pins,ev:[]};g.trail=[];g.mode='settle';resolve();const o={mode:g.mode,won:total()>=run.target};run.target=1e9;return o;})()`));
 
   await wait(200);
   ok('no page errors',[],errs);
