@@ -44,7 +44,7 @@ Everything below is merged to `main`. Read the reports for detail:
 - **No Mult limit** (Josh). Every +Mult adds, and Open roof is retired (old saves load). **Pennant's per-boss part stops at +3** (`TUNE.penCap`), as the balance study recommended (`docs/design/mult-balance/README.md`; its bots are `tools/mult-balance-*.js`).
 - **Score card study:** `labs/score-card-study/`, five treatments, waiting on Josh's pick. Tapping the in-game card already opens How a ball scores, so a tap-for-detail pick has to share that tap.
 - **Next:**
-  - re-test the shop and tour with new-player agents on this build;
+  - ~~re-test the shop and tour with new-player agents on this build~~ done late 5 December: `docs/playtests/2026-12-06-tour-r4/`, `docs/playtests/2026-12-06-shop-r3/`. Answer keys are now in the repo (`KEY.md` in each folder) and the player prompts in `docs/playtests/2026-12-06-prompts/`. Subagents can't write report files, so they return the report as text;
   - Josh to check drag to place on his iPhone;
   - the score-card pick;
   - Pennant and the stacked-Mult balance after real runs.
