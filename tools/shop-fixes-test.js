@@ -56,29 +56,35 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
     s(SHOP+";sel=1;showShop()");ok('   a pin the shop has no copy of (Twin): no Level up',s.J("!$('pinLv')"));
     s(SHOP+";run.cash=3;sel=4;showShop()");ok('   too little money: Level up shows, turned off',s.J("!!$('pinLv')&&$('pinLv').disabled"));
     s(SHOP+";pending=run.offers.find(o=>o.t==='runner');showShop()");
-    ok('r3: the copy\'s card says what it does: "Copy of your Runner: levels it up."',s.J("/Copy of your Runner: levels it up\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
-    s(SHOP+";"+huddle);ok('   (not on a pin you don\'t own)',s.J("!/Copy of your/.test($('shopInfo').textContent)"));
+    ok('round 5: the shop pin\'s card says it levels yours, with the levels: "Levels up your Runner (L1 → L2)."',s.J("/Levels up your Runner \\(L1 → L2\\)\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    s(SHOP+";"+huddle);ok('   (not on a pin you don\'t own)',s.J("!/Levels up your/.test($('shopInfo').textContent)"));
     // a tap on the level-up arrow over a pin goes to that pin (Ines tapped the arrow and the pin went onto the pin behind it)
     s(SHOP+";pending=run.offers.find(o=>o.t==='runner');showShop()");
     const aw=s.J("(()=>{const el=$('shopMap'),a=(el._arw||[]).find(a=>a.i===4);if(!a)return null;const r=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+a.x*ART,clientY:r.top+a.y*ART}));return REPL;})()");
     ok('r3: a tap on the level-up arrow over the Runner opens the Runner\'s preview',aw===4,aw);
     // sell asks once
-    s(SHOP+";sel=0;showShop();$('pwSell').click()");
+    s(SHOP+";sel=0;showShop()");
+    ok('round 5: a pin\'s card picks no power: its squares show, no Move or Sell, and the hint "Tap a power to move or sell it"',s.J("!$('pwMove')&&!$('pwSell')&&!document.querySelector('#shopInfo .pwact .bd.on')&&$('shopInfo').querySelectorAll('.pwact .bd').length===1&&/Tap a power to move or sell it/.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    s("document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click()");ok('   tapping its square picks it: lit, with Move and Sell, and the hint goes',s.J("!!$('pwMove')&&!!$('pwSell')&&!!document.querySelector('#shopInfo .pwact .bd.on')&&!/Tap a power/.test($('shopInfo').textContent)"));
+    s("document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click()");ok('   the same square again hides them',s.J("!$('pwMove')&&!$('pwSell')&&!document.querySelector('#shopInfo .pwact .bd.on')"));
+    s("document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click();$('shopInfo').querySelector('h3').click()");ok('   a tap on another part of the card hides them too',s.J("!$('pwMove')&&!$('pwSell')&&sel===0"));
+    s("document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click();shopTap(0);shopTap(0)");ok('   closing the card and opening it again: nothing picked',s.J("sel===0&&!$('pwMove')&&!psel"));
+    s("document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click();$('pwSell').click()");
     ok('r3: Sell asks first: "Sell Spark +$3?" with Sell +$3; nothing sold, Move hidden',s.J("pwOf(run.rack[0]).join()==='spark'&&run.cash===25&&/Sell Spark \\+\\$3\\?/.test($('shopInfo').textContent)&&/^Sell \\+\\$3$/.test($('pwSellOk').textContent)&&!$('pwMove')&&!$('pwSell')"),s.J("[$('shopInfo').textContent,run.cash]"));
     s("$('shopInfo').querySelector('.x').click()");
     ok('   × backs out to the pin\'s card: Move and Sell again, nothing sold',s.J("sel===0&&!!$('pwSell')&&!!$('pwMove')&&!$('pwSellOk')&&pwOf(run.rack[0]).join()==='spark'"));
-    s("$('pwSell').click();shopTap(4)");ok('   a tap on another pin drops the question',s.J("sel===4&&!$('pwSellOk')&&!!$('pwSell')"));
-    s("shopTap(0);$('pwSell').click();$('pwSellOk').click()");
+    s("$('pwSell').click();shopTap(4)");ok('   a tap on another pin drops the question (and picks nothing there)',s.J("sel===4&&!$('pwSellOk')&&!$('pwSell')"));
+    s("shopTap(0);document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click();$('pwSell').click();$('pwSellOk').click()");
     ok('   confirming sells it once: +$3, the slot free',s.J("pwOf(run.rack[0]).length===0&&run.cash===28"),s.J("[pwOf(run.rack[0]),run.cash]"));
     s(SHOP+";pending=run.offers.find(o=>o.kind==='pin'&&o.t==='runner');showShop();shopTap(4)");
     ok('a copy on its own type: Level up shows its price, nothing paid yet',s.J("REPL===4&&run.cash===25&&/^Level up \\$6$/.test($('shopRepl').textContent)"),s.J("[REPL,run.cash,$('shopRepl')&&$('shopRepl').textContent]"));
     // 2. Move and Sell say what they act on
-    s(SHOP+";sel=4;showShop()");
-    ok('a pin with powers: Move and Sell name the picked power, and that power is lit',s.J("/^Move Quick growth \\$1$/.test($('pwMove').textContent)&&/^Sell Quick growth \\+\\$2$/.test($('pwSell').textContent)&&!!document.querySelector('#shopInfo .pwact .bd.on[data-j=\"0\"]')&&/Quick growth/.test(document.querySelector('#shopInfo .pl.on').textContent)"),s.J("[$('pwMove')&&$('pwMove').textContent,$('pwSell')&&$('pwSell').textContent]"));
+    s(SHOP+";sel=4;showShop();document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click()");
+    ok('a pin with powers: once a square is tapped, Move and Sell name the picked power, and that power is lit',s.J("/^Move Quick growth \\$1$/.test($('pwMove').textContent)&&/^Sell Quick growth \\+\\$2$/.test($('pwSell').textContent)&&!!document.querySelector('#shopInfo .pwact .bd.on[data-j=\"0\"]')&&/Quick growth/.test(document.querySelector('#shopInfo .pl.on').textContent)"),s.J("[$('pwMove')&&$('pwMove').textContent,$('pwSell')&&$('pwSell').textContent]"));
     s("document.querySelector('#shopInfo .pwact .bd[data-j=\"1\"]').click()");
     ok('   picking the other band switches both buttons and the lit line',s.J("/^Move Head start/.test($('pwMove').textContent)&&/^Sell Head start \\+\\$3$/.test($('pwSell').textContent)&&/Head start/.test(document.querySelector('#shopInfo .pl.on').textContent)"));
     s("$('pwMove').click()");ok('r3: while a move waits for its pin, its card shows the next move\'s price: "$1 next $2"',s.J("/\\$1\\s*next \\$2/.test($('shopInfo').querySelector('h3').textContent)"),s.J("$('shopInfo').querySelector('h3').textContent"));
-    s("shopTap(2);sel=4;showShop()");
+    s("shopTap(2);sel=4;showShop();document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click()");
     ok('   Move\'s rising price shows on the button',s.J("/^Move Quick growth \\$2$/.test($('pwMove').textContent)&&run.rack[2].pw.join()==='head'"),s.J("$('pwMove')&&$('pwMove').textContent"));
     s("sel=1;showShop()");ok('a pin with no powers: no Move, no Sell',s.J("!$('pwMove')&&!$('pwSell')"));
     // 3. Reroll: beside Next game, its price on it
@@ -106,11 +112,11 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
   {    const f=open('?tutorial=1&new=1');await wait(400);
     f("run.target=1;g.frames[0].balls=[99];g.frames[0].marks=['9'];endGame();$('winNext').click();if(!$('claw').hidden)$('clawGo').click();run.rack[0].pw=['spark'];run.cash=30;run.bought=true;CO.i=COACHO.findIndex(x=>x.id==='pins');CO.shown=null;for(let i=0;i<3;i++)coachStep()");
     const up=f.J('CO.shown');f("const o={kind:'pow',t:'spark',name:'Spark',cost:5,text:POWERS.spark.text(1)};run.offers.push(o);CO.quiet=performance.now()+5000;pending=o;showShop();for(let i=0;i<3;i++)coachStep()");
-    ok('first shop: a Spark on the rack, a second Spark picked while the pins line is up: the line shows over it, even just after a tapped step',up==='pins'&&f.J('CO.shown')==='dupe'&&f.J("$('coach').querySelector('.ccap p').textContent")==='Two Sparks on two pins: only one counts each ball. On one pin, it gets stronger.',[up,f.J('CO.shown')]);
+    ok('first shop: a Spark on the rack, a second Spark picked while the pins line is up: the line shows over it, even just after a tapped step',up==='pins'&&f.J('CO.shown')==='dupe'&&f.J("$('coach').querySelector('.ccap p').textContent")==='Spark on two pins: only one counts each frame. Twice on a pin, it gets stronger.',[up,f.J('CO.shown')]);
     f("shopTap(5);for(let i=0;i<3;i++)coachStep()");
     ok('   fitting it moves on, and the first shop\'s own step comes back (the pin card that comes with the buy doesn\'t hold it)',f.J("CO.log.includes('dupe')")&&f.J('CO.shown')==='pins',f.J('[CO.shown,CO.log.slice(-3)]'));
-    ok('   the strike and card lines use the shared Mult sentences (tour pass: no stacked "+1 Mult, ×2 … ×4" chains; ball 1\'s ×4 is in game 1\'s first line)',f.J("/every pin down\\. It scored double its points/.test(COACHV.strikeX)&&/Mult starts at 1; a strike adds 1/.test(COACHV.cardS)&&/score.×N/.test(COACHV.goal)&&!/×2/.test(COACHV.strikeX+COACHV.cardS+COACHV.cardSX)"));
-    ok('   Spark says plainly that each time it comes back it has a new first ball, and what a second copy does',f.J("/^\\+1 Mult if this pin falls on its first ball\\. Each time it comes back, it has a new first ball/.test(POWERS.spark.text(1))&&/Twice on a pin: its first 2 balls/.test(POWERS.spark.more)"));}
+    ok('   the strike and card lines use the shared Mult sentences (tour pass: no stacked "+1 Mult, ×2 … ×4" chains; round 4: ball 1\'s strike is "Mult 4" in game 1\'s first line, not "score ×4")',f.J("/every pin down\\. Mult.\\+1: it scored double its points/.test(COACHV.strikeX)&&/Mult starts at 1; a strike: \\+1, or \\+3 on frame.1/.test(COACHV.cardS)&&/makes Mult.N/.test(COACHV.goal)&&!/×/.test(COACHV.goal)&&!/×2/.test(COACHV.strikeX+COACHV.cardS+COACHV.cardSX)"));
+    ok('   Spark says plainly that each time it comes back it has a new first frame, and what a second copy does (frames since round 5)',f.J("/^\\+1 Mult if this pin falls on its first frame\\. Each time it comes back, it has a new first frame/.test(POWERS.spark.text(1))&&/Twice on a pin: its first 2 frames/.test(POWERS.spark.more)"));}
   // the score card: what added sits with points × Mult; a cost goes under the line on its own
   {const c=open('?tips=off&len=4');await wait(300);const h=c.J("cardHtml({score:26,pts:13,m:2,notes:['Spark +1 Mult','Rent +5'],cost:4})");
     ok('score card: Rent +5 sits with the bonuses, the −4 on its own line',/<p class="nt"><span class="pt">Spark \+1 Mult<\/span><span class="pt">Rent \+5<\/span><\/p><p><span class="neg">−4<\/span><\/p>/.test(h),h);

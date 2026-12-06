@@ -24,6 +24,31 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
+## 5 December, evening: shop rounds 2–3, tour rounds 3–5, no Mult limit (merged)
+Everything below is merged to `main`. Read the reports for detail:
+- **Shop:**
+  - Replace and Place previews with a confirm. "The level goes" shows when a levelled pin is replaced.
+  - Sell confirms. Move and Sell appear only after tapping a power's square.
+  - Level up can be started from your own pin, with a gold solid ring against the pink dashed replace ring and a bigger arrow. The card reads "Levels up your Twin (L1 → L2)".
+  - Reroll sits beside Next game and shows "$2 next $3".
+  - The rows now run Balls and Gear, then Powers, then Pins above the rack (`?shop=classic` for the old order). Drag a shop pin or power onto a rack pin to get the preview.
+  - Reports: `docs/design/shop-fixes-dec5.md`, `shop-fixes-dec5-r3.md`, `round5-dec5.md`. Tests: `tools/shop-fixes-test.js`, `tools/shop-drag-test.js`. Harness for new-player agents: `tools/shop-play.js` and `docs/playtests/SHOP-HARNESS.md`; the answer key is kept outside the repo.
+- **Tour:**
+  - Read steps end only on Next, and the tour holds while a card the player opened is up.
+  - Boxes are docked clear of their target, open cards, the top strip and the shop buttons; coach-test checks overlap at 390x700, 360x600 and 390x844.
+  - Mult is told in the same plain sentences everywhere: "a strike is Mult +1; on a game's first frame, +3 instead: Mult 4".
+  - The second-copy line fires in the shop and at the prize counter.
+  - Reports: `docs/design/tutorial/tour-language-pass.md`, `tour-pass-built.md`, `tour-round4.md`. Playtests: `docs/playtests/2026-12-05-*`.
+- **Frames:** the player counts frames, not balls; "ball" stays for the ball itself.
+- **Game recap:** tap a frame for its points × Mult breakdown (win card only).
+- **No Mult limit** (Josh). Every +Mult adds, and Open roof is retired (old saves load). **Pennant's per-boss part stops at +3** (`TUNE.penCap`), as the balance study recommended (`docs/design/mult-balance/README.md`; its bots are `tools/mult-balance-*.js`).
+- **Score card study:** `labs/score-card-study/`, five treatments, waiting on Josh's pick. Tapping the in-game card already opens How a ball scores, so a tap-for-detail pick has to share that tap.
+- **Next:**
+  - re-test the shop and tour with new-player agents on this build;
+  - Josh to check drag to place on his iPhone;
+  - the score-card pick;
+  - Pennant and the stacked-Mult balance after real runs.
+
 ## 5 December, afternoon: the walkthrough teaches Mult (merged)
 - **The walkthrough teaches Mult as each rule comes up** (`docs/design/tutorial/mult-update.md`): the strike sum, the ×4 strike on ball 1, Growth, one of each per ball, and the Mult 6 stop.
 - **Five new players played it live** (`docs/playtests/2026-12-05-mult-tutorial/`). Their findings were fixed (`docs/design/tutorial/mult-fixes.md`):
