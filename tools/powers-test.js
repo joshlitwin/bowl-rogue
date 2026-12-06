@@ -175,7 +175,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Slow twice: six balls: rows 0,0,1,1,1,2',[0,0,1,1,1,2],J("rows([P(0,0,1,'plain',['slow','slow'])],6)"));
   ok('Slow three times: never advances, still doubles',[[0,2],[0,4],[0,8]],J("track([P(0,0,1,'plain',['slow','slow','slow'])],3)"));
   ok('Slow power on a Plain pin: stops at 32 (only the Slow pin goes to 64)',[32],J("vals([P(0,0,32,'plain',['slow'])],1)"));
-  ok('Slow power on a Slow pin: the card line reads "Slow + the pin: Advances only every 3rd ball", and it does: rows 0,0,1,1',[true,[0,0,1,1]],J("[/Slow \\+ the pin:<\\/b> Advances only every 3rd ball/.test(pwText2({t:'slow',lv:1,pw:['slow']})),rows([P(0,0,1,'slow',['slow'])],4)]"),'text');
+  ok('Slow power on a Slow pin: the card line reads "Slow + the pin: Advances only every 3rd frame", and it does: rows 0,0,1,1',[true,[0,0,1,1]],J("[/Slow \\+ the pin:<\\/b> Advances only every 3rd frame/.test(pwText2({t:'slow',lv:1,pw:['slow']})),rows([P(0,0,1,'slow',['slow'])],4)]"),'text');
   ok('Slow power on a Runner: it advances two rows every 2nd ball',[0,2,2,4],J("rows([P(0,0,1,'runner',['slow'])],4)"));
   ok('Slow: knocked down and back, the count starts again (first ball back it holds)',[0,1],J("(()=>{const a=P(0,0,1,'plain',['slow'],{w:1}),st=advance([],[a],null,1,{gear:{},strike:false});return rows([st.fresh[0]],2).map(k=>k-st.fresh[0].k);})()"));
 
@@ -237,7 +237,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Strike with two Crowns on the front rows and two fresh Sparks: ×2 +1 (one Crown) +1 (one Spark) = ×4',4,J("sc([P(0,3,2,'crown',['spark']),P(1,4,2,'crown',['spark'])],[]).m"));
   ok('Kingpin\'s payout is points before Mult (5 December): Kingpin (fresh Spark on it) alone down, 8 standing: (1 + 8)×2 = 18',18,J("sc([P(0,2,1,'king',['spark'])],[P(2,0,8)]).score"));
   ok('Untouched + a fresh Spark among the five: ×1 +1 +1 = ×3',3,J("sc(F5().slice(0,4).concat([P(0,2,4,'plain',['spark'])]),[P(2,1,8,'plain',['tap'])]).m"));
-  ok('Pieces stop at Mult 6: a Spark, an Untouched, Row sweep, a level-3 Huddle hub and a level-3 Target (×10 by the count): ×6',6,J("(()=>{const h=P(0,3,1,'huddle'),t=P(-3,4,1,'target',['spark']);h.item.lv=3;t.item.lv=3;t.by='ball';t.ord=1;return sc([t,P(3,4,1),P(-1,4,1),P(1,4,1),h],[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap'])],{frontline:true}).m;})()"));
+  ok('No Mult stop since round 5: a Spark, an Untouched, Row sweep, and a level-3 Target all add past the old ×6: ×7','7 Row sweep +1 Mult,Spark +1 Mult,Target +3 Mult,Untouched +1 Mult',J("(()=>{const h=P(0,3,1,'huddle'),t=P(-3,4,1,'target',['spark']);h.item.lv=3;t.item.lv=3;t.by='ball';t.ord=1;const r=sc([t,P(3,4,1),P(-1,4,1),P(1,4,1),h],[P(2,1,8,'plain',['tap']),P(-2,1,8,'plain',['tap'])],{frontline:true});return r.m+' '+r.notes.filter(n=>/Mult/.test(n)).sort().join(',');})()"));
   ok('A lab multiplier never lowers a ball: Strike night strike, two Crowns, two fresh Sparks is ×7; with Split pick (×2) as well it is at least ×7',true,J("(()=>{run.cond='strike';const F=()=>[P(-3,4,1,'crown',['spark']),P(3,4,1,'crown',['spark'])],a=sc(F(),[]).m,b=sc(F(),[],{split:true}).m;clean();return b>=a;})()"));
   console.log('     measured: '+ev("(()=>{run.cond='strike';const F=()=>[P(-3,4,1,'crown',['spark']),P(3,4,1,'crown',['spark'])],a=sc(F(),[]).m,b=sc(F(),[],{split:true}).m;clean();return 'without Split pick ×'+a+', with it ×'+b;})()"));
 

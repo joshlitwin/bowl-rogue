@@ -12,7 +12,7 @@ const walk=`(()=>{const it=newItem('anchor');let L=[mkPin(0,1,1,it)];const out=[
   const base=a.J(walk);ok('today: an Anchor never advances and doubles every ball to 32',JSON.stringify(base)===JSON.stringify([[1,2],[1,4],[1,8],[1,16],[1,32],[1,32]]),base);
   const s=open('?anchor=slip');await wait(300);const sw=s.J(walk);
   ok('slip: it holds two balls, advances on the third, and still doubles each ball',JSON.stringify(sw.map(x=>x&&x[0]))===JSON.stringify([1,1,2,2,2,3])&&sw[4][1]===32,sw);
-  ok('   the run keeps the version, and the card says so',s.J('run.anchor')==='slip'&&/two balls/.test(s.J("PINS.anchor.text(1)")));
+  ok('   the run keeps the version, and the card says so',s.J('run.anchor')==='slip'&&/two frames/.test(s.J("PINS.anchor.text(1)")));
   const w=open('?anchor=slow');await wait(300);const ww=w.J(walk);
   ok('slow: it never advances and doubles every second ball',JSON.stringify(ww)===JSON.stringify([[1,1],[1,2],[1,2],[1,4],[1,4],[1,8]]),ww);
   const l=open('?anchor=limit');await wait(300);

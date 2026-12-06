@@ -14,7 +14,7 @@ setTimeout(()=>{
     ok('the main game has levels and its own save',ev("SAVE==='advten-save'&&LVQ_()"));
     ev(SHOP);
     ok('an offer of a pin you have carries the up-arrow; one you lack does not',ev("!!document.querySelector('#shop .offer[data-oi=\"0\"] .lvup')&&!document.querySelector('#shop .offer[data-oi=\"2\"] .lvup')"));
-    ok('its label says it levels the one you have ("Copy of your … : levels it up", 5 December round 3)',/Copy of your .*: levels it up/.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
+    ok('its label says it levels the one you have, with the levels ("Levels up your … (L1 → L2).", round 5)',/Levels up your .* \(L1 → L2\)\./.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
     ev(tapOffer(0));ev("shopTap(4)");
     ok('dropping it on the Twin asks first: Level up, showing the level 2 rule',ev("run.rack[4].lv===1&&!!$('shopRepl')&&/^Level up \\$\\d+$/.test($('shopRepl').textContent)&&/up to 24/.test($('shopInfo').textContent)&&/L2/.test($('shopInfo').textContent)"));
     ev("$('shopRepl').click()");
@@ -40,7 +40,7 @@ setTimeout(()=>{
     ok('Crown at level 2 counts as two',ev("(()=>{const r=sc([P(0,LK(),1,'crown',2),P(1,0,1)],[]);return r.strike&&r.notes.includes('Crown +2 Mult');})()"));
     ok('Encore at level 3 pays from ball 6',ev("(()=>{const a=sc([P(0,1,4,'encore',3)],[P(2,0,1)],{ball:6}).notes.some(x=>/Encore/.test(x)),b=sc([P(0,1,4,'encore',1)],[P(2,0,1)],{ball:6}).notes.some(x=>/Encore/.test(x));return a&&!b;})()"));
     ok('Waking Sleeper at level 3: up to +5 Mult (8 hit balls stood: +5)',ev("(()=>{const s=P(1,1,1,'sleeper',3);s.wk=8;const r=sc([s],[P(3,0,1)]);return !r.strike&&r.notes.includes('Sleeper +5 Mult')&&r.m===6;})()"));
-    ok('fresh rack: a strike on ball 1 is TUNE.freshX Mult more, and its note says so; ball 2 is not; with Harvest bell it adds on top too (5 December)',ev("(()=>{const a=sc([P(0,1,1),P(1,1,1)],[],{ball:1}),b=sc([P(0,1,1),P(1,1,1)],[],{ball:2}),h=scoreAdv([P(0,1,1)].map(p=>(p.down=true,p)),[],{harvest:true},{ball:1,max:10});return a.m===ADV.STRIKEX+TUNE.freshX&&a.notes.includes('First ball +'+TUNE.freshX+' Mult')&&b.m===ADV.STRIKEX&&h.m===1+TUNE.freshX&&h.notes.includes('First ball +'+TUNE.freshX+' Mult');})()"));
+    ok('fresh rack: a strike on frame 1 is TUNE.freshX Mult more, and its note ("First frame", round 5) says so; frame 2 is not; with Harvest bell it adds on top too (5 December)',ev("(()=>{const a=sc([P(0,1,1),P(1,1,1)],[],{ball:1}),b=sc([P(0,1,1),P(1,1,1)],[],{ball:2}),h=scoreAdv([P(0,1,1)].map(p=>(p.down=true,p)),[],{harvest:true},{ball:1,max:10});return a.m===ADV.STRIKEX+TUNE.freshX&&a.notes.includes('First frame +'+TUNE.freshX+' Mult')&&b.m===ADV.STRIKEX&&h.m===1+TUNE.freshX&&h.notes.includes('First frame +'+TUNE.freshX+' Mult');})()"));
     ok('Crowd at level 3: +1½ a pin, up to +12',ev("(()=>{const L=[0,1,2,3,4,5,6,7].map(i=>P(i-3,0,1));L.push(P(3,1,1,'crowd',3));return sc([P(0,2,1)],L).notes.includes('Crowd +12');})()"));
     ok('Burner at level 2: ×3',ev("(()=>{g.burnt=null;return famMult([P(0,1,1,'burner',2)],{},[])===2;})()"));
     ok('Veteran, Grudge, Furnace caps +2 a level; the reworked Trophy counts 4 strikes for each × it may pay (24 at level 2)',ev("lvCap({t:'veteran',lv:3})===TUNE.vetCap+4&&lvCap({t:'trophy',lv:2})===24&&lvCap({t:'grudge',lv:1})===TUNE.grudgeCap&&lvCap({t:'furnace',lv:3})===TUNE.furnaceCap+4"));
