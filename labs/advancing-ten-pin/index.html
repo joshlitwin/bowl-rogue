@@ -206,7 +206,7 @@ body[data-toast=low] .toast{top:calc(58% - 24px);transform:none}   /* the score 
 .toast em~b{justify-content:flex-start}
 .toast strong:first-child,.toast strong:first-child+b{grid-column:1/-1;text-align:center}
 .toast .pt{color:var(--pt)}.toast .mu{color:var(--mu)}.toast .ca{color:var(--coin)}
-.toast b.eq{gap:6px;align-items:flex-start}.toast b.eq>span{display:flex;flex-direction:column;align-items:center}.toast b.eq i{font:500 9px/1 var(--num);font-style:normal;color:var(--dim);letter-spacing:.02em;margin-top:1px}
+.toast b.eq{gap:6px;align-items:flex-start}.toast b.ltal{font-size:30px;line-height:30px;color:var(--chalk);gap:8px}.toast b.ltal .op{color:var(--dim);font-size:22px;line-height:30px;align-self:flex-start}.toast b.ltal .te{display:flex;flex-direction:row;align-items:flex-start;gap:8px;color:var(--chalk)}.toast b.ltal .te[hidden]{display:none}.toast b.ltal .mu>span:first-child{display:block;min-width:.6em;text-align:center}.toast b.eq>span{display:flex;flex-direction:column;align-items:center}.toast b.eq i{font:500 9px/1 var(--num);font-style:normal;color:var(--dim);letter-spacing:.02em;margin-top:1px}
 .toast.tap{cursor:pointer}   /* 5 December: the card takes no touches itself; a tap on it is read from the lane's touch (cardTap), so a drag that starts on it still moves the handle under it */
 .toast .bn{grid-column:1/-1;order:-1;font:500 11px/1 var(--num);font-style:normal;color:var(--dim);text-align:center;margin-bottom:3px}
 .lanepeek.how{pointer-events:auto;max-width:min(330px,calc(100% - 20px));padding:8px 11px 9px}.lanepeek.how h3{margin:0 0 5px}.lanepeek.how ol{margin:0;padding-left:17px;white-space:normal;font:400 13px/1.3 var(--body,inherit)}.lanepeek.how li+li{margin-top:3px}
@@ -2217,6 +2217,34 @@ const NK={Gold:'gold',Wing:'wing',Domino:'domino',Twin:'twin',Trophy:'trophy',Bo
 function chip(n){const w=n.split(' '),k=NK[w[0]],v=/^[+×]/.test(w[w.length-1])?w[w.length-1]:'';
   return `<span class="${!k||NM[k]?'mu':k==='tip'?'ca':'pt'}">${k?`<img src="${icon(k)}" alt="${w[0]}">`:w[0]+' '}${v}</span>`;}
 // the score card's face (the ball just thrown, or a tapped frame box: lb names the ball and its pins, since the boxes count pins and the card counts points)
+// Tally on the lane (6 December, Josh's pick from labs/score-card-study/): the card is one line, points × Mult. Mult starts at 1 and each +Mult pops on the
+// lane where it came from (a pin or power over its pin, the strike and the gear over the fallen pins), the Mult number jumping as each lands; then "= +score".
+// Points notes (Rent +5) pop over their pin as the card comes up; a note with no number to pop (Under 3 pins, a boss's cap, money) stays on the card.
+// The full list still shows on a frame box's card and in the Game recap. ?card=list keeps the old card.
+const TALLY=!/[?&]card=list/.test(location.search);
+const TMULT=/^(.+?) \+(\d+) (?:more )?Mult$/,TX2=/^(.+?) ×2 Mult$/,TPTS=/^(.+?) \+(\d+)$/;
+function tallyHtml(o){const keep=(o.notes||[]).filter(n=>!TMULT.test(n)&&!TX2.test(n)&&!TPTS.test(n));
+  return (o.strike?'<em>X</em>':'')+`<b class="eq ltal" aria-label="${o.pts} points times ${o.m} Mult: ${o.score}"><span class="pt">${o.pts}<i>points</i></span><span class="op">×</span><span class="mu"><span class="tm">1</span><i>Mult</i></span><span class="te" hidden><span class="op">=</span><span class="ts">${o.score<0?'−'+(-o.score):'+'+o.score}</span></span></b>`
+    +(keep.length?`<p class="nt">${keep.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+`<p class="nt tall" style="display:none">${(o.notes||[]).map(n=>`<span>${n}</span>`).join('')}</p>`
+    +(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'');}
+// where a note's piece is on the lane, in lane units: its pin (a fallen one first), else the middle of the fallen pins
+function tallySpot(name,fell){const all=g.pins||[],pick=f=>fell.find(f)||all.find(f);let p=null;
+  const pk=Object.keys(POWERS).find(k=>POWERS[k].name===name);if(pk)p=pick(q=>q.item&&pwOf(q.item).includes(pk));
+  if(!p){const t=Object.keys(PINS).find(k=>short(PINS[k].name)===name);if(t)p=pick(q=>q.item&&q.item.t===t);}
+  if(p)return{x:p.x,y:p.y};const s=fell.length?fell:all;if(!s.length)return null;return{x:s.reduce((a,q)=>a+q.x,0)/s.length,y:s.reduce((a,q)=>a+q.y,0)/s.length};}
+function tallyPlan(r,fell){const DT=.34,steps=[];let m=1,at=.3;
+  for(const n of r.notes){let k=TMULT.exec(n);if(k){m+=+k[2];steps.push({at,m,up:+k[2],sp:tallySpot(k[1],fell)});at+=DT;continue;}
+    k=TX2.exec(n);if(k){m*=2;steps.push({at,m,x2:true,sp:tallySpot(k[1],fell)});at+=DT;continue;}
+    k=TPTS.exec(n);if(k){const sp=tallySpot(k[1],fell);if(sp)g.pops.push({x:sp.x,y:sp.y,v:+k[2],t:-.1});}}
+  const fm=Number.isInteger(r.m)?r.m:+r.m.toFixed(1);if(!steps.length&&fm!==1)steps.push({at,m:fm,sp:null}),at+=DT;else if(steps.length&&steps[steps.length-1].m!==fm)steps.push({at,m:fm,sp:null}),at+=DT;   // a boss's cap or Flat rate: the last jump lands on the real Mult
+  return{t:0,steps,i:0,end:(steps.length?at-DT+.4:.25),shown:false};}
+function tallyTick(dt){const T0=g.tally;if(!T0||g.toast!=='x')return;T0.t+=dt;const el=toastEl0(),tm=el.querySelector('.tm'),te=el.querySelector('.te');if(!tm)return;
+  const bump=e=>e&&e.animate&&e.animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:200,easing:'ease-out'});
+  while(T0.i<T0.steps.length&&T0.t>=T0.steps[T0.i].at){const s=T0.steps[T0.i++];tm.textContent=s.m;bump(tm.parentNode);
+    if(s.sp)g.pops.push({x:s.sp.x,y:s.sp.y-6,v:s.up||2,t:0,col:getComputedStyle(document.body).getPropertyValue('--mu').trim()||'#ff8a4a',ms:s.x2?'x2':'+'+(s.up||1)});}   // a Mult pop: its own text, at the middle size, in the card's Mult colour
+  if(!T0.shown&&T0.t>=T0.end){T0.shown=true;if(te){te.hidden=false;bump(te);}}}
+// a tally cut short (a touch, the next ball): the card shows its end state at once
+function tallyDone(){const T0=g&&g.tally;if(!T0)return;const el=toastEl0(),tm=el.querySelector('.tm'),te=el.querySelector('.te');if(T0.steps.length&&tm)tm.textContent=T0.steps[T0.steps.length-1].m;if(te)te.hidden=false;T0.i=T0.steps.length;T0.shown=true;}
 function cardHtml(o,lb){const m=o.m||1;return (o.strike?'<em>X</em>':'')+`<strong>${o.score<0?'−'+(-o.score):'+'+o.score}</strong>`+(o.pts>0?`<b class="eq"><span class="pt">${o.pts}<i>points</i></span>×<span class="mu">${Number.isInteger(m)?m:m.toFixed(1)}<i>Mult</i></span></b>`:'')+((o.notes||[]).length?`<p class="nt">${o.notes.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');}
 function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),r=scoreAdv(fell,left,run.gear,{gutter:!!(g.sim&&g.sim.ball&&g.sim.ball.gutter),chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips,saveLeft:saveCap()-(g.saved||0)});
   g.chain=r.strike?(g.chain||0)+1:0;g.heldN=run.gear.held&&!fell.length?Math.min(3,(g.heldN||0)+1):0;if(run.gear.called)g.call=TUNE.callLo+Math.floor(rng()*(TUNE.callHi-TUNE.callLo+1));
@@ -2233,8 +2261,8 @@ function resolve(){g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filt
   const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();f.pt=r.pts;f.sc=r.score;f.cs=cost;f.sw=st?st.swept.length:0;f.pv=fell.map(p=>p.v).sort((a,b)=>b-a);   /* round 5: the fallen pins' values, for the Game recap's frame card */   // the multiplier and the trigger notes ride with the ball, for the Game recap; points, score, cost and sweep too, so a tapped box can show its card
   const head=g.sim.ball.gutter&&!fell.length?'Gutter':r.strike?'Strike!':fell.length?'':'Nothing';   // a ball that scores and then rolls off the lane isn't a gutter ball
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
-  $('toast').innerHTML=cardHtml({strike:r.strike,score:r.score,pts:r.pts,m:r.m,notes:r.notes,cost,swept:st?st.swept.length:0});
-  g.toastT=cost?2.2:1.5;g.toastHold=!!g.toast;   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
+  {const o={strike:r.strike,score:r.score,pts:r.pts,m:r.m,notes:r.notes,cost,swept:st?st.swept.length:0};$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
+  g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);g.toastHold=!!g.toast;   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):''});if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
@@ -4704,8 +4732,8 @@ function draw(){
 }
 // a pin's value pops above it the moment it falls: bigger, brighter and longer as the value climbs; a ring bursts out at 16 and up
 function popLife(v){return v>=16?1.3:v>=4?1.05:.8;}
-function drawPop(cm,q){if(q.t<0)return;const a=cm.proj(q.x,q.y),v=q.v,big=v>=16&&!q.neg,mid=v>=4||q.neg,m=v>=64?3:mid?2:1,life=popLife(v),t=q.t,u=Math.min(1,t/.12);
-  const s=(q.neg?'-':'+')+v,w=s.length*4*m-m,rise=(mid?18:12)*Math.min(1,t/life*1.6),X=Math.round(a.X-w/2),Y=Math.round(a.Y-26-rise-(mid?4*(1-u):0));
+function drawPop(cm,q){if(q.t<0)return;const a=cm.proj(q.x,q.y),v=q.v,big=v>=16&&!q.neg&&!q.ms,mid=v>=4||q.neg||!!q.ms,m=v>=64?3:mid?2:1,life=popLife(v),t=q.t,u=Math.min(1,t/.12);
+  const s=q.ms||((q.neg?'-':'+')+v),w=s.length*4*m-m,rise=(mid?18:12)*Math.min(1,t/life*1.6),X=Math.round(a.X-w/2),Y=Math.round(a.Y-26-rise-(mid?4*(1-u):0));
   const col=q.neg?'#ff4a32':big?(Math.floor(t*14)%2?'#ffffff':q.col||'#ff5a3a'):q.col||(mid?'#ffd866':v>=2?'#fff8e8':'#e8d8b8'),edge=q.neg?'#3a0804':big?'#5a0e06':mid?'#6a3a08':'#2a160e';
   c.globalAlpha=t>life-.25?Math.max(0,(life-t)/.25):1;
   if(big&&t<.5){const r=Math.round(6+t*40);ringPx(c,Math.round(a.X),Math.round(a.Y-12),r,Math.round(r*.6),'#ffd866');}
@@ -4834,6 +4862,7 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
   for(const q of g.pops)q.t+=dt;g.pops=g.pops.filter(q=>q.t<popLife(q.v));
   if(g.fx&&g.fx.length){for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.t<f.dur);}
   if(g.toast==='x'&&coachOn()&&(CO.shown==='card'||CO.shown==='card2')&&g.toastT<1)g.toastT=1;   // the walkthrough's card step holds the card up until it is tapped
+  tallyTick(dt);
   toastEl.style.opacity=g.toast&&g.toastT>0?Math.min(1,g.toastT*2):0;toastEl.classList.toggle('tap',cardUp());{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
   if(fx){fx.t+=dt;if(!fx.flip&&fx.t>=.9){fx.flip=true;setChrome(fx.to);}
     if(fx.t>=(still?1.9:2.7)){stage=fx.to;fx=null;}}
@@ -5093,7 +5122,7 @@ const COACHV={
   strikeN:'That X is a strike: every pin down. Its Mult was N: it scored N times its points.',
   cardS:'A ball scores its points times its Mult. Mult starts at 1; a strike: +1, or +3 on frame 1.',   // with a ghost tap on the card's corner (it opens How a ball scores)
   cardSX:'A ball scores its points times its Mult. Mult starts at 1; this strike: +1 (+3 on frame 1).',
-  cardN:'A ball scores its points times its Mult. The line below shows what added.',
+  cardN:'A ball scores its points times its Mult. Each +Mult pops on the lane where it came from.',   // 6 December: Tally on the lane (the card has no list)
   track:'This is your run: G games. Lose one and the run ends.',
   pows:'Powers go on your pins. Tap one.',
   fit:'Tap the pin it goes on to buy it.',   // the Mult sum waits for the ball where two +Mult add on (the mult lane tip)
