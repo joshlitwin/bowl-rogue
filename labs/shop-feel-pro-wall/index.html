@@ -178,7 +178,7 @@ function bez(p1x,p1y,p2x,p2y){const B=(m,a,b)=>3*(1-m)*(1-m)*m*a+3*(1-m)*m*m*b+m
 const EASE=bez(.2,0,0,1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // ---------- layout: everything placed in whole px from these numbers (nothing is read back from the page while dragging) ----------
-let L={},SP=[],HOME={},PINR=[];
+let L={},SP=[],HOME={},PINR=[],WALLOB=[];
 function layout(){const W=innerWidth,H=innerHeight,p=H>=660?15:12,DW=Math.floor((W-16)/3),DH=1+29+3*p+5,dx=Math.round((W-DW*3)/2);
   const footY=H-8-48,deckY=footY-6-DH*3,wallY=54,wallAH=Math.floor((deckY-6-wallY)/3);
   L={W,H,p,DW,DH,hdr:{x:8,y:8,w:W-16,h:40},foot:{x:8,y:footY,w:W-16,h:48},deck:{x:dx,y:deckY,w:DW*3,h:DH*3},wall:{x:dx,y:wallY,w:DW*3,h:wallAH*3,ah:wallAH}};
@@ -229,7 +229,10 @@ function renderWall(){const wl=$('wall');Object.assign(wl.style,{left:L.wall.x+'
     if(it.k==='pin'&&lvCopy(o.t))h+=`<img class="up" src="${ARROW}" style="left:${it.cx+24}px;top:${it.t+9}px;width:33px;height:33px" alt="">`;}
   h+=`<div class="sell" id="sell" style="left:${L.sell.l}px;top:${L.sell.t}px;width:${L.sell.w}px;height:${L.sell.h}px">Sell</div>`;
   wl.insertAdjacentHTML('beforeend',h);
-  wl.querySelectorAll('.tg').forEach(t=>{t.style.left=Math.round(+t.dataset.cx-t.offsetWidth/2)+'px';});}
+  WALLOB=[];const wx=L.wall.x,wy=L.wall.y;
+  for(const it of L.items){if(offer(it.k,it.i).sold)continue;WALLOB.push({key:it.k+it.i,l:wx+it.l,r:wx+it.l+it.w,t:wy+it.t,b:wy+it.t+it.h});}
+  wl.querySelectorAll('.tg').forEach(t=>{const w=t.offsetWidth,h=t.offsetHeight,l=Math.round(+t.dataset.cx-w/2);t.style.left=l+'px';WALLOB.push({key:t.dataset.tag,l:wx+l,r:wx+l+w,t:wy+t.offsetTop,b:wy+t.offsetTop+h+3});});
+  WALLOB.push({key:'sell',l:wx+L.sell.l,r:wx+L.sell.l+L.sell.w,t:wy+L.sell.t,b:wy+L.sell.t+L.sell.h});}
 function renderDeck(){const dk=$('deck');Object.assign(dk.style,{left:L.deck.x+'px',top:L.deck.y+'px',width:L.deck.w+'px',height:L.deck.h+'px'});dk.innerHTML='';
   FLOORCV=mkCv(L.DW,L.DH,3);const q=FLOORCV.getContext('2d');drawFloor(q,L.DW,L.DH,-L.DH*1.15,11,WD);for(const s of SP)floorShadow(q,s.ax,s.ay-1,PINSP,WD);dk.appendChild(FLOORCV);
   let h='';for(const s of SP){const it=S.rack[s.i],a=pinArt(it.t,it.pw);h+=`<img class="rp" data-i="${s.i}" src="${a[0]}" style="left:${s.x-L.deck.x-21}px;top:${s.y-L.deck.y-87}px;width:42px;height:87px;z-index:${1+s.row}" alt="">`;}
@@ -330,20 +333,27 @@ const TAGW=new Map();   // label widths, measured once per text (canvas measureT
 function tagWidth(){if(TAG.className==='off')return 0;const k=TAG.textContent;let w=TAGW.get(k);if(w==null){TAGM.font='700 14px Jost, sans-serif';w=Math.ceil(TAGM.measureText(k).width)+18;TAGW.set(k,w);}return w;}
 const ov=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
 function placeTag(){const d=D;if(!d.tw){if(d.side!=='r')setSide('r');return;}
-  const tw=d.tw,th=23,sl=d.cx+d.ox,st=d.cy+d.oy,sr=sl+d.w,top=st+(d.pin?6:0),cxr=d.cx;
-  const C={r:{l:sr+6,t:top},l:{l:sl-6-tw,t:top},a:{l:cxr-tw/2,t:st-6-th},a2:{l:cxr-tw/2,t:st-6-th-18}};
-  const order=d.px<L.W/2?['r','l','a','a2']:['l','r','a','a2'];
+  const tw=d.tw,th=23,sl=d.cx+d.ox,st=d.cy+d.oy,sr=sl+d.w,top=st+(d.pin?6:0),cxr=d.cx,by=d.cy+baseY(d)-9;
+  const C={r:{l:sr+6,t:top},l:{l:sl-6-tw,t:top},br:{l:cxr+31,t:by},bl:{l:cxr-31-tw,t:by},a:{l:cxr-tw/2,t:st-6-th},a2:{l:cxr-tw/2,t:st-6-th-18}};
+  const order=d.px<L.W/2?['br','bl','r','l','a','a2']:['bl','br','l','r','a','a2'];
+  const onRack=c=>c&&(c.kind==='spot'||c.kind==='slot'),dk={l:L.deck.x,r:L.deck.x+L.deck.w,t:L.deck.y,b:L.deck.y+L.deck.h};
   const fb={l:d.px-22,r:d.px+22,t:d.py-18,b:d.py+18},c=d.cur,hard=[fb];
   if(c&&c.kind==='spot'){const s=SP[c.i];hard.push({l:s.x-27,r:s.x+27,t:s.y-9,b:s.y+15});}
   if(c&&c.kind==='sell')hard.push({l:c.r.l,r:c.r.l+c.r.w,t:c.r.t,b:c.r.t+c.r.h});
   if(c&&c.kind==='slot'){const sl_=d.k==='ball'?L.ballSlot:L.gearSlot;hard.push({l:L.deck.x+sl_.l,r:L.deck.x+sl_.l+sl_.w,t:L.deck.y+sl_.t,b:L.deck.y+sl_.t+sl_.h+12});}
   let best=null,bs=1e9;
   for(const k of order){const q=C[k],r={l:q.l,t:q.t,r:q.l+tw,b:q.t+th};if(r.l<2||r.r>L.W-2||r.t<2)continue;if(hard.some(h=>ov(r,h)>0))continue;
-    let sc=0;for(const p of PINR){if(d.k==='rack'&&p.i===d.i)continue;sc+=ov(r,p);}if(sc<bs-.5){bs=sc;best=k;}if(sc===0)break;}
+    let sc=0;for(const p of PINR){if(d.k==='rack'&&p.i===d.i)continue;sc+=ov(r,p);}
+    for(const o of WALLOB){if(d.it&&(o.key===d.k+d.i))continue;sc+=3*ov(r,o);}
+    if(onRack(c)&&!(r.l>=dk.l&&r.r<=dk.r&&r.t>=dk.t&&r.b<=dk.b))sc+=3000;   // over a rack target, keep the tag on the rack floor
+    if(sc<bs-.5){bs=sc;best=k;}if(sc===0)break;}
   setSide(best||'a');}
 function warmTags(d){TAGM.font='700 14px Jost, sans-serif';for(const c of d.C){const t=info(c);if(!t)continue;const k=textOf(t);if(!TAGW.has(k))TAGW.set(k,Math.ceil(TAGM.measureText(k).width)+18);}}
+// where a drop's ring sits relative to the hotspot: a pin's base, 48 px below a power (the band area), the bottom of a ball or gear
+const baseY=d=>d.pin?0:(d.k==='pow'||d.k==='ring')?48:d.oy+d.h;
 function setSide(side){const d=D;if(side===d.side)return;d.side=side;const top=d.oy+(d.pin?6:0),s=TAG.style;s.left=s.right=s.top=s.bottom='';s.transform='';
   if(side==='r'){s.left=(d.ox+d.w+6)+'px';s.top=top+'px';}else if(side==='l'){s.right=(6-d.ox)+'px';s.top=top+'px';}
+  else if(side==='br'){s.left='31px';s.top=(baseY(d)-9)+'px';}else if(side==='bl'){s.right='31px';s.top=(baseY(d)-9)+'px';}
   else{s.left='0px';s.transform='translateX(-50%)';s.bottom=(6-d.oy+(side==='a2'?18:0))+'px';}}
 function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performance.now();d.px=e.clientX;d.py=e.clientY;
   if(!d.on){if(d.k==='own'||Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;lift();}
