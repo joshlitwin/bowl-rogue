@@ -14,7 +14,7 @@ setTimeout(()=>{
     ok('the main game has levels and its own save',ev("SAVE==='advten-save'&&LVQ_()"));
     ev(SHOP);
     ok('an offer of a pin you have carries the up-arrow; one you lack does not',ev("!!document.querySelector('#shop .offer[data-oi=\"0\"] .lvup')&&!document.querySelector('#shop .offer[data-oi=\"2\"] .lvup')"));
-    ok('its label says it levels the one you have, with the levels ("Levels up your … (L1 → L2).", round 5)',/Levels up your .* \(L1 → L2\)\./.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
+    ok('its label says it levels the one you have, with the levels ("Place it, or level up your … (L1 → L2).", 6 December)',/Place it, or level up your .* \(L1 → L2\)\./.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
     ev(tapOffer(0));ev("shopTap(4)");
     ok('dropping it on the Twin asks first: Level up, showing the level 2 rule',ev("run.rack[4].lv===1&&!!$('shopRepl')&&/^Pay \\$\\d+$/.test($('shopRepl').textContent)&&/up to 16 → 24/.test($('shopInfo').textContent)&&/L1 → L2/.test($('shopInfo').textContent)"));
     ev("$('shopRepl').click()");

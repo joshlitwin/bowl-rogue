@@ -56,8 +56,8 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
     s(SHOP+";sel=1;showShop()");ok('   a pin the shop has no copy of (Twin): no Level up',s.J("!$('pinLv')"));
     s(SHOP+";run.cash=3;sel=4;showShop()");ok('   too little money: Level up shows, turned off',s.J("!!$('pinLv')&&$('pinLv').disabled"));
     s(SHOP+";pending=run.offers.find(o=>o.t==='runner');showShop()");
-    ok('round 5: the shop pin\'s card says it levels yours, with the levels: "Levels up your Runner (L1 → L2)."',s.J("/Levels up your Runner \\(L1 → L2\\)\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
-    s(SHOP+";"+huddle);ok('   (not on a pin you don\'t own)',s.J("!/Levels up your/.test($('shopInfo').textContent)"));
+    ok('round 5: the shop pin\'s card says it levels yours, with the levels: "Place it, or level up your Runner (L1 → L2)."',s.J("/Place it, or level up your Runner \\(L1 → L2\\)\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    s(SHOP+";"+huddle);ok('   (not on a pin you don\'t own)',s.J("!/level up your/.test($('shopInfo').textContent)"));
     // a tap on the level-up arrow over a pin goes to that pin (Ines tapped the arrow and the pin went onto the pin behind it)
     s(SHOP+";pending=run.offers.find(o=>o.t==='runner');showShop()");
     const aw=s.J("(()=>{const el=$('shopMap'),a=(el._arw||[]).find(a=>a.i===4);if(!a)return null;const r=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+a.x*ART,clientY:r.top+a.y*ART}));return REPL;})()");

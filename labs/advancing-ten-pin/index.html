@@ -3616,7 +3616,7 @@ function replInfo(o,old){const pw=pwOf(old),nu=Object.assign(newItem(o.t),{pw:pw
 const lvUp=t=>LVQ_()&&run.rack.some(it=>it.t===t&&LVL(it)<3);
 const lvTarget=(o,it)=>!!o&&o.kind==='pin'&&!!it&&LVQ_()&&it.t===o.t&&LVL(it)<3;   // a rack pin the picked (or dragged) shop pin would level up
 // round 5 (Josh: "This says 'copy of your Target'… but it is not a copy"): the shop pin levels yours up; the line names the levels
-const lvLine=t=>{const ls=[...new Set(run.rack.filter(it=>it.t===t&&LVL(it)<3).map(LVL))].sort();return `Levels up your ${short(PINS[t].name)} (${ls.map(l=>'L'+l+' → L'+(l+1)).join(' or ')}).`;};
+const lvLine=t=>{const ls=[...new Set(run.rack.filter(it=>it.t===t&&LVL(it)<3).map(LVL))].sort();return `Place it, or level up your ${short(PINS[t].name)} (${ls.map(l=>'L'+l+' → L'+(l+1)).join(' or ')}).`;};   // 6 December (Josh): "Levels up your Target" read as if it had to; it can also go on another spot
 const copyFor=i=>{const it=run.rack[i];return it&&LVQ_()&&LVL(it)<3?run.offers.find(o=>o.kind==='pin'&&!o.bought&&o.t===it.t)||null:null;};   // the shop's copy of this pin, if it has one: Level up on the pin's card   // Level up lab: this pin would level one on the rack   // the spot a bought pin would replace, waiting on Replace
 function shopTap(i){gsel=null;pick=null;bsel=false;if(psel&&psel.i!==i)psel=null;if(psel)psel.ask=false;if(!pending||pending.kind!=='pin')REPL=null;
   if(pending&&pending.kind==='move'){const o=pending,to=run.rack[i];if(i===o.from){pending=null;sel=i;showShop();return;}if(pwOf(to).length>=3){sel=i;FULL=i;pending=null;showShop();return;}
@@ -5311,9 +5311,9 @@ coachLoad();
 // ?memo=back: Your rack opens on coming back to a run
 function memoBack(){if(MEMO.has('back')&&run.rack.some(it=>it.t!=='plain'))setTimeout(()=>{if(g.mode==='aim'&&!document.querySelector('.sheet:not([hidden])'))openBuild();},350);}
 // the run length (3 December): the main game asks at the start of every run; the lab, the walkthrough, a build attempt, ?len= and the bots don't
-const LEN_KEY='advten-len';
+const LEN_KEY='advten-len2';   // 6 December (Josh): six bosses is the default run; a new key so a 4 remembered from before doesn't hold it at four
 function lenPickOn(){return !PINSQ&&!TUT&&!KIT&&!BOTPAGE&&!TQ.get('len');}
-function lenLast(){let d=4;try{d=+localStorage.getItem(LEN_KEY)||4;}catch(e){}return TGTS[d]?d:4;}
+function lenLast(){let d=6;try{d=+localStorage.getItem(LEN_KEY)||6;}catch(e){}return TGTS[d]?d:6;}
 function askRun(back){if(!lenPickOn())return newRun();const d=lenLast();
   $('lenOpts').innerHTML=[4,6,8].map(n=>`<button type="button" data-n="${n}" class="${n===d?'on':''}" aria-label="${n} bosses, ${n*3} games"><b>${n}</b><span>bosses</span><i>${Array.from({length:n*3},(_,j)=>`<u class="${j%3===2?'bs':''}"></u>`).join('')}</i></button>`).join('');
   $('lenBack').hidden=!back;$('lenSheet').hidden=false;}
