@@ -24,6 +24,15 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
+## 6 December, just after midnight: four fixes from the re-tests (merged)
+From `docs/playtests/2026-12-06-tour-r4/` and `2026-12-06-shop-r3/`, Josh said yes to all four:
+- **The Mult step (card, card2) has Next.** Tapping the card still opens How a ball scores (`nxt:true` on a step shows Next beside a `done()` check).
+- **The bosses step keeps off the bosses:** with a boss's rule up, the step's target is the header strip (`shopMsg`), so the box stays by the rack. A new coach-test Chrome case covers it at three sizes.
+- **The level-up preview reads as a preview:** "Runner L1 → L2", changed numbers shown old → new in gold ("Growth 4 → 5"), and the button says **Pay $6**. (`lvDiff()`, `lvFrom` on the preview's temporary pin.)
+- **The drag hint is back on powered pins:** one hint, "Tap a power, or drag the pin", where the two used to compete for the space.
+- Tests changed on purpose: `level-up-test`, `shop-fixes-test`, `shop-drag-test` (Pay and L1 → L2), `coach-test` (106 checks, the new bosses case and the card step's Next).
+- **Next (Josh, 00:08–00:14):** the score card pick is **Tally on the lane** (from `labs/score-card-study/`); a shop lab after Ultrapool's stylized shop, where items move on their own when dragged (Josh: "The pin drag is terrible").
+
 ## 5 December, evening: shop rounds 2–3, tour rounds 3–5, no Mult limit (merged)
 Everything below is merged to `main`. Read the reports for detail:
 - **Shop:**
@@ -44,7 +53,7 @@ Everything below is merged to `main`. Read the reports for detail:
 - **No Mult limit** (Josh). Every +Mult adds, and Open roof is retired (old saves load). **Pennant's per-boss part stops at +3** (`TUNE.penCap`), as the balance study recommended (`docs/design/mult-balance/README.md`; its bots are `tools/mult-balance-*.js`).
 - **Score card study:** `labs/score-card-study/`, five treatments, waiting on Josh's pick. Tapping the in-game card already opens How a ball scores, so a tap-for-detail pick has to share that tap.
 - **Next:**
-  - re-test the shop and tour with new-player agents on this build;
+  - ~~re-test the shop and tour with new-player agents on this build~~ done late 5 December: `docs/playtests/2026-12-06-tour-r4/`, `docs/playtests/2026-12-06-shop-r3/`. Answer keys are now in the repo (`KEY.md` in each folder) and the player prompts in `docs/playtests/2026-12-06-prompts/`. Subagents can't write report files, so they return the report as text;
   - Josh to check drag to place on his iPhone;
   - the score-card pick;
   - Pennant and the stacked-Mult balance after real runs.

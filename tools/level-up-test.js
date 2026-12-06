@@ -16,7 +16,7 @@ setTimeout(()=>{
     ok('an offer of a pin you have carries the up-arrow; one you lack does not',ev("!!document.querySelector('#shop .offer[data-oi=\"0\"] .lvup')&&!document.querySelector('#shop .offer[data-oi=\"2\"] .lvup')"));
     ok('its label says it levels the one you have, with the levels ("Levels up your … (L1 → L2).", round 5)',/Levels up your .* \(L1 → L2\)\./.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
     ev(tapOffer(0));ev("shopTap(4)");
-    ok('dropping it on the Twin asks first: Level up, showing the level 2 rule',ev("run.rack[4].lv===1&&!!$('shopRepl')&&/^Level up \\$\\d+$/.test($('shopRepl').textContent)&&/up to 24/.test($('shopInfo').textContent)&&/L2/.test($('shopInfo').textContent)"));
+    ok('dropping it on the Twin asks first: Level up, showing the level 2 rule',ev("run.rack[4].lv===1&&!!$('shopRepl')&&/^Pay \\$\\d+$/.test($('shopRepl').textContent)&&/up to 16 → 24/.test($('shopInfo').textContent)&&/L1 → L2/.test($('shopInfo').textContent)"));
     ev("$('shopRepl').click()");
     ok('Level up: level 2, paid, the powers kept, logged',ev("run.rack[4].lv===2&&run.rack[4].t==='twin'&&run.rack[4].pw.join()==='quick'&&run.cash===99-PINS.twin.cost&&run.seen.some(x=>/levelled Twin pin to L2/.test(x))"));
     ok('the readout title shows L2',ev("sel=4;showShop();/L2/.test($('shopInfo').querySelector('h3').textContent)"));
