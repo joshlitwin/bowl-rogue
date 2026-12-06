@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Shop feel, round 3: Pro-Shop Wall · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Shop feel lab, round 3: Pro-Shop Wall (6 December 2026). Built from template.html by build.js (the ART slot in the script is filled with tools/shop-feel/art-lab.json).
+   The alley's pro shop as a wall of pixel-wood shelves above your pin deck. Pieces stand on the planks with paper tags at their feet; the deck is
+   the game's own floor (drawFloor, floorShadow, floorRing). One drag, per docs/design/shop-feel-r3/RESEARCH.md section 2: the piece sits 1:1 on the
+   finger, 36 px above it, see-through, its own tag riding beside its head and turning into the drop label; it never jumps to the target.
+   Sprites only at x2 or x3, whole pixels at rest and in motion, no rotation, no scale, no filters, stepped idle motion. */
+:root{--ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--go:#d83a2a;--go-ink:#fff8e8;--paper:#f3e2b8;--paper-ink:#2a160e;--paper-dim:#7a4a2c;
+  --now:#d83a2a;--made:#58a878;--coin:#ffd866;--pt:#f3e2b8;--mu:#ff8a4a;--body:"Jost",sans-serif;--display:"Fugaz One","Jost",sans-serif;--num:"Jost",sans-serif;color-scheme:dark}
+body[data-stage="night"]{--ink:#05071a;--panel:#141a44;--chalk:#f2f6ff;--dim:#9aa8de;--accent:#3fe0ff;--go:#ff4fa8;--go-ink:#05071a;--paper:#0c1030;--paper-ink:#f2f6ff;--paper-dim:#9aa8de;--now:#3fe0ff;--made:#ff4fa8;--coin:#ffd23f;--pt:#f2f6ff;--mu:#ff4fa8}
+body[data-stage="computer"]{--ink:#000201;--panel:#04140a;--chalk:#c8ffd8;--dim:#3a9a5e;--accent:#3fd67a;--go:#3fd67a;--go-ink:#000201;--paper:#020a05;--paper-ink:#9affb8;--paper-dim:#2a7a4e;--now:#ffc83a;--made:#ffc83a;--coin:#ffd23f;--pt:#c8ffd8;--mu:#ffc83a}
+body[data-stage="arrival"]{--ink:#08060e;--panel:#1c1630;--chalk:#f0eeff;--dim:#9a92c0;--accent:#d4ff3a;--go:#d4ff3a;--go-ink:#08060e;--paper:#141024;--paper-ink:#f0eeff;--paper-dim:#9a92c0;--now:#d4ff3a;--made:#b8b4ff;--coin:#ffd23f;--pt:#f0eeff;--mu:#ff9a5a}
+body{--deck:#c98f52;--deck-line:#b47a40;--deck-ink:#2a160e;--deck-dim:#6b3f1e;--tag:#d83a2a;--tag-ink:#fff8e8}
+body[data-stage="night"]{--deck:#0c1030;--deck-line:#141a44;--deck-ink:#f2f6ff;--deck-dim:#9aa8de;--tag:#ff4fa8;--tag-ink:#05071a}
+body[data-stage="computer"]{--deck:#020a05;--deck-line:#06180c;--deck-ink:#c8ffd8;--deck-dim:#3a9a5e;--tag:#3fd67a;--tag-ink:#000201}
+body[data-stage="arrival"]{--deck:#141024;--deck-line:#1e1834;--deck-ink:#f0eeff;--deck-dim:#9a92c0;--tag:#d4ff3a;--tag-ink:#08060e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--ink);color:var(--chalk);font:500 14px var(--num);font-synthesis:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;background:var(--ink)}
+img,canvas{image-rendering:pixelated;display:block}
+img{pointer-events:none;-webkit-user-drag:none}
+.abs{position:absolute}
+/* header, as the game's */
+#hdr{position:absolute;display:flex;align-items:center;gap:10px;padding:0 0 0 6px}
+#hdr .sc{font:500 20px var(--num);font-variant-numeric:tabular-nums}#hdr .sc small{font-size:14px;color:var(--dim)}
+#hdr .won{font:500 13px var(--num);border:2px solid var(--accent);border-radius:4px;padding:1px 6px;color:var(--chalk)}
+.chip{position:relative;margin-left:auto;font:500 22px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accent);padding:5px 10px 6px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.chip.bump{animation:bump .35s steps(4)}
+.chip.poor{background:var(--go);color:var(--go-ink)}
+.chip .fly{position:absolute;right:100%;top:5px;margin-right:8px;color:var(--accent);font-size:18px;white-space:nowrap;animation:fly 1.6s steps(12) forwards}
+@keyframes bump{50%{transform:translateY(-4px)}}
+@keyframes fly{0%{opacity:0;transform:translateX(-22px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateX(14px)}}
+/* the wall: pixel boards and planks in a canvas, pieces standing on the planks, paper tags at their feet */
+#wall,#deck{position:absolute;overflow:visible}
+#wall>canvas,#deck>canvas{position:absolute;left:0;top:0}
+.it{position:absolute;touch-action:none}
+.it::before{content:'';position:absolute;inset:-6px}
+.it>img,.rp{position:absolute;left:0;top:0}
+.it.home{visibility:hidden}
+.tg{position:absolute;z-index:3;font:700 13px/1 var(--num);font-variant-numeric:tabular-nums;padding:3px 5px 4px;background:var(--tag);color:var(--tag-ink);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.45);pointer-events:none}
+.tg.poor{background:var(--paper-dim);color:var(--paper);text-decoration:line-through}
+.tg.dim{opacity:.4}
+.up{position:absolute;z-index:4;animation:bob .7s step-end infinite;pointer-events:none}
+@keyframes bob{0%{transform:translateY(0)}33.33%{transform:translateY(-3px)}66.67%{transform:translateY(0)}}
+.sell{position:absolute;display:grid;place-items:center;border:3px dashed var(--dim);background:rgba(0,0,0,.35);font:400 15px var(--display);color:var(--dim);pointer-events:none}
+.sell.on{border-style:solid;border-color:var(--coin);color:var(--coin);font:700 16px var(--num)}
+/* the deck: the game's floor, pins at x3, rings and pips in a layer above the pins */
+#deck{border-radius:0}
+.rp{z-index:1}
+.slotimg{position:absolute;z-index:5}
+/* footer */
+#foot{position:absolute;display:flex;gap:6px}
+#foot button{height:48px;border:2px solid var(--ink);border-radius:8px;font:400 15px var(--display);box-shadow:0 3px 0 rgba(0,0,0,.4);padding:0 6px;color:var(--chalk);background:var(--panel)}
+#logBtn{flex:0 0 46px;font-size:13px!important;color:var(--dim)!important}
+#undo{flex:0 0 72px}#undo:disabled{color:rgba(243,226,184,.35)}
+#roll{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px;font-size:14px!important}
+#roll small{font:700 13px var(--num);color:var(--coin)}
+#next{flex:1;background:var(--accent)!important;color:var(--ink)!important;white-space:nowrap}
+/* the piece in the hand: one container moved by one transform, holding the shadow, the sprite and its tag */
+#pv{position:fixed;z-index:81;width:42px;height:87px;pointer-events:none;display:none}
+#held{position:fixed;left:0;top:0;z-index:80;pointer-events:none;will-change:transform;display:none}
+#held>*{position:absolute}
+#hImg{opacity:.7}
+#tag{font:700 14px/1 var(--num);font-variant-numeric:tabular-nums;padding:4px 7px 5px;background:var(--tag);color:var(--tag-ink);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+#tag.lab{background:var(--chalk);color:var(--ink)}
+#tag.gold{background:var(--coin);color:var(--ink)}
+#tag.bad{background:var(--chalk);color:var(--ink)}#tag.bad s{color:var(--go)}
+#tag.off{display:none}
+/* a piece's info card */
+#card{position:absolute;z-index:60;display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--chalk);border:3px solid var(--accent);border-radius:6px;padding:10px 12px;box-shadow:0 5px 0 rgba(0,0,0,.45)}
+#card[hidden]{display:none}
+#card h3{margin:0 30px 0 0;height:22px;font:400 18px/22px var(--display);white-space:nowrap;overflow:hidden}#card h3 small{font:500 13px/22px var(--num);color:var(--dim);margin-left:6px}
+#card p{margin:4px 0 0;font:400 14px/18px var(--body)}#card b.ch{color:var(--coin);font-weight:700}
+#card .x{position:absolute;right:2px;top:0;border:0;background:transparent;color:var(--dim);font:700 22px var(--num);width:40px;height:40px}
+#card .rings{display:flex;gap:8px;margin-top:8px;align-items:center}
+#card .pc{position:relative;touch-action:none}
+#card .pc.home{visibility:hidden}
+#card .rings .pc{height:40px}
+/* Results log */
+#log{position:fixed;inset:0;z-index:90;background:rgba(10,5,3,.82);display:grid;place-items:center}
+#log[hidden]{display:none}
+#log .box{width:min(360px,94vw);background:var(--panel);border:3px solid var(--accent);border-radius:8px;padding:12px}
+#log h2{margin:0 0 4px;font:400 19px var(--display)}#log p{margin:0 0 8px;color:var(--dim);font:400 13px var(--body)}
+#log textarea{width:100%;height:130px;background:var(--ink);color:var(--chalk);border:1px solid var(--paper-dim);border-radius:4px;font:12px/1.4 ui-monospace,monospace;padding:6px;resize:none}
+#log .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#log button{flex:1 1 auto;min-height:42px;border-radius:6px;border:2px solid var(--ink);font:400 14px var(--display);background:rgba(0,0,0,.3);color:var(--chalk)}
+#log button.pk{background:var(--accent);color:var(--ink)}
+#log .why{display:none;flex-wrap:wrap;gap:6px;margin-top:6px}#log .why.on{display:flex}
+#log .why button{flex:0 0 auto;padding:4px 10px;min-height:36px;font:500 13px var(--num)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hdr"><span class="sc">120 <small>/ 115</small></span><span class="won">Won +$9</span><span id="cash" class="chip">$25</span></div>
+  <div id="wall"></div>
+  <div id="deck"></div>
+  <div id="foot"><button type="button" id="logBtn">Log</button><button type="button" id="undo" disabled>Undo</button><button type="button" id="roll">Reroll<small>$2</small></button><button type="button" id="next">Next game ▶</button></div>
+  <div id="card" hidden></div>
+</div>
+<img id="pv" alt=""><div id="held"><canvas id="hSh"></canvas><img id="hImg" alt=""><div id="tag" class="off"></div></div>
+<div id="log" hidden><div class="box">
+  <h2>Results log</h2>
+  <p>Pro-Shop Wall. Every drag is recorded. Copy it and paste it into our chat.</p>
+  <textarea id="logText" readonly></textarea>
+  <div class="row"><button type="button" class="pk" id="pick">Pick this</button><button type="button" id="notThis">Not this</button></div>
+  <div class="why" id="why"><button type="button">doesn't feel like our game</button><button type="button">still floaty or laggy</button><button type="button">hard to tell where it lands</button><button type="button">hard to read</button><button type="button">pins render off</button><button type="button">too busy</button></div>
+  <div class="row"><button type="button" id="copy">Copy log</button><button type="button" id="reset">Start over</button><button type="button" id="done">Done</button></div>
+</div></div>
+<script>
+const ART=/*ART*/;
+const $=id=>document.getElementById(id),M=k=>ART.meta[k];
+const Q=new URLSearchParams(location.search);
+const LIFT=Q.has('lift')&&isFinite(+Q.get('lift'))?Math.max(0,Math.round(+Q.get('lift'))):36;   // the hotspot sits this many px above the touch point
+const LOOK=['rec','night','computer','arrival'].includes(Q.get('look'))?Q.get('look'):'rec';
+document.body.dataset.stage=LOOK;
+// the game's floor sets (labs/advancing-ten-pin FLOORS), and a darker wall for each, so the deck reads brighter than the wall
+const FLOORS={rec:{hi:'#f0cf86',base:'#dba552',mid:'#d39c4e',seam:'#b97a36',sh:'#a8662e',ring:'#d83a2a',sel:'#2a160e'},
+  night:{hi:'#2a3470',base:'#0c1030',mid:'#10153a',seam:'#1c2458',sh:'#05071a',ring:'#ff4fa8',sel:'#f2f6ff'},
+  computer:{hi:'#1f5a34',base:'#020a05',mid:'#04100a',seam:'#0a2414',sh:'#000000',ring:'#3fd67a',sel:'#c8ffd8'},
+  arrival:{hi:'#3a3260',base:'#141024',mid:'#19142c',seam:'#262040',sh:'#08060e',ring:'#d4ff3a',sel:'#f0eeff'}};
+const WALLS={rec:{a:'#4a2a1a',b:'#42251a',seam:'#2a160e',hi:'#58331f',pl:'#c98f52',plHi:'#f0cf86',plLo:'#b47a40',plSh:'#1d100a'},
+  night:{a:'#141a44',b:'#10153a',seam:'#05071a',hi:'#1c2458',pl:'#2a3470',plHi:'#9aa8de',plLo:'#1c2458',plSh:'#05071a'},
+  computer:{a:'#04140a',b:'#031008',seam:'#000201',hi:'#0a2414',pl:'#1f5a34',plHi:'#3fd67a',plLo:'#0a2414',plSh:'#000201'},
+  arrival:{a:'#1c1630',b:'#19142c',seam:'#08060e',hi:'#262040',pl:'#3a3260',plHi:'#9a92c0',plLo:'#262040',plSh:'#08060e'}};
+const DIMC={rec:'#c9a878',night:'#9aa8de',computer:'#3a9a5e',arrival:'#9a92c0'};
+const WD=FLOORS[LOOK],WL=WALLS[LOOK];
+const PINK=['runner','huddle','burner','twin','target','crown','anchor','glass','echo'],POWK=['spark','quick','head','rent','lantern','bomb','slow'];
+const pinName=t=>M('pin:'+t).name,pinCost=t=>M('pin:'+t).cost,powName=k=>M('pw:'+k).name,powCost=k=>M('pw:'+k).cost;
+let FALLBACK=0;
+// a pin's sprite with its powers baked in (the game's own art); a third power falls back to showing two (art-lab.json has one three-power pin)
+function pinArt(t,pw){pw=pw||[];let k=t+'|'+pw.join(',');if(!ART.pin[k]){k=t+'|'+pw.slice(0,2).join(',');FALLBACK++;}return ART.pin[k]||ART.pin[t+'|'];}
+// ---------- state ----------
+let S,LOG=[],UNDO=null;
+const P=(t,pw,lv)=>({t,pw:pw||[],lv:lv||1});
+function fresh(){S={cash:25,rerolls:0,moves:0,ball:null,gear:null,
+  // spots 1-4 back row, 5-7, 8-9, 10 the front pin
+  rack:[P('plain'),P('twin'),P('plain',['spark']),P('anchor',['rent']),P('plain'),P('runner',['quick','head']),P('plain'),P('target'),P('plain'),P('plain')],
+  pins:[{t:'twin'},{t:'huddle'},{t:'glass'}],pows:[{t:'lantern'},{t:'bomb'},{t:'slow'}],balls:[{t:'big'},{t:'small'}],gearO:{t:'net'}};}
+const LOGKEY='shopfeel3-prowall-log';
+function log(s){const d=new Date();LOG.push(`${d.toTimeString().slice(0,8)} · pro-wall${LOOK!=='rec'?' ('+LOOK+')':''} · ${s}`);try{localStorage.setItem(LOGKEY,JSON.stringify(LOG.slice(-400)));}catch(e){}}
+try{LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){LOG=[];}
+// ---------- pixel helpers ----------
+function mkCv(aw,ah,sc){const c=document.createElement('canvas');c.width=aw;c.height=ah;c.style.width=aw*sc+'px';c.style.height=ah*sc+'px';return c;}
+const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+// the game's drawFloor, written into ImageData: perspective boards 11 art px wide, vanishing point above the top, 1 px seams, a grain line now and then
+function drawFloor(q,W,H,vy,board,wd){const im=q.createImageData(W,H),D=im.data,C={};const col=h=>C[h]||(C[h]=rgb(h));
+  for(let y=0;y<H;y++){const f=(H-vy)/(y-vy);
+    for(let x=0;x<W;x++){const xb=(x+.5-W/2)*f/board,xb1=(x+1.5-W/2)*f/board,bi=Math.floor(xb);let c=(bi&1)?wd.base:wd.mid;
+      if(Math.floor(xb1)!==bi)c=wd.seam;
+      else{const gg=Math.sin(bi*12.9898+Math.floor(y*f/5)*78.233)*43758.5453;if(gg-Math.floor(gg)>.96&&Math.abs(xb-bi-.5)<.12)c=wd.hi;}
+      const v=col(c),o=(y*W+x)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255;}}
+  q.putImageData(im,0,0);}
+// the game's floorShadow and floorRing (1 art px ellipses; dashed with 24 segments, or solid)
+function floorShadow(q,bx,by,sp,wd){const rx=sp.baseHW*2.1+1.5,ry=Math.max(1.5,rx*.42),ox=rx*.28;
+  for(let y=Math.floor(by-ry-2);y<=by+ry+1;y++)for(let x=Math.floor(bx-rx-2);x<=bx+rx+ox+2;x++){
+    const dx=(x+.5-bx-ox)/(rx+.5),dy=(y+.5-by+ry*.35)/(ry+.5),r=dx*dx+dy*dy;
+    if(r<=1){q.fillStyle=r<=.5||((x+y)&1)?wd.sh:wd.seam;q.fillRect(x,y,1,1);}}}
+function floorRing(q,bx,by,sp,col,dash,phase){const rx=sp.baseHW*2.6+3,ry=Math.max(3,rx*.42),n=Math.ceil((rx+ry)*4),seen={};q.fillStyle=col;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.round(bx+Math.cos(a)*rx-.5),y=Math.round(by+1+Math.sin(a)*ry-.5),kk=x+','+y;if(seen[kk])continue;seen[kk]=1;
+    if(dash&&((Math.floor(i/(n/24))+phase)&1))continue;q.fillRect(x,y,1,1);}}
+const PINSP={baseHW:2.2};   // our 14 x 29 pin's foot, for the shadow and ring sizes
+function goldRing(q,x,y,sp,col){const R0=d=>({baseHW:sp.baseHW+d});floorRing(q,x,y,R0(.45),'#3b261c',false,0);floorRing(q,x,y,R0(-.45),'#3b261c',false,0);floorRing(q,x,y,sp,col||'#ffd866',false,0);}
+// the game's level-up arrow (9 x 9 with a dark outline: 11 x 11), drawn once, shown at x3
+const ARROW=(()=>{const c=mkCv(11,11,3),q=c.getContext('2d'),x=5,y=1,A=['....#....','...#y#...','..#yyy#..','.#yywyy#.','#yyyyyyy#','###yyy###','..#yyy#..','..#yyy#..','..#####..'];
+  for(let r=0;r<A.length;r++)for(let k=0;k<9;k++){const ch=A[r][k];if(ch==='.')continue;q.fillStyle=ch==='#'?'#2a160e':ch==='w'?'#fff6d0':'#ffd866';q.fillRect(x-4+k,y+r,1,1);}
+  q.fillStyle='#2a160e';for(let r=1;r<A.length;r++){const row=A[r],a=row.indexOf('#'),b=row.lastIndexOf('#');q.fillRect(x-5+a,y+r,1,1);q.fillRect(x-3+b,y+r,1,1);}q.fillRect(x-1,y-1,3,1);q.fillRect(x-2,y+9,5,1);
+  return c.toDataURL();})();
+// cubic-bezier(0.2,0,0,1), react-beautiful-dnd's outOfTheWay curve
+function bez(p1x,p1y,p2x,p2y){const B=(m,a,b)=>3*(1-m)*(1-m)*m*a+3*(1-m)*m*m*b+m*m*m;return t=>{if(t<=0)return 0;if(t>=1)return 1;let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(B(m,p1x,p2x)<t)lo=m;else hi=m;}return B((lo+hi)/2,p1y,p2y);};}
+const EASE=bez(.2,0,0,1);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// ---------- layout: everything placed in whole px from these numbers (nothing is read back from the page while dragging) ----------
+let L={},SP=[],HOME={},PINR=[];
+function layout(){const W=innerWidth,H=innerHeight,p=H>=660?15:12,DW=Math.floor((W-16)/3),DH=1+29+3*p+5,dx=Math.round((W-DW*3)/2);
+  const footY=H-8-48,deckY=footY-6-DH*3,wallY=54,wallAH=Math.floor((deckY-6-wallY)/3);
+  L={W,H,p,DW,DH,hdr:{x:8,y:8,w:W-16,h:40},foot:{x:8,y:footY,w:W-16,h:48},deck:{x:dx,y:deckY,w:DW*3,h:DH*3},wall:{x:dx,y:wallY,w:DW*3,h:wallAH*3,ah:wallAH}};
+  L.mode=L.wall.h>=330?'three':'two';L.sm=L.mode==='three'?3:2;   // three shelves at x3, or (short phone) powers, balls and gear on one shelf at x2
+  SP=[];let i=0;const cx=Math.floor(DW/2);
+  for(let r=0;r<4;r++){const n=4-r;for(let j=0;j<n;j++){const ax=cx+(j-(n-1)/2)*24,ay=1+29+r*p;SP.push({i:i++,row:r,ax,ay,x:L.deck.x+ax*3,y:L.deck.y+ay*3});}}
+  PINR=SP.map(s=>({i:s.i,l:s.x-15,r:s.x+15,t:s.y-84,b:s.y-3}));
+  const sm=L.sm;L.ballSlot={l:L.deck.w-12-21*sm,t:L.deck.h-9-21*sm,w:21*sm,h:21*sm};L.gearSlot={l:6,t:L.deck.h-26*sm+2*sm-6,w:26*sm,h:26*sm};
+  shelfLayout();}
+// shelves: items stand on a plank (feet on its top edge), tags hang from its front edge
+function shelfLayout(){const w=L.wall.w,sm=L.sm,U=33,SH=[];L.items=[];L.planks=[];L.arrows=[];
+  const units=L.mode==='three'?[87,60,78]:[87,52],need=units.reduce((a,h)=>a+h+U,0),pad=Math.floor((L.wall.h-need)/units.length/3)*3;
+  let y=0;const plank=[];for(const h of units){y+=pad+h;plank.push(y);L.planks.push(y);y+=U;}
+  const at=(f)=>Math.round(w*f);
+  const add=(k,i,cx,pt,sw,sh,feet,sc)=>{const l=Math.round(cx-sw/2),t=pt-sh+feet;L.items.push({k,i,cx,l,t,w:sw,h:sh,plank:pt,sc});};
+  if(L.mode==='three'){[.2,.5,.8].forEach((f,i)=>add('pin',i,at(f),plank[0],42,87,3,3));
+    [.18,.5,.82].forEach((f,i)=>add('pow',i,at(f),plank[1],72,60,0,3));
+    [.12,.32].forEach((f,i)=>add('ball',i,at(f),plank[2],63,63,0,3));add('gear',0,at(.54),plank[2],78,78,6,3);
+    L.sell={l:w-9-72,t:plank[2]-57,w:72,h:57};}
+  else{[.13,.35,.57].forEach((f,i)=>add('pin',i,at(f),plank[0],42,87,3,3));
+    const c=j=>Math.round(w*(j+.5)/6);[0,1,2].forEach(i=>add('pow',i,c(i),plank[1],48,40,0,2));[0,1].forEach(i=>add('ball',i,c(3+i),plank[1],42,42,0,2));add('gear',0,c(5),plank[1],52,52,4,2);
+    L.sell={l:w-9-66,t:plank[0]-54,w:66,h:54};}
+  HOME={};for(const it of L.items)HOME[it.k+it.i]={l:L.wall.x+it.l,t:L.wall.y+it.t,w:it.w,h:it.h};}
+// ---------- render ----------
+let RP=[],FLOORCV=null,WALLCV=null,OV=null,WOV=null;
+function price(k,i){return k==='pin'?pinCost(S.pins[i].t):k==='pow'?powCost(S.pows[i].t):k==='ball'?M('ball:'+S.balls[i].t).cost:M('gear:net').cost;}
+function offer(k,i){return k==='pin'?S.pins[i]:k==='pow'?S.pows[i]:k==='ball'?S.balls[i]:S.gearO;}
+function spriteOf(k,i){const o=offer(k,i);return k==='pin'?ART.pin[o.t+'|']:k==='pow'?[ART.band[o.t],24,20]:k==='ball'?[ART.ball[o.t],21,21]:[ART.gear.net,26,26];}
+const lvCopy=t=>S.rack.find(x=>x.t===t&&x.lv<3);
+function render(){const st=$('stage');
+  Object.assign($('hdr').style,{left:L.hdr.x+'px',top:L.hdr.y+'px',width:L.hdr.w+'px',height:L.hdr.h+'px'});
+  Object.assign($('foot').style,{left:L.foot.x+'px',top:L.foot.y+'px',width:L.foot.w+'px'});
+  $('cash').firstChild.nodeValue='$'+S.cash;$('roll').innerHTML=`Reroll<small>$${2+S.rerolls}</small>`;$('undo').disabled=!UNDO;
+  renderWall();renderDeck();}
+function wallBg(){const a=L.wall.ah,w=L.DW,c=mkCv(w,a,3),q=c.getContext('2d');const im=q.createImageData(w,a),d=im.data,C={},col=h=>C[h]||(C[h]=rgb(h));
+  for(let y=0;y<a;y++)for(let x=0;x<w;x++){const b=Math.floor((x+2)/9),bx=(x+2)%9;let cc=(b&1)?WL.a:WL.b;if(bx===8)cc=WL.seam;else{const g=Math.sin(b*12.9898+Math.floor(y/4)*78.233)*43758.5453;if(g-Math.floor(g)>.95&&bx===4)cc=WL.hi;}
+    const v=col(cc),o=(y*w+x)*4;d[o]=v[0];d[o+1]=v[1];d[o+2]=v[2];d[o+3]=255;}
+  q.putImageData(im,0,0);
+  for(const pt of L.planks){const r=pt/3;q.fillStyle=WL.plHi;q.fillRect(0,r,w,1);q.fillStyle=WL.pl;q.fillRect(0,r+1,w,2);q.fillStyle=WL.plLo;q.fillRect(0,r+3,w,1);
+    q.fillStyle=WL.plSh;for(let x=0;x<w;x++){q.fillRect(x,r+4,1,1);if(x&1)q.fillRect(x,r+5,1,1);}}
+  return c;}
+function renderWall(){const wl=$('wall');Object.assign(wl.style,{left:L.wall.x+'px',top:L.wall.y+'px',width:L.wall.w+'px',height:L.wall.h+'px'});
+  wl.innerHTML='';WALLCV=wallBg();wl.appendChild(WALLCV);WOV=mkCv(L.DW,L.wall.ah,3);WOV.id='wallOv';wl.appendChild(WOV);
+  let h='';const tags=[];
+  for(const it of L.items){const o=offer(it.k,it.i);if(o.sold)continue;const a=spriteOf(it.k,it.i),c=price(it.k,it.i);
+    h+=`<div class="it" data-k="${it.k}" data-i="${it.i}" style="left:${it.l}px;top:${it.t}px;width:${it.w}px;height:${it.h}px;z-index:2"><img src="${a[0]}" style="width:${a[1]*it.sc}px;height:${a[2]*it.sc}px" alt=""></div>`;
+    h+=`<span class="tg${S.cash<c?' poor':''}" data-tag="${it.k}${it.i}" data-cx="${it.cx}" style="top:${it.plank+6}px">$${c}</span>`;
+    if(it.k==='pin'&&lvCopy(o.t))h+=`<img class="up" src="${ARROW}" style="left:${it.cx+24}px;top:${it.t+9}px;width:33px;height:33px" alt="">`;}
+  h+=`<div class="sell" id="sell" style="left:${L.sell.l}px;top:${L.sell.t}px;width:${L.sell.w}px;height:${L.sell.h}px">Sell</div>`;
+  wl.insertAdjacentHTML('beforeend',h);
+  wl.querySelectorAll('.tg').forEach(t=>{t.style.left=Math.round(+t.dataset.cx-t.offsetWidth/2)+'px';});}
+function renderDeck(){const dk=$('deck');Object.assign(dk.style,{left:L.deck.x+'px',top:L.deck.y+'px',width:L.deck.w+'px',height:L.deck.h+'px'});dk.innerHTML='';
+  FLOORCV=mkCv(L.DW,L.DH,3);const q=FLOORCV.getContext('2d');drawFloor(q,L.DW,L.DH,-L.DH*1.15,11,WD);for(const s of SP)floorShadow(q,s.ax,s.ay-1,PINSP,WD);dk.appendChild(FLOORCV);
+  let h='';for(const s of SP){const it=S.rack[s.i],a=pinArt(it.t,it.pw);h+=`<img class="rp" data-i="${s.i}" src="${a[0]}" style="left:${s.x-L.deck.x-21}px;top:${s.y-L.deck.y-87}px;width:42px;height:87px;z-index:${1+s.row}" alt="">`;}
+  const sm=L.sm;if(S.ball){const b=L.ballSlot;h+=`<img class="slotimg" id="ownBall" src="${ART.ball[S.ball]}" style="left:${b.l}px;top:${b.t}px;width:${21*sm}px;height:${21*sm}px" alt="">`;}
+  if(S.gear){const g=L.gearSlot;h+=`<img class="slotimg" id="ownGear" src="${ART.gear.net}" style="left:${g.l}px;top:${g.t}px;width:${26*sm}px;height:${26*sm}px" alt="">`;}
+  dk.insertAdjacentHTML('beforeend',h);RP=[];dk.querySelectorAll('.rp').forEach(im=>RP[+im.dataset.i]=im);OV=mkCv(L.DW,L.DH,3);OV.style.zIndex=10;OV.style.pointerEvents='none';dk.appendChild(OV);paintOv();}
+// ---------- the ring layer over the deck: pips, the home marker, the target ring ----------
+let AFTER=null;   // a ring that stays for a moment after a landing
+function slotRingAt(slot){return {x:(slot.l+slot.w/2)/3,y:(slot.t+slot.h)/3-2,sp:{baseHW:Math.max(1,(slot.w/3/2+1-3)/2.6)}};}
+function paintOv(){if(!OV)return;const q=OV.getContext('2d');q.clearRect(0,0,OV.width,OV.height);const d=D&&D.on?D:null,t=d&&d.cur&&d.cur.info;
+  if(d&&d.k==='rack'&&!(t&&t.verb==='Swap'))floorRing(q,SP[d.i].ax,SP[d.i].ay-1,PINSP,WD.sel,true,0);   // the home spot of a lifted rack pin
+  if(d&&(d.k==='ball'||d.k==='gear')){const s=slotRingAt(d.k==='ball'?L.ballSlot:L.gearSlot);if(!t)floorRing(q,s.x,s.y,s.sp,DIMC[LOOK],true,0);}
+  for(const [own,slot,k] of [[S.ball,L.ballSlot,'ball'],[S.gear,L.gearSlot,'gear']]){if(own||d&&d.k===k)continue;const s=slotRingAt(slot);floorRing(q,s.x,s.y,s.sp,WD.seam,true,0);}   // an empty slot, faintly
+  if(t){const c=d.cur;
+    if(c.kind==='spot'){const s=SP[c.i];if(t.bad)floorRing(q,s.ax,s.ay-1,PINSP,DIMC[LOOK],true,0);else if(t.gold)goldRing(q,s.ax,s.ay-1,PINSP);else floorRing(q,s.ax,s.ay-1,PINSP,WD.ring,false,0);}
+    else if(c.kind==='slot'){const s=slotRingAt(d.k==='ball'?L.ballSlot:L.gearSlot);if(t.bad)floorRing(q,s.x,s.y,s.sp,DIMC[LOOK],true,0);else floorRing(q,s.x,s.y,s.sp,WD.ring,false,0);}}
+  if(AFTER&&AFTER.on){if(AFTER.slot){const s=slotRingAt(AFTER.slot);floorRing(q,s.x,s.y,s.sp,WD.ring,false,0);}else{const s=SP[AFTER.i];if(AFTER.gold)goldRing(q,s.ax,s.ay-1,PINSP);else floorRing(q,s.ax,s.ay-1,PINSP,WD.ring,false,0);}}
+  for(const s of SP){const it=S.rack[s.i];let l=it.lv,hollow=false;if(t&&t.verb==='Level up'&&d.cur.i===s.i){l=it.lv+1;hollow=true;}   // Level up shows the next pip hollow
+    if(l<2)continue;const x=s.ax,y=s.ay-1;for(let n=0;n<l;n++){const px0=x-l*2+n*4;if(hollow&&n===l-1){q.fillStyle='#ffd866';q.fillRect(px0-1,y+1,4,4);q.fillStyle='#3b261c';q.fillRect(px0,y+2,2,2);}else{q.fillStyle='#3b261c';q.fillRect(px0-1,y+1,4,4);q.fillStyle='#ffd866';q.fillRect(px0,y+2,2,2);}}}}
+// ring layers are repainted in the coming frame's rAF (still before that frame is drawn), so the pointermove handler itself stays light
+let PL=0;function paintLater(wall){PL|=wall?3:1;if(PL&4)return;PL|=4;requestAnimationFrame(()=>{const w=PL&2;PL=0;paintOv();if(w)paintWallOv();});}
+function paintWallOv(){if(!WOV)return;const q=WOV.getContext('2d');q.clearRect(0,0,WOV.width,WOV.height);const d=D&&D.on?D:null;
+  if(d&&d.it){const sp={baseHW:Math.max(1.2,(d.it.w/3/2-3)/2.6)},rx=sp.baseHW*2.6+3,ry=Math.max(3,rx*.42);floorRing(q,d.it.cx/3,Math.floor(d.it.plank/3-2-ry),sp,WL.plSh,true,0);}}   // the empty spot on the plank
+// ---------- the drag ----------
+let D=null,BUSY=null,T={kind:null,start:0,end:0},MT={max:0,n:0,sum:0,rmax:0};
+const PV=$('pv'),HELD=$('held'),HIMG=$('hImg'),HSH=$('hSh'),TAG=$('tag');
+const buzz=()=>{};   // haptics hook: iOS Safari has no navigator.vibrate
+function put(x,y){HELD.style.transform=`translate(${x}px,${y}px)`;D.cx=x;D.cy=y;}
+function deckHit(x,y){const lx=x,ly=y;let best=null,bd=1e9;
+  for(const s of SP){if(lx<s.x-25||lx>s.x+25||ly<s.y-90||ly>s.y+6)continue;const d=Math.hypot(lx-s.x,(ly-(s.y-36))*.8);if(d<bd){bd=d;best=s;}}
+  if(best)return {k:'rack',i:best.i};
+  const inS=(r)=>r&&x>=L.deck.x+r.l&&x<=L.deck.x+r.l+r.w&&y>=L.deck.y+r.t&&y<=L.deck.y+r.t+r.h;
+  if(S.ball&&inS(L.ballSlot))return {k:'own',i:0,what:'ball'};if(S.gear&&inS(L.gearSlot))return {k:'own',i:0,what:'gear'};return null;}
+function down(e){if(!$('log').hidden)return;if(BUSY)BUSY.finish();if(D)return;
+  let el=e.target.closest('.it,.pc'),hit=null;
+  if(el)hit={k:el.dataset.k,i:+el.dataset.i,ring:el.dataset.ring};
+  else if(e.target.closest('#deck'))hit=deckHit(e.clientX,e.clientY);
+  if(!hit){if(!$('card').hidden)hideCard();return;}
+  e.preventDefault();
+  const d={k:hit.k,i:hit.i,ringK:hit.ring,what:hit.what,pid:e.pointerId,x0:e.clientX,y0:e.clientY,px:e.clientX,py:e.clientY,on:false,cur:null,changes:0,alive:true};
+  if(d.k==='own'){D=d;return;}
+  if(d.k==='rack'){const s=SP[d.i],it=S.rack[d.i],a=pinArt(it.t,it.pw);d.el=RP[d.i];d.rest={l:s.x-21,t:s.y-87,w:42,h:87};d.src=a[0];d.aw=14;d.ah=29;d.sc=3;}
+  else if(d.k==='ring'){d.el=el;const r=el.getBoundingClientRect();d.rest={l:r.left,t:r.top,w:r.width,h:r.height};d.src=ART.band[d.ringK];d.aw=24;d.ah=20;d.sc=2;
+    d.cardRect=$('card').getBoundingClientRect();}
+  else{d.it=L.items.find(x=>x.k===d.k&&x.i===d.i);d.el=el;d.rest=HOME[d.k+d.i];const a=spriteOf(d.k,d.i);d.src=a[0];d.aw=a[1];d.ah=a[2];d.sc=d.it.sc;d.tagEl=$('wall').querySelector(`[data-tag="${d.k}${d.i}"]`);}
+  d.w=d.aw*d.sc;d.h=d.ah*d.sc;d.pin=d.k==='pin'||d.k==='rack';
+  d.ox=-Math.round(d.w/2);d.oy=d.pin?-d.h:-Math.round(d.h/2);   // the hotspot: a pin's base, the centre of anything else
+  d.rise=d.sc;d.el.style.transform=`translateY(-${d.rise}px)`;   // pressed: up 1 art px, same frame
+  D=d;prep(d);try{$('stage').setPointerCapture(e.pointerId);}catch(_){}}
+// at pointerdown, while #held is hidden: the sprite, its shadow and its tag, so the lift itself only shows them
+function prep(d){HIMG.src=d.src;Object.assign(HIMG.style,{width:d.w+'px',height:d.h+'px',left:d.ox+'px',top:d.oy+'px',opacity:.7});
+  // the shadow: a dithered ellipse, as wide as the sprite plus 2 art px and 3 art px tall, at a pin's base (under anything else)
+  const sw=d.aw+2;HSH.width=sw;HSH.height=3;Object.assign(HSH.style,{width:sw*d.sc+'px',height:3*d.sc+'px',left:-Math.round(sw*d.sc/2)+'px',top:(d.pin?-2*d.sc:d.oy+d.h-d.sc)+'px'});
+  const q=HSH.getContext('2d');q.clearRect(0,0,sw,3);for(let y=0;y<3;y++)for(let x=0;x<sw;x++){const dx=(x+.5-sw/2)/(sw/2),dy=(y+.5-1.5)/1.5,r=dx*dx+dy*dy;if(r<=1){q.fillStyle=r<=.45||((x+y)&1)?WD.sh:WD.seam;q.fillRect(x,y,1,1);}}
+  d.price=d.k==='rack'||d.k==='ring'?null:price(d.k,d.i);d.side=null;d.cur=null;setTag(null);setSide('r');cands();warmTags(d);
+  d.from={x:d.rest.l-d.ox,y:d.rest.t-d.rise-d.oy};put(d.from.x,d.from.y);placeTag();   // placed while still hidden
+  if(d.k==='ring'){const f=S.rack[d.i];d.restSrc=pinArt(f.t,f.pw.filter((k,j)=>j!==f.pw.indexOf(d.ringK)))[0];}}
+function lift(){const d=D;d.on=true;d.t0=performance.now();buzz('lift');
+  // the home slot empties in this frame's rAF (before the frame is drawn), keeping the pointermove itself light
+  requestAnimationFrame(()=>{if(!d.alive||D!==d)return;d.el.classList.add('home');d.el.style.transform='';if(d.tagEl)d.tagEl.classList.add('dim');
+    if(d.k==='ring'){const img=RP[d.i];img&&(img.src=d.restSrc);}   // the ring is out of its pin
+    if(d.k!=='ring')hideCard();});
+  HELD.style.display='block';d.lifting=true;
+  paintLater(true);
+  const step=()=>{if(!d.alive||!d.lifting)return;const p=Math.min(1,(performance.now()-d.t0)/48),e=EASE(p),fx=Math.round(d.px),fy=Math.round(d.py-LIFT);
+    put(Math.round(d.from.x+(fx-d.from.x)*e),Math.round(d.from.y+(fy-d.from.y)*e));if(p<1)requestAnimationFrame(step);else d.lifting=false;};
+  requestAnimationFrame(step);}
+// what each spot or zone would do with the piece in hand
+function cands(){const d=D,k=d.k,C=[];
+  if(k==='pin'||k==='rack'||k==='pow'||k==='ring')for(const s of SP){if((k==='rack'||k==='ring')&&s.i===d.i)continue;C.push({kind:'spot',i:s.i,x:s.x,y:k==='pow'||k==='ring'?s.y-48:s.y});}
+  if(k==='ring'){const cr=d.cardRect,ws={l:L.wall.x+L.sell.l,t:L.wall.y+L.sell.t,w:L.sell.w,h:L.sell.h};
+    const hid=cr&&!(ws.l>cr.right||ws.l+ws.w<cr.left||ws.t>cr.bottom||ws.t+ws.h<cr.top);if(!hid)C.push({kind:'sell',where:'wall',r:ws,pad:8});
+  }
+  if(k==='ball'||k==='gear')C.push({kind:'slot',r:{l:L.deck.x,t:L.deck.y,w:L.deck.w,h:L.deck.h},pad:0});
+  for(const c of C)c.info=null;d.C=C;}
+function info(c){const d=D,k=d.k;
+  if(c.kind==='spot'){const it=S.rack[c.i];
+    if(k==='pin'){const t=S.pins[d.i].t,p=pinCost(t);if(it.t===t){if(it.lv>=3)return {verb:'Full',bad:'full'};return {verb:'Level up',price:p,gold:true,bad:S.cash<p&&'cash'};}
+      return {verb:it.t==='plain'&&!it.pw.length?'Place':'Replace',price:p,bad:S.cash<p&&'cash'};}
+    if(k==='pow'||k==='ring'){if(it.pw.length>=3)return {verb:'Full',bad:'full'};const p=k==='pow'?powCost(S.pows[d.i].t):1+S.moves;return {verb:k==='pow'?'Fit':'Move',price:p,gold:it.pw.length===2,third:it.pw.length===2,bad:S.cash<p&&'cash'};}
+    if(k==='rack')return {verb:'Swap'};}
+  if(c.kind==='sell'){const v=Math.ceil(powCost(d.ringK)/2);return {verb:'Sell',gain:v};}
+  if(c.kind==='slot'){const p=price(k,d.i),own=k==='ball'?S.ball:S.gear;return {verb:own?'Replace':'Buy',price:p,bad:S.cash<p&&'cash'};}}   // Josh (6 Dec): an empty ball or gear slot says Buy
+
+const labelOf=t=>t.verb==='Full'||t.verb==='Swap'?t.verb:t.verb==='Sell'?`Sell · +$${t.gain}`:t.bad==='cash'?`${t.verb} · <s>$${t.price}</s>`:`${t.verb} · $${t.price}`;
+const textOf=t=>labelOf(t).replace(/<\/?s>/g,'');
+// the nearest spot to the hotspot, d = hypot(dx, 1.5 dy) <= 54, kept until another is more than 8 px closer
+function pick(hx,hy){const d=D;let best=null,bd=1e9;
+  for(const c of d.C){let v;if(c.r){const r=c.r,p=c.pad;v=hx>=r.l-p&&hx<=r.l+r.w+p&&hy>=r.t-p&&hy<=r.t+r.h+p?0:1e9;}else{v=Math.hypot(hx-c.x,(hy-c.y)*1.5);if(v>54)v=1e9;}c.d=v;if(v<bd){bd=v;best=c;}}
+  const cur=d.cur;if(cur&&cur.d<1e9&&best!==cur&&best.d>=cur.d-8.01)return cur;return bd<1e9?best:null;}
+function setTag(t){const d=D;if(!t){if(d.price!=null){TAG.className='';TAG.textContent='$'+d.price;}else{TAG.className='off';TAG.textContent='';}d.tw=tagWidth();return;}
+  TAG.className=t.bad?'bad':t.gold&&t.verb==='Level up'?'gold':'lab';TAG.innerHTML=labelOf(t);d.tw=tagWidth();}
+// the tag hangs beside the sprite's head on the side towards the screen centre; over Sell it sits above the piece
+// It tries: beside the head towards the screen centre, the other side, above the head, higher above. It never touches the finger box, the target ring
+// or the Sell box, and stays on screen; among the places that pass, it takes the one that covers the least of the rack pins (cached rects, no layout reads).
+const TAGM=document.createElement('canvas').getContext('2d');
+const TAGW=new Map();   // label widths, measured once per text (canvas measureText, not a layout read)
+function tagWidth(){if(TAG.className==='off')return 0;const k=TAG.textContent;let w=TAGW.get(k);if(w==null){TAGM.font='700 14px Jost, sans-serif';w=Math.ceil(TAGM.measureText(k).width)+18;TAGW.set(k,w);}return w;}
+const ov=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
+function placeTag(){const d=D;if(!d.tw){if(d.side!=='r')setSide('r');return;}
+  const tw=d.tw,th=23,sl=d.cx+d.ox,st=d.cy+d.oy,sr=sl+d.w,top=st+(d.pin?6:0),cxr=d.cx;
+  const C={r:{l:sr+6,t:top},l:{l:sl-6-tw,t:top},a:{l:cxr-tw/2,t:st-6-th},a2:{l:cxr-tw/2,t:st-6-th-18}};
+  const order=d.px<L.W/2?['r','l','a','a2']:['l','r','a','a2'];
+  const fb={l:d.px-22,r:d.px+22,t:d.py-18,b:d.py+18},c=d.cur,hard=[fb];
+  if(c&&c.kind==='spot'){const s=SP[c.i];hard.push({l:s.x-27,r:s.x+27,t:s.y-9,b:s.y+15});}
+  if(c&&c.kind==='sell')hard.push({l:c.r.l,r:c.r.l+c.r.w,t:c.r.t,b:c.r.t+c.r.h});
+  if(c&&c.kind==='slot'){const sl_=d.k==='ball'?L.ballSlot:L.gearSlot;hard.push({l:L.deck.x+sl_.l,r:L.deck.x+sl_.l+sl_.w,t:L.deck.y+sl_.t,b:L.deck.y+sl_.t+sl_.h+12});}
+  let best=null,bs=1e9;
+  for(const k of order){const q=C[k],r={l:q.l,t:q.t,r:q.l+tw,b:q.t+th};if(r.l<2||r.r>L.W-2||r.t<2)continue;if(hard.some(h=>ov(r,h)>0))continue;
+    let sc=0;for(const p of PINR){if(d.k==='rack'&&p.i===d.i)continue;sc+=ov(r,p);}if(sc<bs-.5){bs=sc;best=k;}if(sc===0)break;}
+  setSide(best||'a');}
+function warmTags(d){TAGM.font='700 14px Jost, sans-serif';for(const c of d.C){const t=info(c);if(!t)continue;const k=textOf(t);if(!TAGW.has(k))TAGW.set(k,Math.ceil(TAGM.measureText(k).width)+18);}}
+function setSide(side){const d=D;if(side===d.side)return;d.side=side;const top=d.oy+(d.pin?6:0),s=TAG.style;s.left=s.right=s.top=s.bottom='';s.transform='';
+  if(side==='r'){s.left=(d.ox+d.w+6)+'px';s.top=top+'px';}else if(side==='l'){s.right=(6-d.ox)+'px';s.top=top+'px';}
+  else{s.left='0px';s.transform='translateX(-50%)';s.bottom=(6-d.oy+(side==='a2'?18:0))+'px';}}
+function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performance.now();d.px=e.clientX;d.py=e.clientY;
+  if(!d.on){if(d.k==='own'||Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;lift();}
+  if(!d.lifting)put(Math.round(d.px),Math.round(d.py-LIFT));   // 1:1, no easing, whole px
+  const c=pick(d.px,d.py-LIFT);if(c!==d.cur){const r0=performance.now();retarget(c);const rd=performance.now()-r0;if(rd>MT.rmax)MT.rmax=rd;}placeTag();
+  const dt=performance.now()-t0;MT.n++;MT.sum+=dt;if(dt>MT.max){MT.max=dt;MT.at=d.on&&performance.now()-d.t0<20?'lift':'follow';}}
+// on the frame the target changes: ring, preview and label; nothing fades
+function unpreview(c){const d=D;if(!c||!c.info)return;const t=c.info;
+  if(c.kind==='spot'){const img=RP[c.i];if(!img)return;img.style.opacity='';
+    if(t.verb==='Fit'||t.verb==='Move'){const it=S.rack[c.i];img.src=pinArt(it.t,it.pw)[0];}
+    if(t.verb==='Swap')stepTo(img,0,0,c.i);}
+  if(c.kind==='sell'){const z=$('sell');z.classList.remove('on');z.textContent='Sell';}
+  PV.style.display='none';
+  if(c.kind==='slot'){const o=$(d.k==='ball'?'ownBall':'ownGear');o&&(o.style.opacity='');}}
+function retarget(c){const d=D;unpreview(d.cur);d.cur=c;d.changes++;
+  if(c){c.info=info(c);const t=c.info;buzz('target');
+    if(!t.bad&&c.kind==='spot'){const img=RP[c.i],it=S.rack[c.i];
+      if(t.verb==='Place'||t.verb==='Replace')img.style.opacity=.5;
+      else if(t.verb==='Fit'||t.verb==='Move'){const a=pinArt(it.t,[...it.pw,d.k==='pow'?S.pows[d.i].t:d.ringK])[0];img.src=a;if(it.pw.length>=2)d.fallback=true;
+        const s=SP[c.i];PV.src=a;PV.style.left=(s.x-21)+'px';PV.style.top=(s.y-87)+'px';PV.style.display='block';}   // the result, drawn over the see-through ring in hand
+      else if(t.verb==='Swap'){const a=SP[d.i],b=SP[c.i];img.style.zIndex=1+a.row;stepTo(img,a.x-b.x,a.y-b.y,c.i);}}
+    if(c.kind==='sell'){const z=$('sell');z.classList.add('on');z.textContent='+$'+t.gain;}
+    if(c.kind==='slot'&&!t.bad&&t.verb==='Replace'){const o=$(d.k==='ball'?'ownBall':'ownGear');o&&(o.style.opacity=.5);}}
+  setTag(c&&c.info);d.side=null;paintLater(false);}
+// Swap's preview: the other pin steps to the held pin's home in 2 steps over 100 ms (and back the same way)
+const STEPS={};
+function stepTo(img,gx,gy,key){const st=STEPS[key]||(STEPS[key]={x:0,y:0,tm:[]});st.tm.forEach(clearTimeout);st.tm=[];const x0=st.x,y0=st.y;
+  const set=(x,y)=>{st.x=x;st.y=y;img.style.transform=x||y?`translate(${x}px,${y}px)`:'';};
+  st.tm.push(setTimeout(()=>set(Math.round((x0+(gx-x0)/2)/3)*3,Math.round((y0+(gy-y0)/2)/3)*3),50));
+  st.tm.push(setTimeout(()=>{set(gx,gy);if(!gx&&!gy)img.style.zIndex=1+SP[key].row;},100));}
+function clearSteps(){for(const k in STEPS){STEPS[k].tm.forEach(clearTimeout);delete STEPS[k];}}
+const hrect=()=>{const r=HIMG.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height};};   // where the piece was on the tween's last frame (for the reviewer)
+// a rAF tween with whole-px positions every frame; done() runs on its last frame
+function tween(kind,to,dur,done){const d=D||BUSY&&BUSY.d,from={x:d.cx,y:d.cy},t0=performance.now();let fin=false;
+  const step=now=>{if(fin)return;now=performance.now();const p=Math.min(1,(now-t0)/dur),e=EASE(p);
+    put(Math.round(from.x+(to.x-from.x)*e),Math.round(from.y+(to.y-from.y)*e));
+    if(p>=1){fin=true;BUSY=null;T={kind,start:t0,end:performance.now(),dur,rect:hrect()};done();}else requestAnimationFrame(step);};
+  BUSY={d,finish:()=>{if(fin)return;fin=true;put(to.x,to.y);BUSY=null;T={kind,start:t0,end:performance.now(),dur,cut:true,rect:hrect()};done();}};
+  requestAnimationFrame(step);}
+function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;
+  if(!d.on){D=null;if(d.el)d.el.style.transform='';showCard(d);return;}
+  d.lifting=false;d.ms=Math.round(performance.now()-d.t0);
+  const c=d.cur;if(c&&c.info&&!c.info.bad)settle(d,c);else back(d,c&&c.info&&c.info.bad,false);}
+function cancel(e){const d=D;if(!d||e.pointerId!==d.pid)return;if(!d.on){D=null;if(d.el)d.el.style.transform='';return;}d.lifting=false;d.ms=Math.round(performance.now()-d.t0);back(d,null,true);}
+const what=d=>d.k==='pin'?pinName(S.pins[d.i].t)+' (shop)':d.k==='pow'?powName(S.pows[d.i].t)+' (shop)':d.k==='ball'?M('ball:'+S.balls[d.i].t).name+' (shop)':d.k==='gear'?'Catch net (shop)':d.k==='rack'?pinName(S.rack[d.i].t)+' at spot '+(d.i+1):powName(d.ringK)+' ring from spot '+(d.i+1);
+const whereTo=c=>c.kind==='spot'?'spot '+(c.i+1):c.kind==='sell'?'Sell ('+c.where+')':'slot';
+// valid drop: buy at once, then the piece settles onto its spot and becomes the rack sprite
+function settle(d,c){const t=c.info,before=JSON.stringify(S),desc=what(d);buzz('commit');
+  let to,slot=null;
+  if(c.kind==='spot'){const s=SP[c.i];to=d.k==='pow'||d.k==='ring'?{x:s.x,y:s.y-48}:{x:s.x,y:s.y};}
+  else if(c.kind==='sell'){const r=c.r;to={x:Math.round(r.l+r.w/2),y:Math.round(r.t+r.h/2)};}
+  else{slot=d.k==='ball'?L.ballSlot:L.gearSlot;to={x:L.deck.x+slot.l-d.ox,y:L.deck.y+slot.t-d.oy};}
+  const delta=apply(d,c);UNDO=before;
+  const dist=Math.hypot(to.x-d.cx,to.y-d.cy),dur=c.kind==='slot'?clamp(60+.4*dist,80,100):clamp(60+.4*dist,80,100);   // capped under the spec's 120 / 140: the first and last frames add up to ~35 ms
+  log(`drag ${desc} → ${whereTo(c)} · ${textOf(t)} · ${d.ms} ms held · ${d.changes} target changes${d.fallback?' · third power shown as two (art has no such sprite)':''}`);
+  tween('settle',to,dur,()=>{HIMG.style.opacity=1;D=null;HELD.style.display='none';PV.style.display='none';clearSteps();if(c.kind==='spot'||c.kind==='slot')AFTER={i:c.i,slot,gold:t.gold&&t.verb==='Level up',on:true};
+    hideCardIf(d);render();coins(delta);afterRing(t);});}
+function afterRing(t){if(!AFTER)return;const a=AFTER;if(a.gold){[50,100,150].forEach((ms,j)=>setTimeout(()=>{if(AFTER!==a)return;a.on=j===1;paintOv();},ms));}   // Level up: the gold ring blinks, steps(2) twice
+  setTimeout(()=>{if(AFTER===a){AFTER=null;paintOv();}},200);}
+// invalid drop, too little money, or a cancelled touch: back to the exact rest pixel
+function back(d,bad,cancelled){unpreview(d.cur);const cur=d.cur;d.cur=null;setTag(null);TAG.className='off';
+  const to={x:d.rest.l-d.ox,y:d.rest.t-d.oy},dist=Math.hypot(to.x-d.cx,to.y-d.cy),dur=clamp(100+.3*dist,120,180);   // capped well under the 220 limit, so a late frame still lands inside it
+  log(`drag ${what(d)} → back${cur?' (over '+whereTo(cur)+': '+textOf(cur.info)+')':''} · ${d.ms} ms held · ${d.changes} target changes${cancelled?' · cancelled':''}`);
+  if(bad==='cash'){buzz('deny');const ch=$('cash');ch.classList.add('poor');setTimeout(()=>ch.classList.remove('poor'),200);}
+  tween('return',to,dur,()=>{D=null;HELD.style.display='none';clearSteps();d.el.classList.remove('home');if(d.tagEl)d.tagEl.classList.remove('dim');
+    if(d.k==='ring'){const f=S.rack[d.i],img=RP[d.i];img&&(img.src=pinArt(f.t,f.pw)[0]);}
+    $('deck').querySelectorAll('.rp').forEach(im=>{im.style.transform='';im.style.zIndex=1+SP[+im.dataset.i].row;});paintOv();paintWallOv();});}
+function apply(d,c){const t=c.info;
+  if(c.kind==='spot'){const it=S.rack[c.i];
+    if(d.k==='pin'){const o=S.pins[d.i];S.cash-=t.price;o.sold=true;if(t.verb==='Level up')it.lv++;else S.rack[c.i]=P(o.t,it.pw,1);return -t.price;}
+    if(d.k==='pow'){const o=S.pows[d.i];S.cash-=t.price;o.sold=true;it.pw.push(o.t);return -t.price;}
+    if(d.k==='ring'){const f=S.rack[d.i];f.pw.splice(f.pw.indexOf(d.ringK),1);it.pw.push(d.ringK);S.cash-=t.price;S.moves++;return -t.price;}
+    if(d.k==='rack'){[S.rack[d.i],S.rack[c.i]]=[S.rack[c.i],S.rack[d.i]];return 0;}}
+  if(c.kind==='sell'){const f=S.rack[d.i];f.pw.splice(f.pw.indexOf(d.ringK),1);S.cash+=t.gain;return t.gain;}
+  if(c.kind==='slot'){const o=offer(d.k,d.i);S.cash-=t.price;o.sold=true;if(d.k==='ball')S.ball=o.t;else S.gear='net';return -t.price;}
+  return 0;}
+function coins(v){const c=$('cash');c.firstChild.nodeValue='$'+S.cash;$('undo').disabled=!UNDO;if(!v)return;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
+  c.querySelectorAll('.fly').forEach(f=>f.remove());const f=document.createElement('span');f.className='fly';f.textContent=(v>0?'+$':'−$')+Math.abs(v);c.appendChild(f);setTimeout(()=>f.remove(),1650);}
+// ---------- a piece's info card ----------
+function showCard(d){const c=$('card');let h='';
+  if(d.k==='pin'||d.k==='rack'){const it=d.k==='rack'?S.rack[d.i]:null,t=it?it.t:S.pins[d.i].t,a=it?pinArt(t,it.pw):ART.pin[t+'|'],mine=!it&&lvCopy(t);
+    h=`<img src="${a[0]}" style="width:42px;height:87px" alt=""><div style="flex:1;min-width:0"><h3>${pinName(t)}<small>${it?'L'+it.lv+' · spot '+(d.i+1):'$'+pinCost(t)}</small></h3><p>${it&&it.lv>1?M('pin:'+t).t2:M('pin:'+t).text}${mine?`<br><b class="ch">Level up your ${pinName(t)}: L${mine.lv} → L${mine.lv+1}</b>`:''}</p>`;
+    if(it&&it.pw.length)h+=`<div class="rings">${it.pw.map(k=>`<div class="pc" data-k="ring" data-i="${d.i}" data-ring="${k}" style="width:48px;height:40px"><img src="${ART.band[k]}" style="width:48px;height:40px" alt="${powName(k)}"></div>`).join('')}</div>`;
+    h+='</div>';}
+  else if(d.k==='pow'){const k=S.pows[d.i].t;h=`<img src="${ART.band[k]}" style="width:48px;height:40px" alt=""><div style="flex:1"><h3>${powName(k)}<small>$${powCost(k)}</small></h3><p>${M('pw:'+k).text}</p></div>`;}
+  else{const isBall=d.k==='ball'||d.k==='own'&&d.what==='ball',bt=d.k==='own'?S.ball:isBall?S.balls[d.i].t:null,key=isBall?'ball:'+bt:'gear:net',m=M(key);
+    h=`<img src="${isBall?ART.ball[bt]:ART.gear.net}" style="width:${isBall?42:52}px;height:${isBall?42:52}px" alt=""><div style="flex:1"><h3>${m.name}<small>${d.k==='own'?'yours':'$'+m.cost}</small></h3><p>${m.text}</p></div>`;}
+  c.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';const sl=L.wall.x+L.sell.l,cw=L.mode==='two'?sl-6-8:L.W-16;Object.assign(c.style,{left:'8px',width:cw+'px',top:L.wall.y+'px'});c.hidden=false;
+  snapCard(c);
+  c.querySelector('.x').addEventListener('click',hideCard);log('card: '+(d.k==='own'?'your '+(d.what==='ball'?M('ball:'+S.ball).name:'Catch net'):what(d)));}
+// everything in the card on whole px: nudge the rings row by whatever fraction the text left above it
+function snapCard(c){const rw=c.querySelector('.rings');if(!rw)return;rw.style.marginTop='8px';const t=rw.getBoundingClientRect().top,fix=Math.round(t)-t;if(Math.abs(fix)>.001)rw.style.marginTop=(8+fix)+'px';}
+function hideCard(){$('card').hidden=true;}
+function hideCardIf(d){if(d.k==='ring')hideCard();}
+// ---------- wiring ----------
+document.addEventListener('pointerdown',down);
+addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',cancel);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+$('undo').addEventListener('click',()=>{if(!UNDO||D||BUSY)return;S=JSON.parse(UNDO);UNDO=null;hideCard();render();log('undo');});
+const pickN=(a,n)=>{const b=[...a],o=[];while(o.length<n)o.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return o;};
+function restock(){S.pins=pickN(PINK,3).map(t=>({t}));S.pows=pickN(POWK,3).map(t=>({t}));S.balls=pickN(['big','small'],2).map(t=>({t}));S.gearO={t:'net'};}
+$('roll').addEventListener('click',()=>{if(D||BUSY)return;const c=2+S.rerolls;if(S.cash<c){const ch=$('cash');ch.classList.add('poor');setTimeout(()=>ch.classList.remove('poor'),200);log('reroll refused: $'+c+' needed');return;}
+  UNDO=JSON.stringify(S);S.cash-=c;S.rerolls++;restock();hideCard();render();coins(-c);log('reroll, $'+c+': '+S.pins.map(o=>pinName(o.t)).join(', ')+' / '+S.pows.map(o=>powName(o.t)).join(', '));});
+$('next').addEventListener('click',()=>{if(D||BUSY)return;UNDO=null;S.cash+=9;S.rerolls=0;restock();hideCard();render();coins(9);log('Next game tapped: the lab restocks the shop and adds the +$9 from the header');});
+$('logBtn').addEventListener('click',()=>{$('logText').value=['Temperance Lanes · Shop feel round 3 · Pro-Shop Wall (newest first)',`lift ${LIFT} px · look ${LOOK} · ${innerWidth}x${innerHeight} · slowest pointermove ${MT.max.toFixed(2)} ms`,...[...LOG].reverse()].join('\n');$('log').hidden=false;});
+$('done').addEventListener('click',()=>$('log').hidden=true);
+$('copy').addEventListener('click',()=>{const t=$('logText');t.select();try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy log',1200);});
+$('pick').addEventListener('click',()=>{log('PICK: Pro-Shop Wall');$('logBtn').click();});
+$('notThis').addEventListener('click',()=>$('why').classList.toggle('on'));
+$('why').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;log('NOT THIS: Pro-Shop Wall, '+b.textContent);$('why').classList.remove('on');$('logBtn').click();});
+$('reset').addEventListener('click',()=>{fresh();UNDO=null;hideCard();render();log('start over');$('log').hidden=true;});
+let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(D||BUSY)return;layout();hideCard();render();},60);});
+// warm the ring and tween code once at load, so the first drag doesn't pay for compiling it inside a pointermove
+(()=>{const c=mkCv(64,32,1),q=c.getContext('2d');for(let k=0;k<30;k++){floorRing(q,32,16,PINSP,'#d83a2a',k&1,0);goldRing(q,32,16,PINSP);floorShadow(q,32,16,PINSP,WD);EASE(k/30);}})();
+fresh();layout();render();log(`open ${innerWidth}x${innerHeight}, lift ${LIFT}, shelves: ${L.mode}`);
+document.fonts&&document.fonts.ready.then(()=>{if(!D&&!BUSY)renderWall();});
+// for the reviewer (RESEARCH.md section 3)
+window.__sf={get S(){return S},held:()=>D&&D.on?HIMG:null,
+  spots:()=>({pins:SP.map(s=>({i:s.i,x:s.x,y:s.y,band:s.y-48})),deck:{...L.deck},sell:{l:L.wall.x+L.sell.l,t:L.wall.y+L.sell.t,w:L.sell.w,h:L.sell.h},ballSlot:{...L.ballSlot,l:L.deck.x+L.ballSlot.l,t:L.deck.y+L.ballSlot.t},gearSlot:{...L.gearSlot,l:L.deck.x+L.gearSlot.l,t:L.deck.y+L.gearSlot.t},home:HOME}),
+  target:()=>D&&D.cur&&D.cur.info?{kind:D.cur.kind,i:D.cur.i,where:D.cur.where,label:textOf(D.cur.info),bad:D.cur.info.bad||false}:null,
+  get t(){return T},lift:LIFT,label:()=>TAG,hotspot:()=>{if(!D||!D.on)return null;const r=HIMG.getBoundingClientRect();return D.pin?{x:r.left+r.width/2,y:r.bottom}:{x:r.left+r.width/2,y:r.top+r.height/2};},
+  mt:MT,layout:()=>L,undo:()=>$('undo').click()};
+</script>
+</body>
+</html>
