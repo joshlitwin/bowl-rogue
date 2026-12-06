@@ -50,7 +50,7 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
     s(SHOP+";sel=4;showShop()");
     ok('r3: the shop has a copy of your Runner: the Runner\'s card shows Level up $6',s.J("!!$('pinLv')&&/^Level up \\$6$/.test($('pinLv').textContent)&&!$('pinLv').disabled"),s.J("$('pinLv')&&$('pinLv').textContent"));
     s("$('pinLv').click()");
-    ok('   it picks the copy and opens the same L2 preview; nothing paid yet',s.J("pending&&pending.kind==='pin'&&pending.t==='runner'&&REPL===4&&run.cash===25&&/^Level up \\$6$/.test($('shopRepl').textContent)&&/L2/.test($('shopInfo').textContent)&&run.rack[4].lv!==2"),s.J("[pending&&pending.t,REPL,run.cash]"));
+    ok('   it picks the copy and opens the same L1 → L2 preview, button Pay; nothing paid yet',s.J("pending&&pending.kind==='pin'&&pending.t==='runner'&&REPL===4&&run.cash===25&&/^Pay \\$6$/.test($('shopRepl').textContent)&&/L1 → L2/.test($('shopInfo').textContent)&&run.rack[4].lv!==2"),s.J("[pending&&pending.t,REPL,run.cash]"));
     s("$('shopRepl').click()");
     ok('   confirming levels it: L2, $6 paid, the copy sold, and no Level up left on the card',s.J("run.rack[4].lv===2&&run.cash===19&&run.offers.find(o=>o.t==='runner').bought&&sel===4&&!$('pinLv')"),s.J("[run.rack[4].lv,run.cash,!!$('pinLv')]"));
     s(SHOP+";sel=1;showShop()");ok('   a pin the shop has no copy of (Twin): no Level up',s.J("!$('pinLv')"));
@@ -64,7 +64,7 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
     ok('r3: a tap on the level-up arrow over the Runner opens the Runner\'s preview',aw===4,aw);
     // sell asks once
     s(SHOP+";sel=0;showShop()");
-    ok('round 5: a pin\'s card picks no power: its squares show, no Move or Sell, and the hint "Tap a power to move or sell it"',s.J("!$('pwMove')&&!$('pwSell')&&!document.querySelector('#shopInfo .pwact .bd.on')&&$('shopInfo').querySelectorAll('.pwact .bd').length===1&&/Tap a power to move or sell it/.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    ok('round 5: a pin\'s card picks no power: its squares show, no Move or Sell, and the hint "Tap a power, or drag the pin"',s.J("!$('pwMove')&&!$('pwSell')&&!document.querySelector('#shopInfo .pwact .bd.on')&&$('shopInfo').querySelectorAll('.pwact .bd').length===1&&/Tap a power, or drag the pin/.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
     s("document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click()");ok('   tapping its square picks it: lit, with Move and Sell, and the hint goes',s.J("!!$('pwMove')&&!!$('pwSell')&&!!document.querySelector('#shopInfo .pwact .bd.on')&&!/Tap a power/.test($('shopInfo').textContent)"));
     s("document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click()");ok('   the same square again hides them',s.J("!$('pwMove')&&!$('pwSell')&&!document.querySelector('#shopInfo .pwact .bd.on')"));
     s("document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click();$('shopInfo').querySelector('h3').click()");ok('   a tap on another part of the card hides them too',s.J("!$('pwMove')&&!$('pwSell')&&sel===0"));
@@ -77,7 +77,7 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
     s("shopTap(0);document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click();$('pwSell').click();$('pwSellOk').click()");
     ok('   confirming sells it once: +$3, the slot free',s.J("pwOf(run.rack[0]).length===0&&run.cash===28"),s.J("[pwOf(run.rack[0]),run.cash]"));
     s(SHOP+";pending=run.offers.find(o=>o.kind==='pin'&&o.t==='runner');showShop();shopTap(4)");
-    ok('a copy on its own type: Level up shows its price, nothing paid yet',s.J("REPL===4&&run.cash===25&&/^Level up \\$6$/.test($('shopRepl').textContent)"),s.J("[REPL,run.cash,$('shopRepl')&&$('shopRepl').textContent]"));
+    ok('a copy on its own type: the preview button reads Pay $6, nothing paid yet',s.J("REPL===4&&run.cash===25&&/^Pay \\$6$/.test($('shopRepl').textContent)"),s.J("[REPL,run.cash,$('shopRepl')&&$('shopRepl').textContent]"));
     // 2. Move and Sell say what they act on
     s(SHOP+";sel=4;showShop();document.querySelector('#shopInfo .pwact .bd[data-j=\"0\"]').click()");
     ok('a pin with powers: once a square is tapped, Move and Sell name the picked power, and that power is lit',s.J("/^Move Quick growth \\$1$/.test($('pwMove').textContent)&&/^Sell Quick growth \\+\\$2$/.test($('pwSell').textContent)&&!!document.querySelector('#shopInfo .pwact .bd.on[data-j=\"0\"]')&&/Quick growth/.test(document.querySelector('#shopInfo .pl.on').textContent)"),s.J("[$('pwMove')&&$('pwMove').textContent,$('pwSell')&&$('pwSell').textContent]"));
@@ -141,7 +141,7 @@ const huddle="pending=run.offers.find(o=>o.kind==='pin'&&o.t==='huddle');showSho
         await p.evaluate(()=>{pending=run.offers.find(o=>o.t==='runner');showShop();});await wait(200);
         const a=await p.evaluate(()=>{const el=$('shopMap'),r=el.getBoundingClientRect(),a=el._arw.find(a=>a.i===4);return{x:r.left+a.x*ART,y:r.top+a.y*ART};});
         await p.mouse.click(a.x,a.y);await wait(200);
-        ok(`r3 ${w}x${h}: a tap on the level-up arrow opens that pin's Level up preview`,await p.evaluate(()=>REPL===4&&!!$('shopRepl')&&/Level up/.test($('shopRepl').textContent)&&run.cash===25));
+        ok(`r3 ${w}x${h}: a tap on the level-up arrow opens that pin's Level up preview`,await p.evaluate(()=>REPL===4&&!!$('shopRepl')&&/^Pay \$/.test($('shopRepl').textContent)&&run.cash===25));
         await p.close();}
       await b.close();}}
   if(errs.length)console.log('page errors:\n'+errs.slice(0,5).join('\n'));

@@ -627,6 +627,7 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){.offer .lvup{animation:none}}
 .pinfo .buy.up{background:var(--coin);color:#2a1a10}
 .pinfo .rp{flex:1;min-width:0}.pinfo .rp h3{white-space:normal}.pinfo.callout .buy b{font:500 14px var(--num)}
+.pinfo b.lvch,b.lvch{color:var(--coin);white-space:nowrap}   /* the level-up preview's changed numbers, old → new */
 .pinfo .pwact{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;min-width:0}   /* Move and Sell drop to a second line when three bands leave no room (360 wide) */
 .pinfo .pwact .bd{flex:none;width:26px;height:30px;padding:2px;border:2px solid var(--panel);border-radius:4px;background:transparent;display:grid;place-items:center}
 .pinfo .pwact .bd img{max-width:100%;max-height:100%;image-rendering:pixelated}
@@ -3408,7 +3409,11 @@ const pinPic=(it,H)=>{const big=!!H;H=H||24;const pw=pwOf(it),k=kindOf(it),sp=bi
 const pwPic=k=>{const id='w'+POWLOOK+k;if(!PICU[id]){const t=mk(24,20);drawPowerArt(t.getContext('2d'),24,20,k);PICU[id]=t.toDataURL();}return `<img class="bp" src="${PICU[id]}" alt="" style="width:48px;height:40px">`;};
 let FULL=null;   // the pin a power was just tapped onto while all three slots were full
 function pinInfo(i,H){const t=itemInfo(run.rack[i],H);if(FULL!==i)return t;const j=t.lastIndexOf('</div>');return t.slice(0,j)+'<p class="now">All three slots are full.</p>'+t.slice(j);}
-function itemInfo(it,H,tag){const pw=pwOf(it);return `${pinPic(it,H)}<div><h3>${short(PINS[it.t].name)}${it.lv>1?` <b class="lvl" aria-label="level ${it.lv}">L${it.lv}</b>`:''}${tierTag(it.t)}${slots(it)}${tag||''}</h3><p>${pw.length?(it.t!=='plain'&&!(['shield','bomb','toll'].includes(it.t)&&pwSame(it,it.t))?rich(pinText(it.t,it.lv))+'<br>':'')+pwText2(it):rich(pinText(it.t,it.lv))}${mirrorLine(it)}${famCount(it)}</p></div>`;}
+function itemInfo(it,H,tag){const pw=pwOf(it),rt=it.lvFrom?lvDiff(it.t,it.lvFrom,it.lv):rich(pinText(it.t,it.lv));return `${pinPic(it,H)}<div><h3>${short(PINS[it.t].name)}${it.lvFrom?` <b class="lvl" aria-label="level ${it.lvFrom} to level ${it.lv}">L${it.lvFrom} → L${it.lv}</b>`:it.lv>1?` <b class="lvl" aria-label="level ${it.lv}">L${it.lv}</b>`:''}${tierTag(it.t)}${slots(it)}${tag||''}</h3><p>${pw.length?(it.t!=='plain'&&!(['shield','bomb','toll'].includes(it.t)&&pwSame(it,it.t))?rt+'<br>':'')+pwText2(it):rt}${mirrorLine(it)}${famCount(it)}</p></div>`;}
+// the level-up preview (6 December shop re-test: it read as already levelled): the rule at the new level with each changed number as "old → new"
+function lvDiff(t,a,b){const A=pinText(t,a).split(/(\d+)/),B=pinText(t,b).split(/(\d+)/);
+  if(A.length!==B.length||A.some((x,i)=>i%2===0&&x!==B[i]))return rich(pinText(t,b));
+  return rich(B.map((x,i)=>i%2&&x!==A[i]?'\u0001'+A[i]+' → '+x+'\u0002':x).join('')).replace(/\u0001/g,'<b class="lvch">').replace(/\u0002/g,'</b>');}
 // a pin's rule at its level (Level up lab): level 1 is PINS[t].text
 const REACH=l=>l>2?'2 spaces':'1½ spaces';
 const LVTXT=Object.fromEntries(['runner','anchor','glass','huddle','crown','crowd','peg','king','mirror','twin','echo','encore','ringer','sleeper','runaway','tall','veteran','trophy','target','landslide','fading','savings','grudge','pennant','fuse','burner','gutter','furnace'].map(k=>[k,l=>PINS[k].text(l)]));   // 5 December: each pin's text takes its level (PINS[k].text(l)); LVTXT stays for the callers that read it
@@ -3534,7 +3539,7 @@ function fitLabel(el){if(!el)return;el.style.fontSize='';if(!el.clientWidth)retu
 // where a pin's explanation shows in the shop (?info=): strip, a strip on the rack's top edge that the rack shares (it moves down);
 // callout, a bubble on the tapped pin (a picked offer's bubble sits on the rack's top edge, pointing in); closeup, the rack moves right and the pin stands big on the left, each band named beside it.
 // Shown for a tapped pin, and for a picked pin or power while you choose where it goes.
-const DRG='<i class="drg">Drag to move the pin</i>',PWHINT='<i class="pwhint">Tap a power to move or sell it</i>';   // round 5: the hint shows only while no power is picked, and only where it fits   // 5 December shop playtest: nothing said pins move by dragging; shown only where it fits on a line already there
+const DRG='<i class="drg">Drag to move the pin</i>',PWHINT='<i class="pwhint">Tap a power, or drag the pin</i>';   // 6 December shop re-test: the power hint crowded "Drag to move the pin" off powered pins (Lorraine tapped twice); one line now says both   // round 5: the hint shows only while no power is picked, and only where it fits   // 5 December shop playtest: nothing said pins move by dragging; shown only where it fits on a line already there
 function pwActs(t,i){const pw=pwOf(run.rack[i]);if(pending)return t;const cp=psel&&psel.i===i&&psel.ask?null:copyFor(i);   // 5 December shop re-test: a pin the shop has a copy of offers Level up on its own card
   const lvb=cp?`<button type="button" class="act up" id="pinLv"${run.cash<cp.cost?' disabled':''} aria-label="Level ${short(cp.name)} up to level ${LVL(run.rack[i])+1}, $${cp.cost}">Level up <b>$${cp.cost}</b></button>`:'';
   if(!pw.length){const n=t.lastIndexOf('</div>');return t.slice(0,n)+`<div class="pwact">${lvb}${DRG}</div>`+t.slice(n);}if(psel&&(psel.i!==i||psel.j>=pw.length))psel=null;
@@ -3542,7 +3547,7 @@ function pwActs(t,i){const pw=pwOf(run.rack[i]);if(pending)return t;const cp=pse
   // square is tapped (this undoes the 3 December auto-pick); then Move and Sell show for it. The same square again, another part of the card, or closing it hides them
   const j0=psel?psel.j:-1,k=j0>=0?pw[j0]:null,mc=moveCost(),nm=k&&POWERS[k].name;   // 5 December shop playtest: "Move $1" read as moving the pin; the buttons name the power, and show only with one picked
   const bds=`<span class="bds">${pw.map((p,j)=>`<button type="button" class="bd${j===j0?' on':''}" data-j="${j}" aria-pressed="${j===j0}" aria-label="${POWERS[p].name}"><img src="${bandSrc(p)}" alt=""></button>`).join('')}</span>`;
-  const row=`<div class="pwact">${bds}`+(!k?lvb+PWHINT+DRG:psel.ask?`<span class="ask">Sell ${nm} <b>+$${sellVal(k)}</b>?</span>`   // 5 December shop re-test: Sell was the only action with no confirm; now it asks once
+  const row=`<div class="pwact">${bds}`+(!k?lvb+PWHINT:psel.ask?`<span class="ask">Sell ${nm} <b>+$${sellVal(k)}</b>?</span>`   // 5 December shop re-test: Sell was the only action with no confirm; now it asks once
     :lvb+`<button type="button" class="act" id="pwMove"${run.cash<mc?' disabled':''} aria-label="Move ${nm} to another pin, $${mc}">Move ${nm} <b>$${mc}</b></button><button type="button" class="act" id="pwSell" aria-label="Sell ${nm} for $${sellVal(k)}">Sell ${nm} <b>+$${sellVal(k)}</b></button>${DRG}`)+'</div>';
   if(k)t=t.replace(`class="pl pl-${k}"`,`class="pl pl-${k} on"`);
   const ok=k&&psel.ask?`<button type="button" class="buy" id="pwSellOk" aria-label="Yes, sell ${nm} for $${sellVal(k)}">Sell <b>+$${sellVal(k)}</b></button>`:'';   // the confirm sits where Replace and Level up sit, away from where Sell was
@@ -3561,8 +3566,8 @@ function shopInfo(){const inf=$('shopInfo'),deck=$('shopDeck'),box=$('shop').fir
       inf.innerHTML=itemInfo(nx,24).replace(`class="pl pl-${o.t}"`,`class="pl pl-${o.t} on"`)+`<button type="button" class="buy" id="shopFit" aria-label="Fit ${o.name} on this pin, $${o.cost}"${run.cash<o.cost?' disabled':''}>Fit <b>$${o.cost}</b></button><button type="button" class="x" aria-label="Close">×</button>`;
       $('shopFit').addEventListener('click',()=>{const i=FITAT;FITOK=true;shopTap(i);});inf.querySelector('.x').addEventListener('click',()=>{FITAT=null;sel=null;showShop();});
       inf.insertAdjacentHTML('afterbegin','<i class="arw" aria-hidden="true"></i>');return;}   // round 5: a power dropped on a pin shows the pin as it will be, with Fit; nothing paid before it
-    if(o&&o.kind==='pin'&&REPL!==null&&pending===o){const old=run.rack[REPL],up=LVQ_()&&old.t===o.t,nx=up?Object.assign({},old,{lv:LVL(old)+1}):null;
-      inf.innerHTML=(up?itemInfo(nx,24):replInfo(o,old))+(up?`<button type="button" class="buy up" id="shopRepl" aria-label="Level ${short(o.name)} up to level ${nx.lv}, $${o.cost}">Level up <b>$${o.cost}</b></button>`
+    if(o&&o.kind==='pin'&&REPL!==null&&pending===o){const old=run.rack[REPL],up=LVQ_()&&old.t===o.t,nx=up?Object.assign({},old,{lv:LVL(old)+1,lvFrom:LVL(old)}):null;
+      inf.innerHTML=(up?itemInfo(nx,24):replInfo(o,old))+(up?`<button type="button" class="buy up" id="shopRepl" aria-label="Pay $${o.cost} to level ${short(o.name)} up to level ${nx.lv}">Pay <b>$${o.cost}</b></button>`
         :`<button type="button" class="buy" id="shopRepl" aria-label="Replace ${old.t==='plain'?'the plain pin':short(PINS[old.t].name)} with ${short(o.name)}, $${o.cost}">${old.t==='plain'&&!pwOf(old).length?'Place':'Replace'} <b>$${o.cost}</b></button>`)+`<button type="button" class="x" aria-label="Close">×</button>`;
       $('shopRepl').addEventListener('click',()=>{const i=REPL;REPLOK=true;shopTap(i);});inf.querySelector('.x').addEventListener('click',()=>{REPL=null;sel=null;showShop();});
       inf.insertAdjacentHTML('afterbegin','<i class="arw" aria-hidden="true"></i>');return;}
@@ -5164,7 +5169,7 @@ const COACH=[
   // the score card: a ball scores its points times its Mult, with a ghost tap on the card (tapping it opens How a ball scores). The card stays up while
   // this step shows (a touch elsewhere, such as aiming, no longer puts it away)
   // (round 4: the ghost tap sits on the card's top-right corner; at its middle it covered the × and "points" the line teaches)
-  {id:'card',late:()=>!first()||!$('win').hidden,at:()=>first()&&ballNo()>=4&&lastI()>=(CO.sk??3)&&cardUp()&&g.mode!=='over'&&!sheetUp(),el:()=>elR('toast'),say:cardLine,tapit:true,
+  {id:'card',late:()=>!first()||!$('win').hidden,at:()=>first()&&ballNo()>=4&&lastI()>=(CO.sk??3)&&cardUp()&&g.mode!=='over'&&!sheetUp(),el:()=>elR('toast'),say:cardLine,tapit:true,nxt:true,   // 6 December re-test: no Next here left 4 of 5 stuck; tapping the card still opens How a ball scores
     hand:()=>{const r=elR('toast');return r&&[[r.l+r.w-2,r.t+2]];},done:()=>HELP},
   // (game 1 won before a card came: it is dropped here, so the win card's track step still shows, and comes back on game 2's second ball as card2)
   // the win card: the run's shape, on the level track, once the tally has played; then the shop
@@ -5178,10 +5183,10 @@ const COACH=[
   {id:'cond',late:()=>run.game>=2,at:()=>run.game===1&&inAim()&&!(ballNo()===1&&g.toastT>0),skip:()=>$('condBtn').hidden,el:()=>elR('condBtn'),say:COACHV.cond,tapit:true,done:'next'},
   {id:'nextball',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=2&&inAim()&&!$('next').hidden,el:()=>elR('next'),say:'Hold this to see where the pins will stand next frame.',done:()=>NHOLD||g.mode!=='aim',pass:true},
   {id:'card2',late:()=>run.game>=2||CO.log.includes('card'),at:()=>run.game===1&&ballNo()>=2&&cardUp()&&g.mode!=='over'&&!sheetUp(),el:()=>elR('toast'),
-    say:cardLine,tapit:true,hand:()=>{const r=elR('toast');return r&&[[r.l+r.w-2,r.t+2]];},done:()=>HELP},   // the card step, if game 1 ended before it
+    say:cardLine,tapit:true,nxt:true,hand:()=>{const r=elR('toast');return r&&[[r.l+r.w-2,r.t+2]];},done:()=>HELP},   // the card step, if game 1 ended before it
   {id:'rack',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=3&&inAim(),el:()=>elR('rackBtn'),say:'Your rack: every pin and power you own.',tapit:true,done:'next'},   // ball 3 (was ball 1), so game 2's first ball has one line
   // the second shop, the one before the first boss: the run's bosses
-  {id:'bosses',scr:'shop',late:()=>run.game>=2,at:()=>onSheet('shop')&&run.game===1&&!!$('shopResult').querySelector('.bosses'),el:()=>elR($('shopResult').querySelector('.bosses')),say:()=>COACHV.bosses.replace('NUM',({4:'four',6:'six',8:'eight'})[run.bosses.length]||run.bosses.length),done:'next'},   // round 4: ends on Next like the other read steps (a boss tapped closed it for Bev)
+  {id:'bosses',scr:'shop',late:()=>run.game>=2,at:()=>onSheet('shop')&&run.game===1&&!!$('shopResult').querySelector('.bosses'),el:()=>$('shopResult').hidden?elR('shopMsg'):elR($('shopResult').querySelector('.bosses')),say:()=>COACHV.bosses.replace('NUM',({4:'four',6:'six',8:'eight'})[run.bosses.length]||run.bosses.length),done:'next'},   // round 4: ends on Next like the other read steps (a boss tapped closed it for Bev)
   // when they happen, once each: a red number on the lane; a standing pin with Growth above 2 (the pin's card opens if tapped); in the shop, a second copy of a
   // piece only one of counts (the Mult 6 stop's step went with the stop in round 5). With the first shop's own steps up, these wait for a later shop.
   // round 4: lit on the crossing pins only, each in its own ring (it lit the red line too, so a whole row looked meant); "These pins" when more than one
@@ -5215,7 +5220,7 @@ function coachStep(){if(!coachOn())return;coachSheets();const ov=$('coach'),now=
   // an urgent step (a second copy picked in the shop) shows right then, in any shop including the first: it steps in front of the step that is up, which comes back after it
   // (5 December re-test: Mara picked a second Spark in shop 1 while "Next game when you're ready" was up, and the line never came; floats only showed with no ordered step due)
   {const u=COACHF.find(x=>x.urgent&&!CO.log.includes(x.id)&&x.at());if(u&&CO.shown!==u.id&&!(CO.down||CO.touch&&now-CO.touch<250)){CO.quiet=0;
-    CO.fl=u.id;CO.shown=u.id;CO.t0=now;CO.away=0;if(u.on)u.on();ov.querySelector('.ccap p').textContent=typeof u.say==='function'?u.say():u.say;ov.querySelector('.cnext').hidden=u.done!=='next';
+    CO.fl=u.id;CO.shown=u.id;CO.t0=now;CO.away=0;if(u.on)u.on();ov.querySelector('.ccap p').textContent=typeof u.say==='function'?u.say():u.say;ov.querySelector('.cnext').hidden=u.done!=='next'&&!u.nxt;
     ov.classList.add('pass');CO.hit=false;ov.hidden=false;CO.handAt=null;}}
   if(CO.cardOK!=null&&coachCards()!==CO.cardOK)CO.cardOK=null;const held=coachCardOpen();
   if(CO.quiet&&now<CO.quiet){ov.hidden=true;return;}   // just after a tap on a step's target: the card it opens has a moment to open (then it holds the tour while open)
@@ -5230,7 +5235,7 @@ function coachStep(){if(!coachOn())return;coachSheets();const ov=$('coach'),now=
     if(!s.at()){const f=COACHF.find(x=>!CO.log.includes(x.id)&&!CO.log.includes(x.id+':skip')&&(!held||x.card)&&x.at()&&coachReadOK(x));if(!f){ov.hidden=true;return;}
       if(f.skip&&f.skip()){CO.log.push(f.id+':skip');coachSave();ov.hidden=true;return;}CO.fl=f.id;s=f;}
     CO.shown=s.id;CO.t0=performance.now();CO.away=0;if(s.on)s.on();
-    ov.querySelector('.ccap p').textContent=typeof s.say==='function'?s.say():s.say;ov.querySelector('.cnext').hidden=s.done!=='next';
+    ov.querySelector('.ccap p').textContent=typeof s.say==='function'?s.say():s.say;ov.querySelector('.cnext').hidden=s.done!=='next'&&!s.nxt;
     ov.classList.add('pass');CO.hit=false;ov.hidden=false;CO.handAt=null;}   // every step lets taps through (5 December: read-and-Next steps swallowed the tap that moved them on: the first Shop tap)
   const s=coachCur();if(!s){CO.shown=null;return;}
   if(s.done==='next'&&!s.scr&&g&&g.mode==='aim'&&g.ready){coachNext();return;}   // READY tapped through a read box: it gets out of the way of the needle

@@ -24,6 +24,15 @@ Nothing. Everything built so far is merged to `main`. The branch `wip/in-flight-
 1. **Ball changes and ball art, in the game.** A ball only changes how it hits: the house ball, Big, Small, Plastic, Reactive and Drop. Rush, Brake, Deep net (was the Toll ball), Back row pass (was the Sweep ball) and Seed are gear. Brake is a once-a-game button beside Next. Replacing a hooked ball asks first and pays back half its price. Both shelf slots draw evenly from the open balls. Old saves and per-piece counts convert. Every ball is a shaded sphere whose pattern turns as it rolls. `node tools/ballsgame-test.js` (97 checks), `tools/ballsgame-shots.js`, `tools/ballsgame-bot.js`. `tools/balls-bot.js` from the audit only runs on the page as it was before the move.
 2. **Sound Lab, per-sound picker (`labs/sound/index.html`).** 23 events, 73 candidates, three music loops, a Copy log ending in a `SND.use({...})` line. Nobody has heard any of it; only Josh can judge. Loudness is not matched between candidates, so the louder one tends to win a comparison.
 
+## 6 December, just after midnight: four fixes from the re-tests (merged)
+From `docs/playtests/2026-12-06-tour-r4/` and `2026-12-06-shop-r3/`, Josh said yes to all four:
+- **The Mult step (card, card2) has Next.** Tapping the card still opens How a ball scores (`nxt:true` on a step shows Next beside a `done()` check).
+- **The bosses step keeps off the bosses:** with a boss's rule up, the step's target is the header strip (`shopMsg`), so the box stays by the rack. A new coach-test Chrome case covers it at three sizes.
+- **The level-up preview reads as a preview:** "Runner L1 → L2", changed numbers shown old → new in gold ("Growth 4 → 5"), and the button says **Pay $6**. (`lvDiff()`, `lvFrom` on the preview's temporary pin.)
+- **The drag hint is back on powered pins:** one hint, "Tap a power, or drag the pin", where the two used to compete for the space.
+- Tests changed on purpose: `level-up-test`, `shop-fixes-test`, `shop-drag-test` (Pay and L1 → L2), `coach-test` (106 checks, the new bosses case and the card step's Next).
+- **Next (Josh, 00:08–00:14):** the score card pick is **Tally on the lane** (from `labs/score-card-study/`); a shop lab after Ultrapool's stylized shop, where items move on their own when dragged (Josh: "The pin drag is terrible").
+
 ## 5 December, evening: shop rounds 2–3, tour rounds 3–5, no Mult limit (merged)
 Everything below is merged to `main`. Read the reports for detail:
 - **Shop:**

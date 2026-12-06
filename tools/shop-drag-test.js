@@ -42,7 +42,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
       await drag(p,await offer(p,'burner'),await ctr(p,'.wtray'));s=await S(p);ok(`${tag}: a pin dropped off the rack: cancelled, nothing paid, nothing picked`,s.pending===null&&s.REPL===null&&s.cash===c.cash-4&&!s.ghost,s);
       // the copy onto its own type: Level up preview, gold while dragging
       await drag(p,await offer(p,'runner'),await pinAt(p,4),async()=>{mid=await p.evaluate(()=>[...$('shopMap').querySelectorAll('.spot.lvdrop')].map(b=>+b.dataset.i));});
-      s=await S(p);ok(`${tag}: the Runner dragged onto the Runner: marked gold while over it, then the Level up preview, nothing paid`,mid.join()==='4'&&s.REPL===4&&/Level up \$6/.test(s.txt)&&s.cash===c.cash-4,[mid,s]);
+      s=await S(p);ok(`${tag}: the Runner dragged onto the Runner: marked gold while over it, then the Level up preview, nothing paid`,mid.join()==='4'&&s.REPL===4&&/L1 → L2/.test(s.txt)&&/Growth 4 → 5/.test(s.txt)&&/Pay \$6/.test(s.txt)&&s.cash===c.cash-4,[mid,s]);
       await p.evaluate(()=>{pending=null;REPL=null;sel=null;showShop();});
       // a power dropped on a pin: Fit preview, nothing paid; Fit buys
       await drag(p,await offer(p,'slow'),await pinAt(p,6));s=await S(p);
