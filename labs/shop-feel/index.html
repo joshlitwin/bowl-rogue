@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Shop feel lab · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Shop feel lab (6 December, Josh: "The pin drag is terrible" — Ultrapool's shop: a stylized shop, items that move on their own, no card background travelling with them).
+   A pro-shop counter: pins stand on it, power rings and balls sit in the glass case, the gear hangs on the wall. Press a piece and it lifts off; drag it
+   onto your rack. Nothing has a card behind it. Tap a piece for its card at the top. */
+:root{--ink:#170d14;--wall:#241526;--wall2:#2e1b31;--wood:#8a4f2a;--wood2:#6b3a1e;--chalk:#f3e2b8;--coin:#ffd866;--pink:#ff5fa2;--cyan:#53e0f0;--go:#d83a2a;--dim:#b79bb0;
+  --display:"Fugaz One","Jost",sans-serif;--num:"Jost",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--chalk);font:500 15px var(--num);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
+img{image-rendering:pixelated;-webkit-user-drag:none;pointer-events:none}
+/* the room */
+#wall{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(90deg,var(--wall) 0 46px,var(--wall2) 46px 48px);}
+#wall::after{content:'';position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.35))}
+#sign{position:absolute;font:400 20px var(--display);letter-spacing:2px;color:#ffe9f4;text-shadow:0 0 4px var(--pink),0 0 12px var(--pink),0 0 22px rgba(255,95,162,.6);transform:rotate(-3deg);white-space:nowrap}
+#counterTop{position:absolute;left:0;right:0;height:12px;background:linear-gradient(#b8743f,var(--wood) 40%,var(--wood2));box-shadow:0 3px 0 #3c1f0f}
+#case{position:absolute;left:8px;right:8px;border-radius:0 0 8px 8px;background:linear-gradient(180deg,rgba(150,220,255,.16),rgba(150,220,255,.05) 30%,rgba(0,0,0,.25));border:2px solid rgba(190,230,255,.28);border-top:none;overflow:hidden}
+#case::before{content:'';position:absolute;left:-30%;top:0;width:30%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10),transparent);transform:skewX(-20deg);left:12%}
+#case .velvet{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(#5a1636,#3c0e24)}
+#case .shelf{position:absolute;left:0;right:0;bottom:38%;height:3px;background:rgba(220,240,255,.35)}
+#pegs{position:absolute;width:62px;border-radius:6px;background:radial-gradient(circle,#3a2a33 1.5px,transparent 2px) 0 0/10px 10px,#4a3a40;box-shadow:inset 0 0 0 2px #2a1d24}
+#sell{position:absolute;display:grid;place-items:center;border-radius:8px 8px 4px 4px;background:linear-gradient(#1a0f16,#0b0609);box-shadow:inset 0 3px 0 rgba(0,0,0,.6),0 0 0 2px #5e3a24;font:400 14px var(--display);color:#c99a7a;letter-spacing:1px;transition:box-shadow .15s,color .15s}
+#sell.hot{box-shadow:inset 0 3px 0 rgba(0,0,0,.6),0 0 0 3px var(--coin),0 0 18px rgba(255,216,102,.5);color:var(--coin)}
+#sell .slot{position:absolute;left:12%;right:12%;top:7px;height:5px;border-radius:3px;background:#000;box-shadow:0 1px 0 rgba(255,255,255,.12)}
+/* the deck: your rack, as pins on wood */
+#deck{position:absolute;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 12%,transparent 88%,rgba(0,0,0,.25)),repeating-linear-gradient(90deg,#c8955c 0 9px,#bd8a52 9px 10px,#cf9d64 10px 19px,#b9864e 19px 20px);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);}
+#deck::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(23,13,20,.55),transparent 35%)}
+.spot{position:absolute;width:18px;height:7px;margin:-3.5px 0 0 -9px;border-radius:50%;background:rgba(60,30,10,.35);pointer-events:none}
+.spot.ring{box-shadow:0 0 0 2px var(--pink);background:rgba(255,95,162,.18);border-radius:50%}
+.spot.ring.dash{box-shadow:none;outline:2px dashed var(--pink);outline-offset:2px}
+.spot.gold{box-shadow:0 0 0 3px #1d100a,0 0 0 5px var(--coin),0 0 14px var(--coin);background:rgba(255,216,102,.35)}
+.spot.over{transform:scale(1.5)}
+/* pieces: no card behind them */
+.pc{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform;cursor:grab}
+.pc .art{display:block}
+.pc .rings{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.pc .rings img{display:block;margin-top:-6px}
+.pc .rings img:first-child{margin-top:0}
+.pc .lv{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font:700 11px var(--num);color:#1d100a;background:var(--coin);border-radius:3px;padding:0 3px;line-height:14px;pointer-events:none}
+.pc.lean .art,.pc.lean .rings{filter:brightness(1.25)}
+.pc.shake{animation:shake .32s}
+@keyframes shake{25%{translate:-5px 0}50%{translate:5px 0}75%{translate:-3px 0}}
+.home{position:absolute;border:2px dashed rgba(243,226,184,.35);border-radius:10px;pointer-events:none}
+.home.round{border-radius:50%}
+/* price tags: paper on a string */
+.tag{position:absolute;transform:translate(-50%,0) rotate(var(--r,-4deg));transform-origin:50% 0;background:#f6e8c6;color:#2a1a10;font:700 14px var(--num);padding:1px 6px 2px;border-radius:2px 2px 6px 6px;box-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;transition:opacity .15s}
+.tag::before{content:'';position:absolute;left:50%;top:-9px;height:9px;border-left:1px solid rgba(246,232,198,.6)}
+.tag::after{content:'';position:absolute;left:50%;top:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#bfa982}
+.tag.poor{color:#a33}
+.tag.gone{opacity:0}
+.up{position:absolute;width:22px;height:24px;transform:translateX(-50%);pointer-events:none;animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -4px}}
+/* top bar */
+#bar{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:8px;padding:6px 10px;z-index:30;padding-top:max(6px,env(safe-area-inset-top))}
+#cash{font:700 22px var(--num);background:var(--cyan);color:#0d1a20;border-radius:8px;padding:2px 10px;box-shadow:0 2px 0 rgba(0,0,0,.4);transition:transform .12s}
+#cash.bump{transform:scale(1.15)}
+#cash.poor{background:var(--go);color:#fff}
+#won{font:500 13px var(--num);color:var(--dim)}
+#feel{margin-left:auto;display:flex;border:2px solid rgba(243,226,184,.3);border-radius:8px;overflow:hidden}
+#feel button{font:500 12px var(--num);color:var(--dim);background:transparent;border:0;padding:4px 8px}
+#feel button.on{background:rgba(243,226,184,.18);color:var(--chalk)}
+#roll{font:400 15px var(--display);color:#fff;background:linear-gradient(#ff8a3d,#d8582a);border:0;border-radius:8px;padding:5px 10px;box-shadow:0 3px 0 #7a2c10}
+#roll small{font:500 11px var(--num);opacity:.8}
+#roll:active{translate:0 2px;box-shadow:0 1px 0 #7a2c10}
+/* bottom */
+#foot{position:absolute;left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:20}
+#foot button{height:48px;border-radius:10px;border:0;font:400 17px var(--display)}
+#logBtn{flex:0 0 72px;background:transparent;color:var(--dim);box-shadow:inset 0 0 0 2px rgba(243,226,184,.3)}
+#next{flex:1;background:var(--cyan);color:#0d1a20;box-shadow:0 3px 0 #1a7c88}
+/* the info card: it pops at the top, like a card pulled from a deck */
+#card{position:absolute;left:10px;right:10px;z-index:40;display:flex;gap:10px;align-items:flex-start;background:#fbf0d6;color:#2a1a10;border-radius:12px;padding:10px 12px;box-shadow:0 8px 0 rgba(0,0,0,.35),0 0 0 3px #2a1a10;transform-origin:50% 0}
+#card[hidden]{display:none}
+#card.in{animation:cardIn .22s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cardIn{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+#card .pic{flex:none;width:56px;display:grid;place-items:center}
+#card h3{margin:0;font:400 18px var(--display)}
+#card h3 small{font:500 12px var(--num);color:#8a6a4a;margin-left:6px}
+#card p{margin:3px 0 0;font:500 14px/1.3 var(--num)}
+#card b.ch{color:#b8840c}
+#card .x{position:absolute;right:6px;top:4px;border:0;background:transparent;font:700 20px var(--num);color:#8a6a4a;width:32px;height:32px}
+#card .myrings{display:flex;gap:8px;margin-top:6px;align-items:center}
+#card .myrings .pc{position:relative;cursor:grab}
+#card .hint{font:500 12px var(--num);color:#8a6a4a}
+/* the float layer: a lifted piece, above everything */
+#float{position:absolute;inset:0;z-index:60;pointer-events:none}
+#float .pc{filter:drop-shadow(0 calc(var(--lift,0)*1px) calc(var(--lift,0)*0.6px) rgba(0,0,0,.45))}
+.pop{position:absolute;z-index:70;font:700 18px var(--num);pointer-events:none;animation:pop .9s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+@keyframes pop{to{translate:0 -36px;opacity:0}}
+.dust{position:absolute;z-index:55;width:6px;height:6px;border-radius:50%;background:rgba(243,226,184,.7);pointer-events:none;animation:dust .45s ease-out forwards}
+@keyframes dust{to{translate:var(--dx) var(--dy);opacity:0;scale:.3}}
+#undo{position:absolute;left:50%;transform:translateX(-50%);z-index:45;font:500 14px var(--num);color:var(--chalk);background:#3a2332;border:2px solid rgba(243,226,184,.4);border-radius:20px;padding:6px 16px}
+#undo[hidden]{display:none}
+/* Results log (every lab keeps one) */
+#log{position:absolute;inset:0;z-index:90;background:rgba(10,6,9,.8);display:grid;place-items:center}
+#log[hidden]{display:none}
+#log .box{width:min(360px,92vw);background:#2e1b2a;border-radius:12px;padding:14px;box-shadow:0 0 0 2px rgba(243,226,184,.3)}
+#log h2{margin:0 0 6px;font:400 20px var(--display)}
+#log p{margin:0 0 8px;color:var(--dim);font-size:13px}
+#log textarea{width:100%;height:150px;background:#170d14;color:var(--chalk);border:1px solid rgba(243,226,184,.3);border-radius:6px;font:12px/1.4 ui-monospace,monospace;padding:6px}
+#log .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#log button{flex:1 1 auto;min-height:40px;border-radius:8px;border:0;font:500 14px var(--num);background:rgba(243,226,184,.14);color:var(--chalk)}
+#log button.pk{background:var(--cyan);color:#0d1a20;font-weight:700}
+#log .why{display:none;flex-wrap:wrap;gap:6px;margin-top:6px}
+#log .why.on{display:flex}
+#log .why button{flex:0 0 auto;padding:4px 10px;min-height:34px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wall"><div id="sign">PRO SHOP</div></div>
+  <div id="pegs"></div>
+  <div id="counterTop"></div>
+  <div id="case"><div class="shelf"></div><div class="velvet"></div></div>
+  <div id="sell"><i class="slot"></i>Sell</div>
+  <div id="deck"></div>
+  <div id="layer"></div>
+  <div id="bar"><span id="cash">$25</span><span id="won">Won +$9</span>
+    <div id="feel" role="group" aria-label="Feel"><button type="button" data-f="springy" class="on">Springy</button><button type="button" data-f="tight">Tight</button></div>
+    <button type="button" id="roll">⟳ Reroll <small>$2</small></button></div>
+  <div id="card" hidden></div>
+  <button type="button" id="undo" hidden>Undo</button>
+  <div id="float"></div>
+  <div id="foot"><button type="button" id="logBtn">Log</button><button type="button" id="next">League game ▶</button></div>
+</div>
+<div id="log" hidden><div class="box">
+  <h2>Results log</h2>
+  <p>Every move is recorded here. Copy it and paste it into our chat.</p>
+  <textarea id="logText" readonly></textarea>
+  <div class="row"><button type="button" class="pk" id="pick">Pick this shop</button><button type="button" id="notThis">Not this</button></div>
+  <div class="why" id="why"><button type="button">too busy</button><button type="button">too slow</button><button type="button">too floaty</button><button type="button">not my look</button><button type="button">hard to read</button></div>
+  <div class="row"><button type="button" id="copy">Copy log</button><button type="button" id="reset">Start over</button><button type="button" id="done">Done</button></div>
+</div></div>
+<script>
+const ART={"pins":{"plain":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAAB4UlEQVR4AcyWv0oDQRDGVx9AREQstFIURMVCbEwVLK2s0oqgxIdI4UMYLNJbWVlKKm3EQlQERStttPIBAprvZJa5+XN3ORNJyGR3Z2d++83A7WU09OmTC9pcmPmG5Z3ngpAMu7y7CTDMYR7QBCEByTBKxLx50gjYIx8fTRAPoPnX5wtNzVGBcCJON6O7zsP6jqlKgbqxpb6DBcl+0Pr+9sFVqxRdPb+PbG/VVMLb62PiO26eBcQkC/ajQGyvp+ngQdSXorJMReiB1SevPzjMBGED9lStBthHbT9c7zXgci0TxLMq0xN8qeYmCI9Ja3JMBe92OubjgUAThI3FdjtI22gdYcs0BYIa76GdnVsKfXtoV9aW8xVlqeHZlipVGk+w5ijP8kdQUTWAoDypKoIQ8BcbUhD6c35x2nNlvE+xtPGp+Z5BPCGCuLPM/P9BdGPSS0CqjoooUAYUXScg72oliDyE3m/86k1AlJA3emUhLwWSJyOgqKVAVpKEU1kyNoKoTzKREmRZvD+IiSAsyAhGI/mzRgWSJ/NkryzEpEAor37w+6bIUiPLUiA4YFKVXCNGWkoRNrkquhH4PW2pQZ4CwVnGTBBU4d9IZXU9YIShd54aHGyCsAGYZdizzAVZwVm+HwAAAP//2PhabAAAAAZJREFUAwAnvNxdf5RcxwAAAABJRU5ErkJggg==","w":18,"h":46},"runner":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAABz0lEQVR4AcyWsU7DQAyGDWKGBQkGZlgZqi507I6AnefoI/QtkNhBYu8IS9WBFWYGkFhgRgL+I+f4fHaSqwK0khPfnf3db6u5ZJ16+rWCjvb3PmFt+7kgJMNu5zOCwYd5QBOEBCTDYiL8q/EGYS3OybsJkgHsX0/YtZwMhB2xuxWMuePNV1NVBkLwMvbLIN2Panw5f3bFZoruHp/WRtNFlvCyuA9zN+/bhJgwEJcMJNaK3D8AVX3pKstUhB5YffL6g81MEBaCbR2EG51Of+4N12aQSNwZHIpR7pog7zHp56FtKS9TxGpif0QVKK+3h/Z8uCvQtZsoYjX1uulZqhKQmaUmUZ6aCkMGJWpif94eQpC+oDytikE6uHS8oqDQn8mgtBqSfapLi//c2OhCbA0qTNTh/wCqTsz4EvAVVYE6oOs4lJYcrda/WW0S32/y6A2grrt6ZSE/BamdEdDVUpCVpeCxLB3KIO6TSowJuizZH8QwCAO2ixMiNN2BcpxwMpDeWcSSVxZiEhDKO5t9YJ6oQY0uCwkJCBMwrUqPEaMtAyWqqhNBntOWGkAzECaXMRMEVfgaGQ3HFO7fX3DonacGG5sgLABmGdYsc0FWcNPcFwAAAP//xu1LpgAAAAZJREFUAwC0JcVduaM46gAAAABJRU5ErkJggg==","w":18,"h":46},"huddle":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAACOElEQVR4AbSVPU6DMQyGAwfgBEhsTAyIASFAXISNiYWdI3RnYWLjAhwBlQoxIIZObJU4ARcAP26cJl+ctJQf9U1ix34+x3w/m+GP/paCTna3v9Cy6zVBJKPxwzgg1qgFdEEkjK9vA7JE1ldbB4E98+WzC9KA470QkBrz4Whvf75wxgrEFTmKE6uuVlUVSKPXGJaDJtMQ0BK4Dxokzh5fFPM8fdPZGyrQ0/vHxunochErDd85OwwGu/l8DcQsAuarCjR3/3z8f9BsdFc0udcf6ncrogfnEwERkanVH0JcEBsqabTNvbuamD6IiCj+c3HpTi6o9ZjcH1+s8dDadbk5kR3T/IO5qqhVDXkcb/2HlkoQJFGr6UVFvWqEkX5eVQUoRXYWHM/bTqCiGpprsiyxeXARxxtWlUAWv+7sg2iuychicyxkrnz2QXnEimsFaX/k87NiTgrL+6Qg3ZHS9d0sTVXbBmxktszeK2UBkoDf/EoQVaGciI0yH//+zNRlCVJXY4jH4z7yIhagGOgFreJTEK/W4hME1ARF1lSCaDTCnb96FYRzFRnAiy1BcmUNorkmdYTAHU2TUXQVUwkqtqJh8Gi2qkqg1KdBYsxPn2yz8/7gSyAMREP1DscQKDbC7KkCtUoH0tsrQByPkkmyqmgyUl8ciCE2mjoVIPXIMDzK0JaQ6leBuFL67nMLSEpekVeNhIQKhBNpFdJs1qjXH/ZdkFXFY2OiEsQeiUO5IIJI8MSepybIC+75vgEAAP//ta/f4QAAAAZJREFUAwARpgdsiHfB8gAAAABJRU5ErkJggg==","w":18,"h":46},"burner":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAACIElEQVR4AbSWvy9tQRDHl7xC+aoXT0SEREQUtxANEoVSolMo6PX+Cr2eQqGTKBUSNKK4hYhIiIggKqVCcD8rc8zZnbnn+HVzv2d3Z2c+OzvnnL23M/zQpxI0MdT7iqrWc0EEo7mFxYDoIw9oggggGEkg/Y6/3YE5senWBGkH6Z+cnknXbDMQK7K66d0y3j11mllloJbvl76/C0rrIePb+wc32yyjw/ObjovmURZweXUdbf+7XgI+caAuGUjNfar7+yCpS920zIyogVUnrz4sZoKY0BodGQ77Y7falPVrgWLUfCM23sUEea/JwcyL+XoAN0FMiFammwHJ2GszkJdNBLS252WVgWKAuqzuNYJoaa0rTB33qNmPbgnUNpuPmGAdJSWQ8nW7A/195lwBqpsNlJ7uf1lWBQiH78gEcbtTVS1igqqCrPkIoj6DjXFrvq1N370IwpsXkzaVPEOpPR0XoHTis2MTJFnQ1gWaICtYTkz5EUh9CpA4pg51xxHkHa0CYZH15aeAOCnRxexz0EdvBElAZbvVdF1KIFbGUz/VjJEcIRwjgzt/AsIuKoHEqFuBi8372S5AUqc0UADp3dL1wacAMUAUlG3wDNFiq6MMFNoU1NsWC5VAbG9y993kbZGgdFvY3qPoKaX1SMfKtehmILJ6fbyPDnIi6HPaygbnDITxKzJBZMW/ke3NjUCLyNLLhoVNEBPALDFnyQVZzu1sbwAAAP//CtIqkQAAAAZJREFUAwDUs/Nd8gea3gAAAABJRU5ErkJggg==","w":18,"h":46},"twin":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAABxklEQVR4AcyWsUrEQBCGV7kHUIsgQVttUl9zgo2lpYVvIDY+hE/jA1haes2BXRAUbDwJkkLtbA70/sAss7MzySWXO04cd3Z25ss/A9m47Xr6aQSNjg7+YE3PM0Eohj3muTu9uHHwYRZQBaEAABgVAvY9SCogxfiqgngC+ZPJmFx1jUCkRs2eB1++ZqqqCDTP7fS7WtDPZx6oovmUZRHE+SZSNH792Do/u+Q5lV8U02o93hs45FQb9icCsbNW7upBck5N8lRFmIE2J2s+eIgKwgG34XDEt6q/EAiVaXqIxTQVZL0mvby0Te1Fiiw16Ant9fbSJkkKZmSBojo1vFJTFYB4suWjPe3MgxZVAwjak6o8CAnL2IaCMJ/7h7vWnfE5+dZ29rPWIF7gQTzYxV8/iL4k9BGQqr2itlerCrKuVkomNbSn7xu/er0iSqpbrbZQE4CWaS8AgSxNwqktmedBNCdZSAWyLT4f5HgQNmQEo5XidWsEmr49m/lWWygIQGjv+uoWcVenRraFggCEAEyqkvNBjrQIxFXRjcDvaU0NoBEIwS6mgqAK/42cZJnD+vv+5HZnpbPU4MEqCAeAaYYzzUyQllwX+wcAAP//Z8BA2QAAAAZJREFUAwDXzcldm3SuEwAAAABJRU5ErkJggg==","w":18,"h":46},"target":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAACFElEQVR4AbyWr09DMRDHDywLGCRYZkhIMAiWMEkQqAWJYA7+g6HZfwBuiEkyhSDIkYDAkJBghiKBoDCQoaHf2/rW9q7vVwZk39f2evfptbn3yixN6S8TtLmy9ANlrRcFIRi6fXgiCH0oBlRBCEAwZAPR7yzOE+aszW1VkOuQ9NutpKt1BAgrYnXNGbat4VDNSoDgXEZ/DArPYzzuvrxHkxUZ3T2/zdR6lyJg0O+z7aZSIfjwwHkIkDNXqPsPoPG55E1LzQhnoJ1T7HywmArChKdW2xtqg3wgE1mt180z/lNBsddkOi9txvZERrFssClsr9hLO7dApOnklPavrsEU8jLibAavwik0dC564lPigcIAbVxd29DMlIDyZmMpYVYJyDqUbX3Q9ydRmo6PiKDDA+rubHtr+iBvqtiAQXw+jd1ikcbbrSkGGRtRRuWyT8pjAkpxyjM1AWmVHNpMZRN0ds4V7lb5BJRnWeMzeLw3T/krDJKIkYVB/GmtLo8sBZ7NvUZyNTEob2xsW4j3QaharbJhh0xFkxGqGgLAygdZq9u2W+6IYtd2AuJzwlUdBFqKvbLtOLyaEpB14NbCbMvG9IcAhSu74bFtwccDYXvNjy/YiVKyCbeFAA8EAxRmFY7hE0qAvKzGXwRcQzZQywZzAgRjGakgZIX/Rmrrq8StKQucXSwbLKyCMAGYJsxpioI05zTbLwAAAP//4MYJ9wAAAAZJREFUAwDzRuNdNi+uMwAAAABJRU5ErkJggg==","w":18,"h":46},"crown":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAACFUlEQVR4AcyWPSxEQRDHl0JLISoJhYgoRCmhUGgkSqVCoVDTCEpRSChUiisUdCQKCblcccUpqOQKuYhGcgU6rYb8npuX/Zh1e+cjJP+3s7Mzv5038nav0/zQX1PQ5HD/O2q2XxREMtpdfzAIG8WAKogEkpEkYg90bRrWxGePKsgOEHuwZ8LsbR3INBgDEDuyexDZcJzu9KpVBaBGfMtDMqhwdGBWNpfNzOKIuokKKp3fOsEyr9bLjt+eBKCr+3rHRXXejsnsu9onvLuvYojJnNYjAFlrLZm/D5K+pJalVkQPtD7F+sNmKogFWzNz4+a4+GS7AjsJFGQpDhUU+0wq5SX184CrgljwdV1c813OPADFqpGsWFUBSBK08fnmzCBtzQE1q0YAry9TQa8ckAS2M+aglGo4StBY/7Txq8pB7VRh5/xTEP2ZHTuxK02y7T7lr8aHmZQdCcpBkfVk99+D5MSUS8AvNa9IAv2A1HkGih2tAmGTpYVlg7j/UemwZuyjNwNJwndGB8TOGoxK+Ma4shHXNrJjHZC9IDY/Z8RmjF3bOUj6FKvK/2/Z/WGDHMQEbexfGoEx8kqIBiOaTJyvAOQHpM4dEK83NV3IcqkmMxoPu8n+axHigHAgvx/+nBhfAYiqHt+2sjg5EUZHxrM5D60a/AEIZztSQVTFr5HV7SHDiKgyVg0bqyAWgGliTVMUpAV/5fsAAAD//xndjdwAAAAGSURBVAMArBPoXSzChFcAAAAASUVORK5CYII=","w":18,"h":46},"anchor":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAACFElEQVR4AbSWP0oDQRTGRwt7C62sg0jwAqbQK4hYeIIUXsFbiOQEIiJeQYv1AhJEUltpYW+j+S15w7czb7KbJQof8+b9+c2b5+7qZljTTyvoaLD3i9rOK4IoRlc3dwFhoxLQBVFAMbJC7J3D40DMfLq6IE1Qezgc6rZhZyBO5PRGlmxKXWUgqVnJbAVVVRXQZDIJjw/3Yfb+5h7ggijU7Ol0qlvXzkAvs4+Np9vrmDwajYIOefvnM5ATExZGBlr4V17+H1TNh0xbrMyoNGRykNsRM9A5kYhK8yHmggggumHY4/E4nJ6d4ypqKUirAOo+tV0Qr8nJxWWaG/ARywJzhwua+wMdIOwuykCcWHppAa/tpdWnXDttdLSsGy363trNPnANkCaXbK7nxSJIu+H5MWmR+tKuIkgL+tguiPZNXaEuqGux5tUg5sNTq4Euts6pBlHEVVj7KoL6AqyuF2iwf2D1ce0M4hmiiq8la6oIssQ0oeu+BtmnFVgqQPj4ZSB7abmefnprEMldBLCUl4E4VWWFQJgP4i8KshhrBsKpAqD7FGCxCNI5WVBXOtG9zgd/BLFBXMu6sBU/Q0YMmX2qDKTFaXLalcYbILseCSkQCPNB6bXIb4BwIIpYTene/LpmILr6en2uc5gXBrNhRV43+DMQTkQXej2uhL8kF2Rd8R+JiU4QMQ/mgkikwBMxT0WQl7zM9wcAAP//s+8wDwAAAAZJREFUAwD5EBRsO4BrFQAAAABJRU5ErkJggg==","w":18,"h":46},"glass":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAAB0UlEQVR4AcyWq04DQRSGF16gto4KBA9ASHA4XgFFcFgUAgRFgEBhcQTFK+BwJIQHoAmiuNo+AfTb5Gzm8p+Z3VAB4XRmzuXb/0x3Jt1s1vRXBW1dTH+w2vNcEMXY/OaqeTg/a5hjHlCCKKAYyMty2daynuzttsDWkXxIUJLTa5mBTI1XfXJ8JFVlIA/wtlh4odbfG9RmFz4kqPZ0xctA37fTjcen5yjXwAc72w0xcqKE1SIDrXzy//XzS/rN2RtkBd7ogqwdrzD1SxB7wF7YW21F+IjZOhwlKExgvj8eMxStCDocjbpivrFuISYSpI4JqtZ2aEuqMkVKTdjJ4EMb7k8I8l7MSFFNDUDaU6oiEImhpe8RG05cqepAfdQAMUtVdSBLYPT2h5hnEuQll/zrBQ3dH1MW7tMgRaWrZRDIlKjxH4NK/dNKLd62xvXJNUpBzTgenDfyqKGWeQti8lfrBaq1hYgIVCugLYqUdSB6pWeS0usDn5naH2IdiAWWqkrX5CjLQGHSkOskAll7SgX747XFwyMQDrPpbGbTXmMGMlV2P9toNL4QcmxtYwaywNBRgnji6d19M7m8bhhRMX//cH+t8VAJIgBMGTFlLkgll3y/AAAA//9/zYJEAAAABklEQVQDACv4y11HUkL1AAAAAElFTkSuQmCC","w":18,"h":46},"echo":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAuCAYAAAAldkmBAAACOUlEQVR4AbSVoU9cQRCHtw2yoqJJKyoqLs3plrQXuASHxOAQKDQGDH8BBgwaQRA4DBJHchAggEJcyAkEAhIEAkkC73thNvNmZ+/xLkDux+6bnfl23u683c/hnf5qQZO/fz6juvmyIIJR73QQEH2UA7ogAghGEkh/ZXEzMCY23bog7SD9u8GtdN02ATEjs7vehfHv+IKbVQIqfEf6uaCTsftgdd0eC0eth/Blvu1O5IJczxpjAjq8uvm09KcT/j99i/rVfwr3W5fhcbsfDhaXAz6Wm4Csw1ufPx5UVzc2Uzcj1mB2rmt9w/nZprs+OLogBpCUgGw9tpyGgnTQTDfNUI+7ID6T9Ytj7Vf2pzbW3M+DQRfEgK4j6U8MvjLkKgGRTe6jHe+0w7t9tNMTnfqMhmWjo72sklfTAV6f1/PsEUQ27JTUjtdST4ijxO5gBHmzNLFVQLLNuZbjBFEGHCl6ogpIDzTtlyDWZ3en1zS2UlMlCML31g+akRVBIxNeAyPI225rY+uR3CaUwSsnRJAY6tq9nr+WjUG5iUoQR6u9gnQtUTsiqSHqSF9NJSg3i7WfHfetKT5XQE1vjkgpOhVQ8Zz8LHz/KD2CCYog1okryAbihOxr2aspgnBG1ImuH54RtYOoHYSvVgLK1YkO8voVEK/HlspW6za37QKtgMRo18M+i59uExBZrW4slD5yIuhz2i5y6Vj8S0CFbaSfCyIrSqH7rxVoEVnmsmFmF8QAME+MecqCPOdhthcAAAD//ye8bgYAAAAGSURBVAMAP042bKk2n1UAAAAASUVORK5CYII=","w":18,"h":46}},"band":{"spark":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAh0lEQVR4AXyOwQmAMBAEzzx9+RYUS7AI0QZswRYswhZsxIdFWIM24MtvZEIuBMEEhtvs7ZIY8acqcgvbWNoYPPAxcQWMtSsEdKETD8jgGQQGlxRkyLoXhr4J2Wm/JSYsvHAFNCVApwgFDZ1LKzHq6zTX/WT1fOj9d/JNsu4FBCX4NggCGXYvAAAA//9DCzdNAAAABklEQVQDAAfiPjGRyExeAAAAAElFTkSuQmCC","quick":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAh0lEQVR4AXyOsQmAMBBFzxQWVi5g5QaWKoJLOIcjOIIb2Vm6hAtYWdhEXsiFIJjA437+/U9ixJ+qLCzUS29j8MDHxBUw8rkR0IVOPCCDZxAYXFKQIete6KYhZJ/1kJiw8MIV0JQAnSIUNDTus8Sor9Oc151t7ar338k3yboXEJTg2yAIZNi9AAAA//9FPXPUAAAABklEQVQDAKGzPZ1g+/IAAAAAAElFTkSuQmCC","head":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAh0lEQVR4AXyOMQqAMBAEz5SCYC34AV9hLWhp4QssfYql+A3BDwnWgmCrTMiFIGhguM3eLokRd/I0vqHo5jsED1xMbAEjqUYBXejEAzJ4BoHB5Q8yZO0LZdP67LkOEuIXTtgCmhKg//AFDdXTLiHq6zTbcUVLn+n9c/JNsvYFBCV4NwgCGXYPAAAA//8pf1T6AAAABklEQVQDAHhpPu3AkZYKAAAAAElFTkSuQmCC","rent":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAhklEQVR4AXyOsQmAMBBFz5RWDqA4ghO4iLY2rmBlZeECDuQkogNY2UZeyIUgmMDjfv79T2LEn6rILXTNamPwwMfEFTDaehbQhU48IINnEBhcUpAh617o+iFk92OWmLDwwhXQlACdIhQ0tE2XxKiv05z3k41LqfffyTfJuhcQlODbIAhk2L0AAAD//9LNBrgAAAAGSURBVAMAyPo/lWVzFnYAAAAASUVORK5CYII=","lantern":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAiUlEQVR4AXyOsQmAMBBFz5QWYmmjtVsIDiAu4BoO4Qi2LuAIjmGtC4iFrfJCLgRBA4/7+fc/iRF38jS+YRmzOwQPXExsAWMaEgFd6MQDMngGgcHlDzJk7QtVU/ts158S4hdO2AKaEqD/8AUNbWsrIerrNPtxRUU56/1z8k2y9gUEJXg3CAIZdg8AAAD//2KvWrUAAAAGSURBVAMAlZk/6U82iWcAAAAASUVORK5CYII=","bomb":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAn0lEQVR4AWyPMQqDQBBFJ1skkCqksDJHCKSQFHuF5LjJFSxSBTyC1mIlaKHyPqtM4cLb/TvzP7MbLK3b5TxDluWzhxokmylAYTheDdbGLwYDaoCHXkBQ4IKBE57lZIAGPHg1oSgiNRlOY2seNdymwPfRGCFwvV2pwOufb817fJvHPxNTqLv+UJUftGCaRNrWf/BMvJqAIAR+GhmMgIf7AgAA//8oJ29CAAAABklEQVQDAGIqS42SE/6DAAAAAElFTkSuQmCC","slow":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAICAYAAADN5B7xAAAAu0lEQVR4AVSPoQrCUBSGj7cIw6CYnV0QixgMMpaGmHwMWTaYzMvDxzAZTMMsFosvYBZNgsXJd9g9uMHHzn6+/547J9XTawcl9DfbsjWdGWRQaaIFgudgLG619rm9yQCH0DEg8wGPUyHdKDbIAAdXNwRhqAJy53aR7y4zyIASaIFhOE8kyjLGGmz7D7QwSVPLPslSPKNDYbkvuvvr3bguYjnnuWJGNXAdZK6JqxsYmse9ANs8HOL/CYczfgAAAP//22uuWQAAAAZJREFUAwACRFc3Jr/oZQAAAABJRU5ErkJggg=="},"ball":{"big":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAAAVCAYAAACpF6WWAAAByElEQVR4AYSTsSvFURTHj5ciAymLiawWK2GQiaJMFgaDFL1R2BksShRGSiZlYDBYFJPyB0gYWBQWUfK8z63v7fzu+z3v9b7vnHvO937eub/7XsFqvOrbWkqpamyxXKiHTB6vmlfHwqj5ft4XVEDZgFEg8r2BaUJQ71CfAUYU5CeXMlAMgnnQ7OW+/JkIuLm/O0zuGxEqIE2A1UD0vVp7Oi0FByhAGWsBry+uZK2IhaaGEsUAJeHYHngwMG8Sfa+T4opJyyNjtr5StJ2z3WiJ0Fj5J2FKYOObayYtrm2apK0Fjs6UKjAt+dTltkmsARK93m4f4vLr7tkau9qNR5CZtNrl5AEjLSfJQOkD1rSsqwH9lPi8ApSNXvdvT6a1NytPgRxdPWKAknhxCVyIrykfnJkNt611CqRe+Hn9qHvcOiXPKAUzHfKmFPh1/2K/n991uZP6jeQpjFoKpCZFKNOy2Yuj8uOWWbE4s2QTc5NahsiUISl/BCiPoJzXfDMdqmbk6PQClATw+/kNaUb8W0aGBy2FHe8cRR9TCkgxQlnQAIyASPTyBAyxz/czUBoyYEbUUlFH1OUnlyqgNDBKbD5c3DCipB4Rf6o/AAAA//8wH0oqAAAABklEQVQDAPLAI5RCaQM+AAAAAElFTkSuQmCC","small":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAAAVCAYAAACpF6WWAAABGklEQVR4AeyRsQ4BQRCGhydRK0RErRaFSiUqlYhHUHoEEZVKVCqFaClEEBHFVYqrNCpPQL6VTWRvdq9SSFzy783M/vNldjcrX/j+0PClVoq5p6twh0jwToEB6LZrghbLGanYukmUxQulcX3YC6Bqo2VaV/OpgRfzuSBYhQIE9rhfDYzFgonReNT3ghNQgDS5Ykq3Rq75E1CMTMkfAUPETFsolwhlPHxfhUmcRYVaj4WRA7zFEWGqvNAQsNN7P5yPrkLrtaZsd5ERx/VNOJosVW4CujnHGetMmwjfp58cJaAUMZ6jmFDV5XgS9vFpBhWKkYZOdyCIHAEj59jsU9PkhWK2jYAQsM86saYglAbArqiHlAoNNfv2fgf6AgAA//8/mp2QAAAABklEQVQDAFdkgisKbzwAAAAAAElFTkSuQmCC"},"gear":{"net":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAABLklEQVR4AezUoUoEURjF8c99CoPZaLIppo0+gNkiVsEXsAo+gtkHMG5RtIhpg8KiRQ0iBh9AUH7hLDK4jCw6Uxz48507986537kXZlAdPf8bzX3Q06NbW176wNxOjQ95Ia+nG+XFX9WBXXG8t1GgfwNeiFd3iXJUt+NJ4WJ8XTgdnRRo0KBBgwb9FV6If/eJsvPby11hc7hVoEGDBg0aNOLTrP0l0hWcO9JZzr9t7FtkXWp/idLB+spqIWNd4qfjrEvtP9Hl5GkBUsB94fH+ppA7MwdrkQTN2n+idKRLuC/s7hwUpIA5ZP2s2l0if1hcTV4L+8PFQv666VDX35H5rOcFXuCF7hJtH50Xzh7eC4ej50K6T8dtNet5gRd4obtE6aRZ2xLMmm/6ZNxZok8AAAD//5Bu15EAAAAGSURBVAMAagssRKYsfc8AAAAASUVORK5CYII="},"meta":{"ART":2,"pw:spark":{"name":"Spark","cost":5,"text":"+1 Mult if this pin falls on its first frame. Each time it comes back, it has a new first frame."},"pw:quick":{"name":"Quick growth","cost":4,"text":"Growth +1 (2 → 3), and it can grow to 64, not 32."},"pw:head":{"name":"Head start","cost":5,"text":"Starts each game and comes back worth 4, not 1."},"pw:rent":{"name":"Rent","cost":4,"text":"Left standing when pins fall: +half its value in points, at least +5."},"pw:lantern":{"name":"Lantern","cost":5,"text":"While it stands, pins next to it get Growth +1 (2 → 3)."},"pw:bomb":{"name":"Bomb","cost":5,"text":"When it falls, pins next to it fall too and count 1½ times their value."},"pw:slow":{"name":"Slow","cost":3,"text":"Advances only every 2nd frame. Still grows every frame."},"pin:plain":{"name":"Plain pin","text":"Doubles each frame it stands (Growth 2), up to 32.","t2":"Doubles each frame it stands (Growth 2), up to 32."},"pin:runner":{"name":"Runner pin","cost":6,"text":"Advances two rows a frame. Growth 4, up to 32.","t2":"Advances two rows a frame. Growth 5, up to 32."},"pin:huddle":{"name":"Huddle pin","cost":4,"text":"Fallen pins come back around it. When it and 3 or more pins next to it fall: +1 Mult.","t2":"Fallen pins come back around it. When it and 3 or more pins next to it fall: +2 Mult."},"pin:burner":{"name":"Burner pin","cost":4,"text":"First time it falls in a game: +1 Mult, then it’s out for the game.","t2":"First time it falls in a game: +2 Mult, then it’s out for the game."},"pin:twin":{"name":"Twin pin","cost":4,"text":"Comes back worth half the best pin that fell with it, up to 16.","t2":"Comes back worth half the best pin that fell with it, up to 24."},"pin:target":{"name":"Target pin","cost":5,"text":"The ball knocks it down first: +1 Mult.","t2":"The ball knocks it down first: +2 Mult."},"pin:crown":{"name":"Crown pin","cost":7,"text":"On a strike, if it stood on the red-line row or the one behind it: +1 Mult.","t2":"On a strike, if it stood on the red-line row or the one behind it: +2 Mult."},"pin:anchor":{"name":"Anchor pin","cost":5,"text":"Never advances. Doubles each frame it stands (Growth 2), up to 32.","t2":"Never advances. Triples each frame it stands (Growth 3), up to 32."},"pin:glass":{"name":"Glass pin","cost":6,"text":"Growth 3, up to 81. Falls if any pin touches it.","t2":"Growth 4, up to 81. Falls if any pin touches it."},"pin:echo":{"name":"Echo pin","cost":6,"text":"When it falls, fallen pins next to it count again.","t2":"When it falls, fallen pins within 1½ spaces count again."},"ball:big":{"name":"Big ball","cost":6,"text":"Wider. Strikes more often."},"ball:small":{"name":"Small ball","cost":5,"text":"Narrower. Easier to hit just one pin."},"gear:net":{"name":"Catch net","cost":5,"text":"The first pin to cross the red line each game costs nothing."},"colors":{"--accent":"#d86a28","--coin":"#ffd866","--chalk":"#f3e2b8","--ink":"#1d100a","--panel":"#3a2016","--go":"#d83a2a","--dim":"#c9a878","--bg":"","--display":"\"Fugaz One\",\"Jost\",sans-serif","--num":"\"Jost\",sans-serif"}}};
+const $=id=>document.getElementById(id);
+const PINK=['runner','huddle','burner','twin','target','crown','anchor','glass','echo'],POWK=['spark','quick','head','rent','lantern','bomb','slow'],BALLK=['big','small'];
+const M=k=>ART.meta[k];
+const pinName=t=>M('pin:'+t).name.replace(/ pin$/,''),pinCost=t=>M('pin:'+t).cost||4,powName=k=>M('pw:'+k).name,powCost=k=>M('pw:'+k).cost;
+// ---------- state ----------
+let S,FEEL='springy',LOG=[],UNDO=null,undoT=0;
+const P=(t,pw,lv)=>({t,pw:pw||[],lv:lv||1});
+function fresh(){S={cash:25,rerolls:0,moves:0,ball:null,gear:[],
+  rack:[P('plain',['spark']),P('twin'),P('plain'),P('plain'),P('runner',['quick','head']),P('plain',['rent']),P('plain'),P('plain'),P('target'),P('plain')],
+  shop:{pins:['runner','huddle','burner'].map(t=>({t,sold:false})),pows:['lantern','bomb','slow'].map(t=>({t,sold:false})),balls:['big','small'].map(t=>({t,sold:false})),gear:{t:'net',sold:false}}};}
+const snap=()=>JSON.stringify(S);
+function log(s){const d=new Date();LOG.push(`${d.toTimeString().slice(0,8)} · ${FEEL} · ${s}`);try{localStorage.setItem('shopfeel-log',JSON.stringify(LOG.slice(-300)));}catch(e){}}
+try{LOG=JSON.parse(localStorage.getItem('shopfeel-log')||'[]');}catch(e){LOG=[];}
+// ---------- layout: everything placed from the screen's size ----------
+let L={};
+function layout(){const W=innerWidth,H=innerHeight,s=Math.min(2,H/350,W/195);
+  const top=46,wallH=Math.round(H*.13),pinH=46*s,yc=Math.round(top+wallH+pinH),caseH=Math.round(H*.13),deckT=yc+12+caseH+10,deckB=H-64,dh=deckB-deckT;
+  L={W,H,s,top,yc,caseT:yc+12,caseH,deckT,deckB,dh};
+  Object.assign($('wall').style,{height:yc+'px'});
+  Object.assign($('sign').style,{left:Math.round(W*.06)+'px',top:Math.round(top+wallH*.28)+'px',fontSize:Math.round(Math.min(22,W/18))+'px'});
+  Object.assign($('pegs').style,{right:'10px',top:(top+6)+'px',height:Math.max(40,wallH+pinH*.45-14)+'px'});
+  Object.assign($('counterTop').style,{top:yc+'px'});
+  Object.assign($('case').style,{top:(yc+12)+'px',height:caseH+'px'});
+  const sw=Math.round(Math.min(64,W*.16));Object.assign($('sell').style,{left:'10px',top:(yc-36)+'px',width:sw+'px',height:'36px'});
+  Object.assign($('deck').style,{left:'0',right:'0',top:deckT+'px',height:dh+'px'});
+  L.sell={l:10,t:yc-36,w:sw,h:36};
+  // shop spots: pins on the counter (right of Sell), rings and balls in the case, the gear on the pegboard
+  const x0=10+sw+12,x1=W-10-(W>370?70:66)-6,pw=(x1-x0)/3;
+  L.shopPin=[0,1,2].map(i=>({x:x0+pw*(i+.5),y:yc}));
+  const cw=W-16,cy=yc+12+caseH*.62,cx=8;
+  L.shopPow=[0,1,2].map(i=>({x:cx+cw*(.42+i*.2),y:cy}));L.shopBall=[0,1].map(i=>({x:cx+cw*(.08+i*.15),y:cy}));
+  L.shopGear={x:W-10-31,y:top+6+Math.max(40,wallH+pinH*.45-14)*.62};
+  // the deck: four rows in perspective, the head pin at the front
+  const cxD=W/2;L.spot=[];let i=0;for(let r=0;r<4;r++){const y=deckT+dh*(.9-r*.215),sc=1-r*.1,dx=Math.min(W*.19,dh*.33)*sc;for(let j=0;j<=r;j++){L.spot.push({x:cxD+(j-r/2)*dx,y,sc:s*.82*sc,row:r,i:i++});}}
+  L.ballSlot={x:W-34,y:deckB-18};L.gearSlot={x:34,y:deckB-18};
+  Object.assign($('undo').style,{top:(deckT+6)+'px',left:'10px',transform:'none'});$('card').style.top=(top+4)+'px';}
+// ---------- pieces ----------
+const layer=$('layer'),floatL=$('float');let PIECES=[];
+function pinEl(it,sc){const a=ART.pins[it.t]||ART.pins.plain,e=document.createElement('div');e.className='pc';const w=a.w*sc,h=a.h*sc;
+  e.innerHTML=`<img class="art" src="${a.src}" style="width:${w}px;height:${h}px">`+(it.pw&&it.pw.length?`<div class="rings" style="top:${h*.27}px">${it.pw.map(k=>`<img src="${ART.band[k]}" style="width:${12*sc}px;height:${10*sc}px">`).join('')}</div>`:'')+(it.lv>1?`<b class="lv">L${it.lv}</b>`:'');
+  e._w=w;e._h=h;return e;}
+function ringEl(k,sc){const e=document.createElement('div');e.className='pc ring';e.innerHTML=`<img class="art" src="${ART.band[k]}" style="width:${24*sc}px;height:${20*sc}px">`;e._w=24*sc;e._h=20*sc;return e;}
+function ballEl(k,sc){const e=document.createElement('div');e.className='pc ball';e.innerHTML=`<img class="art" src="${ART.ball[k]}" style="width:${18*sc}px;height:${18*sc}px">`;e._w=18*sc;e._h=18*sc;return e;}
+function gearEl(k,sc){const e=document.createElement('div');e.className='pc gear';e.innerHTML=`<img class="art" src="${ART.gear[k]}" style="width:${24*sc}px;height:${20*sc}px">`;e._w=24*sc;e._h=20*sc;return e;}
+// a piece stands with its base at (x,y): pins on their feet, the rest centred a little above
+function put(e,x,y,rot,sc){e._x=x;e._y=y;e.style.transform=`translate(${x-e._w/2}px,${y-e._h}px) rotate(${rot||0}deg) scale(${sc||1})`;}
+function tag(x,y,txt,poor,r){const t=document.createElement('div');t.className='tag'+(poor?' poor':'');t.style.left=x+'px';t.style.top=y+'px';t.style.setProperty('--r',(r||-4)+'deg');t.textContent=txt;layer.appendChild(t);return t;}
+function render(){layer.innerHTML='';PIECES=[];const s=L.s;
+  // the deck: spots and your pins, back row first
+  const deck=$('deck');deck.querySelectorAll('.spot').forEach(n=>n.remove());
+  L.spot.forEach(p=>{const d=document.createElement('i');d.className='spot';d.style.left=p.x+'px';d.style.top=(p.y-L.deckT)+'px';d.style.width=18*p.sc/1.6+'px';d.style.marginLeft=-9*p.sc/1.6+'px';d.dataset.i=p.i;deck.appendChild(d);p.dot=d;});
+  [...L.spot].sort((a,b)=>b.row-a.row).forEach(p=>{const it=S.rack[p.i],e=pinEl(it,p.sc);e.dataset.src='rack';e.dataset.i=p.i;put(e,p.x,p.y);e.style.zIndex=10-p.row;layer.appendChild(e);p.el=e;PIECES.push(e);});
+  // owned ball and gear, in the deck's corners
+  if(S.ball){const e=ballEl(S.ball,s*1.1);put(e,L.ballSlot.x,L.ballSlot.y);e.dataset.src='own';e.dataset.k='ball:'+S.ball;layer.appendChild(e);}
+  S.gear.forEach((g,j)=>{const e=gearEl(g,s*.9);put(e,L.gearSlot.x+j*40,L.gearSlot.y);e.dataset.src='own';e.dataset.k='gear:'+g;layer.appendChild(e);});
+  // the counter: pins standing, price tags hanging above
+  S.shop.pins.forEach((o,j)=>{const p=L.shopPin[j];if(o.sold){home(p.x,p.y,46*s*.55,46*s);return;}const e=pinEl({t:o.t,pw:[]},s);e.dataset.src='pin';e.dataset.j=j;put(e,p.x,p.y);e.style.zIndex=20;layer.appendChild(e);o.el=e;
+    o.tagEl=tag(p.x+16*s,p.y-46*s-2,'$'+pinCost(o.t),S.cash<pinCost(o.t),j%2?5:-5);if(S.rack.some(it=>it.t===o.t&&it.lv<3)){const u=document.createElement('img');u.className='up';u.src=UPARR;u.dataset.j=j;u.style.left=(p.x-13*s)+'px';u.style.top=(p.y-46*s*.62)+'px';layer.appendChild(u);}});
+  S.shop.pows.forEach((o,j)=>{const p=L.shopPow[j];if(o.sold){home(p.x,p.y-4,24*s*.8,20*s*.8,true);return;}const e=ringEl(o.t,s*.85);e.dataset.src='pow';e.dataset.j=j;put(e,p.x,p.y);e.style.zIndex=20;layer.appendChild(e);o.el=e;o.tagEl=tag(p.x,p.y+3,'$'+powCost(o.t),S.cash<powCost(o.t),j%2?4:-4);});
+  S.shop.balls.forEach((o,j)=>{const p=L.shopBall[j];if(o.sold){home(p.x,p.y-4,18*s,18*s,true);return;}const e=ballEl(o.t,s);e.dataset.src='ball';e.dataset.j=j;put(e,p.x,p.y);e.style.zIndex=20;layer.appendChild(e);o.el=e;o.tagEl=tag(p.x,p.y+3,'$'+M('ball:'+o.t).cost,S.cash<M('ball:'+o.t).cost,j%2?4:-4);});
+  {const o=S.shop.gear,p=L.shopGear;if(o.sold)home(p.x,p.y-10,24*s*.9,20*s*.9);else{const e=gearEl(o.t,s*.9);e.dataset.src='gear';put(e,p.x,p.y);e.style.zIndex=20;layer.appendChild(e);o.el=e;o.tagEl=tag(p.x,p.y+3,'$'+M('gear:'+o.t).cost,S.cash<M('gear:'+o.t).cost,4);}}
+  $('cash').textContent='$'+S.cash;$('roll').innerHTML=`⟳ Reroll <small>$${2+S.rerolls}</small>`;}
+function home(x,y,w,h,round){const d=document.createElement('div');d.className='home'+(round?' round':'');Object.assign(d.style,{left:(x-w/2-3)+'px',top:(y-h-3)+'px',width:(w+6)+'px',height:(h+6)+'px'});layer.appendChild(d);return d;}
+const UPARR='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 12" shape-rendering="crispEdges"><path d="M5 0h1v1h1v1h1v1h1v1h1v1h1v2H8v5H3V7H0V5h1V4h1V3h1V2h1V1h1z" fill="#1d100a"/><path d="M5 1h1v1h1v1h1v1h1v1h1v1H7v5H4V6H1V5h1V4h1V3h1V2h1z" fill="#ffd866"/><path d="M5 2h1v1H5zM4 3h1v1H4z" fill="#fff6c8"/></svg>');
+// ---------- the drag: the piece itself lifts and follows the finger on a spring ----------
+const FEELS={springy:{k:520,z:.42,tilt:.055,lift:1.22,back:380},tight:{k:2200,z:1,tilt:.02,lift:1.12,back:1400}};
+let D=null;   // the piece in hand
+function down(e){if(D||!$('log').hidden)return;const el=e.target.closest('.pc');if(!el||!el.dataset.src||el.dataset.src==='own'&&false)return;e.preventDefault();
+  const r=el.getBoundingClientRect(),src=el.dataset.src;
+  D={el,src,i:+el.dataset.i,j:+el.dataset.j,k:el.dataset.k,ring:el.dataset.ring,pid:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),moved:false,
+    ox:el._x-e.clientX,oy:el._y-e.clientY,x:el._x,y:el._y,vx:0,vy:0,a:0,va:0,sc:1,tx:el._x,ty:el._y,hx:el._x,hy:el._y,z:el.style.zIndex,parent:el.parentNode,over:null};
+  // lift at once (Ultrapool: the ball comes up the moment you press it); its spot shows an outline
+  floatL.appendChild(el);if(el.parentNode===floatL&&D.parent!==layer){const rr=r;el._x=rr.left+rr.width/2;el._y=rr.bottom;D.x=D.tx=D.hx=el._x;D.y=D.ty=D.hy=el._y;}
+  D.ox=0;D.oy=-Math.max(10,el._h*.15);D.tx=e.clientX+D.ox;D.ty=e.clientY+D.oy;   // it rises off the finger, base just above it
+  {const up=layer.querySelector(`.up[data-j="${D.j}"]`);if(D.src==='pin'&&up)up.style.opacity=0;}
+  D.ghost=home(D.hx,D.hy,el._w*.9,el._h,src!=='pin'&&src!=='rack');if(D.parent!==layer)D.ghost.style.display='none';
+  const o=shopObj();if(o&&o.tagEl)o.tagEl.classList.add('gone');
+  hideCard(false);last=performance.now();if(!raf)raf=requestAnimationFrame(tick);}
+function move(e){if(!D||e.pointerId!==D.pid)return;D.tx=e.clientX+D.ox;D.ty=e.clientY+D.oy;if(!D.moved&&Math.hypot(e.clientX-D.x0,e.clientY-D.y0)>8){D.moved=true;rings(true);}
+  if(D.moved)hover(e.clientX,e.clientY);}
+function up(e){if(!D||e.pointerId!==D.pid)return;const d=D;D=null;rings(false);
+  if(!d.moved){settle(d,()=>{showCard(d);});return;}
+  const t=d.over;clearOver(d);
+  if(t)drop(d,t);else{log(`drop nowhere: ${what(d)} back`);settle(d);}}
+// where the piece's base is: rack spot or Sell
+function hover(cx,cy){const d=D;let best=null,bd=1e9;
+  const bx=d.tx,by=d.ty;
+  if(d.src==='pin'||d.src==='pow'||d.src==='rack'||d.src==='mine')for(const p of L.spot){if(d.src==='rack'&&p.i===d.i)continue;const R=Math.max(34,p.el._h*.75),dd=Math.hypot((p.x-cx)*1.2,(p.y-p.el._h*.5)-cy);if(dd<R&&dd<bd){bd=dd;best={kind:'spot',p};}}   // the finger over the pin's body
+  if((d.src==='ball'||d.src==='gear')&&cy>L.deckT-10)best={kind:'deck'};
+  if(d.src==='mine'&&inR(cx,cy,L.sell,14))best={kind:'sell'};
+  if(!same(best,d.over)){clearOver(d);d.over=best;if(best&&best.kind==='spot'){const it=S.rack[best.p.i],lvup=d.src==='pin'&&it.t===S.shop.pins[d.j].t&&it.lv<3;best.p.dot.classList.add(lvup?'gold':'ring','over');best.p.el.classList.add('lean');best.lv=lvup;
+      const pe=best.p.el;d.mag=d.src==='pow'||d.src==='mine'?{x:best.p.x,y:best.p.y-pe._h*.55}:{x:best.p.x,y:best.p.y-pe._h-4};
+      if(d.src==='rack')nudge(best.p,d);}
+    if(best&&best.kind==='sell')$('sell').classList.add('hot');}}
+const inR=(x,y,r,p)=>x>=r.l-p&&x<=r.l+r.w+p&&y>=r.t-p&&y<=r.t+r.h+p;
+const same=(a,b)=>a===b||!!a&&!!b&&a.kind===b.kind&&a.p===b.p;
+function clearOver(d){d.mag=null;const o=d.over;if(!o)return;if(o.kind==='spot'){o.p.dot.classList.remove('gold','ring','over');o.p.el.classList.remove('lean');unnudge(o.p);}if(o.kind==='sell')$('sell').classList.remove('hot');d.over=null;}
+// a rack pin dragged over another: that pin slides toward the empty spot, to show the swap
+function nudge(p,d){const h=L.spot[d.i];anim(p.el,p.x+(h.x-p.x)*.3,p.y+(h.y-p.y)*.3,0,1,120);}
+function unnudge(p){anim(p.el,p.x,p.y,0,1,120);}
+function rings(on){const src=D&&D.src;L.spot.forEach(p=>{p.dot.classList.remove('ring','dash','gold');if(!on)return;const it=S.rack[p.i];
+  if(src==='pin'){const t=S.shop.pins[D.j].t;p.dot.classList.add(it.t===t&&it.lv<3?'gold':'ring');if(!(it.t===t&&it.lv<3))p.dot.classList.add('dash');}
+  else if((src==='pow'||src==='mine')&&it.pw.length<3)p.dot.classList.add('ring','dash');
+  else if(src==='rack'&&p.i!==D.i)p.dot.classList.add('ring','dash');});}
+// ---------- physics ----------
+let raf=0,last=0;const FLY=[];
+function tick(now){const dt=Math.min(.033,(now-last)/1000);last=now;const F=FEELS[FEEL];
+  const step=(o,tx,ty,k,z)=>{const c=2*Math.sqrt(k)*z;o.vx+=((tx-o.x)*k-o.vx*c)*dt;o.vy+=((ty-o.y)*k-o.vy*c)*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;};
+  if(D){const mg=D.mag;step(D,mg?mg.x:D.tx,mg?mg.y:D.ty,F.k,F.z);const ta=Math.max(-28,Math.min(28,-D.vx*F.tilt));D.va+=((ta-D.a)*300-D.va*18)*dt;D.a+=D.va*dt;D.sc+=(F.lift-D.sc)*Math.min(1,dt*18);
+    put(D.el,D.x,D.y,D.a,D.sc);D.el.style.setProperty('--lift',Math.round((D.sc-1)*60));}
+  for(let n=FLY.length-1;n>=0;n--){const f=FLY[n];step(f,f.tx,f.ty,f.k,f.z);const ta=Math.max(-20,Math.min(20,-f.vx*.03));f.va+=((ta-f.a)*300-f.va*18)*dt;f.a+=f.va*dt;f.sc+=(f.ts-f.sc)*Math.min(1,dt*14);
+    put(f.el,f.x,f.y,f.a,f.sc);f.el.style.setProperty('--lift',Math.round(Math.max(0,f.sc-1)*60));
+    if(Math.hypot(f.tx-f.x,f.ty-f.y)<.6&&Math.hypot(f.vx,f.vy)<20&&Math.abs(f.a)<.6){FLY.splice(n,1);put(f.el,f.tx,f.ty,0,f.ts);f.done&&f.done();}}
+  raf=D||FLY.length?requestAnimationFrame(tick):0;}
+function fly(el,from,tx,ty,ts,k,z,done){const f={el,x:from.x,y:from.y,vx:from.vx||0,vy:from.vy||0,a:from.a||0,va:0,sc:from.sc||1,tx,ty,ts:ts||1,k:k||FEELS[FEEL].back,z:z||.5,done};FLY.push(f);last=performance.now();if(!raf)raf=requestAnimationFrame(tick);return f;}
+function anim(el,x,y,a,sc,ms){el.style.transition=`transform ${ms}ms ease-out`;put(el,x,y,a,sc);setTimeout(()=>el.style.transition='',ms+20);}
+function settle(d,done){const F=FEELS[FEEL];fly(d.el,d,d.hx,d.hy,1,F.back,FEEL==='springy'?.38:.9,()=>{d.ghost&&d.ghost.remove();if(d.parent===layer){layer.appendChild(d.el);d.el.style.zIndex=d.z;}else d.el.remove();const o=shopObj(d);if(o&&o.tagEl)o.tagEl.classList.remove('gone');done&&done();if(d.parent!==layer)render();});}
+function shopObj(d){d=d||D;return d&&(d.src==='pin'?S.shop.pins[d.j]:d.src==='pow'?S.shop.pows[d.j]:d.src==='ball'?S.shop.balls[d.j]:d.src==='gear'?S.shop.gear:null);}
+const what=d=>d.src==='pin'?pinName(S.shop.pins[d.j].t)+' (shop pin)':d.src==='pow'?powName(S.shop.pows[d.j].t)+' (shop power)':d.src==='rack'?pinName(S.rack[d.i].t)+' at spot '+(d.i+1):d.src==='mine'?powName(d.k)+' from spot '+(d.i+1):d.src;
+// ---------- what a drop does: it buys at once; Undo for a few seconds instead of a confirm ----------
+function drop(d,t){const before=snap(),F=FEELS[FEEL];
+  const pay=(c,label)=>{if(S.cash<c){$('cash').classList.add('poor');setTimeout(()=>$('cash').classList.remove('poor'),500);d.el.classList.add('shake');setTimeout(()=>d.el.classList.remove('shake'),340);log(`can't afford ${label} ($${c} with $${S.cash})`);settle(d);return false;}S.cash-=c;coins(-c);return true;};
+  if(t.kind==='spot'){const p=t.p,it=S.rack[p.i];
+    if(d.src==='pin'){const o=S.shop.pins[d.j],c=pinCost(o.t);
+      if(t.lv){if(!pay(c,'level up'))return;o.sold=true;fly(d.el,d,p.x,p.y-p.el._h*.35,.4,F.k*1.5,.6,()=>{done(d)();it.lv++;render();burst(p.x,p.y-p.el._h*.5,'#ffd866',14);popAt(p.x,p.y-p.el._h-6,'L'+it.lv,'#ffd866');});log(`level up: ${pinName(o.t)} at spot ${p.i+1} → L${it.lv+1}, $${c}`);}
+      else{if(!pay(c,'pin'))return;o.sold=true;const old=it;p.el.style.transition='transform .25s ease-in,opacity .25s';p.el.style.transform+=` translateY(-30px) rotate(-25deg)`;p.el.style.opacity=0;
+        fly(d.el,d,p.x,p.y,p.sc/L.s,F.k*1.4,F.z,()=>{done(d)();S.rack[p.i]=P(o.t,old.pw,1);render();burst(p.x,p.y,'#f3e2b8',8);});log(`${old.t==='plain'&&!old.pw.length?'place':'replace'}: ${pinName(o.t)} on spot ${p.i+1} (was ${pinName(old.t)}${old.pw.length?', keeps '+old.pw.map(powName).join(', '):''}), $${c}`);}
+      undoable(before);return;}
+    if(d.src==='pow'||d.src==='mine'){if(it.pw.length>=3){p.el.classList.add('shake');setTimeout(()=>p.el.classList.remove('shake'),340);popAt(p.x,p.y-p.el._h-6,'Full','#ff8a8a');log(`full: ${what(d)} onto spot ${p.i+1}`);settle(d);return;}
+      const k=d.src==='pow'?S.shop.pows[d.j].t:d.k,c=d.src==='pow'?powCost(k):1+S.moves;if(!pay(c,d.src==='pow'?'power':'move'))return;
+      if(d.src==='pow')S.shop.pows[d.j].sold=true;else{S.moves++;const f=S.rack[d.i];f.pw.splice(f.pw.indexOf(k),1);}
+      fly(d.el,d,p.x,p.y-p.el._h*.62,p.sc/L.s*.5,F.k*1.3,F.z,()=>{done(d)();it.pw.push(k);render();burst(p.x,p.y-p.el._h*.65,'#ffd866',6);});
+      log(`${d.src==='pow'?'fit':'move'}: ${powName(k)} onto ${pinName(it.t)} at spot ${p.i+1}, $${c}`);undoable(before);return;}
+    if(d.src==='rack'){const a=d.i,b=p.i,h=L.spot[a];[S.rack[a],S.rack[b]]=[S.rack[b],S.rack[a]];
+      fly(p.el,{x:p.el._x,y:p.el._y},h.x,h.y,h.sc/p.sc,F.k,F.z);fly(d.el,d,p.x,p.y,p.sc/h.sc,F.k,F.z,()=>{done(d)();render();});
+      log(`swap: spot ${a+1} ↔ spot ${b+1} (free)`);return;}}
+  if(t.kind==='deck'){const o=shopObj(d),c=M(d.src+':'+o.t).cost;if(!pay(c,d.src))return;o.sold=true;const back=d.src==='ball'&&S.ball?Math.floor(M('ball:'+S.ball).cost/2):0;
+    const to=d.src==='ball'?L.ballSlot:{x:L.gearSlot.x+S.gear.length*40,y:L.gearSlot.y};fly(d.el,d,to.x,to.y,1.1,F.k,F.z,()=>{done(d)();if(d.src==='ball')S.ball=o.t;else S.gear.push(o.t);if(back){S.cash+=back;coins(back);}render();});
+    log(`buy ${d.src}: ${M(d.src+':'+o.t).name}, $${c}${back?`, old ball back +$${back}`:''}`);undoable(before);return;}
+  if(t.kind==='sell'){const v=Math.ceil(powCost(d.k)/2),f=S.rack[d.i];f.pw.splice(f.pw.indexOf(d.k),1);S.cash+=v;
+    fly(d.el,d,L.sell.l+L.sell.w/2,L.sell.t+14,.2,F.k*1.6,.8,()=>{done(d)();render();coins(v);});log(`sell: ${powName(d.k)} from spot ${d.i+1}, +$${v}`);undoable(before);return;}
+  settle(d);}
+const done=d=>()=>{d.el.remove();d.ghost&&d.ghost.remove();};
+function undoable(before){UNDO=before;const u=$('undo');u.hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{u.hidden=true;UNDO=null;},3500);}
+$('undo').addEventListener('click',()=>{if(!UNDO)return;S=JSON.parse(UNDO);UNDO=null;$('undo').hidden=true;render();log('undo');});
+function coins(v){const c=$('cash');c.textContent='$'+S.cash;c.classList.add('bump');setTimeout(()=>c.classList.remove('bump'),140);const r=c.getBoundingClientRect();popAt(r.left+r.width/2,r.bottom+16,(v>0?'+$':'−$')+Math.abs(v),v>0?'#7dffb0':'#ff8a8a');}
+function popAt(x,y,txt,col){const e=document.createElement('div');e.className='pop';e.textContent=txt;e.style.left=(x-20)+'px';e.style.top=(y-10)+'px';e.style.color=col;$('stage').appendChild(e);setTimeout(()=>e.remove(),950);}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='dust';const a=Math.PI*(1+i/(n-1||1));e.style.left=(x-3)+'px';e.style.top=(y-3)+'px';e.style.background=col;e.style.setProperty('--dx',Math.cos(a)*(18+Math.random()*14)+'px');e.style.setProperty('--dy',Math.sin(a)*(10+Math.random()*10)+'px');$('stage').appendChild(e);setTimeout(()=>e.remove(),500);}}
+// ---------- the card: tap a piece, its card pops at the top ----------
+let CARDOF=null;
+function showCard(d){const c=$('card'),s=2.2;let h='';CARDOF=d.src+(d.j>=0?d.j:'')+(d.i>=0?d.i:'');
+  if(d.src==='pin'||d.src==='rack'){const t=d.src==='pin'?S.shop.pins[d.j].t:S.rack[d.i].t,it=d.src==='rack'?S.rack[d.i]:null,m=M('pin:'+t),a=ART.pins[t];
+    const mine=d.src==='pin'?S.rack.find(x=>x.t===t&&x.lv<3):null;
+    h=`<div class="pic"><img src="${a.src}" style="width:${a.w*1.4}px;height:${a.h*1.4}px"></div><div><h3>${pinName(t)}${it&&it.lv>1?' L'+it.lv:''}<small>${d.src==='pin'?'$'+pinCost(t):'spot '+(d.i+1)}</small></h3><p>${lvText(t,mine?mine.lv:0)}</p>`;
+    if(it&&it.pw.length)h+=`<div class="myrings">${it.pw.map((k,n)=>`<span class="pc mine" data-src="mine" data-i="${d.i}" data-k="${k}" data-ring="${n}" title="${powName(k)}"><img class="art" src="${ART.band[k]}" style="width:40px;height:34px"></span>`).join('')}<span class="hint">Drag a ring to another pin, or to Sell</span></div>`;
+    else if(d.src==='pin')h+=`<p class="hint">Drag it onto a pin on your rack.</p>`;h+='</div>';}
+  else if(d.src==='pow'){const k=S.shop.pows[d.j].t;h=`<div class="pic"><img src="${ART.band[k]}" style="width:48px;height:40px"></div><div><h3>${powName(k)}<small>$${powCost(k)}</small></h3><p>${M('pw:'+k).text}</p><p class="hint">Drag it onto one of your pins.</p></div>`;}
+  else if(d.src==='ball'||d.src==='gear'||d.src==='own'){const key=d.src==='own'?d.k:d.src+':'+shopObj(d).t,m=M(key),[kind,k]=key.split(':');h=`<div class="pic"><img src="${kind==='ball'?ART.ball[k]:ART.gear[k]}" style="width:44px;height:${kind==='ball'?44:36}px"></div><div><h3>${m.name.replace(/ ball$/,'')}<small>${d.src==='own'?'yours':'$'+m.cost}</small></h3><p>${m.text}</p>${d.src==='own'?'':'<p class="hint">Drag it down to your rack.</p>'}</div>`;}
+  c.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';c.hidden=false;c.classList.remove('in');void c.offsetWidth;c.classList.add('in');
+  c.querySelectorAll('.mine').forEach(e=>{const r=e.getBoundingClientRect();e._w=r.width;e._h=r.height;e._x=r.left+r.width/2;e._y=r.bottom;});
+  c.querySelector('.x').addEventListener('click',()=>hideCard(true));log(`card: ${what(d)}`);}
+function lvText(t,lv){const m=M('pin:'+t);if(!lv)return m.text;const A=m.text.split(/(\d+)/),B=m.t2.split(/(\d+)/);if(A.length!==B.length)return m.t2;
+  return `<b class="ch">Levels up your ${pinName(t)} (L${lv} → L${lv+1}).</b> `+B.map((x,i)=>i%2&&x!==A[i]?`<b class="ch">${A[i]} → ${x}</b>`:x).join('');}
+function hideCard(user){if(!$('card').hidden&&user)log('card closed');$('card').hidden=true;CARDOF=null;}
+// ---------- reroll: the counter is swept and restocked ----------
+$('roll').addEventListener('click',()=>{const c=2+S.rerolls;if(S.cash<c){$('cash').classList.add('poor');setTimeout(()=>$('cash').classList.remove('poor'),500);return;}
+  S.cash-=c;S.rerolls++;coins(-c);hideCard(false);const old=[...layer.querySelectorAll('.pc')].filter(e=>e.dataset.src&&e.dataset.src!=='rack'&&e.dataset.src!=='own');
+  old.forEach((e,n)=>{e.style.transition=`transform .28s ${n*25}ms ease-in,opacity .28s ${n*25}ms`;e.style.transform+=' translateX(-60px) rotate(-30deg)';e.style.opacity=0;});
+  layer.querySelectorAll('.tag,.up').forEach(e=>e.style.opacity=0);
+  const pick=(a,n)=>{const b=[...a],o=[];while(o.length<n&&b.length)o.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return o;};
+  setTimeout(()=>{S.shop.pins=pick(PINK,3).map(t=>({t,sold:false}));S.shop.pows=pick(POWK,3).map(t=>({t,sold:false}));S.shop.balls=pick(BALLK,2).map(t=>({t,sold:false}));S.shop.gear={t:'net',sold:false};render();
+    // new stock drops onto the counter
+    for(const o of [...S.shop.pins,...S.shop.pows,...S.shop.balls]){const e=o.el;if(!e)continue;const x=e._x,y=e._y;e.style.zIndex=20;fly(e,{x,y:y-70,sc:1},x,y,1,FEELS[FEEL].back*1.2,.35);}},330);
+  log(`reroll, $${c}`);});
+// ---------- wiring ----------
+$('stage').addEventListener('pointerdown',down);addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('stage').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerdown',e=>{if(!$('card').hidden&&!e.target.closest('#card')&&!e.target.closest('.pc'))hideCard(true);});
+$('feel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FEEL=b.dataset.f;$('feel').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));log('feel: '+FEEL);});
+$('next').addEventListener('click',()=>{log('League game tapped (this lab stops at the shop)');$('next').animate([{transform:'scale(1)'},{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:160});});
+$('logBtn').addEventListener('click',()=>{$('logText').value=['Temperance Lanes · Shop feel lab log (newest first)',...[...LOG].reverse()].join('\n');$('log').hidden=false;});
+$('done').addEventListener('click',()=>$('log').hidden=true);
+$('copy').addEventListener('click',()=>{const t=$('logText');t.select();try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy log',1200);});
+$('pick').addEventListener('click',()=>{log('PICK: this shop ('+FEEL+')');$('logBtn').click();});
+$('notThis').addEventListener('click',()=>$('why').classList.toggle('on'));
+$('why').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;log('NOT THIS: '+b.textContent+' ('+FEEL+')');$('why').classList.remove('on');$('logBtn').click();});
+$('reset').addEventListener('click',()=>{fresh();layout();render();log('start over');$('log').hidden=true;});
+addEventListener('resize',()=>{layout();render();});
+fresh();layout();render();log('open '+innerWidth+'x'+innerHeight);
+window.__sf={get S(){return S},L:()=>L};
+</script>
+</body>
+</html>
