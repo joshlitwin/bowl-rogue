@@ -1,10 +1,13 @@
 // Feel checklist (docs/design/shop-feel-r3/RESEARCH.md section 3) for the Lamp-Lit Machine page (shop look round 4, Pinsetter's layout and drag),
 // in headless Chrome with CDP touch events.
 // Not an iPhone: real touch was not tested.
-// usage (from the repo root): node labs/shop-look-lamp-lit/test.js [outdir]
+// usage (from the repo root): node labs/shop-look-lamp-lit/test.js [outdir] [grid]
+//   grid: 2 (default, the game's 2 px grid: H40 pins at x2) or 3 (?grid=3, round 4 as it was: H24 pins at x3)
 const fs=require('fs'),path=require('path');
 const puppeteer=require('/opt/npm-tools/node_modules/puppeteer');
 const PAGE=path.join(__dirname,'index.html'),OUT=path.resolve(process.argv[2]||'/tmp/lamp-lit/test');
+const GRID=process.argv[3]==='3'?3:2,GQ=GRID===3?'grid=3':'';   // the pin sprite each grid must use: natural w, h, scale
+const PIN=GRID===3?{w:14,h:29,s:3}:{w:18,h:46,s:2};
 const F='/home/claude/fonts/node_modules/@fontsource';const b64=f=>fs.readFileSync(f).toString('base64');
 const CSS=`@font-face{font-family:"Fugaz One";src:url(data:font/woff2;base64,${b64(F+'/fugaz-one/files/fugaz-one-latin-400-normal.woff2')}) format("woff2")}`+
   [400,500,700].map(w=>`@font-face{font-family:"Jost";font-weight:${w};src:url(data:font/woff2;base64,${b64(F+`/jost/files/jost-latin-${w}-normal.woff2`)}) format("woff2")}`).join('');
@@ -15,7 +18,8 @@ async function open(br,w,h,q=''){const p=await br.newPage();
   await p.setViewport({width:w,height:h,deviceScaleFactor:3,hasTouch:true,isMobile:true});
   await p.setRequestInterception(true);p.on('request',r=>/^https?:/.test(r.url())?r.respond({status:404,body:''}):r.continue());
   const errs=[];p.on('pageerror',e=>errs.push(e.message));p.errs=errs;
-  await p.goto('file://'+PAGE+q,{waitUntil:'load'});await p.addStyleTag({content:CSS});await p.evaluate(()=>document.fonts.ready);await sleep(300);
+  const qq=[q.replace(/^\?/,''),GQ].filter(Boolean).join('&');
+  await p.goto('file://'+PAGE+(qq?'?'+qq:''),{waitUntil:'load'});await p.addStyleTag({content:CSS});await p.evaluate(()=>document.fonts.ready);await sleep(300);
   await p.evaluate(()=>localStorage.clear());
   // counters for layout reads inside pointermove
   await p.evaluate(()=>{window.__c={in:false,bcr:0,gcs:0,pm:0,pmMax:0,t0:0};const B=Element.prototype.getBoundingClientRect,G=window.getComputedStyle;
@@ -29,7 +33,7 @@ async function L(p){return p.evaluate(()=>{const l=__sf.L;return JSON.parse(JSON
 async function center(p,sel){return p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,l:r.left,t:r.top,w:r.width,h:r.height};},sel);}
 // sample the held piece: hotspot error, easing, whole px, transforms, filters
 async function sample(p,px,py){return p.evaluate((px,py)=>{const h=__sf.held();if(!h)return null;const r=h.getBoundingClientRect(),cs=getComputedStyle(h);
-  const pin=h.naturalHeight===29,hx=r.left+r.width/2,hy=pin?r.bottom:r.top+r.height/2;
+  const pin=h.naturalHeight===29||h.naturalHeight===46,hx=r.left+r.width/2,hy=pin?r.bottom:r.top+r.height/2;
   let rot=false;for(let e=h;e&&e!==document.body;e=e.parentElement){const m=new DOMMatrix(getComputedStyle(e).transform);if(Math.abs(m.b)>1e-6||Math.abs(m.c)>1e-6||Math.abs(m.a-1)>1e-6||Math.abs(m.d-1)>1e-6)rot=true;}
   const sh=document.getElementById('hsh'),shf=sh?getComputedStyle(sh).filter:'none';
   return{err:Math.hypot(hx-px,hy-(py-__sf.lift)),td:cs.transitionDuration,an:h.getAnimations().length,whole:Math.abs(r.left-Math.round(r.left))<.01&&Math.abs(r.top-Math.round(r.top))<.01,rot,filter:cs.filter,shf,
@@ -52,7 +56,8 @@ async function checkSprites(p,tag){const sp=await sprites(p);
   note('3 whole-number scales',!bs.length,`${tag}: ${sp.length} sprites, bad ${bs.map(s=>s.id+' '+s.sx.toFixed(3)).join(', ')||'none'}`);
   note('4 whole px at rest',!bp.length,`${tag}: bad ${bp.map(s=>s.id+' @'+s.l+','+s.t).join(', ')||'none'}`);
   note('7 no filters',!bf.length,`${tag}: ${bf.length} with filters`);
-  const pins=sp.filter(s=>s.nh===29),small=sp.filter(s=>[20,21,25,26,33].includes(s.nh));   // tokens 24x20, balls 2r+1 (r 10, 12, 16), gear 26x26
+  const pins=sp.filter(s=>s.nh===29||s.nh===46),small=sp.filter(s=>[20,30,21,25,26,33].includes(s.nh));   // tokens 24x20 or 36x30, balls 2r+1 (r 10, 12, 16), gear 26x26
+  note('18 same pin in hand and rack',pins.length>=10&&pins.every(s=>s.nw===PIN.w&&s.nh===PIN.h&&Math.abs(s.sx-PIN.s)<.001),`${tag}: ${pins.length} pins, all ${PIN.w}x${PIN.h} x${PIN.s}: ${pins.every(s=>s.nw===PIN.w&&s.nh===PIN.h&&Math.abs(s.sx-PIN.s)<.001)}`);
   note('17 readable sizes',pins.every(s=>s.h>=87)&&small.every(s=>Math.min(s.w,s.h)>=40),`${tag}: smallest pin ${Math.min(...pins.map(s=>s.h))} px, smallest ring/ball/gear side ${Math.min(...small.map(s=>Math.min(s.w,s.h)))} px`);
   return sp;}
 async function shot(p,name){await p.screenshot({path:path.join(OUT,name)});}
@@ -93,7 +98,7 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
   await frame(p);await shot(p,`landed-place-${tag}.png`);
   // 18: same sprite in hand and rack
   const r18=await p.evaluate(()=>{const im=document.querySelector('.pc[data-k="rack"][data-i="2"] img');const r=im.getBoundingClientRect();return{nw:im.naturalWidth,nh:im.naturalHeight,s:r.width/im.naturalWidth};});
-  note('18 same pin in hand and rack',r18.nw===14&&r18.nh===29&&r18.s===3&&S[S.length-1].nat[0]===14&&S[S.length-1].sc[0]===3,`${tag}: held ${S[S.length-1].nat.join('x')} x${S[S.length-1].sc[0]}, rack ${r18.nw}x${r18.nh} x${r18.s}`);
+  note('18 same pin in hand and rack',r18.nw===PIN.w&&r18.nh===PIN.h&&r18.s===PIN.s&&S[S.length-1].nat[0]===PIN.w&&S[S.length-1].nat[1]===PIN.h&&S[S.length-1].sc[0]===PIN.s,`${tag}: held ${S[S.length-1].nat.join('x')} x${S[S.length-1].sc[0]}, rack ${r18.nw}x${r18.nh} x${r18.s}`);
   await checkSprites(p,tag+' after Place');
   // 15: undo after Place, and still enabled 10 s later (only at 390x700, it takes 10 s)
   if(w===390){await sleep(10000);}
@@ -208,11 +213,12 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
   await p.close();
   // ?look=night: floor colours from FLOORS.night
   p=await open(br,w,h,'?look=night&lift=48');const nl=await p.evaluate(()=>{const l=__sf.L,cv=document.getElementById('bg'),q=cv.getContext('2d');const cols=new Set();
-    for(let y=Math.round(l.deck.y/3)+4;y<Math.round((l.deck.y+l.deck.h)/3)-2;y+=5)for(let x=4;x<cv.width-4;x+=3){const d=q.getImageData(x,y,1,1).data;cols.add('#'+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''));}
+    const U=__sf.U;for(let y=Math.round(l.deck.y/U)+4;y<Math.round((l.deck.y+l.deck.h)/U)-2;y+=5)for(let x=4;x<cv.width-4;x+=3){const d=q.getImageData(x,y,1,1).data;cols.add('#'+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''));}
     return{cols:[...cols],lift:__sf.lift,stage:document.body.dataset.stage};});
   const nightF=['#2a3470','#0c1030','#10153a','#1c2458','#05071a'];
   note('20 game look',nl.stage==='night'&&nl.cols.every(c=>nightF.includes(c))&&nl.lift===48,`${tag} ?look=night: deck colours ${nl.cols.join(' ')}; ?lift=48 → ${nl.lift}`);
   await shot(p,`night-${tag}.png`);await p.close();}
+console.log(`grid ${GRID}: pins ${PIN.w}x${PIN.h} x${PIN.s}`);
 (async()=>{const br=await puppeteer.launch({headless:'new',executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
   for(const [w,h] of [[390,700],[360,600]])try{await runSize(br,w,h);}catch(e){note('test error',false,`${w}x${h}: ${e.message.split('\n')[0]}`);}
   await br.close();

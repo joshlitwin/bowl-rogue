@@ -1,7 +1,7 @@
 // Shop look round 4: exports the game's CURRENT art (labs/advancing-ten-pin/index.html, read-only) for the shop labs.
 // Pins are drawn by the game's own bigPin(); a pin with powers is a slotted body plus one band overlay per slot, which
 // composites pixel-exactly to bigPin(H,kind,pw,{slots:true}) for ANY 0–3 powers (checked at the end). Gear is GEARBOLD
-// (Bold objects, 13x13 native in ART.gear; ART.gear2 is the same drawing pre-doubled to 26x26, for when a page's sprite audit only allows x2/x3), balls are BALLART shaded spheres, power tokens are drawPowerArt (the game's ring look).
+// (Bold objects, 13x13 native in ART.gear; ART.gear2 is the same drawing pre-doubled to 26x26, for when a page's sprite audit only allows x2/x3), balls are BALLART shaded spheres, power tokens are drawPowerArt (the game's ring look) at 24x20 (ART.power) and 36x30 (ART.power2, for x2 on the game's 2 px grid).
 // usage (repo root): node tools/shop-look-r4/export-art.js   -> tools/shop-look-r4/art-game.json
 //   env HS="16,20,24,28,32,40" pin heights in art pixels;  RS="6,8,10,12,16" ball radii
 const puppeteer=require('/opt/npm-tools/node_modules/puppeteer'),fs=require('fs'),path=require('path');
@@ -25,7 +25,7 @@ const out=await p.evaluate((HS,RS)=>{
       for(const pw of PW){const t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;const q=t.getContext('2d'),id=q.createImageData(t.width,t.height);
         for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(mask[y*W+x]){const s=(y*W+x)*4,d=((y-y0)*t.width+(x-x0))*4;for(let c=0;c<4;c++)id.data[d+c]=rend[pw][s+c];}
         q.putImageData(id,0,0);R.slot[H][i][pw]=[url(t),x0,y0];}}}
-  for(const k of PW){const t=document.createElement('canvas');t.width=24;t.height=20;drawPowerArt(t.getContext('2d'),24,20,k);R.power[k]=url(t);R.band[k]=url(bandCanvas(k));
+  for(const k of PW){const t=document.createElement('canvas');t.width=24;t.height=20;drawPowerArt(t.getContext('2d'),24,20,k);R.power[k]=url(t);const t2=document.createElement('canvas');t2.width=36;t2.height=30;drawPowerArt(t2.getContext('2d'),36,30,k);(R.power2=R.power2||{})[k]=url(t2);R.band[k]=url(bandCanvas(k));
     R.meta['pw:'+k]={name:POWERS[k].name,cost:POWERS[k].cost,text:POWERS[k].text(1),col:POWERS[k].c};}
   for(const k of KINDS){const P=PINS[k==='p5'?'plain':k];R.meta['pin:'+k]={name:P.name,short:typeof short==='function'?short(P.name):P.name,cost:P.cost||4,text:P.text(1),t2:P.text?P.text(2):''};}
   for(const k of Object.keys(GEAR)){if(GEARBOLD.has(k)){R.gear[k]=url(GEARBOLD.draw(k,13));(R.gear2=R.gear2||{})[k]=url(GEARBOLD.draw(k,26));}R.meta['gear:'+k]={name:GEAR[k].name,cost:GEAR[k].cost,text:GEAR[k].text};}
