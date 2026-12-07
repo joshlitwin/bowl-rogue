@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Shop look: Game shop + Pinsetter drag · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Shop look (7 December 2026): the game's own shop look with Pinsetter's drag.
+   Josh compared the game's shop with round 4 and said the game's "just looks SO much more polished". So this page copies the game's shop
+   (labs/advancing-ten-pin: .sheet .box, .shead/.tally/.chip, .tray/.ttag, .offer/.c pills, the wood pin cards, the rack floor, .row buttons)
+   and keeps Pinsetter's drag (labs/shop-look-lamp-lit, unchanged): 1:1 follow, 36 px lift, 70% while held, hotspot, hysteresis, tweens, one fixed
+   readout, the ring on the rack. Chrome is smooth CSS; pixel art only for the sprites, all at x2 (the game's 2 px grid).
+   Built from labs/shop-look-game/lab.tpl.html by build.js (art: tools/shop-look-r4/art-game.json, the game's own sprites). */
+:root{--ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--go:#d83a2a;--go-ink:#fff8e8;--paper:#f3e2b8;--paper-ink:#2a160e;--paper-dim:#7a4a2c;
+  --now:#d83a2a;--made:#58a878;--coin:#ffd866;--pt:#f3e2b8;--mu:#ff8a4a;
+  --body:"Jost",sans-serif;--display:"Fugaz One","Jost",sans-serif;--num:"Jost",sans-serif;color-scheme:dark}
+body[data-stage="night"]{--ink:#05071a;--panel:#141a44;--chalk:#f2f6ff;--dim:#9aa8de;--accent:#3fe0ff;--go:#ff4fa8;--go-ink:#05071a;--paper:#0c1030;--paper-ink:#f2f6ff;--paper-dim:#9aa8de;--now:#3fe0ff;--made:#ff4fa8;--coin:#ffd23f;--pt:#f2f6ff;--mu:#ff4fa8}
+body[data-stage="computer"]{--ink:#000201;--panel:#04140a;--chalk:#c8ffd8;--dim:#3a9a5e;--accent:#3fd67a;--go:#3fd67a;--go-ink:#000201;--paper:#020a05;--paper-ink:#9affb8;--paper-dim:#2a7a4e;--now:#ffc83a;--made:#ffc83a;--coin:#ffd23f;--pt:#c8ffd8;--mu:#ffc83a}
+body[data-stage="arrival"]{--ink:#08060e;--panel:#1c1630;--chalk:#f0eeff;--dim:#9a92c0;--accent:#d4ff3a;--go:#d4ff3a;--go-ink:#08060e;--paper:#141024;--paper-ink:#f0eeff;--paper-dim:#9a92c0;--now:#d4ff3a;--made:#b8b4ff;--coin:#ffd23f;--pt:#f0eeff;--mu:#ff9a5a}
+/* the game's deck and price-tag tokens, per stage */
+body{--deck:#c98f52;--deck-line:#b47a40;--deck-ink:#2a160e;--deck-dim:#6b3f1e;--tag:#d83a2a;--tag-ink:#fff8e8}
+body[data-stage="night"]{--deck:#0c1030;--deck-line:#141a44;--deck-ink:#f2f6ff;--deck-dim:#9aa8de;--tag:#ff4fa8;--tag-ink:#05071a}
+body[data-stage="computer"]{--deck:#020a05;--deck-line:#06180c;--deck-ink:#c8ffd8;--deck-dim:#3a9a5e;--tag:#3fd67a;--tag-ink:#000201}
+body[data-stage="arrival"]{--deck:#141024;--deck-line:#1e1834;--deck-ink:#f0eeff;--deck-dim:#9a92c0;--tag:#d4ff3a;--tag-ink:#08060e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--chalk);font:400 14px var(--body);font-synthesis:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font-family:inherit;color:inherit}
+/* the shop sheet over the dimmed lane: rgba(0,0,0,.78) over the stage's ink */
+#stage{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;touch-action:none;background:color-mix(in srgb,var(--ink) 22%,#000)}
+canvas,img{image-rendering:pixelated;image-rendering:crisp-edges;-webkit-user-drag:none;display:block}
+#ov{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+.sp{pointer-events:none}
+#box{position:absolute;background:var(--panel);border:3px solid var(--ink);border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.07)}
+/* header: the tally strip (score / target, Won) and the cash chip, as .shead in the game; the readout takes the strip's place while a piece is held */
+#head{position:absolute;display:flex;align-items:stretch;gap:8px;z-index:5}
+#strip{position:relative;flex:1;min-width:0}
+#tally,#readout{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:6px;background:var(--ink);color:var(--chalk);white-space:nowrap;overflow:hidden}
+#tally b{font:500 18px var(--num);font-variant-numeric:tabular-nums;color:var(--chalk)}#tally b small{font-size:13px;color:var(--dim)}
+#tally span{font:500 13px/1 var(--num);color:var(--accent);border:2px solid var(--accent);border-radius:4px;padding:3px 5px 4px}
+#tally span i{font-style:normal;color:var(--dim);margin-right:5px}
+#cash{position:relative;align-self:center;font:500 20px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accent);padding:5px 9px 6px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+#cash.bump{animation:bump .35s steps(4)}
+#cash.poor{background:var(--go);color:var(--go-ink)}
+@keyframes bump{50%{transform:translateY(-4px)}}
+.fly{position:absolute;z-index:6;font:500 16px var(--num);pointer-events:none;white-space:nowrap;animation:fly 1.6s steps(12) forwards}
+@keyframes fly{0%{opacity:0;transform:translateX(-22px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateX(14px)}}
+/* the readout: one fixed place, in the header strip. The piece in hand, then what the drop does */
+#readout{display:none;justify-content:center;z-index:2}
+#head.held #readout{display:flex}#head.held #tally{visibility:hidden}
+#sign{font:400 17px var(--display);color:var(--chalk);overflow:hidden;text-overflow:ellipsis}
+#label{font:500 18px var(--num);color:var(--coin);font-variant-numeric:tabular-nums}
+#label .vb{font:400 18px var(--display);color:var(--chalk)}
+#label[hidden],#sign[hidden]{display:none}
+#readout.gold{background:var(--coin)}#readout.gold #label,#readout.gold #label .vb{color:#2a1a10}
+#readout.sell{background:var(--accent)}#readout.sell #label,#readout.sell #label .vb{color:var(--ink)}
+#label .poor{color:var(--go);text-decoration:line-through;text-decoration-thickness:2px}
+#readout.gold #label .poor{color:#8a2a10}
+#readout.full #label .vb{color:var(--dim)}
+/* trays: each kind for sale on its own framed tray with its tag on the frame (.tray/.ttag in the game) */
+.tray{position:absolute;border:2px solid var(--ink);border-radius:6px;background:rgba(0,0,0,.3);box-shadow:inset 0 -4px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.05)}
+.ttag{position:absolute;top:-10px;left:8px;padding:1px 4px;border-radius:3px;background:var(--panel);font:400 13px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+/* a pin for sale: a little stage, the pin standing on wood, its name on a plate (the game's .ptray .offer) */
+.pcard{position:absolute;border:2px solid #7a5a44;border-radius:6px;background:var(--paper);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.pcard .wood{position:absolute;left:0;top:0;border-radius:4px 4px 0 0}
+.pcard strong,.nm{position:absolute;left:0;right:0;font:400 13px/1 var(--display);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard strong{bottom:0;display:flex;align-items:center;justify-content:center;padding:0 2px 1px;color:var(--paper-ink);border-top:2px solid var(--ink)}
+.pcard.r-u{border-color:#4cc4f0;background:linear-gradient(135deg,rgba(76,196,240,.16),rgba(76,196,240,.02) 45%,rgba(76,196,240,.14));box-shadow:inset 0 0 0 1px rgba(160,230,255,.35),0 3px 0 rgba(0,0,0,.45),0 0 10px rgba(76,196,240,.35)}
+.pcard.r-u strong{color:#a8e6ff}
+.pcard.r-r{border-color:#ffd866;background:radial-gradient(circle at 50% 35%,rgba(255,200,90,.28),rgba(120,50,10,.25) 70%);box-shadow:inset 0 0 0 1px #8a4a10,0 3px 0 rgba(0,0,0,.45),0 0 14px rgba(255,190,70,.55)}
+.pcard.r-r strong{color:#ffd866;text-shadow:0 1px 0 #5a2a08}
+.tier{position:absolute;top:5px;left:5px;width:8px;height:8px;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.5);background:var(--tc);z-index:2}.t-u{--tc:#4cc4f0}.t-r{--tc:#ff5a8a}
+/* a power for sale: the token, its name under it (the ring look: no card) */
+.wcard{position:absolute}.wcard .nm{bottom:0;color:var(--chalk)}
+/* a ball for sale: the game's dark card with the round cradle, stood on end so the name fits under it */
+.bcard{position:absolute;border:2px solid var(--ink);border-radius:24px 24px 6px 6px;background:var(--panel);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.bcard .cradle{position:absolute;border-radius:50%;background:var(--deck);box-shadow:inset 0 0 0 2px var(--ink),inset 0 -5px 0 rgba(0,0,0,.18)}
+.bcard .nm{color:var(--chalk)}
+/* gear for sale: a tag on a string (the game's .gtray .offer) */
+.gcard{position:absolute;border:2px dashed var(--paper-dim);border-radius:4px 4px 12px 12px;background:var(--dim);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.gcard::before{content:"";position:absolute;top:5px;left:6px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 1px var(--paper-dim)}
+.gcard .nm{color:var(--paper-ink)}
+/* bought: the game's dashed SOLD tile */
+.got{background:transparent!important;border:2px dashed var(--dim)!important;box-shadow:none!important}
+.got>*,.got::before{visibility:hidden}
+.got::after{content:"SOLD";position:absolute;inset:0;display:grid;place-items:center;font:400 13px var(--display);letter-spacing:.15em;color:var(--dim)}
+.poor{opacity:.5}
+/* price pills (.offer .c in a tray) */
+.plate{position:absolute;z-index:12;height:20px;font:500 13px/20px var(--num);text-align:center;background:var(--tag);color:var(--tag-ink);border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums;pointer-events:none}
+.plate.poor{opacity:1;background:var(--paper-dim);color:var(--paper);text-decoration:line-through}
+.plate.dimmed{opacity:.4}
+/* the level-up arrow on a pin card that would level up one of yours (the game's .offer .lvup) */
+.lvup{position:absolute;z-index:13;width:22px;height:24px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M11 2 L20 12 L15 12 L15 22 L7 22 L7 12 L2 12 Z' fill='%23ffd866' stroke='%232a160e' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M11 6 L16 11.5' stroke='%23fff6d0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5));animation:lvpulse 1.4s ease-in-out infinite}
+@keyframes lvpulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.lvup{animation:none}}
+/* your rack: the game's deck, its floor drawn at 2 px */
+#deck{position:absolute;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--deck)}
+#bg{position:absolute;left:0;top:0;pointer-events:none}
+/* Sell: an empty dashed tile in the bottom row; lit when a power from a card is over it */
+#sell{position:absolute;z-index:31;display:grid;place-items:center;border:2px dashed var(--dim);border-radius:6px;font:400 15px var(--display);color:var(--dim);pointer-events:none}
+#sell.on{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--ink);font:500 18px var(--num)}
+/* pieces */
+.pc{position:absolute;touch-action:none;z-index:10}
+.pc::before{content:'';position:absolute;left:-10px;right:-10px;top:-8px;bottom:-8px}
+.pc.press{transform:translateY(var(--rise,-2px))}
+.pc.gone{visibility:hidden}
+.rk{z-index:11}
+.reroll-in{animation:cradle .24s steps(4,end) both}
+@keyframes cradle{from{transform:translateY(-12px)}to{transform:none}}
+.reroll-side{animation:sweepin .24s steps(4,end) both}
+@keyframes sweepin{from{transform:translateX(-12px)}to{transform:none}}
+/* the piece in hand and its shadow */
+#held{position:fixed;left:0;top:0;z-index:80;pointer-events:none;opacity:.7;will-change:transform}
+#hsh{position:fixed;left:0;top:0;z-index:79;pointer-events:none;will-change:transform}
+/* footer: the game's .row buttons */
+#foot{position:absolute;display:flex;gap:8px;z-index:5}
+#foot button{border-radius:8px;border:2px solid var(--dim);background:transparent;color:var(--chalk);font:400 15px var(--display);padding:0 8px;white-space:nowrap;min-width:0}
+#foot button:active{transform:translateY(1px)}
+#logBtn,#undo{flex:none;color:var(--dim)!important}
+#undo:disabled{opacity:.4}
+#roll{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--panel)!important;line-height:1}
+#roll span{font:400 14px/1 var(--display);white-space:nowrap}#roll .ro{font-style:normal;font-size:15px}
+#roll b{font:500 13px/1 var(--num);color:var(--coin)}
+#roll i.nx{font:400 13px/1 var(--body);font-style:normal;color:var(--dim)}
+#next{flex:1;display:flex;align-items:center;justify-content:center;background:var(--accent)!important;border-color:var(--accent)!important;color:var(--ink)!important;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.tri{display:inline-block;width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;border-right:0;margin-left:6px}
+/* a piece's card (tap): the game's info callout */
+#card{position:absolute;z-index:60;display:flex;gap:10px;align-items:flex-start;background:var(--ink);color:var(--chalk);border:2px solid var(--chalk);border-radius:6px;box-shadow:0 4px 0 rgba(0,0,0,.5);padding:7px 30px 8px 9px}
+#card[hidden]{display:none}
+#card h3{margin:0;font:400 16px/20px var(--display)}#card h3 small{font:500 14px var(--num);color:var(--coin);margin-left:7px}
+#card p{margin:3px 0 0;font:400 13px/16px var(--body);color:var(--dim)}
+#card p.up{color:var(--coin)}
+#card .x{position:absolute;right:2px;top:1px;border:0;background:transparent;color:var(--dim);font:500 22px var(--num);width:36px;height:36px;padding:0}
+#card .rings{display:flex;gap:12px;margin-top:8px;align-items:center;height:40px}
+#card .rings .pc{position:relative;z-index:61}
+/* Results log: the game's sheet */
+#log{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:8px}
+#log[hidden]{display:none}
+#log .box{width:min(372px,96vw);background:var(--panel);border:3px solid var(--ink);border-radius:10px;padding:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.07)}
+#log h2{margin:0 0 4px;font:400 20px var(--display);color:var(--chalk)}#log p{margin:0 0 6px;color:var(--dim);font-size:13px}
+#log textarea{width:100%;height:110px;background:var(--ink);color:var(--chalk);border:0;border-radius:6px;font:12px/1.4 ui-monospace,monospace;padding:6px}
+#log .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#log button{flex:1 1 auto;min-height:38px;border-radius:8px;border:2px solid var(--dim);background:transparent;color:var(--chalk);font:400 14px var(--display);padding:0 8px}
+#log button.pk{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+#log .why{display:none;flex-wrap:wrap;gap:5px;margin-top:6px}#log .why.on{display:flex}
+#log .why button{flex:0 0 auto;padding:3px 9px;min-height:34px;font:500 13px var(--num)}
+#log .looks{display:flex;gap:5px;margin-top:7px;align-items:center}#log .looks span{font:500 13px var(--num);color:var(--dim);flex:0 0 auto;width:66px}
+#log .looks button{min-height:32px;font:500 13px var(--num);padding:0 4px}#log .looks button.on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="box"></div>
+  <div id="head"><div id="strip"><div id="tally"><b>120<small> / 115</small></b><span><i>Won</i>+$9</span></div><div id="readout"><span id="sign"></span><span id="label" hidden></span></div></div><b id="cash">$25</b></div>
+  <div id="chrome"></div>
+  <div id="deck"><canvas id="bg"></canvas></div>
+  <div id="pieces"></div>
+  <div id="sell">Sell</div>
+  <canvas id="ov"></canvas>
+  <div id="foot"><button type="button" id="logBtn">Log</button><button type="button" id="undo" disabled>Undo</button><button type="button" id="roll"></button><button type="button" id="next">Next game<i class="tri"></i></button></div>
+  <div id="card" hidden></div>
+</div>
+<div id="log" hidden><div class="box">
+  <h2>Results log</h2>
+  <p>Every drag is recorded. Copy it and paste it into our chat.</p>
+  <textarea id="logText" readonly></textarea>
+  <div class="row"><button type="button" class="pk" id="pick">Pick this</button><button type="button" id="notThis">Not this</button></div>
+  <div class="why" id="why"><button type="button">not like our game</button><button type="button">too plain</button><button type="button">too busy</button><button type="button">hard to tell where it lands</button><button type="button">pins hard to read</button><button type="button">rack pins too big</button><button type="button">rack pins too small</button><button type="button">label too far from the piece</button></div>
+  <div class="looks" id="looks"><span>Alley</span><button type="button" data-look="rec">rec</button><button type="button" data-look="night">night</button><button type="button" data-look="computer">computer</button><button type="button" data-look="arrival">arrival</button></div>
+  <div class="looks" id="racks"><span>Rack pins</span><button type="button" data-rack="big">big</button><button type="button" data-rack="game">game size</button></div>
+  <div class="row"><button type="button" id="copy">Copy log</button><button type="button" id="reset">Start over</button><button type="button" id="done">Done</button></div>
+</div></div>
+<script>
+const ART=/*ART*/;
+// the game's power token at its tall-phone size (28x27 art, radius 12), exported from the game by export-tokens.js
+const POWG=/*POW*/;
+/*HELPERS*/
+const $=id=>document.getElementById(id),M=k=>ART.meta[k];
+ART.meta['pin:plain']=ART.meta['pin:p5'];   // the lab's rack calls the plain pin 'plain'; the export calls it 'p5'
+const Q=new URLSearchParams(location.search);
+const GRID=2,U=2;   // the game's 2 px grid: every sprite at x2
+// ?rack=game: rack, shop and held pins at the game shop's size (H28 at x2, 28x66), spaced closer. Default: H40 at x2 (36x92), the size the harness reads
+const RACK=Q.get('rack')==='game'?'game':'big';
+const PINH=RACK==='game'?28:40,PN=RACK==='game'?[14,33]:[18,46],PSC=2,PW=PN[0]*PSC,PHT=PN[1]*PSC,PHW=RACK==='game'?3.5:5,SPX=RACK==='game'?56:72;
+const LQ=Q.get('lift'),LIFT=LQ!==null&&LQ!==''&&isFinite(+LQ)?Math.max(0,Math.min(120,Math.round(+LQ))):36;   // ?lift= px between the finger and the piece's hotspot
+// ?bd=<look id> names one of the game's twelve alleys (its stage is used); ?look= sets the stage outright
+const BD=ART.look[Q.get('bd')]?Q.get('bd'):null;
+const LOOK=['rec','night','computer','arrival'].includes(Q.get('look'))?Q.get('look'):BD?ART.look[BD][3]:'rec';
+if(LOOK!=='rec')document.body.dataset.stage=LOOK;
+// the game's floors (FLOORS in labs/advancing-ten-pin), one per stage; the pin cards are always the rec wood, as in the game (drawCard)
+const FLOORS=ART.floors,FL=FLOORS[LOOK],WOODF=FLOORS.rec;
+// pin rarity, as the game's PINS[t].tier (uncommon: blue frame and gem; rare: gold)
+const TIER={anchor:'u',glass:'u',crown:'u',peg:'u',king:'u',mirror:'u',echo:'u',encore:'u',sleeper:'u',runaway:'r',tall:'u',veteran:'u',trophy:'u',grudge:'u',pennant:'r',fuse:'u',burner:'u',gutter:'u',landslide:'u',furnace:'r'};
+// what the shop can stock: every pin the game has (bar the plain one), all eleven powers, five balls (not the house ball), all gear
+const PINK=ART.kinds.pins.filter(k=>k!=='p5'),POWK=ART.kinds.powers.slice(),BALLK=ART.kinds.balls.filter(k=>k!=='house'),GEARK=ART.kinds.gear.slice();
+const pinName=t=>M('pin:'+t).short||M('pin:'+t).name.replace(/ pin$/,''),pinCost=t=>M('pin:'+t).cost,powName=k=>M('pw:'+k).name,powCost=k=>M('pw:'+k).cost;
+const ballName=k=>M('ball:'+k).name.replace(/ ball$/,'');   // the game's shop says Big, Small, Plastic
+// a pin's art with 0 to 3 powers: the game's sprite with its bands drawn in, kept as a data URL under ART.pin['kind|pw,pw'] so the same pin always has the same src
+const IMS={};
+function loadArt(){const srcs=[];for(const k of ART.kinds.pins){const P=ART.pin[PINH][k];srcs.push(P.bare[0],P.slots[0]);}
+  for(let i=0;i<3;i++)for(const k in ART.slot[PINH][i])srcs.push(ART.slot[PINH][i][k][0]);
+  return Promise.all(srcs.map(s=>imgOf(s).then(im=>(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{IMS[s]=im;}))));}
+function pinArt(t,pw){pw=(pw||[]).slice(0,3);const key=t+'|'+pw.join(',');if(ART.pin[key])return ART.pin[key];
+  const P=ART.pin[PINH][t==='plain'?'p5':t];let src;
+  if(!pw.length)src=P.bare[0];
+  else{const c=document.createElement('canvas');c.width=P.slots[1];c.height=P.slots[2];const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(IMS[P.slots[0]],0,0);
+    pw.forEach((k,i)=>{const o=ART.slot[PINH][i][k];q.drawImage(IMS[o[0]],o[1],o[2]);});src=c.toDataURL();}
+  return ART.pin[key]=[src,PN[0],PN[1]];}
+// balls: the shaded sphere at r10 (21x21) at x2, the same size for every ball, as the game's shop shows them
+const BO=PN[1]-ART.pin[PINH].p5.bare[3];   // art px from the sprite's bottom up to its floor line (the game's base)
+const ballR=()=>10,ballSrc=k=>ART.ball[k][10],ballN=()=>21;
+// ---------- state ----------
+let S,LOG=[],UNDO=null;
+const P=(t,pw,lv)=>({t,pw:pw||[],lv:lv||1});
+function fresh(){S={cash:25,rerolls:0,moves:0,ball:null,gear:null,
+  // spots 1 (front) to 10 (back row). Runner can be levelled up from the shop; it carries two powers. Twin is already L2.
+  rack:[P('plain',['spark']),P('twin',[],2),P('plain'),P('plain'),P('runner',['quick','head']),P('plain',['rent']),P('plain'),P('plain'),P('target'),P('plain')],
+  pins:['runner','huddle','burner'].map(t=>({t})),pows:['lantern','bomb','slow'].map(t=>({t})),balls:['big','small'].map(t=>({t})),gearO:{t:'net'}};}
+const TAKE='Game shop + Pinsetter drag',LOGKEY='shoplook-game-log';
+function log(s){const d=new Date();LOG.push(`${d.toTimeString().slice(0,8)} · game shop · rack ${RACK} · ${s}`);try{localStorage.setItem(LOGKEY,JSON.stringify(LOG.slice(-400)));}catch(e){}}
+try{LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){LOG=[];}
+// ---------- layout: the game's sheet, top to bottom: header (readout), PINS, POWERS, your rack, BALLS + GEAR + Sell, buttons. Every edge on whole px, sprites on 2 px ----------
+let L={};
+const ev=v=>Math.floor(v/2)*2;
+function layout(){const W=innerWidth,H=innerHeight,small=H<660,big=RACK==='big';
+  const l={W,H,small,R:2,tsc:2,aw:Math.ceil(W/2),ah:Math.ceil(H/2)};
+  const m=small?2:4,pad=small?5:7;   // the sheet's margin and padding (border 3): content starts on an even px
+  l.box={x:m,y:m,w:W-2*m,h:H-2*m};
+  const ix=m+3+pad,iy=m+3+pad,iw=ev(W-2*ix),ib=H-m-3-pad;l.ix=ix;l.iw=iw;
+  // tray metrics: 2 px frame, TP above the cards (room for the price pills), TS at the sides, TB below; GT between trays (room for the tag)
+  const TP=14,TS=small?6:7,TB=small?4:5,GT=small?9:10,G=small?4:6;   // TP 14: the pills clear the tray's tag (13 px, the harness's smallest text; the game's is 10 px)
+  const hh=small?32:42;l.head={x:ix,y:iy,w:iw,h:hh};
+  // PINS: three wood cards
+  const pT={x:ix,y:iy+hh+GT,w:iw};const cx0=ix+2+TS,cwAll=iw-4-2*TS,cw=ev((cwAll-12)/3);
+  const cardX=k=>cx0+Math.round((cwAll-(3*cw+12))/2)+k*(cw+6);
+  const woodH=PHT+(big?(small?2:4):6),nh=small?17:21,ch=2+woodH+nh+2;
+  l.card={w:cw,h:ch,woodW:cw-4,woodH,nh};
+  const cardY=pT.y+2+TP;pT.h=2+TP+ch+TB+2;l.pinsTray=pT;
+  l.cr=[0,1,2].map(k=>({x:cardX(k)+cw/2,cx:cardX(k)}));l.cardY=cardY;
+  l.pinBase=cardY+2+woodH;l.pinTop=l.pinBase-PHT;   // the sprite's bottom on the wood's bottom edge (its feet 4 art px above)
+  // POWERS: the token (24x20 at x2, 48x40, the game's size) with its name under it
+  // the token: the game's own size, ART.power (24x20, radius 9) on a short phone, the exported 28x27 (radius 12) on a tall one; x2
+  const wT={x:ix,y:pT.y+pT.h+GT,w:iw};const OT=small?8:10,oh=small?62:84;
+  l.rw=small?48:56;l.rh=small?40:54;l.ringTop=wT.y+2+TP+OT;l.rings=l.cr.map(c=>({x:c.x}));l.powY=wT.y+2+TP;l.powH=oh;
+  wT.h=2+TP+oh+TB+2;l.powTray=wT;
+  // footer
+  l.footH=small?34:44;l.footY=ib-l.footH;l.foot={x:ix,y:l.footY,w:iw,h:l.footH};
+  // BALLS, GEAR, Sell: one row of cards above the buttons
+  const bh=small?72:80;   // card height: pill room, the gear (52) or the ball's cradle (46), the name
+  const rowB=l.footY-G,rowT=rowB-(2+TP+bh+TB+2);
+  const sellW=small?52:58,bw=ev(small?66:74),gw=ev(iw-sellW-2*G-(4+2*TS)*2-6-2*bw);
+  l.btray={x:ix,y:rowT,w:4+2*TS+2*bw+6,h:rowB-rowT};l.gtray={x:l.btray.x+l.btray.w+G,y:rowT,w:4+2*TS+gw,h:rowB-rowT};
+  l.sell={x:l.gtray.x+l.gtray.w+G,y:rowT,w:ix+iw-(l.gtray.x+l.gtray.w+G),h:rowB-rowT};
+  l.bcard=[0,1].map(k=>({x:l.btray.x+2+TS+k*(bw+6),y:rowT+2+TP,w:bw,h:bh}));l.gcard={x:l.gtray.x+2+TS,y:rowT+2+TP,w:gw,h:bh};
+  l.cradle=small?46:50;l.cradleY=rowT+2+TP+(small?6:8);
+  // your rack: the deck fills what is left between POWERS and the bottom row
+  const dy=wT.y+wT.h+G,dB=rowT-GT;l.deck={x:ix,y:dy,w:iw,h:dB-dy};
+  l.fx=ix+2;l.fy=dy+2;l.fw=iw-4;l.fh=ev(dB-dy-4);   // the floor canvas inside the deck's 2 px frame
+  const top=small?2:4,bot=big?(small?2:8):10,avail=l.deck.h-4-top-bot-PHT;
+  const rowP=Math.max(18,Math.min(big?44:36,Math.floor(avail/3)));l.rowP=rowP;
+  const extra=Math.max(0,avail-3*rowP);
+  const cx=ev(ix+iw/2);l.cx=cx;
+  l.backBase=dy+2+top+Math.floor(extra/2)+PHT;
+  l.spots=[];for(let n=1;n<=4;n++)for(let j=0;j<n;j++)l.spots.push({x:cx+(j-(n-1)/2)*SPX,y:l.backBase+(4-n)*rowP,row:n});
+  // your ball and gear stand in the deck's near corners
+  const deckB=dy+l.deck.h-2;l.bw=42;l.gw=52;
+  const cornerW=cx-Math.round(1.3*SPX)-l.fx;
+  l.ballSlot={x:ev(l.fx+cornerW/2),y:deckB-14-21};l.gearSlot={x:ev(l.fx+l.fw-cornerW/2),y:deckB-14-26};
+  l.hood={y:pT.y};   // where a piece's card opens: over the PINS tray
+  L=l;}
+// ---------- drawing: the game's floor (drawFloor), shadows and rings (floorShadow, floorRing), in art px ----------
+function drawFloor(q,W,H,vy,board,wd){
+  for(let y=0;y<H;y++){const f=(H-vy)/(y-vy);
+    for(let x=0;x<W;x++){const xb=(x+.5-W/2)*f/board,xb1=(x+1.5-W/2)*f/board,bi=Math.floor(xb);let col=(bi&1)?wd.base:wd.mid;
+      if(Math.floor(xb1)!==bi)col=wd.seam;
+      else{const gg=Math.sin(bi*12.9898+Math.floor(y*f/5)*78.233)*43758.5453;if(gg-Math.floor(gg)>.96&&Math.abs(xb-bi-.5)<.12)col=wd.hi;}
+      q.fillStyle=col;q.fillRect(x,y,1,1);}}}
+// the deck: drawFloor(W,H,-H*1.15,11) as the game's shop rack, a shadow under every spot
+function drawBg(){const cv=$('bg'),l=L,W=l.fw/2,H=l.fh/2;cv.width=W;cv.height=H;cv.style.width=l.fw+'px';cv.style.height=l.fh+'px';
+  const q=cv.getContext('2d');q.imageSmoothingEnabled=false;drawFloor(q,W,H,-H*1.15,11,FL);
+  for(const s of l.spots)floorShadow(q,Math.round((s.x-l.fx)/2),Math.round((s.y-l.fy)/2)-BO,FL,PHW);}
+// a pin card's wood: drawFloor(W,H,-H*1.6,7, the rec wood) and the pin's shadow, as the game's drawCard; one image for all three cards
+let WOOD='';
+function drawWood(){const c=document.createElement('canvas'),W=L.card.woodW/2,H=L.card.woodH/2;c.width=W;c.height=H;const q=c.getContext('2d');
+  drawFloor(q,W,H,-H*1.6,7,WOODF);floorShadow(q,W/2,H-BO,WOODF,PHW);WOOD=c.toDataURL();}
+// ---------- the shop: trays and cards (#chrome, smooth CSS), the pieces on them (#pieces, the sprites) ----------
+const imgH=(src,w,h,sc,cls)=>`<img class="sp${cls?' '+cls:''}" src="${src}" width="${w}" height="${h}" style="width:${w*sc}px;height:${h*sc}px" alt="">`;
+function pc(k,i,x,y,w,h,inner,extra){return `<div class="pc${extra||''}" data-k="${k}" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`;}
+// a price pill, centred on x, half over the card's top edge
+function plate(x,y,c,cls,src){const w=String(c).length>1?38:32;return `<div class="plate${cls?' '+cls:''}" data-src="${src}" style="left:${Math.round(x-w/2)}px;top:${y}px;width:${w}px">$${c}</div>`;}
+const box=(cls,r,inner,extra)=>`<div class="${cls}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px${extra||''}">${inner||''}</div>`;
+const tokArt=k=>L.small?[ART.power[k],24,20]:[POWG[k],28,27];
+const canLevel=t=>S.rack.some(it=>it.t===t&&it.lv<3);
+function renderPieces(anim){const l=L;let c='',h='';
+  const tray=(r,tag)=>box('tray',r,`<span class="ttag">${tag}</span>`);
+  c+=tray(l.pinsTray,'Pins')+tray(l.powTray,'Powers')+tray(l.btray,'Balls')+tray(l.gtray,'Gear');
+  // PINS: wood cards; the pin stands on the wood, its name on the plate under it
+  S.pins.forEach((o,i)=>{const cr=l.cr[i],r={x:cr.cx,y:l.cardY,w:l.card.w,h:l.card.h},tr=TIER[o.t];
+    if(o.sold){c+=box('pcard got',r);return;}
+    const cost=pinCost(o.t),poor=S.cash<cost,lv=canLevel(o.t);
+    c+=box('pcard'+(tr?' r-'+tr:'')+(poor?' poor':''),r,(tr?`<i class="tier t-${tr}"></i>`:'')+`<img class="wood sp" src="${WOOD}" width="${l.card.woodW/2}" height="${l.card.woodH/2}" style="width:${l.card.woodW}px;height:${l.card.woodH}px" alt=""><strong style="height:${l.card.nh}px">${pinName(o.t)}</strong>`);
+    const a=pinArt(o.t,[]);h+=pc('pin',i,cr.x-PW/2,l.pinTop,PW,PHT,imgH(a[0],PN[0],PN[1],PSC),(anim?' reroll-in':'')+(poor?' poor':''));
+    h+=plate(cr.x,l.cardY-11,cost,poor?'poor':'','pin'+i);
+    if(lv)h+=`<i class="lvup arw" data-arw="${i}" style="left:${cr.cx+l.card.w-28}px;top:${l.cardY+4}px"></i>`;});
+  // POWERS: the token and its name
+  S.pows.forEach((o,i)=>{const r=l.rings[i],ow=l.card.w,rr={x:r.x-ow/2,y:l.powY,w:ow,h:l.powH};
+    if(o.sold){c+=box('wcard got',rr,'',';border-radius:6px');return;}
+    const cost=powCost(o.t),poor=S.cash<cost;
+    c+=box('wcard'+(poor?' poor':''),rr,`<span class="nm">${powName(o.t)}</span>`);
+    const ta=tokArt(o.t);h+=pc('pow',i,r.x-l.rw/2,l.ringTop,l.rw,l.rh,imgH(ta[0],ta[1],ta[2],2),(anim?' reroll-side':'')+(poor?' poor':''));
+    h+=plate(r.x,l.powY-11,cost,poor?'poor':'','pow'+i);});
+  // BALLS: the ball in its cradle, the name under it
+  S.balls.forEach((o,i)=>{const r=l.bcard[i];
+    if(o.sold){c+=box('bcard got',r);return;}
+    const cost=M('ball:'+o.t).cost,poor=S.cash<cost,cd=l.cradle,cx=r.x+r.w/2,cy0=l.cradleY;
+    c+=box('bcard'+(poor?' poor':''),r,`<i class="cradle" style="left:${(r.w-4-cd)/2}px;top:${cy0-r.y-2}px;width:${cd}px;height:${cd}px"></i><span class="nm" style="bottom:${L.small?3:4}px">${ballName(o.t)}</span>`);
+    h+=pc('ball',i,cx-21,cy0+(cd-42)/2,42,42,imgH(ballSrc(o.t),21,21,2),(anim?' reroll-side':'')+(poor?' poor':''));
+    h+=plate(cx,r.y-11,cost,poor?'poor':'','ball'+i);});
+  // GEAR: the tag, the gear on it, the name under it
+  {const o=S.gearO,r=l.gcard;
+    if(o.sold)c+=box('gcard got',r);
+    else{const cost=M('gear:'+o.t).cost,poor=S.cash<cost,cx=r.x+r.w/2;
+      c+=box('gcard'+(poor?' poor':''),r,`<span class="nm" style="bottom:${L.small?3:5}px">${M('gear:'+o.t).name}</span>`);
+      h+=pc('gear',0,cx-26,l.cradleY+(l.cradle-52)/2,52,52,imgH(ART.gear2[o.t],26,26,2),(anim?' reroll-side':'')+(poor?' poor':''));
+      h+=plate(cx,r.y-11,cost,poor?'poor':'','gear0');}}
+  // the rack, back row first so the front pins draw over
+  [...l.spots.keys()].sort((a,b)=>l.spots[a].y-l.spots[b].y).forEach(i=>{const it=S.rack[i],s=l.spots[i],a=pinArt(it.t,it.pw);
+    h+=pc('rack',i,s.x-PW/2,s.y-PHT,PW,PHT,imgH(a[0],PN[0],PN[1],PSC),' rk').replace('style="','style="z-index:'+(15-s.row)+';');});
+  // your ball and gear, standing on the floor in their corner slots
+  if(S.ball){const s=l.ballSlot;h+=`<div class="own" style="position:absolute;z-index:11;left:${s.x-21}px;top:${s.y-21}px">${imgH(ballSrc(S.ball),21,21,2)}</div>`;}
+  if(S.gear){const s=l.gearSlot;h+=`<div class="own" style="position:absolute;z-index:11;left:${s.x-26}px;top:${s.y-26}px">${imgH(ART.gear2[S.gear],26,26,2)}</div>`;}
+  $('chrome').innerHTML=c;$('pieces').innerHTML=h;}
+function place(){const l=L,e=(el,r)=>{el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r.w+'px';el.style.height=r.h+'px';};
+  e($('box'),l.box);e($('head'),l.head);e($('deck'),l.deck);e($('sell'),l.sell);e($('foot'),l.foot);
+  $('logBtn').style.width=(l.small?50:56)+'px';$('undo').style.width=(l.small?62:72)+'px';$('roll').style.width=(l.small?76:84)+'px';
+  const c=$('card');c.style.left=l.ix+'px';c.style.width=l.iw+'px';c.style.top=l.hood.y+'px';}
+function render(anim){renderPieces(anim);drawOv();$('cash').textContent='$'+S.cash;
+  $('roll').innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>$${2+S.rerolls}</b> <i class="nx">next $${3+S.rerolls}</i></span>`;}
+function renderAll(){layout();place();drawBg();drawWood();render();}
+// ---------- the readout: in the header strip; the tally comes back when the piece is down ----------
+const HEAD=$('head'),RO=$('readout'),SIGN=$('sign'),LBL=$('label');
+const LB={vb:document.createElement('span'),sep:document.createElement('span'),pr:document.createElement('span')};LB.vb.className='vb';LBL.append(LB.vb,LB.sep,LB.pr);
+function readout(t,held){RO.className='';
+  if(!t&&!held){HEAD.classList.remove('held');return;}
+  HEAD.classList.add('held');
+  if(t){SIGN.hidden=true;LBL.hidden=false;
+    if(t.full){LB.vb.textContent='Full';LB.sep.textContent='';LB.pr.textContent='';RO.classList.add('full');return;}
+    LB.vb.textContent=t.verb;LB.sep.textContent=t.price==null?'':' · ';LB.pr.textContent=t.price==null?'':t.price;LB.pr.className=t.bad?'poor':'';
+    if(t.gold&&!t.bad)RO.classList.add('gold');if(t.kind==='sell')RO.classList.add('sell');return;}
+  LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=held;}
+function floorShadow(q,bx,by,wd,hw){const rx=(hw||3)*2.1+1.5,ry=Math.max(1.5,rx*.42),ox=rx*.28;
+  for(let y=Math.floor(by-ry-2);y<=by+ry+1;y++)for(let x=Math.floor(bx-rx-2);x<=bx+rx+ox+2;x++){
+    const dx=(x+.5-bx-ox)/(rx+.5),dy=(y+.5-by+ry*.35)/(ry+.5),r=dx*dx+dy*dy;
+    if(r<=1){q.fillStyle=r<=.5||((x+y)&1)?wd.sh:wd.seam;q.fillRect(x,y,1,1);}}}
+// the game's floor ring: a 1-art-px ellipse round a pin's base, dashed or solid
+const RINGC={};
+function floorRing(q,bx,by,col,dash,hw){const key=(hw||3)+'|'+(dash?1:0);let pts=RINGC[key];
+  if(!pts){pts=RINGC[key]=[];const rx=(hw||3)*2.6+3,ry=Math.max(3,rx*.42),n=Math.ceil((rx+ry)*4),seen={};
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.round(Math.cos(a)*rx-.5),y=Math.round(1+Math.sin(a)*ry-.5),kk=x+','+y;if(seen[kk])continue;seen[kk]=1;
+      if(dash&&(Math.floor(i/(n/24))&1))continue;pts.push(x,y);}}
+  q.fillStyle=col;for(let k=0;k<pts.length;k+=2)q.fillRect(bx+pts[k],by+pts[k+1],1,1);}
+// ---------- the overlay (above the pins, x2 over the whole screen): target ring, preview pip, home marker, level pips ----------
+let OVQ=null;
+let CC={};
+// the base layer (pips, empty slots, home marker) is cached; a target change only clears, copies the base and draws one ring
+let OVB=null,OVBQ=null,OVBkey='';
+function drawOv(){const cv=$('ov'),l=L;if(cv.width!==l.aw||cv.height!==l.ah){cv.width=l.aw;cv.height=l.ah;cv.style.width=l.aw*U+'px';cv.style.height=l.ah*U+'px';OVQ=null;}
+  const q=OVQ||(OVQ=cv.getContext('2d'));const A=v=>Math.round(v/U);
+  const key=JSON.stringify([l.aw,l.ah,S.rack.map(it=>it.lv),!!S.ball,!!S.gear,OV.home,OV.hideSlot,OV.noPips]);
+  if(key!==OVBkey){OVBkey=key;if(!OVB||OVB.width!==l.aw||OVB.height!==l.ah){OVB=document.createElement('canvas');OVB.width=l.aw;OVB.height=l.ah;OVBQ=OVB.getContext('2d');}
+    const b=OVBQ;b.clearRect(0,0,l.aw,l.ah);
+    // level pips under every pin above L1
+    S.rack.forEach((it,i)=>{const s=l.spots[i];if(it.lv>1&&!OV.noPips.includes(i))pips(b,A(s.x),A(s.y)-BO,it.lv,0);});   // not under a pin that is lifted, being replaced or swapping
+    // empty ball and gear slots: a dashed ring on the floor
+    if(!S.ball&&!(OV.hideSlot==='ball'))floorRing(b,A(l.ballSlot.x),A(l.ballSlot.y+l.bw/2)-2,FL.sel,true,slotHW(l.bw));
+    if(!S.gear&&!(OV.hideSlot==='gear'))floorRing(b,A(l.gearSlot.x),A(l.gearSlot.y+l.gw/2)-2,FL.sel,true,slotHW(l.gw));
+    // where the piece in hand came from: a dashed ring on the deck only (in a tray, the empty card and the dimmed pill say it)
+    if(OV.home&&OV.home.deck){const h=OV.home;floorRing(b,A(h.x),A(h.y)-BO,FL.sel,true,h.hw||PHW);}}
+  q.clearRect(0,0,l.aw,l.ah);q.drawImage(OVB,0,0);
+  // the target
+  const t=OV.t;if(t&&t.show!==false){
+    if(t.kind==='spot'){const s=l.spots[t.i],bx=A(s.x),by=A(s.y)-BO;
+      if(t.bad)floorRing(q,bx,by,FL.sel,true,PHW);   // spec says dim; dim vanishes on the light wood, so the floor's own select colour, dashed
+      else if(t.gold){floorRing(q,bx,by,'#3b261c',false,PHW+.45);floorRing(q,bx,by,'#3b261c',false,PHW-.45);floorRing(q,bx,by,'#ffd866',false,PHW);
+        if(t.verb==='Level up')pips(q,bx,by,S.rack[t.i].lv+1,S.rack[t.i].lv+1);}
+      else floorRing(q,bx,by,FL.ring,false,PHW);}
+    else if(t.kind==='slot'){const s=t.slot==='ball'?l.ballSlot:l.gearSlot,hh=t.slot==='ball'?l.bw:l.gw;const bx=A(s.x),by=A(s.y+hh/2)-2;
+      if(t.bad)floorRing(q,bx,by,FL.sel,true,slotHW(hh));else floorRing(q,bx,by,FL.ring,false,slotHW(hh));}
+    }}   // Sell lights up in CSS (#sell.on)
+const slotHW=px=>Math.max(1,((px/2+3)/U-3)/2.6);   // a floor ring a little wider than a ball or gear of px CSS px (its half-width px/2+3 CSS px on either grid)
+const HW4=6.5;
+const OV={t:null,home:null,hideSlot:null,noPips:[]};
+// level pips: 2x2 gold squares on a dark edge, centred under the base; 'hollow' marks the pip a Level up would fill
+function pips(q,x,y,l,hollow){for(let n=0;n<l;n++){const px0=x-l*2+n*4;q.fillStyle='#3b261c';q.fillRect(px0-1,y+1,4,4);
+  if(hollow===n+1){q.fillStyle='#ffd866';q.fillRect(px0-1,y+1,4,1);q.fillRect(px0-1,y+4,4,1);q.fillRect(px0-1,y+1,1,4);q.fillRect(px0+2,y+1,1,4);}
+  else{q.fillStyle='#ffd866';q.fillRect(px0,y+2,2,2);}}}
+// ---------- the drag ----------
+// D: the press or drag in progress. SP: every spot, cached at lift (no layout reads while the finger moves).
+let D=null,SP=[],HELD=null,HSH=null,ANIM=null;const T={kind:null,start:0,end:0};
+const buzz=()=>{};   // haptics hook: iOS Safari has no navigator.vibrate; a native wrapper could fill this in
+function rest(el){const r=el.getBoundingClientRect();return{x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)};}
+function down(e){if(!$('log').hidden)return;const el=e.target.closest('.pc');if(!el)return;e.preventDefault();if(ANIM)ANIM.finish();
+  const card=$('card');if(!card.hidden&&!el.closest('#card'))hideCard();
+  const k=el.dataset.k,i=+el.dataset.i;
+  D={el,k,i,ringK:el.dataset.ring||null,x0:e.clientX,y0:e.clientY,px:e.clientX,py:e.clientY,pid:e.pointerId,on:false,tgt:null,changes:0,t0:performance.now()};
+  D.sc=k==='pin'||k==='rack'?PSC:k==='pow'?L.tsc:2;   // pins x3 (x2 on the game's grid); tokens on the bar x3 (x2 on a short phone, always x2 on the game's grid); balls, gear and a ring from a card x2
+  el.style.setProperty('--rise',-(k==='ring'?2:D.sc)+'px');el.classList.add('press');   // up one art pixel: the press registered
+  try{el.setPointerCapture(e.pointerId);}catch(_){}}
+function lift(){const d=D,el=d.el,im=el.querySelector('img');el.classList.remove('press');d.rest=rest(el);   // its rest rect, read once, without the press rise
+  // the piece in hand: the same sprite, same scale as its shop or rack slot
+  const nat=[im.naturalWidth,im.naturalHeight];   // the sprite it was at rest (pins 14x29, tokens 24x20, balls 2r+1, gear 26x26)
+  const sc=d.sc;d.w=nat[0]*sc;d.h=nat[1]*sc;
+  HELD=document.createElement('img');HELD.id='held';HELD.className='sp';HELD.src=im.src;HELD.width=nat[0];HELD.height=nat[1];HELD.style.width=d.w+'px';HELD.style.height=d.h+'px';HELD.alt='';
+  // its shadow, where it will land: a dithered ellipse in the floor's shadow colour, the sprite's width plus 2 art px, 3 art px tall
+  const sw=nat[0]+2,sh=3;HSH=document.createElement('canvas');HSH.id='hsh';HSH.width=sw;HSH.height=sh;HSH.style.width=sw*sc+'px';HSH.style.height=sh*sc+'px';
+  {const q=HSH.getContext('2d');for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const dx=(x+.5-sw/2)/(sw/2),dy=(y+.5-sh/2)/(sh/2),r=dx*dx+dy*dy;if(r<=1&&(r<=.45||((x+y)&1))){q.fillStyle=FL.sh;q.fillRect(x,y,1,1);}}}
+  d.shw=sw*sc;d.shh=sh*sc;d.rx=Math.round(d.rest.x+d.rest.w/2-d.w/2);d.ry=Math.round(d.rest.y+d.rest.h/2-d.h/2);   // rest position of the held sprite (centred on its slot; the same as the slot when the sizes match)
+  document.body.appendChild(HSH);document.body.appendChild(HELD);
+  d.hot=d.k==='pin'||d.k==='rack'?'base':'centre';
+  // the home slot: hidden piece, dashed floor ring where it stood, its plate dimmed
+  el.classList.add('gone');
+  const pl=d.k==='ring'?null:document.querySelector(`.plate[data-src="${d.k}${d.i}"]`);if(pl)pl.classList.add('dimmed');d.pl=pl;
+  d.arw=d.k==='pin'?document.querySelector(`.arw[data-arw="${d.i}"]`):null;if(d.arw)d.arw.style.visibility='hidden';
+  if(d.k==='rack'){const s=L.spots[d.i];OV.home={x:s.x,y:s.y,deck:true};}
+  else if(d.k==='pin'){const c=L.cr[d.i];OV.home={x:c.x,y:L.pinBase,deck:false};}
+  else if(d.k==='pow'){OV.home={x:d.rest.x+d.w/2,y:d.rest.y+d.h-3,deck:false,hw:HW4};}
+  else if(d.k==='ball'||d.k==='gear'){OV.home={x:d.rest.x+d.w/2,y:d.rest.y+d.h-3,deck:false,hw:HW4};}
+  OV.noPips=d.k==='rack'?[d.i]:[];d.noPips=OV.noPips;
+  if(d.k==='ring'){hideCard();const f=S.rack[d.i],pw=f.pw.filter((k,j)=>j!==f.pw.indexOf(d.ringK));d.srcEl=rackEl(d.i);d.srcSrc=d.srcEl.querySelector('img').src;d.srcEl.querySelector('img').src=pinArt(f.t,pw)[0];}
+  else hideCard();
+  cacheSpots();drawOv();
+  readout(null,heldName(d));
+  d.on=true;d.lift0=performance.now();T.lift=d.lift0;
+  // the lift: from its rest position to the follow position in 48 ms (3 frames), whole px every frame
+  const step=()=>{if(!D||D!==d||!HELD)return;const k=Math.min(1,(performance.now()-d.lift0)/48),e=ease(k),f=follow(d.px,d.py);
+    put(Math.round(d.rx+(f.x-d.rx)*e),Math.round(d.ry+(f.y-d.ry)*e));if(k<1)requestAnimationFrame(step);else d.lifted=true;};
+  put(d.rx,d.ry);requestAnimationFrame(step);buzz('lift');}
+// where the held sprite's top-left goes for a finger at (x,y): its hotspot (a pin's base, else its centre) LIFT px above the finger
+function follow(x,y){const d=D;return{x:Math.round(x-d.w/2),y:Math.round(y-LIFT-(d.hot==='base'?d.h:d.h/2))};}
+function put(x,y){HELD.style.transform=`translate(${x}px,${y}px)`;D.hx=x;D.hy=y;
+  const hx=x+D.w/2,hy=D.hot==='base'?y+D.h:y+D.h/2;HSH.style.transform=`translate(${Math.round(hx-D.shw/2)}px,${Math.round(hy-D.shh/2)}px)`;}
+const rackEl=i=>document.querySelector(`.pc[data-k="rack"][data-i="${i}"]`);
+// cubic-bezier(0.2,0,0,1), solved for t
+function ease(x){if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let n=0;n<8;n++){const cx=3*.2*t*(1-t)*(1-t)+3*0*t*t*(1-t)+t*t*t-x,dx=3*.2*(1-t)*(1-t)-6*.2*t*(1-t)+3*t*t;if(Math.abs(cx)<1e-5)break;t-=cx/(dx||1e-6);t=Math.max(0,Math.min(1,t));}
+  return 3*0*t*(1-t)*(1-t)+3*1*t*t*(1-t)+t*t*t;}
+function heldName(d){const c=d.k==='pin'?pinCost(S.pins[d.i].t):d.k==='pow'?powCost(S.pows[d.i].t):d.k==='ball'?M('ball:'+S.balls[d.i].t).cost:d.k==='gear'?M('gear:'+S.gearO.t).cost:null;
+  const n=d.k==='pin'?pinName(S.pins[d.i].t):d.k==='pow'?powName(S.pows[d.i].t):d.k==='ball'?M('ball:'+S.balls[d.i].t).name:d.k==='gear'?M('gear:'+S.gearO.t).name:d.k==='rack'?pinName(S.rack[d.i].t):powName(d.ringK);
+  return c==null?n:n+' · $'+c;}
+// every spot the held piece could drop on, with its point, cached once
+function cacheSpots(){const d=D,l=L;SP=[];
+  if(d.k==='pin'||d.k==='rack')l.spots.forEach((s,i)=>{if(d.k==='rack'&&i===d.i)return;SP.push({kind:'spot',i,x:s.x,y:s.y});});
+  else if(d.k==='pow'||d.k==='ring')l.spots.forEach((s,i)=>{if(d.k==='ring'&&i===d.i)return;SP.push({kind:'spot',i,x:s.x,y:s.y-48});});
+  if(d.k==='ball'||d.k==='gear'){const s=d.k==='ball'?l.ballSlot:l.gearSlot;SP.push({kind:'slot',slot:d.k,x:s.x,y:s.y,rect:{l:l.deck.x,t:l.deck.y,r:l.deck.x+l.deck.w,b:l.deck.y+l.deck.h}});}
+  if(d.k==='ring'){const s=l.sell;SP.push({kind:'sell',x:s.x+s.w/2,y:s.y+s.h/2,rect:{l:s.x-8,t:s.y-8,r:s.x+s.w+8,b:s.y+s.h+8}});}}
+const CATCH=54,HYST=8;
+function hotspot(){const d=D;return{x:d.px,y:d.py-LIFT};}
+function pick(){const h=hotspot(),cur=D.tgt;let best=null,bd=1e9;
+  for(const s of SP){let dd;
+    if(s.rect){if(h.x>=s.rect.l&&h.x<=s.rect.r&&h.y>=s.rect.t&&h.y<=s.rect.b)dd=s.kind==='sell'?-1:0;else continue;}
+    else{dd=Math.hypot(h.x-s.x,(h.y-s.y)*1.5);if(dd>CATCH)continue;}
+    if(dd<bd){bd=dd;best=s;}}
+  if(cur&&best&&cur.s!==best&&!cur.s.rect&&!best.rect){const dc=Math.hypot(h.x-cur.s.x,(h.y-cur.s.y)*1.5);if(dc<=CATCH&&bd>=dc-HYST)return cur.s;}   // hysteresis: keep the current spot until another is 8 px closer
+  return best;}
+// what a drop on spot s does: verb, price, whether it can't be afforded
+function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
+  if(s.kind==='spot'){const it=S.rack[s.i];
+    if(d.k==='pin'){const k=S.pins[d.i].t,c=pinCost(k);t.c=c;t.price='$'+c;
+      if(it.t===k&&it.lv<3){t.verb='Level up';t.gold=true;}else t.verb=(it.t==='plain'&&!it.pw.length)?'Place':'Replace';}
+    else if(d.k==='rack'){t.verb='Swap';t.price=null;t.c=0;}
+    else{const full=it.pw.length>=3,c=d.k==='pow'?powCost(S.pows[d.i].t):1+S.moves;t.c=c;t.price='$'+c;t.verb=d.k==='pow'?'Fit':'Move';
+      if(full){t.full=true;t.bad='full';}else if(it.pw.length===2)t.gold=true;}}
+  else if(s.kind==='slot'){const o=d.k==='ball'?S.balls[d.i]:S.gearO,c=M(d.k+':'+o.t).cost;t.c=c;t.price='$'+c;t.slot=s.slot;
+    t.verb=(d.k==='ball'?S.ball:S.gear)?'Replace':'Buy';}   // Josh, 6 December: an empty ball or gear slot says Buy; over one you own, Replace
+  else if(s.kind==='sell'){const v=Math.ceil(powCost(d.ringK)/2);t.c=-v;t.price='+$'+v;t.verb='Sell';}
+  if(!t.bad&&t.c>0&&S.cash<t.c)t.bad='cash';
+  t.label=t.full?'Full':t.price==null?t.verb:t.verb+' · '+t.price;return t;}
+// pointermove: one transform for the piece, one for its shadow; the ring and preview change only when the target does
+let PM={n:0,max:0};
+function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performance.now();d.px=e.clientX;d.py=e.clientY;
+  if(!d.on){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6)return;lift();}
+  else if(d.lifted){const f=follow(d.px,d.py);put(f.x,f.y);}
+  const s=pick();if((s||null)!==(d.tgt?d.tgt.s:null)){d.tgt=judge(s);d.changes++;preview(d.tgt);}
+  const dt=performance.now()-t0;PM.n++;if(dt>PM.max)PM.max=dt;}
+// what the target shows, the same frame it changes, no fade
+let PV={};
+function preview(t){const d=D;
+  // undo the last preview
+  if(PV.fade){PV.fade.style.opacity='';}
+  if(PV.fit){PV.fit.el.src=PV.fit.src;}
+  if(PV.swap)swapStep(PV.swap,false);
+  $('sell').classList.remove('on');$('sell').textContent='Sell';
+  PVTOP.style.display='none';
+  PV={};OV.t=t;OV.hideSlot=null;OV.noPips=d.noPips;
+  HSH.style.visibility=t&&t.kind==='slot'?'hidden':'';   // a ball or gear lands in its corner slot, where the ring is: no second marker at the hotspot
+  if(t){
+    if(t.kind==='spot'&&!t.bad){const el=rackEl(t.i);
+      if(d.k==='pin'&&!t.gold){el.style.opacity='.5';PV.fade=el;OV.noPips=[...d.noPips,t.i];}
+      if((d.k==='pow'||d.k==='ring')){const it=S.rack[t.i],im=el.querySelector('img'),src=pinArt(it.t,[...it.pw,d.k==='pow'?S.pows[d.i].t:d.ringK])[0];PV.fit={el:im,src:im.src};im.src=src;
+        // the result, drawn above the held ring so it can be seen: the pin with its new band, on its own spot
+        const s=L.spots[t.i];PVTOP.src=src;PVTOP.style.transform=`translate(${s.x-PW/2}px,${s.y-PHT}px)`;PVTOP.style.display='block';}
+      if(d.k==='rack'){PV.swap={el,from:L.spots[t.i],to:L.spots[d.i]};swapStep(PV.swap,true);OV.noPips=[...d.noPips,t.i];}}
+    if(t.kind==='slot'&&!t.bad){const o=ownEl(t.slot);if(o){o.style.opacity='.5';PV.fade=o;}}
+    if(t.kind==='sell'){$('sell').classList.add('on');$('sell').textContent=t.price;}
+    buzz('target');}
+  readout(t,heldName(d));drawOv();}
+function ownEl(slot){const els=[...document.querySelectorAll('.own')];return slot==='ball'?(S.ball?els[0]:null):(S.gear?els[S.ball?1:0]:null);}
+// Swap: the other pin moves to the held pin's empty home in 2 stepped moves (100 ms), positions rounded; it moves back if the target changes
+function swapStep(sw,go){clearTimeout(sw.tm);const dx=sw.to.x-sw.from.x,dy=sw.to.y-sw.from.y,el=sw.el;const cur=sw.k||0,goal=go?2:0;sw.k=cur;
+  const tick=()=>{if(sw.k===goal)return;sw.k+=go?1:-1;el.style.transform=sw.k?`translate(${Math.round(dx*sw.k/2)}px,${Math.round(dy*sw.k/2)}px)`:'';if(sw.k!==goal)sw.tm=setTimeout(tick,50);};
+  tick();}
+function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList.remove('press');
+  if(!d.on){if(d.k!=='ring')showCard(d);return;}
+  const tEnd=performance.now();
+  if(e.type==='pointercancel'){back(d,tEnd,true);return;}
+  if(d.tgt&&!d.tgt.bad)drop(d,tEnd);else back(d,tEnd,false);}
+// a tween of the held piece, rAF-driven, whole px every frame
+function tween(d,x1,y1,ms,done){const x0=d.hx,y0=d.hy,t0=performance.now();let fin=false;
+  const end=()=>{if(fin)return;fin=true;ANIM=null;done();};
+  const fr=()=>{if(fin)return;const k=Math.min(1,(performance.now()-t0)/ms),e=ease(k);
+    D=d;put(Math.round(x0+(x1-x0)*e),Math.round(y0+(y1-y0)*e));D=null;T.x=d.hx;T.y=d.hy;if(k<1)requestAnimationFrame(fr);else end();};
+  ANIM={finish:()=>{if(fin)return;D=d;put(x1,y1);D=null;end();}};requestAnimationFrame(fr);}
+function clearHeld(){if(HELD)HELD.remove();if(HSH)HSH.remove();HELD=null;HSH=null;PVTOP.style.display='none';OV.noPips=[];}
+// the Fit / Move preview pin, above the piece in hand
+const PVTOP=document.createElement('img');PVTOP.id='pvtop';PVTOP.className='sp';PVTOP.alt='';PVTOP.width=PN[0];PVTOP.height=PN[1];
+PVTOP.style.cssText=`position:fixed;left:0;top:0;z-index:81;width:${PW}px;height:${PHT}px;display:none;pointer-events:none`;document.body.appendChild(PVTOP);
+// a valid drop: it commits at once (bought on release); the piece settles onto the spot in <= 120 ms, then IS the rack sprite
+function drop(d,tEnd){const t=d.tgt,before=JSON.stringify(S),msg=commit(d,t);T.kind='settle';T.start=tEnd;T.end=0;
+  let x1,y1;
+  if(t.kind==='spot'){const s=L.spots[t.i];if(d.k==='pin'||d.k==='rack'){x1=s.x-PW/2;y1=s.y-PHT;}else{x1=Math.round(s.x-d.w/2);y1=Math.round(s.y-48-d.h/2);}}
+  else if(t.kind==='slot'){const s=t.slot==='ball'?L.ballSlot:L.gearSlot;x1=Math.round(s.x-d.w/2);y1=Math.round(s.y-d.h/2);}
+  else{const s=L.sell;x1=Math.round(s.x+s.w/2-d.w/2);y1=Math.round(s.y+s.h/2-d.h/2);}
+  const dist=Math.hypot(x1-d.hx,y1-d.hy),ms=Math.max(80,Math.min(100,60+.4*dist));   // spec: clamp(60+0.4d,80,140); capped at 100 (pins never reach it) so the long ball and gear settles finish with 25+ ms to spare
+  tween(d,x1,y1,ms,()=>{HELD.style.opacity='1';clearHeld();PV.fade&&(PV.fade.style.opacity='');PV={};OV.home=null;
+    render();T.end=performance.now();
+    // the ring stays solid two steps of 100 ms; a level up blinks its gold ring twice
+    OV.t=Object.assign({},t);drawOv();const blink=t.gold&&t.verb==='Level up';
+    if(blink){setTimeout(()=>{OV.t.show=false;drawOv();},50);setTimeout(()=>{if(OV.t)OV.t.show=true;drawOv();},100);setTimeout(()=>{if(OV.t)OV.t.show=false;drawOv();},150);}
+    setTimeout(()=>{OV.t=null;drawOv();},200);
+    readout(null);$('sell').classList.remove('on');$('sell').textContent='Sell';
+    coins(-t.c);buzz('commit');});
+  UNDO=before;$('undo').disabled=false;
+  log(`drag ${what(d)} → ${where(t)} · ${t.label} · held ${Math.round(tEnd-d.t0)} ms · ${d.changes} target changes${msg?' · '+msg:''}`);}
+// back home: invalid or no target, too little money, or a cancelled touch
+function back(d,tEnd,cancel){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;
+  const dist=Math.hypot(d.rx-d.hx,d.ry-d.hy),ms=Math.max(120,Math.min(196,100+.3*dist));   // spec: clamp(100+0.3d,120,220); capped at 196 so the last frame lands inside 220 ms
+  if(PV.swap)swapStep(PV.swap,false);
+  tween(d,d.rx,d.ry,ms,()=>{clearHeld();if(PV.fade)PV.fade.style.opacity='';if(PV.fit)PV.fit.el.src=PV.fit.src;PV={};
+    d.el.classList.remove('gone');if(d.pl)d.pl.classList.remove('dimmed');if(d.arw)d.arw.style.visibility='';if(d.srcEl)d.srcEl.querySelector('img').src=d.srcSrc;
+    OV.t=null;OV.home=null;drawOv();readout(null);$('sell').classList.remove('on');$('sell').textContent='Sell';T.end=performance.now();
+    if(d.k==='ring')showCard({k:'rack',i:d.i},true);});
+  if(t&&t.bad==='cash'){const c=$('cash');c.classList.add('poor');setTimeout(()=>c.classList.remove('poor'),200);buzz('deny');}
+  log(`drag ${what(d)} → back · ${t?t.label+(t.bad==='cash'?' (not enough cash)':t.bad==='full'?' (full)':''):'no target'} · held ${Math.round(tEnd-d.t0)} ms · ${d.changes} target changes${cancel?' · cancelled':''}`);}
+const what=d=>d.k==='pin'?'pin '+pinName(S.pins[d.i].t)+' (cradle '+(d.i+1)+')':d.k==='pow'?'power '+powName(S.pows[d.i].t)+' (sweep bar)':d.k==='rack'?'rack pin '+pinName(S.rack[d.i].t)+' (spot '+(d.i+1)+')':d.k==='ring'?'ring '+powName(d.ringK)+' (from spot '+(d.i+1)+')':d.k==='ball'?'ball '+M('ball:'+S.balls[d.i].t).name:'gear '+M('gear:'+S.gearO.t).name;
+const where=t=>t.kind==='spot'?'spot '+(t.i+1):t.kind==='slot'?t.slot+' slot':'Sell';
+// the state change of a drop
+function commit(d,t){let m='';
+  if(t.kind==='spot'){const it=S.rack[t.i];
+    if(d.k==='pin'){const o=S.pins[d.i];S.cash-=t.c;o.sold=true;if(t.verb==='Level up'){it.lv++;m=`${pinName(o.t)} now L${it.lv}`;}else{m=`was ${pinName(it.t)}${it.pw.length?', keeps '+it.pw.map(powName).join(' + '):''}`;S.rack[t.i]=P(o.t,it.pw,1);}}
+    else if(d.k==='pow'){const o=S.pows[d.i];S.cash-=t.c;o.sold=true;it.pw.push(o.t);m=`onto ${pinName(it.t)}`;}
+    else if(d.k==='ring'){const f=S.rack[d.i];f.pw.splice(f.pw.indexOf(d.ringK),1);it.pw.push(d.ringK);S.cash-=t.c;S.moves++;m=`onto ${pinName(it.t)}`;}
+    else if(d.k==='rack'){[S.rack[d.i],S.rack[t.i]]=[S.rack[t.i],S.rack[d.i]];m=`spot ${d.i+1} ↔ spot ${t.i+1}`;}}
+  else if(t.kind==='slot'){const o=d.k==='ball'?S.balls[d.i]:S.gearO;S.cash-=t.c;o.sold=true;if(d.k==='ball'){if(S.ball)m='was '+M('ball:'+S.ball).name;S.ball=o.t;}else{S.gear=o.t;}}
+  else if(t.kind==='sell'){const f=S.rack[d.i];f.pw.splice(f.pw.indexOf(d.ringK),1);S.cash-=t.c;m=`from ${pinName(f.t)}`;}
+  return m;}
+function coins(v){const c=$('cash');c.textContent='$'+S.cash;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');setTimeout(()=>c.classList.remove('bump'),360);if(!v)return;
+  const e=document.createElement('div');e.className='fly';e.textContent=(v>0?'+$':'−$')+Math.abs(v);e.style.color=v>0?'var(--coin)':'var(--go)';
+  const r=c.getBoundingClientRect();e.style.right=(innerWidth-Math.round(r.left)+8)+'px';e.style.top=Math.round(r.top+5)+'px';$('stage').appendChild(e);setTimeout(()=>e.remove(),1650);}
+// ---------- a piece's card (tap): the game's info callout, over the PINS tray ----------
+function showCard(d,quiet){const c=$('card');let h='';
+  if(d.k==='pin'||d.k==='rack'){const t=d.k==='pin'?S.pins[d.i].t:S.rack[d.i].t,it=d.k==='rack'?S.rack[d.i]:null,a=pinArt(t,it?it.pw:[]);
+    const mine=d.k==='pin'&&S.rack.find(x=>x.t===t&&x.lv<3);
+    h=`${imgH(a[0],PN[0],PN[1],PSC)}<div style="flex:1;min-width:0"><h3>${M('pin:'+t).name}${it&&it.lv>1?' L'+it.lv:''}<small>${d.k==='pin'?'$'+pinCost(t):''}</small></h3><p>${it&&it.lv>1?M('pin:'+t).t2:M('pin:'+t).text}</p>`;
+    if(mine)h+=`<p class="up">Drop it on your ${pinName(t)} to level it up (L${mine.lv} → L${mine.lv+1}).</p>`;
+    if(it&&it.pw.length)h+=`<div class="rings">${it.pw.map(k=>`<div class="pc" data-k="ring" data-i="${d.i}" data-ring="${k}" style="width:48px;height:40px">${imgH(ART.power[k],24,20,2)}</div>`).join('')}</div>`;
+    h+='</div>';}
+  else if(d.k==='pow'){const k=S.pows[d.i].t;h=`${imgH(ART.power[k],24,20,2)}<div style="flex:1"><h3>${powName(k)}<small>$${powCost(k)}</small></h3><p>${M('pw:'+k).text}</p></div>`;}
+  else{const t=d.k==='ball'?S.balls[d.i].t:S.gearO.t,m=M(d.k+':'+t);h=`${d.k==='ball'?imgH(ballSrc(t),21,21,2):imgH(ART.gear2[t],26,26,2)}<div style="flex:1"><h3>${m.name}<small>$${m.cost}</small></h3><p>${m.text}</p></div>`;}
+  c.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';c.hidden=false;
+  c.querySelector('.x').addEventListener('click',hideCard);if(!quiet)log('card: '+what(d));}
+function hideCard(){$('card').hidden=true;}
+// ---------- wiring ----------
+document.addEventListener('pointerdown',e=>{if(!$('log').hidden)return;const el=e.target.closest('.pc');if(!el){if(!$('card').hidden&&!e.target.closest('#card'))hideCard();return;}down(e);});
+addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+$('undo').addEventListener('click',()=>{if(!UNDO)return;if(ANIM)ANIM.finish();S=JSON.parse(UNDO);UNDO=null;$('undo').disabled=true;render();log('undo');});
+$('roll').addEventListener('click',()=>{const c=2+S.rerolls;if(S.cash<c){const k=$('cash');k.classList.add('poor');setTimeout(()=>k.classList.remove('poor'),200);log('reroll: not enough cash');return;}
+  S.cash-=c;S.rerolls++;restock();coins(-c);render(true);UNDO=null;$('undo').disabled=true;log('reroll, $'+c);});
+function restock(){const pick=(a,n)=>{const b=[...a],o=[];while(o.length<n)o.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return o;};
+  S.pins=pick(PINK,3).map(t=>({t}));S.pows=pick(POWK,3).map(t=>({t}));S.balls=pick(BALLK,2).map(t=>({t}));S.gearO={t:pick(GEARK,1)[0]};}
+$('next').addEventListener('click',()=>{hideCard();UNDO=null;$('undo').disabled=true;S.cash+=9;S.rerolls=0;S.moves=0;restock();render(true);coins(9);log('Next game tapped: the lab skips the game, pays the same +$9 and restocks the shop');});
+const head=()=>`Temperance Lanes · Shop look · ${TAKE} · stage ${LOOK} · ?bd=${BD?BD+' ('+ART.look[BD][2]+')':'none'} · rack pins ${RACK==='game'?'game size (H28 x2)':'big (H40 x2)'} · ${innerWidth}x${innerHeight} (newest first)`;
+$('logBtn').addEventListener('click',()=>{$('logText').value=[head(),...[...LOG].reverse()].join('\n');$('log').hidden=false;$('why').classList.remove('on');});
+$('done').addEventListener('click',()=>$('log').hidden=true);
+$('copy').addEventListener('click',()=>{const t=$('logText');t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy log',1200);});
+const where2=()=>'stage '+LOOK+(BD?', bd '+BD:'')+', rack '+RACK+', '+innerWidth+'x'+innerHeight;
+$('pick').addEventListener('click',()=>{log('PICK: '+TAKE+' ('+where2()+')');$('logBtn').click();});
+$('notThis').addEventListener('click',()=>$('why').classList.toggle('on'));
+$('why').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;log('NOT THIS: '+TAKE+', '+b.textContent+' ('+where2()+')');$('why').classList.remove('on');$('logBtn').click();});
+$('reset').addEventListener('click',()=>{fresh();UNDO=null;$('undo').disabled=true;render();log('start over');$('log').hidden=true;});
+let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!ARTOK||(D&&D.on))return;renderAll();},60);});
+// the stage switch in the log sheet: reload on another stage (it drops ?bd=, which would pick the stage itself)
+$('looks').querySelectorAll('button').forEach(b=>{if(b.dataset.look===LOOK)b.classList.add('on');b.addEventListener('click',()=>{const u=new URLSearchParams(location.search);u.delete('bd');u.set('look',b.dataset.look);log('look → '+b.dataset.look);location.search=u.toString();});});
+// the rack pin size: big (H40 at x2, default) or the game shop's size (?rack=game, H28 at x2); reloads
+$('racks').querySelectorAll('button').forEach(b=>{if(b.dataset.rack===RACK)b.classList.add('on');b.addEventListener('click',()=>{if(b.dataset.rack===RACK)return;const u=new URLSearchParams(location.search);if(b.dataset.rack==='game')u.set('rack','game');else u.delete('rack');log('rack pins → '+b.dataset.rack);location.search=u.toString();});});
+let ARTOK=false;
+fresh();loadArt().then(()=>{ARTOK=true;renderAll();log(`open ${innerWidth}x${innerHeight} · stage ${LOOK} · bd ${BD||'none'} · rack ${RACK} · lift ${LIFT} · rows ${L.rowP} px apart`);});
+window.__sf={get S(){return S},set S(v){S=v;},render:()=>render(),pinArtSrc:(t,pw)=>pinArt(t,pw)[0],held:()=>HELD,spots:()=>SP,target:()=>D&&D.tgt?{kind:D.tgt.kind,i:D.tgt.i,slot:D.tgt.slot,label:D.tgt.label,bad:D.tgt.bad||null,el:LBL}:null,t:T,get L(){return L},lift:LIFT,pm:PM,label:LBL,FLOOR:FL,U,GRID,RACK};
+</script>
+</body>
+</html>
