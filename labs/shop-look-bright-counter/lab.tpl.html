@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Shop look, round 4: Bright Counter · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Shop look, round 4 (6 December 2026): Bright Counter (docs/design/shop-look-r4/RESEARCH.md, Take C). Pinsetter's layout and drag
+   (labs/shop-feel-pinsetter) with a new look: the shop as a pro-shop counter in daylight. A light painted board, pale wood cubbies whose
+   floors are the alley's own boards, a felt counter for the powers, balls and gear, paper price tags, dark ink only for outlines and text.
+   Flat and graphic: no light pools, no gradients, no glow. The alley comes through the ground, felt and floor colours (body[data-stage]).
+   Built from labs/shop-look-bright-counter/lab.tpl.html by build.js (art: tools/shop-look-r4/art-game.json + art-helpers.js). */
+:root{
+  /* the game's tokens (the feel harness checks --accent, --coin, --panel, --ink) */
+  --ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--go:#d83a2a;--go-ink:#fff8e8;--coin:#ffd866;
+  /* Bright Counter's own tokens, rec */
+  --ground-hi:#fff8e8;--ground:#f3e2b8;--ground-lo:#c9a878;--line:#2a160e;
+  --felt-hi:#6fc08c;--felt:#3f8f6a;--felt-lo:#1f6040;
+  --wood-hi:#f2c68c;--wood:#d9985a;--wood-mid:#b06a34;--wood-lo:#7a4420;
+  --paper:#fff8e8;--paper-ink:#2a160e;--sign:#d86a28;--sign-edge:0 2px 0 var(--line);
+  --display:"Fugaz One","Jost",sans-serif;--num:"Jost",sans-serif;color-scheme:light}
+body[data-stage="night"]{--ink:#05071a;--panel:#141a44;--chalk:#f2f6ff;--dim:#9aa8de;--accent:#3fe0ff;--go:#ff4fa8;--go-ink:#05071a;--coin:#ffd23f;
+  --ground-hi:#ffffff;--ground:#f2f6ff;--ground-lo:#9aa8de;--line:#05071a;--felt-hi:#2a3470;--felt:#141a44;--felt-lo:#0c1030;--sign:#3fe0ff;
+  --sign-edge:-1px 0 0 var(--line),1px 0 0 var(--line),0 -1px 0 var(--line),0 1px 0 var(--line),0 2px 0 var(--line)}
+body[data-stage="computer"]{--ink:#000201;--panel:#04140a;--chalk:#c8ffd8;--dim:#3a9a5e;--accent:#3fd67a;--go:#3fd67a;--go-ink:#000201;--coin:#ffd23f;
+  --ground-hi:#e8fff0;--ground:#c8ffd8;--ground-lo:#3a9a5e;--line:#000201;--felt-hi:#1f5a34;--felt:#04140a;--felt-lo:#020a05;--sign:#3fd67a;
+  --sign-edge:-1px 0 0 var(--line),1px 0 0 var(--line),0 -1px 0 var(--line),0 1px 0 var(--line),0 2px 0 var(--line)}
+body[data-stage="arrival"]{--ink:#08060e;--panel:#1c1630;--chalk:#f0eeff;--dim:#9a92c0;--accent:#d4ff3a;--go:#d4ff3a;--go-ink:#08060e;--coin:#ffd23f;
+  --ground-hi:#ffffff;--ground:#f0eeff;--ground-lo:#9a92c0;--line:#08060e;--felt-hi:#3a3260;--felt:#1c1630;--felt-lo:#141024;--sign:#d4ff3a;
+  --sign-edge:-1px 0 0 var(--line),1px 0 0 var(--line),0 -1px 0 var(--line),0 1px 0 var(--line),0 2px 0 var(--line)}
+/* the struck price on a tag or the readout: the game's red where --go is a light colour */
+body{--strike:var(--go)}body[data-stage="computer"],body[data-stage="arrival"]{--strike:#d83a2a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--line);font:500 14px var(--num);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#stage{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;touch-action:none;background:var(--ground)}
+canvas,img{image-rendering:pixelated;image-rendering:crisp-edges;-webkit-user-drag:none;display:block}
+#bg,#ov,#cs{position:absolute;left:0;top:0;pointer-events:none}
+#cs{z-index:1}
+#ov{z-index:30}
+.sp{pointer-events:none}
+/* header: a paper strip with ink outline and a hard drop */
+#head{position:absolute;left:6px;right:6px;top:6px;height:39px;display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;border:3px solid var(--line);border-radius:0;background:var(--ground-hi);box-shadow:0 3px 0 var(--line);z-index:5;color:var(--line)}
+#head .sc{font:500 20px var(--num);font-variant-numeric:tabular-nums}#head .sc small{font-size:14px;color:var(--wood-lo)}
+#head .won{font:500 13px var(--num);border:2px solid var(--line);padding:0 5px;color:var(--line)}
+#cash{margin-left:auto;font:500 22px/24px var(--num);font-variant-numeric:tabular-nums;background:var(--sign);color:var(--line);border:2px solid var(--line);padding:0 9px}
+#cash.bump{animation:bump .35s steps(4)}
+#cash.poor{background:var(--go);color:var(--go-ink)}
+@keyframes bump{50%{transform:translateY(-4px)}}
+.fly{position:absolute;z-index:6;font:700 15px var(--num);pointer-events:none;animation:fly 1.6s steps(12) forwards}
+@keyframes fly{0%{opacity:0;transform:translateX(-22px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateX(14px)}}
+/* the readout: a paper strip on the sign board (the strip itself is drawn on the scene canvas) */
+#readout{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;gap:0;color:var(--paper-ink);white-space:nowrap;overflow:hidden}
+#sign{font:400 17px var(--display);letter-spacing:.04em;color:var(--sign);text-shadow:var(--sign-edge)}
+#sign.held{font:700 16px var(--num);color:var(--paper-ink);letter-spacing:0;text-shadow:none}
+#label{font:700 18px var(--num);color:var(--paper-ink)}
+#label .vb{font:400 18px var(--display)}
+#label[hidden],#sign[hidden]{display:none}
+#readout.gold{background:var(--coin)}#readout.gold #label{color:var(--line)}
+#readout.sell #label{color:var(--paper-ink)}
+#label .poor{color:var(--strike);text-decoration:line-through;text-decoration-thickness:2px}
+#readout.full #label{color:var(--wood-mid)}
+/* pieces */
+.pc{position:absolute;touch-action:none;z-index:10}
+.pc::before{content:'';position:absolute;left:-10px;right:-10px;top:-8px;bottom:-8px}
+.pc.press{transform:translateY(var(--rise,-3px))}
+.pc.gone{visibility:hidden}
+.rk{z-index:11}
+/* paper price tags: square corners, a hard ink outline and drop, a punch hole at the left */
+.plate{position:absolute;z-index:9;height:19px;font:700 14px/19px var(--num);text-align:center;padding-left:6px;background:var(--paper);color:var(--paper-ink);border-radius:0;
+  box-shadow:0 0 0 2px var(--line),0 3px 0 2px var(--line);font-variant-numeric:tabular-nums;pointer-events:none}
+.plate::before{content:'';position:absolute;left:4px;top:8px;width:3px;height:3px;background:var(--line)}
+.plate.gold{background:var(--coin);color:var(--line)}
+.plate.poor{background:var(--ground-lo);color:var(--line);text-decoration:line-through;text-decoration-thickness:2px}
+.plate.dimmed{opacity:.4}
+.arw{position:absolute;z-index:12;pointer-events:none;animation:bob .7s steps(1,end) infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+.reroll-in{animation:cradle .24s steps(4,end) both}
+@keyframes cradle{from{transform:translateY(-12px)}to{transform:none}}
+.reroll-side{animation:sweepin .24s steps(4,end) both}
+@keyframes sweepin{from{transform:translateX(-12px)}to{transform:none}}
+/* Sell: the word on the crate (the crate and its gold rim are drawn on the canvases) */
+#sell{position:absolute;z-index:9;display:grid;place-items:center;font:400 15px var(--display);color:var(--line);pointer-events:none}
+#sell.on{font:700 17px var(--num);color:var(--line)}
+/* the piece in hand and its shadow */
+#held{position:fixed;left:0;top:0;z-index:80;pointer-events:none;opacity:.7;will-change:transform}
+#hsh{position:fixed;left:0;top:0;z-index:79;pointer-events:none;will-change:transform}
+/* footer: paper buttons, ink outline and hard drop; Next in the sign colour */
+#foot{position:absolute;left:6px;right:6px;display:flex;gap:6px;z-index:5}
+#foot button{border:3px solid var(--line);border-radius:0;font:400 15px var(--display);box-shadow:0 3px 0 var(--line);padding:0;background:var(--ground-hi);color:var(--line)}
+#logBtn{flex:0 0 48px;font-size:13px!important}
+#undo{flex:0 0 74px}#undo:disabled{color:var(--ground-lo)}
+#roll{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:3px;font-size:14px!important}
+#roll small{font:700 13px var(--num);color:var(--wood-lo)}
+#next{flex:1;background:var(--sign)!important}
+/* a piece's card: a paper card */
+#card{position:absolute;left:6px;right:6px;z-index:60;display:flex;gap:12px;align-items:flex-start;background:var(--paper);color:var(--paper-ink);border:3px solid var(--line);border-radius:0;padding:9px 12px 10px 9px;box-shadow:0 5px 0 var(--line)}
+#card[hidden]{display:none}
+#card h3{margin:0;font:400 18px/24px var(--display);padding-right:28px}#card h3 small{font:700 14px var(--num);color:var(--wood-mid);margin-left:8px}
+#card p{margin:4px 0 0;font:400 14px/18px var(--num)}
+#card .x{position:absolute;right:2px;top:0;border:0;background:transparent;color:var(--wood-lo);font:700 22px var(--num);width:40px;height:40px}
+#card .rings{display:flex;gap:12px;margin-top:9px;align-items:center;height:40px}
+#card .rings .pc{position:relative;z-index:61}
+#card .lv{color:var(--wood-mid)}
+#card .fl{flex:0 0 auto;padding:3px 6px 0;border:3px solid var(--line)}
+/* Results log */
+#log{position:fixed;inset:0;z-index:90;background:rgba(20,10,6,.6);display:grid;place-items:center}
+#log[hidden]{display:none}
+#log .box{width:min(360px,94vw);background:var(--paper);color:var(--paper-ink);border:3px solid var(--line);border-radius:0;padding:12px;box-shadow:0 5px 0 var(--line)}
+#log h2{margin:0 0 4px;font:400 19px var(--display)}#log p{margin:0 0 8px;color:var(--wood-lo);font-size:13px}
+#log textarea{width:100%;height:120px;background:#fff;color:var(--line);border:2px solid var(--line);border-radius:0;font:12px/1.4 ui-monospace,monospace;padding:6px}
+#log .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#log button{flex:1 1 auto;min-height:40px;border-radius:0;border:2px solid var(--line);font:400 14px var(--display);background:var(--ground-hi);color:var(--line)}
+#log button.pk{background:var(--sign)}
+#log .why{display:none;flex-wrap:wrap;gap:6px;margin-top:6px}#log .why.on{display:flex}
+#log .why button{flex:0 0 auto;padding:4px 9px;min-height:36px;font:500 13px var(--num)}
+#log #lookBtn{flex:0 0 100%;font:500 13px var(--num);min-height:36px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg"></canvas><canvas id="cs"></canvas>
+  <div id="head"><span class="sc">120 <small>/ 115</small></span><span class="won">Won +$9</span><span id="cash">$25</span></div>
+  <div id="readout"><span id="sign">Temperance Lanes</span><span id="label" hidden></span></div>
+  <div id="pieces"></div>
+  <div id="sell">Sell</div>
+  <canvas id="ov"></canvas>
+  <div id="foot"><button type="button" id="logBtn">Log</button><button type="button" id="undo" disabled>Undo</button><button type="button" id="roll">Reroll<small>$2</small></button><button type="button" id="next">Next game ▶</button></div>
+  <div id="card" hidden></div>
+</div>
+<div id="log" hidden><div class="box">
+  <h2>Results log</h2>
+  <p>Every drag is recorded. Copy it and paste it into our chat.</p>
+  <textarea id="logText" readonly></textarea>
+  <div class="row"><button type="button" id="lookBtn">Look</button></div>
+  <div class="row"><button type="button" class="pk" id="pick">Pick Bright Counter</button><button type="button" id="notThis">Not this</button></div>
+  <div class="why" id="why"><button type="button">not like our game</button><button type="button">too bright</button><button type="button">too plain</button><button type="button">too dark</button><button type="button">too busy</button><button type="button">pins hard to read</button><button type="button">tags hard to read</button><button type="button">hard to tell where it lands</button></div>
+  <div class="row"><button type="button" id="copy">Copy log</button><button type="button" id="reset">Start over</button><button type="button" id="done">Done</button></div>
+</div></div>
+<script>
+const ART=/*ART*/;
+/*HELPERS*/
+const $=id=>document.getElementById(id),M=k=>ART.meta[k];
+const Q=new URLSearchParams(location.search);
+const LQ=Q.get('lift'),LIFT=LQ!==null&&LQ!==''&&isFinite(+LQ)?Math.max(0,Math.min(120,Math.round(+LQ))):36;   // ?lift= px between the finger and the piece's hotspot
+// the alley: ?bd=<look id> picks one of the game's 12 looks and takes its stage; ?look= (rec, night, computer, arrival) sets the stage directly
+const STAGES=['rec','night','computer','arrival'];
+const BD=Q.get('bd')&&ART.look[Q.get('bd')]?Q.get('bd'):null;
+let LOOK=STAGES.includes(Q.get('look'))?Q.get('look'):BD?ART.look[BD][3]:'rec';
+let FL=ART.floors[LOOK];   // the game's FLOORS, one per stage
+function setStage(){if(LOOK==='rec')delete document.body.dataset.stage;else document.body.dataset.stage=LOOK;FL=ART.floors[LOOK];}
+setStage();
+const PINK=ART.kinds.pins.filter(k=>k!=='p5'),   // review fix: the game's whole set of pins (was 18 of 34)
+  POWK=['spark','quick','head','rent','lantern','bomb','slow','shield','toll','tap','pull'],BALLK=['big','small','plastic','reactive','drop'],GEARK=ART.kinds.gear;
+const pinName=t=>M('pin:'+(t==='plain'?'p5':t)).short,   // short names in the readout and log, as Pinsetter had ('Huddle', not 'Huddle pin'); the card shows the full name
+  pinCost=t=>M('pin:'+(t==='plain'?'p5':t)).cost,powName=k=>M('pw:'+k).name,powCost=k=>M('pw:'+k).cost;
+const pinMeta=t=>M('pin:'+(t==='plain'?'p5':t));
+// ---------- the game's pin sprites, H=24 (14x29), 0 to 3 bands ----------
+// art-helpers' pinCanvas is async; the drag needs a pin with its new band on the very frame the target changes, so every source image
+// is decoded once at boot and pinSrc composes the same sprite synchronously (same base, same slot offsets). Each sprite is also filed
+// under ART.pin['kind|powers'], the key the feel harness's consistency check looks up.
+const IMR={};
+function preload(){const srcs=[];for(const k of ART.kinds.pins){const P=ART.pin[24][k];srcs.push(P.bare[0],P.slots[0]);}
+  for(let i=0;i<3;i++)for(const k of ART.kinds.powers)srcs.push(ART.slot[24][i][k][0]);
+  return Promise.all(srcs.map(s=>imgOf(s).then(im=>{IMR[s]=im;})));}
+const PSRC={};
+function pinSrc(t,pw){pw=(pw||[]).slice(0,3);const key=t+'|'+pw.join(',');if(PSRC[key])return PSRC[key];
+  const P=ART.pin[24][t==='plain'?'p5':t],base=pw.length?P.slots:P.bare,c=document.createElement('canvas');c.width=base[1];c.height=base[2];
+  const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(IMR[base[0]],0,0);
+  pw.forEach((k,i)=>{const o=ART.slot[24][i][k];q.drawImage(IMR[o[0]],o[1],o[2]);});
+  const u=c.toDataURL();PSRC[key]=u;ART.pin[key]=[u];return u;}
+// balls: the game's shaded sphere, always at x2. 390x700: Big r16 (66 px), Small r10 (42), the rest r12 (50); 360x600: Big r12, the rest r10
+const ballR=k=>L.small?(k==='big'?12:10):(k==='big'?16:k==='small'?10:12);
+const ballN=k=>2*ballR(k)+1,ballSrc=k=>ART.ball[k][ballR(k)];
+const gearName=k=>M('gear:'+k).name,gearCost=k=>M('gear:'+k).cost;
+// ---------- state ----------
+let S,LOG=[],UNDO=null;
+const P=(t,pw,lv)=>({t,pw:pw||[],lv:lv||1});
+function fresh(){S={cash:25,rerolls:0,moves:0,ball:null,gear:null,
+  // spots 1 (front) to 10 (back row). Runner can be levelled up from the shop; it carries two powers. Twin is already L2.
+  rack:[P('plain',['spark']),P('twin',[],2),P('plain'),P('plain'),P('runner',['quick','head']),P('plain',['rent']),P('plain'),P('plain'),P('target'),P('plain')],
+  pins:['runner','huddle','burner'].map(t=>({t})),pows:['lantern','bomb','slow'].map(t=>({t})),balls:['big','small'].map(t=>({t})),gearO:{t:'net'}};}
+const LOGKEY='shoplook4-bright-counter-log';
+function log(s){const d=new Date();LOG.push(`${d.toTimeString().slice(0,8)} · bright counter · ${s}`);try{localStorage.setItem(LOGKEY,JSON.stringify(LOG.slice(-400)));}catch(e){}}
+try{LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]');}catch(e){LOG=[];}
+// ---------- layout (Pinsetter's): everything on the 3 px art grid; pins x3, powers x3 (x2 on a short phone), balls and gear x2 ----------
+const U=3;let L={};
+const s3=v=>Math.round(v/U)*U;
+function layout(){const W=innerWidth,H=innerHeight,small=H<660,R=small?2:3;
+  const l={W,H,small,R,aw:Math.floor(W/U),ah:Math.floor(H/U)};
+  l.side=6;l.iw=W-12;
+  l.headB=45;
+  // the hood: readout, then three cradles
+  l.hood={x:6,y:51,w:s3(W-12)};l.ro={x:15,y:57,w:l.hood.w-18,h:small?24:27};
+  const pitch=small?108:120,cx=s3(W/2);l.cx=cx;
+  l.pinTop=l.ro.y+l.ro.h+(small?9:12);l.pinBase=l.pinTop+87;
+  l.cr=[-1,0,1].map(k=>({x:cx+k*pitch}));
+  l.plateY=l.pinBase+3;l.hood.h=s3(l.plateY+19+6-l.hood.y);
+  const hoodB=l.hood.y+l.hood.h;
+  // the sweep bar: powers ride on it, each with its plate beside it
+  const rw=24*R,rh=20*R;l.rw=rw;l.rh=rh;
+  l.ringTop=hoodB+(small?6:6);l.ringCy=l.ringTop+rh/2;
+  l.bar={y:s3(l.ringTop+rh-(small?9:12)),h:small?12:15};
+  l.rings=l.cr.map(c=>({x:c.x-(small?12:15)}));
+  const sweepB=l.bar.y+l.bar.h+(small?3:6);
+  // the pit edge, then the pin deck (your rack): the game's floor
+  const rowP=small?36:45;l.rowP=rowP;
+  l.deck={x:6,y:sweepB+6,w:s3(W-12)};
+  l.backBase=l.deck.y+87+(small?3:6);
+  l.spots=[];for(let n=1;n<=4;n++)for(let j=0;j<n;j++)l.spots.push({x:cx+(j-(n-1)/2)*72,y:l.backBase+(4-n)*rowP,row:n});
+  l.deck.h=s3(l.backBase+3*rowP+(small?9:12)-l.deck.y);
+  const deckB=l.deck.y+l.deck.h;
+  // your ball and gear stand in the deck's near corners (the ball slot is sized for the biggest ball: 66 px, 50 on a short phone; gear 52)
+  const bw=small?50:66,gw=52;l.bw=bw;l.gw=gw;
+  const cornerW=cx-93-l.deck.x;
+  l.ballSlot={x:s3(l.deck.x+cornerW/2),y:deckB-(small?18:21)-bw/2};l.gearSlot={x:s3(W-l.deck.x-cornerW/2),y:deckB-(small?18:21)-gw/2};   // room below for the slot's floor ring
+  // the footer, then the ball return in what is left above it
+  l.footH=small?45:48;l.footY=H-6-l.footH;
+  l.ret={x:6,y:deckB,w:s3(W-12),h:l.footY-6-deckB};
+  const sellW=small?72:93,sellH=48;l.sell={x:l.ret.x+l.ret.w-sellW-9,y:l.ret.y+l.ret.h-sellH-6,w:sellW,h:sellH};
+  // balls and gear for sale on the return's rail: plates beside them on a short phone, under them (below the rail) on a tall one
+  const under=!small;l.plateUnder=under;
+  const railY=under?l.ret.y+l.ret.h-30:l.ret.y+l.ret.h-9;l.railY=railY;
+  l.plateBeside=true;
+  L=l;retLayout();}
+// the return's items, placed by their real widths (balls differ in size): recomputed when the stock changes
+function retLayout(){const l=L,under=l.plateUnder;let x=l.ret.x+(under?15:6);
+  const items=[{k:'ball',i:0,w:ballN(S.balls[0].t)*2},{k:'ball',i:1,w:ballN(S.balls[1].t)*2},{k:'gear',i:0,w:52}];
+  // on a short phone each tag stands beside its piece: share the room left before the crate between the gaps (review fix: tags butted
+  // against the next piece and the crate)
+  const used=items.reduce((a,o)=>a+o.w+3+30,0),gap=under?18:Math.max(3,Math.min(15,Math.floor((l.sell.x-6-x-used)/3)));
+  l.retItems=items.map(it=>{const o={k:it.k,i:it.i,x,w:it.w};x+=it.w+(under?18:3+30+gap);return o;});}
+// where an owned ball or gear stands in its corner slot: bottom on the slot's floor line, centred
+function slotPos(slot,w,h){const l=L,s=slot==='ball'?l.ballSlot:l.gearSlot,sh=slot==='ball'?l.bw:l.gw;return{x:Math.round(s.x-w/2),y:Math.round(s.y+sh/2-h)};}
+// ---------- the scene, drawn once in art px: sign board, cubbies, felt counter, deck floor, ball return, crate ----------
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim();}
+let C={};
+function drawBg(){const cv=$('bg'),l=L;cv.width=l.aw;cv.height=l.ah;cv.style.width=l.aw*U+'px';cv.style.height=l.ah*U+'px';
+  const q=cv.getContext('2d');q.imageSmoothingEnabled=false;const A=v=>Math.round(v/U);
+  C={};for(const k of ['ground-hi','ground','ground-lo','line','felt-hi','felt','felt-lo','wood-hi','wood','wood-mid','wood-lo','paper','coin'])C[k]=css('--'+k);
+  const R=(x,y,w,h,c)=>{q.fillStyle=c;q.fillRect(x,y,w,h);};
+  // a flat surface: ink outline, a highlight row under its top edge, a low row over its bottom edge
+  const slab=(x,y,w,h,hi,mid,lo)=>{R(x,y,w,h,C.line);R(x+1,y+1,w-2,h-2,mid);if(hi)R(x+1,y+1,w-2,1,hi);if(lo)R(x+1,y+h-2,w-2,1,lo);};
+  // the painted wall: ground, with a pegboard of ground-lo holes (every 6 art px), the pro shop's wall
+  R(0,0,l.aw,l.ah,C.ground);
+  for(let y=2;y<l.ah;y+=6)for(let x=(y/6&1)?4:1;x<l.aw;x+=6)R(x,y,1,1,C['ground-lo']);
+  // ----- the sign board (the hood) -----
+  const hx=A(l.hood.x),hy=A(l.hood.y),hw=A(l.hood.w),hh=A(l.hood.h);
+  slab(hx,hy,hw,hh,C['ground-hi'],C.ground,C['ground-lo']);
+  // the readout: a paper strip, ink outline
+  const rx=A(l.ro.x),ry=A(l.ro.y),rw=A(l.ro.w),rh=A(l.ro.h);R(rx-1,ry-1,rw+2,rh+2,C.line);R(rx,ry,rw,rh,C.paper);
+  // the cubby case: pale wood, one opening per cradle, the alley's floor inside; it hangs from the strip
+  const pt=A(l.pinTop),pb=A(l.pinBase),ow=l.small?28:30,cy0=ry+rh+1,cyB=pb+1;   // opening rows cy0..pb, the case's bottom rail below
+  const cxs=l.cr.map(c=>A(c.x)),cL=rx,cR=rx+rw;L.cub=[];   // the case is exactly as wide as the strip above it
+  R(cL-1,cy0,cR-cL+2,cyB-cy0+4,C.line);
+  // pale wood: wood-hi body, wood down the right and along the bottom, wood-mid under it
+  R(cL,cy0,cR-cL,cyB-cy0+3,C['wood-hi']);
+  R(cR-2,cy0,2,cyB-cy0+3,C.wood);R(cL,cyB+1,cR-cL,1,C.wood);R(cL,cyB+2,cR-cL,1,C['wood-mid']);
+  for(const cx of cxs){const ox=cx-ow/2,oy=cy0;
+    // the opening: ink edge, then floor boards (vertical, 7 art px, the game's floor colours) with seams and a little grain
+    R(ox-1,oy,ow+2,cyB-oy,C.line);
+    for(let y=oy;y<cyB-1;y++)for(let x=ox;x<ox+ow;x++){const b=Math.floor((x-ox+3)/7);let col=(b&1)?FL.base:FL.mid;
+      if((x-ox+3)%7===6)col=FL.seam;else{const g=Math.sin(b*12.9898+Math.floor((y-oy)/4)*78.233+cx)*43758.5453;if(g-Math.floor(g)>.93&&(x-ox+3)%7===3)col=FL.hi;}
+      R(x,y,1,1,col);}
+    // the top of the opening: one row of the floor's shadow, dithered, where the case's top rail overhangs
+    for(let x=ox;x<ox+ow;x++)if((x&1)===0)R(x,oy,1,1,FL.sh);
+    L.cub.push({x:ox,y:oy,w:ow,h:cyB-1-oy,cx,pb});   // the pin's shadow goes on #cs, only while a pin stands in the cubby
+    // the bevel round the opening: wood-mid under the top rail and down the left post, wood-hi along the right post
+    R(ox+ow+1,oy,1,cyB-oy,C.wood);}
+  // the shelf front along the board's bottom edge
+  R(hx+1,hy+hh-5,hw-2,1,C.line);R(hx+1,hy+hh-4,hw-2,1,C['wood-hi']);R(hx+1,hy+hh-3,hw-2,1,C.wood);R(hx+1,hy+hh-2,hw-2,1,C['wood-lo']);
+  // ----- the felt counter the powers lie on -----
+  const fy=A(l.ringTop+l.rh*0.55),by=A(l.bar.y),bh=A(l.bar.h),fb=by+bh;   // felt from mid-token to the bar's bottom
+  R(hx,fy-1,hw,fb-fy+2,C.line);R(hx+1,fy,hw-2,fb-fy,C.felt);R(hx+1,fy,hw-2,1,C['felt-hi']);R(hx+1,fb-1,hw-2,1,C['felt-lo']);
+  // the felt's nap: a sparse dither of felt-lo
+  for(let y=fy+2;y<fb-2;y+=2)for(let x=hx+2+(y&2);x<hx+hw-2;x+=4)R(x,y,1,1,C['felt-lo']);
+  // ----- the pin deck (your rack): the game's floor, edged with the counter's felt -----
+  const dx=A(l.deck.x),dy=A(l.deck.y),dw=A(l.deck.w),dh=A(l.deck.h),vy=-dh*1.15,board=7;
+  R(dx-1,dy-1,dw+2,dh+1,C.line);
+  for(let y=0;y<dh;y++){const f=(dh-vy)/(y-vy);for(let x=0;x<dw;x++){const xb=(x+.5-dw/2)*f/board,xb1=(x+1.5-dw/2)*f/board,bi=Math.floor(xb);let col=(bi&1)?FL.base:FL.mid;
+    if(Math.floor(xb1)!==bi)col=FL.seam;else{const gg=Math.sin(bi*12.9898+Math.floor(y*f/5)*78.233)*43758.5453;if(gg-Math.floor(gg)>.96&&Math.abs(xb-bi-.5)<.12)col=FL.hi;}
+    q.fillStyle=col;q.fillRect(dx+x,dy+y,1,1);}}
+  // felt border, 2 art px: felt outside, felt-lo inside
+  const fr=(c,i)=>{R(dx+i,dy+i,dw-2*i,1,c);R(dx+i,dy+dh-1-i,dw-2*i,1,c);R(dx+i,dy+i,1,dh-2*i,c);R(dx+dw-1-i,dy+i,1,dh-2*i,c);};
+  // shadows under every rack pin, then the border over them
+  for(const s of l.spots)floorShadow(q,A(s.x),A(s.y),FL);
+  fr(C.felt,0);fr(C['felt-lo'],1);R(dx,dy,dw,1,C['felt-hi']);
+  // ----- the ball return: a felt counter top, the rail, a wood front panel -----
+  const ex=A(l.ret.x),ey=A(l.ret.y),ew=A(l.ret.w),eh=A(l.ret.h),rl=A(l.railY);
+  slab(ex,ey,ew,eh,null,C.felt,null);R(ex+1,ey+1,ew-2,1,C['felt-hi']);
+  for(let y=ey+3;y<rl-1;y+=2)for(let x=ex+2+(y&2);x<ex+ew-2;x+=4)R(x,y,1,1,C['felt-lo']);
+  R(ex+1,rl-1,ew-2,1,C['felt-lo']);R(ex+1,rl,ew-2,1,C.line);
+  if(ey+eh-1-(rl+1)>1){R(ex+1,rl+1,ew-2,ey+eh-2-rl,C.wood);R(ex+1,rl+1,ew-2,1,C['wood-hi']);R(ex+1,ey+eh-2,ew-2,1,C['wood-lo']);}
+  // ----- Sell: a wooden crate standing on the counter -----
+  const sx=A(l.sell.x),sy=A(l.sell.y),sw=A(l.sell.w),sh=A(l.sell.h);
+  R(sx,sy,sw,sh,C.line);R(sx+1,sy+1,sw-2,sh-2,C.wood);
+  R(sx+1,sy+1,sw-2,2,C['wood-lo']);R(sx+1,sy+3,sw-2,1,C['wood-hi']);   // the open top: its dark inside, then the rim
+  R(sx+1,sy+4,sw-2,1,C['wood-mid']);R(sx+1,sy+sh-4,sw-2,1,C['wood-mid']);   // two slats
+  R(sx+1,sy+sh-2,sw-2,1,C['wood-mid']);
+  R(sx+1,sy+4,2,sh-5,C['wood-mid']);R(sx+sw-3,sy+4,2,sh-5,C['wood-mid']);   // corner posts
+  L.crate={x:sx,y:sy,w:sw,h:sh};}
+function floorShadow(q,bx,by,wd,hw){const rx=(hw||3)*2.1+1.5,ry=Math.max(1.5,rx*.42),ox=rx*.28;
+  for(let y=Math.floor(by-ry-2);y<=by+ry+1;y++)for(let x=Math.floor(bx-rx-2);x<=bx+rx+ox+2;x++){
+    const dx=(x+.5-bx-ox)/(rx+.5),dy=(y+.5-by+ry*.35)/(ry+.5),r=dx*dx+dy*dy;
+    if(r<=1){q.fillStyle=r<=.5||((x+y)&1)?wd.sh:wd.seam;q.fillRect(x,y,1,1);}}}
+// the game's floor ring: a 1-art-px ellipse round a pin's base, dashed or solid
+const RINGC={};
+function floorRing(q,bx,by,col,dash,hw){const key=(hw||3)+'|'+(dash?1:0);let pts=RINGC[key];
+  if(!pts){pts=RINGC[key]=[];const rx=(hw||3)*2.6+3,ry=Math.max(3,rx*.42),n=Math.ceil((rx+ry)*4),seen={};
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.round(Math.cos(a)*rx-.5),y=Math.round(1+Math.sin(a)*ry-.5),kk=x+','+y;if(seen[kk])continue;seen[kk]=1;
+      if(dash&&(Math.floor(i/(n/24))&1))continue;pts.push(x,y);}}
+  q.fillStyle=col;for(let k=0;k<pts.length;k+=2)q.fillRect(bx+pts[k],by+pts[k+1],1,1);}
+// ---------- the overlay (above the pins): target ring, preview pip, home marker, level pips, the crate's gold rim ----------
+let OVQ=null;
+let OVB=null,OVBQ=null,OVBkey='';
+function drawOv(){const cv=$('ov'),l=L;if(cv.width!==l.aw||cv.height!==l.ah){cv.width=l.aw;cv.height=l.ah;cv.style.width=l.aw*U+'px';cv.style.height=l.ah*U+'px';OVQ=null;}
+  const q=OVQ||(OVQ=cv.getContext('2d'));const A=v=>Math.round(v/U);
+  const key=JSON.stringify([l.aw,l.ah,LOOK,S.rack.map(it=>it.lv),!!S.ball,!!S.gear,OV.home,OV.hideSlot,OV.noPips]);
+  if(key!==OVBkey){OVBkey=key;if(!OVB||OVB.width!==l.aw||OVB.height!==l.ah){OVB=document.createElement('canvas');OVB.width=l.aw;OVB.height=l.ah;OVBQ=OVB.getContext('2d');}
+    const b=OVBQ;b.clearRect(0,0,l.aw,l.ah);
+    // level pips under every pin above L1
+    S.rack.forEach((it,i)=>{const s=l.spots[i];if(it.lv>1&&!OV.noPips.includes(i))pips(b,A(s.x),A(s.y),it.lv,0);});   // not under a pin that is lifted, being replaced or swapping
+    // empty ball and gear slots: a dashed ring on the floor
+    if(!S.ball&&!(OV.hideSlot==='ball'))floorRing(b,A(l.ballSlot.x),A(l.ballSlot.y+l.bw/2)-2,FL.sel,true,slotHW(l.bw));
+    if(!S.gear&&!(OV.hideSlot==='gear'))floorRing(b,A(l.gearSlot.x),A(l.gearSlot.y+l.gw/2)-2,FL.sel,true,slotHW(l.gw));
+    // where the piece in hand came from: a dashed ring on the deck only (in the shop, the empty cubby and the dimmed tag say it)
+    if(OV.home&&OV.home.deck){const h=OV.home;floorRing(b,A(h.x),A(h.y),FL.sel,true,h.hw);}}
+  q.clearRect(0,0,l.aw,l.ah);q.drawImage(OVB,0,0);
+  // the target
+  const t=OV.t;if(t&&t.show!==false){
+    if(t.kind==='spot'){const s=l.spots[t.i],bx=A(s.x),by=A(s.y);
+      if(t.bad)floorRing(q,bx,by,FL.sel,true);
+      else if(t.gold){floorRing(q,bx,by,'#3b261c',false,3.45);floorRing(q,bx,by,'#3b261c',false,2.55);floorRing(q,bx,by,'#ffd866',false);
+        if(t.verb==='Level up')pips(q,bx,by,S.rack[t.i].lv+1,S.rack[t.i].lv+1);}
+      else floorRing(q,bx,by,FL.ring,false);}
+    else if(t.kind==='slot'){const s=t.slot==='ball'?l.ballSlot:l.gearSlot,hh=t.slot==='ball'?l.bw:l.gw;const bx=A(s.x),by=A(s.y+hh/2)-2;
+      if(t.bad)floorRing(q,bx,by,FL.sel,true,slotHW(hh));else floorRing(q,bx,by,FL.ring,false,slotHW(hh));}
+    else if(t.kind==='sell'&&l.crate){const c=l.crate;   // the crate's rim turns gold
+      q.fillStyle=C.line;q.fillRect(c.x-2,c.y-2,c.w+4,c.h+4);q.clearRect(c.x,c.y,c.w,c.h);q.fillStyle=C.coin;
+      q.fillRect(c.x-1,c.y-1,c.w+2,1);q.fillRect(c.x-1,c.y+c.h,c.w+2,1);q.fillRect(c.x-1,c.y-1,1,c.h+2);q.fillRect(c.x+c.w,c.y-1,1,c.h+2);
+      q.fillRect(c.x+1,c.y+1,c.w-2,2);}}}
+const slotHW=px=>Math.max(1,(px/6+1-3)/2.6);   // a floor ring a little wider than a ball or gear of px CSS px
+const OV={t:null,home:null,hideSlot:null,noPips:[]};
+// level pips: 2x2 gold squares on a dark edge, centred under the base; 'hollow' marks the pip a Level up would fill
+function pips(q,x,y,l,hollow){for(let n=0;n<l;n++){const px0=x-l*2+n*4;q.fillStyle='#3b261c';q.fillRect(px0-1,y+1,4,4);
+  if(hollow===n+1){q.fillStyle='#ffd866';q.fillRect(px0-1,y+1,4,1);q.fillRect(px0-1,y+4,4,1);q.fillRect(px0-1,y+1,1,4);q.fillRect(px0+2,y+1,1,4);}
+  else{q.fillStyle='#ffd866';q.fillRect(px0,y+2,2,2);}}}
+// the level-up arrow, the game's 11 x 12 shape, drawn once
+const ARW=(()=>{const rows=['.....k.....','....kgk....','...kghgk...','..kgggggk..','.kggggggggk','kgggggggggk','kkkkgggkkkk','...kgggk...','...kgggk...','...kgggk...','...kgggk...','...kkkkk...'];
+  const c=document.createElement('canvas');c.width=11;c.height=12;const q=c.getContext('2d');
+  rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.')return;q.fillStyle=ch==='k'?'#1d100a':ch==='h'?'#fff6c8':'#ffd866';q.fillRect(x,y,1,1);}));return c.toDataURL();})();
+// ---------- the pieces ----------
+const imgH=(src,w,h,sc,cls)=>`<img class="sp${cls?' '+cls:''}" src="${src}" width="${w}" height="${h}" style="width:${w*sc}px;height:${h*sc}px" alt="">`;
+function pc(k,i,x,y,w,h,inner,extra){return `<div class="pc${extra||''}" data-k="${k}" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`;}
+function plate(x,y,c,cls,w){w=w||36;return `<div class="plate${cls?' '+cls:''}" data-pl="${x},${y}" style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${w}px">$${c}</div>`;}
+const canLevel=t=>S.rack.some(it=>it.t===t&&it.lv<3);
+function renderPieces(anim){const l=L;let h='';retLayout();
+  // the cubbies
+  S.pins.forEach((o,i)=>{const c=l.cr[i];if(o.sold)return;const x=c.x-21,y=l.pinTop,cost=pinCost(o.t),lv=canLevel(o.t);
+    h+=pc('pin',i,x,y,42,87,imgH(pinSrc(o.t,[]),14,29,3),anim?' reroll-in':'');
+    h+=plate(c.x-18,l.plateY,cost,(S.cash<cost?'poor':lv?'gold':''),36).replace('class="plate','data-src="pin'+i+'" class="plate');
+    if(lv)h+=`<img class="arw sp" data-arw="${i}" src="${ARW}" width="11" height="12" style="left:${c.x+(l.small?9:12)}px;top:${l.pinTop+3}px;width:33px;height:36px" alt="">`;});
+  // the felt counter: powers
+  S.pows.forEach((o,i)=>{if(o.sold)return;const r=l.rings[i],x=r.x-l.rw/2,y=l.ringTop,cost=powCost(o.t);
+    h+=pc('pow',i,x,y,l.rw,l.rh,imgH(ART.power[o.t],24,20,l.R),anim?' reroll-side':'');
+    h+=plate(x+l.rw+3,y+l.rh-(l.small?22:28),cost,S.cash<cost?'poor':'',36).replace('class="plate','data-src="pow'+i+'" class="plate');});
+  // the rack, back row first so the front pins draw over
+  [...l.spots.keys()].sort((a,b)=>l.spots[a].y-l.spots[b].y).forEach(i=>{const it=S.rack[i],s=l.spots[i];
+    h+=pc('rack',i,s.x-21,s.y-87,42,87,imgH(pinSrc(it.t,it.pw),14,29,3),' rk').replace('style="','style="z-index:'+(15-s.row)+';');});
+  // your ball and gear
+  if(S.ball){const n=ballN(S.ball),p=slotPos('ball',n*2,n*2);h+=`<div class="own" style="position:absolute;z-index:11;left:${p.x}px;top:${p.y}px">${imgH(ballSrc(S.ball),n,n,2)}</div>`;}
+  if(S.gear){const p=slotPos('gear',52,52);h+=`<div class="own" style="position:absolute;z-index:11;left:${p.x}px;top:${p.y}px">${imgH(ART.gear2[S.gear],26,26,2)}</div>`;}
+  // the ball return
+  l.retItems.forEach(it=>{const o=it.k==='ball'?S.balls[it.i]:S.gearO;if(o.sold)return;const n=it.k==='ball'?ballN(o.t):26,src=it.k==='ball'?ballSrc(o.t):ART.gear2[o.t],
+    w=it.w,x=it.x,y=l.railY-w,cost=it.k==='ball'?M('ball:'+o.t).cost:gearCost(o.t);
+    h+=pc(it.k,it.i,x,y,w,w,imgH(src,n,n,2),anim?' reroll-side':'');
+    h+=(l.plateUnder?plate(Math.round(x+w/2-18),l.railY+6,cost,S.cash<cost?'poor':'',36):plate(x+w+3,y+w-22,cost,S.cash<cost?'poor':'',30)).replace('class="plate','data-src="'+it.k+it.i+'" class="plate');});
+  $('pieces').innerHTML=h;}
+function place(){const l=L,e=(el,r)=>{el.style.left=r.x+'px';el.style.top=r.y+'px';if(r.w!=null)el.style.width=r.w+'px';if(r.h!=null)el.style.height=r.h+'px';};
+  e($('readout'),l.ro);$('readout').style.height=l.ro.h+'px';$('readout').style.width=l.ro.w+'px';
+  // the word Sell sits on the crate's front, below its open top
+  e($('sell'),{x:l.sell.x,y:l.sell.y+6,w:l.sell.w,h:l.sell.h-9});$('foot').style.top=l.footY+'px';$('foot').style.height=l.footH+'px';}
+// the cubby pins' shadows: drawn under the pieces, only where a pin stands for sale (an empty cubby is just floor)
+function drawCs(){const cv=$('cs'),l=L;if(cv.width!==l.aw||cv.height!==l.ah){cv.width=l.aw;cv.height=l.ah;cv.style.width=l.aw*U+'px';cv.style.height=l.ah*U+'px';}
+  const q=cv.getContext('2d');q.clearRect(0,0,l.aw,l.ah);(l.cub||[]).forEach((c,i)=>{if(!S.pins[i]||S.pins[i].sold)return;
+    q.save();q.beginPath();q.rect(c.x,c.y,c.w,c.h);q.clip();floorShadow(q,c.cx,c.pb,FL);q.restore();});}
+function render(anim){renderPieces(anim);drawCs();drawOv();$('cash').textContent='$'+S.cash;$('roll').innerHTML=`Reroll<small>$${2+S.rerolls}</small>`;}
+function renderAll(){layout();place();drawBg();render();}
+// ---------- the readout ----------
+const RO=$('readout'),SIGN=$('sign'),LBL=$('label');
+const LB={vb:document.createElement('span'),sep:document.createElement('span'),pr:document.createElement('span')};LB.vb.className='vb';LBL.append(LB.vb,LB.sep,LB.pr);
+function readout(t,held){RO.className='';
+  if(t){SIGN.hidden=true;LBL.hidden=false;
+    if(t.full){LB.vb.textContent='Full';LB.sep.textContent='';LB.pr.textContent='';RO.classList.add('full');return;}
+    LB.vb.textContent=t.verb;LB.sep.textContent=t.price==null?'':' · ';LB.pr.textContent=t.price==null?'':t.price;LB.pr.className=t.bad?'poor':'';
+    if(t.gold&&!t.bad)RO.classList.add('gold');if(t.kind==='sell')RO.classList.add('sell');return;}
+  LBL.hidden=true;SIGN.hidden=false;
+  if(held){SIGN.className='held';SIGN.textContent=held;}else{SIGN.className='';SIGN.textContent='Temperance Lanes';}}
+// ---------- the drag (Pinsetter's, unchanged but for the sprite sizes) ----------
+// D: the press or drag in progress. SP: every spot, cached at lift (no layout reads while the finger moves).
+let D=null,SP=[],HELD=null,HSH=null,ANIM=null;const T={kind:null,start:0,end:0};
+const buzz=()=>{};   // haptics hook: iOS Safari has no navigator.vibrate; a native wrapper could fill this in
+function rest(el){const r=el.getBoundingClientRect();return{x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)};}
+function down(e){if(!$('log').hidden)return;const el=e.target.closest('.pc');if(!el)return;e.preventDefault();if(ANIM)ANIM.finish();
+  const card=$('card');if(!card.hidden&&!el.closest('#card'))hideCard();
+  const k=el.dataset.k,i=+el.dataset.i;
+  D={el,k,i,ringK:el.dataset.ring||null,x0:e.clientX,y0:e.clientY,px:e.clientX,py:e.clientY,pid:e.pointerId,on:false,tgt:null,changes:0,t0:performance.now()};
+  D.sc=k==='pin'||k==='rack'?3:k==='pow'?L.R:2;   // pins x3; powers x3 (x2 on a short phone); balls, gear and a card's rings x2
+  el.style.setProperty('--rise',-(k==='ring'?2:D.sc)+'px');el.classList.add('press');   // up one art pixel: the press registered
+  try{el.setPointerCapture(e.pointerId);}catch(_){}}
+function lift(){const d=D,el=d.el,im=el.querySelector('img');el.classList.remove('press');d.rest=rest(el);   // its rest rect, read once, without the press rise
+  // the piece in hand: the same sprite, same scale as its shop or rack slot
+  const nat=[im.naturalWidth||+im.getAttribute('width'),im.naturalHeight||+im.getAttribute('height')];
+  const sc=d.sc;d.w=nat[0]*sc;d.h=nat[1]*sc;
+  HELD=document.createElement('img');HELD.id='held';HELD.className='sp';HELD.src=im.src;HELD.width=nat[0];HELD.height=nat[1];HELD.style.width=d.w+'px';HELD.style.height=d.h+'px';HELD.alt='';
+  // its shadow, where it will land: a dithered ellipse in the floor's shadow colour, the sprite's width plus 2 art px, 3 art px tall
+  const sw=nat[0]+2,sh=3;HSH=document.createElement('canvas');HSH.id='hsh';HSH.width=sw;HSH.height=sh;HSH.style.width=sw*sc+'px';HSH.style.height=sh*sc+'px';
+  {const q=HSH.getContext('2d');for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const dx=(x+.5-sw/2)/(sw/2),dy=(y+.5-sh/2)/(sh/2),r=dx*dx+dy*dy;if(r<=1&&(r<=.45||((x+y)&1))){q.fillStyle=FL.sh;q.fillRect(x,y,1,1);}}}
+  d.shw=sw*sc;d.shh=sh*sc;d.rx=Math.round(d.rest.x+d.rest.w/2-d.w/2);d.ry=Math.round(d.rest.y+d.rest.h/2-d.h/2);   // rest position of the held sprite (centred on its slot; the same as the slot when the sizes match)
+  document.body.appendChild(HSH);document.body.appendChild(HELD);
+  d.hot=d.k==='pin'||d.k==='rack'?'base':'centre';
+  // the home slot: hidden piece, dashed floor ring where it stood, its tag dimmed
+  el.classList.add('gone');
+  const pl=d.k==='ring'?null:document.querySelector(`.plate[data-src="${d.k}${d.i}"]`);if(pl)pl.classList.add('dimmed');d.pl=pl;
+  d.arw=d.k==='pin'?document.querySelector(`.arw[data-arw="${d.i}"]`):null;if(d.arw)d.arw.style.visibility='hidden';
+  if(d.k==='rack'){const s=L.spots[d.i];OV.home={x:s.x,y:s.y,deck:true};}
+  else if(d.k==='pin'){const c=L.cr[d.i];OV.home={x:c.x,y:L.pinBase,deck:false};}
+  else if(d.k==='pow'){OV.home={x:d.rest.x+d.w/2,y:d.rest.y+d.h-3,deck:false,hw:4};}
+  else if(d.k==='ball'||d.k==='gear'){OV.home={x:d.rest.x+d.w/2,y:d.rest.y+d.h-3,deck:false,hw:4};}
+  OV.noPips=d.k==='rack'?[d.i]:[];d.noPips=OV.noPips;
+  if(d.k==='ring'){hideCard();const f=S.rack[d.i],pw=f.pw.filter((k,j)=>j!==f.pw.indexOf(d.ringK));d.srcEl=rackEl(d.i);d.srcSrc=d.srcEl.querySelector('img').src;d.srcEl.querySelector('img').src=pinSrc(f.t,pw);}
+  else hideCard();
+  cacheSpots();drawOv();
+  readout(null,heldName(d));
+  d.on=true;d.lift0=performance.now();T.lift=d.lift0;
+  // the lift: from its rest position to the follow position in 48 ms (3 frames), whole px every frame
+  const step=()=>{if(!D||D!==d||!HELD)return;const k=Math.min(1,(performance.now()-d.lift0)/48),e=ease(k),f=follow(d.px,d.py);
+    put(Math.round(d.rx+(f.x-d.rx)*e),Math.round(d.ry+(f.y-d.ry)*e));if(k<1)requestAnimationFrame(step);else d.lifted=true;};
+  put(d.rx,d.ry);requestAnimationFrame(step);buzz('lift');}
+// where the held sprite's top-left goes for a finger at (x,y): its hotspot (a pin's base, else its centre) LIFT px above the finger
+function follow(x,y){const d=D;return{x:Math.round(x-d.w/2),y:Math.round(y-LIFT-(d.hot==='base'?d.h:d.h/2))};}
+function put(x,y){HELD.style.transform=`translate(${x}px,${y}px)`;D.hx=x;D.hy=y;
+  const hx=x+D.w/2,hy=D.hot==='base'?y+D.h:y+D.h/2;HSH.style.transform=`translate(${Math.round(hx-D.shw/2)}px,${Math.round(hy-D.shh/2)}px)`;}
+const rackEl=i=>document.querySelector(`.pc[data-k="rack"][data-i="${i}"]`);
+// cubic-bezier(0.2,0,0,1), solved for t
+function ease(x){if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let n=0;n<8;n++){const cx=3*.2*t*(1-t)*(1-t)+3*0*t*t*(1-t)+t*t*t-x,dx=3*.2*(1-t)*(1-t)-6*.2*t*(1-t)+3*t*t;if(Math.abs(cx)<1e-5)break;t-=cx/(dx||1e-6);t=Math.max(0,Math.min(1,t));}
+  return 3*0*t*(1-t)*(1-t)+3*1*t*t*(1-t)+t*t*t;}
+function heldName(d){const c=d.k==='pin'?pinCost(S.pins[d.i].t):d.k==='pow'?powCost(S.pows[d.i].t):d.k==='ball'?M('ball:'+S.balls[d.i].t).cost:d.k==='gear'?gearCost(S.gearO.t):null;
+  const n=d.k==='pin'?pinName(S.pins[d.i].t):d.k==='pow'?powName(S.pows[d.i].t):d.k==='ball'?M('ball:'+S.balls[d.i].t).name:d.k==='gear'?gearName(S.gearO.t):d.k==='rack'?pinName(S.rack[d.i].t):powName(d.ringK);
+  return c==null?n:n+' · $'+c;}
+// every spot the held piece could drop on, with its point, cached once
+function cacheSpots(){const d=D,l=L;SP=[];
+  if(d.k==='pin'||d.k==='rack')l.spots.forEach((s,i)=>{if(d.k==='rack'&&i===d.i)return;SP.push({kind:'spot',i,x:s.x,y:s.y});});
+  else if(d.k==='pow'||d.k==='ring')l.spots.forEach((s,i)=>{if(d.k==='ring'&&i===d.i)return;SP.push({kind:'spot',i,x:s.x,y:s.y-48});});
+  if(d.k==='ball'||d.k==='gear'){const s=d.k==='ball'?l.ballSlot:l.gearSlot;SP.push({kind:'slot',slot:d.k,x:s.x,y:s.y,rect:{l:l.deck.x,t:l.deck.y,r:l.deck.x+l.deck.w,b:l.deck.y+l.deck.h}});}
+  if(d.k==='ring'){const s=l.sell;SP.push({kind:'sell',x:s.x+s.w/2,y:s.y+s.h/2,rect:{l:s.x-8,t:s.y-8,r:s.x+s.w+8,b:s.y+s.h+8}});}}
+const CATCH=54,HYST=8;
+function hotspot(){const d=D;return{x:d.px,y:d.py-LIFT};}
+function pick(){const h=hotspot(),cur=D.tgt;let best=null,bd=1e9;
+  for(const s of SP){let dd;
+    if(s.rect){if(h.x>=s.rect.l&&h.x<=s.rect.r&&h.y>=s.rect.t&&h.y<=s.rect.b)dd=s.kind==='sell'?-1:0;else continue;}
+    else{dd=Math.hypot(h.x-s.x,(h.y-s.y)*1.5);if(dd>CATCH)continue;}
+    if(dd<bd){bd=dd;best=s;}}
+  if(cur&&best&&cur.s!==best&&!cur.s.rect&&!best.rect){const dc=Math.hypot(h.x-cur.s.x,(h.y-cur.s.y)*1.5);if(dc<=CATCH&&bd>=dc-HYST)return cur.s;}   // hysteresis: keep the current spot until another is 8 px closer
+  return best;}
+// what a drop on spot s does: verb, price, whether it can't be afforded
+function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
+  if(s.kind==='spot'){const it=S.rack[s.i];
+    if(d.k==='pin'){const k=S.pins[d.i].t,c=pinCost(k);t.c=c;t.price='$'+c;
+      if(it.t===k&&it.lv<3){t.verb='Level up';t.gold=true;}else t.verb=(it.t==='plain'&&!it.pw.length)?'Place':'Replace';}
+    else if(d.k==='rack'){t.verb='Swap';t.price=null;t.c=0;}
+    else{const full=it.pw.length>=3,c=d.k==='pow'?powCost(S.pows[d.i].t):1+S.moves;t.c=c;t.price='$'+c;t.verb=d.k==='pow'?'Fit':'Move';
+      if(full){t.full=true;t.bad='full';}else if(it.pw.length===2)t.gold=true;}}
+  else if(s.kind==='slot'){const o=d.k==='ball'?S.balls[d.i]:S.gearO,c=d.k==='ball'?M('ball:'+o.t).cost:gearCost(o.t);t.c=c;t.price='$'+c;t.slot=s.slot;
+    t.verb=(d.k==='ball'?S.ball:S.gear)?'Replace':'Buy';}   // Josh, 6 December: an empty ball or gear slot says Buy; over one you own, Replace
+  else if(s.kind==='sell'){const v=Math.ceil(powCost(d.ringK)/2);t.c=-v;t.price='+$'+v;t.verb='Sell';}
+  if(!t.bad&&t.c>0&&S.cash<t.c)t.bad='cash';
+  t.label=t.full?'Full':t.price==null?t.verb:t.verb+' · '+t.price;return t;}
+// pointermove: one transform for the piece, one for its shadow; the ring and preview change only when the target does
+let PM={n:0,max:0};
+function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performance.now();d.px=e.clientX;d.py=e.clientY;
+  if(!d.on){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6)return;lift();}
+  else if(d.lifted){const f=follow(d.px,d.py);put(f.x,f.y);}
+  const s=pick();if((s||null)!==(d.tgt?d.tgt.s:null)){d.tgt=judge(s);d.changes++;preview(d.tgt);}
+  const dt=performance.now()-t0;PM.n++;if(dt>PM.max)PM.max=dt;}
+// what the target shows, the same frame it changes, no fade
+let PV={};
+function preview(t){const d=D;
+  // undo the last preview
+  if(PV.fade){PV.fade.style.opacity='';}
+  if(PV.fit){PV.fit.el.src=PV.fit.src;}
+  if(PV.swap)swapStep(PV.swap,false);
+  $('sell').classList.remove('on');$('sell').textContent='Sell';
+  PVTOP.style.display='none';
+  PV={};OV.t=t;OV.hideSlot=null;OV.noPips=d.noPips;
+  HSH.style.visibility=t&&t.kind==='slot'?'hidden':'';   // a ball or gear lands in its corner slot, where the ring is: no second marker at the hotspot
+  if(t){
+    if(t.kind==='spot'&&!t.bad){const el=rackEl(t.i);
+      if(d.k==='pin'&&!t.gold){el.style.opacity='.5';PV.fade=el;OV.noPips=[...d.noPips,t.i];}
+      if((d.k==='pow'||d.k==='ring')){const it=S.rack[t.i],im=el.querySelector('img'),src=pinSrc(it.t,[...it.pw,d.k==='pow'?S.pows[d.i].t:d.ringK]);PV.fit={el:im,src:im.src};im.src=src;
+        // the result, drawn above the held ring so it can be seen: the pin with its new band, on its own spot
+        const s=L.spots[t.i];PVTOP.src=src;PVTOP.style.transform=`translate(${s.x-21}px,${s.y-87}px)`;PVTOP.style.display='block';}
+      if(d.k==='rack'){PV.swap={el,from:L.spots[t.i],to:L.spots[d.i]};swapStep(PV.swap,true);OV.noPips=[...d.noPips,t.i];}}
+    if(t.kind==='slot'&&!t.bad){const o=ownEl(t.slot);if(o){o.style.opacity='.5';PV.fade=o;}}
+    if(t.kind==='sell'){$('sell').classList.add('on');$('sell').textContent=t.price;}
+    buzz('target');}
+  readout(t,heldName(d));drawOv();}
+function ownEl(slot){const els=[...document.querySelectorAll('.own')];return slot==='ball'?(S.ball?els[0]:null):(S.gear?els[S.ball?1:0]:null);}
+// Swap: the other pin moves to the held pin's empty home in 2 stepped moves (100 ms), positions rounded; it moves back if the target changes
+function swapStep(sw,go){clearTimeout(sw.tm);const dx=sw.to.x-sw.from.x,dy=sw.to.y-sw.from.y,el=sw.el;const cur=sw.k||0,goal=go?2:0;sw.k=cur;
+  const tick=()=>{if(sw.k===goal)return;sw.k+=go?1:-1;el.style.transform=sw.k?`translate(${Math.round(dx*sw.k/2)}px,${Math.round(dy*sw.k/2)}px)`:'';if(sw.k!==goal)sw.tm=setTimeout(tick,50);};
+  tick();}
+function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList.remove('press');
+  if(!d.on){if(d.k!=='ring')showCard(d);return;}
+  const tEnd=performance.now();
+  if(e.type==='pointercancel'){back(d,tEnd,true);return;}
+  if(d.tgt&&!d.tgt.bad)drop(d,tEnd);else back(d,tEnd,false);}
+// a tween of the held piece, rAF-driven, whole px every frame
+function tween(d,x1,y1,ms,done){const x0=d.hx,y0=d.hy,t0=performance.now();let fin=false;
+  const end=()=>{if(fin)return;fin=true;ANIM=null;done();};
+  const fr=()=>{if(fin)return;const k=Math.min(1,(performance.now()-t0)/ms),e=ease(k);
+    D=d;put(Math.round(x0+(x1-x0)*e),Math.round(y0+(y1-y0)*e));D=null;T.x=d.hx;T.y=d.hy;if(k<1)requestAnimationFrame(fr);else end();};
+  ANIM={finish:()=>{if(fin)return;D=d;put(x1,y1);D=null;end();}};requestAnimationFrame(fr);}
+function clearHeld(){if(HELD)HELD.remove();if(HSH)HSH.remove();HELD=null;HSH=null;PVTOP.style.display='none';OV.noPips=[];}
+// the Fit / Move preview pin, above the piece in hand
+const PVTOP=document.createElement('img');PVTOP.id='pvtop';PVTOP.className='sp';PVTOP.alt='';PVTOP.width=14;PVTOP.height=29;
+PVTOP.style.cssText='position:fixed;left:0;top:0;z-index:81;width:42px;height:87px;display:none;pointer-events:none';document.body.appendChild(PVTOP);
+// a valid drop: it commits at once (bought on release); the piece settles onto the spot in <= 120 ms, then IS the rack sprite
+function drop(d,tEnd){const t=d.tgt,before=JSON.stringify(S),msg=commit(d,t);T.kind='settle';T.start=tEnd;T.end=0;
+  let x1,y1;
+  if(t.kind==='spot'){const s=L.spots[t.i];if(d.k==='pin'||d.k==='rack'){x1=s.x-21;y1=s.y-87;}else{x1=Math.round(s.x-d.w/2);y1=Math.round(s.y-48-d.h/2);}}
+  else if(t.kind==='slot'){const p=slotPos(t.slot,d.w,d.h);x1=p.x;y1=p.y;}
+  else{const s=L.sell;x1=Math.round(s.x+s.w/2-d.w/2);y1=Math.round(s.y+s.h/2-d.h/2);}
+  const dist=Math.hypot(x1-d.hx,y1-d.hy),ms=Math.max(80,Math.min(100,60+.4*dist));   // spec: clamp(60+0.4d,80,140); capped at 100 (pins never reach it) so the long ball and gear settles finish with 25+ ms to spare
+  tween(d,x1,y1,ms,()=>{HELD.style.opacity='1';clearHeld();PV.fade&&(PV.fade.style.opacity='');PV={};OV.home=null;
+    render();T.end=performance.now();
+    // the ring stays solid two steps of 100 ms; a level up blinks its gold ring twice
+    OV.t=Object.assign({},t);drawOv();const blink=t.gold&&t.verb==='Level up';
+    if(blink){setTimeout(()=>{OV.t.show=false;drawOv();},50);setTimeout(()=>{if(OV.t)OV.t.show=true;drawOv();},100);setTimeout(()=>{if(OV.t)OV.t.show=false;drawOv();},150);}
+    setTimeout(()=>{OV.t=null;drawOv();},200);
+    readout(null);$('sell').classList.remove('on');$('sell').textContent='Sell';
+    coins(-t.c);buzz('commit');});
+  UNDO=before;$('undo').disabled=false;
+  log(`drag ${what(d)} → ${where(t)} · ${t.label} · held ${Math.round(tEnd-d.t0)} ms · ${d.changes} target changes${msg?' · '+msg:''}`);}
+// back home: invalid or no target, too little money, or a cancelled touch
+function back(d,tEnd,cancel){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;
+  const dist=Math.hypot(d.rx-d.hx,d.ry-d.hy),ms=Math.max(120,Math.min(196,100+.3*dist));   // spec: clamp(100+0.3d,120,220); capped at 196 so the last frame lands inside 220 ms
+  if(PV.swap)swapStep(PV.swap,false);
+  tween(d,d.rx,d.ry,ms,()=>{clearHeld();if(PV.fade)PV.fade.style.opacity='';if(PV.fit)PV.fit.el.src=PV.fit.src;PV={};
+    d.el.classList.remove('gone');if(d.pl)d.pl.classList.remove('dimmed');if(d.arw)d.arw.style.visibility='';if(d.srcEl)d.srcEl.querySelector('img').src=d.srcSrc;
+    OV.t=null;OV.home=null;drawOv();readout(null);$('sell').classList.remove('on');$('sell').textContent='Sell';T.end=performance.now();
+    if(d.k==='ring')showCard({k:'rack',i:d.i},true);});
+  if(t&&t.bad==='cash'){const c=$('cash');c.classList.add('poor');setTimeout(()=>c.classList.remove('poor'),200);buzz('deny');}
+  log(`drag ${what(d)} → back · ${t?t.label+(t.bad==='cash'?' (not enough cash)':t.bad==='full'?' (full)':''):'no target'} · held ${Math.round(tEnd-d.t0)} ms · ${d.changes} target changes${cancel?' · cancelled':''}`);}
+const what=d=>d.k==='pin'?'pin '+pinName(S.pins[d.i].t)+' (cubby '+(d.i+1)+')':d.k==='pow'?'power '+powName(S.pows[d.i].t)+' (counter)':d.k==='rack'?'rack pin '+pinName(S.rack[d.i].t)+' (spot '+(d.i+1)+')':d.k==='ring'?'ring '+powName(d.ringK)+' (from spot '+(d.i+1)+')':d.k==='ball'?'ball '+M('ball:'+S.balls[d.i].t).name:'gear '+gearName(S.gearO.t);
+const where=t=>t.kind==='spot'?'spot '+(t.i+1):t.kind==='slot'?t.slot+' slot':'Sell';
+// the state change of a drop
+function commit(d,t){let m='';
+  if(t.kind==='spot'){const it=S.rack[t.i];
+    if(d.k==='pin'){const o=S.pins[d.i];S.cash-=t.c;o.sold=true;if(t.verb==='Level up'){it.lv++;m=`${pinName(o.t)} now L${it.lv}`;}else{m=`was ${pinName(it.t)}${it.pw.length?', keeps '+it.pw.map(powName).join(' + '):''}`;S.rack[t.i]=P(o.t,it.pw,1);}}
+    else if(d.k==='pow'){const o=S.pows[d.i];S.cash-=t.c;o.sold=true;it.pw.push(o.t);m=`onto ${pinName(it.t)}`;}
+    else if(d.k==='ring'){const f=S.rack[d.i];f.pw.splice(f.pw.indexOf(d.ringK),1);it.pw.push(d.ringK);S.cash-=t.c;S.moves++;m=`onto ${pinName(it.t)}`;}
+    else if(d.k==='rack'){[S.rack[d.i],S.rack[t.i]]=[S.rack[t.i],S.rack[d.i]];m=`spot ${d.i+1} ↔ spot ${t.i+1}`;}}
+  else if(t.kind==='slot'){const o=d.k==='ball'?S.balls[d.i]:S.gearO;S.cash-=t.c;o.sold=true;if(d.k==='ball'){if(S.ball)m='was '+M('ball:'+S.ball).name;S.ball=o.t;}else{if(S.gear)m='was '+gearName(S.gear);S.gear=o.t;}}
+  else if(t.kind==='sell'){const f=S.rack[d.i];f.pw.splice(f.pw.indexOf(d.ringK),1);S.cash-=t.c;m=`from ${pinName(f.t)}`;}
+  return m;}
+function coins(v){const c=$('cash');c.textContent='$'+S.cash;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');setTimeout(()=>c.classList.remove('bump'),360);if(!v)return;
+  const e=document.createElement('div');e.className='fly';e.textContent=(v>0?'+$':'−$')+Math.abs(v);e.style.color=v>0?'var(--felt-lo)':'#b8301e';
+  const r=c.getBoundingClientRect();e.style.right=(innerWidth-Math.round(r.left)+6)+'px';e.style.top=Math.round(r.top+4)+'px';$('stage').appendChild(e);setTimeout(()=>e.remove(),1650);}
+// ---------- a piece's card (tap) ----------
+// a pin on the card stands on a patch of the alley's floor, never on paper
+const floorBox=(src)=>`<div class="fl" style="background:${FL.base}">${imgH(src,14,29,3)}</div>`;
+function showCard(d,quiet){const c=$('card');let h='';
+  if(d.k==='pin'||d.k==='rack'){const t=d.k==='pin'?S.pins[d.i].t:S.rack[d.i].t,it=d.k==='rack'?S.rack[d.i]:null;
+    const mine=d.k==='pin'&&S.rack.find(x=>x.t===t&&x.lv<3);
+    h=`${floorBox(pinSrc(t,it?it.pw:[]))}<div style="flex:1;min-width:0"><h3>${pinMeta(t).name}${it&&it.lv>1?' L'+it.lv:''}<small>${d.k==='pin'?'$'+pinCost(t):''}</small></h3><p>${it&&it.lv>1?pinMeta(t).t2:pinMeta(t).text}</p>`;
+    if(mine)h+=`<p class="lv">Drop it on your ${pinName(t)} to level it up (L${mine.lv} → L${mine.lv+1}).</p>`;
+    if(it&&it.pw.length)h+=`<div class="rings">${it.pw.map(k=>`<div class="pc" data-k="ring" data-i="${d.i}" data-ring="${k}" style="width:48px;height:40px">${imgH(ART.power[k],24,20,2)}</div>`).join('')}</div>`;
+    h+='</div>';}
+  else if(d.k==='pow'){const k=S.pows[d.i].t;h=`${imgH(ART.power[k],24,20,2)}<div style="flex:1"><h3>${powName(k)}<small>$${powCost(k)}</small></h3><p>${M('pw:'+k).text}</p></div>`;}
+  else{const isB=d.k==='ball',k=isB?S.balls[d.i].t:S.gearO.t,m=M((isB?'ball:':'gear:')+k),n=isB?ballN(k):26;
+    h=`${imgH(isB?ballSrc(k):ART.gear2[k],n,n,2)}<div style="flex:1"><h3>${m.name}<small>$${m.cost}</small></h3><p>${m.text}</p></div>`;}
+  c.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';c.hidden=false;c.style.top=L.hood.y+'px';
+  c.querySelector('.x').addEventListener('click',hideCard);if(!quiet)log('card: '+what(d));}
+function hideCard(){$('card').hidden=true;}
+// ---------- wiring ----------
+document.addEventListener('pointerdown',e=>{if(!$('log').hidden)return;const el=e.target.closest('.pc');if(!el){if(!$('card').hidden&&!e.target.closest('#card'))hideCard();return;}down(e);});
+addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+$('undo').addEventListener('click',()=>{if(!UNDO)return;if(ANIM)ANIM.finish();S=JSON.parse(UNDO);UNDO=null;$('undo').disabled=true;render();log('undo');});
+$('roll').addEventListener('click',()=>{const c=2+S.rerolls;if(S.cash<c){const k=$('cash');k.classList.add('poor');setTimeout(()=>k.classList.remove('poor'),200);log('reroll: not enough cash');return;}
+  S.cash-=c;S.rerolls++;restock();coins(-c);render(true);UNDO=null;$('undo').disabled=true;log('reroll, $'+c);});
+function restock(){const pick=(a,n)=>{const b=[...a],o=[];while(o.length<n)o.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return o;};
+  S.pins=pick(PINK,3).map(t=>({t}));S.pows=pick(POWK,3).map(t=>({t}));S.balls=pick(BALLK,2).map(t=>({t}));S.gearO={t:pick(GEARK,1)[0]};}
+$('next').addEventListener('click',()=>{hideCard();UNDO=null;$('undo').disabled=true;S.cash+=9;S.rerolls=0;S.moves=0;restock();render(true);coins(9);log('Next game tapped: the lab skips the game, pays the same +$9 and restocks the shop');});
+const stageTag=()=>`stage ${LOOK} · bd ${BD?BD+' ('+ART.look[BD][2]+')':'none'}`;
+function lookLabel(){const n=STAGES[(STAGES.indexOf(LOOK)+1)%STAGES.length];$('lookBtn').textContent=`Look: ${LOOK} → ${n}`;}
+$('logBtn').addEventListener('click',()=>{$('logText').value=[`Temperance Lanes · Shop look round 4 · Bright Counter · ${stageTag()} · ${innerWidth}x${innerHeight} (newest first)`,...[...LOG].reverse()].join('\n');lookLabel();$('log').hidden=false;$('why').classList.remove('on');});
+// the look cycler: rec → night → computer → arrival, live; the URL keeps it for a reload
+$('lookBtn').addEventListener('click',()=>{LOOK=STAGES[(STAGES.indexOf(LOOK)+1)%STAGES.length];setStage();
+  try{const u=new URL(location.href);u.searchParams.set('look',LOOK);history.replaceState(null,'',u);}catch(e){}
+  renderAll();log('look → '+LOOK);$('logBtn').click();});
+$('done').addEventListener('click',()=>$('log').hidden=true);
+$('copy').addEventListener('click',()=>{const t=$('logText');t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy log',1200);});
+$('pick').addEventListener('click',()=>{log('PICK: Bright Counter · '+stageTag());$('logBtn').click();});
+$('notThis').addEventListener('click',()=>$('why').classList.toggle('on'));
+$('why').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;log('NOT THIS: Bright Counter, '+b.textContent+' · '+stageTag());$('why').classList.remove('on');$('logBtn').click();});
+$('reset').addEventListener('click',()=>{fresh();UNDO=null;$('undo').disabled=true;render();log('start over');$('log').hidden=true;});
+let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(D&&D.on)return;renderAll();},60);});
+fresh();
+window.__sf={get S(){return S},set S(v){S=v;},render:()=>render(),pinArtSrc:(t,pw)=>pinSrc(t,pw),held:()=>HELD,spots:()=>SP,target:()=>D&&D.tgt?{kind:D.tgt.kind,i:D.tgt.i,slot:D.tgt.slot,label:D.tgt.label,bad:D.tgt.bad||null,el:LBL}:null,t:T,get L(){return L},lift:LIFT,pm:PM,label:LBL,get FLOOR(){return FL},ready:false};
+preload().then(()=>{renderAll();__sf.ready=true;log(`open ${innerWidth}x${innerHeight} · ${stageTag()} · lift ${LIFT}`);});
+</script>
+</body>
+</html>
