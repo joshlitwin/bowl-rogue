@@ -2,9 +2,11 @@
 // plus the look checks: all 12 ?bd= backdrops, the window at x2, pins composed exactly as the game's pinCanvas() draws them.
 // Not an iPhone: real touch was not tested.
 // usage (from the repo root): node labs/shop-look-big-window/test.js [outdir]
+//   default: the page's grid 2 (H40 pins at x2, a 2 px room). GRID=3 runs it on ?grid=3 (round 4 as it was: H24 pins at x3, a 3 px room)
 const fs=require('fs'),path=require('path');
 const puppeteer=require('/opt/npm-tools/node_modules/puppeteer');
 const PAGE=path.join(__dirname,'index.html'),OUT=path.resolve(process.argv[2]||'/tmp/big-window/test');
+const GRID=process.env.GRID==='3'?3:2,PIN=GRID===3?{h:24,nw:14,nh:29,s:3}:{h:40,nw:18,nh:46,s:2};   // the pin sprite the page should draw
 const F='/home/claude/fonts/node_modules/@fontsource';const b64=f=>fs.readFileSync(f).toString('base64');
 const CSS=`@font-face{font-family:"Fugaz One";src:url(data:font/woff2;base64,${b64(F+'/fugaz-one/files/fugaz-one-latin-400-normal.woff2')}) format("woff2")}`+
   [400,500,700].map(w=>`@font-face{font-family:"Jost";font-weight:${w};src:url(data:font/woff2;base64,${b64(F+`/jost/files/jost-latin-${w}-normal.woff2`)}) format("woff2")}`).join('');
@@ -15,6 +17,7 @@ async function open(br,w,h,q=''){const p=await br.newPage();
   await p.setViewport({width:w,height:h,deviceScaleFactor:3,hasTouch:true,isMobile:true});
   await p.setRequestInterception(true);p.on('request',r=>/^https?:/.test(r.url())?r.respond({status:404,body:''}):r.continue());
   const errs=[];p.on('pageerror',e=>errs.push(e.message));p.errs=errs;
+  if(GRID===3)q+=(q?'&':'?')+'grid=3';
   await p.goto('file://'+PAGE+q,{waitUntil:'load'});await p.addStyleTag({content:CSS});await p.evaluate(()=>document.fonts.ready);await sleep(300);
   await p.evaluate(()=>localStorage.clear());
   // counters for layout reads inside pointermove
@@ -29,7 +32,7 @@ async function L(p){return p.evaluate(()=>{const l=__sf.L;return JSON.parse(JSON
 async function center(p,sel){return p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,l:r.left,t:r.top,w:r.width,h:r.height};},sel);}
 // sample the held piece: hotspot error, easing, whole px, transforms, filters
 async function sample(p,px,py){return p.evaluate((px,py)=>{const h=__sf.held();if(!h)return null;const r=h.getBoundingClientRect(),cs=getComputedStyle(h);
-  const pin=h.naturalHeight===29,hx=r.left+r.width/2,hy=pin?r.bottom:r.top+r.height/2;
+  const pin=h.naturalHeight===29||h.naturalHeight===46,hx=r.left+r.width/2,hy=pin?r.bottom:r.top+r.height/2;
   let rot=false;for(let e=h;e&&e!==document.body;e=e.parentElement){const m=new DOMMatrix(getComputedStyle(e).transform);if(Math.abs(m.b)>1e-6||Math.abs(m.c)>1e-6||Math.abs(m.a-1)>1e-6||Math.abs(m.d-1)>1e-6)rot=true;}
   const sh=document.getElementById('hsh'),shf=sh?getComputedStyle(sh).filter:'none';
   return{err:Math.hypot(hx-px,hy-(py-__sf.lift)),td:cs.transitionDuration,an:h.getAnimations().length,whole:Math.abs(r.left-Math.round(r.left))<.01&&Math.abs(r.top-Math.round(r.top))<.01,rot,filter:cs.filter,shf,
@@ -52,8 +55,8 @@ async function checkSprites(p,tag){const sp=await sprites(p);
   note('3 whole-number scales',!bs.length,`${tag}: ${sp.length} sprites, bad ${bs.map(s=>s.id+' '+s.sx.toFixed(3)).join(', ')||'none'}`);
   note('4 whole px at rest',!bp.length,`${tag}: bad ${bp.map(s=>s.id+' @'+s.l+','+s.t).join(', ')||'none'}`);
   note('7 no filters',!bf.length,`${tag}: ${bf.length} with filters`);
-  const pins=sp.filter(s=>s.nh===29),small=sp.filter(s=>[20,21,25,26,33].includes(s.nh));
-  note('17 readable sizes',pins.every(s=>s.h>=87)&&small.every(s=>Math.min(s.w,s.h)>=40),`${tag}: smallest pin ${Math.min(...pins.map(s=>s.h))} px, smallest ring/ball/gear side ${Math.min(...small.map(s=>Math.min(s.w,s.h)))} px`);
+  const pins=sp.filter(s=>s.nh===PIN.nh),small=sp.filter(s=>[20,21,25,26,30,33].includes(s.nh));
+  note('17 readable sizes',pins.length>0&&pins.every(s=>s.h>=87&&Math.abs(s.sx-PIN.s)<.001)&&small.every(s=>Math.min(s.w,s.h)>=40),`${tag}: smallest pin ${Math.min(...pins.map(s=>s.h))} px, smallest ring/ball/gear side ${Math.min(...small.map(s=>Math.min(s.w,s.h)))} px`);
   return sp;}
 async function shot(p,name){await p.screenshot({path:path.join(OUT,name)});}
 async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);const l=await L(p);
@@ -93,7 +96,7 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
   await frame(p);await shot(p,`landed-place-${tag}.png`);
   // 18: same sprite in hand and rack
   const r18=await p.evaluate(()=>{const im=document.querySelector('.pc[data-k="rack"][data-i="2"] img');const r=im.getBoundingClientRect();return{nw:im.naturalWidth,nh:im.naturalHeight,s:r.width/im.naturalWidth};});
-  note('18 same pin in hand and rack',r18.nw===14&&r18.nh===29&&r18.s===3&&S[S.length-1].nat[0]===14&&S[S.length-1].sc[0]===3,`${tag}: held ${S[S.length-1].nat.join('x')} x${S[S.length-1].sc[0]}, rack ${r18.nw}x${r18.nh} x${r18.s}`);
+  note('18 same pin in hand and rack',r18.nw===PIN.nw&&r18.nh===PIN.nh&&r18.s===PIN.s&&S[S.length-1].nat[0]===PIN.nw&&S[S.length-1].nat[1]===PIN.nh&&S[S.length-1].sc[0]===PIN.s,`${tag}: held ${S[S.length-1].nat.join('x')} x${S[S.length-1].sc[0]}, rack ${r18.nw}x${r18.nh} x${r18.s}`);
   await checkSprites(p,tag+' after Place');
   // 15: undo after Place, and still enabled 10 s later (only at 390x700, it takes 10 s)
   if(w===390){await sleep(10000);}
@@ -207,8 +210,8 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
   if(p.errs.length)note('page errors',false,p.errs.join(' | '));
   await p.close();
   // ?look=night: floor colours from FLOORS.night
-  p=await open(br,w,h,'?look=night&lift=48');const nl=await p.evaluate(()=>{const l=__sf.L,cv=document.getElementById('bg'),q=cv.getContext('2d');const cols=new Set();
-    for(let y=Math.round(l.deck.y/3)+4;y<Math.round((l.deck.y+l.deck.h)/3)-2;y+=5)for(let x=Math.round((l.deck.x+l.gut)/3);x<Math.round((l.deck.x+l.deck.w-l.gut)/3);x+=3){const d=q.getImageData(x,y,1,1).data;cols.add('#'+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''));}
+  p=await open(br,w,h,'?look=night&lift=48');const nl=await p.evaluate(()=>{const l=__sf.L,U=__sf.grid,A=v=>Math.round((v-l.ox)/U),cv=document.getElementById('bg'),q=cv.getContext('2d');const cols=new Set();
+    for(let y=A(l.deck.y)+4;y<A(l.deck.y+l.deck.h)-2;y+=5)for(let x=A(l.deck.x+l.gut);x<A(l.deck.x+l.deck.w-l.gut);x+=3){const d=q.getImageData(x,y,1,1).data;cols.add('#'+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''));}
     return{cols:[...cols],lift:__sf.lift,stage:document.body.dataset.stage};});
   const nightF=['#2a3470','#0c1030','#10153a','#1c2458','#05071a'];
   note('20 game look',nl.stage==='night'&&nl.cols.every(c=>nightF.includes(c))&&nl.lift===48,`${tag} ?look=night: deck colours ${nl.cols.join(' ')}; ?lift=48 → ${nl.lift}`);
@@ -218,18 +221,21 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
     const r=await p.evaluate(()=>{const wn=document.getElementById('win'),r=wn.getBoundingClientRect(),cs=getComputedStyle(document.body),lk=ART.look[__sf.BD];
       return{bd:__sf.BD,stage:document.body.dataset.stage||'rec',theme:lk[3],sx:r.width/wn.width,sy:r.height/wn.height,x:r.left,y:r.top,cols:wn.width,sign:document.getElementById('sign').textContent,name:lk[2],
         bg:cs.getPropertyValue('--disp-bg').trim(),want:lk[4][4],scroll:document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth};});
+    const al=await p.evaluate(()=>{const l=__sf.L,U=__sf.grid;return [l.win.x,l.win.y,l.win.x+l.win.w].every(v=>((v-l.ox)%U+U)%U===0)||U===3;});
+    note('23 window on the scene grid',al,`${tag} ?bd=${bd}: window ${al?'on':'OFF'} the ${GRID} px grid`);
     note('21 backdrops',r.bd===bd&&r.stage===r.theme&&r.sx===2&&r.sy===2&&Number.isInteger(r.x)&&Number.isInteger(r.y)&&r.sign===r.name&&r.bg===r.want&&r.scroll&&!p.errs.length,
       `${tag} ?bd=${bd}: stage ${r.stage}, window ${r.cols} cols x${r.sx} at ${r.x},${r.y}, sign "${r.sign}", disp ${r.bg}${p.errs.length?' ERR '+p.errs.join('|'):''}`);
     await checkSprites(p,tag+' ?bd='+bd);await p.close();}
   // pins: the sync composer gives the same pixels as the helpers' pinCanvas(), bare and with 1 to 3 powers
   p=await open(br,w,h);const pc=await p.evaluate(async()=>{const cases=[['plain',[]],['runner',['quick','head','spark']],['glass',['bomb']],['crown',['slow','shield']],['furnace',['toll','tap','pull']],['twin',['rent','lantern','spark']]];let bad=[];
-    for(const [t,pw] of cases){const a=await pinCanvas(24,t,pw),im=new Image();im.src=__sf.pinArtSrc(t,pw);await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
-      const A=a.getContext('2d').getImageData(0,0,a.width,a.height).data,B=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])n++;if(n||a.width!==14||a.height!==29)bad.push(t+'|'+pw+' '+n);}
+    for(const [t,pw] of cases){const a=await pinCanvas(__sf.pin.h,t,pw),im=new Image();im.src=__sf.pinArtSrc(t,pw);await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
+      const A=a.getContext('2d').getImageData(0,0,a.width,a.height).data,B=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])n++;if(n||a.width!==__sf.pin.nat[0]||a.height!==__sf.pin.nat[1])bad.push(t+'|'+pw+' '+n);}
     return{n:cases.length,bad};});
-  note('22 pin art',!pc.bad.length,`${tag}: ${pc.n} pins (0 to 3 powers) identical to pinCanvas(24,…): ${pc.bad.join(', ')||'all'}`);await p.close();}
+  note('22 pin art',!pc.bad.length,`${tag}: ${pc.n} pins (0 to 3 powers) identical to pinCanvas(${PIN.h},…): ${pc.bad.join(', ')||'all'}`);await p.close();}
 (async()=>{const br=await puppeteer.launch({headless:'new',executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
   for(const [w,h] of [[390,700],[360,600]])try{await runSize(br,w,h);}catch(e){note('test error',false,`${w}x${h}: ${e.message.split('\n')[0]}`);}
   await br.close();
+  console.log(`grid ${GRID}: pins H${PIN.h} at x${PIN.s}`);
   const keys=Object.keys(R).sort((a,b)=>parseInt(a)-parseInt(b));
   for(const k of keys){const all=R[k].every(r=>r.ok);console.log(`${all?'PASS':'FAIL'}  ${k}`);for(const r of R[k])console.log(`      ${r.ok?'ok  ':'FAIL'} ${r.v}`);}
 })().catch(e=>{console.error(e);process.exit(1);});

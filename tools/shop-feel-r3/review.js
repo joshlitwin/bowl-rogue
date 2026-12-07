@@ -5,6 +5,8 @@
 //   env FONTS (default /home/claude/fonts/node_modules/@fontsource), SIZES (default 390x700,360x600), ONLY (comma list of sections)
 // Writes <outdir>/results.json and screenshots; prints a summary. Real touch on an iPhone is not covered by this.
 const fs=require('fs'),path=require('path');
+// the pin sprite a page may use, as [natural w, natural h, scale]: the game's H24 at x3 (rounds 3-4) or its H40 at x2 (the game's own 2 px grid, round 4 ?grid=2, Josh 7 Dec)
+const PINSPR=[[14,29,3],[18,46,2]];
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const PAGE=path.resolve(process.argv[2]);
 const SLUG=path.basename(path.dirname(PAGE)).replace(/^shop-feel-/,'');
@@ -291,7 +293,7 @@ async function review(w,h){const p=await open(w,h),RS={size:`${w}x${h}`,items:{}
     RS.m2settle=sres.rec.filter(r=>r.an||!/^0s/.test(r.td)).length;
     const af=sres.after;
     RS.landJump=af&&sres.last?{dx:af.x-sres.last.x,dy:af.y-sres.last.y}:null;
-    I[18]={pass:!!(heldNat&&af&&heldNat[0]===14&&heldNat[1]===29&&af.nw===14&&af.nh===29&&Math.abs(heldNat[2]-3)<.001&&Math.abs(af.w/af.nw-3)<.001),v:`held ${heldNat&&heldNat.join('x')} (natural w x h x scale), rack after landing ${af?af.nw+'x'+af.nh+' x'+(af.w/af.nw):'?'}; landing jump ${RS.landJump?RS.landJump.dx+','+RS.landJump.dy:'?'} px`};
+    I[18]={pass:!!(heldNat&&af&&(PINSPR.some(([w,h,k])=>heldNat[0]===w&&heldNat[1]===h&&Math.abs(heldNat[2]-k)<.001))&&af.nw===heldNat[0]&&af.nh===heldNat[1]&&Math.abs(af.w/af.nw-heldNat[2])<.001),v:`held ${heldNat&&heldNat.join('x')} (natural w x h x scale), rack after landing ${af?af.nw+'x'+af.nh+' x'+(af.w/af.nw):'?'}; landing jump ${RS.landJump?RS.landJump.dx+','+RS.landJump.dy:'?'} px`};
     await sleep(400);
     RS.afterPlace=await audit('after Place');RS.consPlace=await consistent(p);
     RS.logPlace=(await logLines(p)).slice(log0);
@@ -490,7 +492,7 @@ async function review(w,h){const p=await open(w,h),RS={size:`${w}x${h}`,items:{}
     const dl=(lv||'').split('\n').filter(l=>/drag/.test(l));P.logDragLines=dl.slice(0,6);}
 
   // ----- 16 summary, 17 sizes -----
-  const pinSpr=spr.filter(s=>s.nw===14&&s.nh===29),other=spr.filter(s=>(s.nw===24&&s.nh===20)||(s.nw===21&&s.nh===21)||(s.nw===26&&s.nh===26));
+  const pinSpr=spr.filter(s=>(s.nw===14&&s.nh===29)||(s.nw===18&&s.nh===46)),other=spr.filter(s=>(s.nw===24&&s.nh===20)||(s.nw===36&&s.nh===30)||(s.nw===21&&s.nh===21)||(s.nw===26&&s.nh===26));
   const prices=texts.filter(t=>/\$\d/.test(t.t)),minPrice=prices.length?Math.min(...prices.map(t=>t.fs)):null,minText=texts.length?Math.min(...texts.map(t=>t.fs)):null;
   const kindsWithLabel=kinds.filter(k=>k.labelRect);const lblFs=await p.evaluate(()=>{const L=__ad.label;return null;});
   RS.sizes={minPin:pinSpr.length?Math.min(...pinSpr.map(s=>s.h)):null,minOther:other.length?Math.min(...other.map(s=>Math.min(s.w,s.h))):null,minPrice,minText,smallText:texts.filter(t=>t.fs<13).map(t=>`"${t.t}" ${t.fs}px`)};

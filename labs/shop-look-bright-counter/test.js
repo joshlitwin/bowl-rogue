@@ -2,6 +2,7 @@
 // Chrome with CDP touch events, plus round 4's art checks (game sprites, 0-3 bands, x2 balls and gear).
 // Not an iPhone: real touch was not tested.
 // usage (from the repo root): node labs/shop-look-bright-counter/test.js [outdir]
+//   env GRID=3 runs it on ?grid=3 (round 4's 3 px page: H24 pins x3, tokens x3 / x2); the default is the game's 2 px grid (H40 pins x2, tokens x2)
 const fs=require('fs'),path=require('path');
 const puppeteer=require('/opt/npm-tools/node_modules/puppeteer');
 const PAGE=path.join(__dirname,'index.html'),OUT=path.resolve(process.argv[2]||'/tmp/bright-counter/test');
@@ -9,13 +10,16 @@ const F='/home/claude/fonts/node_modules/@fontsource';const b64=f=>fs.readFileSy
 const CSS=`@font-face{font-family:"Fugaz One";src:url(data:font/woff2;base64,${b64(F+'/fugaz-one/files/fugaz-one-latin-400-normal.woff2')}) format("woff2")}`+
   [400,500,700].map(w=>`@font-face{font-family:"Jost";font-weight:${w};src:url(data:font/woff2;base64,${b64(F+`/jost/files/jost-latin-${w}-normal.woff2`)}) format("woff2")}`).join('');
 fs.mkdirSync(OUT,{recursive:true});
+const GRID=process.env.GRID==='3'?3:2,GQ=GRID===3?'grid=3':'';
+// the pin sprite: natural w, h and scale
+const PIN=GRID===3?{w:14,h:29,s:3,H:24}:{w:18,h:46,s:2,H:40};
 const R={};const note=(k,ok,v)=>{(R[k]=R[k]||[]).push({ok,v});};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function open(br,w,h,q=''){const p=await br.newPage();
   await p.setViewport({width:w,height:h,deviceScaleFactor:3,hasTouch:true,isMobile:true});
   await p.setRequestInterception(true);p.on('request',r=>/^https?:/.test(r.url())?r.respond({status:404,body:''}):r.continue());
   const errs=[];p.on('pageerror',e=>errs.push(e.message));p.errs=errs;
-  await p.goto('file://'+PAGE+q,{waitUntil:'load'});await p.addStyleTag({content:CSS});await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>window.__sf&&__sf.ready);await sleep(300);
+  q=GQ?(q?q+'&'+GQ:'?'+GQ):q;await p.goto('file://'+PAGE+q,{waitUntil:'load'});await p.addStyleTag({content:CSS});await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>window.__sf&&__sf.ready);await sleep(300);
   await p.evaluate(()=>localStorage.clear());
   // counters for layout reads inside pointermove
   await p.evaluate(()=>{window.__c={in:false,bcr:0,gcs:0,pm:0,pmMax:0,t0:0};const B=Element.prototype.getBoundingClientRect,G=window.getComputedStyle;
@@ -29,7 +33,7 @@ async function L(p){return p.evaluate(()=>{const l=__sf.L;return JSON.parse(JSON
 async function center(p,sel){return p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,l:r.left,t:r.top,w:r.width,h:r.height};},sel);}
 // sample the held piece: hotspot error, easing, whole px, transforms, filters
 async function sample(p,px,py){return p.evaluate((px,py)=>{const h=__sf.held();if(!h)return null;const r=h.getBoundingClientRect(),cs=getComputedStyle(h);
-  const pin=h.naturalHeight===29,hx=r.left+r.width/2,hy=pin?r.bottom:r.top+r.height/2;
+  const pin=h.naturalHeight===29||h.naturalHeight===46,hx=r.left+r.width/2,hy=pin?r.bottom:r.top+r.height/2;
   let rot=false;for(let e=h;e&&e!==document.body;e=e.parentElement){const m=new DOMMatrix(getComputedStyle(e).transform);if(Math.abs(m.b)>1e-6||Math.abs(m.c)>1e-6||Math.abs(m.a-1)>1e-6||Math.abs(m.d-1)>1e-6)rot=true;}
   const sh=document.getElementById('hsh'),shf=sh?getComputedStyle(sh).filter:'none';
   return{err:Math.hypot(hx-px,hy-(py-__sf.lift)),td:cs.transitionDuration,an:h.getAnimations().length,whole:Math.abs(r.left-Math.round(r.left))<.01&&Math.abs(r.top-Math.round(r.top))<.01,rot,filter:cs.filter,shf,
@@ -52,21 +56,23 @@ async function checkSprites(p,tag){const sp=await sprites(p);
   note('3 whole-number scales',!bs.length,`${tag}: ${sp.length} sprites, bad ${bs.map(s=>s.id+' '+s.sx.toFixed(3)).join(', ')||'none'}`);
   note('4 whole px at rest',!bp.length,`${tag}: bad ${bp.map(s=>s.id+' @'+s.l+','+s.t).join(', ')||'none'}`);
   note('7 no filters',!bf.length,`${tag}: ${bf.length} with filters`);
-  const pins=sp.filter(s=>s.nh===29),small=sp.filter(s=>[20,21,25,26,33].includes(s.nh));
-  note('17 readable sizes',pins.every(s=>s.h>=87)&&small.every(s=>Math.min(s.w,s.h)>=40),`${tag}: smallest pin ${Math.min(...pins.map(s=>s.h))} px, smallest ring/ball/gear side ${Math.min(...small.map(s=>Math.min(s.w,s.h)))} px`);
+  const pins=sp.filter(s=>s.nh===29||s.nh===46),small=sp.filter(s=>[20,21,25,26,30,33].includes(s.nh));
+  note('17 readable sizes',pins.length>0&&pins.every(s=>s.h>=87)&&small.every(s=>Math.min(s.w,s.h)>=40),`${tag}: smallest pin ${Math.min(...pins.map(s=>s.h))} px, smallest ring/ball/gear side ${Math.min(...small.map(s=>Math.min(s.w,s.h)))} px`);
   return sp;}
 async function shot(p,name){await p.screenshot({path:path.join(OUT,name)});}
 async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);const l=await L(p);
   const spot=i=>l.spots[i],band=i=>({x:l.spots[i].x,y:l.spots[i].y-48});
   const fin=pt=>({x:pt.x,y:pt.y+__LIFT});const __LIFT=36;
   await checkSprites(p,tag+' at rest');
-  // round 4 art: pinSrc (sync) draws exactly what art-helpers' pinCanvas draws, 0 to 3 bands; balls and gear at x2; tokens x3 (x2 short)
-  const art=await p.evaluate(async()=>{const px=async u=>{const i=await imgOf(u),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const q=c.getContext('2d');q.drawImage(i,0,0);return q.getImageData(0,0,c.width,c.height).data;};
+  // round 4 art: pinSrc (sync) draws exactly what art-helpers' pinCanvas draws, 0 to 3 bands; every pin H40 at x2 (grid 3: H24 at x3); balls and gear
+  // at x2; tokens power2 at x2 (power x2 on a short phone; grid 3: power x3, x2 short)
+  const art=await p.evaluate(async H=>{const px=async u=>{const i=await imgOf(u),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const q=c.getContext('2d');q.drawImage(i,0,0);return q.getImageData(0,0,c.width,c.height).data;};
     const combos=[['plain',[]],['runner',['quick','head','spark']],['glass',['shield','bomb']],['twin',['rent']],['burner',['lantern','slow','toll']]];let bad=0;
-    for(const [t,pw] of combos){const a=await px(pinSrc(t,pw)),cv=await pinCanvas(24,t,pw),b=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;if(a.length!==b.length){bad++;continue;}for(let i=0;i<a.length;i++)if(a[i]!==b[i]){bad++;break;}}
+    for(const [t,pw] of combos){const a=await px(pinSrc(t,pw)),cv=await pinCanvas(H,t,pw),b=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;if(a.length!==b.length){bad++;continue;}for(let i=0;i<a.length;i++)if(a[i]!==b[i]){bad++;break;}}
     const sc=sel=>[...document.querySelectorAll(sel)].map(e=>e.getBoundingClientRect().width/e.naturalWidth);
-    return{bad,n:combos.length,balls:sc('.pc[data-k="ball"] img'),gear:sc('.pc[data-k="gear"] img'),pows:sc('.pc[data-k="pow"] img'),ballN:[...document.querySelectorAll('.pc[data-k="ball"] img')].map(e=>e.naturalWidth)};});
-  note('21 game art',art.bad===0&&art.balls.every(s=>s===2)&&art.gear.every(s=>s===2)&&art.pows.every(s=>s===(h<660?2:3)),`${tag}: pin sprites equal to pinCanvas ${art.n-art.bad}/${art.n}; balls ${art.ballN.join(',')} natural at x${art.balls.join(',')}; gear x${art.gear}; tokens x${art.pows[0]}`);
+    return{bad,n:combos.length,nat:[...document.querySelectorAll('.pc[data-k="pin"] img,.pc[data-k="rack"] img')].map(e=>e.naturalWidth+'x'+e.naturalHeight+'x'+e.getBoundingClientRect().width/e.naturalWidth),balls:sc('.pc[data-k="ball"] img'),gear:sc('.pc[data-k="gear"] img'),pows:sc('.pc[data-k="pow"] img'),ballN:[...document.querySelectorAll('.pc[data-k="ball"] img')].map(e=>e.naturalWidth),powN:[...document.querySelectorAll('.pc[data-k="pow"] img')].map(e=>e.naturalWidth)};},PIN.H);
+  const pinOK=art.nat.every(v=>v===`${PIN.w}x${PIN.h}x${PIN.s}`);
+  note('21 game art',art.bad===0&&pinOK&&art.balls.every(s=>s===2)&&art.gear.every(s=>s===2)&&art.pows.every(s=>s===(GRID===2||h<660?2:3))&&art.powN.every(n=>n===(GRID===3||h<660?24:36)),`${tag}: pin sprites equal to pinCanvas(${PIN.H}) ${art.n-art.bad}/${art.n}, all ${pinOK?PIN.w+'x'+PIN.h+' x'+PIN.s:'NOT '+PIN.w+'x'+PIN.h+' x'+PIN.s+': '+[...new Set(art.nat)].join(' ')}; balls ${art.ballN.join(',')} natural at x${art.balls.join(',')}; gear x${art.gear}; tokens ${art.powN[0]} wide x${art.pows[0]}`);
   // fonts and scroll at rest
   const sc0=await p.evaluate(()=>[document.documentElement.scrollHeight,innerHeight,document.documentElement.scrollWidth,innerWidth]);
   note('16 no scrolling',sc0[0]<=sc0[1]&&sc0[2]<=sc0[3],`${tag} at rest ${sc0.join('/')}`);
@@ -100,7 +106,7 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
   await frame(p);await shot(p,`landed-place-${tag}.png`);
   // 18: same sprite in hand and rack
   const r18=await p.evaluate(()=>{const im=document.querySelector('.pc[data-k="rack"][data-i="2"] img');const r=im.getBoundingClientRect();return{nw:im.naturalWidth,nh:im.naturalHeight,s:r.width/im.naturalWidth};});
-  note('18 same pin in hand and rack',r18.nw===14&&r18.nh===29&&r18.s===3&&S[S.length-1].nat[0]===14&&S[S.length-1].sc[0]===3,`${tag}: held ${S[S.length-1].nat.join('x')} x${S[S.length-1].sc[0]}, rack ${r18.nw}x${r18.nh} x${r18.s}`);
+  note('18 same pin in hand and rack',r18.nw===PIN.w&&r18.nh===PIN.h&&r18.s===PIN.s&&S[S.length-1].nat[0]===PIN.w&&S[S.length-1].nat[1]===PIN.h&&S[S.length-1].sc[0]===PIN.s,`${tag}: held ${S[S.length-1].nat.join('x')} x${S[S.length-1].sc[0]}, rack ${r18.nw}x${r18.nh} x${r18.s}`);
   await checkSprites(p,tag+' after Place');
   // 15: undo after Place, and still enabled 10 s later (only at 390x700, it takes 10 s)
   if(w===390){await sleep(10000);}
@@ -215,7 +221,7 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
   await p.close();
   // ?look=night: floor colours from FLOORS.night
   p=await open(br,w,h,'?look=night&lift=48');const nl=await p.evaluate(()=>{const l=__sf.L,cv=document.getElementById('bg'),q=cv.getContext('2d');const cols=new Set();
-    for(let y=Math.round(l.deck.y/3)+4;y<Math.round((l.deck.y+l.deck.h)/3)-2;y+=5)for(let x=4;x<cv.width-4;x+=3){const d=q.getImageData(x,y,1,1).data;cols.add('#'+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''));}
+    const u=innerWidth/cv.width>2.5?3:2,b=u===3?2:3;for(let y=Math.round(l.deck.y/u)+b+2;y<Math.round((l.deck.y+l.deck.h)/u)-b;y+=5)for(let x=b+2;x<cv.width-b-2;x+=3){const d=q.getImageData(x,y,1,1).data;cols.add('#'+[...d].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join(''));}
     return{cols:[...cols],lift:__sf.lift,stage:document.body.dataset.stage};});
   const nightF=['#2a3470','#0c1030','#10153a','#1c2458','#05071a'];
   note('20 game look',nl.stage==='night'&&nl.cols.every(c=>nightF.includes(c))&&nl.lift===48,`${tag} ?look=night: deck colours ${nl.cols.join(' ')}; ?lift=48 → ${nl.lift}`);
