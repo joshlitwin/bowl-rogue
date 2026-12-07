@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shop lookbook · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Shop lookbook (7 December 2026): how other games and alleys display a shop, four directions for ours, and Yes / Maybe / No picks.
+   A report, so it scrolls. Built from labs/shop-lookbook/lookbook.tpl.html by build.js (research JSON + the game's own art). */
+:root{--ink:#1d100a;--panel:#3a2016;--panel2:#4a2a1c;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--tag:#d83a2a;--coin:#ffd866;--paper:#f3e2b8;--paper-ink:#2a160e;
+  --blue:#4cc4f0;--green:#58a878;--wood:#c98f52;--body:"Jost",sans-serif;--display:"Fugaz One","Jost",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--chalk);font:400 16px/1.45 var(--body);font-synthesis:none;padding-bottom:84px}
+a{color:var(--coin)}
+button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+main{max-width:1240px;margin:0 auto;padding:0 14px}
+.hero{padding:22px 0 8px}
+.hero .kick{margin:0;font:500 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+h1{margin:6px 0 6px;font:400 34px/1.1 var(--display);letter-spacing:.01em}
+.lede{margin:0;max-width:44rem;color:var(--dim)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.jump a,.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;border:2px solid var(--panel2);background:var(--panel);color:var(--chalk);text-decoration:none;font:500 14px var(--body)}
+.jump a:hover,.chip:hover{border-color:var(--accent)}
+section{padding-top:26px}
+h2{margin:0 0 4px;font:400 26px/1.15 var(--display)}
+.sub{margin:0 0 14px;color:var(--dim);max-width:46rem}
+/* findings */
+.finds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.finds li{background:var(--panel);border:2px solid #120a06;border-radius:10px;padding:12px 14px 12px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.05);counter-increment:f}
+.finds{counter-reset:f}
+.finds h3{margin:0 0 4px;font:400 17px/1.25 var(--display);display:flex;gap:8px}
+.finds h3::before{content:counter(f);flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:var(--accent);color:var(--ink);font:500 13px/1 var(--body);margin-top:1px}
+.finds p{margin:0 0 8px;color:var(--dim);font-size:15px}
+.ev{display:flex;flex-wrap:wrap;gap:5px}
+.ev a,.from a{display:inline-block;padding:2px 8px 3px;border-radius:5px;background:var(--ink);border:1px solid var(--panel2);color:var(--chalk);text-decoration:none;font:500 13px/1.3 var(--body)}
+.ev a:hover,.from a:hover{border-color:var(--accent);color:var(--coin)}
+/* directions */
+.dirs{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media (min-width:920px){.dirs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dir{min-width:0;background:var(--panel);border:2px solid #120a06;border-radius:12px;padding:14px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.05);display:flex;flex-direction:column;gap:10px;scroll-margin-top:12px}
+.dir h3{margin:0;font:400 22px/1.15 var(--display)}
+.dir .intent{margin:0;color:var(--chalk)}
+.mockwrap{position:relative;width:390px;height:700px;margin:0 auto;flex:none;align-self:center}
+.mockwrap>.mock{transform-origin:0 0}
+.looks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.looks button{min-height:34px;padding:0 10px;border-radius:7px;border:2px solid var(--panel2);background:var(--ink);font:500 13px var(--body);color:var(--dim)}
+.looks button.on{border-color:var(--accent);color:var(--chalk)}
+.facets{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px}
+.facets dt{font:500 12px/1.9 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.facets dd{margin:0}
+.from{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.from span{font:500 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:3px}
+/* picks */
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick>button{flex:1 1 0;min-width:64px;min-height:40px;border-radius:8px;border:2px solid var(--dim);background:transparent;font:400 15px var(--display);color:var(--chalk)}
+.pick>button[data-v=yes].on{background:var(--green);border-color:var(--green);color:#0d1f14}
+.pick>button[data-v=maybe].on{background:var(--coin);border-color:var(--coin);color:var(--paper-ink)}
+.pick>button[data-v=no].on{background:var(--tag);border-color:var(--tag);color:#fff8e8}
+.pick .why{display:none;flex-basis:100%;flex-wrap:wrap;gap:5px}
+.pick.no .why{display:flex}
+.pick .why button{min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--panel2);background:var(--ink);font:500 13px var(--body);color:var(--dim)}
+.pick .why button.on{border-color:var(--tag);color:var(--chalk);background:#4a1a12}
+/* lookbook */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.filters button{min-height:38px;padding:0 12px;border-radius:8px;border:2px solid var(--panel2);background:var(--panel);font:500 14px var(--body)}
+.filters button b{font-weight:500;color:var(--dim);margin-left:6px}
+.filters button.on{border-color:var(--accent);background:var(--accent);color:var(--ink)}.filters button.on b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 4px;font-size:13px;color:var(--dim)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid #120a06}
+.grp{padding-top:14px}
+.grp>h3{margin:0 0 10px;font:400 21px var(--display);display:flex;align-items:baseline;gap:8px}
+.grp>h3 small{font:500 14px var(--body);color:var(--dim)}
+.grp[hidden]{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--panel);border:2px solid #120a06;border-radius:10px;padding:12px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.05);display:flex;flex-direction:column;gap:8px;scroll-margin-top:12px;min-width:0}
+.card.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,30%{border-color:var(--coin);box-shadow:0 0 0 3px var(--coin)}100%{}}
+.card .kind{margin:0;font:500 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.card h4{margin:0;font:400 18px/1.2 var(--display)}
+.card .src{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
+.card .model{margin:0;font-size:14px}.card .model b{font:500 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:6px}
+.sk{margin:0;background:var(--ink);border-radius:8px;padding:8px 8px 4px;display:flex;flex-direction:column;align-items:center}
+.sk svg{display:block;width:100%;height:auto}
+.sk.portrait svg{width:72%;max-width:260px}
+.sk figcaption{font:500 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:#8a6a4a;margin-top:3px}
+.card dl{margin:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.42}
+.card dt{font:500 11px/1 var(--body);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:-3px}
+.card dd{margin:0}
+.card dd.take{color:var(--coin)}
+.card dd.watch{color:#e9b39a}
+.links{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13.5px}
+.links a{text-decoration:none;border-bottom:1px solid rgba(255,216,102,.35)}
+.links a::after{content:" \2197";font-size:11px}
+.card .pick{margin-top:auto;padding-top:4px}
+/* the sticky bar */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);border-top:2px solid #120a06;box-shadow:0 -4px 12px rgba(0,0,0,.4);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+#bar .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#counts{flex:1;display:flex;flex-wrap:wrap;gap:4px 12px;font:500 15px var(--body);font-variant-numeric:tabular-nums}
+#counts span{white-space:nowrap}#counts i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#counts .left{color:var(--dim)}
+#copy{flex:none;min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:var(--ink);font:400 16px var(--display);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:60;background:var(--ink);border:2px solid var(--chalk);border-radius:8px;padding:8px 14px;font:500 14px var(--body);pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.on{opacity:1}
+#copybox{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:12px}
+#copybox[hidden]{display:none}
+#copybox .box{width:min(520px,96vw);background:var(--panel);border:3px solid #120a06;border-radius:10px;padding:12px}
+#copybox p{margin:0 0 8px;color:var(--dim);font-size:14px}
+#copybox textarea{width:100%;height:46vh;background:var(--ink);color:var(--chalk);border:0;border-radius:6px;font:12px/1.4 ui-monospace,monospace;padding:8px}
+#copybox button{margin-top:8px;min-height:40px;width:100%;border-radius:8px;border:2px solid var(--dim);background:transparent;font:400 15px var(--display)}
+footer{max-width:1240px;margin:30px auto 0;padding:0 14px;color:var(--dim);font-size:13px}
+
+/* ---------- the direction mocks: the game's own shop chrome (labs/shop-look-game), 390x700, sprites at x2 ---------- */
+.mock{position:absolute;left:0;top:0;width:390px;height:700px;overflow:hidden;border-radius:14px;
+  --ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--go:#d83a2a;--paper:#f3e2b8;--paper-ink:#2a160e;--paper-dim:#7a4a2c;--coin:#ffd866;
+  --deck:#c98f52;--tag:#d83a2a;--tag-ink:#fff8e8;--neon:#ff8a4a;--wall:#2a160e;--slab:#d86a28;--slab-hi:#f4a868;--slab-front:#2f5a48;--steel:#5a3a2a;--steel2:#2e1a12;
+  font:400 14px var(--body);color:var(--chalk);-webkit-user-select:none;user-select:none}
+.mock[data-stage=night]{--ink:#05071a;--panel:#141a44;--chalk:#f2f6ff;--dim:#9aa8de;--accent:#3fe0ff;--go:#ff4fa8;--paper:#0c1030;--paper-ink:#f2f6ff;--paper-dim:#9aa8de;--coin:#ffd23f;
+  --deck:#0c1030;--tag:#ff4fa8;--tag-ink:#05071a;--neon:#3fe0ff;--wall:#080b24;--slab:#1c2458;--slab-hi:#3fe0ff;--slab-front:#0c1030;--steel:#2a3470;--steel2:#10153a}
+.mock[data-stage=computer]{--ink:#000201;--panel:#04140a;--chalk:#c8ffd8;--dim:#3a9a5e;--accent:#3fd67a;--go:#3fd67a;--paper:#020a05;--paper-ink:#9affb8;--paper-dim:#2a7a4e;--coin:#ffd23f;
+  --deck:#020a05;--tag:#3fd67a;--tag-ink:#000201;--neon:#3fd67a;--wall:#010703;--slab:#0a2414;--slab-hi:#3fd67a;--slab-front:#020a05;--steel:#1f5a34;--steel2:#04100a}
+.mock[data-stage=arrival]{--ink:#08060e;--panel:#1c1630;--chalk:#f0eeff;--dim:#9a92c0;--accent:#d4ff3a;--go:#d4ff3a;--paper:#141024;--paper-ink:#f0eeff;--paper-dim:#9a92c0;--coin:#ffd23f;
+  --deck:#141024;--tag:#d4ff3a;--tag-ink:#08060e;--neon:#d4ff3a;--wall:#0c0818;--slab:#262040;--slab-hi:#d4ff3a;--slab-front:#141024;--steel:#3a3260;--steel2:#19142c}
+.mock *{box-sizing:border-box}
+.mock>div,.mock>img,.mock>canvas,.mock .a{position:absolute}
+.mock img,.mock canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.m-bg{left:0;top:0;width:390px;height:700px;background:color-mix(in srgb,var(--ink) 22%,#000)}
+.m-box{background:var(--panel);border:3px solid var(--ink);border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.07)}
+.m-strip{display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:6px;background:var(--ink);white-space:nowrap;overflow:hidden}
+.m-strip b{font:500 18px var(--body);font-variant-numeric:tabular-nums}.m-strip b small{font-size:13px;color:var(--dim)}
+.m-strip .won{font:500 13px/1 var(--body);color:var(--accent);border:2px solid var(--accent);border-radius:4px;padding:3px 5px 4px}.m-strip .won i{font-style:normal;color:var(--dim);margin-right:5px}
+.m-strip.held{justify-content:center}
+.m-strip .lbl{font:500 18px var(--body);color:var(--coin);font-variant-numeric:tabular-nums}.m-strip .lbl .vb{font:400 18px var(--display);color:var(--chalk)}
+.m-strip.gold{background:var(--coin)}.m-strip.gold .lbl,.m-strip.gold .lbl .vb{color:#2a1a10}
+.m-strip.sell{background:var(--accent)}.m-strip.sell .lbl,.m-strip.sell .lbl .vb{color:var(--ink)}
+.m-cash{font:500 20px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accent);padding:5px 9px 6px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.m-tray{border:2px solid var(--ink);border-radius:6px;background:rgba(0,0,0,.3);box-shadow:inset 0 -4px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.05)}
+.m-ttag{position:absolute;top:-10px;left:8px;padding:1px 4px;border-radius:3px;background:var(--panel);font:400 13px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.m-pcard{border:2px solid #7a5a44;border-radius:6px;background:var(--paper);box-shadow:0 3px 0 rgba(0,0,0,.4);overflow:hidden}
+.m-pcard img{position:absolute;left:0;top:0}
+.m-pcard strong{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font:400 13px/1 var(--display);color:var(--paper-ink);border-top:2px solid var(--ink);white-space:nowrap}
+.m-pcard.r-u{border-color:#4cc4f0;background:linear-gradient(135deg,rgba(76,196,240,.16),rgba(76,196,240,.02) 45%,rgba(76,196,240,.14));box-shadow:inset 0 0 0 1px rgba(160,230,255,.35),0 3px 0 rgba(0,0,0,.45),0 0 10px rgba(76,196,240,.35)}
+.m-pcard.r-u strong{color:#a8e6ff}
+.m-pcard.got{background:transparent;border:2px dashed var(--dim);box-shadow:none}.m-pcard.got>*{visibility:hidden}
+.m-tier{width:8px;height:8px;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.5);background:#4cc4f0;z-index:3}
+.m-plate{z-index:12;height:20px;font:500 13px/20px var(--body);text-align:center;background:var(--tag);color:var(--tag-ink);border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+.m-plate.dim{opacity:.4}
+.mock.glow .m-plate{box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 8px color-mix(in srgb,var(--tag) 70%,transparent)}
+.m-lvup{z-index:13;width:22px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M11 2 L20 12 L15 12 L15 22 L7 22 L7 12 L2 12 Z' fill='%23ffd866' stroke='%232a160e' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M11 6 L16 11.5' stroke='%23fff6d0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+.m-nm{z-index:5;font:400 13px/1 var(--display);text-align:center;white-space:nowrap;color:var(--chalk)}
+.m-bcard{border:2px solid var(--ink);border-radius:24px 24px 6px 6px;background:var(--panel);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.m-cradle{border-radius:50%;background:var(--deck);box-shadow:inset 0 0 0 2px var(--ink),inset 0 -5px 0 rgba(0,0,0,.18)}
+.m-gcard{border:2px dashed var(--paper-dim);border-radius:4px 4px 12px 12px;background:var(--dim);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.m-gcard::before{content:"";position:absolute;top:5px;left:6px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 1px var(--paper-dim)}
+.m-gcard .m-nm{position:absolute;left:0;right:0;color:var(--paper-ink)}
+.mock[data-stage] .m-gcard .m-nm{color:var(--ink)}
+.m-deck{border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--deck)}
+.m-sell{z-index:20;display:grid;place-items:center;border:2px dashed var(--dim);border-radius:6px;font:400 15px var(--display);color:var(--dim)}
+.m-sell.on{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--ink)}
+.m-held{z-index:40;opacity:.7}
+.m-btn{display:flex;align-items:center;justify-content:center;border-radius:8px;border:2px solid var(--dim);font:400 15px var(--display);color:var(--dim);white-space:nowrap}
+.m-roll{flex-direction:column;gap:3px;background:var(--panel);color:var(--chalk);line-height:1}
+.m-roll span{font:400 14px/1 var(--display)}.m-roll em{font:500 13px/1 var(--body);font-style:normal;color:var(--coin)}.m-roll em i{font-style:normal;color:var(--dim);font-weight:400}
+.m-next{background:var(--accent);border-color:var(--accent);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.m-next::after{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid currentColor;border-right:0;margin-left:6px}
+/* masking band */
+.m-mask{border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--ink)}
+.m-mask img{position:absolute}
+.m-hang{z-index:4;display:grid;place-items:center;border:2px dashed var(--dim);border-radius:6px;background:rgba(0,0,0,.62);font:400 15px var(--display);color:var(--dim)}
+/* counter at the window */
+.m-scene{border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--wall)}
+.m-frame{border:3px solid var(--ink);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.m-slab{background:var(--slab);border-top:2px solid var(--slab-hi);border-bottom:2px solid var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.m-show{border:2px solid var(--ink);border-radius:0 0 6px 6px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 40%),color-mix(in srgb,var(--slab-front) 80%,#000);box-shadow:inset 0 2px 0 rgba(255,255,255,.12)}
+.m-show.lit{outline:3px solid var(--accent);outline-offset:-1px}
+.m-ntag{z-index:6;height:18px;padding:0 5px;border-radius:3px;background:var(--paper);color:var(--paper-ink);font:400 12px/18px var(--display);white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.4);text-align:center}
+.mock[data-stage=night] .m-ntag,.mock[data-stage=computer] .m-ntag,.mock[data-stage=arrival] .m-ntag{background:var(--ink);color:var(--chalk);box-shadow:inset 0 0 0 1px var(--dim),0 2px 0 rgba(0,0,0,.4)}
+.m-cup{border-radius:50%;background:rgba(0,0,0,.45);box-shadow:inset 0 2px 0 rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.12)}
+.m-case{z-index:3;border:2px solid rgba(255,255,255,.35);border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 55%,rgba(255,255,255,.1));box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.m-chute{z-index:4;display:grid;place-items:end center;padding-bottom:5px;border:2px dashed var(--dim);border-radius:6px;background:rgba(0,0,0,.5);font:400 15px var(--display);color:var(--dim)}
+.m-chute.on{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--ink)}
+/* pinsetter over the deck */
+.m-maskp{border:2px solid var(--ink);border-radius:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 70%,#fff 6%),var(--panel));box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.m-dot{width:8px;height:8px;border-radius:50%;background:var(--chalk);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.m-dot.t{background:var(--coin);box-shadow:0 0 0 2px var(--ink),0 0 6px var(--coin)}
+.m-mach{border:2px solid var(--ink);border-radius:6px;background:linear-gradient(180deg,var(--steel),var(--steel2) 70%);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -4px 0 rgba(0,0,0,.35)}
+.m-rail{background:linear-gradient(180deg,color-mix(in srgb,var(--dim) 80%,#fff),var(--dim) 45%,color-mix(in srgb,var(--dim) 55%,#000));border:2px solid var(--ink);border-radius:5px}
+.m-lip{background:var(--ink);border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.m-pit{z-index:4;display:grid;place-items:center;border:2px solid var(--ink);border-radius:4px;background:linear-gradient(180deg,#000,color-mix(in srgb,var(--ink) 70%,#000));box-shadow:inset 0 3px 6px rgba(0,0,0,.8);font:400 13px var(--display);letter-spacing:.2em;color:var(--dim)}
+.m-hood{z-index:6;border:2px solid var(--ink);border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,var(--steel),var(--steel2));box-shadow:inset 0 2px 0 var(--accent),0 2px 0 rgba(0,0,0,.4)}
+.m-post{background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.08),rgba(0,0,0,.35));border-radius:3px}
+.m-retrail{z-index:5;border:2px solid var(--ink);border-radius:4px;background:color-mix(in srgb,var(--ink) 70%,#000);box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+/* cubby wall */
+.m-wall{border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--wall);box-shadow:inset 0 3px 0 rgba(255,255,255,.04)}
+.m-cub{border:2px solid var(--ink);border-radius:4px;overflow:hidden;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.3) 60%,rgba(0,0,0,.45));box-shadow:inset 0 3px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.08)}
+.m-cub>div{position:absolute;left:0;right:0}
+.m-cub .fl{background:var(--deck);border-top:2px solid rgba(0,0,0,.35)}
+.m-cub .pl{bottom:0;height:20px;display:flex;align-items:center;justify-content:center;background:var(--ink);font:400 13px/1 var(--display);color:var(--chalk);border-top:2px solid rgba(255,255,255,.06)}
+.m-cub.case{border-color:color-mix(in srgb,var(--chalk) 40%,var(--ink));background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 45%,rgba(0,0,0,.3))}
+.m-cub.got{background:rgba(0,0,0,.65)}.m-cub.got>*{visibility:hidden}
+.m-neon{z-index:5;font:400 13px/14px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--neon);white-space:nowrap}
+.mock.glow .m-neon{color:color-mix(in srgb,var(--neon) 55%,#fff);text-shadow:0 0 4px var(--neon),0 0 9px var(--neon)}
+.mock:not(.glow) .m-neon{text-shadow:0 1px 0 rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <p class="kick">Temperance Lanes · 7 December 2026</p>
+  <h1>Shop lookbook</h1>
+  <p class="lede">How other games and real bowling alleys show a shop, and four directions for ours. Mark anything Yes, Maybe or No, then Copy log and paste it back.</p>
+  <nav class="jump"><a href="#findings">What the research says</a><a href="#directions">Directions</a><a href="#lookbook">Lookbook</a></nav>
+</header>
+
+<section id="findings">
+  <h2>What the research says</h2>
+  <p class="sub">Eight findings from three researchers' 72 entries. The chips open the cards they come from.</p>
+  <ol class="finds" id="finds"></ol>
+</section>
+
+<section id="directions">
+  <h2>Directions for our shop</h2>
+  <p class="sub">Four directions, each built from the findings. Mockups only, not playable, drawn with the game's own art at 390x700. Each one keeps the current lab's drag, readout and landing ring and shows one drag in progress. Tap an alley under a mockup to see it in that look.</p>
+  <div class="dirs" id="dirs"></div>
+</section>
+
+<section id="lookbook">
+  <h2>Lookbook</h2>
+  <p class="sub">All 72 entries, as the researchers wrote them. No pictures from the web: the sketch on each card is our own simplified layout. Links open in a new tab.</p>
+  <div class="filters" id="filters"></div>
+  <div class="legend" id="legend"></div>
+  <div id="groups"></div>
+</section>
+</main>
+<footer>Research: <code>docs/design/shop-lookbook/research/</code>. Notes: <code>docs/design/shop-lookbook/README.md</code>. Picks are kept on this device.</footer>
+
+<div id="bar"><div class="in"><div id="counts"></div><button type="button" id="copy">Copy log</button></div></div>
+<div id="toast" role="status"></div>
+<div id="copybox" hidden><div class="box"><p>Copying was blocked here. Select all and copy:</p><textarea id="copytext" readonly></textarea><button type="button" id="copyclose">Done</button></div></div>
+
+<script>
+const DATA=/*DATA*/;
+const ART=/*ART*/;
+/*HELPERS*/
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ENTRY={};for(const g of DATA)for(const e of g.entries){e.group=g.key;ENTRY[e.id]=e;}
+const short=id=>{const e=ENTRY[id];if(!e)throw new Error('no entry '+id);return e.title.split(/ — |: /)[0];};
+const chipFor=id=>`<a href="#card-${id}" data-card="${id}">${esc(short(id))}</a>`;
+
+// ---------- 1. what the research says ----------
+const FINDINGS=[
+  {h:'Each kind has its own place',p:'Pins, powers, balls and gear each get a fixed spot or piece of furniture, so the shop sorts itself before you read a word.',ev:['g-balatro-shop','g-enter-the-gungeon-bello','b-house-ball-racks']},
+  {h:'The same shape every visit',p:'Same slots in the same places every time; only what is in them changes, so you know where to look before the shop opens.',ev:['g-slay-the-spire-merchant','g-peglin-shop','d-balatro-shop']},
+  {h:'Two bands, one short drag, the rack always in view',p:'Offers above, your build below, drag down. The shop never covers the build: Underlords had to shrink its shop after launch.',ev:['d-hearthstone-battlegrounds','d-card-crawl','d-dota-underlords']},
+  {h:'Where you drop decides, and the spot shows the result',p:'One drop places, replaces or levels up. Valid spots light while the piece is held, and the result shows in the spot as well as in the readout.',ev:['d-super-auto-pets','d-islanders','d-loop-hero']},
+  {h:'Sell is something you hand back to, away from the rack',p:'A chest, the shopkeeper, the shop strip itself. Balatro mobile shows the cost of a Sell zone in the path of rearranging.',ev:['d-backpack-battles','d-teamfight-tactics','d-balatro-mobile']},
+  {h:'The price sits on the piece; colour says the rest',p:'A pill on each piece, a struck price for a deal, darkened when you can\'t afford it, a strip when sold, and the money right beside the offers.',ev:['g-pokemon-pinball-mart','g-wildfrost-woolly-snail','d-clash-royale']},
+  {h:'In an alley the shop is a counter, and the masking carries the look',p:'Gear was sold at the front desk, not in a separate store. The painted band over the pins is the alley\'s biggest picture; a counter at a big window gives the room an outside.',ev:['b-suburban-centre-front-desk','b-printed-masking-catalogue','b-holiday-bowl-crenshaw']},
+  {h:'One look on every surface; take the light, not the theme',p:'One reference on every surface makes a shop feel like one object. Dark looks drop to near-black and let only bands, rings and pills glow. Signs come from pin, ball and arrow; no mascots, fog or cartoon masking.',ev:['g-potion-craft-shop','b-cosmic-bowling','b-roadside-bowling-signs']}];
+$('finds').innerHTML=FINDINGS.map(f=>`<li><h3>${esc(f.h)}</h3><p>${esc(f.p)}</p><div class="ev">${f.ev.map(chipFor).join('')}</div></li>`).join('');
+
+// ---------- 2. directions ----------
+const LOOKCHIPS=[['lounge','Rec Room'],['sunset','Sunset Windows'],['rain','Neon Rain'],['machine','Machine Room'],['crt','The Computer'],['orbit','View From Orbit']];
+const DIRS=[
+  {id:'masking-band',name:'Masking band over sorted trays',look:'lounge',
+   intent:'The shop you have now, under a masking unit. The band over the pins shows the alley\'s own picture and holds the strip, the cash and Sell, so each level\'s look arrives without redrawing a tray. Every kind keeps its own tray; selling is a long drag up to the band, away from the rack.',
+   layout:'Masking band on top (strip, cash, Sell); pins and gear, then powers and balls, in four trays; the rack below.',
+   display:'The game\'s trays, wood cards, pills and names, as now.',
+   lk:'The band shows the level\'s backdrop; trays and floor take the stage palette.',
+   keeps:'All of it: trays, wood cards, pills, names, the drag, the readout (on the band) and the landing ring. Sell moves from the bottom row to the band.',
+   watch:'The most chrome of the four; at 360x600 the band has to get shorter.',
+   from:['b-printed-masking-catalogue','g-balatro-shop','g-slay-the-spire-merchant','d-hearthstone-battlegrounds','d-balatro-mobile'],
+   shows:'Huddle held over a plain pin: Place · $4.'},
+  {id:'big-window-counter',name:'Counter at the big window',look:'sunset',
+   intent:'The shop is a place: a display counter in front of a wide window onto the level\'s view. Pins and balls stand on the counter top, gear sits in a lit glass case, powers lie in the showcase below. To sell, hand a piece back to the counter.',
+   layout:'Window and counter over the top half; the rack on the floor below; Sell is the counter itself, marked by a return chute.',
+   display:'Loose pieces on furniture with paper name tags, no cards (a bar counter, a counter with a glass case).',
+   lk:'The window shows the level\'s backdrop; counter top and showcase take the stage colours.',
+   keeps:'The drag, readout, landing ring, pills and names. Drops the wood cards and trays.',
+   watch:'Price pills over a busy window lose some contrast; the view has to stay calm behind them.',
+   from:['b-holiday-bowl-crenshaw','g-ultrapool-bar','g-enter-the-gungeon-bello','d-teamfight-tactics','b-suburban-centre-front-desk'],
+   shows:'A Rent power taken off a pin, held over the counter: Sell · +$2.'},
+  {id:'pinsetter-deck',name:'Pinsetter over the deck',look:'orbit',
+   intent:'No separate shop panel: the screen is the end of your lane. Offered pins wait in the pinsetter\'s table, powers hang on the sweep bar, balls sit on a ball return beside the rack. The masking carries a pindicator that lights the spot a piece will land on, and the pit is Sell.',
+   layout:'Masking (strip, pindicator, cash), then the pinsetter table and sweep bar, then the rack; balls on a return in the deck\'s corner; Sell is the pit between machine and rack.',
+   display:'Machine parts: cups, a rail, a return (the shop staged in play\'s own space).',
+   lk:'No picture: the floor, the masking and the machine\'s trim change by stage.',
+   keeps:'The drag, readout, landing ring, pills and names, the game\'s gear tag. Closest to Pinsetter\'s own order.',
+   watch:'A back-row move must not end in the pit: it needs the same hold as Sell has today.',
+   from:['b-pindicator-masking','b-ball-return-hood','g-peglin-shop','g-ballionaire-placement','d-card-crawl'],
+   shows:'Runner from the table held over your Runner: Level up · $6.'},
+  {id:'cubby-wall',name:'Cubby wall with neon signs',look:'rain',
+   intent:'One wall of equal cubbies, like a shoe counter: one piece and one price per cubby, and an empty cubby means sold. A small one-colour neon sign names each group. Dark looks go cosmic: the room drops to near-black and only signs, pills, bands and rings glow.',
+   layout:'Cubby wall on top (pins and a lit gear case, then powers and balls); the rack below; Sell is a return bin beside Reroll at the bottom edge.',
+   display:'A grid of equal cubbies, one piece each, the best piece in a glass case.',
+   lk:'Wall and neon colour by stage; on dark stages the signs and pills glow.',
+   keeps:'The drag, readout, landing ring, pills and names. Sell stays at the bottom, as now.',
+   watch:'Sell beside the buttons sits near the front pins, as it does today.',
+   from:['b-funtime-bowl-shoe-counter','b-linbrook-bowl','b-cosmic-bowling','g-moonlighter-sales-tables','d-dicey-dungeons'],
+   shows:'Lantern held over your Twin, which has a free slot: Fit · $5.'}];
+for(const d of DIRS)for(const id of d.from)short(id);   // every chip names a real entry
+
+$('dirs').innerHTML=DIRS.map(d=>`<article class="dir" id="dir-${d.id}">
+  <h3>${esc(d.name)}</h3>
+  <p class="intent">${esc(d.intent)}</p>
+  <div class="mockwrap" id="mw-${d.id}"></div>
+  <div class="looks" data-dir="${d.id}">${LOOKCHIPS.map(([k,n])=>`<button type="button" data-look="${k}"${k===d.look?' class="on"':''}>${n}</button>`).join('')}</div>
+  <dl class="facets"><dt>Shows</dt><dd>${esc(d.shows)}</dd><dt>Layout</dt><dd>${esc(d.layout)}</dd><dt>Display</dt><dd>${esc(d.display)}</dd><dt>Alley look</dt><dd>${esc(d.lk)}</dd><dt>Keeps</dt><dd>${esc(d.keeps)}</dd><dt>Watch</dt><dd>${esc(d.watch)}</dd></dl>
+  <div class="from"><span>Built from</span>${d.from.map(chipFor).join('')}</div>
+  ${pickHTML('dir-'+d.id)}
+</article>`).join('');
+
+function pickHTML(id){return `<div class="pick" data-id="${id}"><button type="button" data-v="yes">Yes</button><button type="button" data-v="maybe">Maybe</button><button type="button" data-v="no">No</button>
+  <div class="why">${['not our game','too busy','too plain','wrong for a phone'].map(r=>`<button type="button" data-r="${r}">${r}</button>`).join('')}</div></div>`;}
+
+// ---------- 3. the lookbook ----------
+const KINDC=[ // sketch colours by what a box is: [test, fill, text, legend]
+  [/sell|chest|bob\b|recycl|pit\b|chute|return bin/i,'#d86a28','#1d100a','Sell'],
+  [/sign|neon|masking|screen|monitor|window|sky|view|picture|banner|mural|pylon|canopy|portrait|dialog|readout|header|fascia/i,'#4cc4f0','#0b1e28','Signs, screens and views'],
+  [/your |rack|team|warband|board|backpack|bag|build|owned|bench|hand\b|slots?\b|deck\b|stash|storage|island|map|arena|lanes?\b|playfield/i,'#c98f52','#2a160e','Your build, rack or board'],
+  [/gold|cash|money|price|elixir|energy|teeth|wallet|coins?\b|score|tally|cost/i,'#ffd866','#2a160e','Money and prices'],
+  [/button|reroll|roll\b|refresh|next|end turn|freeze|lock|skip|use\b|undo|reset|reserve/i,'#d83a2a','#fff8e8','Buttons'],
+  [/./,'#6b3f26','#f3e2b8','Shop offers and furniture']];
+const kindOf=l=>KINDC.find(k=>k[0].test(l));
+$('legend').innerHTML='Sketch colours: '+KINDC.map(k=>`<span><i style="background:${k[1]}"></i>${k[3]}</span>`).join('');
+
+const GROUPS=DATA.map(g=>[g.key,g.name,g.entries.length]);
+$('filters').innerHTML=`<button type="button" data-f="all" class="on">All<b>${DATA.reduce((n,g)=>n+g.entries.length,0)}</b></button>`+GROUPS.map(([k,n,c])=>`<button type="button" data-f="${k}">${n}<b>${c}</b></button>`).join('');
+$('groups').innerHTML=DATA.map(g=>`<div class="grp" id="grp-${g.key}" data-g="${g.key}"><h3>${esc(g.name)}<small>${g.entries.length} entries</small></h3><div class="cards">${g.entries.map(cardHTML).join('')}</div></div>`).join('');
+function cardHTML(e){return `<article class="card" id="card-${e.id}" data-g="${e.group}">
+  <p class="kind">${esc(e.sub)}</p>
+  <h4>${esc(e.title)}</h4>
+  <p class="src">${esc(e.source)}</p>
+  <p class="model"><b>Display</b>${esc(e.model)}</p>
+  <figure class="sk ${e.aspect==='portrait'?'portrait':'landscape'}" data-sk="${e.id}"></figure>
+  <dl><dt>What</dt><dd>${esc(e.what)}</dd><dt>Why it works</dt><dd>${esc(e.why)}</dd><dt>Take for us</dt><dd class="take">${esc(e.take)}</dd>${e.watch?`<dt>Watch out</dt><dd class="watch">${esc(e.watch)}</dd>`:''}</dl>
+  <ul class="links">${e.links.map(l=>`<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></li>`).join('')}</ul>
+  ${pickHTML(e.id)}
+</article>`;}
+
+// the sketch: the entry's schematic boxes (0-100 each way) in a portrait (100x160) or landscape (160x100) frame. Boxes that hold
+// other boxes are frames with their label as a tag on the top edge (like the game's tray tags); the rest carry their label inside.
+const MC=document.createElement('canvas').getContext('2d');
+function tw(s,fs){MC.font=`500 ${fs}px Jost, sans-serif`;return MC.measureText(s).width;}
+function wrap(label,fs,w){const words=label.split(/\s+/),lines=[];let cur='';
+  for(const wd of words){const t=cur?cur+' '+wd:wd;if(tw(t,fs)<=w||!cur)cur=t;else{lines.push(cur);cur=wd;}}if(cur)lines.push(cur);return lines;}
+function fit(label,w,h){for(let fs=6.2;fs>=3.6;fs-=.2){const ls=wrap(label,fs,w);if(ls.every(l=>tw(l,fs)<=w)&&ls.length*fs*1.12<=h)return {fs,ls};}
+  const fs=3.6;let ls=wrap(label,fs,w);const max=Math.max(1,Math.floor(h/(fs*1.12)));
+  if(ls.length>max){ls=ls.slice(0,max);ls[max-1]=ls[max-1].replace(/\s*\S*$/,'')+'…';}
+  ls=ls.map(l=>{while(tw(l,fs)>w&&l.length>2)l=l.slice(0,-2)+'…';return l;});return {fs,ls};}
+function sketch(e){const P=e.aspect==='portrait',SX=P?1:1.6,SY=P?1.6:1,FW=P?100:160,FH=P?160:100;
+  const bx=e.boxes.map((b,i)=>({i,x:b.x*SX,y:b.y*SY,w:b.w*SX,h:b.h*SY,l:b.label}));
+  const inside=(a,b)=>a!==b&&a.x>=b.x-.01&&a.y>=b.y-.01&&a.x+a.w<=b.x+b.w+.01&&a.y+a.h<=b.y+b.h+.01;
+  for(const b of bx)b.parent=bx.some(o=>inside(o,b)&&o.w*o.h<b.w*b.h);
+  const order=bx.slice().sort((a,b)=>b.w*b.h-a.w*a.h);
+  let s=`<svg viewBox="-6 -6 ${FW+12} ${FH+12}" role="img" aria-label="Our sketch of the layout: ${esc(e.boxes.map(b=>b.label).join('; '))}">`;
+  s+=`<rect x="-4" y="-4" width="${FW+8}" height="${FH+8}" rx="${P?7:5}" fill="#2a160e" stroke="#5a3a28" stroke-width="1"/>`;
+  const tags=[];
+  for(const b of order){const k=kindOf(b.l),g=.7;
+    if(b.parent){s+=`<rect x="${b.x+.4}" y="${b.y+.4}" width="${Math.max(0,b.w-.8)}" height="${Math.max(0,b.h-.8)}" rx="2" fill="${k[1]}" fill-opacity=".16" stroke="${k[1]}" stroke-width="${g}" stroke-dasharray="2 1.2"/>`;
+      const fs=4,ls=fit(b.l,b.w-6,fs*1.2);tags.push(`<g><rect x="${b.x+2}" y="${b.y-2.6}" width="${Math.min(b.w-4,tw(ls.ls[0],ls.fs)+3)}" height="${ls.fs+1.6}" rx="1.2" fill="#2a160e"/><text x="${b.x+3.5}" y="${b.y-2.6+ls.fs*.95}" font-size="${ls.fs}" fill="${k[1]}" font-family="Jost, sans-serif" font-weight="500">${esc(ls.ls[0])}</text></g>`);}
+    else{s+=`<rect x="${b.x+.4}" y="${b.y+.4}" width="${Math.max(0,b.w-.8)}" height="${Math.max(0,b.h-.8)}" rx="2" fill="${k[1]}" stroke="#120a06" stroke-width=".7"/>`;
+      const f=fit(b.l,b.w-2.4,b.h-1.6),lh=f.fs*1.12,y0=b.y+b.h/2-(f.ls.length*lh)/2+f.fs*.86;
+      s+=`<text x="${b.x+b.w/2}" y="${y0}" font-size="${f.fs.toFixed(1)}" fill="${k[2]}" text-anchor="middle" font-family="Jost, sans-serif" font-weight="500">${f.ls.map((l,j)=>`<tspan x="${b.x+b.w/2}" dy="${j?lh.toFixed(2):0}">${esc(l)}</tspan>`).join('')}</text>`;}}
+  return s+tags.join('')+'</svg>';}
+function drawSketches(){document.querySelectorAll('[data-sk]').forEach(f=>{f.innerHTML=sketch(ENTRY[f.dataset.sk])+'<figcaption>Our sketch of the layout</figcaption>';});}
+drawSketches();
+
+// filters
+let FILTER='all';
+function setFilter(f){FILTER=f;document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  document.querySelectorAll('.grp').forEach(g=>g.hidden=!(f==='all'||g.dataset.g===f));}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f);});
+// chips that open a card: show its group if it is filtered out, then scroll to it and flash it
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-card]');if(!a)return;e.preventDefault();
+  const c=$('card-'+a.dataset.card);if(c.closest('.grp').hidden)setFilter('all');
+  c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');
+  history.replaceState(null,'','#card-'+a.dataset.card);});
+
+// ---------- 4. picks ----------
+const PKEY='shop-lookbook-picks';let PICKS={};
+try{PICKS=JSON.parse(localStorage.getItem(PKEY)||'{}')||{};}catch(e){PICKS={};}
+const save=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PICKS));}catch(e){}};
+function showPick(el){const p=PICKS[el.dataset.id];el.classList.toggle('no',!!p&&p.v==='no');
+  el.querySelectorAll(':scope>button').forEach(b=>b.classList.toggle('on',!!p&&p.v===b.dataset.v));
+  el.querySelectorAll('.why button').forEach(b=>b.classList.toggle('on',!!p&&(p.r||[]).includes(b.dataset.r)));}
+const ALLIDS=[...DIRS.map(d=>'dir-'+d.id),...DATA.flatMap(g=>g.entries.map(e=>e.id))];
+function counts(){const c={yes:0,maybe:0,no:0};for(const id of ALLIDS)if(PICKS[id])c[PICKS[id].v]++;
+  $('counts').innerHTML=`<span><i style="background:var(--green)"></i>Yes ${c.yes}</span><span><i style="background:var(--coin)"></i>Maybe ${c.maybe}</span><span><i style="background:var(--tag)"></i>No ${c.no}</span><span class="left">${ALLIDS.length-c.yes-c.maybe-c.no} not picked</span>`;}
+document.querySelectorAll('.pick').forEach(showPick);counts();
+document.addEventListener('click',e=>{const b=e.target.closest('.pick button');if(!b)return;const el=b.closest('.pick'),id=el.dataset.id;
+  if(b.dataset.v){if(PICKS[id]&&PICKS[id].v===b.dataset.v)delete PICKS[id];else PICKS[id]={v:b.dataset.v,r:b.dataset.v==='no'&&PICKS[id]?PICKS[id].r||[]:[]};}
+  else if(b.dataset.r&&PICKS[id]){const r=PICKS[id].r||(PICKS[id].r=[]),i=r.indexOf(b.dataset.r);if(i<0)r.push(b.dataset.r);else r.splice(i,1);}
+  if(PICKS[id]&&PICKS[id].v!=='no')PICKS[id].r=[];
+  save();showPick(el);counts();});
+function logText(){const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  const L=[`Shop lookbook picks · ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`];
+  const line=(id,title)=>{const p=PICKS[id];if(!p)return null;const v={yes:'Yes',maybe:'Maybe',no:'No'}[p.v];return `${v}${p.v==='no'&&p.r&&p.r.length?' ('+p.r.join(', ')+')':''}: ${title} [${id}]`;};
+  const sec=(name,items)=>{const ls=['yes','maybe','no'].flatMap(v=>items.filter(([id])=>PICKS[id]&&PICKS[id].v===v).map(([id,t])=>line(id,t)));if(ls.length)L.push('',name.toUpperCase(),...ls);};
+  sec('Directions',DIRS.map(d=>['dir-'+d.id,d.name]));
+  for(const g of DATA)sec(g.name,g.entries.map(e=>[e.id,e.title]));
+  const n=ALLIDS.filter(id=>PICKS[id]).length;L.push('',`${n} picked, ${ALLIDS.length-n} not picked.`);return L.join('\n');}
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800);}
+$('copy').addEventListener('click',async()=>{const txt=logText(),n=ALLIDS.filter(id=>PICKS[id]).length;window.__lastLog=txt;
+  try{await navigator.clipboard.writeText(txt);toast(`Copied ${n} pick${n===1?'':'s'}`);return;}catch(e){}
+  const ta=$('copytext');ta.value=txt;let ok=false;try{$('copybox').hidden=false;ta.focus();ta.select();ok=document.execCommand('copy');}catch(e){}
+  if(ok){$('copybox').hidden=true;toast(`Copied ${n} pick${n===1?'':'s'}`);}});
+$('copyclose').addEventListener('click',()=>{$('copybox').hidden=true;});
+
+// ---------- the mocks: the game's own shop chrome with the game's sprites at x2 ----------
+const M=k=>ART.meta[k];
+const PINH=40,PW=36,PHT=92,PHW=5,SPX=72,BO=ART.pin[40].p5.bare[2]-ART.pin[40].p5.bare[3];   // BO: art px from the sprite's bottom to its floor line
+const ev=v=>Math.floor(v/2)*2;
+const E=(p,cls,st,html)=>{const d=document.createElement('div');if(cls)d.className=cls;if(st)d.style.cssText=st;if(html!=null)d.innerHTML=html;p.appendChild(d);return d;};
+const RC=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
+function img(p,src,w,h,x,y,cls,st){const i=new Image();i.src=src;i.width=w;i.height=h;i.alt='';if(cls)i.className=cls;i.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w*2}px;height:${h*2}px;`+(st||'');p.appendChild(i);return i;}
+const PINSRC={};
+async function loadPins(){const want=[['p5',[]],['p5',['spark']],['p5',['rent']],['runner',[]],['runner',['quick','head']],['huddle',[]],['burner',[]],['twin',[]],['target',[]],['twin',['lantern']]];
+  for(const [k,pw] of want){const c=await pinCanvas(PINH,k,pw);PINSRC[k+'|'+pw.join(',')]=c.toDataURL();}}
+const pinSrc=(k,pw)=>PINSRC[k+'|'+(pw||[]).join(',')];
+function pinImg(p,k,pw,cx,base,cls,st){return img(p,pinSrc(k,pw),18,46,cx-18,base-PHT,cls,st);}   // base: the sprite's bottom
+// the game's floor (drawFloor), shadow and ring, in art px
+function drawFloor(q,W,H,vy,board,wd){for(let y=0;y<H;y++){const f=(H-vy)/(y-vy);
+  for(let x=0;x<W;x++){const xb=(x+.5-W/2)*f/board,xb1=(x+1.5-W/2)*f/board,bi=Math.floor(xb);let col=(bi&1)?wd.base:wd.mid;
+    if(Math.floor(xb1)!==bi)col=wd.seam;else{const gg=Math.sin(bi*12.9898+Math.floor(y*f/5)*78.233)*43758.5453;if(gg-Math.floor(gg)>.96&&Math.abs(xb-bi-.5)<.12)col=wd.hi;}
+    q.fillStyle=col;q.fillRect(x,y,1,1);}}}
+function floorShadow(q,bx,by,wd,hw){const rx=(hw||3)*2.1+1.5,ry=Math.max(1.5,rx*.42),ox=rx*.28;
+  for(let y=Math.floor(by-ry-2);y<=by+ry+1;y++)for(let x=Math.floor(bx-rx-2);x<=bx+rx+ox+2;x++){const dx=(x+.5-bx-ox)/(rx+.5),dy=(y+.5-by+ry*.35)/(ry+.5),r=dx*dx+dy*dy;
+    if(r<=1){q.fillStyle=r<=.5||((x+y)&1)?wd.sh:wd.seam;q.fillRect(x,y,1,1);}}}
+function floorRing(q,bx,by,col,dash,hw){const rx=(hw||3)*2.6+3,ry=Math.max(3,rx*.42),n=Math.ceil((rx+ry)*4),seen={};q.fillStyle=col;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.round(Math.cos(a)*rx-.5),y=Math.round(1+Math.sin(a)*ry-.5),kk=x+','+y;if(seen[kk])continue;seen[kk]=1;
+    if(dash&&(Math.floor(i/(n/24))&1))continue;q.fillRect(bx+x,by+y,1,1);}}
+function pips(q,x,y,l,hollow){for(let n=0;n<l;n++){const px0=x-l*2+n*4;q.fillStyle='#3b261c';q.fillRect(px0-1,y+1,4,4);
+  if(hollow===n+1){q.fillStyle='#ffd866';q.fillRect(px0-1,y+1,4,1);q.fillRect(px0-1,y+4,4,1);q.fillRect(px0-1,y+1,1,4);q.fillRect(px0+2,y+1,1,4);}
+  else{q.fillStyle='#ffd866';q.fillRect(px0,y+2,2,2);}}}
+const WOODC={};
+function woodSrc(w,h){const k=w+'x'+h;if(WOODC[k])return WOODC[k];const c=document.createElement('canvas'),W=w/2,H=h/2;c.width=W;c.height=H;const q=c.getContext('2d');
+  drawFloor(q,W,H,-H*1.6,7,ART.floors.rec);floorShadow(q,W/2,H-BO,ART.floors.rec,PHW);return WOODC[k]=c.toDataURL();}
+// the state every mock shows: the lab's (labs/shop-look-game) rack, cash and offers
+const RACK=[['p5',['spark']],['twin',[],2],['p5'],['p5'],['runner',['quick','head']],['p5',['rent']],['p5'],['p5'],['target'],['p5']];
+const PRICE={runner:6,huddle:4,burner:4,lantern:5,bomb:5,slow:3,big:6,small:5,net:5};
+const nm=(p,cx,y,t,w,cls)=>E(p,'m-nm'+(cls?' '+cls:''),RC(Math.round(cx-(w||80)/2),y,w||80,14),esc(t));
+const plate=(p,cx,y,c,cls)=>{const s=typeof c==='number'?'$'+c:c,w=s.length>2?38:32;return E(p,'m-plate'+(cls?' '+cls:''),RC(Math.round(cx-w/2),y,w,20),s);};
+const pinName=k=>M('pin:'+k).short;
+function strip(m,x,y,w,h,ro){const s=E(m,'m-strip'+(ro?' held '+(ro.cls||''):''),RC(x,y,w,h));
+  s.innerHTML=ro?`<span class="lbl"><span class="vb">${ro.verb}</span> · ${ro.price}</span>`:`<b>120<small> / 115</small></b><span class="won"><i>Won</i>+$9</span>`;return s;}
+const cash=(m,xr,y)=>E(m,'m-cash',`right:${390-xr}px;top:${y}px`,'$25');
+function sheet(m){E(m,'m-bg');E(m,'m-box',RC(4,4,382,692));}
+function foot(m,sell){const y=642,h=44;let x=14;
+  if(sell){const s=E(m,'m-sell',RC(x,y,64,h),'Sell');x+=72;}else{E(m,'m-btn',RC(x,y,70,h),'Undo').style.opacity='.45';x+=78;}
+  E(m,'m-btn m-roll',RC(x,y,104,h),'<span>&#10227; Reroll</span><em>$2 <i>next</i> $3</em>');x+=112;
+  E(m,'m-btn m-next',RC(x,y,376-x,h),'Next game');}
+// the rack on the deck: o.lift (a spot whose pin is lifted out), o.ring {i, kind: plain|gold|dash}, o.slots (empty ball and gear rings in the corners)
+function rack(m,x,y,w,h,FL,o){o=o||{};const deck=E(m,'m-deck',RC(x,y,w,h));
+  const fx=x+2,fy=y+2,fw=w-4,fh=ev(h-4),W=fw/2,H=fh/2;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.style.cssText=`left:0;top:0;width:${fw}px;height:${fh}px;position:absolute`;deck.appendChild(cv);
+  const q=cv.getContext('2d');q.imageSmoothingEnabled=false;drawFloor(q,W,H,-H*1.15,11,FL);
+  const top=4,bot=o.bot||8,avail=h-4-top-bot-PHT,rowP=Math.max(18,Math.min(o.rowMax||44,Math.floor(avail/3))),extra=Math.max(0,avail-3*rowP);
+  const cx=ev(x+w/2),backBase=y+2+top+Math.floor(extra/2)+PHT,spots=[];
+  for(let n=1;n<=4;n++)for(let j=0;j<n;j++)spots.push({x:cx+(j-(n-1)/2)*SPX,y:backBase+(4-n)*rowP});
+  const A=(v,o0)=>Math.round((v-o0)/2);
+  for(const s of spots)floorShadow(q,A(s.x,fx),A(s.y,fy)-BO,FL,PHW);
+  // corner slots for your own ball and gear: a dashed ring each (empty, as in the lab)
+  const corner=[];if(o.slots){const cw=cx-Math.round(1.3*SPX)-fx;corner.push({x:ev(fx+cw/2),y:y+h-2-14-21+21,hw:Math.max(1,((42/2+3)/2-3)/2.6)},{x:ev(fx+fw-cw/2),y:y+h-2-14-26+26,hw:Math.max(1,((52/2+3)/2-3)/2.6)});}
+  [...spots.keys()].sort((a,b)=>spots[a].y-spots[b].y).forEach(i=>{const r=RACK[i];if(o.lift===i)return;pinImg(m,(o.swap&&o.swap[i])||r[0],o.bare&&o.bare[i]?[]:r[1],spots[i].x,spots[i].y,'','z-index:8');});
+  const ov=document.createElement('canvas');ov.width=W;ov.height=H;ov.style.cssText=`position:absolute;left:${fx}px;top:${fy}px;width:${fw}px;height:${fh}px;z-index:9;pointer-events:none`;m.appendChild(ov);
+  const b=ov.getContext('2d');
+  RACK.forEach((r,i)=>{if(r[2]>1&&!(o.ring&&o.ring.i===i&&o.ring.kind==='gold'))pips(b,A(spots[i].x,fx),A(spots[i].y,fy)-BO,r[2],0);});
+  for(const c of corner)floorRing(b,A(c.x,fx),A(c.y,fy)-2,FL.sel,true,c.hw);
+  if(o.home!=null){const s=spots[o.home];floorRing(b,A(s.x,fx),A(s.y,fy)-BO,FL.sel,true,PHW);}
+  if(o.ring){const s=spots[o.ring.i],bx=A(s.x,fx),by=A(s.y,fy)-BO;
+    if(o.ring.kind==='gold'){floorRing(b,bx,by,'#3b261c',false,PHW+.45);floorRing(b,bx,by,'#3b261c',false,PHW-.45);floorRing(b,bx,by,'#ffd866',false,PHW);const lv=(RACK[o.ring.i][2]||1)+1;pips(b,bx,by,lv,lv);}
+    else floorRing(b,bx,by,FL.ring,false,PHW);}
+  return {spots,cx,rowP,corner};}
+// a held piece: 70% see-through, as in the lab
+const heldPin=(m,k,pw,cx,base)=>pinImg(m,k,pw,cx,base,'m-held');
+const heldTok=(m,k,cx,top)=>img(m,ART.power2[k],36,30,cx-37,top,'m-held');
+const tok=(m,k,cx,top,cls)=>img(m,ART.power2[k],36,30,cx-37,top,cls,'z-index:6');   // the visible ring is art px 4-32: centre 18.5
+const ball=(m,k,cx,top,st)=>img(m,ART.ball[k][10],21,21,cx-21,top,'',st||'z-index:7');
+const gear=(m,k,cx,top)=>img(m,ART.gear2[k],26,26,cx-26,top,'','z-index:7');
+
+// ---- direction 1: masking band over sorted trays
+async function mockMasking(m,look){const L=ART.look[look],FL=ART.floors[L[3]];sheet(m);
+  // the masking band: the level's backdrop at x2, rows 4-50, with the strip and cash on a rail and Sell hanging at the right
+  const band=E(m,'m-mask',RC(14,14,362,118));img(band,L[0],180,68,-1,-12);
+  E(band,'',`position:absolute;left:0;right:0;bottom:0;height:38px;background:var(--ink);border-top:2px solid rgba(0,0,0,.5);box-shadow:0 -1px 0 rgba(255,255,255,.08)`);
+  strip(m,18,96,282,32,{verb:'Place',price:'$4'});cash(m,372,96);
+  E(m,'m-hang',RC(306,22,64,32),'Sell');
+  // PINS + GEAR
+  const TP=14,rowA=144,cardH=2+96+21+2;
+  const pT=E(m,'m-tray',RC(14,rowA,254,2+TP+cardH+5+2));E(pT,'m-ttag','', 'Pins');
+  const cw=74,cy=rowA+2+TP,x0=14+2+7;
+  [['runner',''],['huddle','got'],['burner','u']].forEach(([k,f],i)=>{const x=x0+i*(cw+6),cx=x+cw/2;
+    const c=E(m,'m-pcard'+(f==='u'?' r-u':'')+(f==='got'?' got':''),RC(x,cy,cw,cardH));
+    img(c,woodSrc(cw-4,96),(cw-4)/2,48,0,0);c.insertAdjacentHTML('beforeend',`<strong style="height:21px">${pinName(k)}</strong>`);
+    if(f==='u')E(m,'m-tier',RC(x+6,cy+6,8,8));
+    if(f!=='got')pinImg(m,k,[],cx,cy+2+96,'','z-index:4');
+    plate(m,cx,cy-10,PRICE[k],f==='got'?'dim':'');
+    if(k==='runner')E(m,'m-lvup',RC(x+cw-27,cy+5,22,24));});
+  const gT=E(m,'m-tray',RC(274,rowA,102,2+TP+cardH+5+2));E(gT,'m-ttag','','Gear');
+  const g=E(m,'m-gcard',RC(274+2+7,cy,84,cardH));E(g,'m-nm',`bottom:10px;height:14px`,'Catch net');gear(m,'net',274+51,cy+30);plate(m,274+51,cy-10,PRICE.net);
+  // POWERS + BALLS
+  const rowB=rowA+2+TP+cardH+5+2+10,rh=2+TP+86+4+2;
+  const wT=E(m,'m-tray',RC(14,rowB,226,rh));E(wT,'m-ttag','','Powers');
+  ['lantern','bomb','slow'].forEach((k,i)=>{const cx=14+2+7+36+i*70,t=rowB+2+TP+6;tok(m,k,cx,t);nm(m,cx,t+64,M('pw:'+k).name);plate(m,cx,t-12,PRICE[k]);});
+  const bT=E(m,'m-tray',RC(246,rowB,130,rh));E(bT,'m-ttag','','Balls');
+  ['big','small'].forEach((k,i)=>{const x=246+2+7+i*(54+4),cx=x+27,t=rowB+2+TP;E(m,'m-bcard',RC(x,t,54,86));E(m,'m-cradle',RC(cx-24,t+4,48,48));ball(m,k,cx,t+7);nm(m,cx,t+62,M('ball:'+k).name.replace(/ ball$/,''));plate(m,cx,t-10,PRICE[k]);});
+  // the rack; Huddle in hand over spot 3 (a plain pin)
+  const dy=rowB+rh+8,r=rack(m,14,dy,362,632-dy,FL,{ring:{i:3,kind:'plain'},slots:true,rowMax:40,bot:6});
+  heldPin(m,'huddle',[],r.spots[3].x,r.spots[3].y-34);
+  foot(m,false);}
+
+// ---- direction 2: counter at the big window
+async function mockWindow(m,look){const L=ART.look[look],FL=ART.floors[L[3]];sheet(m);
+  strip(m,14,14,288,42,{verb:'Sell',price:'+$2',cls:'sell'});cash(m,376,19);
+  const sc=E(m,'m-scene',RC(14,64,362,280));
+  img(sc,L[0],180,68,-1,4);E(sc,'m-frame',`position:absolute;left:-1px;top:4px;width:360px;height:100px`);   // the window: the backdrop at x2 (its own sill and wall below it)
+  // the counter top: pins and balls stand on it, gear in a glass case
+  const top=214;E(m,'m-slab',RC(16,top,358,14));
+  ['runner','huddle','burner'].forEach((k,i)=>{const cx=48+i*58;E(m,'m-cup',RC(cx-20,top-6,40,10));pinImg(m,k,[],cx,top+4+BO*2,'','z-index:5');plate(m,cx,top-84-26,PRICE[k]);
+    E(m,'m-ntag',RC(cx-27,top+18,54,18),pinName(k));if(k==='runner')E(m,'m-lvup',RC(cx+12,top-84-2,22,24));});
+  ['big','small'].forEach((k,i)=>{const cx=226+i*44;E(m,'m-cup',RC(cx-18,top-6,36,10));ball(m,k,cx,top-42+2);plate(m,cx,top-42-22,PRICE[k]);E(m,'m-ntag',RC(cx-21,top+18,42,18),M('ball:'+k).name.replace(/ ball$/,''));});
+  E(m,'m-case',RC(300,top-70,68,70));gear(m,'net',334,top-62);plate(m,334,top-82,PRICE.net);E(m,'m-ntag',RC(300,top+18,68,18),'Catch net');
+  // the showcase under the counter: the powers, and the return chute that marks Sell
+  const sh=E(m,'m-show lit',RC(16,top+40,358,86));
+  ['lantern','bomb','slow'].forEach((k,i)=>{const cx=58+i*80,t=top+52;tok(m,k,cx,t);nm(m,cx,t+60,M('pw:'+k).name);plate(m,cx,t-6,PRICE[k]);});
+  E(m,'m-chute on',RC(298,top+50,68,66),'Sell');
+  heldTok(m,'rent',332,top+36);
+  const dy=352,r=rack(m,14,dy,362,632-dy,FL,{slots:true,bare:{5:1},home:5});
+  foot(m,false);}
+
+// ---- direction 3: pinsetter over the deck
+async function mockPinsetter(m,look){const L=ART.look[look],FL=ART.floors[L[3]];sheet(m);
+  // masking: pindicator (left), readout, cash
+  E(m,'m-maskp',RC(14,14,362,52));
+  const dots=[[6,7,8,9],[3,4,5],[1,2],[0]];dots.forEach((row,ri)=>row.forEach((i,j)=>{const x=30+(j-(row.length-1)/2)*11+12,y=20+ri*10;E(m,'m-dot'+(i===4?' t':''),RC(x-4,y,8,8));}));
+  strip(m,78,20,220,40,{verb:'Level up',price:'$6',cls:'gold'});cash(m,370,24);
+  // the pinsetter table: pins in cups, the gear tag on its hook
+  const mt=E(m,'m-mach',RC(14,72,362,156));E(m,'m-post',RC(18,76,8,148));E(m,'m-post',RC(364,76,8,148));E(m,'m-lip',RC(26,196,338,6));
+  ['runner','huddle','burner'].forEach((k,i)=>{const cx=66+i*74,base=196+BO*2-2;E(m,'m-cup',RC(cx-22,188,44,14));
+    if(k!=='runner')pinImg(m,k,[],cx,base,'','z-index:5');plate(m,cx,82,PRICE[k],k==='runner'?'dim':'');E(m,'m-ntag',RC(cx-28,206,56,18),pinName(k));});
+  const g=E(m,'m-gcard',RC(272,102,86,92));E(g,'m-nm','bottom:10px;height:14px','Catch net');gear(m,'net',315,124);plate(m,315,92,PRICE.net);
+  // the sweep bar: powers hang from it, each price tag on the bar
+  E(m,'m-rail',RC(14,234,362,12));
+  ['lantern','bomb','slow'].forEach((k,i)=>{const cx=70+i*124;tok(m,k,cx,258);plate(m,cx,240,PRICE[k]);nm(m,cx,318,M('pw:'+k).name);});
+  // the pit: Sell
+  E(m,'m-pit',RC(14,338,362,22),'SELL');
+  // the deck: the rack, and the ball return in its near-left corner
+  const dy=364,r=rack(m,14,dy,362,632-dy,FL,{ring:{i:4,kind:'gold'},rowMax:42,bot:6});
+  const ry=584;E(m,'m-hood',RC(20,ry-4,120,10));E(m,'m-retrail',RC(20,ry+4,120,42));
+  ['big','small'].forEach((k,i)=>{const cx=50+i*56;ball(m,k,cx,ry+4,'z-index:8');plate(m,cx,ry-22,PRICE[k]);});
+  heldPin(m,'runner',[],r.spots[4].x,r.spots[4].y-40);
+  foot(m,false);}
+
+// ---- direction 4: cubby wall with neon signs
+async function mockCubby(m,look){const L=ART.look[look],FL=ART.floors[L[3]];sheet(m);if(L[3]!=='rec')m.classList.add('glow');
+  strip(m,14,14,288,42,{verb:'Fit',price:'$5'});cash(m,376,19);
+  E(m,'m-wall',RC(14,64,362,286));
+  // row 1: three pin cubbies and the gear case
+  E(m,'m-neon',RC(26,72,120,14),'Pins');E(m,'m-neon',RC(288,72,80,14),'Gear');
+  const r1=98,ch=128;
+  ['runner','huddle','burner'].forEach((k,i)=>{const x=22+i*84,cx=x+39,c=E(m,'m-cub',RC(x,r1,78,ch));
+    E(c,'fl',`position:absolute;left:0;right:0;top:${ch-4-20-14}px;height:14px`);E(c,'pl','',pinName(k));
+    pinImg(m,k,[],cx,r1+2+ch-4-20-14+BO*2+4,'','z-index:4');plate(m,cx,r1-10,PRICE[k]);if(k==='runner')E(m,'m-lvup',RC(x+52,r1+6,22,24));});
+  const gc=E(m,'m-cub case',RC(276,r1,92,ch));E(gc,'pl','','Catch net');gear(m,'net',322,r1+34);plate(m,322,r1-10,PRICE.net);
+  // row 2: three power cubbies, two ball cubbies
+  E(m,'m-neon',RC(26,236,120,14),'Powers');E(m,'m-neon',RC(252,236,110,14),'Balls');
+  const r2=262,h2=82;
+  ['lantern','bomb','slow'].forEach((k,i)=>{const x=22+i*72,cx=x+33,c=E(m,'m-cub'+(k==='lantern'?' got':''),RC(x,r2,66,h2));E(c,'pl','',M('pw:'+k).name);
+    if(k!=='lantern')tok(m,k,cx,r2+2);plate(m,cx,r2-10,PRICE[k],k==='lantern'?'dim':'');});
+  ['big','small'].forEach((k,i)=>{const x=240+i*66,cx=x+31,c=E(m,'m-cub',RC(x,r2,62,h2));E(c,'pl','',M('ball:'+k).name.replace(/ ball$/,''));ball(m,k,cx,r2+6);plate(m,cx,r2-10,PRICE[k]);});
+  // the rack: Lantern over your Twin (spot 1, a free slot)
+  const dy=358,r=rack(m,14,dy,362,632-dy,FL,{ring:{i:1,kind:'plain'},slots:true,bot:6});
+  heldTok(m,'lantern',r.spots[1].x,r.spots[1].y-PHT-8);
+  foot(m,true);}
+
+const MOCK={'masking-band':mockMasking,'big-window-counter':mockWindow,'pinsetter-deck':mockPinsetter,'cubby-wall':mockCubby};
+async function renderMock(id,look){const wrap=$('mw-'+id),m=document.createElement('div');m.className='mock';m.dataset.dir=id;m.dataset.look=look;
+  const st=ART.look[look][3];if(st!=='rec')m.dataset.stage=st;await MOCK[id](m,look);wrap.replaceChildren(m);fitMocks();}
+// a mock is 390x700 at 1:1 wherever it fits. On a phone it runs edge to edge (out of its panel's padding); under 390 px wide it is scaled down
+function fitMocks(){const vw=document.documentElement.clientWidth;
+  document.querySelectorAll('.mockwrap').forEach(w=>{w.style.marginLeft=w.style.marginRight=w.style.alignSelf='';
+    const p=w.parentElement.getBoundingClientRect(),cs=getComputedStyle(w.parentElement),inner=p.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-parseFloat(cs.borderLeftWidth)-parseFloat(cs.borderRightWidth);
+    const phone=vw<=480,avail=Math.min(390,phone?vw:inner),s=avail/390;
+    w.style.width=Math.round(390*s)+'px';w.style.height=Math.round(700*s)+'px';
+    if(phone&&inner<avail){const left=p.left+parseFloat(cs.borderLeftWidth)+parseFloat(cs.paddingLeft);w.style.marginLeft=Math.round((vw-avail)/2-left)+'px';w.style.marginRight='0';w.style.alignSelf='flex-start';}
+    const m=w.firstElementChild;if(m)m.style.transform=s<1?`scale(${s})`:'';});}
+addEventListener('resize',fitMocks);
+document.querySelectorAll('.looks').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderMock(el.dataset.dir,b.dataset.look);}));
+(async()=>{await loadPins();for(const d of DIRS)await renderMock(d.id,d.look);document.documentElement.dataset.ready='1';})();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawSketches();});
+</script>
+</body>
+</html>
