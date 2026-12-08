@@ -3410,7 +3410,7 @@ function drawMap(el,onTap,selI,o,lay){el.className='rackmap'+(o?' place':'');el.
         const g=document.createElement('canvas'),sp=D.h.sp;g.width=sp.w;g.height=sp.h;g.getContext('2d').drawImage(sp.cv,0,0);g.className='dragpin';Object.assign(g.style,{width:sp.w*ART+'px',height:sp.h*ART+'px'});el.appendChild(g);D.ghost=g;}
       e.preventDefault();D.ghost.style.left=(x-D.ghost.width*ART/2)+'px';D.ghost.style.top=(y-D.ghost.height*ART*.8)+'px';
       const t=near(x,y,1.3);el.querySelectorAll('.spot').forEach(b=>b.classList.toggle('drop',!!t&&t.i!==D.h.i&&+b.dataset.i===t.i));D.over=t&&t.i!==D.h.i?t.i:null;});
-    el.addEventListener('pointerup',e=>{const D=el._drag;if(!D||e.pointerId!==D.id)return;const was=end();if(was&&was.on){el._eat=true;setTimeout(()=>el._eat=false,60);if(was.over!==null&&was.over!==undefined)shopSwap(was.h.i,was.over);}});
+    el.addEventListener('pointerup',e=>{const D=el._drag;if(!D||e.pointerId!==D.id)return;const was=end();if(was&&was.on){el._eat=true;setTimeout(()=>el._eat=false,60);if(was.over!==null&&was.over!==undefined){shopSwap(was.h.i,was.over);sel=null;psel=null;gsel=null;pick=null;bsel=false;FULL=null;showShop();}}});
     el.addEventListener('pointercancel',end);
     el.addEventListener('click',e=>{if(el._eat){el._eat=false;e.stopPropagation();e.preventDefault();}},true);}
   for(const g of paintMap(el)){const it=run.rack[g.i],sp=bigPin(g.ph,kindOf(it,g.i),pwOf(it)),b=document.createElement(onTap?'button':'div'),w=Math.max(sp.w+6,g.w*.92);
@@ -3479,11 +3479,7 @@ function gearInfo(k){if(k.slice(0,5)==='ball:')return ballInfo(k.slice(5));retur
 function hookBall(t){const old=run.hook&&run.hook!==t?run.hook:null;if(old){const v=ballBack(old);run.cash+=v;run.seen.push('replaced '+ballOf(old).name+' +$'+v);}
   run.hook=t;run.ball=t;run.ballStock=(run.ballStock||[]).filter(k=>k!==t);applyKit();swapBtn();return old;}
 const replLine=t=>run.hook&&run.hook!==t?`<p class="now repl">Replaces <img class="gl" src="${bicon(run.hook)}" alt="">${ballOf(run.hook).name} <b>+$${ballBack(run.hook)}</b></p>`:'';
-function buy(o){if(run.cash<o.cost)return;run.cash-=o.cost;run.bought=true;if(o.kind==='gear'||o.kind==='ball'){pstat(pkey(o.kind,o.t),'b');progSave();}
-  if(o.kind==='gear'){takeGear(run,o.t);o.bought=true;applyKit();}   // Live wood and Dead wood replace each other; Deep net replaces Catch net
-  else if(o.kind==='ball'){hookBall(o.t);o.bought=true;}
-  else if(o.kind==='spot'){run.rack.push(newItem('plain'));strip();}
-  run.seen.push('bought '+o.name+' $'+o.cost);pick=null;topBar();showShop();}
+function buy(o){if(o.kind==='gear')shopBuyGear(o);else if(o.kind==='ball')shopBuyBall(o);pick=null;showShop();}
 // a small picture of a layout: where your pins will stand (filled), over the standard spots (hollow); drawn from layoutSpots
 function rackDiagram(id){const n=run.rack.length,W=96,H=30,X=x=>Math.round((x-60)/240*W),Y=y=>Math.round((y-36)/(272-36)*H),d=4;
   const at=layoutSpots(id,n),base=layoutSpots('standard',n);
@@ -3634,8 +3630,7 @@ function placeInfo(){const inf=$('shopInfo'),map=$('shopMap');if(inf.hidden){if(
     for(const c of ['.pwact .pwhint','.pwact .drg']){const d=inf.querySelector(c),p=d&&d.previousElementSibling;if(p&&d.offsetTop>p.offsetTop+p.offsetHeight/2){d.remove();placeCallout(inf);}}}   // the drag hint and the power hint only where they fit beside the buttons
   paintInfoArt(inf);}
 const moveCost=()=>1+(run.moves||0),sellVal=k=>Math.ceil(POWERS[k].cost/2);
-function pwSell(i,j){const it=run.rack[i],k=pwOf(it)[j];if(!k)return;it.pw=pwOf(it).filter((_,n)=>n!==j);const v=sellVal(k);run.cash+=v;famSold();run.bought=true;pstat(pkey('pow',k),'s');progSave();tipsChanged(i);
-  run.seen.push('sold '+POWERS[k].name+' from '+SLOTN[i]+' +$'+v);psel=null;topBar();strip();showShop();}
+function pwSell(i,j){shopSellPow(i,j);psel=null;showShop();}
 function pwMove(i,j){const k=pwOf(run.rack[i])[j];if(!k||run.cash<moveCost())return;pending={kind:'move',t:k,from:i,j,name:'Move '+POWERS[k].name,text:POWERS[k].text(1),cost:moveCost()};psel=null;sel=null;showShop();}
 let REPL=null,REPLOK=false;
 // the Replace preview (5 December shop playtest): the new pin as it will stand, with the powers it keeps; the old pin, and its level, go
@@ -3646,28 +3641,60 @@ const lvTarget=(o,it)=>!!o&&o.kind==='pin'&&!!it&&LVQ_()&&it.t===o.t&&LVL(it)<3;
 // round 5 (Josh: "This says 'copy of your Target'… but it is not a copy"): the shop pin levels yours up; the line names the levels
 const lvLine=t=>{const ls=[...new Set(run.rack.filter(it=>it.t===t&&LVL(it)<3).map(LVL))].sort();return `Place it, or level up your ${short(PINS[t].name)} (${ls.map(l=>'L'+l+' → L'+(l+1)).join(' or ')}).`;};   // 6 December (Josh): "Levels up your Target" read as if it had to; it can also go on another spot
 const copyFor=i=>{const it=run.rack[i];return it&&LVQ_()&&LVL(it)<3?run.offers.find(o=>o.kind==='pin'&&!o.bought&&o.t===it.t)||null:null;};   // the shop's copy of this pin, if it has one: Level up on the pin's card   // Level up lab: this pin would level one on the rack   // the spot a bought pin would replace, waiting on Replace
+// ---------- the shop's rules as plain verbs (the Pro shop counter, 8 December; docs/design/shop-final/PORT.md step 2) ----------
+// Each does one thing: it checks it can, takes the one-step Undo snapshot, changes the run and keeps the stats, the Results log's line (run.seen),
+// the Furnace's count and the save. None draws or asks anything. Each returns null when done, or why not: 'cash' (too little), 'full' (three powers),
+// 'top' (a copy of a pin already at level 3), 'gone' (bought already), 'shut' (Reroll not open yet), 'none' (nothing there).
+// o: an offer, or its index in run.pinOffers / powOffers / ballOffers. i, from, to: rack spots (0 the headpin). j: a power's place on its pin.
+let SHOPUNDO=null;
+function shopSnap(){const r=Object.assign({},run);delete r.offers;SHOPUNDO={run:JSON.stringify(r),ps:JSON.stringify(PROG.ps||{})};}
+function shopDone(){topBar();strip();saveRun('shop');}
+const shopOffer=(list,o)=>o!=null&&typeof o==='object'?o:(list||[])[o];
+function shopPlacePin(oi,i){const o=shopOffer(run.pinOffers,oi),it=run.rack[i];if(!o||!it)return'none';if(o.bought)return'gone';
+  const up=lvTarget(o,it);if(LVQ_()&&it.t===o.t&&!up)return'top';if(run.cash<o.cost)return'cash';
+  shopSnap();run.cash-=o.cost;o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);
+  if(up){it.lv=LVL(it)+1;run.seen.push('levelled '+PINS[it.t].name+' to L'+it.lv+' $'+o.cost+' at '+SLOTN[i]);}
+  else{run.rack[i]=Object.assign(newItem(o.t),{pw:pwOf(it)});run.seen.push('bought '+o.name+' $'+o.cost+' at '+SLOTN[i]);}
+  shopDone();return null;}
+function shopFitPow(oi,i){const o=shopOffer(run.powOffers,oi),it=run.rack[i];if(!o||!it)return'none';if(o.bought)return'gone';if(pwOf(it).length>=3)return'full';if(run.cash<o.cost)return'cash';
+  shopSnap();run.cash-=o.cost;it.pw=pwOf(it).concat(o.t);o.bought=true;run.bought=true;pstat(pkey('pow',o.t),'b');progSave();tipsChanged(i);SHOPTIP=null;
+  run.seen.push('bought '+o.name+' $'+o.cost+' on '+SLOTN[i]);shopDone();return null;}
+function shopMovePow(from,j,to){const a=run.rack[from],b=run.rack[to],k=a&&pwOf(a)[j],c=moveCost();if(!k||!b||from===to)return'none';if(pwOf(b).length>=3)return'full';if(run.cash<c)return'cash';
+  shopSnap();a.pw=pwOf(a).filter((_,n)=>n!==j);b.pw=pwOf(b).concat(k);run.cash-=c;run.moves=(run.moves||0)+1;run.bought=true;tipsChanged(from);tipsChanged(to);
+  run.seen.push('moved '+POWERS[k].name+' from '+SLOTN[from]+' to '+SLOTN[to]+' $'+c);shopDone();return null;}
+function shopSellPow(i,j){const it=run.rack[i],k=it&&pwOf(it)[j];if(!k)return'none';
+  shopSnap();it.pw=pwOf(it).filter((_,n)=>n!==j);const v=sellVal(k);run.cash+=v;famSold();run.bought=true;pstat(pkey('pow',k),'s');progSave();tipsChanged(i);
+  run.seen.push('sold '+POWERS[k].name+' from '+SLOTN[i]+' +$'+v);shopDone();return null;}
+function shopBuyBall(oi){const o=shopOffer(run.ballOffers,oi);if(!o)return'none';if(o.bought)return'gone';if(run.cash<o.cost)return'cash';
+  shopSnap();run.cash-=o.cost;run.bought=true;pstat(pkey('ball',o.t),'b');progSave();hookBall(o.t);o.bought=true;run.seen.push('bought '+o.name+' $'+o.cost);shopDone();return null;}   // the ball it replaces pays back half (hookBall)
+function shopBuyGear(oi){const o=oi||run.gearOffer;if(!o)return'none';if(o.bought)return'gone';if(run.cash<o.cost)return'cash';
+  shopSnap();run.cash-=o.cost;run.bought=true;pstat(pkey('gear',o.t),'b');progSave();takeGear(run,o.t);o.bought=true;applyKit();run.seen.push('bought '+o.name+' $'+o.cost);shopDone();return null;}   // Live wood and Dead wood replace each other; Deep net replaces Catch net
+function shopSwap(a,b){if(a===b||!run.rack[a]||!run.rack[b])return'none';
+  shopSnap();const x=run.rack[a];run.rack[a]=run.rack[b];run.rack[b]=x;run.seen.push('moved '+PINS[run.rack[b].t].name+' from '+SLOTN[a]+' to '+SLOTN[b]);shopDone();return null;}
+function shopReroll(){const gt=gate(),c=2+run.rerolls;if(gt&&!gt.reroll)return'shut';if(run.cash<c)return'cash';
+  SHOPUNDO=null;run.cash-=c;run.rerolls++;rollShelf();rollPins();shopDone();return null;}   // rollShelf redraws the unbought balls and gear, rollPins the pins and powers
+// Undo: the last buy, sell, move or swap of this shop, once. It puts back the run and the per-piece counts (not the tips or the walkthrough)
+function shopUndo(){const u=SHOPUNDO;if(!u)return'none';SHOPUNDO=null;const r=JSON.parse(u.run);for(const k of Object.keys(run))delete run[k];Object.assign(run,r);
+  PROG.ps=JSON.parse(u.ps);applyKit();swapBtn();composeOffers();progSave();shopDone();return null;}
 function shopTap(i){gsel=null;pick=null;bsel=false;if(psel&&psel.i!==i)psel=null;if(psel)psel.ask=false;if(!pending||pending.kind!=='pin')REPL=null;
   if(pending&&pending.kind==='move'){const o=pending,to=run.rack[i];if(i===o.from){pending=null;sel=i;showShop();return;}if(pwOf(to).length>=3){sel=i;FULL=i;pending=null;showShop();return;}
-    const from=run.rack[o.from];from.pw=pwOf(from).filter((_,n)=>n!==o.j);to.pw=pwOf(to).concat(o.t);run.cash-=o.cost;run.moves=(run.moves||0)+1;run.bought=true;tipsChanged(o.from);tipsChanged(i);
-    run.seen.push('moved '+POWERS[o.t].name+' from '+SLOTN[o.from]+' to '+SLOTN[i]+' $'+o.cost);pending=null;sel=i;topBar();strip();showShop();return;}
+    shopMovePow(o.from,o.j,i);pending=null;sel=i;showShop();return;}
   if(pending&&pending.kind==='pow'&&FITAT!==null&&!FITOK){if(FITAT===i){FITAT=null;sel=null;}else if(pwOf(run.rack[i]).length>=3){FITAT=null;sel=i;FULL=i;pending=null;}else{FITAT=i;sel=i;}showShop();return;}   // round 5: with a Fit preview open (a dropped power), a tap moves it, never buys
   if(pending&&pending.kind==='pow'){const o=pending,it=run.rack[i];FITAT=null;FITOK=false;if(pwOf(it).length>=3){sel=i;FULL=i;pending=null;showShop();return;}   // full: show its build instead
-    run.cash-=o.cost;it.pw=pwOf(it).concat(o.t);o.bought=true;run.bought=true;pstat(pkey('pow',o.t),'b');progSave();tipsChanged(i);SHOPTIP=null;run.seen.push('bought '+o.name+' $'+o.cost+' on '+SLOTN[i]);pending=null;sel=i;topBar();strip();showShop();return;}
+    shopFitPow(o,i);pending=null;sel=i;showShop();return;}
   // Level up lab: a copy on a pin of its type: ask first (showing the next level), then level it. At level 3 it only reads the pin
   if(pending&&pending.kind==='pin'&&LVQ_()&&run.rack[i].t===pending.t){const it=run.rack[i];if(LVL(it)>=3){REPL=null;sel=i;showShop();return;}
-    if(!REPLOK){REPL=i;sel=i;showShop();return;}REPL=null;REPLOK=false;const o=pending;run.cash-=o.cost;it.lv=LVL(it)+1;o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);
-    run.seen.push('levelled '+PINS[it.t].name+' to L'+it.lv+' $'+o.cost+' at '+SLOTN[i]);pending=null;sel=i;topBar();showShop();return;}
+    if(!REPLOK){REPL=i;sel=i;showShop();return;}REPL=null;REPLOK=false;shopPlacePin(pending,i);pending=null;sel=i;showShop();return;}
   // a bought pin over a pin that isn't bare (a type, or powers on it): first what happens, then Replace $N; nothing is paid before it (3 December: Josh tapped to check a pin
   // and replaced it; 5 December shop playtest: a plain pin carrying Rent was replaced at once, and with the Replace panel open a tap on another pin bought there).
   // With a preview open, a tap on any other pin moves the preview there, never buys. 5 December shop re-test: a bare plain pin asks too (Place $N); Ines bought a Runner onto one by accident
   if(pending&&pending.kind==='pin'&&!REPLOK){if(REPL===i){REPL=null;sel=null;}else{REPL=i;sel=i;}showShop();return;}
   REPL=null;REPLOK=false;
-  if(pending){const o=pending,it=run.rack[i];run.cash-=o.cost;run.rack[i]=Object.assign(newItem(o.t),{pw:pwOf(it)});o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);run.seen.push('bought '+o.name+' $'+o.cost+' at '+SLOTN[i]);pending=null;sel=null;topBar();showShop();return;}
+  if(pending){shopPlacePin(pending,i);pending=null;sel=null;showShop();return;}
   sel=sel===i?null:i;if(sel===null)psel=null;   // a tap only reads a pin (round 5: closing its card unpicks its power) (3 December: tapping two pins used to swap them, and Josh moved pins by accident); moving is a drag
   showShop();}
 // drag a pin onto another to swap them (the shop's rack only, and not while placing a bought pin or power)
-function shopSwap(a,b){if(a===b)return;const x=run.rack[a];run.rack[a]=run.rack[b];run.rack[b]=x;run.seen.push('moved '+PINS[run.rack[b].t].name+' from '+SLOTN[a]+' to '+SLOTN[b]);sel=null;psel=null;gsel=null;pick=null;bsel=false;FULL=null;showShop();}
-$('shopReroll').addEventListener('click',()=>{const rc=2+run.rerolls;if(run.cash<rc)return;run.cash-=rc;run.rerolls++;pending=null;pick=null;topBar();rollShelf();rollPins();showShop();});
+$('shopReroll').addEventListener('click',()=>{if(shopReroll())return;pending=null;pick=null;showShop();});
 // Reroll also redraws the ball shelf and the gear offer (what is still unbought), since 29 November evening
 function rollShelf(){const gt=gate();
   if(OPT.balls){const keep=run.ballOffers.filter(o=>o.bought).map(o=>o.t),open=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!keep.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k)),
