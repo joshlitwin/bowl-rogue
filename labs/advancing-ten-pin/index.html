@@ -4089,7 +4089,7 @@ addEventListener('pointermove',move,{passive:true});addEventListener('pointerup'
 SH.addEventListener('contextmenu',e=>e.preventDefault());
 $('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;DUPE=null;hideCard();render();});
 $('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();const why=shopReroll();if(why==='cash'){NOTE.poor++;CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;hideCard();DUPE=null;render(true);});
-$('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;e.currentTarget.textContent='Leave with nothing?';return;}
+$('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
   if(OPT.layout)run.seen.push('chose rack: '+LAYOUTS[run.nextLayout].name);if(!run.bought)run.seen.push('bought nothing');
   const nb=[NOTE.back&&NOTE.back+' drag'+(NOTE.back>1?'s':'')+' back',NOTE.poor&&NOTE.poor+' not enough cash',NOTE.undo&&NOTE.undo+' undo'+(NOTE.undo>1?'s':'')].filter(Boolean);if(nb.length)run.seen.push('shop: '+nb.join(', '));   // one short line a shop (Josh, 8 December)
   pending=null;pick=null;sel=null;gsel=null;bsel=false;SHOPUNDO=null;run.game++;startGame();if(run.game%3===0&&run.game>0)startFx(stageOf(run.game));if(BOSS)showIntro();});
@@ -4101,7 +4101,7 @@ new MutationObserver(()=>{const on=!SH.hidden;document.body.classList.toggle('sh
 // showShop: open (or redraw) the shop for the run as it stands; it saves the run at 'shop'
 function show(){const was=SH.hidden;SH.hidden=false;document.body.classList.add('shopping');
   const key=run.n+':'+run.game;if(NOTE.key!==key){NOTE.key=key;NOTE.back=0;NOTE.poor=0;NOTE.undo=0;}
-  if(was){skipAsk=false;shopNewAsk=false;$('shopNew').textContent='New run';$('shopNew').classList.remove('ask');}
+  if(was){skipAsk=false;shopNewAsk=false;$('shopNew').textContent='New run';$('shopNew').style.fontSize='';$('shopNew').classList.remove('ask');}
   if(skipAsk&&run.bought)skipAsk=false;
   full();saveRun('shop');}
 if(SFQ)window.__sf={get S(){return{cash:run.cash,rerolls:run.rerolls,moves:run.moves||0,ball:run.hook||null,gear:gearOwned().join(',')||null,
@@ -5564,7 +5564,7 @@ function loadRun(){let d=null;try{d=JSON.parse(localStorage.getItem(SAVE)||'null
 let newAsk=false;
 // New run from the shop: the same second-tap confirm
 let shopNewAsk=false;
-$('shopNew').addEventListener('click',e=>{const b=e.currentTarget;if(!shopNewAsk){shopNewAsk=true;b.textContent='Drop run?';b.classList.add('ask');return;}shopNewAsk=false;b.textContent='New run';b.classList.remove('ask');if(lenPickOn())askRun(true);else{$('shop').hidden=true;newRun();}});
+$('shopNew').addEventListener('click',e=>{const b=e.currentTarget;if(!shopNewAsk){shopNewAsk=true;b.textContent='Drop run?';b.classList.add('ask');fitLabel(b);return;}shopNewAsk=false;b.textContent='New run';b.classList.remove('ask');b.style.fontSize='';/* the counter's New run is a fixed width: Drop run? takes a smaller type to fit (review) */if(lenPickOn())askRun(true);else{$('shop').hidden=true;newRun();}});
 // ?new=1 (New run on the cover): drop the save first, then take the flag off the URL so a reload doesn't drop the next run
 if(new URLSearchParams(location.search).get('new')==='1'){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.run&&d.run.tot&&d.run.tot.balls)progCommit(d.run,false);}catch(e){}clearSave();try{const u=new URL(location.href);u.searchParams.delete('new');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(e){}}
 $('rackNew').addEventListener('click',e=>{if(!newAsk){newAsk=true;e.currentTarget.textContent='Drop this run?';return;}newAsk=false;e.currentTarget.textContent='New run';$('rackSheet').hidden=true;askRun(true);});

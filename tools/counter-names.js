@@ -35,13 +35,17 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       // the widest top bar: an 8-boss run (four bosses on show), every game's twist, a four-figure score over a four-figure target
       setRunLen(8);run.len=8;run.bosses=pickBosses();const tl=[];for(let gi=0;gi<TARGETS.length-1;gi++){run.game=gi;run.pay={t:1888,target:Math.max(1300,TARGETS[gi]),earn:13,extra:4,base:9};showShop();const R=$('shopResult');if(cut(R))tl.push([gi,R.textContent,R.scrollWidth,R.clientWidth]);}
       const tally=tl.length?tl:null;
+      // the second-tap asks: Next with nothing bought ("Leave with nothing?") and New run ("Drop run?") fit their buttons
+      run.game=3;run.bought=false;skipAsk=false;showShop();$('shopNext').click();$('shopNew').click();const cutB=e=>e.scrollWidth>e.clientWidth+.5||e.scrollHeight>e.clientHeight+.5||[...e.querySelectorAll('span')].some(cut);
+      const asks=[$('shopNext'),$('shopNew')].filter(cutB).map(e=>e.textContent);shopNewAsk=false;$('shopNew').textContent='New run';$('shopNew').style.fontSize='';$('shopNew').classList.remove('ask');skipAsk=false;
       // the walkthrough's powers step frames COUNTER.at('dish'): the rings, their prices and their names (review: the frame ran through the names)
       showShop();const dr=COUNTER.at('dish'),pn=[...document.querySelectorAll('#shop .nm')].map(e=>e.getBoundingClientRect()).filter(q=>q.left>=dr.l-6&&q.right<=dr.l+dr.w+6),inDish=pn.length===3&&pn.every(q=>q.bottom<=dr.t+dr.h+.5&&q.top>=dr.t);
-      return{inDish,bad,nb,tally,ellipsis:[...document.querySelectorAll('#shop *')].filter(e=>getComputedStyle(e).textOverflow==='ellipsis'&&cut(e)).map(e=>e.id||e.className)};});
+      return{asks,inDish,bad,nb,tally,ellipsis:[...document.querySelectorAll('#shop *')].filter(e=>getComputedStyle(e).textOverflow==='ellipsis'&&cut(e)).map(e=>e.id||e.className)};});
     ok(`${W}: every pin, power, ball and gear name shows whole on the counter, and whole in the readout while held`,!r.bad.length,r.bad);
     ok(`${W}: the Next game button shows every game's name whole`,!r.nb.length,r.nb);
     ok(`${W}: a four-figure tally and Won fit the top bar`,!r.tally,r.tally);
     ok(`${W}: nothing on the counter cut off by an ellipsis`,!r.ellipsis.length,r.ellipsis);
     ok(`${W}: the walkthrough's frame round the dish takes in the powers' names`,r.inDish);
+    ok(`${W}: "Leave with nothing?" and "Drop run?" fit their buttons`,!r.asks.length,r.asks);
     ok(`${W}: no page errors`,!errs.length,errs);await p.close();}
   await b.close();console.log(`${n} checks, ${fails} failed`);process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});
