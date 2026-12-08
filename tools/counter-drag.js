@@ -71,4 +71,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     for(const len of [6,8]){const p=await open(w,h,'');
       const r=await p.evaluate(len=>{setRunLen(len);run.len=len;run.bosses=pickBosses();showShop();const R=$('shopResult');return{n:R.querySelectorAll('.bosses button').length,fit:R.scrollWidth<=R.clientWidth,bosses:run.bosses.length};},len);
       ok(`${W}: a ${len}-boss run: four bosses on show and the top bar fits`,r.n===4&&r.fit&&r.bosses===len,r);await p.close();}}
+  // the box off the page's origin (review, 8 December): wider than 480 the counter is centred, and a home-screen app on an iPhone pads it by the
+  // safe areas (here 47 px at the top, as on a notched phone). A drag must still land where the finger is.
+  for(const [w,h,pad] of [[820,1180,0],[1280,800,0],[390,844,47]]){const p=await open(w,h,'&look=rec');
+    if(pad){await p.addStyleTag({content:`#shop.sheet{padding-top:${pad}px!important}`});await p.evaluate(()=>{window.dispatchEvent(new Event('resize'));});await sleep(300);}
+    const r=await hold(p,'pow',0,['spot',2]);const x0=await p.evaluate(()=>Math.round($('shop').firstElementChild.getBoundingClientRect().left)),y0=await p.evaluate(()=>Math.round($('shop').firstElementChild.getBoundingClientRect().top));
+    ok(`${w}x${h}${pad?' with a '+pad+' px safe area':''} (the box at ${x0},${y0}): a power held over pin 3 reads "Fit · $5" and fits there`,r.label==='Fit · $5'&&r.tgt&&r.tgt.i===2,r);
+    await let_go(p);ok(`   let go: bought on pin 3`,await p.evaluate(()=>run.rack[2].pw.join()==='lantern'&&run.cash===20));
+    ok(`   no page errors`,!p.errs.length,p.errs);await p.close();}
   await b.close();console.log(`${n} checks, ${fails} failed`);process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});

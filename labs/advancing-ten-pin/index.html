@@ -3674,7 +3674,10 @@ const ev=v=>Math.floor(v/2)*2;
 function kit(){const gt=gate();return{gear:!!run.gearOffer||!gt||gt.gear.length>0,balls:!!OPT.balls&&(run.ballOffers.length>0||!gt||gt.ball.length>0)};}
 // ---------- layout, top to bottom: the top bar (readout, cash), the scene (window, trophy shelf, pins, gear case and Sell chute on the counter top;
 // name tags, the power dish and the ball rack on its front), your rack, the buttons. Every edge on whole px, sprites on the 2 px grid ----------
-function layout(){art0();const W=BX.clientWidth||innerWidth||390,H=BX.clientHeight||innerHeight||700,small=H<660,K=kit();   // (0 under jsdom: the window's size)const r=BX.getBoundingClientRect();OX=Math.round(r.left);OY=Math.round(r.top);
+// the box's origin on the page: a finger's clientX/Y less this is box px. Read at each press, as the box moves without changing size
+// (centred past 480 px wide, the safe areas of a home-screen app) (review, 8 December: it was never read, so a drag on a wide screen missed by the margin)
+function org(){const r=BX.getBoundingClientRect();OX=Math.round(r.left);OY=Math.round(r.top);}
+function layout(){art0();org();const W=BX.clientWidth||innerWidth||390,H=BX.clientHeight||innerHeight||700,small=H<660,K=kit();   // (0 under jsdom: the window's size)
   const l={W,H,small,K,aw:Math.ceil(W/2),ah:Math.ceil(H/2)};
   const m=small?2:4,pad=small?5:7;l.box={x:m,y:m,w:W-2*m,h:H-2*m};
   const ix=m+3+pad,iy=m+3+pad,iw=ev(W-2*ix),ib=H-m-3-pad;l.ix=ix;l.iw=iw;
@@ -3915,7 +3918,7 @@ let D=null,SP=[],HELD=null,HSH=null,ANIM=null,DUPE=null;const T={kind:null,start
 const NOTE={back:0,poor:0,undo:0,key:''};
 function rest(el){const r=el.getBoundingClientRect();return{x:Math.round(r.left)-OX,y:Math.round(r.top)-OY,w:Math.round(r.width),h:Math.round(r.height)};}
 const offerOf=d=>d.k==='pin'?run.pinOffers[d.i]:d.k==='pow'?run.powOffers[d.i]:d.k==='ball'?run.ballOffers[d.i]:d.k==='gear'?run.gearOffer:null;
-function down(e){const el=e.target.closest('.pc');if(!el||!SH.contains(el))return;e.preventDefault();if(ANIM)ANIM.finish();
+function down(e){const el=e.target.closest('.pc');if(!el||!SH.contains(el))return;e.preventDefault();if(ANIM)ANIM.finish();org();
   if(!CARD.hidden&&!el.closest('#shopInfo'))hideCard();
   DUPE=null;const k=el.dataset.k,i=+el.dataset.i;
   D={el,k,i,ringK:el.dataset.ring||null,ringJ:el.dataset.j!=null?+el.dataset.j:-1,x0:e.clientX-OX,y0:e.clientY-OY,px:e.clientX-OX,py:e.clientY-OY,pid:e.pointerId,on:false,tgt:null,changes:0,t0:performance.now()};
@@ -4108,7 +4111,7 @@ if(SFQ)window.__sf={get S(){return{cash:run.cash,rerolls:run.rerolls,moves:run.m
 // for the walkthrough, the tips and the tests: what is held, what card is open, the last drop's second copy, places on screen (box px + the box's origin)
 return{show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,flush:()=>{},
   held:()=>D&&D.on?{k:D.k,i:D.i,o:offerOf(D)}:null,card:()=>CARDK,dupe:()=>DUPE,clearDupe:()=>{DUPE=null;},
-  at:(k,i,j0)=>{if(!L)return null;const r=(x,y,w,h)=>({l:x+OX,t:y+OY,w,h});
+  at:(k,i,j0)=>{if(!L)return null;org();const r=(x,y,w,h)=>({l:x+OX,t:y+OY,w,h});
     if(k==='dish')return r(L.dish.x,L.dish.y,L.dish.w,L.dish.h);if(k==='pins')return r(L.rx0,L.pinTop-24,3*L.PC+12,PHT+24+20);if(k==='deck')return r(L.deck.x,L.deck.y,L.deck.w,L.deck.h);
     if(k==='spot'){const s=L.spots[i];return s?r(s.x-PW/2,s.y-PHT,PW,PHT):null;}if(k==='ring'){const x=L.powX[i];return x==null?null:r(x-L.rw/2,L.ringTop,L.rw,L.rh);}
     if(k==='sell')return r(L.sell.x,L.sell.y,L.sell.w,L.sell.h);
