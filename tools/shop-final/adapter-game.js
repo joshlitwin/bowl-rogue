@@ -7,7 +7,7 @@
 // noLog: the game's shop has no Log button (the Results log is in Your rack), so the lab's Log / Pick / Not this checks don't apply.
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 module.exports={
-  qs:'?sf=1',
+  qs:'?sf=1&look=rec',   // the lab's look (rec); the harness's own ?look=night overrides it
   noLog:true,
   expect:(name,e)=>typeof e!=='string'?e:name==='Replace'?new RegExp('^Replace( L\\d)? · '+esc(e.split(' · ')[1])+'$'):name==='Replace ball'?new RegExp('^'+esc(e)+' \\+\\$\\d+$'):e,
   page:`({
