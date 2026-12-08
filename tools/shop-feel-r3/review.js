@@ -63,7 +63,11 @@ pinsetter:`({
   cardRings:()=>[...document.querySelectorAll('#card .pc[data-key^="ring:"] img')],
   cash:()=>document.getElementById('cash'),shadow:()=>document.getElementById('handSh'),
 })`};
-if(process.env.ADAPTER)ADAPTERS[SLUG]=fs.readFileSync(process.env.ADAPTER,'utf8');
+// ADAPTER: a file holding an adapter expression, or a node module exporting {page: that expression, qs, expect, noLog} (tools/shop-final/adapter-game.js)
+let AX={};if(process.env.ADAPTER){const f=path.resolve(process.env.ADAPTER);let m=null;try{m=require(f);}catch(e){}if(m&&typeof m.page==='string'){AX=m;ADAPTERS[SLUG]=m.page;}else ADAPTERS[SLUG]=fs.readFileSync(f,'utf8');}
+// SETUP: a node module exporting page code, evaluated after every load (tools/counter-fixture.js puts the game in its shop); QS (or the adapter's qs): a query every load carries
+const SETUP=process.env.SETUP?require(path.resolve(process.env.SETUP)):null,BASEQ=process.env.QS||AX.qs||'';
+const withQ=q=>{const a=new URLSearchParams(BASEQ.replace(/^\?/,''));for(const [k,v] of new URLSearchParams((q||'').replace(/^\?/,'')))a.set(k,v);const s=a.toString();return s?'?'+s:'';};
 
 // ---------- in-page recorder, installed before the page's own script ----------
 const INIT=`(()=>{
@@ -175,8 +179,8 @@ async function open(w,h,q=''){const p=await BR.newPage();
   await p.evaluateOnNewDocument(INIT);
   p.cdp=await p.target().createCDPSession();
   p.w=w;p.h=h;p.q=q;await goto(p);return p;}
-async function goto(p){await p.goto('file://'+PAGE+(p.q||''),{waitUntil:'load'});await p.addStyleTag({content:FONTCSS});
-  await p.evaluate(()=>document.fonts.ready);await sleep(500);
+async function goto(p){await p.goto('file://'+PAGE+withQ(p.q),{waitUntil:'load'});await p.addStyleTag({content:FONTCSS});
+  await p.evaluate(()=>document.fonts.ready);await sleep(500);if(SETUP){await p.evaluate(SETUP);await sleep(300);}
   await p.evaluate(a=>{window.__ad=eval(a);__rv.armPM();},ADAPTERS[SLUG]);}
 async function reload(p){await p.evaluate(()=>{try{for(const k of Object.keys(localStorage))if(!/log/i.test(k))localStorage.removeItem(k);}catch(e){}});await goto(p);}
 const raf=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r())));
@@ -200,7 +204,7 @@ const geo=p=>p.evaluate(()=>{const R=el=>{if(!el)return null;const r=__rv.rect(e
   o.lift=__sf.lift!=null?__sf.lift:36;return o;});
 // the expected sprite for a rack pin (art-lab.json keys; a third power falls back to the first two)
 const consistent=p=>p.evaluate(()=>{const S=__sf.S,bad=[];
-  const exp=it=>{const k=it.t+'|'+it.pw.join(',');return(ART.pin[k]||ART.pin[it.t+'|'+it.pw.slice(0,2).join(',')]||ART.pin[it.t+'|'])[0];};
+  const AP=(window.__sf&&__sf.ART||ART).pin,exp=it=>{const k=it.t+'|'+it.pw.join(',');return(AP[k]||AP[it.t+'|'+it.pw.slice(0,2).join(',')]||AP[it.t+'|'])[0];};
   S.rack.forEach((it,i)=>{const el=__ad.rack(i);if(!el){bad.push('rack '+i+' missing');return;}if(el.src!==exp(it))bad.push(`rack ${i} sprite is not ${it.t}|${it.pw}`);
     let op=1;for(let a=el;a&&a.nodeType===1;a=a.parentElement)op*=+__rv.gcs(a).opacity;if(op<0.999)bad.push(`rack ${i} opacity ${op}`);
     if(!__rv.visible(el))bad.push(`rack ${i} hidden`);});
@@ -229,7 +233,7 @@ async function review(w,h){const p=await open(w,h),RS={size:`${w}x${h}`,items:{}
   const fp=hot=>({x:Math.round(hot.x),y:Math.round(hot.y+lift)});   // finger point for a hotspot
   const base=i=>({x:g0.rack[i].cx,y:g0.rack[i].b});
   const S0=JSON.parse(await st(p));
-  const meta=await p.evaluate(()=>ART.meta);
+  const meta=await p.evaluate(()=>{const A=window.__sf&&__sf.ART||ART;return window.__sf&&__sf.ART?__sf.ART.metaAll():A.meta;});
   const cost=k=>meta[k].cost;
   // pick scenario pieces from the state
   const rack=S0.rack;const levelable=t=>rack.findIndex(it=>it.t===t&&it.lv<3);
@@ -305,7 +309,8 @@ async function review(w,h){const p=await open(w,h),RS={size:`${w}x${h}`,items:{}
   const kinds=[];
   const pieceAt=async(kind,i)=>{const g=await geo(p);const r=kind==='pin'?g.pins[i]:kind==='pow'?g.pows[i]:kind==='ball'?g.balls[i]:kind==='gear'?g.gear:kind==='rack'?g.rack[i]:null;return r?{x:Math.round(r.cx),y:Math.round(r.cy)}:null;};
   // a drop scenario: start at piece, approach so the last move brings the hotspot onto the target point; check label, ring; commit or not
-  async function scenario(name,{from,hot,tgt,expect,ringCol,spotBase,commit=true,setup,shotName,settleLimit=120,undo=true,probeSpot,pre}){
+  async function scenario(name,{from,hot,tgt,expect:expect0,ringCol,spotBase,commit=true,setup,shotName,settleLimit=120,undo=true,probeSpot,pre}){
+    const expect=AX.expect?AX.expect(name,expect0):expect0;
     await reload(p);const Sx={};if(setup)await setup();
     const g=await geo(p);let a=typeof from==='function'?await from(g):from;if(!a){RS.notes.push(name+': piece not found');return null;}
     const T=typeof tgt==='function'?await tgt(g):tgt;
@@ -478,7 +483,8 @@ async function review(w,h){const p=await open(w,h),RS={size:`${w}x${h}`,items:{}
     await tapBtn(p,/^reroll/);const rr=[];for(let k=0;k<8;k++){rr.push(await p.evaluate(()=>{const a=__rv.audit();return{whole:a.whole.length,xf:a.xform.length,anim:document.getAnimations().map(x=>x.animationName||x.constructor.name).join(',')};}));await sleep(30);}
     P.rerollMotion=rr;
     const n0=await cashDom(p);await tapBtn(p,/^(next|league)/);await sleep(500);P.next={cash:[n0,await cashDom(p)],cons:await consistent(p),undo:await btnState(p,/^undo/),log:(await logLines(p)).slice(-1)[0]};
-    // Log, Pick, Not this with a reason, Copy log
+    // Log, Pick, Not this with a reason, Copy log (a page with no Log in its shop: the adapter says noLog)
+    if(AX.noLog)P.logUI={none:true,logScroll:{ok:true}};else{
     await tapBtn(p,/^log$/);await sleep(200);const logShot=await shot(p,'log-open');RS.shots.push(logShot);
     const lv=await p.evaluate(()=>{const t=document.querySelector('textarea');return t?t.value:null;});
     await tapBtn(p,/^copy/);await sleep(100);const cp=await btnState(p,/^cop/);
@@ -489,7 +495,7 @@ async function review(w,h){const p=await open(w,h),RS={size:`${w}x${h}`,items:{}
     const r1=await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].filter(b=>__rv.visible(b)&&/feel|read|lag|land|busy|far/i.test(b.textContent));if(!b.length)return null;const r=b[0].getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,t:b[0].textContent};});
     if(r1)await tap(p,r1.x,r1.y);await sleep(200);const afterWhy=(await logLines(p)).slice(-1)[0];
     P.logUI={text:lv&&lv.split('\n').slice(0,4),pick:!!pk,afterPick,notThis:!!nt,reasons,reasonTapped:r1&&r1.t,afterWhy,copyBtn:cp,logScroll:await p.evaluate(()=>__rv.scroll())};
-    const dl=(lv||'').split('\n').filter(l=>/drag/.test(l));P.logDragLines=dl.slice(0,6);}
+    const dl=(lv||'').split('\n').filter(l=>/drag/.test(l));P.logDragLines=dl.slice(0,6);}}
 
   // ----- 16 summary, 17 sizes -----
   const pinSpr=spr.filter(s=>(s.nw===14&&s.nh===29)||(s.nw===18&&s.nh===46)),other=spr.filter(s=>(s.nw===24&&s.nh===20)||(s.nw===36&&s.nh===30)||(s.nw===21&&s.nh===21)||(s.nw===26&&s.nh===26));
@@ -538,9 +544,9 @@ function grade(R){const I=R.items,K=R.kinds||[],RT=R.returns||[];const f=(a,n=1)
   const z=R.sizes;I[17]={pass:z.minPin>=87&&z.minOther>=40&&z.minPrice>=13&&!z.smallText.length,v:`smallest pin ${z.minPin} px tall, smallest ring/ball/gear side ${z.minOther} px, smallest price ${z.minPrice} px, smallest text ${z.minText} px`+(z.smallText.length?' — under 13: '+z.smallText.slice(0,5).join(', '):'')};
   const v=R.look.vars,vOK=v.accent===GAME.accent&&v.coin===GAME.coin&&v.panel===GAME.panel&&v.ink===GAME.ink;
   R.labelFonts=[...new Set(K.filter(k=>k.labelFont).map(k=>k.labelFont))];const nOK=R.night&&R.night[NIGHT.base]>1000&&R.night[REC.base]===0;
-  const lu=R.person&&R.person.logUI;const luOK=lu&&lu.pick&&lu.notThis&&lu.reasons.length>6&&/NOT THIS/i.test(lu.afterWhy||'')&&/PICK/i.test(lu.afterPick||'')&&lu.copyBtn;
+  const lu=R.person&&R.person.logUI;const luOK=lu&&lu.none||lu&&lu.pick&&lu.notThis&&lu.reasons.length>6&&/NOT THIS/i.test(lu.afterWhy||'')&&/PICK/i.test(lu.afterPick||'')&&lu.copyBtn;
   const headOK=R.look.heads.every(h=>/^[^:]+: "?Fugaz One/.test(h));const labOK=(R.labelFonts||[]).every(x=>/^"?Jost/.test(x));
-  I[20]={pass:vOK&&nOK&&luOK&&headOK&&labOK,v:`--accent ${v.accent}, --coin ${v.coin}, --panel ${v.panel}, --ink ${v.ink} ${vOK?'(game values)':'(DIFFERENT)'}; label fonts ${(R.labelFonts||[]).join(' / ')||'?'}; buttons ${headOK?'Fugaz One':'NOT Fugaz: '+R.look.heads.join(', ')}; ?look=night rack px night base ${R.night&&R.night[NIGHT.base]}, rec base ${R.night&&R.night[REC.base]}; Pick ${lu&&lu.pick?'yes':'no'}, Not this ${lu&&lu.notThis?'yes':'no'} (${lu?lu.reasons.length:0} buttons visible), Copy ${lu&&lu.copyBtn?'"'+lu.copyBtn.t+'"':'no'}`};
+  I[20]={pass:vOK&&nOK&&luOK&&headOK&&labOK,v:`--accent ${v.accent}, --coin ${v.coin}, --panel ${v.panel}, --ink ${v.ink} ${vOK?'(game values)':'(DIFFERENT)'}; label fonts ${(R.labelFonts||[]).join(' / ')||'?'}; buttons ${headOK?'Fugaz One':'NOT Fugaz: '+R.look.heads.join(', ')}; ?look=night rack px night base ${R.night&&R.night[NIGHT.base]}, rec base ${R.night&&R.night[REC.base]}; `+(lu&&lu.none?'no Log in this shop (adapter noLog)':`Pick ${lu&&lu.pick?'yes':'no'}, Not this ${lu&&lu.notThis?'yes':'no'} (${lu?lu.reasons.length:0} buttons visible), Copy ${lu&&lu.copyBtn?'"'+lu.copyBtn.t+'"':'no'}`)};
   return R;}
 (async()=>{await launch();const all={page:PAGE,slug:SLUG,when:new Date().toISOString(),sizes:[]};
   for(const [w,h] of SIZES){shotN=0;const r=grade(await review(w,h));all.sizes.push(r);

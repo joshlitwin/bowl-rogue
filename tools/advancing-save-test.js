@@ -18,7 +18,7 @@ setTimeout(()=>{
     A.ev(`run.target=1;g.frames[0].balls.push(500);${play}(1)`);const s2=A.ev(snap),save2=A.ev(`localStorage.getItem('advten-save')`);
     const C=open(save2);setTimeout(()=>{check('win card after game 1',s2,C.ev(snap));
       // 3: the shop, with powers bought and placed; then on into game 2 and its third ball
-      A.ev(`document.getElementById('winNext').click();run.cash=30;const o=run.offers.find(o=>o.kind==='pow');pending=o;shopTap(0);const o2=run.offers.find(o=>o.kind==='pow'&&!o.bought);if(o2){pending=o2;shopTap(0);}`);
+      A.ev(`document.getElementById('winNext').click();run.cash=30;const o=run.offers.find(o=>o.kind==='pow');shopFitPow(o,0);const o2=run.offers.find(o=>o.kind==='pow'&&!o.bought);if(o2)shopFitPow(o2,0);`);
       const s3=A.ev(snap),save3=A.ev(`localStorage.getItem('advten-save')`);
       const D=open(save3);setTimeout(()=>{check('shop with powers placed',s3,D.ev(snap));console.log('  rack in the shop: '+JSON.parse(s3).rack);
         D.ev(`run.bought=true;skipAsk=true;document.getElementById('shopNext').click();${play}(2)`);const s4=D.ev(snap),save4=D.ev(`localStorage.getItem('advten-save')`);

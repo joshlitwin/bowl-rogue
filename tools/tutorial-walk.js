@@ -21,7 +21,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const tl=[];let n=0;
   const state=()=>p.evaluate(`(()=>{const up=id=>{const e=document.getElementById(id);return e&&!e.hidden;};const tx=id=>{const e=document.getElementById(id);return e&&!e.hidden?e.textContent.replace(/\\s+/g,' ').trim():'';};
     return{screen:up('over')?'run over':up('win')?'win':up('claw')?'claw':up('shop')?'shop':up('intro')?'boss intro':up('rackSheet')?'rack':'lane '+g.mode,game:run.game+1,ball:g.frame+1,
-      tip:TIP?TIP.k:'',line:tx('tipLine'),hint:tx('hint'),toast:+getComputedStyle(document.getElementById('toast')).opacity>.05?tx('toast'):'',shopTip:SHOPTIP||'',shopMsg:tx('shopMsg').slice(0,90),fired:TIPLOG.slice()};})()`);
+      tip:TIP?TIP.k:'',line:tx('tipLine'),hint:tx('hint'),toast:+getComputedStyle(document.getElementById('toast')).opacity>.05?tx('toast'):'',shopTip:SHOPTIP||'',shopMsg:tx('scLabel').slice(0,90),fired:TIPLOG.slice()};})()`);
   const snap=async why=>{const s=await state();n++;const f=path.join(out,String(n).padStart(3,'0')+'-'+why.replace(/[^a-z0-9]+/gi,'-')+'.png');await p.screenshot({path:f});
     tl.push(`${String(n).padStart(3,'0')} ${why.padEnd(14)} ${s.screen.padEnd(10)} g${s.game} b${s.ball}`+(s.tip?` MOMENT ${s.tip}`:'')+(s.line?` LINE "${s.line}"`:'')+(s.hint?` HINT "${s.hint}"`:'')+(s.toast?` TOAST "${s.toast}"`:'')+(s.shopTip?` SHOPTIP ${s.shopTip}`:'')+(s.screen==='shop'&&s.shopMsg?` STRIP "${s.shopMsg}"`:''));return s;};
   const click=async sel=>{await p.evaluate(s=>{const e=document.querySelector(s);if(e)e.click();},sel);await wait(500);};
@@ -33,9 +33,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
       for(let i=0;i<20;i++){await wait(400);if(await p.evaluate(()=>CL&&CL.phase==='tray'))break;}await snap('claw tray');await wait(1500);await snap('claw got');
       await p.evaluate(()=>{if(run.claw.took&&!run.claw.placed){const i=run.rack.findIndex(it=>run.claw.took.kind==='pin'||pwOf(it).length<3);if(i>=0)clawPlace(i);}});await wait(300);await click('#clawGo');continue;}
     if(s.screen==='shop'){await wait(1200);await snap('shop');
-      const tapped=await p.evaluate(()=>{const o=[...document.querySelectorAll('#shopPows .offer')].find(x=>x.offsetParent&&!x.classList.contains('poor'));if(o){o.click();return true;}return false;});
-      await wait(900);await snap('shop picked');
-      if(tapped){await p.evaluate(()=>{try{const i=run.rack.findIndex(it=>pwOf(it).length<3);if(i>=0)shopTap(i);}catch(e){}});await wait(700);await snap('shop placed');}
+      const pts=await p.evaluate(()=>{const i=run.powOffers.findIndex(o=>!o.bought&&run.cash>=o.cost),j=run.rack.findIndex(it=>pwOf(it).length<3);if(i<0||j<0)return null;const a=COUNTER.at('piece','pow',i),b=COUNTER.at('spot',j);return[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h-12]];});   // the counter (8 December): a power dragged from the dish onto a pin
+      if(pts){await p.mouse.move(pts[0][0],pts[0][1]);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move(pts[0][0]+(pts[1][0]-pts[0][0])*i/8,pts[0][1]+(pts[1][1]-pts[0][1])*i/8);await wait(20);}await wait(300);await snap('shop held');await p.mouse.up();await wait(700);await snap('shop placed');}
       await click('#shopNext');if(await p.evaluate(()=>!$('shop').hidden))await click('#shopNext');await wait(400);continue;}
     if(!s.screen.startsWith('lane aim')){await wait(300);continue;}
     if(s.ball===1&&s.game===1)await snap('aim');

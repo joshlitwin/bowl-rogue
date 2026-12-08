@@ -33,12 +33,12 @@ function oneGame(pol,watch){run.game=0;startGame();run.target=1e9;ST={top:0,mine
 function powerShop(B){let guard=0;while(guard++<12){
     const want=run.offers.filter(o=>!o.bought&&run.cash>=o.cost&&(o.kind==='pow'&&B.pows.includes(o.t)||o.kind==='gear'&&B.gear.includes(o.t))).sort((a,b)=>B.pows.indexOf(a.t)-B.pows.indexOf(b.t));
     const o=want[0];if(!o)break;
-    if(o.kind==='gear'){buy(o);continue;}
+    if(o.kind==='gear'){shopBuyGear(o);continue;}
     // stack: the pin with the most powers that still has a free slot, preferring the spots given; spread: the pin with the fewest
     const spots=B.spots.filter(i=>pwOf(run.rack[i]).length<3);if(!spots.length)break;
     const i=B.stack?spots.sort((a,b)=>pwOf(run.rack[b]).length-pwOf(run.rack[a]).length)[0]:spots.sort((a,b)=>pwOf(run.rack[a]).length-pwOf(run.rack[b]).length)[0];
-    pending=o;shopTap(i);}
-  if(!run.offers.some(o=>!o.bought&&o.kind==='pow'&&B.pows.includes(o.t))&&run.cash>=2+run.rerolls+5){document.getElementById('shopReroll').click();if(guard<12)powerShop(B);}}
+    shopFitPow(o,i);}
+  if(!run.offers.some(o=>!o.bought&&o.kind==='pow'&&B.pows.includes(o.t))&&run.cash>=2+run.rerolls+5){shopReroll();if(guard<12)powerShop(B);}}
 `);
 const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
 ev('newRun()');

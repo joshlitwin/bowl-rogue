@@ -21,8 +21,8 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
   ev("$('labList').querySelector('[data-k=\"pin:king\"]').click()");ok('a switch turns a piece off and is stored',ev("LABOFF.has('pin:king')&&localStorage.getItem('advten-lab-off').includes('pin:king')"));
   ev("$('labList').querySelector('[data-k=\"pin:king\"]').click();$('labDone').click();$('rackDone')&&$('rackDone').click()");
   // Live wood and Dead wood replace each other
-  ev("run.cash=99;buy({kind:'gear',t:'livewood',cost:1});buy({kind:'gear',t:'deadwood',cost:1})");ok('Dead wood replaces Live wood',ev("run.gear.deadwood&&!run.gear.livewood"));
-  ev("buy({kind:'gear',t:'livewood',cost:1})");ok('and the other way',ev("run.gear.livewood&&!run.gear.deadwood"));ev("delete run.gear.livewood");
+  ev("run.cash=99;shopBuyGear({kind:'gear',t:'livewood',cost:1});shopBuyGear({kind:'gear',t:'deadwood',cost:1})");ok('Dead wood replaces Live wood',ev("run.gear.deadwood&&!run.gear.livewood"));
+  ev("shopBuyGear({kind:'gear',t:'livewood',cost:1})");ok('and the other way',ev("run.gear.livewood&&!run.gear.deadwood"));ev("delete run.gear.livewood");
   // Wedges: hold a pin for a ball
   ev("run.gear.wedges=true;run.game=0;startGame();if(!$('intro').hidden)$('introGo').click();$('shop').hidden=true;");
   ok('three holds a game',ev('g.holds===3'));
@@ -51,22 +51,19 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
   // per-piece numbers: offered in a shop, bought, games with it in the build and games won; listed at the end of the log
   {const e=open();await wait(250);e("PROG.ps={};run.game=0;run.cash=99;rollOffers()");
     const o=JSON.parse(e("JSON.stringify(run.pinOffers[0])"));ok('a shop counts its offers',e(`PROG.ps['pin:${o.t}'].o===1&&PROG.ps['pow:'+run.powOffers[0].t].o>=1`));
-    e(`pending=run.pinOffers[0];shopTap(3);$('shopRepl').click();pending=run.powOffers[0];shopTap(3)`);   // a plain pin asks too since 5 December (round 3): Placeok('buying a pin and a power counts both',e(`PROG.ps['pin:${o.t}'].b===1&&PROG.ps['pow:'+run.powOffers[0].t].b===1`));
+    e(`shopPlacePin(0,3);shopFitPow(0,3)`);   // the shop's verbs (8 December): a drop buys at once
+    ok('buying a pin and a power counts both',e(`PROG.ps['pin:${o.t}'].b===1&&PROG.ps['pow:'+run.powOffers[0].t].b===1`));
     e("$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();g.frames[0].balls=[999];endGame()");
     ok('a won game counts for every piece in the build',e(`PROG.ps['pin:${o.t}'].g===1&&PROG.ps['pin:${o.t}'].w===1`));
     e("LOG.push({run:1,game:2,target:85,frame:1,ball:1,net:0});");ok('the log ends with the pieces table',e("/piece,kind,offered,bought,games,won,sold,in_case,prize\\n/.test(logText())&&(x=>logText().includes(pieceName(['pin','"+o.t+"'])+',pin,'+[x.o,x.b,x.g,x.w,x.s||0,x.z||0,x.p||0].join(',')))(PROG.ps['pin:"+o.t+"'])"));
     ok('kept in the progress key',e("JSON.parse(localStorage.getItem('advten-progress')).ps['pin:"+o.t+"'].w===1"));}
   // moving a power to another pin ($1, then $2...) and selling one back for half its price
-  {const e=open();await wait(250);e("run.game=0;rollOffers();run.cash=20;run.rack[2].pw=['spark','quick'];run.rack[4].pw=['rent','rent','rent'];showShop();shopTap(2)");
-    ok('a tapped pin with powers shows them as bands, none picked, no Move or Sell until one is tapped (round 5; was the first picked, 3 December)',e("$('shopInfo').querySelectorAll('.pwact .bd').length===2&&!$('shopInfo').querySelector('.pwact .bd.on')&&!$('pwMove')&&!$('pwSell')"));
-    e("$('shopInfo').querySelector('.pwact .bd[data-j=\"1\"]').click()");ok('tapping a band picks it; tapping it again unpicks it (round 5)',e("$('shopInfo').querySelector('.pwact .bd.on').dataset.j==='1'&&!!$('pwMove')")&&(e("$('shopInfo').querySelector('.pwact .bd[data-j=\"1\"]').click()"),e("!$('shopInfo').querySelector('.pwact .bd.on')&&!$('pwMove')")));
-    e("$('shopInfo').querySelector('.pwact .bd[data-j=\"0\"]').click()");ok('picking a band offers Move $1 and Sell +$3',e("/\\$1/.test($('pwMove').textContent)&&/\\+\\$3/.test($('pwSell').textContent)"));
-    e("$('pwMove').click()");ok('Move asks where, ringing pins with room',e("pending&&pending.kind==='move'&&$('shopMap').classList.contains('place')"));
-    e("shopTap(4)");ok('a full pin turns the move down and nothing changes',e("!pending&&run.cash===20&&pwOf(run.rack[2]).join()==='spark,quick'"));
-    e("shopTap(4);shopTap(2);$('shopInfo').querySelector('.pwact .bd[data-j=\"0\"]').click();$('pwMove').click();shopTap(7)");
+  {const e=open();await wait(250);e("run.game=0;rollOffers();run.cash=20;run.rack[2].pw=['spark','quick'];run.rack[4].pw=['rent','rent','rent'];showShop()");   // the shop's verbs (8 December): the counter drags a power's ring from the pin's card
+    ok('a full pin turns the move down and nothing changes',e("shopMovePow(2,0,4)==='full'&&run.cash===20&&pwOf(run.rack[2]).join()==='spark,quick'"));
+    e("shopMovePow(2,0,7)");
     ok('the power moves and costs $1',e("pwOf(run.rack[2]).join()==='quick'&&pwOf(run.rack[7]).join()==='spark'&&run.cash===19&&run.moves===1"));
-    e("shopTap(7);shopTap(2);$('shopInfo').querySelector('.pwact .bd[data-j=\"0\"]').click()");ok('the next move costs $2',e("/\\$2/.test($('pwMove').textContent)"));
-    e("$('pwSell').click();$('pwSellOk').click()");ok('selling Quick growth (Sell, then its confirm since 5 December, round 3) pays $2 and frees the slot',e("pwOf(run.rack[2]).length===0&&run.cash===21&&PROG.ps['pow:quick'].s>=1"));
+    ok('the next move costs $2',e("moveCost()===2"));
+    e("shopSellPow(2,0)");ok('selling Quick growth pays $2 and frees the slot',e("pwOf(run.rack[2]).length===0&&run.cash===21&&PROG.ps['pow:quick'].s>=1"));
     ok('Move costs $1 again after the next game is won (3 December)',e("(()=>{run.moves=3;run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99];endGame();return run.moves===0&&moveCost()===1;})()"));
     ok('the shop log notes both',e("run.seen.some(x=>/^moved Spark from 3 pin to 8 pin \\$1/.test(x))&&run.seen.some(x=>/^sold Quick growth/.test(x))"),e("JSON.stringify(run.seen.slice(-2))"));}
   // game conditions: one per small and big game after the first, drawn when the shop before it opens, shown there and on the lane
@@ -75,7 +72,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     ok('every other game has one, drawn once, never the same twice running',e("(()=>{for(let t=0;t<30;t++){run.conds={};const a=[1,3,4,6,7,9,10].map(condFor);if(a.some(k=>!CONDS[k]))return false;if(condFor(1)!==a[0])return false;if(a[1]===a[2]||a[3]===a[4]||a[5]===a[6])return false;}return true;})()"));
     e("run.game=0;rollOffers();showShop()");const k1=e("condFor(1)");
     ok('the shop shows the next game\'s condition',e(`!!$('shopCond')&&$('shopCond').getAttribute('aria-label').includes(CONDS['${k1}'].name)`));
-    e("$('shopCond').click()");ok('tapping it shows its rule',e(`$('shopMsg').textContent.includes(CONDS['${k1}'].rule)`));
+    e("$('shopCond').click()");ok('tapping it shows its rule (its card, on the counter)',e(`$('shopInfo').textContent.includes(CONDS['${k1}'].rule)`));
     e("$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();");
     ok('the game starts with it, on the top bar and in the save',e(`run.cond==='${k1}'&&!$('condBtn').hidden&&JSON.parse(localStorage.getItem(SAVE)).run.cond==='${k1}'`));
     e("var P=(c,k,v)=>Object.assign(mkPin(c,k,v,{t:'plain',lv:1}),{})");

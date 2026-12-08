@@ -49,9 +49,9 @@ function throwOne(pol){const L=pickLine(pol);g.sx=L[0];g.ex=L[1];g.bx=(L[0]+L[1]
 function placePin(o){const lv=LVQ_()?run.rack.findIndex(it=>it.t===o.t&&LVL(it)<3):-1;let i=lv>=0?lv:run.rack.findIndex(it=>it.t==='plain');
   if(MBPL.random&&lv<0)i=Math.floor(Math.random()*run.rack.length);if(i<0)return false;
   if(lv<0&&!MBPL.random&&run.rack.some(it=>it.t===o.t)&&LVQ_())return false;   // a level-3 copy is already there
-  pending=o;shopTap(i);if(REPL===i){REPLOK=true;shopTap(i);}pending=null;REPL=null;REPLOK=false;return !!o.bought;}
+  shopPlacePin(o,i);return !!o.bought;}
 function placePow(o){let i=run.rack.findIndex(it=>MBPL.on&&MBPL.on.includes(it.t)&&pwOf(it).length<3);if(i<0)i=run.rack.findIndex(it=>it.t!=='plain'&&pwOf(it).length<3);if(i<0)i=run.rack.findIndex(it=>pwOf(it).length<3);
-  if(MBPL.random)i=Math.floor(Math.random()*run.rack.length);if(i<0||pwOf(run.rack[i]).length>=3)return false;pending=o;shopTap(i);pending=null;return !!o.bought;}
+  if(MBPL.random)i=Math.floor(Math.random()*run.rack.length);if(i<0||pwOf(run.rack[i]).length>=3)return false;shopFitPow(o,i);return !!o.bought;}
 function wants(o){if(MBPL.random)return ['pin','pow','gear'].includes(o.kind)&&o.t!=='roof';
   return o.kind==='pin'&&MBPL.pins.includes(o.t)||o.kind==='pow'&&MBPL.pows.includes(o.t)||o.kind==='gear'&&MBPL.gear.includes(o.t);}
 function shopBuy(depth){depth=depth||0;let guard=0;
@@ -60,10 +60,10 @@ function shopBuy(depth){depth=depth||0;let guard=0;
     // pins first (the build), then gear, then powers; within a kind the plan's order
     const rank=o=>(o.kind==='pin'?0:o.kind==='gear'?1:2)*100+(MBPL.random?Math.random()*99:(o.kind==='pin'?MBPL.pins:o.kind==='pow'?MBPL.pows:MBPL.gear).indexOf(o.t));
     c.sort((a,b)=>rank(a)-rank(b));let done=false;
-    for(const o of c){if(o.kind==='pin')done=placePin(o);else if(o.kind==='pow')done=placePow(o);else{buy(o);done=!!o.bought;}if(done)break;}
+    for(const o of c){if(o.kind==='pin')done=placePin(o);else if(o.kind==='pow')done=placePow(o);else{if(o.kind==='ball')shopBuyBall(o);else shopBuyGear(o);done=!!o.bought;}if(done)break;}
     if(!done)break;}
   const hunting=MBPL.hunt&&!run.rack.some(it=>it.t===MBPL.hunt);
-  if(!MBPL.random&&depth<2&&run.cash>=2+run.rerolls+6&&(hunting||!run.offers.some(o=>!o.bought&&wants(o)))){document.getElementById('shopReroll').click();shopBuy(depth+1);}}
+  if(!MBPL.random&&depth<2&&run.cash>=2+run.rerolls+6&&(hunting||!run.offers.some(o=>!o.bought&&wants(o)))){shopReroll();shopBuy(depth+1);}}
 `);
 const out=[];function TL(){return +ev('TARGETS.length');}
 for(let r=0;r<RUNS;r++){SEED=(SEED0+r)*7919%2147483647||1;ev('MBBALLS=[];newRun()');const games=[];let res=null,guard=0;

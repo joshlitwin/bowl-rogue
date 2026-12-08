@@ -14,7 +14,6 @@ const THROW="g.sx=0;g.ex=0;g.bx=0;g.bend=0;g.ready=true;g.phase=.25;throwBall();
 const KIT=`var P=(c,k,v,t,pw)=>mkPin(c,k,v,{t:t||'plain',lv:1,pw:pw||[]});
 var offers=function(balls,gear){run.pinOffers=[];run.powOffers=[];run.ballStock=balls.slice();run.ballOffers=balls.map(t=>({kind:'ball',t,name:BALLOFFERS[t].name,text:BALLOFFERS[t].text,cost:BALLOFFERS[t].cost,bought:false}));
   run.gearOffer=gear?{kind:'gear',t:gear,name:GEAR[gear].name,text:GEAR[gear].text,cost:GEAR[gear].cost,bought:false}:null;composeOffers();};
-var tapOffer=function(kind,t){const i=run.offers.findIndex(o=>o.kind===kind&&o.t===t);document.querySelector('#shop .offer[data-oi="'+i+'"]').click();};
 var adv=function(left,fell,gear,strike){run.gear=gear;g.netUsed=false;g.tollUsed=0;g.seedUsed=0;g.brake=false;g.brakeUsed=false;run.cond=null;return advance(left,fell||[],()=>.5,1,ruleCtx(!!strike));};
 var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
 (async()=>{
@@ -105,14 +104,14 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
     ok('the prize counter: only real balls as balls; the five turn up as gear',Z.bad===0&&Z.balls.length===5&&Z.gear.length===5,Z);
     const g5=s.J("(()=>{const seen={};for(let i=0;i<4000;i++){run.gear={};run.gearOffer=null;rollOffers();if(run.gearOffer)seen[run.gearOffer.t]=1;}return Object.keys(MOVED).map(k=>MOVED[k]).filter(k=>seen[k]);})()");
     ok('each of the five can be the shop\'s gear offer',g5.length===5,g5);}
-  // ---------- replacing a ball asks first ----------
-  {const s=open('');await wait(200);s(KIT);const S=s.J;
-    s("g.mode='over';run.cash=20;offers(['big','drop'],'bell');showShop();tapOffer('ball','big');");
-    ok('no ball on the hook: the card says Buy and names nothing replaced',S("$('shopBuy').textContent.trim()==='Buy'&&!/Replaces/.test($('shopInfo').textContent)"));
-    s("pick=null;run.hook='small';run.ball='small';applyKit();showShop();tapOffer('ball','big');");
-    ok('a ball on the hook: the card names it, what it pays back, and the button says Replace; nothing has changed yet',S("/Replaces\\s*Small ball\\s*\\+\\$3/.test($('shopInfo').textContent.replace(/\\s+/g,' '))&&$('shopBuy').textContent.trim()==='Replace'&&!!$('shopInfo').querySelector('.repl img')&&run.hook==='small'&&run.cash===20"),S("$('shopInfo').textContent.replace(/\\s+/g,' ').trim()"));
-    s("$('shopInfo').querySelector('.x').click();");ok('closing the card keeps the old ball and the cash',S("run.hook==='small'&&run.ball==='small'&&run.cash===20&&$('shopInfo').hidden"));
-    s("tapOffer('ball','big');$('shopBuy').click();");
+  // ---------- replacing a ball: the counter's readout warns first (8 December: the confirm went; the drop buys, Undo takes it back) ----------
+  {const s=open('');await wait(200);s(KIT);s(require('./counter-lib.js').DRIVE);const S=s.J;
+    s("g.mode='over';run.cash=20;offers(['big','drop'],'bell');showShop();");
+    ok('no ball on the hook: the readout says Buy, and the card names nothing replaced',S("cdrag('ball',0,['deck'],'cancel').label==='Buy · $6'&&(ctap('ball',0),!/Replaces/.test($('shopInfo').textContent))"));
+    await wait(300);s("run.hook='small';run.ball='small';applyKit();showShop();ctap('ball',0)");
+    ok('a ball on the hook: the card names it and what it pays back; the readout says "Replace · $6 +$3"; nothing has changed before the drop',S("/Replaces\\s*Small ball\\s*\\+\\$3/.test($('shopInfo').textContent.replace(/\\s+/g,' '))&&cdrag('ball',0,['deck'],'cancel').label==='Replace · $6 +$3'&&run.hook==='small'&&run.cash===20"),S("$('shopInfo').textContent.replace(/\\s+/g,' ').trim()"));
+    await wait(300);s("ctap('ball',0);$('shopInfo').querySelector('.x').click();");ok('closing the card keeps the old ball and the cash',S("run.hook==='small'&&run.ball==='small'&&run.cash===20&&$('shopInfo').hidden"));
+    s("cdrag('ball',0,['deck'])");
     ok('Replace: the new ball is on the hook and in hand, the old one paid back half its price ($20 - $6 + $3)',S("run.hook==='big'&&run.ball==='big'&&RB===20&&run.cash===17&&run.seen.some(x=>x==='replaced Small ball +$3')"),S('run.cash'));
     ok('the replaced ball can be offered again, the new one cannot',S("(()=>{const c={};for(let i=0;i<300;i++){run.ballStock=[];rollOffers();run.ballStock.forEach(k=>c[k]=1);}return !!c.small&&!c.big;})()"));
     ok('the prize counter shows the same line before the grab, and none for gear or with an empty hook',S("/Replaces/.test(prizeInfo(prizeOf('ball','drop')))&&/Big ball/.test(prizeInfo(prizeOf('ball','drop')))&&!/Replaces/.test(prizeInfo(prizeOf('gear','seed')))&&(()=>{const h=run.hook;run.hook=null;const r=!/Replaces/.test(prizeInfo(prizeOf('ball','drop')));run.hook=h;return r;})()"));
@@ -127,8 +126,8 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
     s("$('hand').click()");ok('tap it again: the card closes',S("$('laneInfo').hidden"));
     s("openBuild();");ok('Your rack: the house ball and the hooked ball are both buttons',S("[...document.querySelectorAll('#rackGear .ballb')].map(b=>b.getAttribute('aria-label')).join()==='House ball,Plastic ball'"));
     s("document.querySelectorAll('#rackGear .ballb')[1].click()");ok('   tap one: its card',S("/Plastic ball/.test($('rackMsg').textContent)&&$('rackMsg').textContent.includes(BALLOFFERS.plastic.text)&&/on the hook/.test($('rackMsg').textContent)"),S("$('rackMsg').textContent.replace(/\\s+/g,' ')"));
-    s("$('rackSheet').hidden=true;g.mode='over';run.cash=5;offers(['big','drop'],'bell');showShop();document.querySelector('#shopGear .ballb').click();");
-    ok('the shop\'s gear strip: the ball is a button with its card',S("/Plastic ball/.test($('shopMsg').textContent)&&$('shopMsg').textContent.includes(BALLOFFERS.plastic.text)"));}
+    s("$('rackSheet').hidden=true;g.mode='over';run.cash=5;offers(['big','drop'],'bell');showShop();");
+    ok('in the shop your ball stands in the rack\'s near corner (the counter, 8 December)',S("!!document.querySelector('#shop .own[data-own=\"ball\"] img')&&document.querySelector('#shop .own[data-own=\"ball\"] img').src===counterBall('plastic')"));}
   // ---------- old saves ----------
   {const s=open('');await wait(200);s(KIT);s("run.cash=9;saveRun('aim')");const base=JSON.parse(s.store()['advten-save']);
     for(const o of OLD){const d=JSON.parse(JSON.stringify(base));d.run.hook=o;d.run.ball=o;d.run.ballStock=['toll','big','seed'];if(o==='toll')d.run.gear.net=true;
