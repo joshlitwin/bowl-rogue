@@ -1,12 +1,15 @@
 // Checks for the pro shop counter (labs/shop-final), in headless Chrome with CDP touch events: the feel checklist kept from
 // labs/shop-look-game (docs/design/shop-feel-r3/RESEARCH.md section 3), then (21) the held-state marks: the level-up arrow and its match on
 // the rack, the faint rings while a pin is held (gold where it would Level up), the Place ghost, the faint rings under the pins a held power can go on (none
-// under a full pin, no pin's sprite changed or faded), Fit on the hovered pin only, Full and back, the lit slot while a ball is held, everything back after a return; (22) the trophy shelf and the log's head.
+// under a full pin, no pin's sprite changed or faded), Fit on the hovered pin only, Full and back, the lit slot while a ball is held, everything back after a return; (22) the trophy shelf and the log's head;
+// (23) Josh, 7 December: the powers are rings on their own (no token disc) in the dish, in the hand and in the card, and the cash is in the top
+// bar's right end, in view while a piece is held (the readout takes only the score part), with Sell a plain chute.
 // The page's default rack (H40 pins at x2) is what this checks. Not an iPhone: real touch was not tested.
 // usage (from the repo root): node labs/shop-final/test.js [outdir]
 const fs=require('fs'),path=require('path');
 const puppeteer=require('/opt/npm-tools/node_modules/puppeteer');
-const PAGE=path.join(__dirname,'index.html'),OUT=path.resolve(process.argv[2]||'/tmp/shop-final-2/test');
+const PAGE=path.join(__dirname,'index.html'),OUT=path.resolve(process.argv[2]||'/tmp/shop-final-3/test');
+const RINGS=require('../../tools/shop-look-r4/ring-only.json');   // the powers as rings on their own (tools/shop-look-r4/export-rings.js)
 const GQ='';const PIN={w:18,h:46,s:2};   // the pin sprite: H40 at x2
 const F='/home/claude/fonts/node_modules/@fontsource';const b64=f=>fs.readFileSync(f).toString('base64');
 const CSS=`@font-face{font-family:"Fugaz One";src:url(data:font/woff2;base64,${b64(F+'/fugaz-one/files/fugaz-one-latin-400-normal.woff2')}) format("woff2")}`+
@@ -271,6 +274,42 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
       tag:tg.textContent,name:document.querySelector('.gtag').dataset.cx&&tg.textContent,clear:pt.every(q=>q.right<=tr.left||q.left>=tr.right),dx:Math.abs((tr.left+tr.right)/2-(r.left+r.right)/2),
       pill:pl.bottom>cr.top&&pl.top<cr.top,light:/gradient/.test(bg)};});
   note('21 held-state marks',gr.fine&&gr.nat.join()==='26,26'&&gr.w===52&&gr.inCase&&gr.clear&&gr.pill&&gr.light&&gr.dx<=40,`${tag} gear: fine 26x26 art ${gr.fine}, ${gr.w} px wide (x${gr.w/26}), in its case ${gr.inCase}, tag "${gr.tag}" ${gr.dx.toFixed(0)} px off the gear's centre and clear of the pins' tags ${gr.clear}, pill on the case ${gr.pill}`);
+  // ---- 23: the powers as rings alone; the cash in the top bar
+  const rz=w===390&&h>=660?'28':'24';
+  const ringArt=()=>p.evaluate(()=>{const out=[];for(const im of document.querySelectorAll('.pc[data-k="pow"] img,.pc[data-k="ring"] img,#card .well img,#held')){
+      const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const q=c.getContext('2d');q.drawImage(im,0,0);const a=(x,y)=>q.getImageData(x,y,1,1).data[3];
+      const r=im.getBoundingClientRect();out.push({src:im.src,where:im.id||im.closest('.pc,.well').dataset.k||'well',nat:im.naturalWidth+'x'+im.naturalHeight,w:r.width,h:r.height,
+        corners:a(0,0)+a(c.width-1,0)+a(0,c.height-1)+a(c.width-1,c.height-1),hole:a(Math.round(c.width/2),Math.round(c.height/2))});}return out;});
+  const isRing=(o,z)=>Object.values(RINGS[z]).includes(o.src)&&o.corners===0&&o.hole===0;
+  let ra=await ringArt();const dishR=ra.filter(o=>o.where==='pow');
+  note('23 rings alone, cash on top',dishR.length===3&&dishR.every(o=>isRing(o,rz)&&o.nat===(rz==='28'?'28x27':'24x20')&&Math.min(o.w,o.h)>=40),`${tag} dish: ${dishR.length} powers, ring-only ${rz==='28'?'28x27':'24x20'} art ${dishR.every(o=>isRing(o,rz))} (corners and the hole see through), sides ${dishR.map(o=>o.w+'x'+o.h).join(', ')} px`);
+  const cashAt=()=>p.evaluate(()=>{const c=document.getElementById('cash'),hd=document.getElementById('head'),ro=document.getElementById('readout'),sl=document.getElementById('sell'),cr=c.getBoundingClientRect(),hr=hd.getBoundingClientRect(),rr=ro.getBoundingClientRect(),sr=sl.getBoundingClientRect();
+    const top=document.elementFromPoint(cr.left+cr.width/2,cr.top+cr.height/2);
+    return{inHead:c.parentElement===hd&&cr.top>=hr.top-1&&cr.bottom<=hr.bottom+4,right:Math.round(hr.right-cr.right),vis:getComputedStyle(c).visibility==='visible'&&c.offsetParent!==null&&(top===c||c.contains(top)||!top||top.id==='ov'||top.id==='held'),
+      ro:getComputedStyle(ro).display!=='none'?{r:rr.right,l:cr.left}:null,clearRO:rr.right<=cr.left||getComputedStyle(ro).display==='none',text:c.textContent,sell:sl.textContent,farFromSell:cr.bottom<sr.top-40,fs:parseFloat(getComputedStyle(c).fontSize)};});
+  let ca=await cashAt();const cash23=await p.evaluate(()=>'$'+__sf.S.cash);
+  note('23 rings alone, cash on top',ca.inHead&&ca.right<=1&&ca.vis&&ca.text===cash23&&ca.sell==='Sell'&&ca.farFromSell&&ca.fs>=13,`${tag} at rest: cash "${ca.text}" in the top bar ${ca.inHead}, ${ca.right} px from its right end, ${ca.fs} px, Sell reads "${ca.sell}", well clear of Sell ${ca.farFromSell}`);
+  // a power held over a pin (Fit): the readout in the strip, the cash still in view beside it; the ring in the hand is the dish's art
+  c=await center(p,'.pc[data-k="pow"][data-i="0"]');await drag(p,{x:c.x,y:c.y},fin(band(2)),12,{keep:true});await frame(p);
+  ca=await cashAt();ra=await ringArt();let hl=ra.find(o=>o.where==='held');tg=await p.evaluate(()=>__sf.target()&&__sf.target().label);
+  note('23 rings alone, cash on top',tg==='Fit · $5'&&ca.ro&&ca.clearRO&&ca.vis&&hl&&isRing(hl,rz),`${tag} power held over a pin ("${tg}"): readout ends at x ${ca.ro&&ca.ro.r.toFixed(0)}, cash from x ${ca.ro&&ca.ro.l.toFixed(0)}, cash in view ${ca.vis}; ring in the hand ring-only ${!!hl&&isRing(hl,rz)}`);
+  await shot(p,`held-fit-cash-${tag}.png`);
+  await touch(p,'touchMove',l.deck.x+4,l.deck.y+l.deck.h-4);await frame(p);await touch(p,'touchEnd');await waitAnim(p);
+  // the card of a power, then a rack pin's card: its rings ring-only (24x20) in a little dish; one held over Sell, the cash still on top
+  c=await center(p,'.pc[data-k="pow"][data-i="1"]');await touch(p,'touchStart',c.x,c.y);await frame(p);await touch(p,'touchEnd');await sleep(80);
+  ra=await ringArt();const well=ra.filter(o=>o.where==='well');
+  note('23 rings alone, cash on top',well.length===1&&isRing(well[0],'24'),`${tag} a power's card: its art ring-only 24x20 ${well.length===1&&isRing(well[0],'24')}`);
+  await shot(p,`card-power-${tag}.png`);
+  await p.evaluate(()=>document.querySelector('#card .x').click());await sleep(30);
+  c=await center(p,'.pc[data-k="rack"][data-i="4"]');await touch(p,'touchStart',c.x,c.y);await frame(p);await touch(p,'touchEnd');await sleep(80);
+  ra=await ringArt();const cr23=ra.filter(o=>o.where==='ring');
+  note('23 rings alone, cash on top',cr23.length===2&&cr23.every(o=>isRing(o,'24')),`${tag} a pin's card: ${cr23.length} rings, ring-only 24x20 ${cr23.every(o=>isRing(o,'24'))}`);
+  c=await center(p,'#card .pc[data-k="ring"]');const sl23=await center(p,'#sell');await drag(p,{x:c.x,y:c.y},{x:sl23.x,y:sl23.y+__LIFT},14,{keep:true});await frame(p);
+  ca=await cashAt();ra=await ringArt();hl=ra.find(o=>o.where==='held');tg=await p.evaluate(()=>__sf.target()&&__sf.target().label);
+  note('23 rings alone, cash on top',tg&&/^Sell · \+\$\d$/.test(tg)&&/^\+\$\d$/.test(ca.sell)&&ca.vis&&ca.clearRO&&ca.text===cash23&&hl&&isRing(hl,'24'),`${tag} ring over Sell ("${tg}"): Sell reads "${ca.sell}", cash "${ca.text}" in view on top ${ca.vis}, ring in the hand ring-only ${!!hl&&isRing(hl,'24')}`);
+  await shot(p,`sell-cash-${tag}.png`);
+  await touch(p,'touchMove',l.deck.x+4,l.deck.y+l.deck.h-4);await frame(p);await touch(p,'touchEnd');await waitAnim(p);await sleep(250);
+  await p.evaluate(()=>{const x=document.querySelector('#card .x');if(x)x.click();});
   // ---- 22: the trophy shelf and the log head
   const tr=await p.evaluate(()=>{const c=document.getElementById('troph');return{n:__sf.trophies,w:c.width,vis:getComputedStyle(c).display!=='none'};});
   await p.click('#logBtn');await sleep(50);const lh=await p.evaluate(()=>document.getElementById('logText').value.split('\n')[0]);await p.click('#done');

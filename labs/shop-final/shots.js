@@ -1,10 +1,10 @@
 // Screenshots of the pro shop counter in headless Chrome (DPR 3, touch): rest, each look, ?rack=game, a held pin, a held power (with a
-// full pin), a held ball, Place, Level up, Sell, the card, trophies 0 and 3; at 390x700 and 360x600. Plus labs/shop-look-game beside it.
+// full pin), a held ball, Place, Level up, Sell (a ring from a card over the chute; the cash stays in the top bar), the card of a pin and of a power, trophies 0 and 3; at 390x700 and 360x600. Plus labs/shop-look-game beside it.
 // usage (from the repo root): node labs/shop-final/shots.js [outdir]   (fonts from /home/claude/fonts, as the harness)
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const PAGE=path.join(__dirname,'index.html'),GAMESHOP=path.join(__dirname,'../shop-look-game/index.html');
-const OUT=path.resolve(process.argv[2]||'/tmp/shop-final-2/shots');fs.mkdirSync(OUT,{recursive:true});
+const OUT=path.resolve(process.argv[2]||'/tmp/shop-final-3/shots');fs.mkdirSync(OUT,{recursive:true});
 const F=process.env.FONTS||'/home/claude/fonts/node_modules/@fontsource';const b64=f=>fs.readFileSync(f).toString('base64');
 const CSS=`@font-face{font-family:"Fugaz One";src:url(data:font/woff2;base64,${b64(F+'/fugaz-one/files/fugaz-one-latin-400-normal.woff2')}) format("woff2")}`+
   [400,500,700].map(w=>`@font-face{font-family:"Jost";font-weight:${w};src:url(data:font/woff2;base64,${b64(F+`/jost/files/jost-latin-${w}-normal.woff2`)}) format("woff2")}`).join('');
@@ -43,6 +43,8 @@ async function shot(p,name){const f=path.join(OUT,name+'.png');await p.screensho
     // a held ball, before it reaches the rack (its slot lit)
     await hold(p,await ctr(p,'.pc[data-k="ball"][data-i="0"]'),{x:L.cx,y:L.deck.y-10});out.push(await shot(p,`held-ball-${tag}`));
     await touch(p,'touchMove',L.cx-150,L.deck.y-150);await frame(p);await touch(p,'touchEnd');await sleep(300);
+    // the card of a power in the dish (its ring alone, in a little dish)
+    {const c=await ctr(p,'.pc[data-k="pow"][data-i="1"]');await touch(p,'touchStart',c.x,c.y);await frame(p);await touch(p,'touchEnd');await sleep(200);out.push(await shot(p,`card-power-${tag}`));await p.evaluate(()=>document.querySelector('#card .x').click());await sleep(60);}
     // the card of the pin at spot 1, then its ring over Sell
     const c=await ctr(p,'.pc[data-k="rack"][data-i="0"]');await touch(p,'touchStart',c.x,c.y);await frame(p);await touch(p,'touchEnd');await sleep(200);out.push(await shot(p,`card-${tag}`));
     const s=await ctr(p,'#sell');await hold(p,await ctr(p,'#card .pc[data-k="ring"]'),{x:s.x,y:s.y+36});out.push(await shot(p,`sell-${tag}`));await touch(p,'touchEnd');await sleep(300);
