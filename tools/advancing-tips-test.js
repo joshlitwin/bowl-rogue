@@ -35,16 +35,15 @@ let fails=0;const ok=(name,cond,extra)=>{console.log((cond?'ok   ':'FAIL ')+name
   ok('win card open with balls left',A.ev("!$('win').hidden&&run.pay.extra>0"),A.ev("run.pay&&run.pay.left"));
   ok('first early finish fires, a coin per ball left with +$1 rising off each',A.ev("tipSeen('early')&&$('winPay').querySelectorAll('.balls img.coin:not(.off)').length===run.pay.extra&&$('winPay').querySelectorAll('.balls .tfly').length===run.pay.extra"));
   A.ev("$('winNext').click()");
-  ok('first shop fires: power cards lift, the line shows',A.ev("tipSeen('shop')&&$('shop').firstElementChild.classList.contains('tipshop')&&$('shopMsg').textContent==='Fit a power to a pin.'"));
+  ok('first shop fires: the faint rings under the pins a power can go on, then a ring from the dish (the counter, 8 December: no line)',A.ev("tipSeen('shop')&&SHOPTIP==='shop'&&!$('shop').hidden"));
+  A.ev(require('./counter-lib.js').DRIVE);
   ok('shops visited counted',A.ev('TIPS.shops')===1);
-  ok('unseen powers carry a dot on their offer',A.ev("$('shopPows').querySelectorAll('.tnew').length")===A.ev("run.offers.filter(o=>o.kind==='pow'&&!o.bought).length"));
-  A.ev("run.cash=40;showShop();$('shopPows').querySelector('.offer').click()");
-  const pk=A.ev("pending&&pending.t");
-  ok('first pick fires (pick, pw:'+pk+'), rings pulse',A.ev(`tipSeen('pick')&&tipSeen('pw:${pk}')&&$('shop').firstElementChild.classList.contains('tippick')`));
-  ok('the picked power shows its band by the rack',A.ev("!!$('shopInfo').querySelector('canvas.bandcard[data-k=\""+pk+"\"]')&&!$('shopInfo').hidden"));
-  A.ev('shopTap(0)');ok('placing it ends the pick moment',A.ev("SHOPTIP===null&&!$('shop').firstElementChild.classList.contains('tippick')&&pwOf(run.rack[0]).length===1"));
+  ok('unseen powers carry a dot on their ring in the dish',A.ev("document.querySelectorAll('#shop .tnew').length")===A.ev("run.offers.filter(o=>o.kind==='pow'&&!o.bought).length"));
+  A.ev("run.cash=40;showShop()");const pk=A.ev("run.powOffers[0].t");
+  ok('holding a power marks it seen (pw:'+pk+'); the readout names it',A.ev("cdrag('pow',0,null,'cancel').label===POWERS[run.powOffers[0].t].name+' · $'+run.powOffers[0].cost")&&A.ev(`tipSeen('pw:${pk}')`));
+  await wait(300);A.ev("cdrag('pow',0,['spot',0])");ok('dropping it on the headpin buys it and ends the first shop\'s tip',A.ev("SHOPTIP===null&&pwOf(run.rack[0]).length===1&&run.powOffers[0].bought"));await wait(300);
   // a second kind picked: its own pw: flag; the same kind again: no new flag
-  A.ev("{const o=run.offers.find(o=>o.kind==='pow'&&!o.bought&&o.t!=='"+pk+"');if(o){[...$('shopPows').children][run.offers.filter(x=>x.kind==='pow').indexOf(o)].click();shopTap(1);}}");
+  A.ev("{const i=run.powOffers.findIndex(o=>!o.bought&&o.t!=='"+pk+"');if(i>=0)cdrag('pow',i,['spot',1]);}");await wait(300);
   // Quick growth on every pin, so its first effect shows next game
   A.ev("run.rack.forEach(it=>{it.pw=['quick'];});run.bought=true;skipAsk=true;$('shopNext').click()");
   ok('next game: powers shown on the lane (onlane)',A.ev("tipSeen('onlane')&&TIP&&TIP.k==='onlane'"));
@@ -60,7 +59,7 @@ let fails=0;const ok=(name,cond,extra)=>{console.log((cond?'ok   ':'FAIL ')+name
   A.ev("$('rackClose').click()");
   const firstFires=JSON.parse(A.ev('fires()'));
   ok('every moment fired exactly once',Object.values(firstFires).every(n=>n===1),A.ev('fires()'));
-  const want=['advance','boss:'+bk,'bossgo:'+bb,'broke','early','fx:quick','onlane','pick','pw:'+pk,'redline','shop','throw'];
+  const want=['advance','boss:'+bk,'bossgo:'+bb,'broke','early','fx:quick','onlane','pw:'+pk,'redline','shop','throw'];   // 'pick' (the first tap on a power) went with the counter, 8 December
   ok('all the first-run moments were met',want.every(k=>firstFires[k]===1),want.filter(k=>!firstFires[k]).join(' '));
   ok('Results log carries a tips column with the moments',A.ev("logText().split('\\n')[1].includes(',tips,')&&/advance/.test(logText())&&/bossgo:/.test(logText())"));
   const tipsStore=JSON.parse(A.ev("localStorage.getItem('advten-tips')"));
@@ -90,7 +89,7 @@ let fails=0;const ok=(name,cond,extra)=>{console.log((cond?'ok   ':'FAIL ')+name
   // ---- ?tips=off: no moments, no labels, the full shop ----
   {const D=open('?tips=off');await wait(200);D.ev(PLAY);D.ev('play(2)');D.ev("run.target=1;g.frames[0].balls.push(500);play(1);$('winNext').click()");
     ok('?tips=off: no flags, no moments',D.ev("Object.keys(TIPS.seen).length===0&&localStorage.getItem('advten-tips')===null"));
-    ok('?tips=off: the full shop (pins, reroll, powers)',D.ev("!$('shop').querySelector('.ptray').hidden&&!$('shopReroll').hidden&&run.offers.some(o=>o.kind==='pin')"));}
+    ok('?tips=off: the full shop (pins, reroll, powers)',D.ev("document.querySelectorAll('#shop .pc[data-k=\"pin\"]').length>0&&!$('shopReroll').hidden&&run.offers.some(o=>o.kind==='pin')"));}
 
   // (the shop opening up over runs moved from ?gate=on to advten-progress: tools/progress-test.js)
 

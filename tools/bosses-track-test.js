@@ -11,8 +11,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0,n=0;const ok=(name,c
   e("run.target=1;g.frames[0].balls=[99];endGame();$('winNext').click();");
   ok('the first shop shows all four bosses in run order, the level 1 boss ringed as next',J("(()=>{const b=[...$('shopResult').querySelectorAll('.bosses button')];return b.length===4&&b.every((x,L)=>x.querySelector('img').getAttribute('src')===bossIcon(run.bosses[L]))&&b[0].classList.contains('next')&&!b[1].classList.contains('next');})()"));
   e("$('shopResult').querySelectorAll('.bosses button')[3].click()");
-  ok('tapping the level 4 boss shows its name, its game (12) and its rule',J("(()=>{const t=$('shopMsg').textContent,k=run.bosses[3];return t.includes(BOSSES[k].name)&&t.includes('game 12')&&t.includes(BOSSUI[k].rule.replace(/<[^>]*>/g,'').slice(0,20));})()"),J("$('shopMsg').textContent.slice(0,120)"));
-  e("$('shopResult').querySelectorAll('.bosses button')[3].click()");ok('tapping it again closes it',J("!$('shopMsg').textContent.includes(BOSSES[run.bosses[3]].name)"));
+  ok('tapping the level 4 boss shows its name, its game (12) and its rule on its card',J("(()=>{const t=$('shopInfo').textContent,k=run.bosses[3];return t.includes(BOSSES[k].name)&&t.includes('game 12')&&t.includes(BOSSUI[k].rule.replace(/<[^>]*>/g,'').slice(0,20));})()"),J("$('shopInfo').textContent.slice(0,120)"));
+  e("$('shopResult').querySelectorAll('.bosses button')[3].click()");ok('tapping it again closes it',J("$('shopInfo').hidden"));
   e("$('shop').hidden=true;run.game=4;startGame();if(!$('intro').hidden)$('introGo').click();run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99];endGame();$('winNext').click();");
   ok('later in the run the beaten boss is dim and the next one is ringed',J("(()=>{const b=[...$('shopResult').querySelectorAll('.bosses button')];return b[0].classList.contains('beat')&&b[1].classList.contains('next')&&!b[2].classList.contains('beat');})()"));
   ok('the top bar dims the beaten boss',J("$('title').querySelectorAll('i.boss')[0].classList.contains('won')"));

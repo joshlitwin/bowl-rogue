@@ -6,6 +6,7 @@
 //   env: OUT (default /tmp/gamefonts/shots), PALS (default rec,computer; also night, arrival), FONTS (default /tmp/gamefonts/node_modules/@fontsource), SHEETS=0 to skip the contact sheets, SHEETS=only to rebuild them from the shots already in OUT,
 //        EXTRA (script run in the page once the screen is reached, e.g. to put a long name in and see the check catch it)
 // The helpers that play into each screen are read from the other shot scripts (their KIT blocks), so this file only names the screens.
+const D_=require('./counter-lib.js').DRIVE+';';   // the Pro shop counter (8 December): cdrag/ctap drive its drag and taps
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..'),game=path.join(root,'labs/advancing-ten-pin/index.html'),cover=path.join(root,'index.html'),labs=path.join(root,'labs/index.html');
@@ -32,7 +33,7 @@ const S={
   'tip-first-advance':{kit:'tips',qs:'?tips=on',js:`play(1,()=>TIP&&TIP.k==='advance'&&g.mode==='step');freeze();g.step.t=.3;stepAnim(0);TIP.tick();quiet();`},
   'tip-front-row':{kit:'tips',qs:'?tips=on',js:`for(let i=0;i<8&&!(TIP&&TIP.k==='redline');i++){run.target=999;play(1);}freeze();TIP.t=1.15;quiet();`},
   'tip-first-shop':{kit:'tips',qs:'?tips=on',js:`winNow();$('winNext').click();`},
-  'tip-first-pick':{kit:'tips',qs:'?tips=on',js:`winNow();$('winNext').click();run.cash=30;showShop();const o=run.offers.find(o=>o.kind==='pow'&&o.t==='quick')||run.offers.find(o=>o.kind==='pow');pending=null;[...$('shopPows').children][run.offers.filter(x=>x.kind==='pow').indexOf(o)].click();`},
+  'tip-first-pick':{kit:'tips',qs:'?tips=on',js:D_+`winNow();$('winNext').click();run.cash=30;showShop();cdrag('pow',Math.max(0,run.powOffers.findIndex(o=>o.t==='quick')),null,'none');`},
   'tip-powers-on-lane':{kit:'tips',qs:'?tips=on',js:`winNow();$('winNext').click();run.rack[0].pw=['quick'];run.rack[1].pw=['spark','spark'];run.rack[4].pw=['rent'];run.bought=true;skipAsk=true;$('shopNext').click();freeze();TIP.t=.1;quiet();`},
   'tip-boss-first-ball':{kit:'tips',qs:'?tips=on',js:`run.bosses[0]='sweep';run.game=2;startGame();showIntro();$('introGo').click();freeze();TIP.t=.7;TIP.tick(TIP.t);quiet();`},
   // Your rack
@@ -49,17 +50,17 @@ const S={
   'shop':{kit:'ui2',js:`build();toShop();`},
   'shop-lab-pieces':{kit:'lab',js:`winGame();$('winNext').click();run.cash=30;showShop();`},
   'shop-starter':{kit:'prog',qs:'?progress=on',js:`run.bosses[0]='quota';winGame();$('winNext').click();run.cash=12;showShop();`},
-  'shop-pin-close':{kit:'ui2',js:`build();toShop();shopTap(5);`},
-  'shop-pin-close-front':{kit:'ui2',js:`build();toShop();shopTap(0);`},
-  'shop-power-callout':{kit:'ui2',js:`build();toShop();pending=run.offers.find(o=>o.kind==='pow'&&o.t==='quick');showShop();`},
-  'shop-power-callout-2':{kit:'ui2',js:`build();toShop();pending=run.offers.filter(o=>o.kind==='pow')[1];showShop();`},
-  'shop-power-callout-3':{kit:'ui2',js:`build();toShop();pending=run.offers.filter(o=>o.kind==='pow')[2];showShop();`},
-  'shop-pin-offer':{kit:'ui2',js:`build();toShop();pending=run.offers.find(o=>o.kind==='pin'&&o.t==='glass');showShop();`},
-  'shop-ball-shelf':{kit:'ui2',js:`build();toShop();pick=run.offers.filter(o=>o.kind==='ball')[0];showShop();`},
-  'shop-ball-shelf-2':{kit:'ui2',js:`build();toShop();pick=run.offers.filter(o=>o.kind==='ball')[1];showShop();`},
-  'shop-gear':{kit:'ui2',js:`build();toShop();pick=run.offers.find(o=>o.kind==='gear');showShop();`},
-  'shop-power-move':{kit:'lab',js:`winGame();$('winNext').click();run.cash=12;run.rack[4].pw=['spark','quick','rent'];showShop();shopTap(4);$('shopInfo').querySelector('.pwact .bd[data-j="1"]').click();`},
-  'shop-cannot-afford':{kit:'ui2',js:`build();toShop();run.cash=1;showShop();document.querySelector('#shop .offer.pin').click();`},
+  'shop-pin-close':{kit:'ui2',js:D_+`build();toShop();ctap('rack',5);`},
+  'shop-pin-close-front':{kit:'ui2',js:D_+`build();toShop();ctap('rack',0);`},
+  'shop-power-callout':{kit:'ui2',js:D_+`build();toShop();cdrag('pow',Math.max(0,run.powOffers.findIndex(o=>o.t==='quick')),['spot',2],'none');`},
+  'shop-power-callout-2':{kit:'ui2',js:D_+`build();toShop();cdrag('pow',1,['spot',4],'none');`},
+  'shop-power-callout-3':{kit:'ui2',js:D_+`build();toShop();cdrag('pow',2,null,'none');`},
+  'shop-pin-offer':{kit:'ui2',js:D_+`build();toShop();ctap('pin',Math.max(0,run.pinOffers.findIndex(o=>o.t==='glass')));`},
+  'shop-ball-shelf':{kit:'ui2',js:D_+`build();toShop();ctap('ball',0);`},
+  'shop-ball-shelf-2':{kit:'ui2',js:D_+`build();toShop();cdrag('ball',1,['deck'],'none');`},
+  'shop-gear':{kit:'ui2',js:D_+`build();toShop();cdrag('gear',0,['deck'],'none');`},
+  'shop-power-move':{kit:'lab',js:D_+`winGame();$('winNext').click();run.cash=12;run.rack[4].pw=['spark','quick','rent'];showShop();ctap('rack',4);cdrag('ring',1,['spot',2],'none');`},
+  'shop-cannot-afford':{kit:'ui2',js:D_+`build();toShop();run.cash=1;showShop();cdrag('pin',0,['spot',2],'none');`},
   'shop-condition':{kit:'lab',js:`winGame();$('winNext').click();run.conds={1:'late'};showShop();$('shopCond').click();`},
   'shop-new-run-ask':{kit:'ui2',js:`build();toShop();$('shopNew').click();`},
   // end screens

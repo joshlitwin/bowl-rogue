@@ -1,6 +1,7 @@
 // Screenshots for the Pieces Lab (docs/design/pieces-lab/): the shop with lab pieces, the Lab pieces switches, a pin readout with Hold, a held pin's
 // wedge on the lane, the rack sheet's header. Shoots at 390x700 and 360x600 and checks that nothing scrolls or clips (as tools/progress-shots.js does).
 // usage: node tools/pieces-lab-shots.js [name ...]   env: OUT (default docs/design/pieces-lab); fonts as in ui2-shots.js
+const D_=require('./counter-lib.js').DRIVE+';';   // the Pro shop counter (8 December): cdrag/ctap drive its drag and taps
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..'),game=path.join(root,'labs/advancing-ten-pin/index.html'),cover=path.join(root,'index.html');
@@ -34,8 +35,8 @@ const S={
   'hold-readout':{js:`run.gear.wedges=true;startGame();if(!$('intro').hidden)$('introGo').click();quiet();good(2);quiet();peek(g.pins.filter(p=>!p.down).sort((a,b)=>b.k-a.k)[0]);`},
   'held-wedge':{js:`run.gear.wedges=true;startGame();if(!$('intro').hidden)$('introGo').click();quiet();good(2);quiet();const q=g.pins.filter(p=>!p.down).sort((a,b)=>b.k-a.k)[0];peek(q);$('laneInfo').querySelector('button.hold').click();`},
   'results-log':{js:`good(3);quiet();openLog();`},
-  'shop-power-pick':{js:`winGame();$('winNext').click();run.cash=12;run.rack[4].pw=['spark','quick','rent'];showShop();shopTap(4);$('shopInfo').querySelector('.pwact .bd[data-j="1"]').click();`},
-  'shop-power-move':{js:`winGame();$('winNext').click();run.cash=12;run.rack[4].pw=['spark','quick'];showShop();shopTap(4);$('shopInfo').querySelector('.pwact .bd[data-j="0"]').click();$('pwMove').click();`},
+  'shop-power-pick':{js:D_+`winGame();$('winNext').click();run.cash=12;run.rack[4].pw=['spark','quick','rent'];showShop();ctap('rack',4);`},
+  'shop-power-move':{js:D_+`winGame();$('winNext').click();run.cash=12;run.rack[4].pw=['spark','quick'];showShop();ctap('rack',4);cdrag('ring',0,['spot',2],'none');`},
   'shop-condition':{js:`winGame();$('winNext').click();run.conds={1:'late'};showShop();$('shopCond').click();`},
   'shop-condition-chip':{js:`winGame();$('winNext').click();run.conds={1:'soft'};showShop();`},
   'game-condition':{js:`winGame();$('winNext').click();run.conds={1:'warm'};skipAsk=true;$('shopNext').click();if(!$('intro').hidden)$('introGo').click();`,still:1},

@@ -34,7 +34,9 @@ const CASES={
   'gear-replace':{tw:`(()=>{run.gear.net=true;run.gearOffer={kind:'gear',t:'deepnet',name:GEAR.deepnet.name,text:GEAR.deepnet.text,cost:GEAR.deepnet.cost,bought:false};composeOffers();showShop();})()`,drag:['gear',0,['deck']]},
   poor:{tw:`(()=>{run.cash=3;showShop();})()`,drag:['pin',1,['spot',2]]},
   'after-drop':{drag:['pin',1,['spot',2],'end']},
-  walk:{walk:true},lab:{lab:true}};
+  walk:{walk:true},lab:{lab:true},
+  // the same state as the lab's default (its sunset window; the lab's trophies set to the game's one): for docs/design/shop-final/game-vs-lab-390x700.png
+  'vs-game':{q:'?look=rec&looks=sunset'},'vs-lab':{lab:'?trophies=1'}};
 (async()=>{const b=await puppeteer.launch({headless:'new',executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files']});
   const errs=[];
   for(const [w,h] of [[390,700],[360,600]])for(const [name,C] of Object.entries(CASES)){if(ONLY&&!ONLY.includes(name))continue;
@@ -42,8 +44,8 @@ const CASES={
     await p.setRequestInterception(true);p.on('request',r=>{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:CSS});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();});
     p.on('pageerror',e=>errs.push(name+' '+w+': '+e.message));
     if(C.pre==='firsttime')await p.evaluateOnNewDocument(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false,configurable:true});try{localStorage.clear();}catch(e){}});
-    if(C.lab){await p.goto(LAB,{waitUntil:'load'});await p.addStyleTag({content:CSS});await p.evaluate(()=>document.fonts.ready);await sleep(700);
-      await p.screenshot({path:path.join(OUT,`${w}x${h}-lab.png`)});await p.close();continue;}
+    if(C.lab){await p.goto(LAB+(typeof C.lab==='string'?C.lab:''),{waitUntil:'load'});await p.addStyleTag({content:CSS});await p.evaluate(()=>document.fonts.ready);await sleep(700);
+      await p.screenshot({path:path.join(OUT,`${w}x${h}-${name}.png`)});await p.close();continue;}
     if(C.walk){await p.goto(GAME+'?tutorial=1&sf=1',{waitUntil:'load'});}
     else await p.goto(GAME+(C.q||'')+((C.q||'').includes('?')?'&':'?')+'sf=1',{waitUntil:'load'});
     await p.addStyleTag({content:CSS});await p.evaluate(()=>document.fonts.ready);await sleep(300);

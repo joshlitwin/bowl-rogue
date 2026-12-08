@@ -51,7 +51,8 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
   // per-piece numbers: offered in a shop, bought, games with it in the build and games won; listed at the end of the log
   {const e=open();await wait(250);e("PROG.ps={};run.game=0;run.cash=99;rollOffers()");
     const o=JSON.parse(e("JSON.stringify(run.pinOffers[0])"));ok('a shop counts its offers',e(`PROG.ps['pin:${o.t}'].o===1&&PROG.ps['pow:'+run.powOffers[0].t].o>=1`));
-    e(`shopPlacePin(0,3);shopFitPow(0,3)`);   // a plain pin asks too since 5 December (round 3): Placeok('buying a pin and a power counts both',e(`PROG.ps['pin:${o.t}'].b===1&&PROG.ps['pow:'+run.powOffers[0].t].b===1`));
+    e(`shopPlacePin(0,3);shopFitPow(0,3)`);   // the shop's verbs (8 December): a drop buys at once
+    ok('buying a pin and a power counts both',e(`PROG.ps['pin:${o.t}'].b===1&&PROG.ps['pow:'+run.powOffers[0].t].b===1`));
     e("$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();g.frames[0].balls=[999];endGame()");
     ok('a won game counts for every piece in the build',e(`PROG.ps['pin:${o.t}'].g===1&&PROG.ps['pin:${o.t}'].w===1`));
     e("LOG.push({run:1,game:2,target:85,frame:1,ball:1,net:0});");ok('the log ends with the pieces table',e("/piece,kind,offered,bought,games,won,sold,in_case,prize\\n/.test(logText())&&(x=>logText().includes(pieceName(['pin','"+o.t+"'])+',pin,'+[x.o,x.b,x.g,x.w,x.s||0,x.z||0,x.p||0].join(',')))(PROG.ps['pin:"+o.t+"'])"));
@@ -71,7 +72,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
     ok('every other game has one, drawn once, never the same twice running',e("(()=>{for(let t=0;t<30;t++){run.conds={};const a=[1,3,4,6,7,9,10].map(condFor);if(a.some(k=>!CONDS[k]))return false;if(condFor(1)!==a[0])return false;if(a[1]===a[2]||a[3]===a[4]||a[5]===a[6])return false;}return true;})()"));
     e("run.game=0;rollOffers();showShop()");const k1=e("condFor(1)");
     ok('the shop shows the next game\'s condition',e(`!!$('shopCond')&&$('shopCond').getAttribute('aria-label').includes(CONDS['${k1}'].name)`));
-    e("$('shopCond').click()");ok('tapping it shows its rule',e(`$('shopMsg').textContent.includes(CONDS['${k1}'].rule)`));
+    e("$('shopCond').click()");ok('tapping it shows its rule (its card, on the counter)',e(`$('shopInfo').textContent.includes(CONDS['${k1}'].rule)`));
     e("$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();");
     ok('the game starts with it, on the top bar and in the save',e(`run.cond==='${k1}'&&!$('condBtn').hidden&&JSON.parse(localStorage.getItem(SAVE)).run.cond==='${k1}'`));
     e("var P=(c,k,v)=>Object.assign(mkPin(c,k,v,{t:'plain',lv:1}),{})");

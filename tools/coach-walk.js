@@ -2,9 +2,11 @@
 // (dragging the real handles with the mouse, tapping READY and THROW with the needle in the green, tapping buttons), and shooting every step.
 // Balls the walkthrough doesn't ask for are thrown on a good line from code. Writes stills and a timeline to OUT (default /tmp/coachwalk).
 // usage: node tools/coach-walk.js [width height]   env: OUT, GAMES (how many games to play, default 5),
-//   PICK (a power to buy at the first shop's pows step if offered, e.g. spark; default the first offer),
-//   DUPE=1 (in later shops, pick a power you already own if one is offered, to reach the one-of-each step)
+//   PICK (a power to drag onto a pin at the first shop's pows step if offered, e.g. spark; default the first offer),
+//   DUPE=1 (in later shops, drag on a power you already own if one is offered, to reach the one-of-each step)
 const fs=require('fs'),path=require('path');
+// the counter: where to press a power in the dish (k: that power; mine: one you already own) and the finger point that drops it on the first pin with room
+const PT0=`(k,mine)=>{const i=run.powOffers.findIndex(o=>!o.bought&&run.cash>=o.cost&&(k?o.t===k:true)&&(mine?run.rack.some(it=>pwOf(it).includes(o.t)):true));if(i<0)return null;const t=run.powOffers[i].t,a=COUNTER.at('piece','pow',i),j=run.rack.findIndex(it=>pwOf(it).length<3&&!pwOf(it).includes(t)),b=j>=0&&COUNTER.at('spot',j);return b?[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h-12]]:null;}`;
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..'),game=path.join(root,'labs/advancing-ten-pin/index.html');
 const out=process.env.OUT||'/tmp/coachwalk';fs.mkdirSync(out,{recursive:true});
@@ -43,9 +45,8 @@ var setGood=function(){let b=null,bs=-1e9;for(let t=0;t<60;t++){const L=rnd(),v=
       if(id==='needle'){await throwInGreen();await wait(200);continue;}
       if(id==='peek'){const pt=await p.evaluate(()=>{const q=g.pins.find(p=>!p.down&&!p.broke),s=CAM[T.cam].proj(q.x,q.y),r=cv.getBoundingClientRect(),k=r.width/LW;return[r.left+s.X*k,r.top+(s.Y-6)*k];});await p.mouse.click(pt[0],pt[1]);await wait(300);continue;}
       if(id==='peekclose'){await p.evaluate(()=>{PEEK=null;$('laneInfo').hidden=true;});await wait(150);continue;}   // (a tap on the lane would close it; the driver closes it directly so the tap can't start a drag)
-      if(id==='pows'){const pk=process.env.PICK;if(!(pk&&await p.evaluate(k=>{const o=[...$('shopPows').querySelectorAll('.offer')].find(b=>b.querySelector(`[data-k="${k}"]`));if(o){o.click();return true;}return false;},pk)))await click('#shopPows .offer');await wait(250);continue;}
+      if(id==='pows'){const pk=process.env.PICK||null;const pts=await p.evaluate(`(${PT0})(${JSON.stringify(pk)})||(${PT0})(null)`);if(pts){await drag(pts[0],pts[1]);}await wait(500);continue;}   // the counter (8 December): drag a power from the dish onto a pin with room
       if(id==='dupe'&&s.sheet==='claw'){await wait(300);await p.evaluate(()=>{const i=run.rack.findIndex(it=>run.claw.took.kind==='pin'||pwOf(it).length<3);clawPlace(i);});await wait(250);continue;}   // round 4: the second-copy step at the prize counter
-      if(id==='fit'||id==='dupe'){await wait(300);await p.evaluate(()=>{if(pending&&pending.kind==='pow'){const i=run.rack.findIndex(it=>pwOf(it).length<3&&!pwOf(it).includes(pending.t));shopTap(i);}else pending=null;showShop();});await wait(250);continue;}   // fit on a pin without it (dupe: a second pin)
       if(id==='winnext'){await click('#winNext');await wait(400);continue;}
       if(id==='shopnext'){await p.evaluate(()=>{skipAsk=true;});await click('#shopNext');await wait(400);continue;}
       if(id==='claw'){await click('#clawGo');await wait(400);continue;}
@@ -57,7 +58,7 @@ var setGood=function(){let b=null,bs=-1e9;for(let t=0;t<60;t++){const L=rnd(),v=
     if(!(await p.evaluate('!CO||!CO.touch||performance.now()-CO.touch>800'))){await wait(200);continue;}
     if(s.sheet==='intro'){await click('#introGo');await wait(300);continue;}
     if(s.sheet==='win'){if(await p.evaluate(()=>since('win')<3.4)){await wait(200);continue;}await click('#winNext');await wait(400);continue;}   // a player reads the card first
-    if(s.sheet==='shop'){if(process.env.DUPE&&!(await p.evaluate('!!window.__dupeTried'))){await p.evaluate(()=>{window.__dupeTried=true;const o=[...$('shopPows').querySelectorAll('.offer:not(.got)')].find(b=>{const k=(b.querySelector('[data-k]')||{}).dataset;return k&&run.rack.some(it=>pwOf(it).includes(k.k));});if(o)o.click();});await wait(400);continue;}
+    if(s.sheet==='shop'){if(process.env.DUPE&&!(await p.evaluate('!!window.__dupeTried'))){await p.evaluate('window.__dupeTried=true');const pts=await p.evaluate(`(${PT0})(null,true)`);if(pts)await drag(pts[0],pts[1]);await wait(600);continue;}   // a power you already own, dropped on another pin
       await p.evaluate(()=>{skipAsk=true;window.__dupeTried=false;});await click('#shopNext');await wait(400);continue;}
     if(s.sheet==='claw'){if(s.claw&&s.claw.took&&!s.claw.placed){await p.evaluate(()=>{const i=run.rack.findIndex(it=>run.claw.took.kind==='pin'||pwOf(it).length<3);clawPlace(i);});await wait(200);}
       if(s.claw&&(!s.claw.took&&s.claw.mode==='idle'||s.claw.placed)){await click('#clawGo');}await wait(400);continue;}

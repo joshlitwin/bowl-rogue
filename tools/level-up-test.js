@@ -1,34 +1,35 @@
 // Levels (3 December; docs/design/full-rack/; in the game since Josh's "no lab, just add it to the game"): a copy of a pin dropped on a pin of its type levels it, to level 3.
-// Through the page's code under jsdom; real touch is not exercised.
+// Through the page's code under jsdom; real touch is not exercised. The shop is the Pro shop counter (8 December): a copy dragged over a pin of its type
+// reads "Level up · $N" in gold and the drop levels it (no confirm; Undo takes it back); drags are synthetic pointer events (tools/counter-lib.js).
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
-const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');let n=0,fails=0;
+const html=fs.readFileSync(require('path').join(__dirname,'../labs/advancing-ten-pin/index.html'),'utf8');let n=0,fails=0;const {DRIVE}=require('./counter-lib.js');
 const ok=(name,c,x)=>{n++;console.log((c?'ok   ':'FAIL ')+name+(x!==undefined&&!c?'  '+JSON.stringify(x):''));if(!c)fails++;};
 const open=q=>{const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e).slice(0,300)));
   const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/bowl-rogue/labs/advancing-ten-pin/'+q});return{ev:s=>dom.window.eval(s),errs};};
 const SHOP=`(()=>{if(!$('intro').hidden)$('introGo').click();run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99];endGame();$('winNext').click();if(!$('claw').hidden){$('claw').hidden=true;CL=null;showShop();}
-  pending=null;sel=null;REPL=null;run.cash=99;run.rack[4]=Object.assign(newItem('twin'),{pw:['quick']});
-  run.pinOffers=['twin','twin','echo'].map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();showShop();})()`;
-const tapOffer=i=>`document.querySelector('#shop .offer[data-oi="${i}"]').click()`;
-setTimeout(()=>{
+  run.cash=99;run.rack[4]=Object.assign(newItem('twin'),{pw:['quick']});
+  run.pinOffers=['twin','twin','echo'].map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();showShop();})();`+DRIVE;
+const drag=(i,spot,end)=>`cdrag('pin',${i},['spot',${spot}],${JSON.stringify(end||'up')})`;
+setTimeout(async()=>{
   {const {ev,errs}=open('');
     ok('the main game has levels and its own save',ev("SAVE==='advten-save'&&LVQ_()"));
     ev(SHOP);
-    ok('an offer of a pin you have carries the up-arrow; one you lack does not',ev("!!document.querySelector('#shop .offer[data-oi=\"0\"] .lvup')&&!document.querySelector('#shop .offer[data-oi=\"2\"] .lvup')"));
-    ok('its label says it levels the one you have, with the levels ("Place it, or level up your … (L1 → L2).", 6 December)',/Place it, or level up your .* \(L1 → L2\)\./.test(ev("document.querySelector('#shop .offer[data-oi=\"0\"]').getAttribute('aria-label')")));
-    ev(tapOffer(0));ev("shopTap(4)");
-    ok('dropping it on the Twin asks first: Level up, showing the level 2 rule',ev("run.rack[4].lv===1&&!!$('shopRepl')&&/^Pay \\$\\d+$/.test($('shopRepl').textContent)&&/up to 16 → 24/.test($('shopInfo').textContent)&&/L1 → L2/.test($('shopInfo').textContent)"));
-    ev("$('shopRepl').click()");
-    ok('Level up: level 2, paid, the powers kept, logged',ev("run.rack[4].lv===2&&run.rack[4].t==='twin'&&run.rack[4].pw.join()==='quick'&&run.cash===99-PINS.twin.cost&&run.seen.some(x=>/levelled Twin pin to L2/.test(x))"));
-    ok('the readout title shows L2',ev("sel=4;showShop();/L2/.test($('shopInfo').querySelector('h3').textContent)"));
-    ev("sel=null;"+tapOffer(1));ev("shopTap(4)");ev("$('shopRepl').click()");
+    ok('a pin on the counter you have carries the up-arrow (and yours the small mark); one you lack does not',ev("!!document.querySelector('#shop .lvup[data-arw=\"0\"]')&&!document.querySelector('#shop .lvup[data-arw=\"2\"]')&&!!document.querySelector('#shop .lvmk[data-mk=\"4\"]')"));
+    ok('its card says it levels the one you have, with the levels ("Place it, or level up your … (L1 → L2).", 6 December)',/Place it, or level up your .* \(L1 → L2\)\./.test(ev("ctap('pin',0);$('shopInfo').textContent")));
+    let r=JSON.parse(ev(`JSON.stringify(${drag(0,4,'cancel')})`));
+    ok('held over the Twin: the readout says "Level up · $N" in gold, its faint ring gold; nothing paid yet',r.label==='Level up · $'+ev('PINS.twin.cost')&&/gold/.test(r.cls)&&ev("run.rack[4].lv===1&&run.cash===99"),r);
+    await new Promise(z=>setTimeout(z,300));ev(drag(0,4));
+    ok('dropped: level 2, paid, the powers kept, logged',ev("run.rack[4].lv===2&&run.rack[4].t==='twin'&&run.rack[4].pw.join()==='quick'&&run.cash===99-PINS.twin.cost&&run.seen.some(x=>/levelled Twin pin to L2/.test(x))"));
+    await new Promise(z=>setTimeout(z,300));
+    ok('its card title shows L2',ev("ctap('rack',4);/L2/.test($('shopInfo').querySelector('h3').textContent)"));
+    ev(drag(1,4));await new Promise(z=>setTimeout(z,300));
     ok('a second copy: level 3',ev("run.rack[4].lv===3"));
-    ev("run.pinOffers.push({kind:'pin',t:'twin',name:'Twin pin',text:'',cost:4,bought:false});composeOffers();sel=null;showShop()");
-    ok('at level 3 the offer has no up-arrow',ev("!document.querySelector('#shop .offer[data-oi=\"3\"] .lvup')"));
-    ev(tapOffer(3));ev("shopTap(4)");
-    ok('at level 3 a drop only reads the pin: no Level up, no Replace, nothing paid',ev("run.rack[4].lv===3&&!$('shopRepl')&&pending&&pending.t==='twin'"));
-    ev("pending=null;sel=null;showShop()");
-    ok('a copy on a different pin still asks Replace',ev("(()=>{run.rack[2]=newItem('glass');pending=run.offers[2];shopTap(2);return $('shopRepl')&&/^Replace \\$\\d+$/.test($('shopRepl').textContent);})()"));
-    ev("pending=null;REPL=null;sel=null;showShop()");
+    ev("run.pinOffers[2]={kind:'pin',t:'twin',name:'Twin pin',text:'',cost:4,bought:false};composeOffers();showShop()");
+    ok('at level 3 the copy on the counter has no up-arrow',ev("!document.querySelector('#shop .lvup')"));
+    r=JSON.parse(ev(`JSON.stringify(${drag(2,4)})`));await new Promise(z=>setTimeout(z,300));
+    ok('at level 3 a drop does nothing: the readout says "Top level", no Replace, nothing paid',r.label==='Top level'&&ev("run.rack[4].lv===3&&!run.pinOffers[2].bought"),r);
+    r=JSON.parse(ev(`(()=>{run.rack[2]=newItem('glass');showShop();return JSON.stringify(${drag(2,2,'cancel')});})()`));await new Promise(z=>setTimeout(z,300));
+    ok('a copy over a different pin reads Replace',r.label==='Replace · $4',r);
     ok('the level is saved and read back',ev("(()=>{saveRun('shop');const d=JSON.parse(localStorage.getItem('advten-save'));return d.run.rack[4].lv===3;})()"));
     ok('records still count',ev("progCommit(Object.assign({},run,{done:false,tot:{pts:5000,best:900,balls:9}}),false)!==null"));
     ok('the prize counter: a Twin won onto the Twin levels it (no level past 3)',ev("(()=>{run.rack[5]=Object.assign(newItem('twin'),{pw:['spark']});run.claw={prizes:[],took:{kind:'pin',t:'twin'},placed:false,done:false};clawUI=()=>{};clawMap=()=>{};clawPlace(5);const a=run.rack[5].lv===2&&run.rack[5].pw.join()==='spark';run.rack[5].lv=3;run.claw.placed=false;clawPlace(5);return a&&run.rack[5].lv===3&&!run.claw.placed;})()"));
@@ -50,7 +51,7 @@ setTimeout(()=>{
     ok('no page errors (game)',errs.length===0,errs);}
   {const {ev,errs}=open('?kit=strike');
     ev(SHOP);
-    ok('a build attempt: no levels; a copy on its own type asks Replace',ev("!document.querySelector('#shop .lvup')")&&ev(`(()=>{${tapOffer(0)};shopTap(4);return /^Replace \\$\\d+$/.test($('shopRepl').textContent);})()`));
+    ok('a build attempt: no levels; a copy over its own type reads Replace',ev("!document.querySelector('#shop .lvup')")&&/^Replace · \$\d+$/.test(JSON.parse(ev(`JSON.stringify(${drag(0,4,'cancel')})`)).label));
     ok('no page errors (build attempt)',errs.length===0,errs);}
   console.log(n+' checks, '+fails+' failed');process.exit(fails?1:0);
 },400);
