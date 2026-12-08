@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const PAGE=path.join(__dirname,'index.html'),GAMESHOP=path.join(__dirname,'../shop-look-game/index.html');
-const OUT=path.resolve(process.argv[2]||'/tmp/shop-final/shots');fs.mkdirSync(OUT,{recursive:true});
+const OUT=path.resolve(process.argv[2]||'/tmp/shop-final-2/shots');fs.mkdirSync(OUT,{recursive:true});
 const F=process.env.FONTS||'/home/claude/fonts/node_modules/@fontsource';const b64=f=>fs.readFileSync(f).toString('base64');
 const CSS=`@font-face{font-family:"Fugaz One";src:url(data:font/woff2;base64,${b64(F+'/fugaz-one/files/fugaz-one-latin-400-normal.woff2')}) format("woff2")}`+
   [400,500,700].map(w=>`@font-face{font-family:"Jost";font-weight:${w};src:url(data:font/woff2;base64,${b64(F+`/jost/files/jost-latin-${w}-normal.woff2`)}) format("woff2")}`).join('');
@@ -28,10 +28,16 @@ async function shot(p,name){const f=path.join(OUT,name+'.png');await p.screensho
     await hold(p,await ctr(p,'.pc[data-k="pin"][data-i="1"]'),{x:L.cx+120,y:L.deck.y+40});out.push(await shot(p,`held-pin-${tag}`));
     await touch(p,'touchMove',sp(2).x,sp(2).y);await frame(p);await sleep(60);out.push(await shot(p,`place-${tag}`));await touch(p,'touchEnd');await sleep(300);await p.click('#undo');await sleep(100);
     await hold(p,await ctr(p,'.pc[data-k="pin"][data-i="0"]'),sp(4));out.push(await shot(p,`levelup-${tag}`));await touch(p,'touchEnd');await sleep(300);await p.click('#undo');await sleep(100);
-    // a held power with one full pin (Runner given a third power): sockets on every other pin, the full one shaded
+    // a held power with one full pin (Runner given a third power): a faint ring under every pin that can take it, none under the full one, no pin changed
     await p.evaluate(()=>{__sf.S.rack[4].pw.push('spark');__sf.render();});
     await hold(p,await ctr(p,'.pc[data-k="pow"][data-i="0"]'),{x:L.cx+130,y:L.deck.y+30});out.push(await shot(p,`held-power-${tag}`));
     await touch(p,'touchMove',sp(3).x,sp(3).y-48);await frame(p);await sleep(60);out.push(await shot(p,`fit-${tag}`));
+    await touch(p,'touchMove',L.cx+150,L.deck.y-200);await frame(p);await touch(p,'touchEnd');await sleep(300);
+    // a held power over a full pin: Full, it goes back
+    await hold(p,await ctr(p,'.pc[data-k="pow"][data-i="1"]'),{x:sp(4).x,y:sp(4).y-48});out.push(await shot(p,`full-${tag}`));
+    await touch(p,'touchMove',L.cx+150,L.deck.y-200);await frame(p);await touch(p,'touchEnd');await sleep(300);
+    // a held gear, before it reaches the rack (its slot lit)
+    await hold(p,await ctr(p,'.pc[data-k="gear"]'),{x:L.cx-40,y:L.deck.y+60});out.push(await shot(p,`held-gear-${tag}`));
     await touch(p,'touchMove',L.cx+150,L.deck.y-200);await frame(p);await touch(p,'touchEnd');await sleep(300);
     await p.evaluate(()=>{__sf.S.rack[4].pw.pop();__sf.render();});
     // a held ball, before it reaches the rack (its slot lit)

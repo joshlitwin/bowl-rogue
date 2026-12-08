@@ -1,12 +1,12 @@
 // Checks for the pro shop counter (labs/shop-final), in headless Chrome with CDP touch events: the feel checklist kept from
 // labs/shop-look-game (docs/design/shop-feel-r3/RESEARCH.md section 3), then (21) the held-state marks: the level-up arrow and its match on
-// the rack, the faint rings while a pin is held (gold where it would Level up), the Place ghost, the band sockets and shaded full pins while a
-// power is held, the lit slot while a ball is held, everything back after a return; (22) the trophy shelf and the log's head.
+// the rack, the faint rings while a pin is held (gold where it would Level up), the Place ghost, the faint rings under the pins a held power can go on (none
+// under a full pin, no pin's sprite changed or faded), Fit on the hovered pin only, Full and back, the lit slot while a ball is held, everything back after a return; (22) the trophy shelf and the log's head.
 // The page's default rack (H40 pins at x2) is what this checks. Not an iPhone: real touch was not tested.
 // usage (from the repo root): node labs/shop-final/test.js [outdir]
 const fs=require('fs'),path=require('path');
 const puppeteer=require('/opt/npm-tools/node_modules/puppeteer');
-const PAGE=path.join(__dirname,'index.html'),OUT=path.resolve(process.argv[2]||'/tmp/shop-final/test');
+const PAGE=path.join(__dirname,'index.html'),OUT=path.resolve(process.argv[2]||'/tmp/shop-final-2/test');
 const GQ='';const PIN={w:18,h:46,s:2};   // the pin sprite: H40 at x2
 const F='/home/claude/fonts/node_modules/@fontsource';const b64=f=>fs.readFileSync(f).toString('base64');
 const CSS=`@font-face{font-family:"Fugaz One";src:url(data:font/woff2;base64,${b64(F+'/fugaz-one/files/fugaz-one-latin-400-normal.woff2')}) format("woff2")}`+
@@ -222,7 +222,7 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
   c=await center(p,'.pc[data-k="pin"][data-i="0"]');await drag(p,{x:c.x,y:c.y},{x:l.cx+150,y:l.deck.y-60},10,{keep:true});await frame(p);
   let hs=await p.evaluate(()=>__sf.hold());let perSpot=[];for(const s of l.spots){const n=await litCount([F.ring,F.gold],{x:s.x-30,y:s.y-24,w:60,h:30});perSpot.push(n[F.ring]+'/'+n[F.gold]);}
   const lit=perSpot.filter((v,i)=>i!==4&&+v.split('/')[0]>10).length,gold=+perSpot[4].split('/')[1];
-  note('21 held-state marks',hs&&hs.k==='pin'&&hs.lv.join()==='4'&&lit===9&&gold>10,`${tag} shop pin held: ${lit}/9 spots ringed faintly, spot 5 gold (${gold} px), nothing shaded (${hs&&hs.shaded})`);
+  note('21 held-state marks',hs&&hs.k==='pin'&&hs.lv.join()==='4'&&lit===9&&gold>10,`${tag} shop pin held: ${lit}/9 spots ringed faintly, spot 5 gold (${gold} px), no rack pin changed`);
   await shot(p,`held-pin-${tag}.png`);
   // over the plain pin at spot 3: Place, the new pin ghosted in the spot, the old one stepped aside
   await touch(p,'touchMove',fin(spot(2)).x,fin(spot(2)).y);await frame(p);
@@ -232,23 +232,45 @@ async function runSize(br,w,h){const tag=`${w}x${h}`;let p=await open(br,w,h);co
   let clean=await p.evaluate(()=>({h:__sf.hold(),g:__sf.ghost(),bad:__sf.S.rack.map((it,i)=>{const e=document.querySelector('.pc[data-k="rack"][data-i="'+i+'"]');return e.style.opacity||e.querySelector('img').src!==__sf.pinArtSrc(it.t,it.pw)?i:-1;}).filter(i=>i>=0)}));
   let litAfter=await litCount([F.ring,F.gold]);
   note('21 held-state marks',!clean.h&&!clean.g&&!clean.bad.length&&!litAfter[F.ring]&&!litAfter[F.gold],`${tag} after a return: marks ${clean.h?'LEFT':'gone'}, ghost ${clean.g?'LEFT':'gone'}, rack sprites changed ${clean.bad.length}, lit px ${litAfter[F.ring]+litAfter[F.gold]}`);
-  // a power held, spot 5 full: sockets on every other pin (the plain ones on the socket sprite), the full one shaded
+  // a power held, spot 5 full (Runner given a third power): the same quiet cue as a held pin, a faint ring under each pin that can take it,
+  // none under the full one; no rack pin changes its sprite or fades, and nothing is drawn over the pins
   await p.evaluate(()=>{__sf.S.rack[4].pw.push('spark');__sf.render();});
+  const rackSame=()=>p.evaluate(()=>__sf.S.rack.map((it,i)=>{const e=document.querySelector('.pc[data-k="rack"][data-i="'+i+'"]');return e.style.opacity||getComputedStyle(e).opacity!=='1'||e.querySelector('img').src!==__sf.pinArtSrc(it.t,it.pw)?i:-1;}).filter(i=>i>=0));
+  const ovOnPin=i=>p.evaluate(i=>{const cv=document.getElementById('ov'),q=cv.getContext('2d'),s=__sf.L.spots[i],x=Math.round((s.x-18)/2),y=Math.round((s.y-92)/2),d=q.getImageData(x,y,18,40).data;let n=0;for(let k=3;k<d.length;k+=4)if(d[k])n++;return n;},i);
   c=await center(p,'.pc[data-k="pow"][data-i="0"]');await drag(p,{x:c.x,y:c.y},{x:l.cx+150,y:l.deck.y-60},10,{keep:true});await frame(p);
-  hs=await p.evaluate(()=>__sf.hold());
-  const so=await p.evaluate(()=>({op:document.querySelector('.pc[data-k="rack"][data-i="4"]').style.opacity,plain:document.querySelector('.pc[data-k="rack"][data-i="2"] img').src===__sf.sockSrc('plain',[])}));
-  const sockPx=await p.evaluate(()=>{const cv=document.getElementById('ov'),q=cv.getContext('2d'),s=__sf.L.spots[2],x=Math.round((s.x-18)/2),y=Math.round((s.y-92)/2),d=q.getImageData(x,y,18,46).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n;});
-  note('21 held-state marks',hs&&hs.k==='pow'&&hs.shaded===1&&so.op==='0.35'&&so.plain&&sockPx>20,`${tag} power held: ${hs&&hs.shaded} full pin shaded (opacity ${so.op}), plain pins on the socket sprite ${so.plain}, ${sockPx} socket px drawn on spot 3`);
+  hs=await p.evaluate(()=>__sf.hold());perSpot=[];for(const s of l.spots){const n=await litCount([F.ring,F.gold],{x:s.x-30,y:s.y-24,w:60,h:30});perSpot.push(n[F.ring]);}
+  const litP=perSpot.filter((v,i)=>i!==4&&v>10).length,litFull=perSpot[4];let changed=await rackSame(),ovPx=0;for(let i=0;i<10;i++)ovPx+=await ovOnPin(i);
+  note('21 held-state marks',hs&&hs.k==='pow'&&hs.ok.length===9&&!hs.ok.includes(4)&&litP===9&&litFull===0,`${tag} power held: ${litP}/9 pins with a free band ringed faintly, the full pin (spot 5) ${litFull} ring px`);
+  note('21 held-state marks',!changed.length&&ovPx===0,`${tag} power held: rack sprites changed or faded on ${changed.length} pins, ${ovPx} overlay px over the pins (no sockets)`);
   await shot(p,`held-power-${tag}.png`);
-  await touch(p,'touchMove',l.deck.x+4,l.deck.y-200);await frame(p);await touch(p,'touchEnd');await waitAnim(p);await sleep(30);
-  clean=await p.evaluate(()=>({h:__sf.hold(),bad:__sf.S.rack.map((it,i)=>{const e=document.querySelector('.pc[data-k="rack"][data-i="'+i+'"]');return e.style.opacity||e.querySelector('img').src!==__sf.pinArtSrc(it.t,it.pw)?i:-1;}).filter(i=>i>=0)}));
-  note('21 held-state marks',!clean.h&&!clean.bad.length,`${tag} after a power's return: marks ${clean.h?'LEFT':'gone'}, rack sprites or opacity off on ${clean.bad.length} pins`);
+  // hover the plain pin at spot 3: Fit, the band appears on that pin only
+  await touch(p,'touchMove',fin(band(2)).x,fin(band(2)).y);await frame(p);
+  let fp=await p.evaluate(()=>{const t=__sf.target(),im=document.querySelector('.pc[data-k="rack"][data-i="2"] img'),pv=document.getElementById('pvtop');
+    return{lbl:t&&t.label,fit:im.src===__sf.pinArtSrc('plain',['lantern']),top:pv.style.display==='block'&&pv.src===__sf.pinArtSrc('plain',['lantern']),others:__sf.S.rack.map((it,i)=>i!==2&&document.querySelector('.pc[data-k="rack"][data-i="'+i+'"] img').src!==__sf.pinArtSrc(it.t,it.pw)?i:-1).filter(i=>i>=0).length};});
+  note('21 held-state marks',fp.lbl==='Fit · $5'&&fp.fit&&fp.top&&!fp.others,`${tag} power over spot 3: "${fp.lbl}", band on the hovered pin ${fp.fit}, preview above the hand ${fp.top}, other pins changed ${fp.others}`);
+  // over the full pin: Full, nothing changes; dropped there it goes back, unbought
+  await touch(p,'touchMove',fin(band(4)).x,fin(band(4)).y);await frame(p);
+  let ff=await p.evaluate(()=>{const t=__sf.target();return{lbl:t&&t.label,bad:t&&t.bad};});changed=await rackSame();
+  note('21 held-state marks',ff.lbl==='Full'&&ff.bad==='full'&&!changed.length,`${tag} power over the full pin: "${ff.lbl}" (${ff.bad}), rack sprites changed ${changed.length}`);
+  const cash0=await p.evaluate(()=>__sf.S.cash);await touch(p,'touchEnd');await waitAnim(p);await sleep(30);
+  clean=await p.evaluate(()=>({h:__sf.hold(),cash:__sf.S.cash,sold:!!__sf.S.pows[0].sold,home:!document.querySelector('.pc[data-k="pow"][data-i="0"]').classList.contains('gone'),pw:__sf.S.rack[4].pw.length}));changed=await rackSame();
+  litAfter=await litCount([F.ring,F.gold]);
+  note('21 held-state marks',!clean.h&&!changed.length&&clean.cash===cash0&&!clean.sold&&clean.home&&clean.pw===3&&!litAfter[F.ring],`${tag} dropped on the full pin: back in the dish ${clean.home}, cash ${cash0} → ${clean.cash}, marks ${clean.h?'LEFT':'gone'}, rack sprites or opacity off on ${changed.length} pins, lit px ${litAfter[F.ring]}`);
   await p.evaluate(()=>{__sf.S.rack[4].pw.pop();__sf.render();});
   // a ball held, short of the rack: its slot ringed faintly
   c=await center(p,'.pc[data-k="ball"][data-i="0"]');await drag(p,{x:c.x,y:c.y},{x:c.x-40,y:c.y+20},8,{keep:true});await frame(p);
   const bs=l.ballSlot,bl=await litCount([F.ring],{x:bs.x-40,y:bs.y,w:80,h:40}),tb=await p.evaluate(()=>__sf.target());
   note('21 held-state marks',bl[F.ring]>10&&!tb,`${tag} ball held, no target yet: its slot ringed faintly (${bl[F.ring]} px)`);
   await touch(p,'touchEnd');await waitAnim(p);
+  // the gear: the 26x26 drawing at x2 (2 CSS px per art px, as the pins), standing on its plinth in the light case, a paper name tag on the
+  // counter's edge like the pins' (not over the third pin's tag), its price pill on the case
+  const gr=await p.evaluate(()=>{const im=document.querySelector('.pc[data-k="gear"] img'),r=im.getBoundingClientRect(),cs=document.querySelector('.case'),cr=cs.getBoundingClientRect(),
+    tg=document.querySelector('.gtag .ntag'),tr=tg.getBoundingClientRect(),pt=[...document.querySelectorAll('.ntag')].filter(e=>!e.closest('.gtag')).map(e=>e.getBoundingClientRect()),
+    pl=document.querySelector('.plate[data-src="gear0"]').getBoundingClientRect(),bg=getComputedStyle(cs).backgroundImage,k=__sf.S.gearO.t;
+    return{fine:im.src===__sf.GEARF[k],nat:[im.naturalWidth,im.naturalHeight],w:r.width,inCase:r.left>=cr.left&&r.right<=cr.right&&r.bottom<=cr.bottom,
+      tag:tg.textContent,name:document.querySelector('.gtag').dataset.cx&&tg.textContent,clear:pt.every(q=>q.right<=tr.left||q.left>=tr.right),dx:Math.abs((tr.left+tr.right)/2-(r.left+r.right)/2),
+      pill:pl.bottom>cr.top&&pl.top<cr.top,light:/gradient/.test(bg)};});
+  note('21 held-state marks',gr.fine&&gr.nat.join()==='26,26'&&gr.w===52&&gr.inCase&&gr.clear&&gr.pill&&gr.light&&gr.dx<=40,`${tag} gear: fine 26x26 art ${gr.fine}, ${gr.w} px wide (x${gr.w/26}), in its case ${gr.inCase}, tag "${gr.tag}" ${gr.dx.toFixed(0)} px off the gear's centre and clear of the pins' tags ${gr.clear}, pill on the case ${gr.pill}`);
   // ---- 22: the trophy shelf and the log head
   const tr=await p.evaluate(()=>{const c=document.getElementById('troph');return{n:__sf.trophies,w:c.width,vis:getComputedStyle(c).display!=='none'};});
   await p.click('#logBtn');await sleep(50);const lh=await p.evaluate(()=>document.getElementById('logText').value.split('\n')[0]);await p.click('#done');
