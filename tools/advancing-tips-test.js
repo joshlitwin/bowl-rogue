@@ -40,7 +40,7 @@ let fails=0;const ok=(name,cond,extra)=>{console.log((cond?'ok   ':'FAIL ')+name
   ok('shops visited counted',A.ev('TIPS.shops')===1);
   ok('unseen powers carry a dot on their ring in the dish',A.ev("document.querySelectorAll('#shop .tnew').length")===A.ev("run.offers.filter(o=>o.kind==='pow'&&!o.bought).length"));
   A.ev("run.cash=40;showShop()");const pk=A.ev("run.powOffers[0].t");
-  ok('holding a power marks it seen (pw:'+pk+'); the readout names it',A.ev("cdrag('pow',0,null,'cancel').label===POWERS[run.powOffers[0].t].name+' · $'+run.powOffers[0].cost")&&A.ev(`tipSeen('pw:${pk}')`));
+  ok('holding a power marks it seen (pw:'+pk+'); the readout names it while it is near where it was lifted',A.ev("(a=>cdrag('pow',0,['xy',Math.round(a.l+a.w/2)+20,Math.round(a.t+a.h/2)],'cancel'))(COUNTER.at('piece','pow',0)).label===POWERS[run.powOffers[0].t].name+' · $'+run.powOffers[0].cost")&&A.ev(`tipSeen('pw:${pk}')`));
   await wait(300);A.ev("cdrag('pow',0,['spot',0])");ok('dropping it on the headpin buys it and ends the first shop\'s tip',A.ev("SHOPTIP===null&&pwOf(run.rack[0]).length===1&&run.powOffers[0].bought"));await wait(300);
   // a second kind picked: its own pw: flag; the same kind again: no new flag
   A.ev("{const i=run.powOffers.findIndex(o=>!o.bought&&o.t!=='"+pk+"');if(i>=0)cdrag('pow',i,['spot',1]);}");await wait(300);

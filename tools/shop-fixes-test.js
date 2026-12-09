@@ -2,7 +2,7 @@
 // docs/design/shop-final/PORT.md): the confirms they added are gone (a drop buys, Undo takes it back), so what they guarded is checked as the counter
 // does it. Nothing is paid before the drop, and the readout says first what the drop does: Place or Replace with the price, "Replace L2" for a levelled
 // pin, Level up in gold for a copy of yours, Top level for a copy of a level-3 pin; a drop anywhere else buys nothing; Undo puts a wrong buy back;
-// a power dragged from a pin's card names itself in the readout and its price (Move $1, then $2; Sell for half); Reroll sits beside Next game with
+// a power dragged from a pin's card names itself in the readout and its price (Move $1, then $2); a tapped ring on the card sells it for half; Reroll sits beside Next game with
 // its price and the next and keeps the ball shelf full; the win card counts up from the target and the winning ball's score card shows before WON;
 // in the walkthrough the second-copy line shows in the first shop too, right after the drop.
 // Under jsdom with @napi-rs/canvas and synthetic pointer events (tools/counter-lib.js): logic and markup, not the look or real touch
@@ -25,7 +25,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0,n=0;const ok=(name,c
     ok('   cancelled: nothing paid, nothing placed, the Runner back',s.J("run.cash===25&&run.rack[4].t==='runner'&&run.rack[4].pw.join()==='quick,head'&&!__sf.ghost()"));
     r=R('pin',1,['spot',5],'cancel');ok('a plain pin carrying Rent: "Replace", not Place',r.label==='Replace · $4',r);await wait(300);
     r=R('pin',1,['spot',3],'cancel');ok('a bare plain pin: "Place · $4"',r.label==='Place · $4',r);await wait(300);
-    r=R('pin',1,null);ok('let go over nothing: nothing bought',s.J("run.cash===25&&!run.pinOffers[1].bought")&&r.label==='Huddle · $4',r);await wait(300);
+    r=R('pin',1,null);ok('let go over nothing: nothing bought (the top bar said "Drop it on a pin")',s.J("run.cash===25&&!run.pinOffers[1].bought")&&r.label==='Drop it on a pin',r);await wait(300);
     R('pin',1,['spot',4]);ok('dropped on the Runner: paid once, the Huddle stands there with the Runner\'s powers',s.J("run.cash===21&&run.rack[4].t==='huddle'&&run.rack[4].pw.join()==='quick,head'"),s.J("[run.cash,run.rack[4].t,run.rack[4].pw]"));
     await wait(300);s("$('shopUndo').click()");ok('   Undo: the Runner is back, and the $4',s.J("run.cash===25&&run.rack[4].t==='runner'&&run.rack[4].pw.join()==='quick,head'&&!run.pinOffers[1].bought"));
     // the level-lost warning
@@ -48,7 +48,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0,n=0;const ok=(name,c
     ok('   cancelled, the card comes back',s.J("!$('shopInfo').hidden&&COUNTER.card().k==='rack'"));
     r=R('ring',0,['spot',2]);ok('Move: "Move · $1", the ring on the 3 pin',r.label==='Move · $1'&&s.J("run.rack[2].pw.join()==='quick'&&run.cash===24"),r);await wait(300);
     s("ctap('rack',4)");r=R('ring',0,['spot',3],'cancel');ok('   the next move\'s rising price shows: "Move · $2"',r.label==='Move · $2',r);await wait(300);
-    s("ctap('rack',4)");r=R('ring',0,['sell']);ok('Sell on the chute: "Sell · +$3" for Head start, sold once',r.label==='Sell · +$3'&&s.J("pwOf(run.rack[4]).length===0&&run.cash===27"),r);await wait(300);
+    {const t=s.J("csell(4,0)");ok('Sell on the card (tap the ring, then Sell): "Sell +$3" for Head start, sold once',t==='Sell +$3'&&s.J("pwOf(run.rack[4]).length===0&&run.cash===27"),t);}await wait(300);
     s("ctap('rack',1)");ok('a pin with no powers: no rings on its card',s.J("!$('shopInfo').querySelector('.pc[data-k=\"ring\"]')"));
     // 3. Reroll: beside Next game, its price on it
     ok('Reroll sits in the bottom row beside Next game, with its price and the next',s.J("$('shopReroll').parentNode===$('shopNext').parentNode&&/Reroll\\s*\\$2\\s*next \\$3/.test($('shopReroll').textContent)"),s.J("$('shopReroll').textContent"));

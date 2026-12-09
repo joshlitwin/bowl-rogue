@@ -26,10 +26,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
         document.querySelectorAll('#shop .nm').forEach(e=>{if(cut(e))bad.push('power name: '+e.textContent);});for(let i=0;i<3;i++)sign('pow',i);finish();}
       const bs=Object.keys(BALLOFFERS);for(let j=0;j<bs.length;j+=2){run.ballOffers=[0,1].map(k=>{const t=bs[(j+k)%bs.length];return{kind:'ball',t,name:BALLOFFERS[t].name,text:BALLOFFERS[t].text,cost:BALLOFFERS[t].cost,bought:false};});composeOffers();showShop();
         document.querySelectorAll('#shop .nm').forEach(e=>{if(cut(e))bad.push('ball name: '+e.textContent);});for(let i=0;i<2;i++)sign('ball',i);finish();}
-      // gear: the tag may run right past the case, up to the counter's edge, but never into the third pin's tag or past the edge
+      // gear, beside the balls (9 December): its name under it, not cut, inside the counter, clear of the second ball's name
       for(const k of Object.keys(GEAR)){run.gearOffer={kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false};composeOffers();showShop();
-        const g=document.querySelector('#shop .gtag .ntag'),sc=$('scScene').getBoundingClientRect(),gr=g&&g.getBoundingClientRect(),tags=[...document.querySelectorAll('#shop .ncol:not(.gtag) .ntag')].map(e=>e.getBoundingClientRect());
-        if(!g||cut(g)||gr.right>sc.right-2||tags.some(t=>t.right>gr.left))bad.push('gear tag: '+GEAR[k].name);sign('gear',0);finish();}
+        const nms=[...document.querySelectorAll('#shop .nm')],g=nms[nms.length-1],sc=$('scScene').getBoundingClientRect(),gr=g&&g.getBoundingClientRect(),bn=nms[nms.length-2].getBoundingClientRect();
+        const ink=e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()];},gl=ink(g),bl=ink(nms[nms.length-2]);
+        if(!g||g.textContent.replace(/\s/g,'')!==GEAR[k].name.replace(/\s/g,'')||cut(g)||gl.some(r=>r.right>sc.right-2||r.bottom>sc.bottom)||gl.some(a=>bl.some(c=>a.left<c.right&&c.left<a.right&&a.top<c.bottom&&c.top<a.bottom)))bad.push('gear name: '+GEAR[k].name);sign('gear',0);finish();}
       // the Next button for every boss and kind of game, and a four-figure tally with Won
       const nb=[];for(let gi=1;gi<TARGETS.length;gi++){run.game=gi-1;showShop();const x=$('shopNext').querySelector('.nx');if(cut(x)||cut($('shopNext')))nb.push([x.textContent,x.scrollWidth,x.clientWidth,getComputedStyle(x).fontSize]);}
       // the widest top bar: an 8-boss run (four bosses on show), every game's twist, a four-figure score over a four-figure target

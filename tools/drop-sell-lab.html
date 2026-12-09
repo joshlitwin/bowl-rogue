@@ -1,7 +1,8 @@
-<!-- Drop lab (labs/drop-sell/): the settings sheet, the Results log and the New shop. Put into the page by tools/drop-sell-build.js -->
+<!-- Drop lab (labs/drop-sell/): the Results log and the New shop (the settings were retired on 9 December: Josh's picks are the game's own
+     behaviour now). Put into the page by tools/drop-sell-build.js -->
 <div id="dsLab" hidden><div class="dsBox">
   <div class="dsTop"><h2>Drop lab</h2><button type="button" id="dsBack" class="main">Back to the shop</button></div>
-  <div id="dsSets"></div>
+  <p class="dsNote">Josh's picks are the game now: a drop lands under your finger, Sell is on a power's card, gear sits beside the balls, no labels.</p>
   <div class="dsLog">
     <div class="dsLh"><b>Results log</b><span id="dsN"></span><button type="button" id="dsClear">Clear</button><button type="button" id="dsCopy" class="main">Copy</button></div>
     <div id="dsTail"></div>
@@ -15,14 +16,7 @@
 #dsLab h2{flex:1;margin:0;font:400 20px/1 var(--display)}
 #dsLab button{font:400 13px/1.15 var(--display);color:var(--chalk);background:transparent;border:2px solid var(--dim);border-radius:7px;padding:4px 8px;min-height:30px;text-align:left}
 #dsLab button.main{background:var(--accent);border-color:var(--accent);color:var(--ink)}
-#dsLab section{border-top:1px solid rgba(255,255,255,.14);padding-top:5px}
-#dsLab .dsH{display:flex;align-items:center;gap:6px;margin-bottom:4px}
-#dsLab .dsH b{flex:1;font:500 14px/1.1 var(--body)}
-#dsLab .dsH button{min-height:26px;padding:2px 9px;font-size:12px}
-#dsLab .dsH button.done{border-color:var(--accent);color:var(--accent)}
-#dsLab .dsO{display:flex;flex-wrap:wrap;gap:5px}
-#dsLab .opt.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--panel)}
-#dsLab .why{border-style:dashed}
+#dsLab .dsNote{margin:0;font:400 13px/1.3 var(--body);color:var(--dim)}
 #dsLab .dsLog{flex:1;min-height:60px;display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(255,255,255,.14);padding-top:5px}
 #dsLab .dsLh{display:flex;gap:6px;align-items:center}
 #dsLab .dsLh b{font:500 14px var(--body)}
@@ -30,34 +24,15 @@
 #dsLab #dsTail{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:400 10px/1.3 ui-monospace,Menlo,monospace;color:var(--dim);white-space:pre-wrap;word-break:break-word}
 </style>
 <script>
-// The Drop lab's settings (read from the URL, saved when picked here), its Results log (localStorage 'dropsell-log', one line per drag) and New shop
+// The Drop lab's Results log (localStorage 'dropsell-log', one line per drag) and New shop
 (function(){
 const FIX=/*FIXTURE*/;
 const KEY='dropsell-log';let LOG=[];try{LOG=JSON.parse(localStorage.getItem(KEY)||'[]')||[];}catch(e){}
-const SETS=[
-  {k:'drop',name:'Where a drop lands',opts:[['today','Today: lands where the piece floats'],['finger','Lands under your finger'],['short','Short lift']]},
-  {k:'sell',name:'How you sell',opts:[['chute','Today: the Sell chute on the shelf'],['finger','Sell box by your finger'],['card','Sell on the card']]},
-  {k:'gear',name:'Where gear sits',opts:[['shelf','Today: gear case on the pin shelf'],['balls','Gear beside the balls']]},
-  {k:'labels',name:'Section labels',opts:[['off','Off (today)'],['on','On']]}];
-const REASONS=['Missed where I aimed','Felt laggy',"Can't find Sell",'Too busy','Not my look'];
 const $d=id=>document.getElementById(id);
-const combo=()=>Object.keys(DSOPTS).map(k=>k+'='+DS[k]).join(' ');
 const ts=()=>{const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');};
-function add(kind,text){LOG.push(ts()+' '+combo()+' | '+kind+(text?' | '+text:''));if(LOG.length>800)LOG=LOG.slice(-800);try{localStorage.setItem(KEY,JSON.stringify(LOG));}catch(e){}tail();}
+function add(kind,text){LOG.push(ts()+' | '+kind+(text?' | '+text:''));if(LOG.length>800)LOG=LOG.slice(-800);try{localStorage.setItem(KEY,JSON.stringify(LOG));}catch(e){}tail();}
 function tail(){if($d('dsLab').hidden)return;$d('dsTail').textContent=LOG.slice(-14).join('\n');$d('dsN').textContent=LOG.length+(LOG.length===1?' line':' lines');}
-const nameOf=k=>SETS.find(s=>s.k===k).name,labelOf=(k,v)=>SETS.find(s=>s.k===k).opts.find(o=>o[0]===v)[1];
-function saveSet(){try{localStorage.setItem('dropsell-set',JSON.stringify(DS));}catch(e){}
-  try{const q=new URLSearchParams(location.search);for(const k in DS)q.set(k,DS[k]);history.replaceState(null,'',location.pathname+'?'+q.toString());}catch(e){}}
-let notFor=null;
-function draw(){$d('dsSets').innerHTML=SETS.map(s=>`<section><div class="dsH"><b>${s.name}</b><button type="button" data-pick="${s.k}">Pick</button><button type="button" data-not="${s.k}">Not this</button></div>`
-  +`<div class="dsO">${notFor===s.k?REASONS.map(r=>`<button type="button" class="why" data-k="${s.k}" data-why="${r}">${r}</button>`).join('')+`<button type="button" class="why" data-k="${s.k}" data-why="">Cancel</button>`
-    :s.opts.map(o=>`<button type="button" class="opt${DS[s.k]===o[0]?' on':''}" data-k="${s.k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></section>`).join('');}
-$d('dsSets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.v){const k=b.dataset.k,v=b.dataset.v;if(DS[k]===v)return;DS[k]=v;saveSet();add('set',nameOf(k)+': '+labelOf(k,v));if(k!=='drop')COUNTER.relayout();draw();return;}
-  if(b.dataset.pick){const k=b.dataset.pick;add('PICK',nameOf(k)+': '+labelOf(k,DS[k]));b.textContent='Picked';b.classList.add('done');setTimeout(()=>{b.textContent='Pick';b.classList.remove('done');},1200);return;}
-  if(b.dataset.not){notFor=notFor===b.dataset.not?null:b.dataset.not;draw();return;}
-  if(b.dataset.why!=null){const k=b.dataset.k;if(b.dataset.why)add('NOT THIS',nameOf(k)+': '+labelOf(k,DS[k])+' | '+b.dataset.why);notFor=null;draw();}});
-$d('dsBack').addEventListener('click',()=>{$d('dsLab').hidden=true;notFor=null;});
+$d('dsBack').addEventListener('click',()=>{$d('dsLab').hidden=true;});
 $d('dsCopy').addEventListener('click',e=>{const b=e.currentTarget,txt=LOG.join('\n'),ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);};
   const old=()=>{const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();ok();};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,old);else old();});
@@ -68,7 +43,7 @@ function newShop(first){const sh=document.getElementById('shop'),x=document.quer
   let r=null;try{r=(0,eval)('SHOPUNDO=null;'+FIX);}catch(e){console.error(e);}
   add(first?'open':'new shop',first?innerWidth+'x'+innerHeight+' '+(window.matchMedia&&matchMedia('(pointer:coarse)').matches?'touch':'mouse'):'');return r;}
 window.DSLOG={add,lines:()=>LOG.slice()};
-window.DSLAB={ready:false,newShop:()=>newShop(false),open:()=>{notFor=null;draw();$d('dsLab').hidden=false;tail();},close:()=>{$d('dsLab').hidden=true;}};
+window.DSLAB={ready:false,newShop:()=>newShop(false),open:()=>{$d('dsLab').hidden=false;tail();},close:()=>{$d('dsLab').hidden=true;}};
 addEventListener('load',()=>setTimeout(()=>{newShop(true);DSLAB.ready=true;},60));
 })();
 </script>

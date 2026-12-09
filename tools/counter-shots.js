@@ -3,8 +3,8 @@
 // usage: node tools/counter-shots.js [outdir] [case,case...]   (default /tmp/counter-shots, every case)
 // Cases: rec, night, computer, arrival (after a won game, in each level's look), many (mid-run, many owned pieces: gear shelf, levelled pins,
 // three-band pins, a hooked ball, 8 bosses), first (a first-time player's first shop: no balls, no gear, no Reroll), card-pin, card-rack (a rack
-// pin's card with its rings), card-boss, drag states (held, place, replace, levelup, top, fit, fit3, full, swap, move, sell, ball, ball-replace,
-// gear, poor), after-drop (Undo lit), walk (the walkthrough's shop steps: pows, pins, bosses), lab (the lab in the same state, for game-vs-lab).
+// pin's card with its rings), card-boss, drag states (held, held-pow, place, replace, levelup, top, fit, fit3, full, swap, move, ball, ball-replace,
+// gear, poor; a drop lands on the pin under the finger, so the finger goes on the pin's body), sell (a ring tapped on a pin's card: its rule and Sell), after-drop (Undo lit), walk (the walkthrough's shop steps: pows, pins, bosses), lab (the lab in the same state, for game-vs-lab).
 const fs=require('fs'),path=require('path'),puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..'),GAME='file://'+path.join(root,'labs/advancing-ten-pin/index.html'),LAB='file://'+path.join(root,'labs/shop-final/index.html');
 const OUT=path.resolve(process.argv[2]||'/tmp/counter-shots'),ONLY=process.argv[3]?process.argv[3].split(','):null;fs.mkdirSync(OUT,{recursive:true});
@@ -26,10 +26,10 @@ const CASES={
   many:{q:'',tw:MANY},
   first:{q:'?progress=on',pre:'firsttime',tw:`(()=>{run.cash=9;showShop();return [run.ballOffers.length,!!run.gearOffer,$('shopReroll').hidden];})()`},
   'card-pin':{tap:['pin',0]},'card-rack':{tap:['rack',4]},'card-boss':{tapSel:'#shopResult .bosses button'},'card-gear':{tap:['gear',0]},
-  held:{drag:['pin',1,null]},place:{drag:['pin',1,['spot',2]]},replace:{drag:['pin',1,['spot',1]]},levelup:{drag:['pin',0,['spot',4]]},
+  held:{drag:['pin',1,null]},'held-pow':{drag:['pow',0,null]},place:{drag:['pin',1,['spot',2]]},replace:{drag:['pin',1,['spot',1]]},levelup:{drag:['pin',0,['spot',4]]},
   top:{tw:`(()=>{run.rack[4].lv=3;showShop();})()`,drag:['pin',0,['spot',4]]},
   fit:{drag:['pow',0,['spot',2]]},fit3:{drag:['pow',0,['spot',4]]},full:{tw:`(()=>{run.rack[4].pw.push('spark');showShop();})()`,drag:['pow',0,['spot',4]]},
-  swap:{drag:['rack',8,['spot',2]]},move:{tap:['rack',4],drag:['ring',0,['spot',2]]},sell:{tap:['rack',4],drag:['ring',0,['sell']]},
+  swap:{drag:['rack',8,['spot',2]]},move:{tap:['rack',4],drag:['ring',0,['spot',2]]},sell:{tap:['rack',4],tap2:['ring',1]},
   ball:{drag:['ball',0,['deck']]},'ball-replace':{tw:`(()=>{shopBuyBall(0);showShop();})()`,drag:['ball',1,['deck']]},gear:{drag:['gear',0,['deck']]},
   'gear-replace':{tw:`(()=>{run.gear.net=true;run.gearOffer={kind:'gear',t:'deepnet',name:GEAR.deepnet.name,text:GEAR.deepnet.text,cost:GEAR.deepnet.cost,bought:false};composeOffers();showShop();})()`,drag:['gear',0,['deck']]},
   poor:{tw:`(()=>{run.cash=3;showShop();})()`,drag:['pin',1,['spot',2]]},
@@ -54,13 +54,14 @@ const CASES={
       await p.evaluate(()=>{if(!$('win').hidden)$('winNext').click();});await sleep(500);}
     else await p.evaluate(SETUP);
     if(C.tw)await p.evaluate(C.tw);await sleep(400);
-    const at=async(k,i)=>p.evaluate((k,i)=>{const e=k==='sell'?$('shopSell'):k==='deck'?$('shopDeck'):k==='spot'?document.querySelector('#shop .pc[data-k="rack"][data-i="'+i+'"]'):document.querySelector(k==='ring'?'#shopInfo .pc[data-k="ring"][data-j="'+i+'"]':'#shop .pc[data-k="'+k+'"][data-i="'+i+'"]');if(!e)return null;const r=e.getBoundingClientRect();
-      return k==='spot'?{x:r.left+r.width/2,y:r.bottom}:{x:r.left+r.width/2,y:r.top+r.height/2};},k,i);
+    const at=async(k,i)=>p.evaluate((k,i)=>{const e=k==='deck'?$('shopDeck'):k==='spot'?document.querySelector('#shop .pc[data-k="rack"][data-i="'+i+'"]'):document.querySelector(k==='ring'?'#shopInfo .pc[data-k="ring"][data-j="'+i+'"]':'#shop .pc[data-k="'+k+'"][data-i="'+i+'"]');if(!e)return null;const r=e.getBoundingClientRect();
+      return k==='spot'?{x:r.left+r.width/2,y:r.top+r.height*.4}:{x:r.left+r.width/2,y:r.top+r.height/2};},k,i);
     const touch=(type,x,y)=>p.touchscreen[type](x,y);
     if(C.tap){const a=await at(...C.tap);await p.touchscreen.tap(a.x,a.y);await sleep(300);}
+    if(C.tap2){const a=await at(...C.tap2);await p.touchscreen.tap(a.x,a.y);await sleep(300);}
     if(C.tapSel){const r=await p.evaluate(s=>{const e=document.querySelector(s);const q=e.getBoundingClientRect();return{x:q.left+q.width/2,y:q.top+q.height/2};},C.tapSel);await p.touchscreen.tap(r.x,r.y);await sleep(300);}
     if(C.drag){const [k,i,to,end]=C.drag,a=await at(k,i);if(!a){errs.push(name+': no piece '+k+i);await p.close();continue;}
-      let f;if(!to)f={x:a.x+30,y:a.y+120};else if(to[0]==='spot'){const s=await at('spot',to[1]);f={x:s.x,y:s.y+36-(k==='pow'||k==='ring'?48:0)};}else{const s=await at(to[0]);f={x:s.x,y:s.y+36};}
+      let f;if(!to)f={x:a.x+30,y:a.y+120};else f=await at(to[0],to[1]);
       await touch('touchStart',a.x,a.y);for(let n=1;n<=12;n++){await touch('touchMove',Math.round(a.x+(f.x-a.x)*n/12),Math.round(a.y+(f.y-a.y)*n/12));await sleep(16);}await sleep(250);
       if(end){await touch('touchEnd');await sleep(500);}}
     await p.screenshot({path:path.join(OUT,`${w}x${h}-${name}.png`)});
