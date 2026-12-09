@@ -494,3 +494,33 @@ Pick in the lab: `labs/tour-lines/` (one line at a time, Today / Plain / Spoken 
 - Twist and boss rules (game 2 on), balls and gear (not open on a first run), pieces off the starter list, button labels (Shop, Grab, New run, Undo, Reroll).
 - Piece names that tripped players (Rent, Spark, Prize counter, Pin quota): naming, not phrasing.
 - Where the words come from: round 5 `docs/playtests/2026-12-08-tour-r5/` (Lena, Gord, Zoe, Omar, Ruth; shop testers Dev, Nell) and round 6 `docs/playtests/2026-12-08-tour-r6/README.md` (Mia, Jay, Ron). Earlier choices: `docs/design/tutorial/tour-language-pass.md`, `docs/design/text-audit/`.
+
+## Built 9 December
+
+Josh's picks (`picks-2026-12-09.json`), built into `labs/advancing-ten-pin/index.html`. The other 36 lines offered in the lab are unchanged until he picks them.
+
+- `gamename` → "Game N · reach T": games are numbered through the run (game-start card, win card, Next, shop button, Run over, Results log); a boss game keeps its boss's name. The old names stay at `?names=bowling` (Open play, League game, Match play); the other `?names=` sets still work.
+- `goal` → "Score T in B frames to win. / A strike (every pin down) on frame 1 scores N times the points."
+- `advance` → "Pins left standing advance a row and double in value."
+- `tip-advance` → "Standing pins advance and double in value."
+- `pin-plain` → "Doubles each frame it’s left standing (Growth 2), up to 32."
+- `peekclose` → "A pin holds up to three powers. Tap the lane to close."
+- `rednum` → "This pin crosses the red line next frame. Knock it down, or lose points equal to its value."
+- `rednum2` → "These pins cross the red line next frame. Knock them down, or lose points equal to their value."
+- `tip-redline` → "A pin that crosses the red line costs points equal to its value."
+- `box-frame` → "Each box shows how many pins fell that frame. X is a strike."
+- `box-fresh` → "A strike on this frame makes Mult N." (`box-freshN` stays "A strike on frame 1 makes Mult N.")
+- `strikeX` → "That X is a strike. Every pin went down, so it scored double (added 1 to your Mult)."
+- `strike1` → "That X is a strike on your first frame. It scored 4 times the points (added 3 to your Mult)." ("That ball scored" made 21 words; the tour's cap is 20.)
+- `strikeN` → "That X is a strike. Its Mult was N, so the ball scored N times the points."
+- `cardS` → "Each ball scores points times Mult. Mult starts at 1. Strikes add 1, or 3 on frame 1."
+- `cardSX` → "A ball scores its points times Mult. Mult starts at 1, and this strike added 1."
+- `cardN` → "Each ball scores points times Mult. Anything that adds Mult flashes on the lane."
+- `how-2` → "Points are what you knock down, plus extras from your pins and powers."
+- `how-3` → "Mult starts at 1. A strike (every pin down) adds 1."
+- `how-4` → "A strike on a game’s first frame adds 3, so Mult 4."
+- `how-5` → "Every +Mult adds up. A strike and +1 Mult make Mult 3."
+- `how-6` → "Two of the same pin don’t both count, only your best."
+- `how-7` → "The same power on two pins counts once a frame. Powers that change their own pin work on both."
+- `how-8` → "Put a power on one pin twice and it gets stronger."
+- `harvest` → "Pins left standing grow. Knock the big ones down before they reach the red line."
