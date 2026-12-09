@@ -2189,8 +2189,9 @@ function sndMusic(){if(!SND.ctx)return;const m=sndMode();
   if(m==='over'){if(SND.band.on)SND.band.fall();return;}
   if(!SND.band.on)SND.band.start(m);else SND.band.setMode(m);}
 // the first touch makes the AudioContext (iPhone Safari keeps sound locked until then); later touches wake it if the phone suspended it
+// "ambient" (iOS 17+): set before the AudioContext is made or resumed, in the same tap, so the silent switch mutes the game and his own audio mixes on
 function sndUnlock(){if(!SNDOK||!(SNDSET.fx||SNDSET.music))return;
-  if(!SND.ctx){try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}}
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';}catch(e){}
   SND.unlock();sndMusic();}
 ['touchend','click','keydown'].forEach(e=>document.addEventListener(e,sndUnlock,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{const c=SND.ctx;if(!c)return;if(document.hidden){if(c.suspend)c.suspend();}else if(c.state!=='running'&&c.resume)c.resume();});

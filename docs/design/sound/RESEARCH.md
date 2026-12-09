@@ -11,7 +11,7 @@ Each claim carries one of four tags:
 - **[Inferred]**: my reading of the evidence, not stated anywhere.
 - **[Rec]**: a recommendation for Temperance Lanes.
 
-What is thin: no composer interview with LouisF (Luis Clemente) about how the Balatro music was made turned up. Nothing documented about reward sounds was found for Peglin, Ultrapool, Luck be a Landlord, Slay the Spire or Inscryption beyond reviews, so those get one line each or none. Four pages could not be opened in this session (listed at the end of Sources).
+What is thin: no composer interview with LouisF (Luis Clemente) about how the Balatro music was made turned up. Nothing documented about reward sounds was found for Peglin, Ultrapool, Luck be a Landlord, Slay the Spire or Inscryption beyond reviews, so those get one line each or none.
 
 ## What already exists in the repo
 
@@ -27,6 +27,7 @@ Missing from the lab, compared with the event list in this brief: **Points box t
 
 - The flame effect when a hand beats the blind was built in one night; LocalThunk called it the most productive night of their life. Flames start small around the score boxes and grow, and the numbers shake. The article has nothing from the developer on sound. [Doc: GamesRadar]
 - A critic's description of the scoring: a crisp click per card's chips, an ascending ring for multiplier effects that rises in pitch and speed, ending on a "clink" like a jackpot. Calls the main theme a looping, essentially single track with guitar and sharp keyboard. This is one listener's impression, not the developer's. [Doc: AV Club]
+- LouisF is a freelance musician LocalThunk hired through Fiverr; he was contacted in March 2023, and the soundtrack was the only money LocalThunk planned to spend on development. A Financial Times review praised its lo-fi music and irreverent sound effects. Wikipedia says nothing about how the scoring sounds were made. [Doc: Wikipedia]
 - The soundtrack release has five tracks, all exactly 4:01: Main Theme, Shop Theme, Tarot Pack Theme, Planet Pack Theme, Boss Blind Theme, composed by Luis Clemente (LouisF). [Doc: VGMdb]
 - The main theme is in 7/4 and the music changes by menu. [Doc: TV Tropes; Ludomusicology 2025 abstract, which calls the score continuous, uninterrupted, ambient and easy-listening, and studies it as part of the game's "gambling imagery" dispute with PEGI]
 - In the shop, instruments are high-passed; when opening a planet pack, pads fill out and leads drop back. This comes from a commenter on an OverClocked ReMix page, not from the composer. [Doc, weak: OCR comments]
@@ -126,6 +127,7 @@ From the code above [Code], summarised:
 - Peg hits are a melody instrument: each hit in a shot plays the next note of an ascending scale that fits the harmony of the music phrase playing at that moment. Key and scale change with the phrase, even mid-shot. A new shot starts the scale again.
 - Peggle Blast generated the notes at run time from a key and a scale pattern (48 key and scale pairs). Five samples covered the whole regular peg range by transposition; orange pegs had four more of their own.
 - Peggle 2: the choir "ahh" for a free ball and the timpani roll before the winning peg are tuned to the music underneath. The music moves through 7 sections in a level, then a Fever ending or a lose sting; it drops to an ambient section when the player is idle. Low-frequency content was kept for Fever and power moments.
+- Peggle 1: the peg-hit sound was borrowed from another PopCap game then in development. As the ball nears the last orange peg the camera zooms in on it; clearing that peg plays "Ode to Joy" with the "Extreme Fever" message (Ode to Joy began as a placeholder). Five scoring bins with different values then open at the bottom; clearing every peg sets all bins to their top value ("Ultra Extreme Fever"). Wikipedia does not mention a rising peg pitch or a drum roll for the original game. [Doc: Wikipedia]
 - "Extreme Fever" was named after pachinko, where "Fever!" plays when a ball lands in a certain slot. The team wanted it as dramatic as possible; without it, the game was enjoyable but less exciting.
 - Takeaway: a ladder in key with the music can run for dozens of steps without clashing, because every step is a consonant note.
 
@@ -165,12 +167,12 @@ From the code above [Code], summarised:
 6. **Big wins add layers and length, not volume.** Balatro scales the fire and the organ by a logarithm of the overshoot, as a sustained bed under the normal hits. Do the same: size buckets by the ball's score against what the game still needs, each bucket adding one layer and some tail. [Code; Rec]
 7. **Negative events sound different in kind.** Lower, drier (no room echo), descending or dissonant, shorter attack, never a coin or chime. Bigger loss: lower and longer, not louder. Never a fanfare on a net loss. [Doc: Waterloo; Rec]
 8. **Shop sounds are small.** Hover and tap at roughly a third of the level of scoring sounds; money sounds keep the same family (coins, register) so buying and selling read as money. "Can't afford" is short and low, not a buzzer. [Code: Balatro levels; Rec]
-9. **Music: one piece, several arrangements, never restarted.** Start every arrangement together and crossfade within a third of a second when the screen changes (lane, shop, boss, claw). Slow and drop the music on a loss. [Code: Balatro]
+9. **Music: one piece, several arrangements, never restarted.** Start every arrangement together and crossfade within a third of a second when the screen changes (lane, shop, boss, claw). Slow and drop the music on a loss. [Code: Balatro] The web.dev Web Audio games article recommends the same structure: mixes of equal length played together, with gains moved by game state and equal-power crossfades between them. It also suggests fading a short loop out if the player stays in one place a long time, pausing audio when the tab is hidden (Page Visibility API), a master gain kept low for the worst case plus a compressor as the last node, and slight random playback-rate and timing shifts on repeated sounds. The article dates from 2012 and some of its API names are obsolete. [Doc: web.dev]
 10. **Loop length and fatigue.** Repeating a loop 3-5 times in one stretch of play is where it starts to grate; past 5 is the worst case. Remedies: mute the melody on alternate passes, reorder sections, leave a stretch of silence after about three passes, shuffle variants. A synthesized loop can vary per bar at no cost. [Doc: Game Developer]
 11. **Phone speakers.** Measured phones start losing bass from about 220 Hz (Android) and 400 Hz (iPhone 7 Plus), and all roll off from about 1 kHz downwards; 4-5 kHz needs care to avoid harshness. Every low sound needs a layer between 200 Hz and 1 kHz (a harmonic or a click) so it is heard on the phone; the low part is for headphones. [Doc: Audiokinetic]
 12. **Loudness on phones.** Phones apply their own gain control: content louder than about -12 LKFS does not sound louder, and about -16 LKFS was near the most any tested phone could reach. Target about -16 LKFS for the mix, peaks at or below -3 to -1.5 dBFS. Loud and short is fine; loud and long is fatiguing. [Doc: Audiokinetic]
 13. **Mix music under effects, and duck.** Music roughly 10-15 dB under the scoring sounds; duck it 4-8 dB for the slam, the strike and stings (attack 20-50 ms, release 300-800 ms). Separate music and effects volume settings, as Balatro has. [Rec; Code for the separate settings]
-14. **iPhone specifics.** Audio can only start from a user gesture (create or resume the AudioContext in a tap). [Doc: MDN] Since iOS 17, `navigator.audioSession.type = "playback"` keeps Web Audio playing with the silent switch on; the default ("ambient") goes silent with the switch on. [Doc: WebKit bug thread] Trade-off: "playback" is exclusive and pauses other playback audio (a podcast, his music); "ambient" mixes with it. [Doc: MDN] The lab currently asks for "playback". Worth a deliberate choice; many people expect a phone game to obey the switch and play under their own music.
+14. **iPhone specifics.** Audio can only start from a user gesture (create or resume the AudioContext in a tap). [Doc: MDN] With the silent switch on, Web Audio is silent while `<audio>` and `<video>` elements still play. WebKit closed the bug report as "configuration changed", not with a code fix. Since iOS 17, `navigator.audioSession.type = "playback"` keeps Web Audio playing with the switch on; the default ("ambient") is why it goes silent. The older workaround, a silent looping `<audio>` element, costs performance and puts lock-screen media controls up for the silent file, so avoid it. The bug thread does not say whether the type must be set before the AudioContext is created or resumed, or whether a gesture is needed. [Doc: WebKit bug 237322] [Inferred] Setting it first thing, before creating the AudioContext and in the same first tap, is the safest order. Test on the phone. Trade-off: "playback" is exclusive and pauses other playback audio (a podcast, his music); "ambient" mixes with it. [Doc: MDN] The lab currently asks for "playback". Worth a deliberate choice; many people expect a phone game to obey the switch and play under their own music.
 
 ---
 
@@ -279,6 +281,8 @@ All [Rec] unless marked. Frequencies assume the ladder base C5 = 523.25 Hz; step
 - Cap simultaneous pin voices (the lab uses a cap and steals the least valuable) and skip a duplicate sound started within 30 ms of the same one. [Doc: Cozy Space Survivors devlog uses a 0.03 s window]
 - Random pitch only on non-ladder sounds: +/-5-10%.
 - Master: compressor, then a soft clip ceiling (the lab has both), aiming at about -16 LKFS on the phone.
+- Crossfade arrangements with equal-power curves (gain `cos`/`sin` of the fade position), not linear ramps, so the level does not sag midway. Suspend the context when the page is hidden and resume it on return. [Doc: web.dev]
+- First tap: set `navigator.audioSession.type` (if the browser has it), then create or resume the AudioContext, all in the same handler. [Inferred from MDN and the WebKit thread; check on the phone]
 
 ---
 
@@ -329,7 +333,11 @@ Principles, mixing, phones, Web Audio
 - https://audiokinetic.com/en/blog/loudness-and-frequency-response-on-popular-smart-phones
 - https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices
 - https://developer.mozilla.org/docs/Web/API/AudioSession/type
+- https://bugs.webkit.org/show_bug.cgi?id=237322 (Web Audio muted by the silent switch)
 - https://lists.webkit.org/pipermail/webkit-unassigned/2024-September/1186593.html
+- https://web.dev/articles/webaudio-games
 - https://github.com/chr15m/jsfxr/blob/master/sfxr.js (sfxr presets)
 
-Could not be opened in this session (permission not granted in time): https://en.wikipedia.org/wiki/Balatro_(video_game), https://en.wikipedia.org/wiki/Peggle, https://web.dev/articles/webaudio-games, https://bugs.webkit.org/show_bug.cgi?id=237322
+Encyclopedia
+- https://en.wikipedia.org/wiki/Balatro_(video_game)
+- https://en.wikipedia.org/wiki/Peggle
