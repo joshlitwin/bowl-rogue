@@ -9,7 +9,8 @@ const out=process.env.OUT||'/tmp/pt-dec3';fs.mkdirSync(out,{recursive:true});
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const fontCss=()=>{const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')})}`;
   return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('')+f('silkscreen','silkscreen-latin-400-normal.woff2','Silkscreen',400);};
-const KIT=fs.readFileSync(path.join(root,'tools/pin-families-shots.js'),'utf8').match(/const KIT=`([\s\S]*?)`;/)[1];
+const PF=fs.readFileSync(path.join(root,'tools/pin-families-shots.js'),'utf8');
+const KIT=eval(PF.match(/const DRIVE_=([^\n]*)\n/)[1].replace("./counter-lib.js",path.join(root,'tools/counter-lib.js')))+PF.match(/const KIT=DRIVE_\+`([\s\S]*?)`;/)[1];   // the counter's cdrag/ctap/oi/cend, then the same kit
 // a run part-way into level 1 / 2 with a few special pins and powers on it
 const MIDRUN=`var midrun=function(){run.rack[0].pw=['quick','spark'];run.rack[2]=newItem('anchor');run.rack[2].pw=['rent'];run.rack[4]=newItem('twin');run.rack[4].pw=['quick','spark','lantern'];run.rack[6]=newItem('runner');run.rack[7].pw=['rent'];};
 var offer=function(ts){run.pinOffers=ts.map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();};
@@ -19,20 +20,19 @@ const S={
   'first-game':{qs:'?tips=on&progress=on',steps:[{shot:'a'}, {js:`good(2);`,wait:1500,shot:'b-after2'},{js:`good(2);quiet();`,shot:'c-after4'}]},
   'win-card':{qs:'',steps:[{js:`winGame();`,wait:3200,shot:'a'}]},
   'shop-first':{qs:'?tips=on&progress=on',steps:[{js:`winGame();`,wait:3200},{tap:'#winNext',wait:1200,shot:'a-arrive'},{js:`if(!$('claw').hidden){}`,shot:'b'}]},
-  // Focus 1: sell and move
+  // Focus 1: sell and move. Since 8 December the shop is the Pro shop counter: a power is moved or sold by dragging its ring out of the pin's card
   'sellmove':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(9);`,shot:'a-shop'},
-     {js:`shopTap(4);`,shot:'b-pin-tapped'},
-     {tap:'#shopInfo .pwact .bd[data-j="1"]',shot:'c-band-tapped'},
-     {tap:'#pwMove',shot:'d-move-pressed'},
-     {js:`shopTap(5);`,shot:'e-moved'},
-     {tap:'#shopInfo .pwact .bd[data-j="0"]',shot:'g-second-move-price'}]},
-  'sell':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(4);`},{js:`shopTap(0);`},{tap:'#shopInfo .pwact .bd[data-j="1"]',shot:'a-band'},{tap:'#pwSell',shot:'b-sold'}]},
-  'move-to-full':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(9);shopTap(0);`},{tap:'#shopInfo .pwact .bd[data-j="0"]'},{tap:'#pwMove'},{js:`shopTap(4);`,shot:'a-full'}]},
-  'power-buy-full':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(20);`},{tap:'#shopPows .offer',shot:'a-power-picked'},{js:`shopTap(4);`,shot:'b-onto-full'}]},
+     {js:`ctap('rack',4);`,shot:'b-pin-tapped'},
+     {js:`cdrag('ring',1,['spot',5],'none');`,shot:'c-ring-held-over-pin'},
+     {js:`cend();ctap('rack',4);cdrag('ring',1,['spot',5]);`,shot:'e-moved'},
+     {js:`ctap('rack',4);cdrag('ring',0,['spot',7],'none');`,shot:'g-second-move-price'},{js:`cend();`}]},
+  'sell':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(4);`},{js:`ctap('rack',0);cdrag('ring',1,['sell'],'none');`,shot:'a-band'},{js:`cend();ctap('rack',0);cdrag('ring',1,['sell']);`,shot:'b-sold'}]},
+  'move-to-full':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(9);ctap('rack',0);cdrag('ring',0,['spot',4],'none');`,shot:'a-full'},{js:`cend();`}]},
+  'power-buy-full':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(20);`},{js:`cdrag('pow',0,null,'none');`,shot:'a-power-picked'},{js:`cend();cdrag('pow',0,['spot',4],'none');`,shot:'b-onto-full'},{js:`cend();`}]},
   'pin-replace':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(20);offer(['echo','tall','mirror']);showShop();`,shot:'a-offers'},
-     {tap:'#shopList .offer',shot:'b-pin-picked'},{js:`shopTap(4);`,shot:'c-after-place-on-twin'}]},
-  'tiers':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(25);offer(['ringer','sleeper','encore']);showShop();`,shot:'a'},{tap:'#shopList .offer:nth-child(3)',shot:'b-rare-tapped'}]},
-  'gear':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(25);`},{tap:'#shopGearBuy .offer',shot:'a-gear-tapped'},{tap:'#shopBalls .offer',shot:'b-ball-tapped'}]},
+     {js:`cdrag('pin',0,['spot',4],'none');`,shot:'b-pin-picked'},{js:`cend();cdrag('pin',0,['spot',4]);`,shot:'c-after-place-on-twin'}]},
+  'tiers':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(25);offer(['ringer','sleeper','encore']);showShop();`,shot:'a'},{js:`ctap('pin',2);`,shot:'b-rare-tapped'}]},
+  'gear':{qs:'',steps:[{js:MIDRUN+`midrun();toShop(25);`},{js:`ctap('gear',0);`,shot:'a-gear-tapped'},{js:`ctap('ball',0);`,shot:'b-ball-tapped'}]},
   'rack':{qs:'',steps:[{js:MIDRUN+`midrun();startGame();if(!$('intro').hidden)$('introGo').click();quiet();openBuild();`,shot:'a'}]},
   'claw':{qs:'',steps:[{js:`toClaw();`,shot:'a-idle'},{js:`clawShakeIt();clawRun(300);`,shot:'b-shaken'}]},
   'boss-intro':{qs:'',steps:[{js:`run.game=2;startGame();showIntro();`,shot:'a'}]},

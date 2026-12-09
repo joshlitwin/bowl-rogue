@@ -6,7 +6,7 @@
 //   start                 open the game's Tutorial (?tutorial=1&new=1) fresh, wait 1.5 s, screenshot
 //   look                  screenshot now
 //   tap X Y [X Y ...]     tap points (CSS px), 0.5 s apart, then screenshot
-//   drag X1 Y1 X2 Y2      press at the first point, slide to the second over 0.4 s, let go, then screenshot
+//   drag X1 Y1 X2 Y2      press at the first point, slide to the second over 0.4 s, screenshot while still held, let go, then screenshot
 //   hold X Y [MS]         press and hold (default 1500 ms), screenshot WHILE held, then let go
 //   throw X Y             tap THROW at X Y when the needle is where a real player's tap would leave it: the timing is drawn
 //                         from Josh's own 191 throws (mean 8 ms early, spread 79 ms), so it is usually green and sometimes not.
@@ -41,11 +41,13 @@ const up=()=>new Promise(r=>{http.get(`http://127.0.0.1:${port}/json/version`,s=
   // the phone screen. The size set here lasts only while this call is connected (between calls headless Chrome lays the page out at its own window size,
   // 500 wide), so after setting it, let the game re-lay itself out and the walkthrough re-place its highlight before acting or taking the screenshot (5 December)
   if(await p.evaluate(()=>innerWidth!==390||innerHeight!==700)){await p.setViewport({width:390,height:700,deviceScaleFactor:2});await wait(350);}
+  const shoot=async tag=>{const n=fs.readdirSync(SHOTS).length+1,f=path.join(SHOTS,String(n).padStart(3,'0')+'-'+tag+'.png');await p.screenshot({path:f});return f;};
   if(cmd==='start'){const css=fontCss();await p.setRequestInterception(true);
     p.on('request',r=>{try{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();}catch(e){}});
     await p.goto(PAGE+'?tutorial=1&new=1',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);}
   else if(cmd==='tap'){for(let i=0;i+1<args.length;i+=2){await p.mouse.click(+args[i],+args[i+1]);await wait(500);}}
-  else if(cmd==='drag'){const [x1,y1,x2,y2]=args.map(Number);await p.mouse.move(x1,y1);await p.mouse.down();for(let i=1;i<=10;i++){await p.mouse.move(x1+(x2-x1)*i/10,y1+(y2-y1)*i/10);await wait(40);}await p.mouse.up();await wait(400);}
+  else if(cmd==='drag'){const [x1,y1,x2,y2]=args.map(Number);   // a finger (8 December: was a mouse); a screenshot while still held, as a player watches the piece before letting go, then let go
+    await p.touchscreen.touchStart(x1,y1);for(let i=1;i<=10;i++){await p.touchscreen.touchMove(x1+(x2-x1)*i/10,y1+(y2-y1)*i/10);await wait(40);}await wait(150);console.log((await shoot('drag-held'))+'  (still held)');await p.touchscreen.touchEnd();await wait(400);}
   else if(cmd==='hold'){await p.mouse.move(+args[0],+args[1]);await p.mouse.down();await wait(+args[2]||1500);}
   else if(cmd==='throw'){const ms=TIMINGS[Math.floor(Math.random()*TIMINGS.length)];
     const ok=await p.evaluate(()=>g.mode==='aim'&&g.ready);

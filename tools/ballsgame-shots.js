@@ -13,7 +13,8 @@ function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)
   return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('');}
 const CHECK=new Function('return ('+/const CHECK=([\s\S]*?)\nconst PALS=/.exec(fs.readFileSync(path.join(__dirname,'gamefonts-shots.js'),'utf8'))[1].replace(/;\s*$/,'')+')')();   // the same in-page check, read from the fonts tool so the two cannot drift
 const BALLS=['house','big','small','plastic','reactive','drop'],NEWGEAR=['rush','brake','deepnet','backrow','seed'],DEPTH={line:520,mid:310,pins:236};
-const KIT=`
+const DRIVE_=require('./counter-lib.js').DRIVE+';var oi=function(k,t){const L=k===\'pin\'?run.pinOffers:k===\'pow\'?run.powOffers:k===\'ball\'?run.ballOffers:[run.gearOffer];return Math.max(0,L.findIndex(o=>o&&o.t===t));};var cend=function(){document.body.dispatchEvent(new PointerEvent(\'pointercancel\',{bubbles:true,pointerId:7,pointerType:\'touch\',isPrimary:true}));};';   // the Pro shop counter (8 December): cdrag/ctap drive its drag and taps; oi(kind,t) is an offer's index; cend() ends a held drag
+const KIT=DRIVE_+`
 var play=function(n){for(let i=0;i<n&&g.mode==='aim';i++){g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBall();let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);g.mode='settle';resolve();let k=0;while(g.mode==='step'&&k++<10)stepAnim(1);}};
 var quiet=function(){g.toastT=0;toastEl.style.opacity=0;};
 var freeze=function(){loop=function(ts){lastT=ts;draw();requestAnimationFrame(loop);};};
@@ -28,7 +29,7 @@ var offers=function(balls,gear){run.pinOffers=['huddle','glass','crowd'].map(t=>
   run.ballStock=balls.slice();run.ballOffers=balls.map(t=>({kind:'ball',t,name:BALLOFFERS[t].name,text:BALLOFFERS[t].text,cost:BALLOFFERS[t].cost,bought:false}));
   run.gearOffer={kind:'gear',t:gear,name:GEAR[gear].name,text:GEAR[gear].text,cost:GEAR[gear].cost,bought:false};composeOffers();};
 var toShop=function(balls,gear,cash){run.bosses[0]='bolted';winNow();$('winNext').click();run.cash=cash===undefined?20:cash;offers(balls,gear);showShop();};
-var tapOffer=function(kind,t){const i=run.offers.findIndex(o=>o.kind===kind&&o.t===t);document.querySelector('#shop .offer[data-oi="'+i+'"]').click();};
+var tapOffer=function(kind,t){ctap(kind,oi(kind,t));};
 var toClaw=function(prize){run.game=2;run.bosses[0]='quota';startGame();if(!$('intro').hidden)$('introGo').click();g.frames[0].balls.push(TARGETS[run.game]);run.target=1;play(1);$('winNext').click();
   cancelAnimationFrame(clawRAF);clawRAF=0;run.claw.prizes[0]=prize;CL.items=clawSet(run.claw.prizes,false);CL.mode='idle';clawUI();clawDraw();};
 `;
