@@ -2,6 +2,25 @@
 
 Started 9 December 2026. Lab: [`labs/alley-looks/`](../../../labs/alley-looks/index.html). Checks: `node tools/alley-looks-test.js`. Screenshots: `node tools/alley-looks-shots.js` (PNGs go to `/tmp/alley-looks-shots`, not committed; zoomed sheets of each back wall are `zoom-<id>.png`).
 
+## Josh's picks (9 December, from the lab's log)
+- **Yes:** The Weather Beacon, The Palm House, The Sinkhole, The Lake Goes Out. Built into the game (below).
+- **Maybe:** The Freighter, The Last Train, The Ten Stars. Left out of the game; kept in the lab.
+- **Not this:** The Rival Sign (wrong for a bowling alley), The Ballroom and The Clock (not interesting). Kept in the lab's code, to compare.
+
+## In the game (9 December, branch `game/alley-looks`)
+Each Yes look is a whole level in `labs/advancing-ten-pin/`: a stage of its own (`STAGES` is eight long: `rec`, `night`, `computer`, `arrival`, then `beacon`, `palm`, `sinkhole`, `lake`), with its theme (`THEME.beacon` and the rest, made by `mkTheme` from the lab's colours, plus 3- and 2-point bands and a needle colour), its backdrop in three states (the lab's drawing code unchanged, in `ALLEY` inside `LOOKS`), its motion, the top-down strip (`lookStrip`), page colours, deck, loss, shop counter and rack-floor colours (CSS `body[data-stage="…"]`, `FLOORS`, `WINDEF`).
+- **The run's arc** (`LVST`, saved per run as `run.lv`):
+  - 4 levels: early evening, night, strange, stranger (today's four, unchanged).
+  - 6 levels (the default): early evening, The Weather Beacon, night, strange, then **one of The Palm House or The Sinkhole** (from the run's seed, `levelStages`; no draw from the run's random stream), stranger.
+  - 8 levels: early evening, The Weather Beacon, night, strange, The Palm House, The Sinkhole, stranger, The Lake Goes Out (only here, as the finale).
+  - So in a 6- or 8-level run each of today's four sets now appears once (one backdrop from its three), where before it filled two levels.
+- **Floor steps, game by game** (`hallExtra`, never the lane you bowl on): The Weather Beacon's storm takes the left lanes' lights in game 2 and both sides in game 3 (the city loses power); The Lake Goes Out the same, right side first; The Palm House throws leaf-dappled green light on the lanes either side, more in game 3; The Sinkhole's glow pools on them, stronger as the hole opens.
+- **Lights-down into each** (`fxIn`): the beacon tries, then holds green; the glasshouse lamps come up; the crack flares; the lighthouse lamp comes on.
+- **Old saves** (no `run.lv`) keep the stages they had (`LVOLD`: a 6-level run's two levels in each set).
+- **Testing:** `?stage=palm` (or `beacon`, `sinkhole`, `lake`; or a list, one per level, `?stage=rec,lake`) opens a run in that look from game 1, under its own save (`advten-stage-<stages>-save`) and never touching records. The labs page links all four. `?looks=sinkhole` (or `palm`) with a 6-level run picks that one; `?looks=` for the old four now goes by set, not position, so `?looks=sunset,lot,crt,town` works in runs of any length.
+- **Not done yet:** the shop and the claw are not reskinned per look. The counter takes each look's colours (the lab's shop notes) on today's furniture; the claw takes the deck colours. The lab's "shop:" lines remain the starting point for a reskin.
+- Checks: `node tools/alley-looks-game-test.js` (jsdom, 43 checks); pictures `node tools/alley-looks-game-shots.js` (each look in its three games, top-down, lights-down, win cards, the shop in all four, a boss intro, Run over; `/tmp/alley-game/shots`).
+
 ## The question
 Runs are now six bosses by default and can be eight, so a run has six or eight levels, but the game has four level moods (early evening, night, strange, stranger), each with three big-window backdrops. Josh said yes on 6 December to about ten new alley looks with big-window backdrops, of which he picks four; with today's four that makes eight. The shop and the claw are to be reskinned to follow the looks he picks later; not part of this round.
 
@@ -45,7 +64,7 @@ In run order. **Idea and turn** first, then the palette, the lane, and the colou
 - **Overview**: the ten back walls in two columns in run order, in the chosen game, each with its verdict; tap one to open it. The header counts Yes (of four), Maybe and Not this; the picks line sits under the game buttons; **Copy** gives the full log: every look with its place and verdict (and reason), a Maybe line, and last a line `Picks: …` with the Yes looks.
 - Fonts: Fugaz One for headings, Jost for text (Google Fonts link).
 
-## How it would plug into the game
+## How it would plug into the game (written before the build; see In the game above for what was done)
 - A look here is a theme (the game's `THEME` shape: `wood`, `gutter`, `pin`, `band`, `ui`, …, made by `mkTheme`) plus a backdrop in the Backdrop Study's shape: `wall(k,s)`, `live(k,s,t)`, `dispL`, `dispR`. The game's `LOOKS` sets already take the backdrop half.
 - To bring in the four picked: add their themes to `THEME`, make `STAGES` eight long, and change `LVST[6]` / `LVST[8]` so each level has its own stage (for eight: 0, new, 1, new, 2, new, 3, new; for six, two of the new four drop out). `pickLooks` and `lookOf` already work per stage; `hallIdx`/`lvBase` would need the new stages' first game. Each new stage is one look, not a set of three; if eight levels each want three backdrops, that is twelve more walls.
 - Not done here, needed for the game: a 5-pixel `strip` for the top-down view (the game's `lookStrip` squeezes the window rows into it and would likely do), the lights-down between levels (`drawFx`), the game's per-game floor steps (`hallNb` and friends), and the stage colours the game's HTML takes from a theme (score bar, cards). The shop and claw reskins: the shop colours listed for each look are a starting point.

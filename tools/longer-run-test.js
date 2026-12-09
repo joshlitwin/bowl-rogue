@@ -21,8 +21,8 @@ const winNow="run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99
     ok(`len=${L}: ${L} bosses a run, level 1 from the milder seven, no boss twice`,good,seen[0]);
     let looksOk=true;for(let i=0;i<30;i++){const r=J('(newRun(),{l:run.looks,s:LVS.map(i=>STAGES[i]),pool:LOOKS})');const by={};r.l.forEach((id,j)=>{const st=r.s[j];if(!r.pool[st].includes(id))looksOk=false;(by[st]=by[st]||[]).push(id);});for(const k in by)if(new Set(by[k]).size!==by[k].length)looksOk=false;}
     ok(`len=${L}: one backdrop a level, from that level's set, never the same one twice in a set`,looksOk,J('run.looks'));
-    ok(`len=${L}: the hall goes rec to arrival over the run, and each level's own backdrop is drawn`,J(`(()=>{const out=[];for(let gi=0;gi<TARGETS.length;gi+=3){run.game=gi;const st=stageOf(gi),lk=lookOf(THEME[st]);out.push(lk&&lk.id===run.looks[gi/3]);}return out.every(Boolean)&&stageOf(0)==='rec'&&stageOf(TARGETS.length-1)==='arrival';})()`));
-    ok(`len=${L}: the hall's steps stay 0 to 11`,J(`Array.from({length:TARGETS.length},(_,i)=>VG(i)).every(v=>v>=0&&v<12)&&VG(TARGETS.length-1)===11`));
+    ok(`len=${L}: the hall goes from rec to ${L===8?'the Lake Goes Out':'arrival'} over the run, and each level's own backdrop is drawn`,J(`(()=>{const out=[];for(let gi=0;gi<TARGETS.length;gi+=3){run.game=gi;const st=stageOf(gi),lk=lookOf(THEME[st]);out.push(lk&&lk.id===run.looks[gi/3]);}return out.every(Boolean)&&stageOf(0)==='rec'&&stageOf(TARGETS.length-1)===(${L}===8?'lake':'arrival');})()`));
+    ok(`len=${L}: the hall's steps are each level's stage times three plus its game (0 to 23; alley looks from 12)`,J(`Array.from({length:TARGETS.length},(_,i)=>VG(i)).every((v,i)=>v>=0&&v<24&&v===LVS[Math.floor(i/3)]*3+i%3)&&VG(TARGETS.length-1)===${L===8?23:11}`));
     e("newRun();if(!$('intro').hidden)$('introGo').click();");
     ok(`len=${L}: the run carries len, and saves under its own key`,J(`run.len===${L}&&SAVE==='advten-fam${L}-save'`));
     e(`run.game=12;startGame();if(!$('intro').hidden)$('introGo').click();${winNow}`);

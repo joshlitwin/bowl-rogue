@@ -1,4 +1,4 @@
-// The twelve backdrops in the game (docs/design/backdrops/): each level of a run draws one of its three at run start, saved with the run.
+// The twelve backdrops of the four first stages in the game (the four alley looks are in tools/alley-looks-game-test.js) (docs/design/backdrops/): each level of a run draws one of its three at run start, saved with the run.
 // Through the page's own code under jsdom with @napi-rs/canvas: every backdrop's three games draw (lane and top-down views, the moving parts, the lights-down between levels)
 // without an error, the picks are spread and do not touch the run's random stream, and a save keeps them. Nothing here judges how a backdrop looks: see tools/looks-shots.js.
 // usage: node tools/looks-test.js
@@ -18,7 +18,7 @@ const NAMES={lounge:'The Rec Room',sunset:'Sunset Windows',league:'League Night'
     ok('over 3000 runs every backdrop is drawn, each between 800 and 1200 times (1000 expected)',Object.keys(NAMES).every(k=>c[k]>800&&c[k]<1200),c);}
   ok('drawing the backdrops takes nothing from the run\'s random stream: pickLooks reads only the seed and ?looks=',/function pickLooks\(rs\)\{[^}]*\}[^}]*\}/.test(J("pickLooks.toString()"))&&!/rng\(|Math\.random/.test(J("pickLooks.toString()")));
   // every backdrop, every game, both views, the moving parts: no throw, and the wall really is the backdrop's (it differs from the level's own wall)
-  const bad=J(`(()=>{const out=[];for(const st of STAGES)for(const id of LOOKS[st]){const L=STAGES.indexOf(st);run.looks=['lounge','lot','crt','town'];run.looks[L]=id;const o=buildTheme(THEME[st]);
+  const bad=J(`(()=>{const out=[];for(const st of STAGES.slice(0,4))for(const id of LOOKS[st]){const L=STAGES.indexOf(st);run.looks=['lounge','lot','crt','town'];run.looks[L]=id;const o=buildTheme(THEME[st]);
       for(let s=0;s<3;s++){const gi=L*3+s;run.game=gi;try{for(const cm of [CAM.lane,CAM.top]){const b=hallBg(o,cm,gi);if(!b||!b.cv)out.push(id+s+cm.id+' no canvas');}
         const own=hallBg0(o,CAM.lane,gi).data,mine=hallBg(o,CAM.lane,gi).data;let d=0;for(let i=0;i<180*68*4;i+=4)if(own[i]!==mine[i]||own[i+1]!==mine[i+1])d++;if(d<180*68*.3)out.push(id+s+' wall barely differs from the level wall ('+d+' px)');
         let f=0;for(let i=180*68*4;i<own.length;i+=4)if(own[i]!==mine[i])f++;if(f>0&&id!=='eclipse')out.push(id+s+' changed '+f+' floor px');
@@ -31,7 +31,7 @@ const NAMES={lounge:'The Rec Room',sunset:'Sunset Windows',league:'League Night'
       for(const t of [0,.3,.8,1.4,2,2.4,3])try{fx.t=t;drawFx(CAM.lane);drawFx(CAM.top);}catch(err){out.push(a+'>'+b+' '+t+' '+String(err).slice(0,120));}}fx=null;stage='rec';return out;})()`);
     ok('the lights-down between levels runs through every change of level with backdrops',bad2.length===0,bad2);}
   // a played frame draws, with the backdrop's displays
-  ok('a frame of play draws on each level with its backdrop',J(`(()=>{const out=[];for(const st of STAGES){run.looks=['league','machine','tank','orbit'];run.game=STAGES.indexOf(st)*3+1;stage=st;setChrome(st);startGame();try{draw();}catch(err){out.push(st+' '+String(err).slice(0,120));}}return out.length===0||out;})()`));
+  ok('a frame of play draws on each level with its backdrop',J(`(()=>{const out=[];for(const st of STAGES.slice(0,4)){run.looks=['league','machine','tank','orbit'];run.game=STAGES.indexOf(st)*3+1;stage=st;setChrome(st);startGame();try{draw();}catch(err){out.push(st+' '+String(err).slice(0,120));}}return out.length===0||out;})()`));
   // saves
   {const e2=open('');await wait(200);e2("newRun();run.looks=['league','machine','field','orbit'];saveRun('aim');");const st=e2.store();
     const e3=open('',st);await wait(250);ok('a saved run reopens with its backdrops',JSON.stringify(e3.J('run.looks'))==='["league","machine","field","orbit"]',e3.J('run.looks'));
