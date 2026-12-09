@@ -8,7 +8,8 @@ const out=path.resolve(root,process.env.OUT||'/tmp/refreshshots');fs.mkdirSync(o
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;
   return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('')+(fs.existsSync(path.join(FONTS,'silkscreen'))?f('silkscreen','silkscreen-latin-400-normal.woff2','Silkscreen',400):'');}   // Silkscreen: only the cover's scene draws with it
-const KIT=`
+const DRIVE_=require('./counter-lib.js').DRIVE+';var oi=function(k,t){const L=k===\'pin\'?run.pinOffers:k===\'pow\'?run.powOffers:k===\'ball\'?run.ballOffers:[run.gearOffer];return Math.max(0,L.findIndex(o=>o&&o.t===t));};var cend=function(){document.body.dispatchEvent(new PointerEvent(\'pointercancel\',{bubbles:true,pointerId:7,pointerType:\'touch\',isPrimary:true}));};';   // the Pro shop counter (8 December): cdrag/ctap drive its drag and taps; oi(kind,t) is an offer's index; cend() ends a held drag
+const KIT=DRIVE_+`
 var play=function(n){for(let i=0;i<n&&g.mode==='aim';i++){g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBall();let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);g.mode='settle';resolve();let k=0;while(g.mode==='step'&&k++<10)stepAnim(1);}};
 var quiet=function(){g.toastT=0;toastEl.style.opacity=0;};
 // a ball on the best of N random lines (as the bots search), or on a random one
@@ -27,20 +28,20 @@ const OFFER=`var offer=function(ts){run.pinOffers=ts.map(t=>({kind:'pin',t,name:
 const POWS=`var powo=function(ts){run.powOffers=ts.map(t=>({kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false}));composeOffers();};`;
 const S={
   // pins: the reworked five and Fuse, each picked so its whole rule shows in the callout
-  'pins-a':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['peg','huddle','sleeper']);showShop();document.querySelectorAll('#shopList .offer')[2].click();`},
-  'pins-b':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['mirror','gutter','fuse']);showShop();document.querySelectorAll('#shopList .offer')[2].click();`},
-  'pins-c':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['mirror','gutter','fuse']);showShop();document.querySelectorAll('#shopList .offer')[1].click();`},
-  'pins-d':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['peg','huddle','sleeper']);showShop();document.querySelectorAll('#shopList .offer')[0].click();`},
+  'pins-a':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['peg','huddle','sleeper']);showShop();ctap('pin',2);`},
+  'pins-b':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['mirror','gutter','fuse']);showShop();ctap('pin',2);`},
+  'pins-c':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['mirror','gutter','fuse']);showShop();ctap('pin',1);`},
+  'pins-d':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['peg','huddle','sleeper']);showShop();ctap('pin',0);`},
   // powers: the changed ones and Pull back, each picked so its rule shows
-  'pows-a':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['shield','tap','rent']);showShop();document.querySelectorAll('#shopPows .offer')[0].click();`},
-  'pows-b':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['shield','tap','rent']);showShop();document.querySelectorAll('#shopPows .offer')[2].click();`},
-  'pows-c':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['bomb','head','pull']);showShop();document.querySelectorAll('#shopPows .offer')[2].click();`},
-  'pows-d':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['quick','head','pull']);showShop();document.querySelectorAll('#shopPows .offer')[1].click();`},
+  'pows-a':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['shield','tap','rent']);showShop();ctap('pow',0);`},
+  'pows-b':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['shield','tap','rent']);showShop();ctap('pow',2);`},
+  'pows-c':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['bomb','head','pull']);showShop();ctap('pow',2);`},
+  'pows-d':{js:OFFER+POWS+`winGame();$('winNext').click();run.cash=30;powo(['quick','head','pull']);showShop();ctap('pow',1);`},
   // the new pins, each picked; Open roof on the gear hook
-  'new-a':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['target','landslide','fading']);showShop();document.querySelectorAll('#shopList .offer')[1].click();`},
-  'new-b':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['savings','trophy','fading']);showShop();document.querySelectorAll('#shopList .offer')[1].click();`},
-  'new-c':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['savings','trophy','fading']);showShop();document.querySelectorAll('#shopList .offer')[2].click();`},
-  'roof':{js:OFFER+`winGame();$('winNext').click();run.cash=30;run.gearOffer={kind:'gear',t:'roof',name:GEAR.roof.name,text:GEAR.roof.text,cost:GEAR.roof.cost,bought:false};composeOffers();showShop();$('shopGearTray').querySelector('.offer,button').click();`},
+  'new-a':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['target','landslide','fading']);showShop();ctap('pin',1);`},
+  'new-b':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['savings','trophy','fading']);showShop();ctap('pin',1);`},
+  'new-c':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['savings','trophy','fading']);showShop();ctap('pin',2);`},
+  'roof':{js:OFFER+`winGame();$('winNext').click();run.cash=30;run.gearOffer={kind:'gear',t:'roof',name:GEAR.roof.name,text:GEAR.roof.text,cost:GEAR.roof.cost,bought:false};composeOffers();showShop();ctap('gear',0);`},
   'new-lane':{js:`['target','landslide','fading','savings','trophy','peg','huddle','sleeper','mirror','gutter'].forEach((t,i)=>run.rack[i]=newItem(t));startGame();if(!$('intro').hidden)$('introGo').click();`,wait:400},
   // the rack sheet with the new powers on pins, the Pull back pin picked
   'rack':{js:`run.rack[0]=Object.assign(newItem('plain'),{pw:['pull','rent','tap']});run.rack[4]=Object.assign(newItem('peg'),{pw:['shield','head']});run.rack[5]=Object.assign(newItem('sleeper'),{pw:['quick']});startGame();if(!$('intro').hidden)$('introGo').click();openBuild();`,wait:500},

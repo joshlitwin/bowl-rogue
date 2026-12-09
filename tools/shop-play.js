@@ -6,7 +6,7 @@
 //   start                 open the game in the shop before game 5 (the set-up below), wait 1.5 s, screenshot
 //   look                  screenshot now
 //   tap X Y [X Y ...]     tap points (CSS px), 0.5 s apart, then screenshot
-//   drag X1 Y1 X2 Y2      press at the first point, slide to the second over 0.4 s, let go, then screenshot (a touch, as a finger; tap and hold are mouse, as in tut-play.js)
+//   drag X1 Y1 X2 Y2      press at the first point, slide to the second over 0.4 s, screenshot while still held, let go, then screenshot (a touch, as a finger; tap and hold are mouse, as in tut-play.js)
 //   hold X Y [MS]         press and hold (default 1500 ms), screenshot WHILE held, then let go
 //   throw X Y             tap THROW at X Y when the needle is where a real player's tap would leave it (timing from Josh's own throws,
 //                         mean 8 ms early, spread 79 ms), so it is usually green and sometimes not. Then waits 2.5 s, screenshot
@@ -72,6 +72,7 @@ const SETUP=`(()=>{const L=$('lenOpts').querySelector('button[data-n="4"]');if(!
   const errs=[];p.on('pageerror',e=>errs.push(String(e)));
   // the phone screen; as in tut-play.js, the size lasts only while this call is connected, so let the page re-lay itself out first
   if(await p.evaluate(()=>innerWidth!==390||innerHeight!==700)){await p.setViewport({width:390,height:700,deviceScaleFactor:2});await wait(350);}
+  const shoot=async tag=>{const n=fs.readdirSync(SHOTS).length+1,f=path.join(SHOTS,String(n).padStart(3,'0')+'-'+tag+'.png');await p.screenshot({path:f});return f;};
   if(cmd==='start'){const css=fontCss();await p.setRequestInterception(true);
     p.on('request',r=>{try{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();}catch(e){}});
     const sd=await p.evaluateOnNewDocument(SEED);
@@ -79,8 +80,8 @@ const SETUP=`(()=>{const L=$('lenOpts').querySelector('button[data-n="4"]');if(!
     const st=await p.evaluate(SETUP);await p.removeScriptToEvaluateOnNewDocument(sd.identifier);
     fs.writeFileSync(path.join(DIR,'setup.json'),JSON.stringify(st));await wait(1500);}
   else if(cmd==='tap'){for(let i=0;i+1<args.length;i+=2){await p.mouse.click(+args[i],+args[i+1]);await wait(500);}}
-  else if(cmd==='drag'){const [x1,y1,x2,y2]=args.map(Number);   // a finger, not a mouse: a moved touch sends no click when it lifts (a mouse drag does, and in the shop that click placed a picked pin where the drag ended)
-    await p.touchscreen.touchStart(x1,y1);for(let i=1;i<=10;i++){await p.touchscreen.touchMove(x1+(x2-x1)*i/10,y1+(y2-y1)*i/10);await wait(40);}await p.touchscreen.touchEnd();await wait(400);}
+  else if(cmd==='drag'){const [x1,y1,x2,y2]=args.map(Number);   // a finger, not a mouse: a moved touch sends no click when it lifts. 8 December: a screenshot while still held, as a player watches the piece before letting go
+    await p.touchscreen.touchStart(x1,y1);for(let i=1;i<=10;i++){await p.touchscreen.touchMove(x1+(x2-x1)*i/10,y1+(y2-y1)*i/10);await wait(40);}await wait(150);console.log((await shoot('drag-held'))+'  (still held)');await p.touchscreen.touchEnd();await wait(400);}
   else if(cmd==='hold'){await p.mouse.move(+args[0],+args[1]);await p.mouse.down();await wait(+args[2]||1500);}
   else if(cmd==='throw'){const ms=TIMINGS[Math.floor(Math.random()*TIMINGS.length)];
     const ok=await p.evaluate(()=>g.mode==='aim'&&g.ready);

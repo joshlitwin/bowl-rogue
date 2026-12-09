@@ -8,7 +8,8 @@ const out=path.resolve(root,process.env.OUT||'/tmp/famshots');fs.mkdirSync(out,{
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;
   return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('')+(fs.existsSync(path.join(FONTS,'silkscreen'))?f('silkscreen','silkscreen-latin-400-normal.woff2','Silkscreen',400):'');}   // Silkscreen: only the cover's scene draws with it
-const KIT=`
+const DRIVE_=require('./counter-lib.js').DRIVE+';var oi=function(k,t){const L=k===\'pin\'?run.pinOffers:k===\'pow\'?run.powOffers:k===\'ball\'?run.ballOffers:[run.gearOffer];return Math.max(0,L.findIndex(o=>o&&o.t===t));};var cend=function(){document.body.dispatchEvent(new PointerEvent(\'pointercancel\',{bubbles:true,pointerId:7,pointerType:\'touch\',isPrimary:true}));};';   // the Pro shop counter (8 December): cdrag/ctap drive its drag and taps; oi(kind,t) is an offer's index; cend() ends a held drag
+const KIT=DRIVE_+`
 var play=function(n){for(let i=0;i<n&&g.mode==='aim';i++){g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBall();let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);g.mode='settle';resolve();let k=0;while(g.mode==='step'&&k++<10)stepAnim(1);}};
 var quiet=function(){g.toastT=0;toastEl.style.opacity=0;};
 // a ball on the best of N random lines (as the bots search), or on a random one
@@ -26,9 +27,9 @@ var toGame4=function(){run.bosses=['quota','sweep','short','bolted'];for(let i=0
 const OFFER=`var offer=function(ts){run.pinOffers=ts.map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();};`;
 const S={
   'shop':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['twin','sleeper','encore']);showShop();`},
-  'shop-pick-rare':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['twin','sleeper','encore']);showShop();document.querySelectorAll('#shopList .offer')[2].click();`},
-  'shop-pick-common':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['ringer','tall','pennant']);showShop();document.querySelectorAll('#shopList .offer')[0].click();`},
-  'mirror-readout':{js:OFFER+`run.rack[0].pw=['quick','lantern'];run.rack[4]=newItem('mirror');winGame();$('winNext').click();run.cash=30;offer(['veteran','fuse','runaway']);showShop();shopTap(4);`},
+  'shop-pick-rare':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['twin','sleeper','encore']);showShop();ctap('pin',2);`},
+  'shop-pick-common':{js:OFFER+`winGame();$('winNext').click();run.cash=30;offer(['ringer','tall','pennant']);showShop();ctap('pin',0);`},
+  'mirror-readout':{js:OFFER+`run.rack[0].pw=['quick','lantern'];run.rack[4]=newItem('mirror');winGame();$('winNext').click();run.cash=30;offer(['veteran','fuse','runaway']);showShop();ctap('rack',4);`},
   'lane':{js:`['mirror','twin','echo','encore','ringer','sleeper','runaway','tall','veteran','trophy'].forEach((t,i)=>run.rack[i]=newItem(t));startGame();if(!$('intro').hidden)$('introGo').click();quiet();`},
   'lane-2':{js:`['grudge','pennant','fuse','burner','furnace','anchor','crown','huddle','glass','runner'].forEach((t,i)=>run.rack[i]=newItem(t));startGame();if(!$('intro').hidden)$('introGo').click();quiet();`},
 };
