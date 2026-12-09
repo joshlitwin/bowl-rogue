@@ -2,6 +2,7 @@
 // Built from advancing-run-bot.js (lines sampled a ball, a timing spread, the strike or patient policy) with more plans, levels bought, and a seeded Math.random
 // per run (seed = SEED0 + run), so every variant starts each run from the same draws (they part ways at the first ball that scores differently).
 // Run it on a variant copy made by tools/mult-balance-variants.js (MBHTML=<copy>/labs/advancing-ten-pin/index.html); on the game itself Mult is read from the notes only.
+// env QS (extra query, e.g. &breaking=rental), BRKSKIP=1 (never buy a breaking pin), BRKANY=1 (buy any breaking pin the plan can afford)
 // usage: node tools/mult-balance-bot.js <plan> [runs=20] [seed0=1] [lines=60] [sig=60]   env MBHTML (page), LEN (4|6|8, default 6), OUT (jsonl file to append)
 // plans: strike ripen harvest wall twice pennant mixed combo loop weak
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path');
@@ -21,7 +22,7 @@ const PLANS={
 const B=PLANS[PLAN];if(!B){console.log('no plan',PLAN);process.exit(1);}
 const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,400)));
 let SEED=1;const rnd=()=>{SEED=(SEED*16807)%2147483647;return (SEED-1)/2147483646;};
-const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/?len='+LEN,beforeParse(w){w.Math.random=rnd;}});const ev=s=>dom.window.eval(s);
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/?len='+LEN+(process.env.QS||''),beforeParse(w){w.Math.random=rnd;}});const ev=s=>dom.window.eval(s);
 setTimeout(()=>{if(errs.length){console.log(errs.join('\n'));process.exit(1);}
 ev(`
 var MBPL=${JSON.stringify(B)};var MBCAP=false,MBLASTB=null;const SA0=scoreAdv;
@@ -46,13 +47,14 @@ function throwOne(pol){const L=pickLine(pol);g.sx=L[0];g.ex=L[1];g.bx=(L[0]+L[1]
   const before=total(),gi=run.game,ball=g.frame+1,tgt=run.target;MBCAP=true;MBLASTB=null;resolve();MBCAP=false;
   if(MBLASTB){const r=MBLASTB.r,q=MBLASTB.q;MBBALLS.push({g:gi,b:ball,s:r.score,p:r.pts,m:+r.m.toFixed(3),raw:q?q.raw:null,S:q?q.S:0,C:q?q.C:0,G:q?q.G:0,P:q?q.P:0,src:q?q.src:undefined,x:r.strike?1:0,t:tgt,bf:before,boss:BOSS?BOSS.name:'',cond:cond()||'',post:r.notes.filter(n=>/^(Late harvest|Flat rate|Low ceiling|Under )/.test(n)),fl:r.flat,mp:q?+q.m.toFixed(3):null});}
   let k=0;while(g.mode==='step'&&k++<10)stepAnim(1);}
-function placePin(o){const lv=LVQ_()?run.rack.findIndex(it=>it.t===o.t&&LVL(it)<3):-1;let i=lv>=0?lv:run.rack.findIndex(it=>it.t==='plain');
+function placePin(o){const lv=LVQ_()&&!brkO(o)?run.rack.findIndex(it=>it.t===o.t&&LVL(it)<3):-1;let i=lv>=0?lv:run.rack.findIndex(it=>it.t==='plain');
   if(MBPL.random&&lv<0)i=Math.floor(Math.random()*run.rack.length);if(i<0)return false;
-  if(lv<0&&!MBPL.random&&run.rack.some(it=>it.t===o.t)&&LVQ_())return false;   // a level-3 copy is already there
+  if(lv<0&&!MBPL.random&&run.rack.some(it=>it.t===o.t)&&LVQ_()&&!brkO(o))return false;
+  if(lv<0&&brkO(o)&&!MBPL.random){const j=run.rack.findIndex(it=>it.t==='plain'&&!pwOf(it).length);if(j>=0)i=j;}   // a breaking pin (?breaking=) goes on a bare plain pin when there is one   // a level-3 copy is already there
   shopPlacePin(o,i);return !!o.bought;}
 function placePow(o){let i=run.rack.findIndex(it=>MBPL.on&&MBPL.on.includes(it.t)&&pwOf(it).length<3);if(i<0)i=run.rack.findIndex(it=>it.t!=='plain'&&pwOf(it).length<3);if(i<0)i=run.rack.findIndex(it=>pwOf(it).length<3);
   if(MBPL.random)i=Math.floor(Math.random()*run.rack.length);if(i<0||pwOf(run.rack[i]).length>=3)return false;shopFitPow(o,i);return !!o.bought;}
-function wants(o){if(MBPL.random)return ['pin','pow','gear'].includes(o.kind)&&o.t!=='roof';
+function wants(o){if(${process.env.BRKSKIP?1:0}&&brkO(o))return false;if(${process.env.BRKANY?1:0}&&brkO(o)&&o.kind==='pin')return true;if(MBPL.random)return ['pin','pow','gear'].includes(o.kind)&&o.t!=='roof';
   return o.kind==='pin'&&MBPL.pins.includes(o.t)||o.kind==='pow'&&MBPL.pows.includes(o.t)||o.kind==='gear'&&MBPL.gear.includes(o.t);}
 function shopBuy(depth){depth=depth||0;let guard=0;
   while(guard++<12){const c=run.offers.filter(o=>!o.bought&&run.cash>=o.cost&&wants(o)&&!(o.kind==='gear'&&run.gear[o.t]));if(!c.length)break;
