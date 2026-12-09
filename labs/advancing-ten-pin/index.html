@@ -5603,7 +5603,7 @@ const COACHV={
   // (a ball scores its points times its Mult; Mult starts at 1, a strike adds 1; on ball 1 a strike adds 2 more; every +Mult adds on)
   // Tour round 4 (5 December, late; docs/design/tutorial/tour-round4.md): the first-ball strike in the same Mult words everywhere: a strike is Mult +1;
   // on a game's first ball, +3 instead: Mult 4 (the goal, the strike step, the card step, ball 1's box card, How a ball scores and the strike lane tip)
-  goal:'Reach T within B frames to win.\nA strike (every pin down) on frame 1 makes Mult N.',   // two ideas, a line each (the X×4 box is lit with the goal)
+  goal:'Reach T within B frames to win.\nA strike (every pin down) on frame 1 scores N times its points.',   // 8 December: no "Mult" before the card step teaches it (rated 3 by a new player)   // two ideas, a line each (the X×4 box is lit with the goal)
   advance:'Pins left standing advance a row and double.',   // shown at aim, once the advance has played and the pins are still
   rednum:'This pin crosses the red line next frame. Knock it down, or its value comes off your score.',   // lit on that pin only
   rednum2:'These pins cross the red line next frame. Knock them down, or their values come off your score.',   // two or more: lit on each
@@ -5622,6 +5622,9 @@ const COACHV={
   bosses:'The run’s NUM bosses. Tap one to see its rule.',
   claw:'A free prize. Tap one, then Grab.',
   over:'Start a new run from here.',
+  overOn:'Start a new run from here. The tour carries on in it.',   // 8 December: a tour lost before its first shop goes on into the next run
+  harvest:'Pins that stood pay more. Knock the big ones down before they reach the red line.',   // 8 December: how a game is won (4 of 5 new players lost game 1)
+  pace:'You need about N a frame from here. Go for the biggest numbers.',   // shown once, in game 1, when behind
   end:'That’s the tour. Tap anything to read what it does.',
   fresh:'A strike on frame 1: PARTS, so Mult N.',   // ball 1's box, tapped
   freshN:'A strike on frame 1 makes Mult N.',
@@ -5644,6 +5647,8 @@ const goalLine=()=>{const n=freshBox()?freshN():0,l=COACHV.goal.replace('T',run.
 const unionR=(a,b)=>a&&b?{l:Math.min(a.l,b.l),t:Math.min(a.t,b.t),w:Math.max(a.l+a.w,b.l+b.w)-Math.min(a.l,b.l),h:Math.max(a.t+a.h,b.t+b.h)-Math.min(a.t,b.t)}:a||b;
 const pinSpot=p=>{const s=CAM[T.cam].proj(p.x,p.y);return laneR(s.X,s.Y-10,9,15);};   // a pin and the number over it
 const redPins=()=>coachStanding().filter(p=>(p.k===LK()||p.stand)&&p.v>1).sort((a,b)=>b.v-a.v),redPin=()=>redPins()[0];   // red numbers: pins that cross next ball (drawn red when they show a number), most valuable first
+const bigPins=()=>coachStanding().filter(p=>p.v>=4).sort((a,b)=>b.v-a.v).slice(0,3);   // the tour's harvest step: the biggest standing pins (4 or more), up to three
+function paceNeed(){const left=ballsLeftMax()-g.frame,need=run.target-total();if(left<2||left>ballsLeftMax()-4||need<=0)return 0;const per=Math.ceil(need/left);return per>Math.ceil(run.target/ballsLeftMax())?per:0;}   // behind the even pace (frames 5 to 9): what each frame left must make
 const plN=(nm,kind)=>kind==='pow'?(/ed$/.test(nm)?nm:nm+'s'):/ pin$/.test(nm)?nm+'s':nm+' pins';
 // the card step's line: the strike's +1 Mult rides on the card if no strike was taught yet
 function cardLine(){const f=g&&lastF(),nt=f&&f.nt&&f.nt.length,taught=!!CO&&CO.log.includes('strike');
@@ -5719,7 +5724,12 @@ const COACH=[
     say:()=>dupeLine(onSheet('claw')?run.claw.took:COUNTER.dupe()),done:()=>onSheet('claw')?!clawDupe():!COUNTER.dupe()},
   // the prize counter, the end (the boss intro step is gone: the boss card names its rule, and the bosses step came a game earlier)
   {id:'claw',float:true,at:()=>onSheet('claw')&&CL&&CL.mode==='idle'&&!run.claw.took,el:()=>elR($('claw').firstElementChild),cap:'top',say:COACHV.claw,done:()=>!!run.claw.took||CL&&CL.mode!=='idle'},
-  {id:'over',float:true,last:true,at:()=>onSheet('over'),el:()=>elR('again'),say:COACHV.over,done:'next'},
+  // 8 December re-test: 4 of 5 lost game 1, and Run over ended the tour before any shop. Before the first shop's steps it now says the tour carries on,
+  // and the tour goes on into the New run (its ordered steps from the card or the win card on); after them it ends the tour as before
+  {id:'over',float:true,last:()=>CO.log.includes('pows'),at:()=>onSheet('over'),el:()=>elR('again'),say:()=>CO.log.includes('pows')?COACHV.over:COACHV.overOn,done:'next'},
+  // how a game is won, in a game 1 of the tour: grown pins pay, the red line takes them (lit on the biggest standing pins), and, once, the pace when behind
+  {id:'harvest',float:true,at:()=>first()&&ballNo()>=4&&CO.log.includes('start')&&inAim()&&!g.ready&&!PEEK&&bigPins().length>0,el:()=>bigPins().map(pinSpot),say:COACHV.harvest,done:'next'},
+  {id:'pace',float:true,at:()=>first()&&CO.log.includes('harvest')&&inAim()&&!g.ready&&!PEEK&&!!paceNeed(),el:()=>elR('goal'),say:()=>COACHV.pace.replace('N',paceNeed()),done:'next'},
   {id:'end',at:()=>run.game>=3&&inAim()&&!(ballNo()===1&&g.toastT>0),el:()=>null,say:COACHV.end,done:'next'},
 ];
 // The ordered steps go one after another; a step whose moment has gone by (late) is dropped unseen. Floating steps (float) show once, whenever
@@ -5813,7 +5823,7 @@ function coachPlace(s){const ov=$('coach'),hole=ov.querySelector('.chole'),dim=o
         :[{transform:`translate(${a[0]}px,${a[1]}px) scale(1.2)`,opacity:0},{transform:`translate(${a[0]}px,${a[1]}px) scale(.8)`,opacity:1,offset:.35},{transform:`translate(${a[0]}px,${a[1]}px) scale(1)`,opacity:0}];
       if(hand.animate)hand.animate(fr,{duration:b?1500:1100,iterations:Infinity,delay:300});}}
   else{hand.hidden=true;CO.handAt=null;}}
-function coachNext(){const s=coachCur();if(s&&s.last){CO.log.push(s.id);coachEnd(false);return;}CO.cardOK=s&&s.keepCard?coachCards()||null:null;if(s)CO.rk=s.done==='next'&&!$('coach').hidden?coachMoment():null;/* an action step between two read boxes keeps them apart */if(s){if(!/:passed$/.test(CO.log[CO.log.length-1]||'')||!CO.log[CO.log.length-1].startsWith(s.id))CO.log.push(s.id);CO.prev=s.id;if(!s.float)CO.i++;}CO.fl=null;CO.shown=null;coachSave();$('coach').hidden=true;}
+function coachNext(){const s=coachCur();if(s&&(typeof s.last==='function'?s.last():s.last)){CO.log.push(s.id);coachEnd(false);return;}CO.cardOK=s&&s.keepCard?coachCards()||null:null;if(s)CO.rk=s.done==='next'&&!$('coach').hidden?coachMoment():null;/* an action step between two read boxes keeps them apart */if(s){if(!/:passed$/.test(CO.log[CO.log.length-1]||'')||!CO.log[CO.log.length-1].startsWith(s.id))CO.log.push(s.id);CO.prev=s.id;if(!s.float)CO.i++;}CO.fl=null;CO.shown=null;coachSave();$('coach').hidden=true;}
 function coachEnd(skipped){if(!CO)return;CO.over=true;if(skipped)CO.log.push('skipped at '+((coachCur()||{}).id||'end'));coachSave();$('coach').hidden=true;document.body.classList.remove('coaching');}
 // a step that points at something to read lets the tap through to it (the card opens), and that tap moves the tour on.
 // A read step (Next) ends only on Next or READY: a tap anywhere else goes on to what it touched and the box stays (tour pass, 5 December:
