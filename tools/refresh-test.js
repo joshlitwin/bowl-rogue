@@ -54,7 +54,7 @@ const sec=s=>console.log('\n# '+s);
   ok('the blasted pins blink on the lane',2,J(`(()=>{clean();const a=P(1,3,4),c=P(-1,1,8);a.blast=1;c.blast=1;return ball([a,c,P(0,2,1,'plain',['bomb']),A()],3).filter(k=>k==='blink').length;})()`));
   sec('Rent, Head start, Quick growth');
   ok('Rent on a standing 16: +8 on a hit ball, nothing on a gutter ball; on a standing 2: +5 (the floor)',[8,0,5],J(`(()=>{clean();const a=P(0,0,16,'plain',['rent']);return[sc([P(3,4,1)],[a]).pts-1,sc([],[P(0,0,16,'plain',['rent'])]).pts,sc([P(3,4,1)],[P(0,0,2,'plain',['rent'])]).pts-1];})()`));
-  ok('Head start: 4, 8, 16; its card says so; price $5',[[4,8,16],true,5],J(`[[1,2,3].map(n=>startV({t:'plain',lv:1,pw:Array(n).fill('head')})),/worth 4/.test(POWERS.head.text(1)),POWERS.head.cost]`));
+  ok('Head start: 4, 8, 16; its card says so; price $5',[[4,8,16],true,5],J(`[[1,2,3].map(n=>startV({t:'plain',lv:1,pw:Array(n).fill('head')})),/worth 4/i.test(POWERS.head.text(1)),POWERS.head.cost]`));
   ok('Quick growth: 32 grows to 64, and no further; a plain pin stops at 32',[64,64,32],J(`(()=>{clean();const g1=advance([P(0,0,32,'anchor',['quick'])],[],()=>.5,3,{gear:{}}).kept[0].v,g2=advance([P(0,0,64,'anchor',['quick'])],[],()=>.5,3,{gear:{}}).kept[0].v,g3=advance([P(0,0,32,'anchor')],[],()=>.5,3,{gear:{}}).kept[0].v;return[g1,g2,g3];})()`));
   sec('Pull back (new power)');
   ok('it falls: the standing pin next to it goes back two rows (row 2 to row 0) and still grows; a pin further off advances',{near:[0,8],far:[2,8]},J(`(()=>{clean();const pb=P(0,2,1,'plain',['pull']),a=P(1,2,4),far=P(-3,1,4);const st=advance([a,far],[pb],()=>.5,3,{gear:{}});const q=st.kept.find(p=>p.item===a.item),f=st.kept.find(p=>p.item===far.item);return{near:[q.k,q.v],far:[f.k,f.v]};})()`));

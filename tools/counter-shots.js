@@ -24,6 +24,8 @@ const MANY=`(()=>{run.len=8;setRunLen(8);run.bosses=pickBosses();run.game=7;stag
 const CASES={
   rec:{q:'?look=rec'},night:{q:'?look=night'},computer:{q:'?look=computer'},arrival:{q:'?look=arrival'},
   many:{q:'',tw:MANY},
+  // the longest one-word power names side by side (Untouched shrank to 10 px at 360 wide, 9 December)
+  longnames:{q:'?look=rec',tw:`run.powOffers=['tap','quick','pull'].map(t=>({kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false}));showShop();`},
   first:{q:'?progress=on',pre:'firsttime',tw:`(()=>{run.cash=9;showShop();return [run.ballOffers.length,!!run.gearOffer,$('shopReroll').hidden];})()`},
   'card-pin':{tap:['pin',0]},'card-rack':{tap:['rack',4]},'card-boss':{tapSel:'#shopResult .bosses button'},'card-gear':{tap:['gear',0]},
   held:{drag:['pin',1,null]},'held-pow':{drag:['pow',0,null]},place:{drag:['pin',1,['spot',2]]},replace:{drag:['pin',1,['spot',1]]},levelup:{drag:['pin',0,['spot',4]]},
