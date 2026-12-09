@@ -24,6 +24,10 @@ const MANY=`(()=>{run.len=8;setRunLen(8);run.bosses=pickBosses();run.game=7;stag
 const CASES={
   rec:{q:'?look=rec'},night:{q:'?look=night'},computer:{q:'?look=computer'},arrival:{q:'?look=arrival'},
   many:{q:'',tw:MANY},
+  // the breaking pins lab (?breaking=): a rental on the counter, and one on the rack with its card open
+  breaking:{q:'?look=rec&breaking=rental',tw:`rollPins();composeOffers();run.rack[4]=Object.assign(newItem('runner'),{brk:2});showShop();`},
+  'breaking-card':{q:'?look=rec&breaking=rental',tw:`rollPins();composeOffers();run.rack[4]=Object.assign(newItem('runner'),{brk:2});showShop();`,tap:['rack',4]},
+  'breaking-wear':{q:'?look=rec&breaking=wear',tw:`rollPins();composeOffers();showShop();`,tap:['pin',0]},
   // the longest one-word power names side by side (Untouched shrank to 10 px at 360 wide, 9 December)
   longnames:{q:'?look=rec',tw:`run.powOffers=['tap','quick','pull'].map(t=>({kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false}));showShop();`},
   first:{q:'?progress=on',pre:'firsttime',tw:`(()=>{run.cash=9;showShop();return [run.ballOffers.length,!!run.gearOffer,$('shopReroll').hidden];})()`},
