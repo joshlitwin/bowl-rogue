@@ -3,7 +3,7 @@
 // with the ball's refund, gear pairs); the faint rings; level-ups off in the walkthrough and a build attempt; Undo (run and counts, one step, gone
 // on a reload); the furniture a first-time player sees (no ball rack, no gear case, no Reroll); a shop with nothing on offer; a reload in the shop;
 // the cards; the one-line shop note in the Results log; nothing leaked into the page's globals; the shop's art (every gear drawn at 26x26, the
-// rings pixel for pixel as tools/shop-look-r4/ring-only.json).
+// rings pixel for pixel as the power-rings study's pick, tools/power-rings/ring-lit.json).
 // Under jsdom with @napi-rs/canvas and synthetic pointer events (tools/counter-lib.js): the rules, the markup and the drag's logic, not the look
 // or real touch (that is tools/counter-drag.js and the feel harness). usage: node tools/counter-test.js
 const {DRIVE,FIXTURE,openGame,wait}=require('./counter-lib.js');const fs=require('fs'),path=require('path');
@@ -114,11 +114,11 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
   // ---------- the art ----------
   {const s=openGame('?sf=1');await wait(300);allErrs.push(s.errs);
     ok('every gear piece has its 26x26 drawing and its base row (GEARFINE)',s.J("Object.keys(GEAR).every(k=>/^data:image\\/png/.test(GEARFINE[k]||'')&&GEARFINEB[k]>=0)"),s.J("Object.keys(GEAR).filter(k=>!GEARFINE[k])"));
-    const {loadImage,createCanvas}=require('@napi-rs/canvas');const ref=JSON.parse(fs.readFileSync(path.join(__dirname,'shop-look-r4/ring-only.json'),'utf8'));
+    const {loadImage,createCanvas}=require('@napi-rs/canvas');const ref=JSON.parse(fs.readFileSync(path.join(__dirname,'power-rings/ring-lit.json'),'utf8'));
     const px=async u=>{const im=await loadImage(u),c=createCanvas(im.width,im.height),q=c.getContext('2d');q.drawImage(im,0,0);return{w:im.width,h:im.height,d:q.getImageData(0,0,im.width,im.height).data};};
     let same=0,tot=0;const bad=[];for(const z of ['28','24'])for(const k of Object.keys(ref[z])){tot++;const a=await px(ref[z][k]),b=await px(s.J(`ringArt(${JSON.stringify(k)},${z})`));
       if(a.w===b.w&&a.h===b.h&&a.d.every((v,i)=>v===b.d[i]))same++;else bad.push(z+':'+k);}
-    ok(`the powers' rings (ringArt) match tools/shop-look-r4/ring-only.json pixel for pixel (${same}/${tot})`,same===tot&&tot>0,bad);
+    ok(`the powers' rings (ringArt) match the power-rings study's Coloured edge, lit rim (tools/power-rings/ring-lit.json) pixel for pixel (${same}/${tot})`,same===tot&&tot>0,bad);
     ok('a pin on the counter is bigPin at H40, 18x46',s.J("(()=>{const sp=bigPin(40,'p5',[]);return sp.w===18&&sp.h===46;})()"));}
   const errs=allErrs.flat();
   if(errs.length)console.log('page errors:\n'+errs.slice(0,5).join('\n'));
