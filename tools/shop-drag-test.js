@@ -19,8 +19,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const errs=[];
   async function shop(w,h,qs){const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:false});p.on('pageerror',e=>errs.push(String(e)));
     await p.evaluateOnNewDocument(SEED);await p.goto(PAGE+(qs||''),{waitUntil:'load'});await wait(500);await p.evaluate(SETUP);await wait(400);return p;}
-  // a rack pin's body (to press) and the finger point that puts a held pin's base on it (36 px lift; a power's centre sits 48 px above the base)
-  const pinAt=(p,i,pow)=>p.evaluate((i,pow)=>{const r=document.querySelector('#shop .pc[data-k="rack"][data-i="'+i+'"] img').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6,f:[r.left+r.width/2,r.bottom+36-(pow?48:0)]};},i,pow);
+  // a rack pin's body: where to press it, and since 9 December (Josh's drop-lab pick) where the finger goes to drop on it (a drop lands under the finger)
+  const pinAt=(p,i,pow)=>p.evaluate((i,pow)=>{const r=document.querySelector('#shop .pc[data-k="rack"][data-i="'+i+'"] img').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6,f:[r.left+r.width/2,r.top+r.height*.6]};},i,pow);
   const offer=(p,t)=>p.evaluate(t=>{const o=run.offers.find(o=>o.t===t),k=o.kind,i=(k==='pin'?run.pinOffers:k==='pow'?run.powOffers:run.ballOffers).indexOf(o);const e=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"] img`),r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];},t);
   async function drag(p,a,z,mid){await p.mouse.move(a[0],a[1]);await p.mouse.down();for(let k=1;k<=12;k++){await p.mouse.move(a[0]+(z[0]-a[0])*k/12,a[1]+(z[1]-a[1])*k/12);await wait(25);}if(mid)await mid();await p.mouse.up();await wait(350);}
   const S=(p)=>p.evaluate(()=>({cash:run.cash,held:!!$('scHeld'),undo:!$('shopUndo').disabled,card:COUNTER.card(),txt:$('shopInfo').hidden?'':$('shopInfo').innerText.replace(/\s+/g,' ')}));
