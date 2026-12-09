@@ -4103,11 +4103,14 @@ function showCard(d,quiet){let h='';const it=d.k==='rack'?run.rack[d.i]:null;
   else if(d.k==='boss'){const gi=d.i*3+2;bsel=d.i+1;h=bossInfo(run.bosses[d.i],gi);header();}
   else if(d.k==='cond'){const ck=condFor(n1());if(!ck)return;h=condInfo(ck);}
   CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};
-  CARD.querySelector('.x').addEventListener('click',hideCard);}
+  CARD.querySelector('.x').addEventListener('click',hideCard);
+  if(d.k==='rack'&&RSEL&&RSEL.i===d.i)ringReopen(RSEL.i,RSEL.j);else RSEL=null;}
 function pwNames(it){const c={};pwOf(it).forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>POWERS[k].name+(c[k]>1?' ×'+c[k]:'')).join(' · ');}
-function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p||!it)return;const k=d.ringK,n=pwOf(it).filter(x=>x===k).length;
+let RSEL=null;   // the ring read on an open pin card, kept when the card is drawn again (a relayout redraws it)
+function ringReopen(i,j){const e=CARD.querySelector(`.rings .pc[data-j="${j}"]`);if(e)ringRead({i,ringJ:j,ringK:e.dataset.ring});}
+function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p||!it)return;RSEL={i:d.i,j:d.ringJ};const k=d.ringK,n=pwOf(it).filter(x=>x===k).length;
   CARD.querySelectorAll('.rings .pc').forEach(e=>e.classList.toggle('on',+e.dataset.j===d.ringJ));p.innerHTML=`<b>${POWERS[k].name}</b> ${rich(POWERS[k].text(n))}`;}
-function hideCard(){if(CARD.hidden&&!CARDK)return;CARD.hidden=true;CARDK=null;if(bsel){bsel=false;if(!SH.hidden)header();}}
+function hideCard(){RSEL=null;if(CARD.hidden&&!CARDK)return;CARD.hidden=true;CARDK=null;if(bsel){bsel=false;if(!SH.hidden)header();}}
 // ---------- first-time tips: the faint rings under the pins a power could go on, then a ghost ring from the dish to the first of them ----------
 let TIPT=[];
 function tipShow(){TIPT.forEach(clearTimeout);TIPT=[];if(SH.hidden||D)return;

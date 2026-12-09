@@ -68,7 +68,7 @@ const SETUP=`(()=>{const L=$('lenOpts').querySelector('button[data-n="4"]');if(!
 (async()=>{
   if(cmd==='stop'){try{const b=await puppeteer.connect({browserURL:`http://127.0.0.1:${port}`});await b.close();}catch(e){}console.log('stopped');return;}
   if(cmd==='start'){if(await up()){try{const b=await puppeteer.connect({browserURL:`http://127.0.0.1:${port}`});await b.close();}catch(e){}await wait(500);}
-    fs.rmSync(path.join(DIR,'chrome'),{recursive:true,force:true});fs.rmSync(SHOTS,{recursive:true,force:true});fs.mkdirSync(SHOTS,{recursive:true});
+    fs.rmSync(path.join(DIR,'chrome'),{recursive:true,force:true});if(fs.existsSync(SHOTS)&&fs.readdirSync(SHOTS).length){let k=1;while(fs.existsSync(SHOTS+'-'+k))k++;fs.renameSync(SHOTS,SHOTS+'-'+k);}fs.mkdirSync(SHOTS,{recursive:true});   // a second start keeps the earlier shots as shots-1, shots-2… (8 December: a two-part playtest lost part 1's)
     const ch=spawn(process.env.CHROME||'/usr/bin/google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files',`--remote-debugging-port=${port}`,
       `--user-data-dir=${path.join(DIR,'chrome')}`,'--window-size=390,700','--force-device-scale-factor=2','about:blank'],{detached:true,stdio:'ignore'});ch.unref();
     for(let i=0;i<40&&!(await up());i++)await wait(200);}
