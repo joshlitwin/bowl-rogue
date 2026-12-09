@@ -42,20 +42,20 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       {const s5=await piece(p,'rack',4);
         r=await hold(p,'pin',0,['xy',s5.bx,s5.fy]);ok(`${W}: the Runner copy with the finger on the 5 pin's body: "Level up · $6" there`,r.label==='Level up · $6'&&r.tgt.i===4,r);
         if(SHOTS)await p.screenshot({path:`${SHOTS}/${W}-levelup-body.png`});await let_go(p,'touchCancel');
-        const s7=await piece(p,'rack',6);r=await hold(p,'pin',0,['xy',s7.bx,s7.by-4]);ok(`${W}:   the finger on the 7 pin's foot (nothing in front of it): "Place · $6" there`,r.label==='Place · $6'&&r.tgt.i===6,r);await let_go(p,'touchCancel');
+        const s7=await piece(p,'rack',6);r=await hold(p,'pin',0,['xy',s7.bx,s7.by-4]);ok(`${W}:   the finger on the 7 pin's foot (nothing in front of it): "Buy · $6" there`,r.label==='Buy · $6'&&r.tgt.i===6,r);await let_go(p,'touchCancel');
         r=await hold(p,'pin',0,['xy',s5.bx,s5.by+36]);ok(`${W}:   the finger 36 px under its foot ("aiming low", the old way): the headpin under the finger is the target`,r.tgt&&r.tgt.i===0,r);await let_go(p,'touchCancel');}
-      r=await hold(p,'pin',1,['spot',2]);ok(`${W}: over a bare plain pin: "Place · $4", the Huddle ghosted in the spot`,r.label==='Place · $4'&&!!r.ghost&&r.tgt.i===2,r);
+      r=await hold(p,'pin',1,['spot',2]);ok(`${W}: over a bare plain pin: "Buy · $4", the Huddle ghosted in the spot`,r.label==='Buy · $4'&&!!r.ghost&&r.tgt.i===2,r);
       if(SHOTS)await p.screenshot({path:`${SHOTS}/${W}-place.png`});
       await let_go(p);ok(`${W}: let go: bought, Undo lit`,await p.evaluate(()=>run.rack[2].t==='huddle'&&run.cash===21&&!$('shopUndo').disabled));
       const u=await p.evaluate(()=>{const r=$('shopUndo').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};});await T(p,'touchStart',u.x,u.y);await T(p,'touchEnd');await sleep(300);
       ok(`${W}: a tap on Undo puts it back`,await p.evaluate(()=>run.rack[2].t==='plain'&&run.cash===25&&$('shopUndo').disabled));
-      r=await hold(p,'pow',0,['spot',2]);ok(`${W}: a power over a pin: "Fit · $5", the pin shown with the band on it (only that pin), faint rings under every pin with room`,r.label==='Fit · $5'&&!!r.pvtop&&r.fitOn.join()==='2'&&r.hold.ok.length===10,r);
+      r=await hold(p,'pow',0,['spot',2]);ok(`${W}: a power over a pin: "Buy · $5", the pin shown with the band on it (only that pin), faint rings under every pin with room`,r.label==='Buy · $5'&&!!r.pvtop&&r.fitOn.join()==='2'&&r.hold.ok.length===10,r);
       if(SHOTS)await p.screenshot({path:`${SHOTS}/${W}-fit.png`});
       const f2=await finger(p,'pow',['spot',4]);await T(p,'touchMove',f2.x,f2.y);await raf(p);r=await p.evaluate(()=>({fitOn:[...document.querySelectorAll('#shop .pc[data-k="rack"] img')].filter(e=>e.src!==counterPin(run.rack[+e.parentNode.dataset.i].t,pwOf(run.rack[+e.parentNode.dataset.i]))).map(e=>+e.parentNode.dataset.i),cls:$('shopRead').className}));
       ok(`${W}:   moved over the Runner (two bands): only the Runner shows the band now, the readout gold (a third band)`,r.fitOn.join()==='4'&&/gold/.test(r.cls),r);
       await let_go(p,'touchCancel');
       await p.evaluate(()=>{run.rack[4].pw.push('spark');showShop();});r=await hold(p,'pow',0,['spot',4]);const full=await litAt(p,4);
-      ok(`${W}: over a full pin: "Full", no faint ring under it`,r.label==='Full'&&full.px===0,{r,full});await let_go(p);
+      ok(`${W}: over a full pin: "No room", no faint ring under it`,r.label==='No room'&&full.px===0,{r,full});await let_go(p);
       ok(`${W}:   let go: back home, nothing bought`,await p.evaluate(()=>run.cash===25&&!run.powOffers[0].bought&&pwOf(run.rack[4]).length===3));
       await p.evaluate(()=>{run.rack[4].pw.pop();showShop();});
       r=await hold(p,'ball',0,['deck']);ok(`${W}: a ball over the rack: "Buy · $6", its slot in the near corner the target`,r.label==='Buy · $6'&&r.tgt.kind==='slot',r);await let_go(p);
@@ -72,7 +72,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       if(SHOTS)await p.screenshot({path:`${SHOTS}/${W}-sell.png`});await tapAt(p,'#shopInfo .rsell');
       ok(`${W}:   a tap on Sell: Head start off the Runner, +$3, the card still open on it`,await p.evaluate(()=>pwOf(run.rack[4]).join()==='quick'&&run.cash===17&&!$('shopInfo').hidden&&$('shopInfo').querySelectorAll('.pc[data-k="ring"]').length===1),await p.evaluate(()=>[pwOf(run.rack[4]),run.cash,$('shopInfo').hidden,$('shopInfo').textContent]));
       await tapAt(p,'#shopInfo .x');
-      r=await hold(p,'rack',8,['spot',2]);ok(`${W}: a rack pin over another: "Swap"`,r.label==='Swap'&&r.tgt.i===2,r);await let_go(p);
+      r=await hold(p,'rack',8,['spot',2]);ok(`${W}: a rack pin over another: "Trade places"`,r.label==='Trade places'&&r.tgt.i===2,r);await let_go(p);
       ok(`${W}:   swapped`,await p.evaluate(()=>run.rack[2].t==='target'));
       ok(`${W}: no page errors`,!p.errs.length,p.errs);await p.close();}
     // the four level looks: the window from the level's backdrop, the rack's floor in its colours
@@ -90,7 +90,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   for(const [w,h,pad] of [[820,1180,0],[1280,800,0],[390,844,47]]){const p=await open(w,h,'&look=rec');
     if(pad){await p.addStyleTag({content:`#shop.sheet{padding-top:${pad}px!important}`});await p.evaluate(()=>{window.dispatchEvent(new Event('resize'));});await sleep(300);}
     const r=await hold(p,'pow',0,['spot',2]);const x0=await p.evaluate(()=>Math.round($('shop').firstElementChild.getBoundingClientRect().left)),y0=await p.evaluate(()=>Math.round($('shop').firstElementChild.getBoundingClientRect().top));
-    ok(`${w}x${h}${pad?' with a '+pad+' px safe area':''} (the box at ${x0},${y0}): a power held over pin 3 reads "Fit · $5" and fits there`,r.label==='Fit · $5'&&r.tgt&&r.tgt.i===2,r);
+    ok(`${w}x${h}${pad?' with a '+pad+' px safe area':''} (the box at ${x0},${y0}): a power held over pin 3 reads "Buy · $5" and fits there`,r.label==='Buy · $5'&&r.tgt&&r.tgt.i===2,r);
     await let_go(p);ok(`   let go: bought on pin 3`,await p.evaluate(()=>run.rack[2].pw.join()==='lantern'&&run.cash===20));
     ok(`   no page errors`,!p.errs.length,p.errs);await p.close();}
   await b.close();console.log(`${n} checks, ${fails} failed`);process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});

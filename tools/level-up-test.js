@@ -15,7 +15,7 @@ setTimeout(async()=>{
     ok('the main game has levels and its own save',ev("SAVE==='advten-save'&&LVQ_()"));
     ev(SHOP);
     ok('a pin on the counter you have carries the up-arrow (and yours the small mark); one you lack does not',ev("!!document.querySelector('#shop .lvup[data-arw=\"0\"]')&&!document.querySelector('#shop .lvup[data-arw=\"2\"]')&&!!document.querySelector('#shop .lvmk[data-mk=\"4\"]')"));
-    ok('its card says it levels the one you have, with the levels ("Place it, or level up your … (L1 → L2).", 6 December)',/Place it, or level up your .* \(L1 → L2\)\./.test(ev("ctap('pin',0);$('shopInfo').textContent")));
+    ok('its card says it levels the one you have, with the levels ("Drop it on your … to level it up, or use it as a new pin.", 9 December)',/Drop it on your .* to level it up, or use it as a new pin\./.test(ev("ctap('pin',0);$('shopInfo').textContent")));
     let r=JSON.parse(ev(`JSON.stringify(${drag(0,4,'cancel')})`));
     ok('held over the Twin: the readout says "Level up · $N" in gold, its faint ring gold; nothing paid yet',r.label==='Level up · $'+ev('PINS.twin.cost')&&/gold/.test(r.cls)&&ev("run.rack[4].lv===1&&run.cash===99"),r);
     await new Promise(z=>setTimeout(z,300));ev(drag(0,4));
@@ -27,9 +27,9 @@ setTimeout(async()=>{
     ev("run.pinOffers[2]={kind:'pin',t:'twin',name:'Twin pin',text:'',cost:4,bought:false};composeOffers();showShop()");
     ok('at level 3 the copy on the counter has no up-arrow',ev("!document.querySelector('#shop .lvup')"));
     r=JSON.parse(ev(`JSON.stringify(${drag(2,4)})`));await new Promise(z=>setTimeout(z,300));
-    ok('at level 3 a drop does nothing: the readout says "Top level", no Replace, nothing paid',r.label==='Top level'&&ev("run.rack[4].lv===3&&!run.pinOffers[2].bought"),r);
+    ok('at level 3 a drop does nothing: the readout says "Already top level", no Replace, nothing paid',r.label==='Already top level'&&ev("run.rack[4].lv===3&&!run.pinOffers[2].bought"),r);
     r=JSON.parse(ev(`(()=>{run.rack[2]=newItem('glass');showShop();return JSON.stringify(${drag(2,2,'cancel')});})()`));await new Promise(z=>setTimeout(z,300));
-    ok('a copy over a different pin reads Replace',r.label==='Replace · $4',r);
+    ok('a copy over a different pin reads Replace this pin',r.label==='Replace this pin · $4',r);
     ok('the level is saved and read back',ev("(()=>{saveRun('shop');const d=JSON.parse(localStorage.getItem('advten-save'));return d.run.rack[4].lv===3;})()"));
     ok('records still count',ev("progCommit(Object.assign({},run,{done:false,tot:{pts:5000,best:900,balls:9}}),false)!==null"));
     ok('the prize counter: a Twin won onto the Twin levels it (no level past 3)',ev("(()=>{run.rack[5]=Object.assign(newItem('twin'),{pw:['spark']});run.claw={prizes:[],took:{kind:'pin',t:'twin'},placed:false,done:false};clawUI=()=>{};clawMap=()=>{};clawPlace(5);const a=run.rack[5].lv===2&&run.rack[5].pw.join()==='spark';run.rack[5].lv=3;run.claw.placed=false;clawPlace(5);return a&&run.rack[5].lv===3&&!run.claw.placed;})()"));
@@ -51,7 +51,7 @@ setTimeout(async()=>{
     ok('no page errors (game)',errs.length===0,errs);}
   {const {ev,errs}=open('?kit=strike');
     ev(SHOP);
-    ok('a build attempt: no levels; a copy over its own type reads Replace',ev("!document.querySelector('#shop .lvup')")&&/^Replace · \$\d+$/.test(JSON.parse(ev(`JSON.stringify(${drag(0,4,'cancel')})`)).label));
+    ok('a build attempt: no levels; a copy over its own type reads Replace this pin',ev("!document.querySelector('#shop .lvup')")&&/^Replace this pin · \$\d+$/.test(JSON.parse(ev(`JSON.stringify(${drag(0,4,'cancel')})`)).label));
     ok('no page errors (build attempt)',errs.length===0,errs);}
   console.log(n+' checks, '+fails+' failed');process.exit(fails?1:0);
 },400);

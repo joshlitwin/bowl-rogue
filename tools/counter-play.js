@@ -60,7 +60,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       // a power onto a pin with room, if one is affordable
       const pw=await p.evaluate(()=>{const i=run.powOffers.findIndex(o=>!o.bought&&o.cost<=run.cash),to=run.rack.findIndex(it=>pwOf(it).length<3);return i>=0&&to>=0?{i,to,cash:run.cash,cost:run.powOffers[i].cost}:null;});
       if(pw){const r1=await drag('pow',pw.i,pw.to,`shop${shop}-drag-fit`);const c=await p.evaluate(()=>run.cash);
-        ok(`${W} shop ${shop}: a power dragged onto a pin reads "Fit · $${pw.cost}" (or gold), and buys it`,/^Fit · \$\d+$/.test(r1.label)&&c===pw.cash-pw.cost&&!r1.scroll,{r1,c,pw});await snap(`shop${shop}-after-fit`);}
+        ok(`${W} shop ${shop}: a power dragged onto a pin reads "Buy · $${pw.cost}" (or gold), and buys it`,/^Buy · \$\d+$/.test(r1.label)&&c===pw.cash-pw.cost&&!r1.scroll,{r1,c,pw});await snap(`shop${shop}-after-fit`);}
       // something too dear: drag it, the price struck, let go, it goes home
       const dear=await p.evaluate(()=>{const ks=[['pin',run.pinOffers],['pow',run.powOffers],['ball',run.ballOffers]];for(const [k,l] of ks){const i=l.findIndex(o=>!o.bought&&o.cost>run.cash);if(i>=0)return{k,i,cost:l[i].cost,cash:run.cash};}
         if(run.gearOffer&&!run.gearOffer.bought&&run.gearOffer.cost>run.cash)return{k:'gear',i:0,cost:run.gearOffer.cost,cash:run.cash};return null;});
