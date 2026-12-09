@@ -49,10 +49,11 @@ Object.assign(S,{
   'shelf-two-balls':{js:`toShop(['big','small'],'bell');`},
   'shelf-two-balls-b':{js:`toShop(['plastic','drop'],'bell');`},
   'shelf-ball-card':{js:`toShop(['reactive','plastic'],'bell');tapOffer('ball','reactive');`},
-  'replace-confirm':{js:`give('plastic');toShop(['big','drop'],'bell');tapOffer('ball','big');`},
-  'replace-confirm-poor':{js:`give('small');toShop(['reactive','drop'],'bell',3);tapOffer('ball','reactive');`},
-  'replace-done':{js:`give('plastic');toShop(['big','drop'],'bell');tapOffer('ball','big');$('shopBuy').click();`},
-  'shop-strip-ball-card':{js:`give('drop');run.gear.seed=true;run.gear.rush=true;toShop(['big','small'],'bell');document.querySelector('#shopGear .ballb').click();`},
+  // 8 December: the Pro shop counter has no confirm; the replace states are a ball held over the rack (its readout) and dropped
+  'replace-confirm':{js:`give('plastic');toShop(['big','drop'],'bell');cdrag('ball',oi('ball','big'),['deck'],'none');`},
+  'replace-confirm-poor':{js:`give('small');toShop(['reactive','drop'],'bell',3);cdrag('ball',oi('ball','reactive'),['deck'],'none');`},
+  'replace-done':{js:`give('plastic');toShop(['big','drop'],'bell');cdrag('ball',oi('ball','big'),['deck']);`},
+  'shop-strip-ball-card':{js:`give('drop');run.gear.seed=true;run.gear.rush=true;toShop(['big','small'],'bell');`},   // the owned ball in the rack's corner (the counter opens no card for it)
   'rack-both-balls':{js:`give('big');run.gear.brake=true;run.gear.deepnet=true;run.gear.backrow=true;quiet();openBuild();`},
   'rack-ball-card':{js:`give('big');run.gear.brake=true;quiet();openBuild();document.querySelectorAll('#rackGear .ballb')[1].click();`},
   'rack-gear-pips':{js:`give('big');run.gear.deepnet=true;run.gear.seed=true;run.gear.backrow=true;g.tollUsed=1;g.seedUsed=2;quiet();openBuild();`},
@@ -64,7 +65,7 @@ Object.assign(S,{
   'prize-gear-seed':{js:`toClaw({kind:'gear',t:'seed'});clawPick(0);`},
   'over-ball-card':{js:`give('plastic');run.gear.rush=true;run.target=9999;play(10);for(const id of ['win','over'])if(!$(id).hidden)$(id).firstElementChild.click();const b=document.querySelector('#overGear .ballb');if(b)b.click();`,wait:2600},
 });
-for(const k of NEWGEAR){S[`gear-${k}-card`]={js:`toShop(['big','small'],'${k}');tapOffer('gear','${k}');`};S[`gear-${k}-owned`]={js:`run.gear.${k}=true;toShop(['big','small'],'bell');document.querySelector('#shopGear button[aria-label="'+GEAR.${k}.name+'"]').click();`};}
+for(const k of NEWGEAR){S[`gear-${k}-card`]={js:`toShop(['big','small'],'${k}');tapOffer('gear','${k}');`};S[`gear-${k}-owned`]={js:`run.gear.${k}=true;toShop(['big','small'],'bell');`};}   // owned gear sits on the counter's shelf (no card)
 const PALS=(process.env.PALS||'rec,night').split(',');
 const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);
 (async()=>{const css=fontCss();if(!css)console.log('note: no local fonts at '+FONTS+': fallback fonts in use, the shots do not show the real type');
