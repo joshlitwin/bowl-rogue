@@ -83,11 +83,11 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
   {const s=await shop();s("run.rack[0].pw=['spark'];run.powOffers[0]={kind:'pow',t:'spark',name:'Spark',text:POWERS.spark.text(1),cost:5,bought:false};composeOffers();showShop()");
     label(s,'pow',0,['spot',2]);ok('a second Spark dropped: the counter knows it was a second copy (the walkthrough\'s line and the card say so)',s.J("COUNTER.dupe()&&COUNTER.dupe().t==='spark'"));
     s("$('shopUndo').click()");ok('   Undo clears it',s.J("!COUNTER.dupe()"));}
-  // ---------- level-ups off in the walkthrough and in a build attempt; the cards ----------
+  // ---------- level-ups off in a build attempt, on in the walkthrough (8 December); the cards ----------
   for(const q of ['?sf=1&kit=strike','?sf=1&tutorial=1']){const s=openGame(q);await wait(400);allErrs.push(s.errs);s(DRIVE);
     s("if(!$('intro').hidden)$('introGo').click();run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99];endGame();$('winNext').click();if(!$('claw').hidden){$('claw').hidden=true;CL=null;}run.cash=99;run.rack[4]=Object.assign(newItem('twin'),{pw:['quick']});run.pinOffers=['twin','echo','glass'].map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();showShop()");
-    const r=label(s,'pin',0,['spot',4],'cancel');ok(q+': no levels, a copy on its own type reads Replace, no arrows',r.label==='Replace · $'+s.J('PINS.twin.cost')&&!s.J("!!document.querySelector('#shop .lvup')"),r);await wait(260);
-    label(s,'pin',0,['spot',4]);ok(q+':   and replaces it (level 1, the power kept)',s.J("run.rack[4].t==='twin'&&(run.rack[4].lv||1)===1&&run.rack[4].pw.join()==='quick'&&run.pinOffers[0].bought"));}
+    const r=label(s,'pin',0,['spot',4],'cancel');{const T=/tutorial/.test(q);ok(q+(T?': levels on in the walkthrough too (8 December): a copy on its own type reads Level up':': no levels, a copy on its own type reads Replace, no arrows'),T?r.label==='Level up · $'+s.J('PINS.twin.cost'):r.label==='Replace · $'+s.J('PINS.twin.cost')&&!s.J("!!document.querySelector('#shop .lvup')"),r);}await wait(260);
+    label(s,'pin',0,['spot',4]);ok(q+(/tutorial/.test(q)?':   and levels it up (L2, the power kept)':':   and replaces it (level 1, the power kept)'),s.J("run.rack[4].t==='twin'&&(run.rack[4].lv||1)==="+(/tutorial/.test(q)?2:1)+"&&run.rack[4].pw.join()==='quick'&&run.pinOffers[0].bought"));}
   {const s=await shop();
     s("ctap('pin',0)");ok('a shop pin\'s card: its name, price, rule, and "Place it, or level up your Runner (L1 → L2)."',s.J("!$('shopInfo').hidden&&/Runner/.test($('shopInfo').querySelector('h3').textContent)&&/\\$6/.test($('shopInfo').textContent)&&/Place it, or level up your Runner \\(L1 → L2\\)\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
     s("ctap('ball',0)");ok('a ball\'s card',s.J("/Big ball/.test($('shopInfo').textContent)&&/\\$6/.test($('shopInfo').textContent)"));
