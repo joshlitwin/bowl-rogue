@@ -497,7 +497,7 @@ Pick in the lab: `labs/tour-lines/` (one line at a time, Today / Plain / Spoken 
 
 ## Built 9 December
 
-Josh's picks (`picks-2026-12-09.json`), built into `labs/advancing-ten-pin/index.html`. The other 36 lines offered in the lab are unchanged until he picks them.
+Josh's picks, built into `labs/advancing-ten-pin/index.html`: the first 25 in the morning (`picks-2026-12-09.json`), the other 36 in the afternoon (`picks-2026-12-09-all.txt`, 15:39). All 61 are built.
 
 - `gamename` → "Game N · reach T": games are numbered through the run (game-start card, win card, Next, shop button, Run over, Results log); a boss game keeps its boss's name. The old names stay at `?names=bowling` (Open play, League game, Match play); the other `?names=` sets still work.
 - `goal` → "Score T in B frames to win. / A strike (every pin down) on frame 1 scores N times the points."
@@ -524,3 +524,42 @@ Josh's picks (`picks-2026-12-09.json`), built into `labs/advancing-ten-pin/index
 - `how-7` → "The same power on two pins counts once a frame. Powers that change their own pin work on both."
 - `how-8` → "Put a power on one pin twice and it gets stronger."
 - `harvest` → "Pins left standing grow. Knock the big ones down before they reach the red line."
+
+Built in the afternoon (the other 36):
+
+- `tip-strike` → "A strike (every pin down) adds 1 to Mult. On a game’s first frame it adds 3, for Mult 4."
+- `tip-mult` → "Mult bonuses stack. Last frame you had Mult N."
+- `tip-growth` → "Growth 3 means a pin triples each frame. Growth 4 means 4 times."
+- `win-note` → "You hit the target early. Each frame you didn’t need pays $1, up to $4."
+- `track` → "Your run is G games. Lose one and the run ends."
+- `ro-fit` → "Buy · $N" (a power held over a pin; a third band still reads in gold)
+- `ro-place` → "Buy · $N" (a shop pin over a bare Plain pin)
+- `ro-replace` → "Replace this pin · $N" (a ball or gear over the one you have still reads "Replace · $N")
+- `ro-replace-lv` → "Replace L2 pin · $N"
+- `ro-top` → "Already top level"
+- `ro-full` → "No room"
+- `ro-move` → "Move power · $N"
+- `ro-swap` → "Trade places"
+- `pw-quick` → "Growth +1 (2 → 3), and the pin can grow to 64, not 32."
+- `pw-quick-more` → "Put it on twice for +2, three times for +3."
+- `pw-head` → "Worth 4, not 1, each game and each time it’s set back up." (twice and three times on a pin: 8, 16)
+- `pw-spark` → "Knock this pin down the first frame it’s up for +1 Mult. Works again each time it’s set back up." (two or three on one pin: "in the first N frames it’s up"; a pin's card shows the first sentence only)
+- `pw-spark-more` → "Two Sparks on one pin means it counts for its first 2 frames." (Josh's note, in his words; the code agrees: the Spark pays once, if the pin falls before it has stood 2 frames. The two-pins half is gone from this line, so a second Spark's card now shows the `dupePow` line, as every other power's does.)
+- `pw-rent` → "Left standing while others fall: half its value in points, at least +5." (twice on a pin: "all its value … at least +10")
+- `pw-rent-more` → "Twice: its full value (10 or more). Three times: 1½ times (15 or more)."
+- `pins` → "Drop a new pin on one of yours to replace it. Powers stay."
+- `pin-runner` → "Advances two rows a frame. Is worth 4 times as much each frame (Growth 4), up to 32." (levelled: 5, 6)
+- `pin-anchor` → "Never advances. Doubles each frame it’s left standing (Growth 2), up to 32." (levelled: Triples …, Growth 3)
+- `pin-crown` → "+1 Mult on a strike, if it was in the red-line row or the row behind it." (levelled: +2, +3)
+- `lvline` → "Drop it on your NAME to level it up, or use it as a new pin." (the level in brackets, L1 → L2, is gone)
+- `dupePow` → "NAME on two pins won’t both count. Put both on one pin to make it stronger."
+- `dupePinLv` → "Two NAMEs won’t both count. Drop this on yours to level it up." (Two Crown pins)
+- `cond` → "There’s a twist this game. Tap to see it again."
+- `grow3` → "This pin triples each frame it’s left standing (Growth 3)."
+- `growN` → "This pin is worth N times as much each frame it’s left standing (Growth N)."
+- `end` → "That’s the tour. Tap anything to find out more."
+- `overOn` → "Start a new run. The tour picks up where it left off."
+- `over-stopped` → "Ended in · Game N" (games are numbered since the morning; "Ended in · Open play" at `?names=bowling`; a boss game keeps "Stopped by" and the boss's name)
+- `over-records` → "This game · Top frame · Run total", each with "New best" or "best N"
+- `over-proshop` → "Now in the shop"
+- `over-pips` → "These fill as you beat bosses, reach levels and pile up points, pins, strikes and cash."

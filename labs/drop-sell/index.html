@@ -1147,7 +1147,7 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
   <div id="overStop"></div>
   <div class="rackt" id="overRack"><div class="r pins" id="overMap"></div><div class="r kit" id="overGear"></div></div>
   <div class="info" id="overMsg" aria-live="polite"></div>
-  <div class="tray oprog" id="overProg"><span class="ttag">Pro shop</span><div id="overNew"></div></div>
+  <div class="tray oprog" id="overProg"><span class="ttag">Now in the shop</span><div id="overNew"></div></div>
   <div class="lvls" id="overTrack" role="img"></div>
   <div class="row"><button id="overLog" type="button">Results log</button><button class="main" id="again" type="button">New run</button></div>
 </div></div>
@@ -1587,8 +1587,8 @@ const NAMESETS={
   'warmup-sweeper-rolloff':['Warm-up','Sweeper','Roll-off'],
   'small-big-boss':['Small game','Big game','Boss game']
 };
-const NAMES=NAMESETS[UIQ.get('names')]||NAMESETS['open-league-match'];
-const kindName=gi=>NAMES[gi%3];
+const NAMES=NAMESETS[UIQ.get('names')==='bowling'?'open-league-match':UIQ.get('names')]||null;   // ?names=bowling: the old Open play, League game, Match play
+const kindName=gi=>NAMES?NAMES[gi%3]:'Game '+(gi+1);   // Josh's pick (tour lines, 9 December): games are numbered through the run; a boss game still shows its boss's name
 const VIEWS={rack:'Your rack',gear:'Your gear',bag:'Your bag',locker:'Locker',kit:'Your kit'};
 const VIEW=VIEWS[UIQ.get('view')]||VIEWS.rack;   // the build view's name: one line, used for its heading and the top-left button
 // how a power looks when it isn't on a pin (?power=): ring, "Collar ring" — the band as a loose collar on a round token; swatch, "Band swatch" — a flat strip of the band like a fabric tag on a dark card
@@ -1602,18 +1602,18 @@ const kindOf3=gi=>KINDS[gi%3],bossOf=gi=>gi%3===2?BOSSES[run.bosses[Math.floor(g
 // values: the headpin 5, the 2 and 3 pins 3, the rest 2 (the five-pin colours and values, so the art and pins carry over)
 const SLOTV=SPOTS.map(p=>p.v),SLOTN=['1 pin (headpin)','2 pin','3 pin','4 pin','5 pin','6 pin','7 pin','8 pin','9 pin','10 pin'],ADJ=[[1,2],[0,2,3,4],[0,1,4,5],[1,4,6,7],[1,2,3,5,7,8],[2,4,8,9],[3,7],[3,4,6,8],[4,5,7,9],[5,8]];
 // Growth in words, verb first, as the Plain card says it: Doubles / Triples / Is worth N times as much, each ball it stands
-const growW=(n,when='each frame it stands')=>n===2?'Doubles '+when:n===3?'Triples '+when:`Is worth ${n} times as much ${when}`;
+const growW=(n,when='each frame it’s left standing')=>n===2?'Doubles '+when:n===3?'Triples '+when:`Is worth ${n} times as much ${when}`;
 const PINS={
   slow:{gone:1,name:'Slow pin',cost:4,text:()=>'Advances only every 2nd frame. Still grows every frame, up to 64.'},
   spark:{gone:1,name:'Spark pin',cost:5,text:()=>'Knocked down on its first frame: +1 Mult. Each game, and each time it comes back, it has a new first frame.'},
   shield:{gone:1,name:'Shield pin',cost:5,text:()=>'Stands through 1 hit. When it does: it scores 3 times its value, and +1 Mult. Refills each game and when it comes back.'},
-  plain:{name:'Plain pin',text:()=>'Doubles each frame it stands (Growth 2), up to 32.'},
-  runner:{tier:'c',name:'Runner pin',cost:6,text:(l=1)=>`Advances two rows a frame. Growth ${3+l}, up to 32.`},
+  plain:{name:'Plain pin',text:()=>'Doubles each frame it’s left standing (Growth 2), up to 32.'},
+  runner:{tier:'c',name:'Runner pin',cost:6,text:(l=1)=>`Advances two rows a frame. Is worth ${3+l} times as much each frame (Growth ${3+l}), up to 32.`},
   anchor:{tier:'u',name:'Anchor pin',cost:5,text:(l=1)=>({slip:`Holds its row two frames, then advances one. ${growW(1+l)} (Growth ${1+l}), up to 32.`,slow:`Never advances. ${growW(1+l,'every second frame')} (Growth ${1+l}), up to 32.`,limit:`Never advances. ${growW(1+l)} (Growth ${1+l}), up to 32. Three to a rack.`})[amode()]||`Never advances. ${growW(1+l)} (Growth ${1+l}), up to 32.`},   // Growth in words, as the Plain card (tour pass)
   glass:{tier:'u',name:'Glass pin',cost:6,text:(l=1)=>`Growth ${2+l}, up to 81. Falls if any pin touches it.`},
   bomb:{gone:1,name:'Bomb pin',cost:6,text:()=>'When it falls, pins next to it fall too and count 1½ times their value.'},
   huddle:{tier:'c',name:'Huddle pin',cost:4,text:(l=1)=>`Fallen pins come back around it. When it and 3 or more pins next to it fall: +${l} Mult.`},
-  crown:{tier:'u',name:'Crown pin',cost:7,text:(l=1)=>`On a strike, if it stood on the red-line row or the one behind it: +${l} Mult.`},
+  crown:{tier:'u',name:'Crown pin',cost:7,text:(l=1)=>`+${l} Mult on a strike, if it was in the red-line row or the row behind it.`},
   rent:{gone:1,name:'Rent pin',cost:4,text:()=>`Left standing when pins fall: +half its value in points, at least +${TUNE.rentMin}. Never grows. Crossing the red line costs nothing.`},
   crowd:{tier:'c',name:'Crowd pin',cost:5,text:(l=1)=>`Left standing when pins fall: +${l>2?'1½ points':'1 point'} per other standing pin, up to +${6+3*(l-1)}.`},
   toll:{gone:1,name:'Fare pin',cost:4,text:()=>'Knocked down on the red-line row: +$1. All Fares together: up to $3 a game.'},
@@ -1645,14 +1645,14 @@ const PINS={
 };
 // powers go in a pin's three slots; text(n) is what n of them do together. c: the band's light and dark colour on the pin's neck
 const POWERS={
-  quick:{s:n=>`Growth +${n}`,name:'Quick growth',cost:4,c:['#5ed67a','#23803c'],text:(n,b=2,cap=32)=>`Growth +${n} (${b} → ${b+n})${cap>64?'':', and it can grow to 64, not 32'}.`,more:'Twice on a pin: Growth +2. Three times: +3.'},
-  head:{s:n=>`comes back at ${2**(n+1)}`,name:'Head start',cost:5,c:['#6aa8f0','#2a5a9a'],text:n=>`Starts each game and comes back worth ${2**(n+1)}, not 1.`,more:'Twice on a pin: 8. Three times: 16.'},
-  spark:{s:n=>n>1?`+1 Mult within ${n} frames`:'+1 Mult on first frame',name:'Spark',cost:5,c:['#ff9a3a','#b8541a'],text:n=>n>1?`+1 Mult if this pin falls within its first ${n} frames. Each time it comes back, its ${n} frames start again.`:'+1 Mult if this pin falls on its first frame. Each time it comes back, it has a new first frame.',more:'Twice on a pin: its first 2 frames. On two pins: only one counts each frame.'},   // the payoff first (tour pass, 5 December)
+  quick:{s:n=>`Growth +${n}`,name:'Quick growth',cost:4,c:['#5ed67a','#23803c'],text:(n,b=2,cap=32)=>`Growth +${n} (${b} → ${b+n})${cap>64?'':', and the pin can grow to 64, not 32'}.`,more:'Put it on twice for +2, three times for +3.'},
+  head:{s:n=>`comes back at ${2**(n+1)}`,name:'Head start',cost:5,c:['#6aa8f0','#2a5a9a'],text:n=>`Worth ${2**(n+1)}, not 1, each game and each time it’s set back up.`,more:'Twice on a pin: 8. Three times: 16.'},
+  spark:{s:n=>n>1?`+1 Mult within ${n} frames`:'+1 Mult on first frame',name:'Spark',cost:5,c:['#ff9a3a','#b8541a'],text:n=>n>1?`Knock this pin down in the first ${n} frames it’s up for +1 Mult. Works again each time it’s set back up.`:'Knock this pin down the first frame it’s up for +1 Mult. Works again each time it’s set back up.',more:'Two Sparks on one pin means it counts for its first 2 frames.'},   // the payoff first (tour pass, 5 December)
   lantern:{s:n=>'neighbours Growth +1',name:'Lantern',cost:5,c:['#ffe85a','#c09a18'],text:n=>`While it stands, pins ${(n>1?'within '+(n>2?'2 spaces':'1½ spaces'):'next to it')} get Growth +1 (2 → 3).`,more:'More on a pin: reaches further. Two Lanterns reaching one pin: Growth +2.'},
   slow:{s:n=>n>=3?'never advances':`advances every ${['','2nd','3rd'][n]} frame`,name:'Slow',cost:3,c:['#4cc4c8','#1f7a80'],text:n=>n>=3?'Never advances. Still grows every frame.':`Advances only every ${['','2nd','3rd'][n]} frame. Still grows every frame.`,more:'Twice on a pin: every 3rd frame. Three times: never.'},
   shield:{s:n=>`stands through ${n} hit${n>1?'s':''}`,name:'Shield',cost:4,c:['#f0f4fa','#8e98aa'],text:n=>`Stands through ${n} hit${n>1?'s':''}. When it does: it scores 3 times its value, and +1 Mult. Refills each game and when it comes back.`,more:'Twice on a pin: 2 hits. Three times: 3.'},
   bomb:{s:n=>['','knocks neighbours down','wider','widest'][Math.min(3,n)],name:'Bomb',cost:5,c:['#4a4a56','#16161c'],text:n=>`When it falls, pins ${(n>1?'within '+(n>2?'2 spaces':'1½ spaces'):'next to it')} fall too and count 1½ times their value.`,more:'More on a pin: reaches further.'},
-  rent:{s:n=>`standing: +${['','½','all','1½×'][Math.min(3,n)]} its value`,name:'Rent',cost:4,c:['#b48aee','#5a2f8a'],text:n=>`Left standing when pins fall: +${['','half','all','1½ times'][Math.min(3,n)]} its value in points, at least +${TUNE.rentMin*Math.min(3,n)}.`,more:`Twice on a pin: all of it, at least +${2*TUNE.rentMin}. Three times: 1½ times, at least +${3*TUNE.rentMin}.`},
+  rent:{s:n=>`standing: +${['','½','all','1½×'][Math.min(3,n)]} its value`,name:'Rent',cost:4,c:['#b48aee','#5a2f8a'],text:n=>`Left standing while others fall: ${['','half','all','1½ times'][Math.min(3,n)]} its value in points, at least +${TUNE.rentMin*Math.min(3,n)}.`,more:`Twice: its full value (${2*TUNE.rentMin} or more). Three times: 1½ times (${3*TUNE.rentMin} or more).`},
   toll:{s:n=>`$${Math.min(3,n)} on red-line row`,name:'Fare',cost:3,c:['#ff86aa','#b8406a'],text:n=>`Knocked down on the red-line row: +$${Math.min(3,n)}. All Fares together: up to $3 a game.`,more:'Twice on a pin: $2. Three times: $3.'},
   tap:{lab:1,s:n=>`stands, ${untN(n)}+ fall: +1 Mult`,name:'Untouched',cost:5,c:['#f08ad8','#9a3a84'],text:n=>`Left standing when ${untN(n)} or more pins fall: +1 Mult.`,more:'Twice on a pin: 4 or more. Three times: 3 or more.'},
   pull:{s:n=>'falls: neighbours back 2 rows',name:'Pull back',cost:4,c:['#e0a870','#8a5a2a'],text:n=>`When it falls, standing pins ${(n>1?'within '+(n>2?'2 spaces':'1½ spaces'):'next to it')} go back two rows.`,more:'More on a pin: reaches further.'}
@@ -2291,8 +2291,8 @@ function ballCard(){const el=$('laneInfo'),other=run.ball==='house'?run.hook:'ho
 function howItems(all){const R=run&&run.rack||[],cnt={};
   for(const it of R){cnt['pin:'+it.t]=(cnt['pin:'+it.t]||0)+1;for(const k of pwOf(it))cnt['pow:'+k]=(cnt['pow:'+k]||0)+1;}
   const two=Object.entries(cnt).some(([k,n])=>n>1&&k!=='pin:plain'),fx=ADV.STRIKEX+TUNE.freshX;   // tour pass, 5 December: one idea an item, the formula first, the four shared Mult sentences
-  const out=['A ball scores its <b>points</b> × its <b>Mult</b>.','<b>Points</b>: what the fallen pins are worth, plus points your pins and powers add.',`<b>Mult</b> starts at 1. Knock every pin down for a strike: Mult +${ADV.STRIKEX-1}.`,`On a game’s first frame, +${fx-1} instead: Mult ${fx}.`,'Every +Mult adds on: a strike and +1 Mult make Mult 3.'];
-  if(all||two)out.push('Two of the same pin: only your best one counts each frame.','A power on two pins: only one counts each frame. Powers that change their own pin work on both.','Twice on a pin, a power gets stronger.');   // 5 December re-test: two Head starts both counting seemed to break the rule; it is about what adds to a ball
+  const out=['A ball scores its <b>points</b> × its <b>Mult</b>.','<b>Points</b> are what you knock down, plus extras from your pins and powers.',`<b>Mult</b> starts at 1. A strike (every pin down) adds ${ADV.STRIKEX-1}.`,`A strike on a game’s first frame adds ${fx-1}, so Mult ${fx}.`,'Every +Mult adds up. A strike and +1 Mult make Mult 3.'];
+  if(all||two)out.push('Two of the same pin don’t both count, only your best.','The same power on two pins counts once a frame. Powers that change their own pin work on both.','Put a power on one pin twice and it gets stronger.');   // 5 December re-test: two Head starts both counting seemed to break the rule; it is about what adds to a ball
   return out.map(s=>s.replace(/(\+\d+|Mult) (?=[\dM])/g,'$1\u00a0').replace(/ (?=×\d)/g,'\u00a0'));}
 let HELP=false;
 const toastEl0=()=>document.getElementById('toast');
@@ -2323,7 +2323,7 @@ $('board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c|
   if(f.balls.length){const sc=f.sc??f.balls.reduce((a,b)=>a+b,0),x=f.marks.includes('X'),n=f.marks[0]==='X'?'every pin':f.marks[0]==='-'?'no pins':plural(+f.marks[0],'pin');
     g.toast='x';toastEl0().className='toast';toastEl0().innerHTML=cardHtml({strike:x,score:sc,pts:f.pt||0,m:f.m,notes:f.nt,cost:f.cs||0,swept:f.sw||0},`Frame ${i+1} · ${n}`);g.toastT=1.5;g.toastHold=true;return;}
   if(c.classList.contains('fresh')){ruleToast(c.dataset.x,freshLine(true),true);return;}
-  ruleToast(`Frame ${i+1}`,'Each box is one frame: the pins its ball knocks down, or X for a strike.',true);});
+  ruleToast(`Frame ${i+1}`,'Each box shows how many pins fell that frame. X is a strike.',true);});
 $('goal').addEventListener('click',e=>{if(e.target.closest('button')||!g)return;peekOff();const t=total(),left=Math.max(0,ballsLeftMax()-g.frames.filter(f=>f.balls.length).length);
   ruleToast(`${t} / ${run.target}`,t>=run.target?'Target reached.':`Reach ${run.target} to win. ${plural(left,'frame')} left.`,true);});
 function ballCardOff(){scoreHelpOff();if(!BCARD)return;BCARD=false;const el=$('laneInfo');el.hidden=true;el.innerHTML='';el.className='pinfo callout lanepeek';$('hand').setAttribute('aria-expanded','false');}
@@ -2521,7 +2521,7 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
   if(p.toll>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Fare</span></span><i class="cs">${Array.from({length:p.toll},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.toll}</b></div>`;t+=200+p.toll*60;}
   h+=`<div class="trow sum rv flash" data-at="${t}"><span class="tl">Paid</span><b>+$${tot}</b></div>`;
   const P=$('winPay');P.innerHTML=h;P.setAttribute('aria-label',`+$${p.base} for the win, +$${p.extra} for frames left${p.toll?`, +$${p.toll} fare`:''}`);
-  {const nt=$('winNote'),show=p.left>0&&!tipSeen('earlyend');nt.hidden=!show;if(show){nt.innerHTML=nz('Target reached, so the game ends here. Each frame left pays $1, up to $4.');tipMark('earlyend');}}
+  {const nt=$('winNote'),show=p.left>0&&!tipSeen('earlyend');nt.hidden=!show;if(show){nt.innerHTML=nz('You hit the target early. Each frame you didn’t need pays $1, up to $4.');tipMark('earlyend');}}
   // the cash chip steps up a dollar at a time once the total lands
   const ch=$('winCash'),c0=run.cash,tc=t+150;   // from the new total: counting up from the old one read as $0 earned while the top bar already showed the new cash (playtest round 3)
   ch.textContent='$'+run.cash;ch.dataset.count=run.cash;ch.dataset.from=c0;ch.dataset.pre='$';ch.dataset.cat=tc;ch.dataset.dur=Math.max(1,(tot-1)*40);ch.dataset.bump=Array.from({length:tot},(_,i)=>tc+i*40).join(',');
@@ -2784,7 +2784,7 @@ function showOver(){const E=run.end,first=!E.shown,box=$('over').firstElementChi
   // what stopped it: the boss (tap: its rule), or the game's name when it was not a boss game
   {const k=E.boss,S=$('overStop');
     S.innerHTML=k?`<button type="button" class="bossb now wide rv${E.won?' beat':''}" data-at="1100" aria-label="${BOSSES[k].name}: ${BOSSUI[k].rule}">${bossImg(k,'big')}<span>${E.won?BOSSES[k].name+' beaten':`<span class="lb">Stopped by</span>${BOSSES[k].name}`}</span><p>${BOSSUI[k].rule}</p></button>`
-      :`<div class="bossb now wide rv" data-at="1100"><span><span class="lb">Stopped by</span>${kindName(run.game)}</span></div>`;
+      :`<div class="bossb now wide rv" data-at="1100"><span><span class="lb">Ended in</span>${kindName(run.game)}</span></div>`;
     const bt=S.querySelector('button');if(bt)bt.addEventListener('click',()=>bt.classList.toggle('open'));}
   // the rack in pin order (1 pin first), then the ball and gear
   const R=$('overRack');R.className='rackt rv';R.dataset.at=1300;
@@ -2793,7 +2793,7 @@ function showOver(){const E=run.end,first=!E.shown,box=$('over').firstElementChi
   // records (this run's figure, the best under it; a new best is lit), or what the tapped piece does
   const m=$('overMsg'),pr=E.prog,any=osel!==null||!!ogsel||!!oprog;m.className='info rv';m.dataset.at=1500;m.hidden=!any&&!pr;
   m.innerHTML=osel!==null?pinInfo(osel):ogsel?gearInfo(ogsel):oprog==='next'?pipInfo(pr):oprog==='more'?`<div><h3>Also new<small>${nz(pr.fresh.length)} pieces</small></h3><p>${pr.fresh.slice(3).map(pieceName).join(' · ')}</p></div>`:oprog?pieceInfo(oprog)
-    :pr?`<div class="recs" id="overRec" role="img" aria-label="Game ${pr.this.game}, best ${recOf(PROG,run.len||4).game}. Best ball ${pr.this.ball}, best ${recOf(PROG,run.len||4).ball}. Run total ${pr.this.run}, best ${recOf(PROG,run.len||4).run}.">${[['game','Game'],['ball','Ball'],['run','Run']].map(([k,l])=>`<span class="${pr.nb[k]?'new':''}"><i class="lb">${l}</i><b>${pr.this[k]}</b><em>${pr.nb[k]?'Best':nz('best '+pr.was[k])}</em></span>`).join('')}</div>`:'';
+    :pr?`<div class="recs" id="overRec" role="img" aria-label="This game ${pr.this.game}, best ${recOf(PROG,run.len||4).game}. Top frame ${pr.this.ball}, best ${recOf(PROG,run.len||4).ball}. Run total ${pr.this.run}, best ${recOf(PROG,run.len||4).run}.">${[['game','This game'],['ball','Top frame'],['run','Run total']].map(([k,l])=>`<span class="${pr.nb[k]?'new':''}"><i class="lb">${l}</i><b>${pr.this[k]}</b><em>${pr.nb[k]?'New best':nz('best '+pr.was[k])}</em></span>`).join('')}</div>`:'';
   overProg(pr);const P=$('overProg');if(osel!==null||ogsel)P.hidden=true;P.classList.add('rv');P.dataset.at=1600;
   const T=$('overTrack');T.className='lvls rv';T.dataset.at=1700;T.hidden=any;   // a readout can run to several lines: the pips make room for it
   if(E.won)egTrack(T,TARGETS.length,null);else egTrack(T,null,run.game);
@@ -2818,7 +2818,7 @@ function pieceInfo(key){const [kind,k]=key.split(':'),tag=['Pin','Power','Ball',
   return `${kind==='pin'?pinPic(newItem(k),36):pieceImg([kind,k])}<div><h3>${short(pieceName([kind,k]))}<small>${tag}</small></h3><p>${rich(text)}</p></div>`;}
 // what this run's pips came from
 function pipInfo(pr){const NM={met:'Boss met',beat:'Boss beaten',lv:'New level',win:'Run won',pts:'Points',pins:'Pins down',strikes:'Strikes',cash:'Cash'},g=Object.keys(pr.got);
-  return `<div><h3>Next piece<small>${pr.have} of ${pr.need}</small></h3><p>${g.length?g.map(k=>`${NM[k]} <b>+${pr.got[k]}</b>`).join(' · '):'Bosses, levels and your lifetime points, pins, strikes and cash fill these.'}</p></div>`;}
+  return `<div><h3>Next piece<small>${pr.have} of ${pr.need}</small></h3><p>${g.length?g.map(k=>`${NM[k]} <b>+${pr.got[k]}</b>`).join(' · '):'These fill as you beat bosses, reach levels and pile up points, pins, strikes and cash.'}</p></div>`;}
 $('again').addEventListener('click',newRun);
 
 // ---------- shop and rack ----------
@@ -3363,7 +3363,7 @@ function ringArt(k,z){z=z==24?24:28;const id=z+k;if(RINGU[id])return RINGU[id];c
 const counterPin=(t,pw)=>{pw=(pw||[]).slice(0,3);const k=t==='plain'?'p5':t,sp=bigPin(40,k,pw,{slots:pw.length>0});return picOf(sp,'c40'+k+'|'+pw.join());};   // the plain pin is 'p5' to bigPin, as kindOf says
 const counterBall=k=>{const id='cb'+k;if(PICU[id])return PICU[id];const c=mk(21,21);c.getContext('2d').drawImage(BALLART.get(BALLS[k]?k:'house',10),0,0);return PICU[id]=c.toDataURL();};
 const short=n=>n.replace(' pin','');
-const rich=s=>s.replace(/(\+\d+ (?:more )?Mult|×2 Mult|Growth \+?\d+(?: \(\d+ → \d+\))?|\+\$\d+)/g,'<b>$1</b>');   // the numbers a rule turns on: a Mult add, a Growth, money
+const rich=s=>s.replace(/(\+\d+ (?:more )?Mult|×2 Mult|Growth \+?\d+(?: \(\d+ → \d+\))?|\+\$\d+)/g,m=>'<b>'+m.replace(/^Growth /,'Growth\u00a0')+'</b>');   // (9 December: “Growth 2” keeps its number on the line; the Plain pin's card broke it at 360 px)   // the numbers a rule turns on: a Mult add, a Growth, money
 function randLayout(not){const ids=Object.keys(LAYOUTS).filter(k=>k!==run.layout&&!(not||[]).includes(k));return ids[Math.floor(rng()*ids.length)];}
 const pickOut=a=>a.splice(Math.floor(rng()*a.length),1)[0];
 // Pin families lab (?pins=new): its run carries run.fam; only then are the new pins sold, and each pin offer draws a tier first (common 60%, uncommon 30%, rare 10%)
@@ -3664,7 +3664,7 @@ const slots=it=>`<span class="slots">${[0,1,2].map(j=>{const k=pwOf(it)[j];retur
 const TIMES=n=>n===2?'twice':n+' times';   // copies of a power on one pin, in the words of its card (“Twice on a pin”): “Spark ×2” read as double power (playtest, 5 December)
 // on a pin's card, each power's first line only (tour pass, 5 December: three powers made three paragraphs); its band, tapped, has the rest. The trailing
 // sentences cut are the ones about when it resets or a cap across pins. A Shield, Bomb or Fare pin carrying its own power keeps the whole line (it is the pin's only line)
-const pwLine1=t=>t.split(/(?<=\.) (?=(?:Each time it comes back|Each game|Refills|Still grows|All \w+ together))/)[0];
+const pwLine1=t=>t.split(/(?<=\.) (?=(?:Each time it comes back|Works again each time|Each game|Refills|Still grows|All \w+ together))/)[0];
 const pwText2=it=>[...new Set(pwOf(it))].map(k=>{const t=POWERS[k].text(pwTotal(it,k),((PT[it.t]||{}).gx||2)+(LVGROW[it.t]?LVL(it)-1:0),(PT[it.t]||{}).cap||32);
   return `<span class="pl pl-${k}"><b>${POWERS[k].name}${pwCount(it,k)>1?', '+TIMES(pwCount(it,k)):''}${pwSame(it,k)?' + the pin':''}:</b> ${pwSame(it,k)?t:pwLine1(t)}</span>`;}).join('<br>');   // the line says what the pin does in all: its powers and, where the type adds to them, the type
 // an offer's rule, read from the rules now (an offer saved in an older shop keeps its card, not its old wording)
@@ -3900,7 +3900,7 @@ function readout(t,held){RO.className='';
   if(!t&&!held){HEAD.classList.remove('held');return;}
   HEAD.classList.add('held');
   if(t){SIGN.hidden=true;LBL.hidden=false;
-    if(t.full||t.bad==='top'){LB.vb.textContent=t.full?'Full':'Top level';LB.sep.textContent='';LB.pr.textContent='';RO.classList.add('full');return;}
+    if(t.full||t.bad==='top'){LB.vb.textContent=t.full?'No room':'Already top level';LB.sep.textContent='';LB.pr.textContent='';RO.classList.add('full');return;}
     LB.vb.textContent=t.verb;LB.sep.textContent=t.price==null?'':' · ';LB.pr.textContent=t.price==null?'':t.price;LB.pr.className=t.bad?'poor':'';
     if(t.gold&&!t.bad)RO.classList.add('gold');return;}
   LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=held;}
@@ -4010,16 +4010,16 @@ function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
   if(s.kind==='spot'){const it=run.rack[s.i];
     if(d.k==='pin'){const o=run.pinOffers[d.i];t.c=o.cost;t.price='$'+o.cost;
       if(lvTarget(o,it)){t.verb='Level up';t.gold=true;}
-      else if(LVQ_()&&it.t===o.t){t.verb='Top level';t.bad='top';}
-      else t.verb=it.t==='plain'&&!pwOf(it).length?'Place':LVL(it)>1?'Replace L'+LVL(it):'Replace';}   // Josh, 8 December: the readout warns that a levelled pin loses its level
-    else if(d.k==='rack'){t.verb='Swap';t.price=null;t.c=0;}
-    else{const full=pwOf(it).length>=3,c=d.k==='pow'?run.powOffers[d.i].cost:moveCost();t.c=c;t.price='$'+c;t.verb=d.k==='pow'?'Fit':'Move';
+      else if(LVQ_()&&it.t===o.t){t.verb='Already top level';t.bad='top';}
+      else t.verb=it.t==='plain'&&!pwOf(it).length?'Buy':LVL(it)>1?'Replace L'+LVL(it)+' pin':'Replace this pin';}   // tour lines, 9 December (Josh's picks): Place and Fit read Buy, as balls and gear do   // Josh, 8 December: the readout warns that a levelled pin loses its level
+    else if(d.k==='rack'){t.verb='Trade places';t.price=null;t.c=0;}
+    else{const full=pwOf(it).length>=3,c=d.k==='pow'?run.powOffers[d.i].cost:moveCost();t.c=c;t.price='$'+c;t.verb=d.k==='pow'?'Buy':'Move power';
       if(full){t.full=true;t.bad='full';}else if(pwOf(it).length===2)t.gold=true;}}
   else if(s.kind==='slot'){const o=offerOf(d);t.c=o.cost;t.price='$'+o.cost;t.slot=s.slot;
     if(d.k==='ball'){t.verb=run.hook?'Replace':'Buy';if(run.hook&&run.hook!==o.t)t.price+=' +$'+ballBack(run.hook);}   // the ball on the hook pays back half its price
     else t.verb=gearRepl(o.t)?'Replace':'Buy';}
   if(!t.bad&&t.c>0&&run.cash<t.c)t.bad='cash';
-  t.label=t.full?'Full':t.bad==='top'?'Top level':t.price==null?t.verb:t.verb+' · '+t.price;return t;}
+  t.label=t.full?'No room':t.bad==='top'?'Already top level':t.price==null?t.verb:t.verb+' · '+t.price;return t;}
 function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performance.now();d.px=e.clientX-OX;d.py=e.clientY-OY;
   if(!d.on){if(Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;lift();}
   else if(d.lifted){const f=follow(d.px,d.py);put(f.x,f.y);}
@@ -4187,7 +4187,7 @@ const moveCost=()=>1+(run.moves||0),sellVal=k=>Math.ceil(POWERS[k].cost/2);
 const lvUp=t=>LVQ_()&&run.rack.some(it=>it.t===t&&LVL(it)<3);
 const lvTarget=(o,it)=>!!o&&o.kind==='pin'&&!!it&&LVQ_()&&it.t===o.t&&LVL(it)<3;   // a rack pin the picked (or dragged) shop pin would level up
 // round 5 (Josh: "This says 'copy of your Target'… but it is not a copy"): the shop pin levels yours up; the line names the levels
-const lvLine=t=>{const ls=[...new Set(run.rack.filter(it=>it.t===t&&LVL(it)<3).map(LVL))].sort();return `Place it, or level up your ${short(PINS[t].name)} (${ls.map(l=>'L'+l+' → L'+(l+1)).join(' or ')}).`;};   // 6 December (Josh): "Levels up your Target" read as if it had to; it can also go on another spot
+const lvLine=t=>`Drop it on your ${short(PINS[t].name)} to level it up, or use it as a new pin.`;   // tour lines, 9 December (Josh's pick; was “Place it, or level up your Runner (L1 → L2).”)   // 6 December (Josh): "Levels up your Target" read as if it had to; it can also go on another spot
 const copyFor=i=>{const it=run.rack[i];return it&&LVQ_()&&LVL(it)<3?run.offers.find(o=>o.kind==='pin'&&!o.bought&&o.t===it.t)||null:null;};   // the shop's copy of this pin, if it has one: Level up on the pin's card   // Level up lab: this pin would level one on the rack   // the spot a bought pin would replace, waiting on Replace
 // ---------- the shop's rules as plain verbs (the Pro shop counter, 8 December; docs/design/shop-final/PORT.md step 2) ----------
 // Each does one thing: it checks it can, takes the one-step Undo snapshot, changes the run and keeps the stats, the Results log's line (run.seen),
@@ -4304,7 +4304,7 @@ document.addEventListener('pointerdown',e=>{if(!$('ladder').hidden&&e.target.id!
 $('title').setAttribute('role','button');
 function peekOff(){ballCardOff();if(!PEEK)return;PEEK=null;const el=$('laneInfo');el.hidden=true;el.innerHTML='';}
 
-function logText(){const sg=v=>(v>0?'+':'')+v;let t='Temperance Lanes log. Anchor trials (?anchor=, shown in the kit column as Anchor slip, slow or limit): slip holds its row two balls then advances one; slow never advances but doubles every second ball; limit never advances and stops being offered at three. Lab pieces (switched off: '+([...LABOFF].join(' ')||'none')+'): Bumper pin (was Pegged pin: only the ball knocks it down; each pin that bounces off it +1×, up to +2×; Peg), Kingpin (knocked down alone: + the standing pins’ value, up to 40; Kin), Untouched power p (was Tap: left standing while 5 or more pins fall, 4 with two, 3 with three: that ball +1×; two count a ball at most), Reactive ball (pins it hits fly out 20° wider; the ball is knocked back harder, so fewer strikes on a full rack), Drop ball (pins it hits drop where they stand; stops after four), Live wood (pins topple each other more easily: ×0.7 the hit, bouncier), Dead wood (×1.6 the hit, much less bounce, pins slide half as far), Wedges (three holds a game: a held pin doesn’t advance that ball), Front line (clear 2+ front-row pins without a strike: ×2), Split pick (just two pins down with a gap between: ×2). Lab multipliers add to the ball’s ×. Text audit (5 December): notes read “+N Mult”; Mult has no stop since round 5 (5 December): every +Mult adds (it stopped at 6 before, and Open roof is retired); one of each pin and each power counts on a ball (the one that adds most); Harvest bell no longer cancels Lane bell, Strike night or the first-ball bonus; Bomb and Pull back reach 1, 1½, 2 spaces; Kingpin’s payout is points before Mult; no Gutter fine on a gutter ball a Gutter pin fell on; gear shown as Row sweep (frontline, was Front line), Close strike (front, was Full front), Gap pair (split, was Split pick), Heavy pins (deadwood, was Dead wood), Light pins (livewood, was Live wood). Pin refresh (4 December): Huddle (Hud) also pays +1× when it falls with 3 pins next to it (late 4 December; it was +1× a neighbour, up to +2×); Sleeper (Sle) pays +1× per ball it stood that knocked pins down, up to +3×, and no longer makes a strike; Mirror (Mir) matches the best pin next to it after each ball instead of copying powers; Gutter pin (Gut) falls on a gutter ball and its standing neighbours score their full value; Fuse (Fus) doubles the standing pins only after a ball that knocked pins down (crossing stays free). Next button (hold): shows where the standing pins will be next ball and what they will be worth if this ball misses them; the next column is 1 when it was looked at before that ball. Game conditions: every small and big game after the first has one, shown in the shop before it (Strike night: a strike scores ×3; Fresh wood: pins come back worth 2; Late harvest: balls 8 to 10 score double; Soft line: a break-through costs half; Warm start: pins grow ×3 for the first three balls); the condition column names it. Prize counter: after each boss you beat (not the last), a claw machine shows three prizes (a pin, a power, a ball or gear; no power when every pin holds three; dearer pieces likelier); one is taken free, one shake per case swaps all three; the shop column lists the case, any shake and the prize taken. Shop: a power can be moved to another pin ($1, then $1 more each move in a run) or sold for half its price; the shop column lists moves and sales. '+({4:'Four',6:'Six',8:'Eight'})[TARGETS.length/3]+' levels of '+NAMES.join(', ')+' (small, big, boss); ten balls a game at most, ending as soon as the target is reached ($1 per ball left, up to $4). One board per game that never resets. After each ball, pins left standing advance one row toward you and double in value (1, 2, 4, 8, 16); pins that fell come back worth 1 at the back, as far back as they fit. A pin that would advance past the red line breaks through: it costs its value and comes back at the back. A strike (every pin on the board) is worth '+ADV.STRIKEX+'x. Growth: '+ADV.GROW+'. Powers: each pin has three slots; a pin shows them as letters in brackets, e.g. 0:3=8[qqh] (q Quick growth, h Head start, k Spark, l Lantern, w Slow, d Shield, b Bomb, r Rent, t Fare, u Pull back). No pin grows past '+ADV.CAP+'. Rows before the line: '+(ADV.LASTK+1)+' (Short line boss: 4). Bosses, one per level, drawn each run from fifteen (level 1 from Rising tentacle, Pin quota, Flat rate, Cold lane, Gutter fine, Low ceiling, One side; no repeats): Gutter fine (a ball that knocks nothing down costs 20), Pickpocket (after each ball the most valuable standing pin drops to 1), Early close (the game ends after ball 7), Low ceiling (no ball scores more than ×3), Steep toll (a break-through costs three times its value), Single count (pins score only their own value: no bonus points from types or powers), Shuffle (after each ball the standing pins swap places), One side (one side of the approach is closed), Short line (the line one row closer), Sweep bar (after ball 5: every standing pin swept off for nothing), Bolted rack (a pin hit by another pin falls only to a very hard hit), Rising tentacle (a post that rises at the back of a middle column and advances each ball; it stops the ball), Pin quota (a ball that knocks down fewer than 3 pins scores nothing), Flat rate (multipliers count half: x2 is x1.5), Cold lane (no pin grows faster than x3). Crowd pays +1 per other standing pin, up to +6, and only one Crowd pays a ball; Rent (since 4 December) pays half its pin’s value a copy, at least +5 a copy, two Rent pins a ball at most; a Shield save adds +1× to the ball and scores three times the pin’s value; pins a Bomb fells score half again (late 4 December; it was twice); Head start returns at 4, 8, 16; Quick growth lets a pin grow to 64; Pull back (u): when it falls, standing pins next to it go back two rows (late 4 December; it was one); new pins: Target (Tar: the first pin the ball knocks down, +1×), Landslide (Lan: falls with 5 or more others, +1×), Fading (Fad: falls, +1×, six times, then plain), Savings (Sav: +$1 a hit ball it stands through, $2 a game), Trophy reworked (+1× per 4 strikes this run, up to +5×); at most two Sparks count on one ball. Rent and Crowd pay only on a ball that knocks pins down. Your ten pins keep their type: Slow, Spark, Shield, Runner, Anchor, Glass, Bomb, Huddle, Crown, Rent, Crowd, Fare; the board lists a type by its first three letters after the value. Rack lists your ten by starting spot 1 to 10. Ball used: the house ball, or the one on the hook (Big, Small: size; Plastic: weight; Reactive, Drop: what a pin it hits does). A ball only changes the hit. A ball bought or won while one is on the hook replaces it and pays back half its price (the shop column lists it). Five pieces were balls until 29 November and are gear since, listed in the gear column: Rush (was Rush ball: pins advance two rows a ball; a pin that advanced grows twice, one that did not advance grows once), Brake (was Brake ball: a button, once a game, pressed before the throw; pins grow but do not advance on that ball, and the triggers column shows Brake), Deep net (was Toll ball: from 29 November evening, the first three break-throughs a game cost nothing, the dearest first, and the triggers column shows Deep net; replaces Catch net), Short strike (was Sweep ball, then Back row pass: a ball that leaves only back-row pins standing counts as a strike), Seed (was Seed ball: on the first two strikes of a game, no returning pin is worth less than 2, Rebound included; the triggers column shows Seed). Their counts in the pieces table carry on under the new names. Both ball-shelf slots draw evenly from the open balls. Positions are px from lane centre (lane edges -120/+120). Board lists each pin as column:row=value, columns -3..3 are half a pin spacing apart (34.5 px), row 0 is the back. Hot is how many pins stood on the front row (they break through unless knocked down). Moved is how far the line changed from the previous ball (start + aim + half the bend). Timing is ms early (-) or late (+); drift is how far the ball was pushed off the drawn line. Runs are listed newest first. Open is how many pieces of the shop track were open (all: the whole shop; 0: the starter shop of 5 powers and 3 pins). Tips lists the first-time tips that fired since the previous ball (advten-tips flags: throw, advance, redline, broke, strike, early, shop, pick, pw:<power>, onlane, fx:<power>, boss:<boss>, bossgo:<boss>; tips-again when they were reset).\n';
+function logText(){const sg=v=>(v>0?'+':'')+v;let t='Temperance Lanes log. Anchor trials (?anchor=, shown in the kit column as Anchor slip, slow or limit): slip holds its row two balls then advances one; slow never advances but doubles every second ball; limit never advances and stops being offered at three. Lab pieces (switched off: '+([...LABOFF].join(' ')||'none')+'): Bumper pin (was Pegged pin: only the ball knocks it down; each pin that bounces off it +1×, up to +2×; Peg), Kingpin (knocked down alone: + the standing pins’ value, up to 40; Kin), Untouched power p (was Tap: left standing while 5 or more pins fall, 4 with two, 3 with three: that ball +1×; two count a ball at most), Reactive ball (pins it hits fly out 20° wider; the ball is knocked back harder, so fewer strikes on a full rack), Drop ball (pins it hits drop where they stand; stops after four), Live wood (pins topple each other more easily: ×0.7 the hit, bouncier), Dead wood (×1.6 the hit, much less bounce, pins slide half as far), Wedges (three holds a game: a held pin doesn’t advance that ball), Front line (clear 2+ front-row pins without a strike: ×2), Split pick (just two pins down with a gap between: ×2). Lab multipliers add to the ball’s ×. Text audit (5 December): notes read “+N Mult”; Mult has no stop since round 5 (5 December): every +Mult adds (it stopped at 6 before, and Open roof is retired); one of each pin and each power counts on a ball (the one that adds most); Harvest bell no longer cancels Lane bell, Strike night or the first-ball bonus; Bomb and Pull back reach 1, 1½, 2 spaces; Kingpin’s payout is points before Mult; no Gutter fine on a gutter ball a Gutter pin fell on; gear shown as Row sweep (frontline, was Front line), Close strike (front, was Full front), Gap pair (split, was Split pick), Heavy pins (deadwood, was Dead wood), Light pins (livewood, was Live wood). Pin refresh (4 December): Huddle (Hud) also pays +1× when it falls with 3 pins next to it (late 4 December; it was +1× a neighbour, up to +2×); Sleeper (Sle) pays +1× per ball it stood that knocked pins down, up to +3×, and no longer makes a strike; Mirror (Mir) matches the best pin next to it after each ball instead of copying powers; Gutter pin (Gut) falls on a gutter ball and its standing neighbours score their full value; Fuse (Fus) doubles the standing pins only after a ball that knocked pins down (crossing stays free). Next button (hold): shows where the standing pins will be next ball and what they will be worth if this ball misses them; the next column is 1 when it was looked at before that ball. Game conditions: every small and big game after the first has one, shown in the shop before it (Strike night: a strike scores ×3; Fresh wood: pins come back worth 2; Late harvest: balls 8 to 10 score double; Soft line: a break-through costs half; Warm start: pins grow ×3 for the first three balls); the condition column names it. Prize counter: after each boss you beat (not the last), a claw machine shows three prizes (a pin, a power, a ball or gear; no power when every pin holds three; dearer pieces likelier); one is taken free, one shake per case swaps all three; the shop column lists the case, any shake and the prize taken. Shop: a power can be moved to another pin ($1, then $1 more each move in a run) or sold for half its price; the shop column lists moves and sales. '+({4:'Four',6:'Six',8:'Eight'})[TARGETS.length/3]+' levels of '+(NAMES?NAMES.join(', ')+' (small, big, boss)':'three games (small, big, boss), named Game 1, Game 2 and on through the run')+'; ten balls a game at most, ending as soon as the target is reached ($1 per ball left, up to $4). One board per game that never resets. After each ball, pins left standing advance one row toward you and double in value (1, 2, 4, 8, 16); pins that fell come back worth 1 at the back, as far back as they fit. A pin that would advance past the red line breaks through: it costs its value and comes back at the back. A strike (every pin on the board) is worth '+ADV.STRIKEX+'x. Growth: '+ADV.GROW+'. Powers: each pin has three slots; a pin shows them as letters in brackets, e.g. 0:3=8[qqh] (q Quick growth, h Head start, k Spark, l Lantern, w Slow, d Shield, b Bomb, r Rent, t Fare, u Pull back). No pin grows past '+ADV.CAP+'. Rows before the line: '+(ADV.LASTK+1)+' (Short line boss: 4). Bosses, one per level, drawn each run from fifteen (level 1 from Rising tentacle, Pin quota, Flat rate, Cold lane, Gutter fine, Low ceiling, One side; no repeats): Gutter fine (a ball that knocks nothing down costs 20), Pickpocket (after each ball the most valuable standing pin drops to 1), Early close (the game ends after ball 7), Low ceiling (no ball scores more than ×3), Steep toll (a break-through costs three times its value), Single count (pins score only their own value: no bonus points from types or powers), Shuffle (after each ball the standing pins swap places), One side (one side of the approach is closed), Short line (the line one row closer), Sweep bar (after ball 5: every standing pin swept off for nothing), Bolted rack (a pin hit by another pin falls only to a very hard hit), Rising tentacle (a post that rises at the back of a middle column and advances each ball; it stops the ball), Pin quota (a ball that knocks down fewer than 3 pins scores nothing), Flat rate (multipliers count half: x2 is x1.5), Cold lane (no pin grows faster than x3). Crowd pays +1 per other standing pin, up to +6, and only one Crowd pays a ball; Rent (since 4 December) pays half its pin’s value a copy, at least +5 a copy, two Rent pins a ball at most; a Shield save adds +1× to the ball and scores three times the pin’s value; pins a Bomb fells score half again (late 4 December; it was twice); Head start returns at 4, 8, 16; Quick growth lets a pin grow to 64; Pull back (u): when it falls, standing pins next to it go back two rows (late 4 December; it was one); new pins: Target (Tar: the first pin the ball knocks down, +1×), Landslide (Lan: falls with 5 or more others, +1×), Fading (Fad: falls, +1×, six times, then plain), Savings (Sav: +$1 a hit ball it stands through, $2 a game), Trophy reworked (+1× per 4 strikes this run, up to +5×); at most two Sparks count on one ball. Rent and Crowd pay only on a ball that knocks pins down. Your ten pins keep their type: Slow, Spark, Shield, Runner, Anchor, Glass, Bomb, Huddle, Crown, Rent, Crowd, Fare; the board lists a type by its first three letters after the value. Rack lists your ten by starting spot 1 to 10. Ball used: the house ball, or the one on the hook (Big, Small: size; Plastic: weight; Reactive, Drop: what a pin it hits does). A ball only changes the hit. A ball bought or won while one is on the hook replaces it and pays back half its price (the shop column lists it). Five pieces were balls until 29 November and are gear since, listed in the gear column: Rush (was Rush ball: pins advance two rows a ball; a pin that advanced grows twice, one that did not advance grows once), Brake (was Brake ball: a button, once a game, pressed before the throw; pins grow but do not advance on that ball, and the triggers column shows Brake), Deep net (was Toll ball: from 29 November evening, the first three break-throughs a game cost nothing, the dearest first, and the triggers column shows Deep net; replaces Catch net), Short strike (was Sweep ball, then Back row pass: a ball that leaves only back-row pins standing counts as a strike), Seed (was Seed ball: on the first two strikes of a game, no returning pin is worth less than 2, Rebound included; the triggers column shows Seed). Their counts in the pieces table carry on under the new names. Both ball-shelf slots draw evenly from the open balls. Positions are px from lane centre (lane edges -120/+120). Board lists each pin as column:row=value, columns -3..3 are half a pin spacing apart (34.5 px), row 0 is the back. Hot is how many pins stood on the front row (they break through unless knocked down). Moved is how far the line changed from the previous ball (start + aim + half the bend). Timing is ms early (-) or late (+); drift is how far the ball was pushed off the drawn line. Runs are listed newest first. Open is how many pieces of the shop track were open (all: the whole shop; 0: the starter shop of 5 powers and 3 pins). Tips lists the first-time tips that fired since the previous ball (advten-tips flags: throw, advance, redline, broke, strike, early, shop, pick, pw:<power>, onlane, fx:<power>, boss:<boss>, bossgo:<boss>; tips-again when they were reset).\n';
   t+='run,game,target,ball,ball_used,start,aim,bend,moved,timing_ms,drift_px,setup_seconds,board_value,hot,pins_down,value_down,clean_pins,mult,score,triggers,broke_through,cost,swept,net,result,board_before,board_after,boss,cash,your_ten,gear,shop_before_game,open,tips,next,condition,kit\n';
   // newest run first (balls in order within a run), so a paste cut short keeps the latest runs
   const runs=[];LOG.forEach(r=>{const l=runs.length&&runs[runs.length-1];if(l&&l[0].run===r.run)l.push(r);else runs.push([r]);});
@@ -5465,7 +5465,7 @@ function scoreSpot(o,cm){const R=(lookOf(o)||o).dispR;return cm.id==='lane'&&R?{
 function tipsResolve(fell,left,st,r){if(TIPS.off)return;
   if(r&&r.strike&&!TIPS.seen.strike){TIPS.seen.strike=1;tipsSave();}   // a player who has already struck has seen what a strike is: the strike line never comes after one
   const now=p=>st.kept.find(q=>q.item===p.item),was=p=>left.find(q=>q.item===p.item);
-  if(st.kept.length&&moment('advance',{slow:3,dur:0,aim:1,line:'Standing pins advance and double.',
+  if(st.kept.length&&moment('advance',{slow:3,dur:0,aim:1,line:'Standing pins advance and double in value.',
     start(){for(const p of st.kept){const o=was(p);if(o)p.v0=o.v;}},
     tick(){const S=g.step;if(!S)return;const u=S.t/.35;for(const p of S.pins)if(p.v0!==undefined)p.show=u<.6?p.v0:undefined;},
     end(){for(const p of g.pins){delete p.show;delete p.v0;}},draw:drawTipAdvance}))return;
@@ -5474,7 +5474,7 @@ function tipsResolve(fell,left,st,r){if(TIPS.off)return;
     start(){$('tot').classList.add('tipneg');},end(){$('tot').classList.remove('tipneg');}}))return;
   // each piece's first effect: the lane effects (fxRoll, fxScore, fxAdvance) show it this time as every time; the moment only records that it has been seen
   // (fx:<piece> in the Results log) and keeps this ball to one moment. g.fxBall: the kinds shown on this ball
-  if(r&&r.notes.filter(n=>/ \+\d+ (more )?Mult$/.test(n)).length>=2&&moment('mult',{dur:0,line:'Every +Mult adds on: that frame made Mult '+r.m+'.'}))return;   // the first ball where two or more things add to Mult (8 December: the card no longer lists them; since Tally on the lane each pops over its source) (in the tour too: the shop's fit step no longer says the sum)
+  if(r&&r.notes.filter(n=>/ \+\d+ (more )?Mult$/.test(n)).length>=2&&moment('mult',{dur:0,line:'Mult bonuses stack. Last frame you had Mult\u00a0'+r.m+'.'}))return;   // the first ball where two or more things add to Mult (8 December: the card no longer lists them; since Tally on the lane each pops over its source) (in the tour too: the shop's fit step no longer says the sum)
   {const k=(g.fxBall||[]).find(k=>!tipSeen('fx:'+k));if(k)moment('fx:'+k,{dur:.6});}}
 function drawTipAdvance(o,cm){const S=g.step;if(!S)return;const u=S.t/.35,lane=cm.id==='lane';
   for(const p of S.pins){const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y),ty=lane?Y-24:Y-19;
@@ -5486,9 +5486,9 @@ function drawTipBroke(o,cm){const S=g.step;if(!S)return;const T=TIP,ps=T.pins,la
 // --- moment at aim: front row warning (a ghost of the pin slides past the red line; its value flies off the score), twice ---
 function tipsAim(){if(TIP&&TIP.aim)tipEnd();if(TIPS.off||!tipSeen('advance'))return;
   const front=g.pins.filter(p=>p.k===LK()&&!p.stand&&!p.broke).sort((a,b)=>b.v-a.v);
-  if(front.length&&moment('redline',{dur:0,pin:front[0],line:'A pin that crosses the red line costs you its value.',draw:drawTipRed}))return;
+  if(front.length&&moment('redline',{dur:0,pin:front[0],line:'A pin that crosses the red line costs points equal to its value.',draw:drawTipRed}))return;
   if(g.frame>=2&&moment('strike',{dur:0,line:strikeTip()}))return;
-  if(!coachOn()&&growPlain()&&g.pins.some(p=>!p.down&&!p.broke&&growthOf(p,g.pins)>2)&&moment('growth',{dur:0,line:'Growth 3: a pin triples each frame it stands. Growth 4: 4 times.'}))return;
+  if(!coachOn()&&growPlain()&&g.pins.some(p=>!p.down&&!p.broke&&growthOf(p,g.pins)>2)&&moment('growth',{dur:0,line:'Growth\u00a03 means a pin triples each frame. Growth\u00a04 means 4 times.'}))return;
   if(g.frame>=1)tipsOnLane();}   // "Tap a pin" in game 1: three of five new players had found it on their own before it came in game 2   // two of five new players never learned what a strike is worth
 function drawTipRed(o,cm,t){const p=TIP.pin,u=(t%1.6)/1.6,ly=LINEY(),lane=cm.id==='lane';
   if(Math.floor(t*5)%2===0)for(let x=G.L;x<=G.R;x+=6){const a=cm.proj(x,ly),b=cm.proj(Math.min(G.R,x+4),ly);plotLine(c,Math.round(a.X),Math.round(a.Y)-1,Math.round(b.X),Math.round(b.Y)-1,'#ff6a52');plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,'#ff6a52');}
@@ -5667,36 +5667,36 @@ const COACHV={
   // (a ball scores its points times its Mult; Mult starts at 1, a strike adds 1; on ball 1 a strike adds 2 more; every +Mult adds on)
   // Tour round 4 (5 December, late; docs/design/tutorial/tour-round4.md): the first-ball strike in the same Mult words everywhere: a strike is Mult +1;
   // on a game's first ball, +3 instead: Mult 4 (the goal, the strike step, the card step, ball 1's box card, How a ball scores and the strike lane tip)
-  goal:'Reach T within B frames to win.\nA strike (every pin down) on frame 1 scores N times its points.',   // 8 December: no "Mult" before the card step teaches it (rated 3 by a new player)   // two ideas, a line each (the X×4 box is lit with the goal)
-  advance:'Pins left standing advance a row and double.',   // shown at aim, once the advance has played and the pins are still
-  rednum:'This pin crosses the red line next frame. Knock it down, or its value comes off your score.',   // lit on that pin only
-  rednum2:'These pins cross the red line next frame. Knock them down, or their values come off your score.',   // two or more: lit on each
-  peekclose:'Powers you buy go in these three boxes. Tap the lane to close.',
-  strikeX:'That X is a strike: every pin down. Mult +1: it scored double its points.',
-  strike1:'That X is a strike on frame 1: Mult +3 instead of +1. It scored 4 times its points.',
-  strikeN:'That X is a strike: every pin down. Its Mult was N: it scored N times its points.',
-  cardS:'A ball scores its points times its Mult. Mult starts at 1; a strike: +1, or +3 on frame 1.',   // with a ghost tap on the card's corner (it opens How a ball scores)
-  cardSX:'A ball scores its points times its Mult. Mult starts at 1; this strike: +1 (+3 on frame 1).',
-  cardN:'A ball scores its points times its Mult. Each +Mult pops on the lane where it came from.',   // 6 December: Tally on the lane (the card has no list)
-  track:'This is your run: G games. Lose one and the run ends.',
+  goal:'Score T in B frames to win.\nA strike (every pin down) on frame 1 scores N times the points.',   // 8 December: no "Mult" before the card step teaches it (rated 3 by a new player)   // two ideas, a line each (the X×4 box is lit with the goal)
+  advance:'Pins left standing advance a row and double in value.',   // shown at aim, once the advance has played and the pins are still
+  rednum:'This pin crosses the red line next frame. Knock it down, or lose points equal to its value.',   // lit on that pin only
+  rednum2:'These pins cross the red line next frame. Knock them down, or lose points equal to their value.',   // two or more: lit on each
+  peekclose:'A pin holds up to three powers. Tap the lane to close.',
+  strikeX:'That X is a strike. Every pin went down, so it scored double (added 1 to your Mult).',
+  strike1:'That X is a strike on your first frame. It scored 4 times the points (added 3 to your Mult).',   // "That ball scored" ran to 21 words (the cap is 20),
+  strikeN:'That X is a strike. Its Mult was N, so the ball scored N times the points.',
+  cardS:'Each ball scores points times Mult. Mult starts at 1. Strikes add 1, or 3 on frame 1.',   // with a ghost tap on the card's corner (it opens How a ball scores)
+  cardSX:'A ball scores its points times Mult. Mult starts at 1, and this strike added 1.',
+  cardN:'Each ball scores points times Mult. Anything that adds Mult flashes on the lane.',   // 6 December: Tally on the lane (the card has no list)
+  track:'Your run is G games. Lose one and the run ends.',
   pows:'Drag a power onto one of your pins.',   // the counter (8 December): one drag step; the drop buys it
   fit:'Tap the pin it goes on to buy it.',   // (the old second step, no longer shown)   // the Mult sum waits for the ball where two +Mult add on (the mult lane tip)
-  pins:'A new pin replaces one of yours and keeps its powers.',
-  cond:'This game has a twist. Tap it to read it again.',
+  pins:'Drop a new pin on one of yours to replace it. Powers stay.',
+  cond:'There’s a twist this game. Tap to see it again.',
   bosses:'The run’s NUM bosses. Tap one to see its rule.',
   claw:'A free prize. Tap one, then Grab.',
   over:'Start a new run from here.',
-  overOn:'Start a new run from here. The tour carries on in it.',   // 8 December: a tour lost before its first shop goes on into the next run
-  harvest:'Pins that stood pay more. Knock the big ones down before they reach the red line.',   // 8 December: how a game is won (4 of 5 new players lost game 1)
+  overOn:'Start a new run. The tour picks up where it left off.',   // 8 December: a tour lost before its first shop goes on into the next run
+  harvest:'Pins left standing grow. Knock the big ones down before they reach the red line.',   // 8 December: how a game is won (4 of 5 new players lost game 1)
   pace:'You need about N a frame from here. Go for the biggest numbers.',   // shown once, in game 1, when behind
-  end:'That’s the tour. Tap anything to read what it does.',
-  fresh:'A strike on frame 1: PARTS, so Mult N.',   // ball 1's box, tapped
+  end:'That’s the tour. Tap anything to find out more.',
+  fresh:'A strike on this frame makes Mult N.',   // ball 1's box, tapped (9 December: no PARTS; freshLine's sum still picks freshN when the box shows another Mult)
   freshN:'A strike on frame 1 makes Mult N.',
-  grow3:'This pin triples each frame it stands (Growth 3).',
-  growN:'This pin is worth N times as much each frame it stands (Growth N).',
-  dupePow:'NAME on two pins: only one counts each frame. Twice on a pin, it gets stronger.',
+  grow3:'This pin triples each frame it’s left standing (Growth 3).',
+  growN:'This pin is worth N times as much each frame it’s left standing (Growth N).',
+  dupePow:'NAME on two pins won’t both count. Put both on one pin to make it stronger.',
   dupePin:'Only your best NAME counts each frame.',
-  dupePinLv:'Only your best NAME counts each frame. Put this on yours to level it up.'};
+  dupePinLv:'Two NAMEs won’t both count. Drop this on yours to level it up.'};
 for(const k in COACHV)COACHV[k]=COACHV[k].replace(/(\+\d+|Growth|Mult|ball|frame) (?=[\dMN])/g,'$1\u00a0').replace(/ (?=×[\dN])/g,'\u00a0');   // and “make ×3” keeps its ×3   // “+1 Mult”, “Growth 2”, “Mult 6” never break across lines
 const firstX=()=>g.frames.findIndex(f=>f.marks[0]==='X'),boxR=i=>{const c=$('board').children[i];return c?elR(c):null;},   // the game's first strike so far (-1: none), a ball's box
   freshBox=()=>document.querySelector('#board .cell.fresh'),freshN=()=>{const b=freshBox(),m=b&&/×(\d+)/.exec(b.dataset.x||'');return m?+m[1]:4;},
@@ -5720,15 +5720,15 @@ function cardLine(){const f=g&&lastF(),nt=f&&f.nt&&f.nt.length,taught=!!CO&&CO.l
 function strikeLine(){const i=firstX(),m=i>=0?g.frames[i].m:2;return i===0&&m===4?COACHV.strike1:m===2?COACHV.strikeX:COACHV.strikeN.replace(/N/g,m);}
 function growPin(){if(!growPlain())return null;let b=null,bn=2;for(const p of coachStanding()){if(!(p.b>=1))continue;const n=growthOf(p,g.pins);if(n>bn){bn=n;b=p;}}return b?{p:b,n:bn}:null;}   // the standing pin with the most Growth, if above 2
 // the same line on the piece's own card, in the shop and at the prize counter, whenever the tour isn't saying it (skipped, over, or said once already)
-const dupeNote=(o,more)=>!!o&&(o.kind==='pin'||o.kind==='pow')&&dupeOf(o)&&!(coachOn()&&!CO.log.includes('dupe'))&&!(more&&o.kind==='pow'&&/only one counts/.test(POWERS[o.t].more||''))?dupeLine(o):'';   // more: the card shows the power's second line, which for Spark already says it
+const dupeNote=(o,more)=>!!o&&(o.kind==='pin'||o.kind==='pow')&&dupeOf(o)&&!(coachOn()&&!CO.log.includes('dupe'))?dupeLine(o):'';   // (9 December: Spark's second line no longer says the two-pins rule, so its card shows this too)
 const clawDupe=()=>onSheet('claw')&&!!run.claw&&!!run.claw.took&&!run.claw.placed&&!$('clawDeck').hidden&&dupeOf(run.claw.took);   // a won pin or power that would be a second copy, waiting for its spot
 function dupeOf(o){if(!o||!ONEOF[o.kind]||!ONEOF[o.kind].includes(o.t))return false;return o.kind==='pow'?run.rack.some(it=>pwOf(it).includes(o.t)):run.rack.some(it=>it.t===o.t);}   // a second copy of a one-of-each piece
 const multKeys=it=>(MULTPIN.includes(it.t)?['pin:'+it.t]:[]).concat(pwOf(it).filter(k=>MULTPOW.includes(k)).map(k=>'pow:'+k));
 function multNew(o){if(!o||!(o.kind==='pin'?MULTPIN:o.kind==='pow'?MULTPOW:[]).includes(o.t))return false;const k=o.kind+':'+o.t;return run.rack.some(it=>multKeys(it).some(x=>x!==k));}   // a +Mult piece while you own a different one
 // the strike lane tip, for players who skip the tour (it used to say +3 Mult on ball 1: it is +2 more)
-const strikeTip=()=>{const x=ADV.STRIKEX,n=x+TUNE.freshX;return`Knock every pin down for a strike: Mult\u00a0+${x-1}. On a game’s first frame, +${n-1} instead: Mult\u00a0${n}.`;};   // round 4: the same Mult words as the tour
+const strikeTip=()=>{const x=ADV.STRIKEX,n=x+TUNE.freshX;return`A strike (every pin down) adds ${x-1} to Mult. On a game’s first frame it adds ${n-1}, for Mult\u00a0${n}.`;};   // round 4: the same Mult words as the tour
 const pin1=nm=>/ pin$/.test(nm)?nm:nm+' pin';   // a pin's name, once (Crown pin)
-function dupeLine(o){if(!o)return COACHV.dupePin.replace('NAME','Crown pin');return o.kind==='pow'?COACHV.dupePow.replace('NAME',POWERS[o.t].name):(LVQ_()?COACHV.dupePinLv:COACHV.dupePin).replace('NAME',pin1(PINS[o.t].name));}
+function dupeLine(o){if(!o)return COACHV.dupePin.replace('NAME','Crown pin');return o.kind==='pow'?COACHV.dupePow.replace('NAME',POWERS[o.t].name):LVQ_()?COACHV.dupePinLv.replace('NAMEs',pin1(PINS[o.t].name)+'s'):COACHV.dupePin.replace('NAME',pin1(PINS[o.t].name));}   // dupePinLv: the plural (Two Crown pins)
 const COACH=[
   // Revised 29 November (late) after five new-player playtests (docs/playtests/2026-11-29-walkthrough.md): the board's whole loop taught on ball 2;
   // run structure on the win card's level track; no money-only steps; steps that point at something to read let the tap through (tapit).

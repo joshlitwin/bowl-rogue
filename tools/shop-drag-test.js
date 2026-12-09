@@ -32,7 +32,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
       const c=await S(p);
       // a pin dragged onto a plain rack pin: in hand, faint rings, the readout; the drop buys it
       let mid={};let z=await pinAt(p,2);await drag(p,await offer(p,'huddle'),z.f,async()=>{mid=await MID(p);});
-      ok(`${tag}: dragging a shop pin: it is in hand, the rack's faint rings show, the readout says "Place · $4" over the plain pin`,mid.held&&mid.hold&&mid.tgt===2&&mid.label==='Place · $4',mid);
+      ok(`${tag}: dragging a shop pin: it is in hand, the rack's faint rings show, the readout says "Buy · $4" over the plain pin`,mid.held&&mid.hold&&mid.tgt===2&&mid.label==='Buy · $4',mid);
       let s=await S(p);ok(`${tag}:   dropped: bought at once ($4), the piece settled, Undo lit`,s.cash===c.cash-4&&!s.held&&s.undo&&await p.evaluate(()=>run.rack[2].t==='huddle'),s);
       if(SHOTS)await p.screenshot({path:path.join(SHOTS,tag+'-drop-pin.png')});
       // dropped off the rack: back home
@@ -42,11 +42,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
       ok(`${tag}: the Runner copy over the Runner: "Level up · $6" in gold, its faint ring gold; the drop levels it`,mid.label==='Level up · $6'&&mid.gold&&mid.hold.lv.join()==='4'&&s.cash===c.cash-10&&await p.evaluate(()=>run.rack[4].lv===2),[mid,s]);
       // a power dropped on a pin: Fit, bought
       z=await pinAt(p,6,true);await drag(p,await offer(p,'slow'),z.f,async()=>{mid=await MID(p);});s=await S(p);
-      ok(`${tag}: a power dropped on a pin: "Fit · $3", bought onto that pin`,mid.label==='Fit · $3'&&s.cash===c.cash-13&&await p.evaluate(()=>pwOf(run.rack[6]).join()==='slow'),[mid,s]);
+      ok(`${tag}: a power dropped on a pin: "Buy · $3", bought onto that pin`,mid.label==='Buy · $3'&&s.cash===c.cash-13&&await p.evaluate(()=>pwOf(run.rack[6]).join()==='slow'),[mid,s]);
       if(SHOTS)await p.screenshot({path:path.join(SHOTS,tag+'-drop-power.png')});
       // onto a full pin: Full, nothing bought
       await p.evaluate(()=>{run.rack[7].pw=['quick','quick','quick'];showShop();});z=await pinAt(p,7,true);
-      await drag(p,await offer(p,'lantern'),z.f,async()=>{mid=await MID(p);});s=await S(p);ok(`${tag}: a power over a full pin: "Full", let go: back home, nothing bought`,mid.label==='Full'&&s.cash===c.cash-13,[mid,s]);
+      await drag(p,await offer(p,'lantern'),z.f,async()=>{mid=await MID(p);});s=await S(p);ok(`${tag}: a power over a full pin: "No room", let go: back home, nothing bought`,mid.label==='No room'&&s.cash===c.cash-13,[mid,s]);
       // a tap only reads
       await p.mouse.click(...await offer(p,'bomb'));await wait(150);s=await S(p);ok(`${tag}: a tap on a power opens its card, nothing bought`,s.card&&s.card.k==='pow'&&/Bomb/.test(s.txt)&&s.cash===c.cash-13,s);
       z=await pinAt(p,9);await p.mouse.click(z.x,z.y);await wait(200);s=await S(p);
@@ -54,7 +54,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
       // a rack pin's drag swaps spots
       const before=await p.evaluate(()=>[run.rack[4].t,run.rack[3].t]);z=await pinAt(p,3);const a=await pinAt(p,4);
       await drag(p,[a.x,a.y],z.f,async()=>{mid=await MID(p);});const after=await p.evaluate(()=>[run.rack[4].t,run.rack[3].t]);s=await S(p);
-      ok(`${tag}: dragging a rack pin onto another swaps them ("Swap", free)`,mid.label==='Swap'&&after[0]===before[1]&&after[1]===before[0]&&s.cash===c.cash-13,[before,after,mid]);
+      ok(`${tag}: dragging a rack pin onto another swaps them ("Trade places", free)`,mid.label==='Trade places'&&after[0]===before[1]&&after[1]===before[0]&&s.cash===c.cash-13,[before,after,mid]);
       await p.close();}
     {const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:true,isMobile:true});p.on('pageerror',e=>errs.push(String(e)));await p.evaluateOnNewDocument(SEED);await p.goto(PAGE,{waitUntil:'load'});await wait(500);await p.evaluate(SETUP);await wait(400);
       const a=await offer(p,'lantern'),z=(await pinAt(p,2,true)).f,c=await S(p);await p.touchscreen.touchStart(a[0],a[1]);for(let k=1;k<=10;k++){await p.touchscreen.touchMove(a[0]+(z[0]-a[0])*k/10,a[1]+(z[1]-a[1])*k/10);await wait(30);}await p.touchscreen.touchEnd();await wait(400);

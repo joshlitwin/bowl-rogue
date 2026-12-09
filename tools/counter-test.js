@@ -1,5 +1,5 @@
 // The Pro shop counter in the game (docs/design/shop-final/PORT.md, section 6): every shop verb with its money, per-piece counts, Results log
-// line and save; the readout for each kind of drop (Place, Replace, Replace L2, Level up, Top level, Fit, Full, Swap, Move, Buy, Replace
+// line and save; the readout for each kind of drop (Buy, Replace this pin, Replace L2 pin, Level up, Already top level, Buy for a power, No room, Trade places, Move power, Buy, Replace
 // with the ball's refund, gear pairs); a drop lands on the pin under the finger, and the top bar says where a piece can go when it is over nothing
 // (Josh's drop-lab picks, 9 December); Sell on a power's card (a tapped ring: its rule and Sell +$N, kept through a relayout); the gear beside
 // the balls and no Sell chute; the faint rings; level-ups off in the walkthrough and a build attempt; Undo (run and counts, one step, gone
@@ -32,8 +32,8 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
     ok('no page errors (opening)',!s.errs.length,s.errs);}
   // ---------- the readout for every kind of drop (nothing bought: each drag is cancelled) ----------
   {const s=await shop();const R=(...a)=>label(s,...a);const c=k=>s.J(`(${k})`);
-    const cases=[['Place (bare plain pin)',['pin',1,['spot',2]],'Place · $4'],['Replace L2 (a levelled pin loses its level)',['pin',1,['spot',1]],'Replace L2 · $4'],['Replace (a pin with powers)',['pin',1,['spot',4]],'Replace · $4'],
-      ['Level up (a copy of your Runner)',['pin',0,['spot',4]],'Level up · $6'],['Fit',['pow',0,['spot',2]],'Fit · $5'],['Fit a third band (gold)',['pow',0,['spot',4]],'Fit · $5'],['Swap',['rack',8,['spot',2]],'Swap'],
+    const cases=[['Buy (bare plain pin)',['pin',1,['spot',2]],'Buy · $4'],['Replace L2 (a levelled pin loses its level)',['pin',1,['spot',1]],'Replace L2 pin · $4'],['Replace this pin (a pin with powers)',['pin',1,['spot',4]],'Replace this pin · $4'],
+      ['Level up (a copy of your Runner)',['pin',0,['spot',4]],'Level up · $6'],['Buy (a power)',['pow',0,['spot',2]],'Buy · $5'],['Buy a third band (gold)',['pow',0,['spot',4]],'Buy · $5'],['Trade places',['rack',8,['spot',2]],'Trade places'],
       ['Buy a ball',['ball',0,['deck']],'Buy · $6'],['Buy gear',['gear',0,['deck']],'Buy · $5']];
     for(const [nm,a,want] of cases){const r=R(...a,'cancel');ok('readout: '+nm+': "'+want+'"',r.label===want,r);await wait(260);}
     let r=R('pin',0,['spot',4],'cancel');ok('   Level up reads gold, and its spot is the gold ring (hold.lv)',/gold/.test(r.cls)&&r.hold&&r.hold.lv.includes(4)&&!r.hold.lv.includes(2),r);await wait(260);
@@ -43,17 +43,17 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
     r=R('ball',0,null,'cancel');ok('   a ball there: "Drop it on your rack"',r.label==='Drop it on your rack',r);await wait(260);
     r=R('rack',8,['xy',s.J("COUNTER.at('scene').l")+20,s.J("COUNTER.at('scene').t")+20],'cancel');ok('   your own pin there: "Drop it on another pin"',r.label==='Drop it on another pin',r);await wait(260);
     {const a=s.J("COUNTER.at('spot',4)");r=R('pin',0,['xy',Math.round(a.l+a.w/2),a.t+a.h+36],'cancel');
-      ok('a drop lands on the pin under the finger: the Runner with the finger 36 px under the 5 pin\'s foot ("aiming low", the old way) is over the headpin, not the 5 pin',s.J("__sf.spots().length>0")&&r.label!=='Level up · $6'&&r.label==='Replace · $6',r);await wait(260);
+      ok('a drop lands on the pin under the finger: the Runner with the finger 36 px under the 5 pin\'s foot ("aiming low", the old way) is over the headpin, not the 5 pin',s.J("__sf.spots().length>0")&&r.label!=='Level up · $6'&&r.label==='Replace this pin · $6',r);await wait(260);
       r=R('pin',0,['xy',Math.round(a.l+a.w/2),a.t+a.h-4],'cancel');ok('   the finger on the 5 pin\'s foot: Level up there',r.label==='Level up · $6',r);await wait(260);
       r=R('pin',0,['xy',Math.round(a.l+a.w/2),a.t+8],'cancel');ok('   the finger on its head: Level up there too',r.label==='Level up · $6',r);await wait(260);}
-    s("run.rack[4].pw.push('spark');showShop()");r=R('pow',0,['spot',4],'cancel');ok('a full pin: "Full", no faint ring under it',r.label==='Full'&&/full/.test(r.cls)&&!r.hold.ok.includes(4),r);await wait(260);
-    s("run.rack[4].pw.pop();run.rack[4].lv=3;showShop()");r=R('pin',0,['spot',4],'cancel');ok('a copy of a pin already at level 3: "Top level", no ring under it (hold.top), and no arrows',r.label==='Top level'&&r.hold.top.includes(4)&&!r.hold.lv.includes(4)&&!s.J("!!document.querySelector('#shop .lvup')"),r);await wait(260);
-    s("run.rack[4].lv=1;run.cash=3;showShop()");r=R('pin',1,['spot',2],'cancel');ok('too little cash: the price struck through in the readout',r.label==='Place · $4'&&s.J(`!!$('scLabel').querySelector('.poor')`),r);await wait(260);
+    s("run.rack[4].pw.push('spark');showShop()");r=R('pow',0,['spot',4],'cancel');ok('a full pin: "No room", no faint ring under it',r.label==='No room'&&/full/.test(r.cls)&&!r.hold.ok.includes(4),r);await wait(260);
+    s("run.rack[4].pw.pop();run.rack[4].lv=3;showShop()");r=R('pin',0,['spot',4],'cancel');ok('a copy of a pin already at level 3: "Already top level", no ring under it (hold.top), and no arrows',r.label==='Already top level'&&r.hold.top.includes(4)&&!r.hold.lv.includes(4)&&!s.J("!!document.querySelector('#shop .lvup')"),r);await wait(260);
+    s("run.rack[4].lv=1;run.cash=3;showShop()");r=R('pin',1,['spot',2],'cancel');ok('too little cash: the price struck through in the readout',r.label==='Buy · $4'&&s.J(`!!$('scLabel').querySelector('.poor')`),r);await wait(260);
     s("run.cash=25;shopBuyBall(0);showShop()");r=R('ball',1,['deck'],'cancel');ok('a ball over the one on the hook says its refund: "Replace · $5 +$3"',r.label==='Replace · $5 +$3',r);await wait(260);
     s("run.gear.net=true;run.gearOffer={kind:'gear',t:'deepnet',name:GEAR.deepnet.name,text:GEAR.deepnet.text,cost:GEAR.deepnet.cost,bought:false};composeOffers();showShop()");
     r=R('gear',0,['deck'],'cancel');ok('Deep net over your Catch net: "Replace"',r.label==='Replace · $'+s.J('GEAR.deepnet.cost'),r);await wait(260);
     s("ctap('rack',4)");ok('a tapped rack pin opens its card with its powers as rings',s.J(`!$('shopInfo').hidden&&$('shopInfo').querySelectorAll('.pc[data-k="ring"]').length===2`));
-    r=R('ring',0,['spot',2],'cancel');ok('a ring dragged from the card: "Move · $1"',r.label==='Move · $1',r);await wait(300);
+    r=R('ring',0,['spot',2],'cancel');ok('a ring dragged from the card: "Move power · $1"',r.label==='Move power · $1',r);await wait(300);
     ok('no Sell chute on the counter',s.J("!$('shopSell')&&!document.querySelector('#shop .case')"));
     s("ctap('rack',4)");ok('a rack pin\'s card: its powers by name, and no Sell until a ring is tapped',s.J("/Quick growth · Head start/.test($('shopInfo').querySelector('.rinfo').textContent)&&!$('shopInfo').querySelector('.rsell')"),s.J("$('shopInfo').textContent"));
     s("ctap('ring',1)");ok('   a tapped ring: its name, its rule, and "Sell +$"+half its price beside them',s.J("/^Head start /.test($('shopInfo').querySelector('.rinfo').textContent)&&$('shopInfo').querySelector('.rsell').textContent==='Sell +$'+sellVal('head')&&$('shopInfo').querySelector('.rings .pc.on').dataset.j==='1'"),s.J("$('shopInfo').textContent"));
@@ -103,10 +103,10 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
   // ---------- level-ups off in a build attempt, on in the walkthrough (8 December); the cards ----------
   for(const q of ['?sf=1&kit=strike','?sf=1&tutorial=1']){const s=openGame(q);await wait(400);allErrs.push(s.errs);s(DRIVE);
     s("if(!$('intro').hidden)$('introGo').click();run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99];endGame();$('winNext').click();if(!$('claw').hidden){$('claw').hidden=true;CL=null;}run.cash=99;run.rack[4]=Object.assign(newItem('twin'),{pw:['quick']});run.pinOffers=['twin','echo','glass'].map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();showShop()");
-    const r=label(s,'pin',0,['spot',4],'cancel');{const T=/tutorial/.test(q);ok(q+(T?': levels on in the walkthrough too (8 December): a copy on its own type reads Level up':': no levels, a copy on its own type reads Replace, no arrows'),T?r.label==='Level up · $'+s.J('PINS.twin.cost'):r.label==='Replace · $'+s.J('PINS.twin.cost')&&!s.J("!!document.querySelector('#shop .lvup')"),r);}await wait(260);
+    const r=label(s,'pin',0,['spot',4],'cancel');{const T=/tutorial/.test(q);ok(q+(T?': levels on in the walkthrough too (8 December): a copy on its own type reads Level up':': no levels, a copy on its own type reads Replace this pin, no arrows'),T?r.label==='Level up · $'+s.J('PINS.twin.cost'):r.label==='Replace this pin · $'+s.J('PINS.twin.cost')&&!s.J("!!document.querySelector('#shop .lvup')"),r);}await wait(260);
     label(s,'pin',0,['spot',4]);ok(q+(/tutorial/.test(q)?':   and levels it up (L2, the power kept)':':   and replaces it (level 1, the power kept)'),s.J("run.rack[4].t==='twin'&&(run.rack[4].lv||1)==="+(/tutorial/.test(q)?2:1)+"&&run.rack[4].pw.join()==='quick'&&run.pinOffers[0].bought"));}
   {const s=await shop();
-    s("ctap('pin',0)");ok('a shop pin\'s card: its name, price, rule, and "Place it, or level up your Runner (L1 → L2)."',s.J("!$('shopInfo').hidden&&/Runner/.test($('shopInfo').querySelector('h3').textContent)&&/\\$6/.test($('shopInfo').textContent)&&/Place it, or level up your Runner \\(L1 → L2\\)\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    s("ctap('pin',0)");ok('a shop pin\'s card: its name, price, rule, and "Drop it on your Runner to level it up, or use it as a new pin."',s.J("!$('shopInfo').hidden&&/Runner/.test($('shopInfo').querySelector('h3').textContent)&&/\\$6/.test($('shopInfo').textContent)&&/Drop it on your Runner to level it up, or use it as a new pin\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
     s("ctap('ball',0)");ok('a ball\'s card',s.J("/Big ball/.test($('shopInfo').textContent)&&/\\$6/.test($('shopInfo').textContent)"));
     s("$('shopResult').querySelector('.bosses button').click()");ok('a boss in the top bar opens its rule card',s.J("!$('shopInfo').hidden&&$('shopInfo').textContent.includes(BOSSES[run.bosses[0]].name)"),s.J("$('shopInfo').textContent"));
     s("$('shopInfo').querySelector('.x').click()");ok('   × closes it',s.J("$('shopInfo').hidden&&!COUNTER.card()"));

@@ -19,35 +19,35 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0,n=0;const ok=(name,c
   {const s=open('?tips=off&len=4&sf=1');await wait(300);s(FIXTURE);s(DRIVE);const R=(...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
     // 1. Replace: the readout first, nothing paid while the piece is held; a drop elsewhere buys nothing
     let r=R('pin',1,['spot',4],'none');
-    ok('a new pin over a pin with powers: "Replace · $4" in the readout, nothing paid while it is held',r.label==='Replace · $4'&&s.J("run.cash===25&&run.rack[4].t==='runner'"),r);
+    ok('a new pin over a pin with powers: "Replace this pin · $4" in the readout, nothing paid while it is held',r.label==='Replace this pin · $4'&&s.J("run.cash===25&&run.rack[4].t==='runner'"),r);
     ok('   the new pin stands ghosted in the spot with the powers it would keep; the old one steps aside',s.J("(()=>{const g=__sf.ghost();return !!g&&g.src===counterPin('huddle',['quick','head']);})()"));
     s("document.body.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:7}))");await wait(300);
     ok('   cancelled: nothing paid, nothing placed, the Runner back',s.J("run.cash===25&&run.rack[4].t==='runner'&&run.rack[4].pw.join()==='quick,head'&&!__sf.ghost()"));
-    r=R('pin',1,['spot',5],'cancel');ok('a plain pin carrying Rent: "Replace", not Place',r.label==='Replace · $4',r);await wait(300);
-    r=R('pin',1,['spot',3],'cancel');ok('a bare plain pin: "Place · $4"',r.label==='Place · $4',r);await wait(300);
+    r=R('pin',1,['spot',5],'cancel');ok('a plain pin carrying Rent: "Replace this pin", not Buy',r.label==='Replace this pin · $4',r);await wait(300);
+    r=R('pin',1,['spot',3],'cancel');ok('a bare plain pin: "Buy · $4"',r.label==='Buy · $4',r);await wait(300);
     r=R('pin',1,null);ok('let go over nothing: nothing bought (the top bar said "Drop it on a pin")',s.J("run.cash===25&&!run.pinOffers[1].bought")&&r.label==='Drop it on a pin',r);await wait(300);
     R('pin',1,['spot',4]);ok('dropped on the Runner: paid once, the Huddle stands there with the Runner\'s powers',s.J("run.cash===21&&run.rack[4].t==='huddle'&&run.rack[4].pw.join()==='quick,head'"),s.J("[run.cash,run.rack[4].t,run.rack[4].pw]"));
     await wait(300);s("$('shopUndo').click()");ok('   Undo: the Runner is back, and the $4',s.J("run.cash===25&&run.rack[4].t==='runner'&&run.rack[4].pw.join()==='quick,head'&&!run.pinOffers[1].bought"));
     // the level-lost warning
-    r=R('pin',1,['spot',1],'cancel');ok('r3: replacing a levelled pin warns in the readout that the level goes: "Replace L2 · $4"',r.label==='Replace L2 · $4',r);await wait(300);
+    r=R('pin',1,['spot',1],'cancel');ok('r3: replacing a levelled pin warns in the readout that the level goes: "Replace L2 pin · $4"',r.label==='Replace L2 pin · $4',r);await wait(300);
     // level up from your own pin
     r=R('pin',0,['spot',4],'cancel');ok('r3: the shop\'s copy of your Runner over the Runner: "Level up · $6" in gold; nothing paid',r.label==='Level up · $6'&&/gold/.test(r.cls)&&s.J("run.cash===25&&(run.rack[4].lv||1)===1"),r);await wait(300);
     ok('   the faint ring under the Runner is gold while the copy is held; the others plain',r.hold&&r.hold.lv.join()==='4'&&!r.hold.top.length,r.hold);
     R('pin',0,['spot',4]);ok('   dropped: L2, $6 paid, the copy sold',s.J("run.rack[4].lv===2&&run.cash===19&&run.pinOffers[0].bought"),s.J("[run.rack[4].lv,run.cash]"));await wait(300);
     s("$('shopUndo').click()");
-    ok('round 5: the shop pin\'s card says it levels yours, with the levels: "Place it, or level up your Runner (L1 → L2)."',s.J("ctap('pin',0)&&/Place it, or level up your Runner \\(L1 → L2\\)\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
+    ok('round 5: the shop pin\'s card says it levels yours, in Josh’s words (9 December): "Drop it on your Runner to level it up, or use it as a new pin."',s.J("ctap('pin',0)&&/Drop it on your Runner to level it up, or use it as a new pin\\./.test($('shopInfo').textContent)"),s.J("$('shopInfo').textContent"));
     ok('   (not on a pin you don\'t own)',s.J("ctap('pin',1)&&!/level up your/.test($('shopInfo').textContent)"));
     ok('   the arrow marks the shop pin and your pin it levels',s.J("!!document.querySelector('#shop .lvup[data-arw=\"0\"]')&&!!document.querySelector('#shop .lvmk[data-mk=\"4\"]')"));
     s("$('shopInfo').querySelector('.x').click();run.rack[4].lv=3;showShop()");r=R('pin',0,['spot',4],'cancel');
-    ok('a copy of a pin already at level 3: "Top level", no ring under it, no arrows; the drop does nothing',r.label==='Top level'&&r.hold.top.join()==='4'&&!s.J("!!document.querySelector('#shop .lvup')"),r);await wait(300);
+    ok('a copy of a pin already at level 3: "Already top level", no ring under it, no arrows; the drop does nothing',r.label==='Already top level'&&r.hold.top.join()==='4'&&!s.J("!!document.querySelector('#shop .lvup')"),r);await wait(300);
     R('pin',0,['spot',4]);ok('   (nothing paid, still L3)',s.J("run.rack[4].lv===3&&run.cash===25&&!run.pinOffers[0].bought"));await wait(300);
     // 2. Move and Sell say what they act on
     s("run.rack[4].lv=1;showShop();ctap('rack',4)");
     ok('a pin with powers: its card holds them as rings, each named for a screen reader',s.J("[...$('shopInfo').querySelectorAll('.pc[data-k=\"ring\"]')].map(e=>e.getAttribute('aria-label').split(':')[0]).join()==='Quick growth,Head start'"));
     r=R('ring',0,null,'none');ok('   a ring in hand names itself in the readout',r.label==='Quick growth',r);s("document.body.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:7}))");await wait(300);
     ok('   cancelled, the card comes back',s.J("!$('shopInfo').hidden&&COUNTER.card().k==='rack'"));
-    r=R('ring',0,['spot',2]);ok('Move: "Move · $1", the ring on the 3 pin',r.label==='Move · $1'&&s.J("run.rack[2].pw.join()==='quick'&&run.cash===24"),r);await wait(300);
-    s("ctap('rack',4)");r=R('ring',0,['spot',3],'cancel');ok('   the next move\'s rising price shows: "Move · $2"',r.label==='Move · $2',r);await wait(300);
+    r=R('ring',0,['spot',2]);ok('Move: "Move power · $1", the ring on the 3 pin',r.label==='Move power · $1'&&s.J("run.rack[2].pw.join()==='quick'&&run.cash===24"),r);await wait(300);
+    s("ctap('rack',4)");r=R('ring',0,['spot',3],'cancel');ok('   the next move\'s rising price shows: "Move power · $2"',r.label==='Move power · $2',r);await wait(300);
     {const t=s.J("csell(4,0)");ok('Sell on the card (tap the ring, then Sell): "Sell +$3" for Head start, sold once',t==='Sell +$3'&&s.J("pwOf(run.rack[4]).length===0&&run.cash===27"),t);}await wait(300);
     s("ctap('rack',1)");ok('a pin with no powers: no rings on its card',s.J("!$('shopInfo').querySelector('.pc[data-k=\"ring\"]')"));
     // 3. Reroll: beside Next game, its price on it
@@ -75,11 +75,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0,n=0;const ok=(name,c
   {    const f=open('?tutorial=1&new=1');await wait(400);f(DRIVE);
     f("run.target=1;g.frames[0].balls=[99];g.frames[0].marks=['9'];endGame();$('winNext').click();if(!$('claw').hidden)$('clawGo').click();run.rack[0].pw=['spark'];run.cash=30;run.bought=true;CO.i=COACHO.findIndex(x=>x.id==='pins');CO.shown=null;for(let i=0;i<3;i++)coachStep()");
     const up=f.J('CO.shown');f("run.powOffers[0]={kind:'pow',t:'spark',name:'Spark',cost:5,text:POWERS.spark.text(1),bought:false};composeOffers();showShop();cdrag('pow',0,['spot',5])");await wait(300);f("CO.touch=0;for(let i=0;i<3;i++)coachStep()");
-    ok('first shop: a Spark on the rack, a second Spark dropped while the pins line is up: the line shows over it, right after the drop (Undo in reach)',up==='pins'&&f.J('CO.shown')==='dupe'&&f.J("$('coach').querySelector('.ccap p').textContent")==='Spark on two pins: only one counts each frame. Twice on a pin, it gets stronger.'&&f.J("!$('shopUndo').disabled"),[up,f.J('CO.shown')]);
+    ok('first shop: a Spark on the rack, a second Spark dropped while the pins line is up: the line shows over it, right after the drop (Undo in reach)',up==='pins'&&f.J('CO.shown')==='dupe'&&f.J("$('coach').querySelector('.ccap p').textContent")==='Spark on two pins won’t both count. Put both on one pin to make it stronger.'&&f.J("!$('shopUndo').disabled"),[up,f.J('CO.shown')]);
     f("$('coach').querySelector('.cnext').click();for(let i=0;i<3;i++)coachStep()");
     ok('   Next moves on, and the first shop\'s own step comes back',f.J("CO.log.includes('dupe')")&&f.J('CO.shown')==='pins',f.J('[CO.shown,CO.log.slice(-3)]'));
     ok('   the strike and card lines use the shared Mult sentences (tour pass: no stacked "+1 Mult, ×2 … ×4" chains; 8 December: game 1\'s first line says "scores 4 times the points", before Mult is taught; 9 December: Josh\'s picked wording)',f.J("/Every pin went down, so it scored double \\(added 1 to your Mult\\)/.test(COACHV.strikeX)&&/Mult starts at 1\\. Strikes add 1, or 3 on frame.1/.test(COACHV.cardS)&&/scores N times the points/.test(COACHV.goal)&&!/×/.test(COACHV.goal)&&!/×2/.test(COACHV.strikeX+COACHV.cardS+COACHV.cardSX)"));
-    ok('   Spark says plainly that each time it comes back it has a new first frame, and what a second copy does (frames since round 5)',f.J("/^\\+1 Mult if this pin falls on its first frame\\. Each time it comes back, it has a new first frame/.test(POWERS.spark.text(1))&&/Twice on a pin: its first 2 frames/.test(POWERS.spark.more)"));}
+    ok('   Spark says plainly that each time it comes back it has a new first frame, and what a second copy does (frames since round 5)',f.J("/^Knock this pin down the first frame it’s up for \\+1 Mult\\. Works again each time it’s set back up/.test(POWERS.spark.text(1))&&/Two Sparks on one pin means it counts for its first 2 frames/.test(POWERS.spark.more)"));}
   // the score card: what added sits with points × Mult; a cost goes under the line on its own
   {const c=open('?tips=off&len=4');await wait(300);const h=c.J("cardHtml({score:26,pts:13,m:2,notes:['Spark +1 Mult','Rent +5'],cost:4})");
     ok('score card: Rent +5 sits with the bonuses, the −4 on its own line',/<p class="nt"><span class="pt">Spark \+1 Mult<\/span><span class="pt">Rent \+5<\/span><\/p><p><span class="neg">−4<\/span><\/p>/.test(h),h);
