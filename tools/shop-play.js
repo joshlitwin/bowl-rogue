@@ -12,7 +12,10 @@
 //                         mean 8 ms early, spread 79 ms), so it is usually green and sometimes not. Then waits 2.5 s, screenshot
 //   wait MS               let MS pass, then screenshot
 //   stop                  close this player's browser
+//   log                   (the Drop lab only) print the lab's Results log
 // Every command prints the screenshot path. State: /tmp/shopplay/<player>/ (SHOPDIR to change).
+// Another page: PAGE=labs/drop-sell/index.html QS='?drop=finger&sell=card&gear=balls&labels=on' node tools/shop-play.js <player> start
+// opens the Drop lab at that setting combo, in its own shop (later commands need no PAGE or QS).
 /* The set-up (start): the page is told it is not a driven browser (navigator.webdriver false), so it behaves as on a phone: first-time tips,
    the progress gate (pieces open by progress) and the end-of-game timing are the real ones. Before it loads, its storage is seeded as a
    player on their fourth run would have it: progress with the first eleven track pieces open (Lantern, Glass, Big ball, Reroll, Lane bell, Bomb,
@@ -25,11 +28,14 @@
    (Kept out of the usage text, which prints the // lines above: players run this tool.) */
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process'),http=require('http');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const PAGE='file://'+path.join(__dirname,'..','labs/advancing-ten-pin/index.html');
+const GAMEPAGE='labs/advancing-ten-pin/index.html';
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const [who,cmd,...args]=process.argv.slice(2);
 if(!who||!cmd){console.log(fs.readFileSync(__filename,'utf8').split('\n').filter(l=>l.startsWith('//')).join('\n'));process.exit(1);}
 const DIR=path.join(process.env.SHOPDIR||'/tmp/shopplay',who),SHOTS=path.join(DIR,'shots');fs.mkdirSync(SHOTS,{recursive:true});
+// the page: the game unless PAGE names another (the Drop lab opens in its own shop, so the set-up below is skipped); kept for this player's later commands
+const PAGEFILE=path.join(DIR,'page.json'),PG=cmd==='start'?{rel:process.env.PAGE||GAMEPAGE,qs:process.env.QS||''}:(()=>{try{return JSON.parse(fs.readFileSync(PAGEFILE,'utf8'));}catch(e){return{rel:GAMEPAGE,qs:''};}})();
+const PAGE='file://'+path.join(__dirname,'..',PG.rel)+PG.qs,OWNSHOP=PG.rel!==GAMEPAGE;
 const port=9900+[...who].reduce((a,c)=>(a*31+c.charCodeAt(0))%500,7);   // tut-play.js uses 9400-9899
 const TIMINGS=[-152,63,-8,105,52,35,26,16,46,24,-31,-16,27,-45,-16,-30,45,-110,41,16,-22,-38,41,-33,-8,-42,-7,-23,5,45,94,34,73,10,38,54,21,-44,33,-2,156,74,30,-75,5,49,-34,44,-28,-147,-67,-96,53,-45,-157,-17,-10,-84,-135,2,-258,123,9,-158,-6,-18,17,33,38,57,-20,12,-60,30,-5,8,-40,22,60,-12];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -68,7 +74,7 @@ const SETUP=`(()=>{const L=$('lenOpts').querySelector('button[data-n="4"]');if(!
     for(let i=0;i<40&&!(await up());i++)await wait(200);}
   if(!(await up())){console.log('no browser for '+who+': run start first');process.exit(1);}
   const b=await puppeteer.connect({browserURL:`http://127.0.0.1:${port}`,defaultViewport:null});
-  const p=(await b.pages()).find(x=>x.url().includes('advancing-ten-pin'))||(await b.pages())[0];
+  const p=(await b.pages()).find(x=>x.url().includes(path.basename(path.dirname(PG.rel))))||(await b.pages())[0];
   const errs=[];p.on('pageerror',e=>errs.push(String(e)));
   // the phone screen; as in tut-play.js, the size lasts only while this call is connected, so let the page re-lay itself out first
   if(await p.evaluate(()=>innerWidth!==390||innerHeight!==700)){await p.setViewport({width:390,height:700,deviceScaleFactor:2});await wait(350);}
@@ -77,7 +83,8 @@ const SETUP=`(()=>{const L=$('lenOpts').querySelector('button[data-n="4"]');if(!
     p.on('request',r=>{try{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();}catch(e){}});
     const sd=await p.evaluateOnNewDocument(SEED);
     await p.goto(PAGE,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(600);
-    const st=await p.evaluate(SETUP);await p.removeScriptToEvaluateOnNewDocument(sd.identifier);
+    let st;if(OWNSHOP){for(let i=0;i<60&&!(await p.evaluate(()=>!!(window.DSLAB&&DSLAB.ready)));i++)await wait(100);st=await p.evaluate(()=>({page:location.pathname.split('/').slice(-2).join('/'),settings:window.DS||null,game:run.game,cash:run.cash}));}
+    else st=await p.evaluate(SETUP);await p.removeScriptToEvaluateOnNewDocument(sd.identifier);fs.writeFileSync(PAGEFILE,JSON.stringify(PG));
     fs.writeFileSync(path.join(DIR,'setup.json'),JSON.stringify(st));await wait(1500);}
   else if(cmd==='tap'){for(let i=0;i+1<args.length;i+=2){await p.mouse.click(+args[i],+args[i+1]);await wait(500);}}
   else if(cmd==='drag'){const [x1,y1,x2,y2]=args.map(Number);   // a finger, not a mouse: a moved touch sends no click when it lifts. 8 December: a screenshot while still held, as a player watches the piece before letting go
@@ -89,6 +96,7 @@ const SETUP=`(()=>{const L=$('lenOpts').querySelector('button[data-n="4"]');if(!
     else{for(let i=0;i<600;i++){const hit=await p.evaluate(ms=>{const n=Math.max(-1,Math.min(1,ms*4*needleHz()/1000));return Math.abs(tri(g.phase)-n)<.05;},ms);if(hit)break;await wait(4);}
       await p.mouse.click(+args[0],+args[1]);await wait(2500);}}
   else if(cmd==='wait'){await wait(+args[0]||1000);}
+  else if(cmd==='log'){const L=await p.evaluate(()=>window.DSLOG?DSLOG.lines():null);console.log(L?L.join('\n'):'(no Results log on this page)');b.disconnect();process.exit(0);}
   else if(cmd!=='look'&&cmd!=='start'){console.log('unknown command '+cmd);}
   const n=fs.readdirSync(SHOTS).length+1,file=path.join(SHOTS,String(n).padStart(3,'0')+'-'+cmd+'.png');await p.screenshot({path:file});
   if(cmd==='hold')await p.mouse.up();
