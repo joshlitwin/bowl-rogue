@@ -9,7 +9,9 @@ const {execSync}=require('child_process'),fs=require('fs'),path=require('path'),
 const {JSDOM,VirtualConsole}=require('jsdom');
 const FIXTURE=require('./counter-fixture.js');
 const ROOT=path.join(__dirname,'..'),REL='labs/advancing-ten-pin/index.html';
-const BASE=process.argv[2]||'main';
+// The base is main just before the counter merge (07d7be1's first parent), the last game with the tap shop. A shallow clone needs
+// `git fetch --depth=50 origin main` to have it.
+const BASE=process.argv[2]||'8d975b83563d90e92c90c40acc13ba62c5cb53d9';
 const OLD=execSync(`git show ${BASE}:${REL}`,{cwd:ROOT,maxBuffer:64<<20}).toString(),NEW=fs.readFileSync(path.join(ROOT,REL),'utf8');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function open(html,qs){const errs=[],vc=new VirtualConsole();vc.on('jsdomError',e=>{const m=String(e.message||e);if(!/Not implemented/.test(m))errs.push(m.slice(0,300));});
@@ -17,6 +19,8 @@ function open(html,qs){const errs=[],vc=new VirtualConsole();vc.on('jsdomError',
   const ev=s=>dom.window.eval(s);ev.J=s=>JSON.parse(ev('JSON.stringify('+s+')'));ev.errs=errs;ev.close=()=>dom.window.close();return ev;}
 let n=0,fails=0;const ok=(name,c,x)=>{n++;console.log((c?'ok   ':'FAIL ')+name+(x!==undefined&&!c?'  '+JSON.stringify(x).slice(0,600):''));if(!c)fails++;};
 const STATE=`(()=>{const r=Object.assign({},run);delete r.offers;return{run:r,ps:PROG.ps||{}};})()`;
+// Offer names and rule text are display copy (rewritten since, e.g. the 9 December tour lines), so the compare leaves them out.
+const NORM=x=>{x=JSON.parse(JSON.stringify(x));const r=x&&x.run;if(r)for(const k of Object.keys(r))if(Array.isArray(r[k])&&/Offers$/.test(k))r[k].forEach(o=>{if(o&&typeof o==='object'){delete o.text;delete o.name;}});return x;};
 function diff(a,b,p,out){out=out||[];p=p||'';
   if(JSON.stringify(a)===JSON.stringify(b))return out;
   if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){for(const k of new Set([...Object.keys(a),...Object.keys(b)]))diff(a[k],b[k],p+'.'+k,out);return out;}
@@ -53,9 +57,9 @@ const SC=[
   {name:'reroll too dear: refused',set:`run.cash=1`,old:`$('shopReroll').click();`,nu:`shopReroll()`,want:'cash'},
   {name:'a mixed shop: pin, power, move, sell, ball, gear, swap, reroll',old:`pending=run.pinOffers[1];shopTap(2);if(REPL===2){REPLOK=true;shopTap(2);}pending=run.powOffers[0];FITAT=null;shopTap(3);pwMove(5,0);shopTap(6);pwSell(0,0);buy(run.ballOffers[1]);buy(run.gearOffer);shopSwap(2,9);$('shopReroll').click();`,
     nu:`shopPlacePin(1,2);shopFitPow(0,3);shopMovePow(5,0,6);shopSellPow(0,0);shopBuyBall(1);shopBuyGear();shopSwap(2,9);shopReroll()`,set:`run.cash=60`},
-  // a build attempt (?kit=) and the walkthrough (?tutorial=1) have no levels: a copy on its own type is a Replace
+  // a build attempt (?kit=) has no levels: a copy on its own type is a Replace
   {name:'build attempt (?kit=strike): a copy on its own type replaces it',qs:'?kit=strike',old:`pending=run.pinOffers[0];shopTap(4);if(REPL===4){REPLOK=true;shopTap(4);}`,nu:`shopPlacePin(0,4)`},
-  {name:'walkthrough (?tutorial=1): a copy on its own type replaces it',qs:'?tutorial=1',old:`pending=run.pinOffers[0];shopTap(4);if(REPL===4){REPLOK=true;shopTap(4);}`,nu:`shopPlacePin(0,4)`},
+  // the walkthrough had no levels in the tap shop; since 8 December it has them, so it levels up as in the scenarios above (level-up-test)
   {name:'build attempt: a copy at L3 replaces it too (no Top level)',qs:'?kit=strike',set:`run.rack[4].lv=3`,old:`pending=run.pinOffers[0];shopTap(4);if(REPL===4){REPLOK=true;shopTap(4);}`,nu:`shopPlacePin(0,4)`},
   // the next shop: the same game won on both, the stock rolled from the same seed (gear stays within a level; the ball shelf restocks after a boss)
   {name:'next shop within the level: unbought gear stays, the ball shelf stays',next:true,set:`run.game=3`},
@@ -77,7 +81,7 @@ let PUT;
       P[k]={before,after:s.J(STATE),why,errs:s.errs.slice()};
       if(k==='nu'&&!sc.next&&sc.nu){P.undoWhy=s.J('shopUndo()');P.undo=s.J(STATE);}
       s.close();}
-    const d=diff(P.old.after,P.nu.after);
+    const d=diff(NORM(P.old.after),NORM(P.nu.after));
     ok(sc.name+': same run and counts on both'+(sc.want?' (refused: '+P.nu.why+')':''),!d.length&&(!sc.want||P.nu.why===sc.want)&&(sc.want||!P.nu.why),{d:d.slice(0,8),why:P.nu.why});
     if(sc.want)ok('   refused: nothing changed on either page',!diff(P.old.before,P.old.after).length&&!diff(P.nu.before,P.nu.after).length,{o:diff(P.old.before,P.old.after).slice(0,4),n:diff(P.nu.before,P.nu.after).slice(0,4)});
     else if(!sc.next)ok('   something did change',diff(P.nu.before,P.nu.after).length>0);

@@ -199,7 +199,7 @@ const geo=p=>p.evaluate(()=>{const R=el=>{if(!el)return null;const r=__rv.rect(e
   const S=__sf.S,o={rack:[],pins:[],pows:[],balls:[],gear:null};
   for(let i=0;i<10;i++)o.rack.push(R(__ad.rack(i)));
   for(let i=0;i<3;i++){o.pins.push(R(__ad.shopPin(i)));o.pows.push(R(__ad.shopPow(i)));}
-  for(let i=0;i<2;i++)o.balls.push(R(__ad.ball(i)));o.gear=R(__ad.gear());o.sell=__ad.sellPt?__ad.sellPt():R(__ad.sell());o.cardSell=null;
+  for(let i=0;i<2;i++)o.balls.push(R(__ad.ball(i)));o.gear=R(__ad.gear());o.sell=__ad.sellPt?__ad.sellPt():(__ad.sell()?R(__ad.sell()):null);o.cardSell=null;
   const rs=o.rack.filter(Boolean);o.rackBox=rs.length?{x:Math.min(...rs.map(r=>r.x)),y:Math.min(...rs.map(r=>r.y)),r:Math.max(...rs.map(r=>r.x+r.w)),b:Math.max(...rs.map(r=>r.b))}:null;
   o.lift=__sf.lift!=null?__sf.lift:36;return o;});
 // the expected sprite for a rack pin (art-lab.json keys; a third power falls back to the first two)
@@ -375,7 +375,8 @@ async function review(w,h){const p=await open(w,h),RS={size:`${w}x${h}`,items:{}
   const cardRing=async()=>{await openCard();return p.evaluate(()=>{const e=__ad.cardRings()[0];if(!e)return null;const r=__rv.rect(e);return{x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)};});};
   const ringK=S.rack[spot1pw].pw[0];
   await scenario('Move',{from:cardRing,hot:'centre',tgt:ringPt(spotPlain),expect:`Move · $${1+S.moves}`,ringCol:'#d83a2a',spotBase:sb(spotPlain),probeSpot:spotPlain,shotName:'Move-from-card'});
-  await scenario('Sell',{from:cardRing,hot:'centre',tgt:g=>({x:g.sell.cx,y:g.sell.cy}),expect:/^Sell · \+\$\d+$/,settleLimit:120});
+  // a page that sells by tapping (the game since 9 December: tap a ring, then Sell +$N on the card) has no drop target: the adapter says noSellDrag
+  if(!AX.noSellDrag)await scenario('Sell',{from:cardRing,hot:'centre',tgt:g=>({x:g.sell.cx,y:g.sell.cy}),expect:/^Sell · \+\$\d+$/,settleLimit:120});
   if(await p.evaluate(()=>!!(__ad.cardSell&&__ad.cardSell())))await scenario('Sell in card',{from:cardRing,hot:'centre',tgt:async g=>p.evaluate(()=>{const e=__ad.cardSell();if(!e)return null;const r=__rv.rect(e);return{x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)};}),expect:/^Sell · \+\$\d+$/});
   await scenario('Buy ball',{from:g=>({x:Math.round(g.balls[0].cx),y:Math.round(g.balls[0].cy)}),hot:'centre',tgt:g=>({x:Math.round((g.rackBox.x+g.rackBox.r)/2),y:Math.round((g.rackBox.y+g.rackBox.b)/2)}),expect:`Buy · $${cost('ball:'+S.balls[0].t)}`,settleLimit:140});
   await scenario('Replace ball',{setup:async()=>{const g=await geo(p);const a={x:Math.round(g.balls[0].cx),y:Math.round(g.balls[0].cy)},f=fp({x:Math.round((g.rackBox.x+g.rackBox.r)/2),y:Math.round((g.rackBox.y+g.rackBox.b)/2)});
