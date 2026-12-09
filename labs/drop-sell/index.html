@@ -4180,18 +4180,21 @@ function showCard(d,quiet){let h='';const it=d.k==='rack'?run.rack[d.i]:null;
   else if(d.k==='boss'){const gi=d.i*3+2;bsel=d.i+1;h=bossInfo(run.bosses[d.i],gi);header();}
   else if(d.k==='cond'){const ck=condFor(n1());if(!ck)return;h=condInfo(ck);}
   CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};
-  CARD.querySelector('.x').addEventListener('click',hideCard);}
+  CARD.querySelector('.x').addEventListener('click',hideCard);
+  if(d.k==='rack'&&RSEL&&RSEL.i===d.i)ringReopen(RSEL.i,RSEL.j);else RSEL=null;}
 function pwNames(it){const c={};pwOf(it).forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>POWERS[k].name+(c[k]>1?' ×'+c[k]:'')).join(' · ');}
-function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p||!it)return;const k=d.ringK,n=pwOf(it).filter(x=>x===k).length;
+let RSEL=null;   // the ring read on an open pin card, kept when the card is drawn again (a relayout redraws it)
+function ringReopen(i,j){if(DS.sell==='card'){ringInfo(i,j);return;}const e=CARD.querySelector(`.rings .pc[data-j="${j}"]`);if(e)ringRead({i,ringJ:j,ringK:e.dataset.ring});}
+function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p||!it)return;RSEL={i:d.i,j:d.ringJ};const k=d.ringK,n=pwOf(it).filter(x=>x===k).length;
   CARD.querySelectorAll('.rings .pc').forEach(e=>e.classList.toggle('on',+e.dataset.j===d.ringJ));p.innerHTML=`<b>${POWERS[k].name}</b> ${rich(POWERS[k].text(n))}`;}
-function ringInfo(i,j){const it=run.rack[i],k=it&&pwOf(it)[j];if(!k||CARD.hidden)return;const was=CARD.querySelector('.ringx');
+function ringInfo(i,j){const it=run.rack[i],k=it&&pwOf(it)[j];if(!k||CARD.hidden)return;RSEL={i,j};const was=CARD.querySelector('.ringx');
   CARD.querySelectorAll('.rings .pc').forEach(e=>e.classList.remove('sel'));if(was){was.remove();if(+was.dataset.j===j)return;}
   const v=sellVal(k),x=document.createElement('div');x.className='ringx';x.dataset.j=j;
   x.innerHTML=`<p><b>${POWERS[k].name}</b> ${rich(POWERS[k].text(1))}</p><button type="button" class="dsSell">Sell <b>+$${v}</b></button>`;
   const rg=CARD.querySelector('.rings');rg.after(x);const me=rg.querySelector(`.pc[data-j="${j}"]`);if(me)me.classList.add('sel');dsAdd('card','opened '+POWERS[k].name+' on your '+SLOTN[i]);
   x.querySelector('.dsSell').addEventListener('click',()=>{const why=shopSellPow(i,j);dsAdd('sell','on the card: '+POWERS[k].name+' from your '+SLOTN[i]+' | '+(why?'refused ('+why+')':'Sell · +$'+v+' done'));
-    if(why)return;DUPE=null;render();showCard({k:'rack',i},true);});}
-function hideCard(){if(CARD.hidden&&!CARDK)return;CARD.hidden=true;CARDK=null;if(bsel){bsel=false;if(!SH.hidden)header();}}
+    if(why)return;DUPE=null;RSEL=null;render();showCard({k:'rack',i},true);});}
+function hideCard(){RSEL=null;if(CARD.hidden&&!CARDK)return;CARD.hidden=true;CARDK=null;if(bsel){bsel=false;if(!SH.hidden)header();}}
 // ---------- first-time tips: the faint rings under the pins a power could go on, then a ghost ring from the dish to the first of them ----------
 let TIPT=[];
 function tipShow(){TIPT.forEach(clearTimeout);TIPT=[];if(SH.hidden||D)return;

@@ -147,13 +147,14 @@ rep("function drop(d,tEnd){const t=d.tgt,o=offerOf(d),dupe=o&&(d.k==='pin'||d.k=
   "function drop(d,tEnd){const t=d.tgt,o=offerOf(d),dupe=o&&(d.k==='pin'||d.k==='pow')&&dupeOf(o)?o:null,why=commit(d,t);d.why=why||'ok';");
 
 // ---------- Sell on the card: tap one of your pin's powers in its card for its name, rule and Sell (Josh: only after a tap, never a standing menu) ----------
-rep("function hideCard(){","function ringInfo(i,j){const it=run.rack[i],k=it&&pwOf(it)[j];if(!k||CARD.hidden)return;const was=CARD.querySelector('.ringx');\n"
+rep("function ringReopen(i,j){","function ringReopen(i,j){if(DS.sell==='card'){ringInfo(i,j);return;}");
+rep("function hideCard(){","function ringInfo(i,j){const it=run.rack[i],k=it&&pwOf(it)[j];if(!k||CARD.hidden)return;RSEL={i,j};const was=CARD.querySelector('.ringx');\n"
   +"  CARD.querySelectorAll('.rings .pc').forEach(e=>e.classList.remove('sel'));if(was){was.remove();if(+was.dataset.j===j)return;}\n"
   +"  const v=sellVal(k),x=document.createElement('div');x.className='ringx';x.dataset.j=j;\n"
   +"  x.innerHTML=`<p><b>${POWERS[k].name}</b> ${rich(POWERS[k].text(1))}</p><button type=\"button\" class=\"dsSell\">Sell <b>+$${v}</b></button>`;\n"
   +"  const rg=CARD.querySelector('.rings');rg.after(x);const me=rg.querySelector(`.pc[data-j=\"${j}\"]`);if(me)me.classList.add('sel');dsAdd('card','opened '+POWERS[k].name+' on your '+SLOTN[i]);\n"
   +"  x.querySelector('.dsSell').addEventListener('click',()=>{const why=shopSellPow(i,j);dsAdd('sell','on the card: '+POWERS[k].name+' from your '+SLOTN[i]+' | '+(why?'refused ('+why+')':'Sell · +$'+v+' done'));\n"
-  +"    if(why)return;DUPE=null;render();showCard({k:'rack',i},true);});}\n"
+  +"    if(why)return;DUPE=null;RSEL=null;render();showCard({k:'rack',i},true);});}\n"
   +"function hideCard(){");
 // the lab's view into the counter
 rep("return{show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,flush:()=>{},",
