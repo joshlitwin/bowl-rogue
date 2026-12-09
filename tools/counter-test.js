@@ -1,7 +1,9 @@
 // The Pro shop counter in the game (docs/design/shop-final/PORT.md, section 6): every shop verb with its money, per-piece counts, Results log
-// line and save; the readout for each kind of drop (Place, Replace, Replace L2, Level up, Top level, Fit, Full, Swap, Move, Sell, Buy, Replace
-// with the ball's refund, gear pairs); the faint rings; level-ups off in the walkthrough and a build attempt; Undo (run and counts, one step, gone
-// on a reload); the furniture a first-time player sees (no ball rack, no gear case, no Reroll); a shop with nothing on offer; a reload in the shop;
+// line and save; the readout for each kind of drop (Place, Replace, Replace L2, Level up, Top level, Fit, Full, Swap, Move, Buy, Replace
+// with the ball's refund, gear pairs); a drop lands on the pin under the finger, and the top bar says where a piece can go when it is over nothing
+// (Josh's drop-lab picks, 9 December); Sell on a power's card (a tapped ring: its rule and Sell +$N, kept through a relayout); the gear beside
+// the balls and no Sell chute; the faint rings; level-ups off in the walkthrough and a build attempt; Undo (run and counts, one step, gone
+// on a reload); the furniture a first-time player sees (no rack of balls and gear, no Reroll); a shop with nothing on offer; a reload in the shop;
 // the cards; the one-line shop note in the Results log; nothing leaked into the page's globals; the shop's art (every gear drawn at 26x26, the
 // rings pixel for pixel as the power-rings study's pick, tools/power-rings/ring-lit.json).
 // Under jsdom with @napi-rs/canvas and synthetic pointer events (tools/counter-lib.js): the rules, the markup and the drag's logic, not the look
@@ -26,6 +28,7 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
     ok('   the lane under it is hidden while it is open (body.shopping)',s.J(`document.body.classList.contains('shopping')`));
     ok('   two trophies? one per boss beaten this run (one here, at game 4)',s.J(`$('scTroph').style.display!=='none'&&$('scTroph').width===11`),s.J(`[$('scTroph').width,$('scTroph').style.display]`));
     ok('   the shop pin that would level one of yours carries the arrow, and your pin the small mark',s.J(`!!document.querySelector('#shop .lvup[data-arw="0"]')&&!!document.querySelector('#shop .lvmk[data-mk="4"]')&&!document.querySelector('#shop .lvup[data-arw="1"]')`));
+    ok('   the gear stands beside the balls, third on their rail, its price on their line; the counter top holds only the three pins',s.J("(()=>{const g=COUNTER.at('piece','gear',0),b=COUNTER.at('piece','ball',1),pl=[...document.querySelectorAll('#shop .plate')],gp=pl.find(e=>e.dataset.src==='gear0'),bp=pl.find(e=>e.dataset.src==='ball0');return g.l>b.l+b.w-4&&Math.abs((g.t+g.h)-(b.t+b.h))<14&&gp.style.top===bp.style.top&&!document.querySelector('#shop .case');})()"),s.J("[COUNTER.at('piece','gear',0),COUNTER.at('piece','ball',1)]"));
     ok('no page errors (opening)',!s.errs.length,s.errs);}
   // ---------- the readout for every kind of drop (nothing bought: each drag is cancelled) ----------
   {const s=await shop();const R=(...a)=>label(s,...a);const c=k=>s.J(`(${k})`);
@@ -35,7 +38,14 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
     for(const [nm,a,want] of cases){const r=R(...a,'cancel');ok('readout: '+nm+': "'+want+'"',r.label===want,r);await wait(260);}
     let r=R('pin',0,['spot',4],'cancel');ok('   Level up reads gold, and its spot is the gold ring (hold.lv)',/gold/.test(r.cls)&&r.hold&&r.hold.lv.includes(4)&&!r.hold.lv.includes(2),r);await wait(260);
     r=R('pow',0,['spot',4],'cancel');ok('   a third band reads gold too',/gold/.test(r.cls),r);await wait(260);
-    r=R('pow',0,null,'cancel');ok('a held power with no target: the readout names it and its price; faint rings under every pin with a free band place',r.label==='Lantern · $5'&&r.hold&&r.hold.ok.length===10,r);await wait(260);
+    r=R('pow',0,['xy',s.J("COUNTER.at('piece','pow',0).l")+30,s.J("COUNTER.at('piece','pow',0).t")+10],'cancel');ok('a power just lifted: the readout names it and its price; faint rings under every pin with a free band place',r.label==='Lantern · $5'&&r.hold&&r.hold.ok.length===10,r);await wait(260);
+    r=R('pow',0,null,'cancel');ok('   held away over the window, over nothing it can drop on: "Drop it on a pin"',r.label==='Drop it on a pin',r);await wait(260);
+    r=R('ball',0,null,'cancel');ok('   a ball there: "Drop it on your rack"',r.label==='Drop it on your rack',r);await wait(260);
+    r=R('rack',8,['xy',s.J("COUNTER.at('scene').l")+20,s.J("COUNTER.at('scene').t")+20],'cancel');ok('   your own pin there: "Drop it on another pin"',r.label==='Drop it on another pin',r);await wait(260);
+    {const a=s.J("COUNTER.at('spot',4)");r=R('pin',0,['xy',Math.round(a.l+a.w/2),a.t+a.h+36],'cancel');
+      ok('a drop lands on the pin under the finger: the Runner with the finger 36 px under the 5 pin\'s foot ("aiming low", the old way) is over the headpin, not the 5 pin',s.J("__sf.spots().length>0")&&r.label!=='Level up · $6'&&r.label==='Replace · $6',r);await wait(260);
+      r=R('pin',0,['xy',Math.round(a.l+a.w/2),a.t+a.h-4],'cancel');ok('   the finger on the 5 pin\'s foot: Level up there',r.label==='Level up · $6',r);await wait(260);
+      r=R('pin',0,['xy',Math.round(a.l+a.w/2),a.t+8],'cancel');ok('   the finger on its head: Level up there too',r.label==='Level up · $6',r);await wait(260);}
     s("run.rack[4].pw.push('spark');showShop()");r=R('pow',0,['spot',4],'cancel');ok('a full pin: "Full", no faint ring under it',r.label==='Full'&&/full/.test(r.cls)&&!r.hold.ok.includes(4),r);await wait(260);
     s("run.rack[4].pw.pop();run.rack[4].lv=3;showShop()");r=R('pin',0,['spot',4],'cancel');ok('a copy of a pin already at level 3: "Top level", no ring under it (hold.top), and no arrows',r.label==='Top level'&&r.hold.top.includes(4)&&!r.hold.lv.includes(4)&&!s.J("!!document.querySelector('#shop .lvup')"),r);await wait(260);
     s("run.rack[4].lv=1;run.cash=3;showShop()");r=R('pin',1,['spot',2],'cancel');ok('too little cash: the price struck through in the readout',r.label==='Place · $4'&&s.J(`!!$('scLabel').querySelector('.poor')`),r);await wait(260);
@@ -44,7 +54,13 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
     r=R('gear',0,['deck'],'cancel');ok('Deep net over your Catch net: "Replace"',r.label==='Replace · $'+s.J('GEAR.deepnet.cost'),r);await wait(260);
     s("ctap('rack',4)");ok('a tapped rack pin opens its card with its powers as rings',s.J(`!$('shopInfo').hidden&&$('shopInfo').querySelectorAll('.pc[data-k="ring"]').length===2`));
     r=R('ring',0,['spot',2],'cancel');ok('a ring dragged from the card: "Move · $1"',r.label==='Move · $1',r);await wait(300);
-    s("ctap('rack',4)");r=R('ring',1,['sell'],'cancel');ok('   onto the Sell chute: "Sell · +$"+half its price, the chute lit',r.label==='Sell · +$'+s.J('sellVal("head")'),r);await wait(300);
+    ok('no Sell chute on the counter',s.J("!$('shopSell')&&!document.querySelector('#shop .case')"));
+    s("ctap('rack',4)");ok('a rack pin\'s card: its powers by name, and no Sell until a ring is tapped',s.J("/Quick growth · Head start/.test($('shopInfo').querySelector('.rinfo').textContent)&&!$('shopInfo').querySelector('.rsell')"),s.J("$('shopInfo').textContent"));
+    s("ctap('ring',1)");ok('   a tapped ring: its name, its rule, and "Sell +$"+half its price beside them',s.J("/^Head start /.test($('shopInfo').querySelector('.rinfo').textContent)&&$('shopInfo').querySelector('.rsell').textContent==='Sell +$'+sellVal('head')&&$('shopInfo').querySelector('.rings .pc.on').dataset.j==='1'"),s.J("$('shopInfo').textContent"));
+    s("dispatchEvent(new Event('resize'))");await wait(120);ok('   kept through a relayout (the card is drawn again with the ring open)',s.J("!$('shopInfo').hidden&&/^Head start /.test($('shopInfo').querySelector('.rinfo').textContent)&&!!$('shopInfo').querySelector('.rsell')"),s.J("$('shopInfo').textContent"));
+    s("ctap('ring',0)");ok('   another ring: its rule and price instead',s.J("/^Quick growth /.test($('shopInfo').querySelector('.rinfo').textContent)&&$('shopInfo').querySelector('.rsell').textContent==='Sell +$'+sellVal('quick')"));
+    s("ctap('ring',0)");ok('   the same ring again closes it: the names back, no Sell',s.J("/Quick growth · Head start/.test($('shopInfo').querySelector('.rinfo').textContent)&&!$('shopInfo').querySelector('.rsell')&&!$('shopInfo').querySelector('.rings .pc.on')"));
+    s("$('shopInfo').querySelector('.x').click()");
     ok('no page errors (readouts)',!s.errs.length,s.errs);}
   // ---------- drops buy at once, through the shop's verbs; Undo ----------
   {const s=await shop('?sf=1&look=rec&tips=on');const R=(...a)=>label(s,...a);
@@ -60,9 +76,10 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
     await wait(300);R('pow',0,['spot',2]);ok('Fit: the band on, $5, "bought Lantern $5 on 3 pin", the counts',s.J("run.rack[2].pw.join()==='lantern'&&run.cash===14&&run.seen.includes('bought Lantern $5 on 3 pin')&&PROG.ps['pow:lantern'].b===1"));
     ok('   holding a power marked it seen (no more "new" dot)',s.J("!!TIPS.seen['pw:lantern']"));
     await wait(300);s("ctap('rack',4)");R('ring',0,['spot',3]);ok('Move: Quick growth to the 4 pin for $1; the next move costs $2',s.J("run.rack[4].pw.join()==='head'&&run.rack[3].pw.join()==='quick'&&run.cash===13&&run.moves===1&&moveCost()===2&&run.seen.includes('moved Quick growth from 5 pin to 4 pin $1')"));
-    await wait(300);s("run.rack[7]=Object.assign(newItem('furnace'),{pw:[]});showShop()");s("ctap('rack',3)");R('ring',0,['sell']);
-    ok('Sell: +$2 for Quick growth, the slot free, the Furnace counts it, the counts',s.J("run.rack[3].pw.length===0&&run.cash===15&&run.rack[7].xp===1&&PROG.ps['pow:quick'].s===1&&run.seen.includes('sold Quick growth from 4 pin +$2')"),s.J('[run.cash,run.rack[7].xp]'));
-    await wait(300);s("$('shopUndo').click()");ok('   Undo puts the power back and the Furnace\'s count with it',s.J("run.rack[3].pw.join()==='quick'&&run.cash===13&&!run.rack[7].xp"));
+    await wait(300);s("run.rack[7]=Object.assign(newItem('furnace'),{pw:[]});showShop()");const sold=s.J("csell(3,0)");
+    ok('Sell on the card ("'+sold+'"): +$2 for Quick growth, the slot free, the Furnace counts it, the counts',s.J("run.rack[3].pw.length===0&&run.cash===15&&run.rack[7].xp===1&&PROG.ps['pow:quick'].s===1&&run.seen.includes('sold Quick growth from 4 pin +$2')"),s.J('[run.cash,run.rack[7].xp]'));
+    ok('   the card stays open on the pin, its band gone',s.J("!$('shopInfo').hidden&&COUNTER.card().i===3&&!$('shopInfo').querySelector('.rings')"));
+    await wait(300);s("$('shopUndo').click()");    ok('   Undo puts the power back and the Furnace\'s count with it',s.J("run.rack[3].pw.join()==='quick'&&run.cash===13&&!run.rack[7].xp"));
     await wait(100);R('rack',8,['spot',2]);ok('Swap: the Target and the 3 pin change places, free',s.J("run.rack[2].t==='target'&&run.rack[8].t==='plain'&&run.rack[8].pw.join()==='lantern'&&run.cash===13&&run.seen.includes('moved Target pin from 9 pin to 3 pin')"),s.J('[run.rack[2].t,run.rack[8].t]'));
     await wait(300);s("run.cash=30;showShop()");R('ball',0,['deck']);ok('a ball: on the hook and in hand',s.J("run.hook==='big'&&run.ball==='big'&&run.cash===24&&run.ballOffers[0].bought"));
     await wait(300);R('ball',1,['deck']);ok('   a second ball replaces it and the first pays back half: "replaced Big ball +$3"',s.J("run.hook==='small'&&run.cash===22&&run.seen.includes('replaced Big ball +$3')"),s.J('[run.hook,run.cash]'));
@@ -74,7 +91,7 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
     ok('   Live wood and Dead wood replace each other ("Replace")',rl.label==='Replace · $1'&&s.J("run.gear.deadwood&&!run.gear.livewood"),rl);
     await wait(300);s("run.cash=3;showShop()");const before=s.J("JSON.stringify(__sf.S)");const rp=R('pin',2,['spot',3]);
     ok('too little cash: the drop goes back home, nothing bought',s.J("JSON.stringify(__sf.S)")===before&&/ · \$4$/.test(rp.label),rp);
-    await wait(300);const r0=R('pin',2,null);ok('let go over nothing: back home, nothing bought',s.J("JSON.stringify(__sf.S)")===before&&r0.label==='Burner · $4',r0);
+    await wait(300);const r0=R('pin',2,null);ok('let go over nothing: back home, nothing bought',s.J("JSON.stringify(__sf.S)")===before&&r0.label==='Drop it on a pin',r0);
     await wait(300);s("run.cash=50;showShop()");const rr=s.J("(()=>{const c=run.cash;$('shopReroll').click();return[c-run.cash,run.rerolls,$('shopUndo').disabled]})()");ok('Reroll: $2, the next costs $3, and it clears Undo',rr[0]===2&&rr[1]===1&&rr[2],rr);
     s("run.bought=false;skipAsk=false;$('shopNext').click()");ok('Next game with nothing bought and money left asks first (once)',s.J("$('shopNext').textContent==='Leave with nothing?'&&!$('shop').hidden"));
     s("$('shopNext').click()");await wait(50);ok('   the second tap plays the next game; this shop\'s line is in the log: "shop: 2 drags back, 1 not enough cash, 2 undos"',s.J("$('shop').hidden&&!document.body.classList.contains('shopping')&&/shop: 2 drags back, 1 not enough cash, 2 undos/.test(run.offerNote)"),s.J('run.offerNote.slice(-160)'));
@@ -97,8 +114,8 @@ const label=(s,...a)=>s.J(`cdrag(${a.map(x=>JSON.stringify(x)).join(',')})`);
   // ---------- a first-time player's first shop: no balls, no gear, no Reroll; a shop with nothing on offer ----------
   {const s=openGame('?sf=1&progress=on&tips=off');await wait(300);allErrs.push(s.errs);
     s("run.game=0;startGame();g.frames.forEach(f=>{f.balls=[];f.marks=[];});g.frames[0].balls=[999];g.frame=5;g.mode='over';endGame();$('winNext').click()");
-    ok('a first-time player: the gate opens no balls and no gear, and the counter leaves out the ball rack, the gear case and the gear shelf; no Reroll',s.J("!PROGOFF&&!$('shop').hidden&&run.ballOffers.length===0&&!run.gearOffer&&!document.querySelector('#shop .rail')&&!document.querySelector('#shop .case')&&!document.querySelector('#shop .gshelf')&&$('shopReroll').hidden"),s.J("[PROGOFF,run.ballOffers.length,!!run.gearOffer,$('shopReroll').hidden]"));
-    ok('   the pins take the case\'s room and the dish the rack\'s',s.J("COUNTER.at('dish').w>300"),s.J("COUNTER.at('dish')"));
+    ok('a first-time player: the gate opens no balls and no gear, and the counter leaves out the rack of balls and gear and the gear shelf; no Reroll',s.J("!PROGOFF&&!$('shop').hidden&&run.ballOffers.length===0&&!run.gearOffer&&!document.querySelector('#shop .rail')&&!document.querySelector('#shop .case')&&!document.querySelector('#shop .gshelf')&&$('shopReroll').hidden"),s.J("[PROGOFF,run.ballOffers.length,!!run.gearOffer,$('shopReroll').hidden]"));
+    ok('   the dish takes the rack\'s room',s.J("COUNTER.at('dish').w>300"),s.J("COUNTER.at('dish')"));
     s("run.pinOffers=[];run.powOffers=[];run.ballOffers=[];run.gearOffer=null;composeOffers();showShop()");
     ok('nothing on offer: the counter still draws, empty',s.J("!document.querySelector('#shop .pc[data-k=\"pin\"]')&&!document.querySelector('#shop .pc[data-k=\"pow\"]')&&document.querySelectorAll('#shop .pc[data-k=\"rack\"]').length===10"));
     ok('no page errors (first shop, empty shop)',!s.errs.length,s.errs);}

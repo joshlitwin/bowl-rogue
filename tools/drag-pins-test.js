@@ -11,8 +11,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   for(const [w,h] of [[390,700],[360,600]]){const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
     await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}});await p.goto('file://'+game);await sleep(400);
     await p.evaluate(KIT);await sleep(500);await p.evaluate(()=>{window.__ok9=()=>{const t=window.__sf?__sf.target():null;return !window.__sf||!!(t&&t.i===9);};});
-    // a rack pin: its body's centre (to press) and its base, 36 px under which a finger puts the pin's base (the counter's lift)
-    const at=i=>p.evaluate(i=>{const r=document.querySelector('#shop .pc[data-k="rack"][data-i="'+i+'"] img').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6,bx:r.left+r.width/2,by:r.bottom+36};},i);
+    // a rack pin: its body's centre (to press) and where a finger drops on it (a drop lands on the pin under the finger, 9 December: its body)
+    const at=i=>p.evaluate(i=>{const r=document.querySelector('#shop .pc[data-k="rack"][data-i="'+i+'"] img').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6,bx:r.left+r.width/2,by:r.top+r.height*.4};},i);
     const rack=()=>p.evaluate(()=>run.rack.map(it=>it.t));const before=await rack();
     const drag=async(a,z,steps=12)=>{await p.mouse.move(a.x,a.y);await p.mouse.down();for(let s=1;s<=steps;s++)await p.mouse.move(a.x+(z.x-a.x)*s/steps,a.y+(z.y-a.y)*s/steps);};
     let a=await at(0),z=await at(9);await p.mouse.click(a.x,a.y);await sleep(150);await p.mouse.click(z.x,z.y);await sleep(150);

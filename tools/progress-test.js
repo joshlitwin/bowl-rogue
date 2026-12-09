@@ -18,7 +18,7 @@ const KIT=`var play=function(n){for(let i=0;i<n&&g.mode==='aim';i++){g.sx=180;g.
   var leave=function(){run.bought=true;skipAsk=true;$('shopNext').click();if(!$('intro').hidden)$('introGo').click();};
   var loseNow=function(){run.target=1e9;play(20);};
   var shopKinds=function(){return JSON.stringify({kinds:[...new Set(run.offers.map(o=>o.kind))].sort().join(' '),pows:run.offers.filter(o=>o.kind==='pow').map(o=>o.t),pins:run.offers.filter(o=>o.kind==='pin').map(o=>o.t),
-    balls:run.offers.filter(o=>o.kind==='ball').map(o=>o.t),gear:run.offers.filter(o=>o.kind==='gear').map(o=>o.t),reroll:!$('shopReroll').hidden,ballTray:!!document.querySelector('#shop .rail'),gearTray:!!document.querySelector('#shop .case'),pinTray:document.querySelectorAll('#shop .pc[data-k="pin"]').length>0});};   // the counter (8 December): the ball rack and the gear case stand only once balls and gear are open`;
+    balls:run.offers.filter(o=>o.kind==='ball').map(o=>o.t),gear:run.offers.filter(o=>o.kind==='gear').map(o=>o.t),reroll:!$('shopReroll').hidden,ballTray:!!document.querySelector('#shop .rail'),gearTray:!!document.querySelector('#shop .pc[data-k="gear"]'),pinTray:document.querySelectorAll('#shop .pc[data-k="pin"]').length>0});};   // the counter (8 December): the ball rack and the gear case stand only once balls and gear are open`;
 let fails=0;const ok=(name,cond,extra)=>{console.log((cond?'ok   ':'FAIL ')+name+(extra!==undefined?'  '+extra:''));if(!cond)fails++;};
 const P=x=>JSON.parse(x['advten-progress']||'null');
 (async()=>{
@@ -40,7 +40,7 @@ const P=x=>JSON.parse(x['advten-progress']||'null');
   ok('win card after game 1',A.ev("!$('win').hidden"));A.ev("$('winNext').click()");
   let s=JSON.parse(A.ev('shopKinds()'));
   ok('starter shop: powers from the starter five, pins from Runner, Anchor, Crown and the new pins (open from the start since 3 December)',s.pows.every(k=>['quick','head','spark','rent','slow'].includes(k))&&s.pins.length===3&&s.pins.every(k=>['runner','anchor','crown'].includes(k)||A.ev('!!PINS['+JSON.stringify(k)+'].fam')),JSON.stringify(s));
-  ok('starter shop: no balls, no gear, no reroll; no ball rack or gear case on the counter',!s.balls.length&&!s.gear.length&&!s.reroll&&!s.ballTray&&!s.gearTray&&s.pinTray,JSON.stringify(s));
+  ok('starter shop: no balls, no gear, no reroll; no rack of balls and gear on the counter',!s.balls.length&&!s.gear.length&&!s.reroll&&!s.ballTray&&!s.gearTray&&s.pinTray,JSON.stringify(s));
   A.ev("run.cash=40;run.pinOffers=null;rollPins();showShop();");s=JSON.parse(A.ev('shopKinds()'));
   ok('a fresh roll stays inside the starter pools',s.pows.every(k=>['quick','head','spark','rent','slow'].includes(k))&&s.pins.every(k=>['runner','anchor','crown'].includes(k)||A.ev('!!PINS['+JSON.stringify(k)+'].fam')));
   ok('leave guard only counts offers on show',A.ev("run.offers.every(o=>o.kind==='pow'||o.kind==='pin')"));
