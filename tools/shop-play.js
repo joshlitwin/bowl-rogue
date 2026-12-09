@@ -14,8 +14,8 @@
 //   stop                  close this player's browser
 //   log                   (the Drop lab only) print the lab's Results log
 // Every command prints the screenshot path. State: /tmp/shopplay/<player>/ (SHOPDIR to change).
-// Another page: PAGE=labs/drop-sell/index.html QS='?drop=finger&sell=card&gear=balls&labels=on' node tools/shop-play.js <player> start
-// opens the Drop lab at that setting combo, in its own shop (later commands need no PAGE or QS).
+// Another page: PAGE=labs/drop-sell/index.html node tools/shop-play.js <player> start opens the Drop lab in its own shop, with its Results log
+// (its settings were retired on 9 December; later commands need no PAGE or QS).
 /* The set-up (start): the page is told it is not a driven browser (navigator.webdriver false), so it behaves as on a phone: first-time tips,
    the progress gate (pieces open by progress) and the end-of-game timing are the real ones. Before it loads, its storage is seeded as a
    player on their fourth run would have it: progress with the first eleven track pieces open (Lantern, Glass, Big ball, Reroll, Lane bell, Bomb,
