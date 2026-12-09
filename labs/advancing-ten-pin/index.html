@@ -1054,7 +1054,7 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shopReroll span{font:400 14px/1 var(--display);white-space:nowrap}#shopReroll .ro{font-style:normal;font-size:15px}
 #shopReroll b{font:500 13px/1 var(--num);color:var(--coin)}
 #shopReroll i.nx{font:400 13px/1 var(--body);font-style:normal;color:var(--dim)}
-#shopReroll:disabled{opacity:.45}
+#shopReroll:disabled,#shopReroll.poor{opacity:.45}
 #scFoot #shopNext{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 6px;line-height:1;background:var(--accent);border-color:var(--accent);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.4);overflow:hidden}
 #shopNext .nx{display:flex;align-items:center;max-width:100%;overflow:hidden;font:400 15px/1 var(--display);padding-bottom:3px;margin-bottom:-3px}   /* room for the g's tail inside the clip (review: "League game" lost 1.5 px of its descenders; so did the old shop) */#shopNext .nr{font:400 13px/1 var(--display);display:flex;align-items:center;gap:4px}#shopNext .nr b{font:500 13px/1 var(--num)}
 #shopNext img.gl{margin:0 6px 0 0;box-shadow:none;width:18px;height:18px}
@@ -1071,6 +1071,7 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shopInfo .x{position:absolute;right:2px;top:1px;border:0;background:transparent;color:var(--dim);font:500 22px var(--num);width:36px;height:36px;padding:0}
 #shopInfo .rings{display:flex;gap:12px;margin-top:8px;align-items:center;width:max-content;height:44px;padding:2px 8px;border-radius:10px;background:linear-gradient(180deg,var(--dish-hi),var(--dish) 60%);box-shadow:inset 0 2px 0 rgba(0,0,0,.2)}
 #shopInfo .rings .pc{position:relative;z-index:61}
+#shopInfo .rinfo{margin:5px 0 0;font:400 13px/1.3 var(--body);color:var(--dim)}#shopInfo .rinfo b{color:var(--chalk);font-weight:500}#shopInfo .rings .pc.on{outline:2px solid var(--chalk);outline-offset:-2px;border-radius:8px}
 #shopInfo .well{flex:none;padding:2px 4px;border-radius:10px;background:linear-gradient(180deg,var(--dish-hi),var(--dish) 60%);box-shadow:inset 0 2px 0 rgba(0,0,0,.2)}
 #shopInfo img.gl.big{width:27px;height:27px}#shopInfo img.gl.boss.big{width:36px;height:36px}
 #shopMsg{display:none}
@@ -1362,7 +1363,7 @@ const ptOf=p=>PT[p.item.t]||{};
 // Anchor trials (1 December, after Josh's first full win on a wall of Anchors plus a Kingpin): ?anchor= picks a version for a new run, kept in run.anchor.
 // slip: holds its row two balls, then advances one. slow: never advances, but doubles only every second ball. limit: never advances; the shop and prize counter stop offering Anchors at three.
 // levels (3 December): part of the game since Josh's "no lab, just add it to the game"; off in the walkthrough and build attempts. ?lv=on (the lab's old link) is the game
-const LVQ_=()=>!TUT&&!(typeof KIT!=='undefined'&&KIT);
+const LVQ_=()=>!(typeof KIT!=='undefined'&&KIT);   // 8 December: on in the walkthrough too (a same-kind pin dropped there was a full-price swap for the same pin)
 const PINSQ=(()=>{try{return new URLSearchParams(location.search).get('pins')==='new';}catch(e){return false;}})();   // the Pin families lab: its own save, no records, the whole shop
 // the longer run (2 December, Pin families lab only): ?pins=new&len=6 or &len=8 plays six or eight levels (bosses) instead of four
 const LENQ=(()=>{try{const n=+new URLSearchParams(location.search).get('len');return n===6||n===8?n:4;}catch(e){return 4;}})();
@@ -3856,7 +3857,7 @@ function header(){const p=run.pay,n=run.game+1,ck=condFor(n);
 function setCash(bump){const t='$'+run.cash;if(CASH.textContent===t)return;CASH.textContent=t;CASH.style.width=(18+12*t.length)+'px';/* a whole-pixel width: the top bar's sprites sit on whole pixels */if(!bump)return;CASH.classList.remove('bump');void CASH.offsetWidth;CASH.classList.add('bump');setTimeout(()=>CASH.classList.remove('bump'),360);}
 function render(anim){renderPieces(anim);warm();drawOv();drawTrophies();setCash(true);header();
   const gt=gate(),rc=2+run.rerolls,rb=$('shopReroll');rb.hidden=!!gt&&!gt.reroll;
-  rb.innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>$${rc}</b> <i class="nx">next $${rc+1}</i></span>`;rb.setAttribute('aria-label',`Reroll the shop, $${rc}. The next reroll costs $${rc+1}`);
+  rb.classList.toggle('poor',run.cash<rc);rb.innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>$${rc}</b> <i class="nx">next $${rc+1}</i></span>`;rb.setAttribute('aria-label',`Reroll the shop, $${rc}. The next reroll costs $${rc+1}`);
   $('shopUndo').disabled=!SHOPUNDO;
   if(!skipAsk){const bo=bossOf(n1());$('shopNext').innerHTML=`<span class="nx">${bo?bossImg(lvlBoss(n1()))+bo.name:kindName(n1())}</span><span class="nr">reach <b>${tgtOf(n1())}</b><i class="tri"></i></span>`;fitLabel($('shopNext').querySelector('.nx'));}}
 const n1=()=>run.game+1;
@@ -4013,7 +4014,7 @@ function swapStep(sw,go){clearTimeout(sw.tm);const dx=sw.to.x-sw.from.x,dy=sw.to
   const tick=()=>{if(sw.k===goal)return;sw.k+=go?1:-1;el.style.transform=sw.k?`translate(${Math.round(dx*sw.k/2)}px,${Math.round(dy*sw.k/2)}px)`:'';if(sw.k!==goal)sw.tm=setTimeout(tick,50);};
   tick();}
 function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList.remove('press');
-  if(!d.on){if(d.k!=='ring')showCard(d);return;}
+  if(!d.on){if(d.k!=='ring')showCard(d);else ringRead(d);return;}
   const tEnd=performance.now();
   if(e.type==='pointercancel'){back(d,tEnd,true);return;}
   if(d.tgt&&!d.tgt.bad)drop(d,tEnd);else back(d,tEnd,false);}
@@ -4061,7 +4062,7 @@ function showCard(d,quiet){let h='';const it=d.k==='rack'?run.rack[d.i]:null;
     h=`${imgH(counterPin(t,it?pwOf(it):[]),PN[0],PN[1],PSC)}<div style="flex:1;min-width:0"><h3>${pinName(t)}${lv>1?`<b class="lvl">L${lv}</b>`:''}${o?`<small>$${o.cost}</small>`:''}${famRun()&&PINS[t].tier&&PINS[t].tier!=='c'?tierTag(t):''}</h3><p>${rich(pinText(t,lv))}${it?famCount(it):''}</p>`;
     if(o&&lvUp(t))h+=`<p class="up">${lvLine(t)}</p>`;
     if(o&&dupeNote(o,true))h+=`<p class="up">${LVQ_()&&lvUp(t)?COACHV.dupePin.replace('NAME',pin1(PINS[t].name)):dupeNote(o,true)}</p>`;
-    if(it&&pwOf(it).length)h+=`<div class="rings">${pwOf(it).map((k,j)=>`<div class="pc" data-k="ring" data-i="${d.i}" data-j="${j}" data-ring="${k}" role="button" aria-label="${POWERS[k].name}: drag to another pin, or to Sell" style="width:48px;height:40px">${imgH(ringArt(k,24),24,20,2)}</div>`).join('')}</div>`;
+    if(it&&pwOf(it).length)h+=`<div class="rings">${pwOf(it).map((k,j)=>`<div class="pc" data-k="ring" data-i="${d.i}" data-j="${j}" data-ring="${k}" role="button" aria-label="${POWERS[k].name}: drag to another pin, or to Sell" style="width:48px;height:40px">${imgH(ringArt(k,24),24,20,2)}</div>`).join('')}</div><p class="rinfo">${pwNames(it)}</p>`;   // 8 December: the powers by name (new players couldn't tell what they were moving or selling); a tapped ring reads its rule here
     h+='</div>';}
   else if(d.k==='pow'){const o=run.powOffers[d.i],k=o.t;tipMark('pw:'+k);
     h=`<span class="well">${imgH(ringArt(k,24),24,20,2)}</span><div style="flex:1"><h3>${POWERS[k].name}<small>$${o.cost}</small></h3><p>${rich(POWERS[k].text(1))} <small class="ag">${POWERS[k].more||''}</small></p>${dupeNote(o,true)?`<p class="up">${dupeNote(o,true)}</p>`:''}</div>`;}
@@ -4071,6 +4072,9 @@ function showCard(d,quiet){let h='';const it=d.k==='rack'?run.rack[d.i]:null;
   else if(d.k==='cond'){const ck=condFor(n1());if(!ck)return;h=condInfo(ck);}
   CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};
   CARD.querySelector('.x').addEventListener('click',hideCard);}
+function pwNames(it){const c={};pwOf(it).forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>POWERS[k].name+(c[k]>1?' ×'+c[k]:'')).join(' · ');}
+function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p||!it)return;const k=d.ringK,n=pwOf(it).filter(x=>x===k).length;
+  CARD.querySelectorAll('.rings .pc').forEach(e=>e.classList.toggle('on',+e.dataset.j===d.ringJ));p.innerHTML=`<b>${POWERS[k].name}</b> ${rich(POWERS[k].text(n))}`;}
 function hideCard(){if(CARD.hidden&&!CARDK)return;CARD.hidden=true;CARDK=null;if(bsel){bsel=false;if(!SH.hidden)header();}}
 // ---------- first-time tips: the faint rings under the pins a power could go on, then a ghost ring from the dish to the first of them ----------
 let TIPT=[];
