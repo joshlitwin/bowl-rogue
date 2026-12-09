@@ -7,6 +7,8 @@ The question: can the hall have twelve looks instead of four, with only the back
 ## In the game (29 November, evening)
 All twelve are in the game (`labs/advancing-ten-pin/`): each run draws one backdrop per level from the run's seed (`run.looks`, saved with the run; a run saved before gets them when it opens). The level's floor keeps its own steps under the backdrop. The top-down view squeezes the backdrop's window into its five-pixel strip; the lights-down between levels runs over the wide windows. `?looks=lounge,lot,crt,town` forces four (ids: lounge, sunset, league; lot, rain, machine; crt, tank, field; town, eclipse, orbit). The game's own back-wall code for the old four looks is still there under the backdrops (`hallBg0`) and could come out later. Checks: `node tools/looks-test.js`; pictures: `node tools/looks-shots.js` (every backdrop in its three games at both sizes, contact sheets per level).
 
+**9 December:** the four alley looks Josh picked (`docs/design/alley-looks/`) now sit between the four levels in 6- and 8-level runs, so in those runs each level of the twelve-backdrop sets appears once (one of its three backdrops), not twice. A run saved before keeps two levels a set. `hallIdx` now counts the game within the latest level of a stage, and `?looks=` matches backdrops by set rather than by position.
+
 ## Where it stood before the game
 Four levels a run, each drawing one backdrop from its own set of three. Josh has picked eleven of the twelve. One slot is open, level 2's third look, with three candidates; he picks one in the lab.
 
