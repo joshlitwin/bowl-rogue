@@ -22,7 +22,7 @@ var winOn=function(n){const T=run.target;run.target=1e9;good(n-1);run.target=Mat
 // lose at the real target: each ball is the best of a few lines that still leaves the score short
 var lose=function(){let k=0;while(g.mode==='aim'&&k++<14){let b=null,bs=-1;for(let t=0;t<8;t++){const L=rnd(),v=evalL(L);if(v>bs&&total()+v<run.target){bs=v;b=L;}}if(!b){run.target=total()+evalL(b=rnd())+40;}LINE(b);}};
 var build=function(){run.rack[0]=newItem('crown');run.rack[4]=newItem('glass');run.rack[7]=newItem('huddle');run.rack[1].pw=['quick','spark'];run.rack[2].pw=['rent'];run.rack[5].pw=['toll','lantern','bomb'];run.gear.bell=true;run.gear.home=true;run.gear.chain=true;run.hook='big';run.ball='big';applyKit();};
-var done=function(){for(const id of ['win','over'])if(!$(id).hidden)$(id).firstElementChild.click();};   // a tap on the card ends its animation
+var done=function(){for(const id of ['win','over','champ'])if(!$(id).hidden)$(id).firstElementChild.click();};   // a tap on the card ends its animation
 `;
 const S={
   'win-many-pay-lines':{js:`build();start(1);run.rack[5].pw=['toll'];run.rack[8].pw=['toll'];run.rack[9].pw=['toll'];run.tips=3;run.cash+=3;winOn(5);`},   // base, balls left and Fare (set to its cap of $3 before the last ball)
@@ -43,6 +43,8 @@ const S={
   'win-mid-animation':{js:`build();start(2);winOn(7);`,mid:1100},
   'over-mid-animation':{js:`build();start(8);lose();`,mid:700},
   'run-complete':{js:`build();start(11);run.target=30;winOn(8);`},
+  'champions':{qs:'?len=6',js:`build();start(17);run.target=30;winOn(5);$('over').hidden=true;showChamp();`},   // League champions: under webdriver the game goes straight to Build recap, so the card is opened by hand
+  'champions-8':{qs:'?len=8',js:`build();start(23);run.target=30;winOn(5);$('over').hidden=true;showChamp();`},
 };
 const PALS=(process.env.PALS||'rec,night,computer,arrival').split(',');
 const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);
@@ -59,7 +61,7 @@ const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);
       try{await p.evaluate(KIT+sc.js+`;setChrome(${JSON.stringify(pal)});`+(sc.mid?'':'done();'));}catch(e){errs.push(String(e));}
       await new Promise(r=>setTimeout(r,sc.mid||350));
       const chk=await p.evaluate(()=>{const o=[];const de=document.documentElement;if(de.scrollHeight>innerHeight+1||de.scrollWidth>innerWidth+1)o.push('page '+de.scrollWidth+'x'+de.scrollHeight);
-        const open=[...document.querySelectorAll('#win:not([hidden]) .box,#over:not([hidden]) .box')];if(!open.length)o.push('no end screen is open');
+        const open=[...document.querySelectorAll('#win:not([hidden]) .box,#over:not([hidden]) .box,#champ:not([hidden]) .box')];if(!open.length)o.push('no end screen is open');
         open.forEach(b=>{const br=b.getBoundingClientRect(),id=b.parentNode.id;if(b.scrollHeight>b.clientHeight+1)o.push(id+' box '+b.scrollHeight+'>'+b.clientHeight);if(br.top<0||br.bottom>innerHeight)o.push(id+' box off screen');
           [...b.querySelectorAll('*')].forEach(e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!r.width||!r.height||cs.visibility==='hidden')return;
             if((r.bottom>br.bottom+1||r.right>br.right+1||r.left<br.left-1)&&cs.position!=='absolute')o.push(id+' '+e.tagName+'#'+e.id+'.'+e.className+' out');

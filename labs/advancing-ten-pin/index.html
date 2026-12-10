@@ -739,7 +739,23 @@ body[data-stage="lake"]{--short:#ff6a5a;--short-ink:#08080a}   /* go is moon sil
 .eg .lb{font-size:12px;font-weight:400;font-style:normal;letter-spacing:.08em;text-transform:uppercase;line-height:1.1;white-space:nowrap}
 .eg img{image-rendering:pixelated}
 .eg img.coin{flex:none;width:14px;height:14px}
-.eg.s-boss{border-color:var(--coin)}
+.eg/* League champions (run won, 9 December): the cup, the season's bosses stamped in one by one, the run's figures; then Your rack (the Build recap) or New run */
+#champ .box{align-items:stretch;gap:14px;text-align:center}
+#champ .chHead{display:flex;flex-direction:column;align-items:center;gap:4px}
+#champ .chHead .lb{color:var(--dim)}
+#champ h2{font-size:30px;line-height:1.05;color:var(--coin);text-shadow:0 3px 0 rgba(0,0,0,.45)}
+#champ .chCup{position:relative;align-self:center;width:110px;height:120px;overflow:hidden}
+#champ .chCup canvas{width:110px;height:120px;image-rendering:pixelated;display:block}
+#champ .chCup .gleam{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);mix-blend-mode:screen;pointer-events:none}
+#champ .chCup.in .gleam{animation:chGleam 1.4s steps(10) .9s 2}
+#champ.still .chCup .gleam,#champ .still .chCup .gleam{animation:none}
+@keyframes chGleam{to{transform:translateX(120%)}}
+#champWall{display:flex;justify-content:center;gap:2px}
+#champWall .cw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 1 44px;min-width:0}
+#champWall .cw img{width:min(36px,100%);height:auto;aspect-ratio:1}
+#champWall .cw i{width:30px;height:3px;background:var(--coin);border-radius:1px}
+#champRec{flex:none}
+.s-boss{border-color:var(--coin)}
 .eg.s-boss .shead h2{color:var(--coin)}
 .eg .shead h2{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .eg .shead h2.long{font-size:16px;letter-spacing:.02em}
@@ -1186,6 +1202,13 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
   <div class="tray oprog" id="overProg"><span class="ttag">Now in the shop</span><div id="overNew"></div></div>
   <div class="lvls" id="overTrack" role="img"></div>
   <div class="row"><button id="overLog" type="button">Results log</button><button class="main" id="again" type="button">New run</button></div>
+</div></div>
+<div class="sheet" id="champ" hidden><div class="box eg s-boss">
+  <div class="chHead"><span class="lb rv" data-at="0">Temperance Lanes</span><h2 class="pop" data-at="150">League champions</h2></div>
+  <div class="chCup rv" data-at="350"><canvas id="champCup" aria-hidden="true"></canvas><i class="gleam"></i></div>
+  <div id="champWall" role="img"></div>
+  <div class="recs" id="champRec"></div>
+  <div class="row rv" data-at="2400"><button id="champRack" type="button">Your rack</button><button class="main" id="champAgain" type="button">New run</button></div>
 </div></div>
 <div class="sheet" id="shop" hidden><div class="box">
   <i id="scBox"></i>
@@ -1996,7 +2019,7 @@ function makeSND(){
   // cool: 8 bars at 76, straight. One long bass note a bar, electric-piano chords left to ring, a high bell now and then, a rim tick.   Cmaj9 Am7 Fmaj7 G6 | Cmaj9 Em7 Fmaj7 G
   {const keys=[[55,59,62,64],[55,57,60,64],[53,57,60,64],[55,57,60,62],[55,59,62,64],[52,55,59,62],[53,57,60,64],[50,55,59,62]],root=[36,45,41,43,36,40,41,43],
     lead=[[[1,79],[2.5,76]],[[1.5,72,1]],[[1,81],[3,79]],[[2,74,1]],[[1,79],[2.5,83]],[[1.5,79,1]],[[1,76],[3,72]],[[2,74,1]]];
-   M.loops.cool={bpm:76,swing:.5,bars:8,bar(b,t,dest,P,B,pos){
+   M.loops.cool={bpm:76,swing:.5,bars:8,roots:root,bar(b,t,dest,P,B,pos){
     if(P.bass){const m=root[b];tone(t,{type:'triangle',f:mtof(m),a:.02,hold:B*1.2,d:B*1.6,g:.16,lp:700,dest});tone(t,{f:mtof(m+12),a:.02,hold:B*.8,d:B*1.4,g:.06,dest});
       tone(t+pos(3.5),{type:'triangle',f:mtof(m+7),a:.012,d:B*.45,g:.09,lp:800,dest});tone(t+pos(3.5),{f:mtof(m+19),a:.012,d:B*.4,g:.03,dest});}
     if(P.keys)keys[b].forEach((m,k)=>{bell(t+k*.018,{f:mtof(m),ratio:1,idx:.7,a:.006,d:B*3.4,g:.04,dest});tone(t+k*.018,{f:mtof(m+12),a:.006,d:B*1.2,g:.008,dest});});
@@ -2006,7 +2029,7 @@ function makeSND(){
   {const root=[36,36,41,36,41,41,36,45,38,43,36,43],minor=[0,0,0,0,0,0,0,1,1,0,0,0],
     riff=[[[0,79],[.5,76],[1.5,79],[3,84]],[[0,81],[1,79],[2.5,76]],[[0,81],[.5,77],[1.5,81],[3,84]],[[0,79],[2,76],[3.5,74]],[[0,77],[.5,81],[1.5,84],[3,81]],[[0,84],[1,81],[2.5,77]],
       [[0,79],[.5,76],[1.5,72],[3,76]],[[0,76],[1,72],[2.5,69]],[[0,74],[.5,77],[1.5,81],[3,77]],[[0,79],[1,74],[2.5,71]],[[0,76],[.5,79],[1.5,84],[3,88]],[[0,86],[2.5,79],[3.5,83]]];
-   M.loops.bright={bpm:112,swing:.64,bars:12,bar(b,t,dest,P,B,pos){const r=root[b],mi=minor[b],third=mi?3:4;
+   M.loops.bright={bpm:112,swing:.64,bars:12,roots:root,bar(b,t,dest,P,B,pos){const r=root[b],mi=minor[b],third=mi?3:4;
     if(P.bass)[0,third,7,mi?10:9].forEach((iv,k)=>{const tt=t+k*B,m=r+iv;tone(tt,{type:'triangle',f:mtof(m),a:.008,d:B*.7,g:.15,lp:1000,dest});tone(tt,{f:mtof(m+12),a:.008,d:B*.5,g:.06,dest});
       if(k%2===0)tone(t+pos(k+.5),{type:'triangle',f:mtof(m+12),a:.006,d:B*.25,g:.06,lp:1200,dest});});
     if(P.keys)[1.5,3.5].forEach(p=>[r+24+third,r+31,r+36].forEach(m=>tone(t+pos(p),{type:'square',f:mtof(m),a:.006,hold:.05,d:.12,g:.014,lp:1900,dest})));
@@ -2014,6 +2037,61 @@ function makeSND(){
     if(P.drums){[0,2].forEach(p=>{tone(t+pos(p),{f:150,f2:62,slide:.06,a:.002,d:.1,g:.16,dest});nz(t+pos(p),{f:900,q:1,d:.01,g:.03,off:.1,dest});});
       [1,3].forEach((p,k)=>{nz(t+pos(p),{f:1700,q:1.2,a:.002,d:.08,g:.07,off:.5+k*.2,dest});nz(t+pos(p)+.012,{f:2100,q:1.5,d:.05,g:.04,off:.9,dest});});
       for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:7500,a:.002,d:k%2?.02:.035,g:k%2?.02:.012,off:(k*.211)%1.5,dest});}}};}
+  // ---- one song per level look (sound round 2, 9 December). Every one keeps to the notes of C major (a mode of it), so the pins' ladder
+  // (C pentatonic) is always in tune with the band. roots: the bass note of each bar (the boss layer rides on them). flavor: the voice the
+  // game-won notes take in that level.
+  // beacon (The Weather Beacon): 8 bars at 100, straight, D dorian. A rolling arpeggio like a swell, bass rocking root to octave, a horn
+  // that holds every other bar and a high blink of a bell (the beacon), a low tom and a shaker.   Dm Am C G | Dm Am F G
+  {const ch=[[62,65,69],[60,64,69],[60,64,67],[59,62,67],[62,65,69],[60,64,69],[60,65,69],[59,62,67]],root=[38,45,36,43,38,45,41,43];
+   M.loops.beacon={bpm:100,swing:.5,bars:8,roots:root,flavor:'mallet',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass){tone(t,{type:'triangle',f:mtof(r),a:.015,hold:B*.6,d:B*1.1,g:.15,lp:800,dest});tone(t,{f:mtof(r+12),a:.015,d:B*.8,g:.05,dest});
+      tone(t+pos(2.5),{type:'triangle',f:mtof(r+12),a:.01,d:B*.5,g:.08,lp:900,dest});tone(t+pos(3.5),{type:'triangle',f:mtof(r+7),a:.01,d:B*.5,g:.08,lp:900,dest});}
+    if(P.keys){const arp=[c[0],c[1],c[2],c[0]+12,c[2],c[1],c[0],c[1]];arp.forEach((m,k)=>tone(t+pos(k/2),{type:'triangle',f:mtof(m),a:.01,d:B*.9,g:.026+.006*(k===0),lp:1500,dest}));}
+    if(P.lead){if(b%2===0)tone(t,{type:'square',f:mtof(c[2]-12),a:.25,hold:B*2.2,d:B*1.2,g:.022,lp:900,dest});bell(t+pos(3),{f:mtof(c[0]+24),ratio:2.76,idx:.5,a:.003,d:.9,g:.035,dest});}
+    if(P.drums){tone(t,{f:95,f2:70,slide:.12,a:.003,d:.22,g:.12,dest});nz(t+pos(2),{f:1900,q:3,d:.03,g:.05,dest});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:6000,a:.01,d:.05,g:k%2?.016:.01,off:(k*.37)%1.5,dest});}}};}
+  // chip (The Computer, The Deep Tank, The Pin Field): 8 bars at 104, straight, A minor. A pulsing eighth-note bass, a square arpeggio two
+  // octaves up, a short square tune, kick, snare and hat.   Am F C G | Am F G Em
+  {const ch=[[57,60,64],[57,60,65],[55,60,64],[55,59,62],[57,60,64],[57,60,65],[55,59,62],[55,59,64]],root=[45,41,36,43,45,41,43,40],
+    tune=[[[0,76],[1,79],[2,81]],[[0,77],[1.5,76]],[[0,79],[1,76],[2,72]],[[0,74],[1.5,71]],[[0,76],[.5,79],[1,81],[2,84]],[[0,81],[1,77],[2,76]],[[0,74],[1,76],[2,79]],[[0,76,1]]];
+   M.loops.chip={bpm:104,swing:.5,bars:8,roots:root,flavor:'square',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass)for(let k=0;k<8;k++)tone(t+pos(k/2),{type:'triangle',f:mtof(r+(k%2?12:0)),a:.004,d:B*.42,g:k%2?.08:.14,lp:1100,dest});
+    if(P.keys)for(let k=0;k<8;k++)tone(t+pos(k/2),{type:'square',f:mtof(c[k%3]+12),a:.003,hold:.03,d:B*.3,g:.011,lp:2400,dest});
+    if(P.lead)tune[b].forEach(([p,m,long])=>tone(t+pos(p),{type:'square',f:mtof(m),a:.004,hold:long?B*1.5:B*.35,d:B*.4,g:.026,lp:3200,dest}));
+    if(P.drums){[0,2].forEach(p=>tone(t+pos(p),{f:150,f2:52,slide:.07,a:.002,d:.14,g:.16,dest}));[1,3].forEach(p=>nz(t+pos(p),{f:1800,q:.9,a:.002,d:.09,g:.07,dest}));
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:8000,a:.002,d:.025,g:k%2?.014:.02,dest});}}};}
+  // palm (The Palm House): 8 bars at 96, straight, a bossa in F lydian. Root and fifth in the bass, soft electric-piano chords off the beat,
+  // a vibraphone line, a rim on the clave and a shaker; no kick.   Fmaj7 Em7 Dm7 Cmaj7 | Fmaj7 Em7 Dm7 G6
+  {const ch=[[57,60,64,65],[55,59,62,64],[53,57,60,64],[55,59,62,64],[57,60,64,65],[55,59,62,64],[53,57,60,64],[55,59,62,64]],root=[41,40,38,36,41,40,38,43],
+    line=[[[0,81,1]],[[1.5,79],[3,76]],[[0,77,1]],[[1.5,76],[3,72]],[[0,81],[1.5,84],[3,83]],[[0,79,1]],[[1.5,77],[3,74]],[[0,74],[2,79,1]]];
+   M.loops.palm={bpm:96,swing:.5,bars:8,roots:root,flavor:'vibes',bar(b,t,dest,P,B,pos){const r=root[b];
+    if(P.bass)[[0,0,.8],[1.5,7,.45],[2,0,.8],[3.5,7,.45]].forEach(([p,iv,l])=>{tone(t+pos(p),{type:'triangle',f:mtof(r+iv),a:.01,d:B*l,g:.14,lp:850,dest});tone(t+pos(p),{f:mtof(r+iv+12),a:.01,d:B*l*.7,g:.045,dest});});
+    if(P.keys)[.5,1.5,3].forEach((p,k)=>ch[b].forEach(m=>bell(t+pos(p),{f:mtof(m),ratio:1,idx:.6,a:.005,d:k===2?B*1.4:B*.7,g:.022,dest})));
+    if(P.lead)line[b].forEach(([p,m,long])=>bell(t+pos(p),{f:mtof(m),ratio:4,idx:.45,a:.004,d:long?1.6:.8,g:.065,dest}));
+    if(P.drums){(b%2?[1,2]:[0,1.5,3]).forEach(p=>{tone(t+pos(p),{f:1650,a:.001,d:.02,g:.05,dest});nz(t+pos(p),{f:2300,q:2,d:.02,g:.05,dest});});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:6500,a:.012,d:.06,g:k%2?.018:.011,off:(k*.29)%1.5,dest});}}};}
+  // deep (The Sinkhole): 8 bars at 84, straight, E phrygian. A low held bass that leans on the F above it, a dark held chord, slow drips of
+  // a mallet, a heartbeat on the low drum.   Em Em F Em | Am Am F G
+  {const ch=[[52,55,59],[52,55,59],[53,57,60],[52,55,59],[57,60,64],[57,60,64],[53,57,60],[55,59,62]],root=[40,40,41,40,45,45,41,43],
+    drip=[[[1.5,71]],[[2.5,76]],[[1.5,72]],[[3,71]],[[1.5,76]],[[2.5,79]],[[1.5,77]],[[2,74],[3,71]]];
+   M.loops.deep={bpm:84,swing:.5,bars:8,roots:root,flavor:'mallet',bar(b,t,dest,P,B,pos){const r=root[b];
+    if(P.bass){tone(t,{f:mtof(r-12),a:.05,hold:B*2.4,d:B*1.4,g:.07,dest});tone(t,{type:'triangle',f:mtof(r),a:.04,hold:B*2.2,d:B*1.2,g:.1,lp:700,dest});tone(t,{f:mtof(r+12),a:.04,hold:B*1.6,d:B*1,g:.04,dest});
+      if(b%4===3)tone(t+pos(3.5),{type:'triangle',f:mtof(r+1),a:.01,d:B*.5,g:.07,lp:700,dest});}
+    if(P.keys)ch[b].forEach(m=>tone(t,{type:'sawtooth',f:mtof(m-12),a:.4,hold:B*2.6,d:B*1,g:.02,lp:700,dest}));
+    if(P.lead)drip[b].forEach(([p,m])=>{mallet(t+pos(p),mtof(m),1.2,.08,dest);mallet(t+pos(p)+B*.75,mtof(m),.8,.03,dest);});
+    if(P.drums){[0,.5].forEach((p,k)=>tone(t+pos(p),{f:78,f2:52,slide:.1,a:.004,d:.2,g:k?.08:.13,dest}));nz(t+pos(3),{ft:'highpass',f:5000,d:.015,g:.02,dest});}}};}
+  // orbit (Arrival, The Eclipse, The View From Orbit): 8 bars at 80, straight, F lydian. A soft sine bass, bells turning in eighths high up
+  // and ringing long, a slow chorused pad, a hat that barely ticks.   Fmaj7#11 Fmaj7#11 Em7 Am7 | Fmaj7#11 Fmaj7#11 Dm7 G
+  {const ch=[[65,69,71,76],[65,69,71,76],[64,67,71,74],[64,67,69,72],[65,69,71,76],[65,69,71,76],[62,65,69,72],[62,67,71,74]],root=[41,41,40,45,41,41,38,43];
+   M.loops.orbit={bpm:80,swing:.5,bars:8,roots:root,flavor:'glass',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass){tone(t,{f:mtof(r),a:.08,hold:B*2.6,d:B*1.2,g:.08,dest});tone(t,{type:'triangle',f:mtof(r+12),a:.08,hold:B*1.6,d:B*1,g:.06,lp:900,dest});}
+    if(P.keys)[0,1,2,3,2,1,3,0].forEach((i,k)=>bell(t+pos(k/2),{f:mtof(c[i]+12),ratio:2,idx:.3,a:.004,d:1.6,g:.026,dest}));
+    if(P.lead)if(b%2===0)[c[1]+12,c[3]+12].forEach(m=>[-7,7].forEach(det=>tone(t,{type:'triangle',f:mtof(m),det,a:B*1.2,hold:B*4,d:B*2,g:.018,lp:2600,dest})));
+    if(P.drums){tone(t,{f:70,f2:48,slide:.15,a:.01,d:.3,g:.08,dest});[1.5,3.5].forEach(p=>nz(t+pos(p),{ft:'highpass',f:9000,a:.004,d:.04,g:.01,dest}));}}};}
+  M.loops.hall.flavor='vibes';M.loops.cool.flavor='glass';M.loops.bright.flavor='mallet';
+  // each song's level, matched to the hall's (13.4 dB under a ball's loudest moment, measured with tools/sound-game-render.js)
+  Object.assign(M.loops.cool,{gain:.8});Object.assign(M.loops.chip,{gain:2.3});Object.assign(M.loops.orbit,{gain:.9});Object.assign(M.loops.beacon,{gain:1.27});
+  Object.assign(M.loops.palm,{gain:2.2});Object.assign(M.loops.deep,{gain:.74});Object.assign(M.loops.bright,{gain:1.9});
   let mRun=null,mTimer=null,mBar=0,mT0=0;
   M.loop=v=>M.loops[v||M.pick]||null;
   const mq=L=>{const B=60/L.bpm;return {B,bar:4*B,pos:p=>{const w=Math.floor(p);return (w+(p-w>=.5?L.swing:0))*B;}};};
@@ -2113,10 +2191,28 @@ function makeSND(){
     nz(t+.05,{ft:'lowpass',f:700,d:.05,g:.2});tone(t+.05,{f:150,f2:110,d:.09,g:.18});tone(t+.05,{type:'triangle',f:330,d:.06,g:.075});return .2;}});
   // Target reached: four vibraphone notes up the ladder (C E G C) onto a held organ chord and a bell. o.over (the total over the target) of 2 or more:
   // the organ holds longer and a ching rings
-  extend('win',{vibes(t,_,o){const over=+o.over||1;S.duck(t,.4,over>=2?1.8:1.3);
-    [0,2,3,5].forEach((d,k)=>{const f=pent(d);bell(t+k*.085,{f,ratio:4,idx:.9,d:.5,g:.1,dest:wet});tone(t+k*.085,{type:'triangle',f:f/2,d:.18,g:.07,dest:wet});});
+  // Sound round 2: four shapes up the ladder taken in turn (C E G C, E G C E, G A C E, C G C E), in the voice of the level's song
+  const WINSH=[[0,2,3,5],[2,3,5,7],[3,4,5,7],[0,3,5,7]];let winN=0;
+  const winV=(t,f,fl)=>fl==='mallet'?mallet(t,f,.4,.12,wet):fl==='square'?sq(t,f,.13,.075,wet):fl==='glass'?bell(t,{f,ratio:2.76,idx:.6,d:.7,g:.09,dest:wet}):bell(t,{f,ratio:4,idx:.9,d:.5,g:.1,dest:wet});
+  extend('win',{vibes(t,_,o){const over=+o.over||1,sh=WINSH[winN++%WINSH.length],fl=S.flavor();S.duck(t,.4,over>=2?1.8:1.3);
+    sh.forEach((d,k)=>{const f=pent(d);winV(t+k*.085,f,fl);tone(t+k*.085,{type:'triangle',f:f/2,d:.18,g:.07,dest:wet});});
     const tc=t+.34;organ(tc,[48,60,64,67,72],over>=2?.9:.45,.15,wet);bell(tc,{f:pent(7),ratio:3.5,idx:1.1,d:.9,g:.06,dest:wet});tone(tc,{type:'triangle',f:262,d:.3,g:.08,dest:wet});
     if(over>=2)ching(tc+.28,1319,1760,.07);return over>=2?1.95:1.45;}});
+  // Sound round 2: a boss appears (Josh: the tolling bell "does not work for me at all"). The bosses are rival teams with crests, so:
+  // rivals: the rival team walks in. A snare roll that builds, then two brass hits, the second bigger, over a low drum and a cymbal.
+  // lights: the arena lights coming on, bank by bank: three heavy relay clunks, each with a lower brass swell, then the hit.
+  extend('bossAppear',{
+    rivals(t){S.duck(t,.2,2.6);const R=1.05;for(let k=0;k<26;k++){const x=k/26,tt=t+R*(1-Math.pow(1-x,1.35));nz(tt,{f:1900,q:.9,a:.002,d:.045,g:.015+.09*x*x,dest:wet});}
+      stab(t+R,[45,52,57,60,64],.32,.085,wet,2600);thump(t+R,80,.25,.4);
+      const t2=t+R+.42;stab(t2,[41,48,53,57,60,65],1.1,.11,wet,3200);thump(t2,62,.5,.6);tone(t2,{type:'sawtooth',f:mtof(29),a:.01,hold:.5,d:.6,g:.09,lp:300,dest:wet});
+      nz(t2,{ft:'highpass',f:5200,a:.004,d:1.1,g:.09,dest:wet});nz(t2,{f:2600,q:.7,d:.2,g:.08,dest:wet});return 2.6;},
+    lights(t){S.duck(t,.2,2.6);[0,.42,.84].forEach((dt,k)=>{thump(t+dt,74-6*k,.22,.5);nz(t+dt,{ft:'lowpass',f:420,d:.12,g:.35,dest:wet});nz(t+dt+.01,{f:3200,q:3,d:.02,g:.12,dest:wet});
+        tone(t+dt+.03,{type:'sawtooth',f:mtof(45-5*k),a:.06,hold:.2,d:.25,g:.05,lp:700,dest:wet});});
+      const th=t+1.3;stab(th,[41,48,53,57,60],1,.1,wet,3000);thump(th,58,.6,.6);nz(th,{ft:'highpass',f:5200,a:.004,d:.9,g:.07,dest:wet});return 2.4;}});
+  // Sound round 2: pins hit, in turn three ways (the crack a little deeper or brighter each time), so ball after ball isn't the same knock
+  let impN=0;const IMP=[[.85,115,1400],[.78,108,1250],[.93,122,1600]];
+  extend('impact',{cracks(t,power){const p=.85*(power==null?1:Math.max(.2,power)),[dk,th,hp]=IMP[impN++%IMP.length];
+      nz(t,{ft:'highpass',f:hp,d:.035,g:.36*p,dest:wet});nz(t,{f:820*dk/.85,q:1.6,d:.09,g:.5*p,dest:wet});crack(t+.006,.2*p,wet,dk);thump(t,th,.13,.48*p);return .5;}},true);
   // The run is won: the whole band. The rack, a run up the whole ladder, the organ chord held long, a C6/9 stab, bells, a ching; the music dips under it
   def('runWon',{band(t){rack(t,3);S.duck(t,.22,3.6);
     for(let k=0;k<=TOP;k++)bell(t+.15+k*.05,{f:pent(k),ratio:4,idx:.9,d:k===TOP?1.2:.3,g:.06+.004*k,dest:wet});
@@ -2173,31 +2269,46 @@ function makeSND(){
   // 0.3 s. Lane: the whole combo. Shop (and the win card, the prize counter, Run complete): bass, keys and brushes, no vibes, quieter. Boss: a held
   // organ in open fifths under the bass, drums and half the vibes; the keys nearly out. Against fatigue the vibes play every other pass, and
   // every fourth pass the first eight bars are bass and drums alone. A pass is about 31 s; the cycle about two minutes.
-  const ROOT=[36,45,38,43,36,45,41,43,40,45,38,43],PARTS=['bass','keys','lead','drums','organ'],
-    ARR={lane:{bass:1,keys:1,lead:1,drums:1,organ:0},shop:{bass:.75,keys:.8,lead:0,drums:.4,organ:0},boss:{bass:1,keys:.3,lead:.6,drums:.85,organ:1}};
-  const BD=S.band={on:false,mode:'lane',arr:ARR};let bRun=null,bLP=null,bP=null,bTimer=null,bT0=0,bN=0;
-  BD.barAt=function(n,t,P,mode){const L=M.loops.hall,q=mq(L),b=n%L.bars,pass=Math.floor(n/L.bars),sparse=pass%4===3&&b<8;
+  // Sound round 2 (9 December): the song follows the level's look (SONGS, set by the game with setSong), changing at the next bar; and a boss
+  // game adds the drive: a kick on every beat, the bass in driving eighths, a snare on two and four, a stab every other bar, a riser into each
+  // fourth bar. Josh: boss music "a bit more intense".
+  const ROOT=[36,45,38,43,36,45,41,43,40,45,38,43],PARTS=['bass','keys','lead','drums','organ','drive'],
+    ARR={lane:{bass:1,keys:1,lead:1,drums:1,organ:0,drive:0},shop:{bass:.75,keys:.8,lead:0,drums:.4,organ:0,drive:0},boss:{bass:.9,keys:.25,lead:.5,drums:1,organ:.8,drive:1}};
+  M.loops.hall.roots=ROOT;
+  const SONGS={rec:'hall',night:'cool',computer:'chip',arrival:'orbit',beacon:'beacon',palm:'palm',sinkhole:'deep',lake:'bright'};
+  const BD=S.band={on:false,mode:'lane',arr:ARR,song:'hall',songs:SONGS};let bRun=null,bLP=null,bP=null,bTimer=null,bT0=0,bN=0,bQ=null,bSG=null;
+  const songL=k=>M.loops[k||BD.song]||M.loops.hall;
+  S.flavor=()=>songL().flavor||'vibes';
+  function drive(b,t,dest,L,q){const r=(L.roots||ROOT)[b%(L.roots||ROOT).length],lo=36+(r%12),B=q.B;
+    for(let k=0;k<4;k++)tone(t+k*B,{f:140,f2:48,slide:.08,a:.002,d:.16,g:k%2?.15:.2,dest});
+    for(let k=0;k<8;k++)tone(t+k*B/2,{type:'sawtooth',f:mtof(lo),a:.004,hold:B*.12,d:B*.3,g:k%2?.035:.05,lp:420,dest});
+    [1,3].forEach(k=>{nz(t+k*B,{f:1700,q:.8,a:.002,d:.14,g:.09,dest});nz(t+k*B,{ft:'highpass',f:4500,d:.08,g:.03,dest});});
+    if(b%2===0)stab(t,[lo+12,lo+19,lo+24],.3,.05,dest,2400);
+    if(b%4===3)nz(t+B*2,{f:700,f2:5000,q:1.2,a:B*1.8,d:.05,g:.035,dest});}
+  BD.barAt=function(n,t,P,mode,song){const L=songL(song),q=mq(L),b=n%L.bars,pass=Math.floor(n/L.bars),sparse=pass%4===3&&b<Math.min(8,L.bars-2),R=L.roots||ROOT;
     L.bar(b,t,P.bass,{bass:true},q.B,q.pos);L.bar(b,t,P.drums,{drums:true},q.B,q.pos);
     if(!sparse)L.bar(b,t,P.keys,{keys:true},q.B,q.pos);
     if(!sparse&&pass%2===0)L.bar(b,t,P.lead,{lead:true},q.B,q.pos);
-    if((mode||BD.mode)==='boss'){const r=48+(ROOT[b]%12);organ(t,[r,r+7,r+12],q.bar-.3,.05,P.organ);}};
-  BD.start=function(mode){if(mode&&ARR[mode])BD.mode=mode;if(!ac||BD.on)return false;const L=M.loops.hall,q=mq(L),t0=ac.currentTime;BD.on=true;
-    bRun=ac.createGain();bLP=ac.createBiquadFilter();bLP.type='lowpass';bLP.frequency.value=16000;bRun.connect(bLP);bLP.connect(musBus);
+    if((mode||BD.mode)==='boss'){const r=48+(R[b]%12);organ(t,[r,r+7,r+12],q.bar-.3,.05,P.organ);if(P.drive)drive(b,t,P.drive,L,q);}};
+  // the next level's song comes in at the next bar (no restart of the band, no gap)
+  BD.setSong=function(k){if(!M.loops[k]||k===BD.song)return;if(!BD.on||!bQ){BD.song=k;return;}const nt=bT0+bN*bQ.bar;BD.song=k;bQ=mq(songL());bT0=nt;bN=0;if(bSG)bSG.gain.setTargetAtTime(songL().gain||1,Math.max(ac.currentTime,nt-.05),.03);};
+  BD.start=function(mode){if(mode&&ARR[mode])BD.mode=mode;if(!ac||BD.on)return false;const L=songL(),q=mq(L),t0=ac.currentTime;BD.on=true;bQ=q;
+    bRun=ac.createGain();bSG=ac.createGain();bSG.gain.value=L.gain||1;bLP=ac.createBiquadFilter();bLP.type='lowpass';bLP.frequency.value=16000;bRun.connect(bSG);bSG.connect(bLP);bLP.connect(musBus);
     bRun.gain.value=0;bRun.gain.setValueAtTime(.0001,t0);bRun.gain.exponentialRampToValueAtTime(1,t0+1.2);      // it comes in softly
     bP={};for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[BD.mode][k];g.connect(bRun);bP[k]=g;}
     bN=0;bT0=t0+.1;const P=bP;
-    const tick=()=>{if(!BD.on||bP!==P)return;if(bT0+bN*q.bar<ac.currentTime-.05){bN=0;bT0=ac.currentTime+.1;}   // the tab was asleep: from bar 1 again
-      while(bT0+bN*q.bar<ac.currentTime+.45){BD.barAt(bN,bT0+bN*q.bar,P);bN++;}};
+    const tick=()=>{if(!BD.on||bP!==P)return;if(bT0+bN*bQ.bar<ac.currentTime-.05){bN=0;bT0=ac.currentTime+.1;}   // the tab was asleep: from bar 1 again
+      while(bT0+bN*bQ.bar<ac.currentTime+.45){BD.barAt(bN,bT0+bN*bQ.bar,P);bN++;}};
     tick();bTimer=setInterval(tick,120);return true;};
   BD.setMode=function(m){if(!ARR[m]||m===BD.mode)return;BD.mode=m;if(!bP)return;const t=ac.currentTime;for(const k of PARTS)bP[k].gain.setTargetAtTime(ARR[m][k],t,.1);};
-  BD.stop=function(tc){if(!BD.on)return;BD.on=false;clearInterval(bTimer);const r=bRun,l=bLP;bRun=bLP=bP=null;tc=tc||.08;fade(r.gain,ac.currentTime,tc);
-    setTimeout(()=>{try{r.disconnect();l.disconnect();}catch(e){}},tc*9000+300);};
+  BD.stop=function(tc){if(!BD.on)return;BD.on=false;clearInterval(bTimer);const r=bRun,l=bLP,sg=bSG;bRun=bLP=bP=bSG=null;tc=tc||.08;fade(r.gain,ac.currentTime,tc);
+    setTimeout(()=>{try{r.disconnect();sg.disconnect();l.disconnect();}catch(e){}},tc*9000+300);};
   // Run over: the music sinks. Balatro drops its music an octave and half the speed; a synthesized band can't bend the notes it has already
   // queued, so here its top closes down to 250 Hz over 1.6 s as it fades out
   BD.fall=function(){if(!BD.on)return;const t=ac.currentTime;bLP.frequency.setValueAtTime(bLP.frequency.value,t);bLP.frequency.exponentialRampToValueAtTime(250,t+1.6);BD.stop(.55);};
   // for offline renders: bars of the band in one arrangement
-  BD.render=function(t,bars,mode,from){if(!ac)return;const L=M.loops.hall,q=mq(L),P={};for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[mode||'lane'][k];g.connect(musBus);P[k]=g;}
-    for(let b=0;b<bars;b++)BD.barAt((from||0)+b,t+b*q.bar,P,mode||'lane');};
+  BD.render=function(t,bars,mode,from,song){if(!ac)return;const L=songL(song),q=mq(L),P={},sg=ac.createGain();sg.gain.value=L.gain||1;sg.connect(musBus);for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[mode||'lane'][k];g.connect(sg);P[k]=g;}
+    for(let b=0;b<bars;b++)BD.barAt((from||0)+b,t+b*q.bar,P,mode||'lane',song);};
   return S;
 }
 const SND=makeSND();
@@ -2207,10 +2318,10 @@ const SND=makeSND();
 // never in the run save or the progress; the switches are in Menu (Your rack). With no AudioContext (jsdom, the bots) every SND call is a no-op;
 // headless Chrome (navigator.webdriver: the screenshot and feel tools) stays silent too, unless ?sound=on. iOS: the "ambient" audio session,
 // so the silent switch mutes the game and his podcasts keep playing under it. Nothing plays on READY or the needle.
-SND.use({"release":"thud","roll":"away","impact":"crack","gutter":"clunk","advance":"setter","breakThrough":"bell","ballReturn":"rumble","power":"clack","pin":"ladder","strike":"stab","win":"vibes","bossAppear":"toll","bossBeaten":"chords","runOver":"dusk","buy":"register","sell":"coins","deny":"flat","place":"clamp","clawMove":"motor","clawGrab":"servo","clawShake":"rattle","prize":"bells","tap":"click","climb":true,"music":"hall"});
+SND.use({"release":"thud","roll":"away","impact":"cracks","gutter":"clunk","advance":"setter","breakThrough":"bell","ballReturn":"rumble","power":"clack","pin":"ladder","strike":"stab","win":"vibes","bossAppear":"rivals","bossBeaten":"chords","runOver":"dusk","buy":"register","sell":"coins","deny":"flat","place":"clamp","clawMove":"motor","clawGrab":"servo","clawShake":"rattle","prize":"bells","tap":"click","climb":true,"music":"hall"});
 SND.setVolume({master:.8,fx:1,music:.42});
 Object.assign(SND.trim,{release:.65,roll:.22,impact:1.8,gutter:.56,advance:.37,breakThrough:.8,ballReturn:.5,power:.7,pin:2.8,tick:1.9,mult:2.4,strike:.8,win:1.6,runOver:.6,
-  pickUp:2.7,buy:2,coin:2,place:.8,sell:1.6,deny:.85,levelUp:1.4,reroll:2,undo:2.5,tap:1.6,clawMove:.45,clawGrab:.8,clawShake:.7});
+  pickUp:2.7,buy:2,coin:2,place:.8,sell:1.6,deny:.85,levelUp:1.4,reroll:2,undo:2.5,tap:1.6,clawMove:.45,clawGrab:.8,clawShake:.7,bossAppear:.6});   // bossAppear: the rival team's hits (sound round 2) sit with the boss-beaten fanfare
 const SNDSET=(()=>{let d=null;try{d=JSON.parse(localStorage.getItem('advten-sound')||'null');}catch(e){}return{fx:!(d&&d.fx===false),music:!(d&&d.music===false)};})();
 const SNDOK=!/jsdom/i.test(navigator.userAgent||'')&&(navigator.webdriver!==true||/[?&]sound=on/.test(location.search));
 SND.setFx(SNDSET.fx);
@@ -2221,6 +2332,7 @@ function sndMode(){const E=run&&run.end;if(!$('over').hidden&&!(E&&E.won))return
 function sndMusic(){if(!SND.ctx)return;const m=sndMode();
   if(!SNDSET.music){if(SND.band.on)SND.band.stop(.25);return;}
   if(m==='over'){if(SND.band.on)SND.band.fall();return;}
+  const sg=SND.band.songs[typeof stage==='string'?stage:'rec'];if(sg)SND.band.setSong(sg);   // the level's song (sound round 2)
   if(!SND.band.on)SND.band.start(m);else SND.band.setMode(m);}
 // the first touch makes the AudioContext (iPhone Safari keeps sound locked until then); later touches wake it if the phone suspended it
 // "ambient" (iOS 17+): set before the AudioContext is made or resumed, in the same tap, so the silent switch mutes the game and his own audio mixes on
@@ -2773,7 +2885,7 @@ const $=id=>document.getElementById(id);
 // ---------- stage (the hall's look) ----------
 let stage='rec',fx=null;
 const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function setChrome(s){document.body.dataset.stage=s;}
+function setChrome(s){document.body.dataset.stage=s;if(typeof sndMusic==='function'&&SND.ctx&&SND.band.on){const sg=SND.band.songs[s];if(sg)SND.band.setSong(sg);}}   // a new look brings its song in at the next bar
 function startFx(to){if(fx||to===stage)return;fx={from:stage,to,t:still?.5:0,flip:false};}
 
 // ---------- the run: the rack is the build ----------
@@ -3474,7 +3586,7 @@ function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total
   if(won&&BOSS&&!final)run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};
   if(won&&!final){const extra=Math.min(4,g.left||0),earn=PAY[run.game%3]+extra;run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;topBar();tipsShopVisit();if(TOPT.rings)run.changed=[];rollOffers();
     run.pay={t,target:run.target,extra,earn,base:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
-  run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;if(won&&BOSS&&!still&&!BOTPAGE)bossDown(showOver);else showOver();}
+  run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;const nx=won&&final&&!BOTPAGE?showChamp:showOver;if(won&&BOSS&&!still&&!BOTPAGE)bossDown(nx);else nx();}
 // Run over is the Build recap: the bar split into what the strikes scored, what the other balls scored and the gap to the target; what stopped the run;
 // the rack and kit as they stood (tap a piece: what it does); records; the pieces this run opened; the run as twelve pips.
 let osel=null,ogsel=null;
@@ -3527,6 +3639,26 @@ function pieceInfo(key){const [kind,k]=key.split(':'),tag=['Pin','Power','Ball',
 function pipInfo(pr){const NM={met:'Boss met',beat:'Boss beaten',lv:'New level',win:'Run won',pts:'Points',pins:'Pins down',strikes:'Strikes',cash:'Cash'},g=Object.keys(pr.got);
   return `<div><h3>Next piece<small>${pr.have} of ${pr.need}</small></h3><p>${g.length?g.map(k=>`${NM[k]} <b>+${pr.got[k]}</b>`).join(' · '):'These fill as you beat bosses, reach levels and pile up points, pins, strikes and cash.'}</p></div>`;}
 $('again').addEventListener('click',newRun);
+// League champions: shown once when the last game of a run is won, before the Build recap. The cup is the shop shelf's TROPHY drawn big;
+// one crest per boss of the run stamps in under it; then the run's three figures (records lit when new). Your rack opens the Build recap.
+const CUP=['..LLLLL..','H.GLGGD.H','H.GLGGD.H','.HGGGGDH.','..DGGGD..','...DGD...','....G....','....D....','..BBBBB..','..BBBBB..'];   // the shop shelf's TROPHY (that one lives in the shop's scope)
+function drawCup(){const cv=$('champCup'),W=11,H=12,TROPHY=CUP;cv.width=W;cv.height=H;const q=cv.getContext('2d');q.clearRect(0,0,W,H);
+  const col={L:'#fff2b0',G:'#ffd866',D:'#c88a20',H:'#c88a20',B:'#6b3f1e'},filled=(x,y)=>y>=0&&y<10&&x>=0&&x<9&&TROPHY[y][x]!=='.';
+  for(let y=-1;y<=10;y++)for(let x=-1;x<=9;x++){if(filled(x,y)){q.fillStyle=col[TROPHY[y][x]];q.fillRect(x+1,y+1,1,1);}
+    else if(filled(x-1,y)||filled(x+1,y)||filled(x,y-1)||filled(x,y+1)){q.fillStyle='#1d100a';q.fillRect(x+1,y+1,1,1);}}}
+function showChamp(){const E=run.end,box=$('champ').firstElementChild,t=run.tot||{},N=TARGETS.length,pr=E&&E.prog,nb=pr?pr.nb:{};
+  $('champ').hidden=false;clearSave();drawCup();
+  const B=run.bosses.slice(0,N/3);
+  $('champWall').innerHTML=B.map((k,i)=>`<span class="cw pop" data-at="${900+i*220}">${bossImg(k,'big')}<i></i></span>`).join('');
+  $('champWall').setAttribute('aria-label',`${B.length} bosses beaten: ${B.map(k=>BOSSES[k].name).join(', ')}`);
+  const at=900+B.length*220+200,cell=(k,l,v,i,cnt)=>`<span class="${nb[k]?'new':''} rv" data-at="${at+i*160}"><i class="lb">${l}</i><b class="num"${cnt?` data-count="${v}" data-dur="700" data-cat="100"`:''}>${cnt?0:v}</b><em>${nb[k]?'New best':'&nbsp;'}</em></span>`;
+  $('champRec').innerHTML=cell('game','Games',`${N}/${N}`,0,false)+cell('run','Run total',t.pts||0,1,true)+cell('ball','Top frame',t.best||0,2,true);
+  $('champRec').setAttribute('role','img');$('champRec').setAttribute('aria-label',`All ${N} games won. Run total ${t.pts||0}. Top frame ${t.best||0}.`);
+  egPlay(box,false);}
+$('champRack').addEventListener('click',()=>{egStop();$('champ').hidden=true;showOver();});
+$('champAgain').addEventListener('click',()=>{egStop();$('champ').hidden=true;newRun();});
+$('champ').firstElementChild.addEventListener('click',e=>{if(!e.target.closest('button'))egSkip(e.currentTarget);});
+
 
 // ---------- shop and rack ----------
 let pending=null,sel=null,gsel=null,pick=null,bsel=false,psel=null,csel=false;const ICON={};

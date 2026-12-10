@@ -92,3 +92,26 @@ The lab never matched loudness between candidates, so the game sets a gain per e
 ## What can't be judged without ears
 
 All of it as sound: whether each pick is pleasant, whether the ladder sounds musical or busy at ten pins, whether the card's ticks blur at 35 ms apart, whether the slam's layers read as bigger, whether the band is pleasant for an hour or grates, whether the levels between sounds are right on an iPhone speaker, and how the ambient session behaves on his phone. The numbers above are what could be measured.
+
+## Sound round 2 (9 December, evening)
+
+Josh, after playing (he had sound on): "pretty good", but he wanted more variety, different music for each level ("a three game set that would match the visuals changing"), boss music "a bit more intense", and the boss intro (the tolling bell) "does not work for me at all". Still nobody has heard any of this; levels are measured, not heard.
+
+- **A song per level look.** `SND.band.songs` maps each look to a loop; the game calls `SND.band.setSong()` whenever the look changes (`setChrome`, `sndMusic`) and the new song comes in at the next bar, no restart. Every song keeps to the notes of C major (a mode of it), so the pins' ladder (C pentatonic) is always in tune with the band.
+
+  | Look | Song | What it is |
+  |---|---|---|
+  | early evening (Rec Room, Sunset Windows, League Night) | `hall` | as before: walking bass and vibes, 92 swung |
+  | The Weather Beacon | `beacon` (new) | 100, D dorian: a rolling arpeggio like a swell, bass rocking root to octave, a held horn and a bell that blinks like the beacon, low tom and shaker |
+  | night (After Close, Neon Rain, The Machine Room) | `cool` | the lab's sparse and cool, 76 |
+  | strange (The Computer, The Deep Tank, The Pin Field) | `chip` (new) | 104, A minor: eighth-note bass pulse, square arpeggio, a short square tune, kick, snare, hat |
+  | The Palm House | `palm` (new) | 96, a bossa in F lydian: root and fifth bass, soft electric-piano chords off the beat, a vibraphone line, rim on the clave, shaker |
+  | The Sinkhole | `deep` (new) | 84, E phrygian: low held bass leaning on the F above it, a dark held chord, slow mallet drips, a heartbeat drum |
+  | stranger (Arrival, The Eclipse, The View From Orbit) | `orbit` (new) | 80, F lydian: soft bass, bells turning high and ringing long, a slow chorused pad |
+  | The Lake Goes Out (last level of an eight-boss run) | `bright` | the lab's upbeat shuffle, 112: the finale |
+
+  A four-boss run hears hall, cool, chip, orbit. Each song's level is matched to the hall's (13.4 dB under a ball's loudest moment), with something above 300 Hz for a phone speaker.
+- **Boss games: the drive.** On top of the old boss arrangement (organ fifths, keys nearly out), a new part plays only in boss games, on whatever song the level has: a kick on every beat, the bass in driving eighths, a snare on two and four, a short stab every other bar and a noise riser into every fourth bar.
+- **Boss appears: `rivals`** (the bosses are rival teams with crests): a snare roll that builds, then two brass hits, the second bigger, over a low drum and a cymbal, about 2.6 s, trimmed to sit with the boss-beaten fanfare. A second new candidate, `lights` (three heavy relay clunks with lower brass swells, then the hit), is in the game to swap in with one word (`"bossAppear":"lights"`); `toll`, `grind` and `siren` are still there too.
+- **Variety.** Game won now takes four shapes up the ladder in turn (C E G C, E G C E, G A C E, C G C E), in the voice of the level's song (vibes, glass bell, mallet or square). Pins hit (`cracks`) turns through three cracks, a little deeper or brighter each time.
+- Checks: `node tools/sound-game-render.js` now renders every song on the lane and in a boss game (peaks under 1, level against a ball); `sound-game-test` 39/39.

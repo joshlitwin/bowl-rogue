@@ -51,6 +51,12 @@ const BALL=`(s,t)=>{s.newBall();s.release({at:t});const r=s.roll(1.2,{at:t});s.i
       const b=await oc.startRendering();return meas(b.getChannelData(0),sr);},mode);out.music[mode]=m;
     console.log(`music, ${mode} (two passes, 62 s): peak ${m.peak}, average ${m.dbAll} dB, loudest 400 ms ${m.db400} dB; under the whole ball's loudest 400 ms by ${(ball.db400-m.dbAll).toFixed(1)} dB on average`);}
   const gap=ball.db400-out.music.lane.dbAll;ok(gap>=10&&gap<=17,`the lane music sits ${gap.toFixed(1)} dB under a ball's loudest moment (research: 10-15 dB)`);
+  // sound round 2: every level's song, on the lane and in a boss game (16 bars each)
+  out.songs={};const songs=await p.evaluate(()=>SND.band.songs);
+  for(const [stage,song] of Object.entries(songs))for(const mode of ['lane','boss']){const m=await p.evaluate(async (mode,song)=>{const L=SND.music.loops[song],sr=44100,secs=16*4*60/L.bpm+1,oc=new OfflineAudioContext(1,Math.ceil(sr*secs),sr),s=makeSND();s.init(oc);s.setVolume(SND.vol);Object.assign(s.trim,SND.trim);s.band.render(.05,16,mode,0,song);
+      const b=await oc.startRendering();return meas(b.getChannelData(0),sr);},mode,song);out.songs[song+':'+mode]=m;
+    const g2=ball.db400-m.dbAll;console.log(`song ${song} (${stage}), ${mode}: peak ${m.peak}, average ${m.dbAll} dB, under a ball by ${g2.toFixed(1)} dB, above 300 Hz ${m.above300}`);
+    ok(m.peak<1&&(mode==='boss'?g2>=7&&g2<=17:g2>=10&&g2<=18),`${song} ${mode}: peak under 1 and ${g2.toFixed(1)} dB under a ball`);}
   ok(!errs.length,'no page errors '+errs.join(' | '));
   if(arg('--json'))fs.writeFileSync(arg('--json'),JSON.stringify(out,null,1));
   await b.close();console.log(fails?fails+' FAILED':'all ok');process.exit(fails?1:0);})();
