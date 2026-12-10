@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rare picks · Temperance Lanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Rare picks (10 December): the four ideation teams' work (docs/design/rares/) as one card at a time. Yes, Maybe or No on each;
+   Back to change one; Copy picks at the end to paste back. Picks are kept in this browser (rare-picks key). */
+:root{--ink:#1d100a;--panel:#3a2016;--line:#5a3420;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--yes:#6fbf73;--maybe:#e0b84a;--no:#c75a4a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--chalk);font:400 15px/1.35 "Jost",sans-serif;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
+header{flex:none;display:flex;align-items:baseline;gap:8px}
+h1{font:400 20px/1 "Fugaz One",sans-serif}
+#count{margin-left:auto;color:var(--dim);font-size:13px}
+#bar{flex:none;height:4px;background:var(--panel);border-radius:2px;overflow:hidden}#bar i{display:block;height:100%;background:var(--accent);width:0}
+.card{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:14px;overflow:hidden}
+.sec{color:var(--accent);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.name{font:400 24px/1.1 "Fugaz One",sans-serif}
+.kind{color:var(--dim);font-size:13px}
+.rule{font-size:17px;line-height:1.35;background:var(--ink);border-radius:8px;padding:10px 12px}
+.why{color:var(--chalk);font-size:14px}.why b{color:var(--dim);font-weight:500}
+.tag{align-self:flex-start;font-size:12px;color:var(--ink);background:var(--maybe);border-radius:4px;padding:1px 6px}
+.row{flex:none;display:flex;gap:8px}
+button{flex:1;font:500 16px/1 "Jost",sans-serif;border:0;border-radius:8px;padding:14px 0;color:var(--ink);background:var(--chalk)}
+button.y{background:var(--yes)}button.m{background:var(--maybe)}button.n{background:var(--no);color:#fff}
+button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line);flex:none;padding:12px 16px}
+button.on{outline:3px solid #fff;outline-offset:-3px}
+#sum{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#sum .list{flex:1;min-height:0;font-size:12px;line-height:1.2;background:var(--panel);border-radius:8px;padding:10px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;align-content:start}
+#sum .list span{white-space:normal}
+#sum .list .y{color:var(--yes)}#sum .list .m{color:var(--maybe)}#sum .list .n{color:var(--no)}
+</style></head><body>
+<div id="app">
+  <header><h1>Rare picks</h1><span id="count"></span></header>
+  <div id="bar"><i></i></div>
+  <div class="card" id="card">
+    <span class="sec" id="sec"></span>
+    <span class="name" id="name"></span>
+    <span class="kind" id="kind"></span>
+    <span class="tag" id="tag" hidden>On the shortlist</span>
+    <p class="rule" id="rule"></p>
+    <p class="why" id="why"></p>
+  </div>
+  <div class="row" id="pick"><button class="y" data-v="Yes">Yes</button><button class="m" data-v="Maybe">Maybe</button><button class="n" data-v="No">No</button></div>
+  <div class="row" id="nav"><button class="ghost" id="back">Back</button><button class="ghost" id="end" style="flex:1">See all picks</button></div>
+  <div id="sum" hidden>
+    <div class="list" id="list"></div>
+    <div class="row"><button class="ghost" id="again">Back to cards</button><button class="y" id="copy">Copy picks</button></div>
+  </div>
+</div>
+<script>
+// From docs/design/rares/: pitches.md (rares, starters), dead-pieces.md, rarity-look.md, fusing.md. Rules as the teams wrote them.
+const S1='Rare: rule-changer',S2='Common starter',S3='Unused pieces',S4='Rarity look in the shop',S5='Pins only, with pairing';
+const CARDS=[
+ [S1,'Pocket','Rare power · $8','Knock down only this pin: it counts as a strike. Three times a game.','Anchor wall + Kingpin, joined to strikes: on the Kingpin, one lone hit pays the standing pins plus strike Mult while the board keeps growing.',1],
+ [S1,'Breakaway pin','Rare pin · $8','While it stands, pins that cross the red line cost nothing, and each one adds +1 Mult to your next frame, up to +4.','Let them cross (Runner, Rush, Grudge, Runaway, Fuse) gets a centre to build around.',1],
+ [S1,'No-tap','Rare gear · $10','Knock down every pin but one: it counts as a strike. Replaces Short strike.','Strikes: your 2 December idea. Keep one Anchor, Glass or Tall pin ripening all game while you strike around it.',1],
+ [S1,'Clean sweep pin','Rare pin · $8','Once a game, when it falls, every standing pin falls too. It doesn\'t count as a strike.','Anchor wall: cash out the whole grown board on the frame you choose, without a perfect strike.',1],
+ [S1,'Prize fund pin','Rare pin · $8','When it falls: +1 Mult for every $5 you have, up to +5.','New strategy, the bank: every shop becomes spend or save.',1],
+ [S1,'Forfeit pin','Rare pin · $7','When it falls, it\'s out for the game. From then on, each frame: +1 Mult for every pin out for the game, up to +4.','New strategy, the short rack, built on the Burner\'s "out for the game".',1],
+ [S1,'Doubles pin','Rare pin · $9','When it falls, the best other pin rule that paid this frame pays again. Not rare pins.','Echo, Huddle, Ringer runs: Balatro\'s retrigger moment.',1],
+ [S1,'Channel pin','Rare pin · $7','While it stands, each gutter ball adds +2 Mult to your next frame that knocks pins down, up to +6.','Gutter, under the new rule that only a game\'s first miss grows the board.',1],
+ [S1,'Spare marks','Rare gear · $9','Knock down every pin your last frame left standing: a spare. +1 Mult for each, up to +4.','New strategy, spares: a two-frame rhythm, the most like real bowling.',1],
+ [S1,'Deadwood pin','Rare pin · $8','Each pin that crosses the red line adds its value to this one, up to 128.','Let them cross, and a new one-big-pin plan; pairs with Breakaway.',1],
+ [S1,'Rake pin','Rare pin · $8','When it falls, every standing pin goes back to the back row, keeping its value. Then it\'s out for the game.','Anchor wall and one big pin: buys the board more time to grow.',0],
+ [S1,'Open frame pin','Rare pin · $7','When it falls: +1 Mult for each frame this game that wasn\'t a strike, up to +5. A strike sets it back to 0.','Anchor wall: pays you for not striking until you choose to.',0],
+ [S1,'Re-spot pin','Rare pin · $9','Once a game, after a strike it falls in, pins come back where they stood, worth what they fell at.','Strikes: strike twice off the same grown board.',0],
+ [S1,'Fill ball','Rare gear · $9','A strike on your last frame gives you one more. Up to two more a game.','Strikes: the tenth-frame fill, as in real bowling.',0],
+ [S1,'Gallery pin','Rare pin · $8','While it stands, everything that pays for pins left standing pays twice.','Anchor wall: doubles Anchor, Rent and the other standing payers.',0],
+ [S1,'Trade-in pin','Rare pin · $7','When it falls: +1 Mult for each piece you\'ve sold since your last boss, up to +6.','Selling and Furnace: buy to sell.',0],
+ [S1,'Stand-in pin','Rare pin · $9','Each game, it plays as a copy of your highest-level pin. Both count.','Veteran, Echo, Grudge: Balatro\'s Blueprint. The biggest code change.',0],
+ [S1,'Understudy pin','Rare pin · $8','Has the powers of the pin next to it with the most powers, as well as its own.','Copies powers: where you place it matters.',0],
+ [S1,'Legacy pin','Rare pin · $8','Pins that fall next to it come back worth 1 more for the rest of the run, up to 4.','Run scaling: a Veteran for the whole rack.',0],
+ [S1,'Messenger pin','Rare pin · $8','Pins it knocks down score its value, if that\'s more than theirs. Up to 3 a frame.','New strategy, pin action: aim at one pin to carry its value into others.',0],
+ [S1,'Foul line pin','Rare pin · $7','While it stands, pins knocked down on the red-line row score three times. Pins that cross cost three times.','Let them cross, flipped: knock them at the line for the big payout.',0],
+ [S1,'Heirloom','Rare power · $6','Sell the pin this is on: its other powers move to a pin you pick, and that pin goes up a level.','Selling: rebuild your rack without losing what you put into it.',0],
+ [S2,'Leadoff pin','Common pin · $4','Knocked down on a game\'s first frame: +1 Mult. +2 if that frame is a strike.','Starts the first-ball strike plan from game 1.'],
+ [S2,'Bench pin','Common pin · $4','Doesn\'t advance in a game\'s first three frames.','Starts the hold plan: an Anchor for the start of a game only.'],
+ [S2,'Rookie pin','Common pin · $4','Each time it falls, it comes back worth 1 more, for the rest of the game, up to 6.','Starts the scaling plan: a Veteran that resets each game.'],
+ [S2,'Edge pin','Common pin · $4','On a gutter ball, it falls and scores its own value.','Starts the gutter plan: your one growing miss pays a little.'],
+ [S2,'Ball return pin','Common pin · $5','Crossing the red line, it costs nothing and comes back worth half.','Starts the crossing plan: one pin you can let go on purpose.'],
+ [S2,'Receipt','Common power · $2','Sells for what you paid.','Starts the selling plan: buying to sell stops losing money.'],
+ [S2,'Pickup pin','Common pin · $4','Left standing by one frame and knocked down by the next: +1 Mult.','Starts the spares plan.'],
+ [S2,'Sit-out pin','Common pin · $4','Sits out a game\'s first three frames, then comes back at the back worth 4.','Starts the short-rack plan: seven pins at the start, easier opening strikes.'],
+ [S2,'Kickback','Common power · in the code, not offered now','When this pin falls, it flies off harder.','Starts the pin-action plan.'],
+ [S3,'Fix the shop\'s rarity odds','Shop','Draw each pin by its own weight, so an uncommon is never rarer than a rare. Today a rare pin turns up about 3.3% a slot, an uncommon 1.8%.','Needed before any rarity look, or the look shows a ladder the shop doesn\'t follow.'],
+ [S3,'Cut three balls','Balls','Cut Drop (94 offered, 0 bought), Plastic (77 / 0) and Reactive (109 / 1). Keep Big and Small; one ball slot on the rack, not two.','Two ball slots sat on the counter all level for pieces nobody bought.'],
+ [S3,'Cut Bumper and Savings pins','Pins','Bumper 58 offered, 1 bought. Savings 15 / 0.','Gutter pin and Sleeper stay: too few offers to judge.'],
+ [S3,'Rework Crowd pin','Pin','Left standing when 1 to 3 pins fall: +1 Mult (+2 at level 2, +3 at level 3).','52 offered, 1 bought. Gives picking pins off one at a time a common Mult piece.'],
+ [S3,'Rework Rent','Power','Left standing while others fall: half its value in points, at least +5, and it crosses the red line free.','52 offered, 4 bought.'],
+ [S3,'Rework Harvest bell','Gear','A strike on balls 1 to 3 adds no Mult; from ball 4 on, each strike adds +3.','13 offered, 0 bought. Grow first, strike later.'],
+ [S3,'Cut gear nobody buys','Gear','Cut Row sweep, Gap pair and Catch net; take Steady hands, Slow breath and Strong wrist out of the shop.','Each 0 or 1 bought. Throw help belongs in an easier difficulty, not a gear slot.'],
+ [S3,'Cheaper Untouched, Rebound, Rush','Prices','Untouched $5 to $4. Rebound $8 to $6. Rush $12 to $9.','You play them from the prize counter but never pay for them.'],
+ [S4,'Display stands (recommended)','Look','Each pin stands on a stand of the same height: plain wood for common, a chrome riser for uncommon, a brass riser with four lit bulbs for rare.','Reads without words and with sound off, stays visible while you decide, belongs in a pro shop.'],
+ [S4,'Price plates','Look','The price tag changes material: red paper, blue enamel, gold foil with a small star.','Cheapest; but the tag is small and already greys out when you can\'t afford it.'],
+ [S4,'Arrival','Look and sound','As pins land: a plain knock for common, a two-note chime and a glint for uncommon, a pause then a rising chime and a warm sweep for rare.','Tells you once. Recommended only as the rare chime, on top of the stands.'],
+ [S4,'Display lights','Look','Downlights under the trophy shelf: none for common, a cool white cone for uncommon, a warm brighter cone for rare.','Hardest to keep quiet over the backdrops.'],
+ [S5,'Build a Pair lab','Lab','Powers become pins (10 of 11). Drop a shop pin on one of yours of another type to pair them: one pin, two rules, at most two. Each half levels on its own.','Fewer kinds of piece to remember; loses three powers on a pin and cheap add-ons. Plays as a separate lab with kits and a log.']
+];
+const KEY='rare-picks';let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+let i=0;const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(picks));}catch(e){}};
+function show(){const c=CARDS[i];$('sec').textContent=c[0];$('name').textContent=c[1];$('kind').textContent=c[2];$('rule').textContent=c[3];$('why').textContent=c[4];$('tag').hidden=c[5]!==1;
+  $('count').textContent=`${i+1} / ${CARDS.length}`;$('bar').firstElementChild.style.width=`${(i+1)/CARDS.length*100}%`;
+  for(const b of $('pick').children)b.classList.toggle('on',picks[c[1]]===b.dataset.v);$('back').disabled=i===0;}
+function summary(){$('card').hidden=$('pick').hidden=$('nav').hidden=true;$('sum').hidden=false;$('count').textContent='All picks';
+  $('list').innerHTML=CARDS.map(c=>{const v=picks[c[1]]||'—',k=v==='Yes'?'y':v==='Maybe'?'m':v==='No'?'n':'';return `<span class="${k}">${v} · ${c[1]}</span>`;}).join('');}
+for(const b of $('pick').children)b.addEventListener('click',()=>{picks[CARDS[i][1]]=b.dataset.v;save();if(i<CARDS.length-1){i++;show();}else summary();});
+$('back').addEventListener('click',()=>{if(i>0){i--;show();}});
+$('end').addEventListener('click',summary);
+$('again').addEventListener('click',()=>{$('sum').hidden=true;$('card').hidden=$('pick').hidden=$('nav').hidden=false;show();});
+$('copy').addEventListener('click',()=>{let t='Rare picks (10 December)\n',sec='';for(const c of CARDS){if(c[0]!==sec){sec=c[0];t+=`\n${sec}\n`;}t+=`${picks[c[1]]||'—'}: ${c[1]}\n`;}
+  const done=()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy picks',1500);};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>prompt('Copy:',t));else prompt('Copy:',t);});
+show();
+</script>
+</body></html>
