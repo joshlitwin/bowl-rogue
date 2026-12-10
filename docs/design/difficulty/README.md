@@ -35,3 +35,11 @@ Plans as in `docs/design/mult-balance/README.md`. "Skilled": 60 lines a ball, 40
 1. Josh decides on the no-growth rule (it reverses his 29 November call on the gutter opener).
 2. Targets: steeper from level 3, set against his own balls-used numbers (aim: 6 to 8 balls late for a good build), with Balatro-style difficulty levels on top, each adding one rule.
 3. Bosses aimed at each remaining loop (first ball scores nothing; a ball that knocks down one pin scores nothing; Mult stops at the boss's number…), so the visible boss track makes a build a risk.
+
+## 10 December: first difficulty build (in the game)
+
+- **Only a game's first miss grows the board.** A ball that knocks nothing down still advances the pins; only the first one in a game grows them. Bots: the gutter loop still won 9 of 12, but late games took 5.5 to 6 balls (was 4) and games won in three balls or fewer fell from 91 to 19; no other plan moved. Chosen over "no miss grows" because it keeps Josh's gutter opener (29 November). `g.misses` counts them, saved with the game; the Next preview sees the same rule.
+- **Targets**: each level has a base (60, 100, 190, 340, 560, 880, 1,350, 2,050) and its three games ask ×1, ×1.25, ×1.5 of it: 60 75 90 | 100 125 150 | 190 240 285 | 340 425 510 | 560 700 840 | 880 1100 1320 | 1350 1690 2025 | 2050 2565 3075. Every target is above the last. Against his own runs (balls he threw, then more at each game's median ball, which leans pessimistic): run 38 (strike) about 4 to 7.5 balls late; run 14 (Anchors) about 6.5 to 8; run 18 (Veteran, Echo) would likely have lost in level 5.
+- **Gutter fine** costs a tenth of the target (20 at least); a flat 20 did nothing late.
+- Bots on the build (skilled, 8 runs a plan, an earlier draft with boss games at ×1.6): Pennant 7/8, score-twice 4/8, mixed 2/8, wall 2/8, strike 0/8, loop 0/8; level 6 takes 5 to 8 balls. The bots strike far worse than Josh, so expect him to win more. Difficulty levels (Balatro's stakes) wait until he has played this base.
+- Correction to 9 December: the boss pool already has a counter per plan (Gutter fine, Low ceiling, Bolted rack, Pickpocket, Steep toll…); in his log they cost him 2 of 52 boss games, so the targets were the bigger gap.
