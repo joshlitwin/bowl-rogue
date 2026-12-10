@@ -10,11 +10,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0,n=0;const ok=(name,c
 const winNow="run.target=1;g.frames.forEach(f=>f.balls=[]);g.frames[0].balls=[99];endGame();";
 (async()=>{
   {const e=open('?pins=new');await wait(250);const J=e.J;
-    ok('the lab without len is four levels, as before',J("TARGETS.length===12&&run.bosses.length===4&&run.looks.length===4&&TARGETS[11]===480&&!run.len&&SAVE==='advten-fam-save'"));}
+    ok('the lab without len is four levels, as before',J("TARGETS.length===12&&run.bosses.length===4&&run.looks.length===4&&TARGETS[11]===510&&!run.len&&SAVE==='advten-fam-save'"));}
   {const e=open('?len=8');await wait(250);
     ok('len=8 in the main game (as the picker would set it): 24 games, eight bosses, the main save',e.J("TARGETS.length===24&&run.bosses.length===8&&run.len===8&&run.fam===1&&SAVE==='advten-save'"));}
   for(const L of [6,8]){const e=open('?pins=new&len='+L);await wait(250);const J=e.J;
-    ok(`len=${L}: ${L*3} games, the first twelve targets as in the four-level run, then climbing`,J(`TARGETS.length===${L*3}&&TARGETS.slice(0,12).join()==='70,85,90,115,135,140,200,250,260,320,400,480'&&TARGETS.every((t,i)=>!i||t>TARGETS[i-1])`),J('TARGETS'));
+    ok(`len=${L}: ${L*3} games, the first twelve targets as in the four-level run, then climbing (targets of 10 December)`,J(`TARGETS.length===${L*3}&&TARGETS.slice(0,12).join()==='60,75,90,100,125,150,190,240,285,340,425,510'&&TARGETS.every((t,i)=>!i||t>TARGETS[i-1])`),J('TARGETS'));
     let good=true;const seen=[];for(let i=0;i<40;i++){const b=J('(newRun(),run.bosses)');seen.push(b);
       const L1=J('BOSSL1'),firstOk=L1.includes(b[0]),distinct=new Set(b).size===b.length,late=true;   // a pool of fifteen (3 December, evening): never a repeat in eight
       if(b.length!==L||!firstOk||!distinct||!late)good=false;}
