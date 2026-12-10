@@ -739,7 +739,23 @@ body[data-stage="lake"]{--short:#ff6a5a;--short-ink:#08080a}   /* go is moon sil
 .eg .lb{font-size:12px;font-weight:400;font-style:normal;letter-spacing:.08em;text-transform:uppercase;line-height:1.1;white-space:nowrap}
 .eg img{image-rendering:pixelated}
 .eg img.coin{flex:none;width:14px;height:14px}
-.eg.s-boss{border-color:var(--coin)}
+.eg/* League champions (run won, 9 December): the cup, the season's bosses stamped in one by one, the run's figures; then Your rack (the Build recap) or New run */
+#champ .box{align-items:stretch;gap:14px;text-align:center}
+#champ .chHead{display:flex;flex-direction:column;align-items:center;gap:4px}
+#champ .chHead .lb{color:var(--dim)}
+#champ h2{font-size:30px;line-height:1.05;color:var(--coin);text-shadow:0 3px 0 rgba(0,0,0,.45)}
+#champ .chCup{position:relative;align-self:center;width:110px;height:120px;overflow:hidden}
+#champ .chCup canvas{width:110px;height:120px;image-rendering:pixelated;display:block}
+#champ .chCup .gleam{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);mix-blend-mode:screen;pointer-events:none}
+#champ .chCup.in .gleam{animation:chGleam 1.4s steps(10) .9s 2}
+#champ.still .chCup .gleam,#champ .still .chCup .gleam{animation:none}
+@keyframes chGleam{to{transform:translateX(120%)}}
+#champWall{display:flex;justify-content:center;gap:2px}
+#champWall .cw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 1 44px;min-width:0}
+#champWall .cw img{width:min(36px,100%);height:auto;aspect-ratio:1}
+#champWall .cw i{width:30px;height:3px;background:var(--coin);border-radius:1px}
+#champRec{flex:none}
+.s-boss{border-color:var(--coin)}
 .eg.s-boss .shead h2{color:var(--coin)}
 .eg .shead h2{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .eg .shead h2.long{font-size:16px;letter-spacing:.02em}
@@ -1186,6 +1202,13 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
   <div class="tray oprog" id="overProg"><span class="ttag">Now in the shop</span><div id="overNew"></div></div>
   <div class="lvls" id="overTrack" role="img"></div>
   <div class="row"><button id="overLog" type="button">Results log</button><button class="main" id="again" type="button">New run</button></div>
+</div></div>
+<div class="sheet" id="champ" hidden><div class="box eg s-boss">
+  <div class="chHead"><span class="lb rv" data-at="0">Temperance Lanes</span><h2 class="pop" data-at="150">League champions</h2></div>
+  <div class="chCup rv" data-at="350"><canvas id="champCup" aria-hidden="true"></canvas><i class="gleam"></i></div>
+  <div id="champWall" role="img"></div>
+  <div class="recs" id="champRec"></div>
+  <div class="row rv" data-at="2400"><button id="champRack" type="button">Your rack</button><button class="main" id="champAgain" type="button">New run</button></div>
 </div></div>
 <div class="sheet" id="shop" hidden><div class="box">
   <i id="scBox"></i>
@@ -3474,7 +3497,7 @@ function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total
   if(won&&BOSS&&!final)run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};
   if(won&&!final){const extra=Math.min(4,g.left||0),earn=PAY[run.game%3]+extra;run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;topBar();tipsShopVisit();if(TOPT.rings)run.changed=[];rollOffers();
     run.pay={t,target:run.target,extra,earn,base:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
-  run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;if(won&&BOSS&&!still&&!BOTPAGE)bossDown(showOver);else showOver();}
+  run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;const nx=won&&final&&!BOTPAGE?showChamp:showOver;if(won&&BOSS&&!still&&!BOTPAGE)bossDown(nx);else nx();}
 // Run over is the Build recap: the bar split into what the strikes scored, what the other balls scored and the gap to the target; what stopped the run;
 // the rack and kit as they stood (tap a piece: what it does); records; the pieces this run opened; the run as twelve pips.
 let osel=null,ogsel=null;
@@ -3527,6 +3550,26 @@ function pieceInfo(key){const [kind,k]=key.split(':'),tag=['Pin','Power','Ball',
 function pipInfo(pr){const NM={met:'Boss met',beat:'Boss beaten',lv:'New level',win:'Run won',pts:'Points',pins:'Pins down',strikes:'Strikes',cash:'Cash'},g=Object.keys(pr.got);
   return `<div><h3>Next piece<small>${pr.have} of ${pr.need}</small></h3><p>${g.length?g.map(k=>`${NM[k]} <b>+${pr.got[k]}</b>`).join(' · '):'These fill as you beat bosses, reach levels and pile up points, pins, strikes and cash.'}</p></div>`;}
 $('again').addEventListener('click',newRun);
+// League champions: shown once when the last game of a run is won, before the Build recap. The cup is the shop shelf's TROPHY drawn big;
+// one crest per boss of the run stamps in under it; then the run's three figures (records lit when new). Your rack opens the Build recap.
+const CUP=['..LLLLL..','H.GLGGD.H','H.GLGGD.H','.HGGGGDH.','..DGGGD..','...DGD...','....G....','....D....','..BBBBB..','..BBBBB..'];   // the shop shelf's TROPHY (that one lives in the shop's scope)
+function drawCup(){const cv=$('champCup'),W=11,H=12,TROPHY=CUP;cv.width=W;cv.height=H;const q=cv.getContext('2d');q.clearRect(0,0,W,H);
+  const col={L:'#fff2b0',G:'#ffd866',D:'#c88a20',H:'#c88a20',B:'#6b3f1e'},filled=(x,y)=>y>=0&&y<10&&x>=0&&x<9&&TROPHY[y][x]!=='.';
+  for(let y=-1;y<=10;y++)for(let x=-1;x<=9;x++){if(filled(x,y)){q.fillStyle=col[TROPHY[y][x]];q.fillRect(x+1,y+1,1,1);}
+    else if(filled(x-1,y)||filled(x+1,y)||filled(x,y-1)||filled(x,y+1)){q.fillStyle='#1d100a';q.fillRect(x+1,y+1,1,1);}}}
+function showChamp(){const E=run.end,box=$('champ').firstElementChild,t=run.tot||{},N=TARGETS.length,pr=E&&E.prog,nb=pr?pr.nb:{};
+  $('champ').hidden=false;clearSave();drawCup();
+  const B=run.bosses.slice(0,N/3);
+  $('champWall').innerHTML=B.map((k,i)=>`<span class="cw pop" data-at="${900+i*220}">${bossImg(k,'big')}<i></i></span>`).join('');
+  $('champWall').setAttribute('aria-label',`${B.length} bosses beaten: ${B.map(k=>BOSSES[k].name).join(', ')}`);
+  const at=900+B.length*220+200,cell=(k,l,v,i,cnt)=>`<span class="${nb[k]?'new':''} rv" data-at="${at+i*160}"><i class="lb">${l}</i><b class="num"${cnt?` data-count="${v}" data-dur="700" data-cat="100"`:''}>${cnt?0:v}</b><em>${nb[k]?'New best':'&nbsp;'}</em></span>`;
+  $('champRec').innerHTML=cell('game','Games',`${N}/${N}`,0,false)+cell('run','Run total',t.pts||0,1,true)+cell('ball','Top frame',t.best||0,2,true);
+  $('champRec').setAttribute('role','img');$('champRec').setAttribute('aria-label',`All ${N} games won. Run total ${t.pts||0}. Top frame ${t.best||0}.`);
+  egPlay(box,false);}
+$('champRack').addEventListener('click',()=>{egStop();$('champ').hidden=true;showOver();});
+$('champAgain').addEventListener('click',()=>{egStop();$('champ').hidden=true;newRun();});
+$('champ').firstElementChild.addEventListener('click',e=>{if(!e.target.closest('button'))egSkip(e.currentTarget);});
+
 
 // ---------- shop and rack ----------
 let pending=null,sel=null,gsel=null,pick=null,bsel=false,psel=null,csel=false;const ICON={};
