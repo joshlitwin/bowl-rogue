@@ -18,7 +18,7 @@ Josh, 08:42: Grown pins is the version to keep refining ("I'm already paying way
 - [ ] Gear: the shop's gear after the cuts, each checked for a growth role or cut.
 - [ ] The shop's look: the visual pass Josh asked for (stands, price plates, the stars; counter pins closer to the rack), and rarity readable at a glance.
 - [ ] Sound, alley looks, the win card, League champions, the boss walk-on: carried over and checked.
-- [ ] Bots: `tools/grown-bot.js` playing the seven plans on purpose (lone Kingpin hits, holding pins at the red line, crossing on purpose) so the numbers mean something.
+- [x] Bots: `tools/grown-bot.js` playing the seven plans on purpose (lone Kingpin hits, holding pins at the red line, crossing on purpose) so the numbers mean something. Done 11 December: see `bots.md`.
 - [ ] Every test the main game has, ported or retired; `npm test`, the save test and the progress test pointed at the new game.
 
 ## The switch

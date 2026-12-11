@@ -1,15 +1,29 @@
-// Grown pins lab bot (labs/grown-pins/, 10 December, night; docs/design/grown/). Plays single games of the lab under jsdom, unpatched (the rules are the
-// page's own), with the patient policy of tools/pair-bot.js (24 lines a ball, 60 ms timing spread, seeds 1000 + 7919·i, one process at a time).
-// Each game: a fixed rack (no boss, no condition, no gear), the game's target, up to 10 balls; the game ends at the target.
-// Builds: pins.md's seven plans at three strengths (early for levels 1-2, mid for level 3, full for level 4), a plain rack, and the Head start loop checks.
-// env: PLANS=orchard,kingbank,... (default all seven and plain)  LEVELS=1,2,3,4  GAMES=first,boss (which games of a level)  Q='?strike=twice' (the page's query)
-//      STRIKER=40 (the strike-seeking policy: takes any strike once the board is worth 40 or more)  LOOPS=1 (only the loop checks, at level 4, STRONG builds)
-// usage: node tools/grown-bot.js [seeds=8] [lines=24]
+// Grown pins lab bot (labs/grown-pins/; docs/design/grown/bots.md). Plays single games of the lab under jsdom, unpatched (the rules are the page's own).
+// Since 11 December the bot plays the seven plans of docs/design/grown/pins.md on purpose (tools/grown-planner.js): before each ball it searches lines
+// aimed at each standing pin, gutter lines and random lines on a copy of the board with the page's own physics, scoring and advance, and picks the line
+// whose result is best for the plan a few balls ahead (lone Kingpin hits, leaving the Lantern's cluster, crossing with a Breakaway standing, holding
+// pins for the Foul line, felling the Forfeit early, a gutter when growth is worth a ball). The throw keeps today's noise (60 ms timing spread).
+// POLICY=random is the old patient policy of tools/pair-bot.js (24 random lines a ball, points now plus growth kept), for comparison.
+// Each game: a fixed rack (no boss, no condition, no gear), the game's target, up to 10 balls; the game ends at the target. Seeds 1000 + 7919·i.
+// env: PLANS=orchard,kingbank,...  LEVELS=1,2,3,4  GAMES=first,mid,boss or game numbers (GAMES=10,11,12)  Q='?miss=first' (the page's query)
+//      POLICY=plan|random  GUT=0 (never aims a ball that knocks nothing down)  LOOPS=1 (the loop checks at level 4)  CHANNEL=3 (adds Channel at that level on the 9 spot)  F=.65 T=3 (planner knobs)
+//      PATCH=lantern1,grow4,chan2,chan3,chan1,foulcost (tuning proposals, in memory only)  PAGE=path (another copy of the page)  OUT=file.json (rows)  BALLS=1 (print each game's balls)
+// usage: node tools/grown-bot.js [seeds=12] [random lines=24]
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../labs/grown-pins/index.html'),'utf8');
+let html=fs.readFileSync(process.env.PAGE||path.join(__dirname,'../labs/grown-pins/index.html'),'utf8');
+// PATCH=a,b: tuning proposals tried in memory only (the file is never changed); each must match the page's text exactly once
+const PATCHES={
+  lantern1:['return a+(n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0);},0);','return Math.max(a,n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0);},0);'],   // Lanterns don't stack
+  grow4:["if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane","x=Math.min(x,4);if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane"],   // Growth stops at 4
+  chan2:['chanHold=!MISSFIRST&&!hit&&chanL>0&&(chanL>=3||(ctx.misses||0)<chanL)','chanHold=!MISSFIRST&&!hit&&chanL>0&&(ctx.misses||0)<Math.min(chanL,2)'],   // Channel holds at most two misses a game
+  chan3:['chanHold=!MISSFIRST&&!hit&&chanL>0&&(chanL>=3||(ctx.misses||0)<chanL)','chanHold=!MISSFIRST&&!hit&&chanL>0&&(ctx.misses||0)<chanL'],   // Channel L3 holds a game's first three misses (not every miss)
+  foulcost:['if(kept.some(p=>isT(p.item,\'foul\')))costs.forEach((c,i)=>{if(c>0)costs[i]=c*3;});',''],   // Foul line no longer triples what a crossing costs
+  chan1:['chanHold=!MISSFIRST&&!hit&&chanL>0&&(chanL>=3||(ctx.misses||0)<chanL)','chanHold=!MISSFIRST&&!hit&&chanL>0&&(ctx.misses||0)<1'],   // Channel holds one miss a game at every level
+};
+for(const k of (process.env.PATCH||'').split(',').filter(Boolean)){const [a,b]=PATCHES[k];if(html.split(a).length!==2)throw new Error('patch '+k+' does not match the page');html=html.replace(a,()=>b);}
 const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/'+(process.env.Q||'')});const ev=s=>dom.window.eval(s);
-const N=+(process.argv[2]||8),NL=+(process.argv[3]||24),SIG=60;
+const N=+(process.argv[2]||12),NL=+(process.argv[3]||24),POLICY=process.env.POLICY||'plan';
 const it=(a,la,b,lb)=>`{t:'${a}',lv:${la},gain:0,pw:[]${b?`,t2:'${b}',lv2:${lb}`:''}}`;
 // spots: 0 the head pin (front), 1-2 the second row, 3-5 the third, 6-9 the back row
 const PLANS={
@@ -42,41 +56,47 @@ const PLANS={
   runawayquick:{full:[[0,it('runaway',3,'quick',3)],[1,it('runaway',3,'quick',3)],[2,it('runaway',3,'quick',3)]]},
   anchortallrent:{full:[[7,it('anchor',3,'rent',3)],[8,it('tall',3)],[6,it('anchor',3,'rent',3)],[9,it('anchor',3,'rent',3)]]},
   kinganchors:{full:[[0,it('king',3,'anchor',1)],[7,it('anchor',3,'sleeper',3)],[8,it('anchor',3,'sleeper',3)],[6,it('anchor',3,'rent',3)],[9,it('anchor',3,'rent',3)]]},
+  kingslow:{full:[[0,it('king',3)],[7,it('anchor',3,'rent',3)],[8,it('anchor',3,'sleeper',3)],[4,it('sleeper',3,'slow',3)],[3,it('rent',3)],[5,it('anchor',3)]]},
+  // the gutter loop: growth pins with Edge/Gutter pins that pay on gutter balls (Channel is added with CHANNEL=1)
+  gutgrow:{mid:[[4,it('lantern',2,'quick',1)],[7,it('quick',1)],[8,it('quick',1)],[3,it('lantern',1)]],
+    full:[[4,it('lantern',3,'tall',2)],[7,it('quick',3)],[8,it('quick',2)],[3,it('lantern',2,'quick',1)],[5,it('glass',2,'lantern',1)]]},
+  gutpay:{mid:[[4,it('gutter',2,'lantern',1)],[6,it('edge',2)],[9,it('edge',1)],[7,it('quick',1)]],
+    full:[[4,it('gutter',3,'lantern',2)],[6,it('edge',3)],[9,it('edge',2)],[7,it('quick',2)],[8,it('quick',2)],[3,it('lantern',2)]]},
 };
-const LOOPS=['glasshead','quickhead','headlantern','runawayquick','anchortallrent','kinganchors'];
+const LOOPS=['glasshead','quickhead','headlantern','runawayquick','anchortallrent','kinganchors','kingslow'];
+// each plan's key move, read from the ball records (planner.throwOne)
+const has=(b,re)=>b.nt.some(n=>re.test(n));
+const KEY={
+  orchard:['Bomb harvest of 15+',b=>b.nt.some(n=>/^Bomb \+(\d+)/.test(n)&&+/\d+/.exec(n)[0]>=15)],
+  kingbank:['lone Kingpin hit',b=>has(b,/^Kingpin \+/)],kinganchors:['lone Kingpin hit',b=>has(b,/^Kingpin \+/)],kingslow:['lone Kingpin hit',b=>has(b,/^Kingpin \+/)],
+  runners:['Fuse doubling, Runaway pay or free crossing',b=>b.fused||b.run>0||b.free>0],
+  bigpin:['a pin worth 33+ harvested',b=>b.fv.some(v=>v>32)],
+  shortrack:['Forfeit out by ball 2',(b,i)=>i<2&&b.ft.some(t=>/forfeit/.test(t))],
+  redline:['Foul line pays',b=>has(b,/^Foul line/)],
+  seedbed:['Landslide or Crown harvest',b=>(b.n>=6&&b.ft.some(t=>/landslide/.test(t)))||has(b,/^Crown/)],
+  gutgrow:['aimed miss',b=>b.aimedGut],gutpay:['aimed miss',b=>b.aimedGut],
+};
 const tier=L=>L<=2?'early':L===3?'mid':'full';
 setTimeout(()=>{if(errs.length){console.log(errs.join('\n'));process.exit(1);}
-ev(`
-var ALLL=[];for(let sx=74;sx<=286;sx+=16)for(let ex=90;ex<=270;ex+=10)for(let b=-90;b<=90;b+=30)ALLL.push([sx,ex,b]);
-var R0=1;function rr(){R0=(R0*16807)%2147483647;return (R0-1)/2147483646;}
-function gauss(){let u=0;for(let i=0;i<6;i++)u+=rr();return (u-3)/Math.sqrt(.5);}
-function evalLine(L){const pins=g.pins.map(p=>Object.assign({},p,{vx:0,vy:0}));const s=newSim(pins,makePath(L[0],L[1],L[2]),1,L[2]/90);let k=0;while(!s.done&&k++<3000)tick(s);
-  const fell=pins.filter(p=>p.down),left=pins.filter(p=>!p.down);return{r:scoreAdv(fell,left,run.gear,{chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),gutter:!!(s.ball&&s.ball.gutter),gutLeft:TUNE.gutterN-(g.gutN||0)}),left,fell};}
-function pickLine(){const sr=startRange();let best=null;const last=g.frame>=ballsLeftMax()-1,need=run.target-total();
-  for(let i=0;i<${NL};i++){const L=ALLL[Math.floor(rr()*ALLL.length)];if(L[0]<sr[0]||L[0]>sr[1])continue;const e=evalLine(L);if(!e.r.score&&!e.r.strike)continue;let u=e.r.score;
-    if(u>=need)u+=1e6;else if(${!!process.env.STRIKER}&&e.r.strike&&g.pins.reduce((x,p)=>x+p.v,0)>=+'${process.env.STRIKER||0}')u+=5e5;else if(!last){const hot=e.left.filter(p=>p.k===LK()||p.stand).reduce((a,p)=>a+p.v,0),gr=e.left.filter(p=>p.k<LK()&&!p.stand).reduce((a,p)=>a+grow(p,p.k+1,run.gear,lantern(p,e.left)),0);u=e.r.score-hot+1.2*gr;}
-    if(!best||u>best.u)best={u,L};}
-  return (best||{L:[180,180,0]}).L;}
-function throwOne(){const L=pickLine();g.sx=L[0];g.ex=L[1];g.bx=(L[0]+L[1])/2+L[2]/2;fixBend();g.ready=true;
-  const n=clamp(gauss()*${SIG}*4*needleHz()/1000,-1,1);g.phase=(1-n)/4;throwBall();let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);
-  const fell=g.pins.filter(p=>p.down),strike=fell.length>0&&g.pins.every(p=>p.down);const before=total();resolve();let k=0;while(g.mode==='step'&&k++<10)stepAnim(1);
-  const f=g.frames[g.frame-(g.mode==='over'?0:1)]||{};return{net:total()-before,n:fell.length,strike,cost:f.cs||0};}
-function oneGame(seed,set,gi){R0=seed;run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));for(const [i,x] of set)run.rack[i]=x;run.gear={};run.game=gi;run.cash=10;run.rs=seed>>>0;run.conds={};startGame();BOSS=null;run.cond=null;
-  let b=0;const balls=[];while(g.mode==='aim'&&b<10){b++;balls.push(throwOne());if(total()>=run.target)break;}return{t:total(),target:run.target,balls:b,won:total()>=run.target,bl:balls};}
-`);
+ev(require('./grown-planner.js')(NL));
+if(process.env.GUT==='0')ev('PLAN.gut=false');if(process.env.F)ev(`PLAN.f=${+process.env.F}`);if(process.env.T)ev(`PLAN.T=${+process.env.T}`);
 ev('newRun()');
 const seeds=Array.from({length:N},(_,i)=>1000+i*7919);
 const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:'-';},avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,f1=x=>isNaN(x)?' -':x.toFixed(1);
 const t0=Date.now();
-const loopsOnly=!!process.env.LOOPS,plans=loopsOnly?LOOPS:(process.env.PLANS||'plain,orchard,kingbank,runners,bigpin,shortrack,redline,seedbed').split(',');
-const levels=loopsOnly?[4]:(process.env.LEVELS||'1,2,3,4').split(',').map(Number),gk=(process.env.GAMES||'first,boss').split(',');
-console.log(`Grown pins bot: ${N} seeds, ${NL} lines${process.env.Q?', '+process.env.Q:''}${process.env.STRIKER?', strike-seeking at '+process.env.STRIKER:''}. Won/played, median balls per won game (avg), won in ≤3, won on ball 1, crossing cost a game, biggest ball's share of a won game`);
-console.log('plan           lvl game target  won    med  avg  ≤3  b1  cross  top');
+const loopsOnly=!!process.env.LOOPS,plans=process.env.PLANS?process.env.PLANS.split(','):loopsOnly?LOOPS:'plain,orchard,kingbank,runners,bigpin,shortrack,redline,seedbed'.split(',');
+const levels=loopsOnly&&!process.env.LEVELS?[4]:(process.env.LEVELS||'1,2,3,4').split(',').map(Number),gk=(process.env.GAMES||(loopsOnly?'10,11,12':'first,boss')).split(',');
+console.log(`Grown pins bot, ${POLICY==='plan'?'planning policy':'random-line policy'}: ${N} seeds${process.env.Q?', '+process.env.Q:''}${process.env.GUT==='0'?', never aims a miss':''}${process.env.CHANNEL?', Channel L'+process.env.CHANNEL+' on the 9 spot':''}${process.env.PATCH?', patched in memory: '+process.env.PATCH:''}. `+
+  `won/played, median balls per won game (avg), won in ≤3, won on ball 1, biggest ball (its share of a won game, median), crossing cost a game, balls aimed to knock nothing down (a gutter or a miss) a game, games with the key move (times a game)`);
+console.log('plan           lvl game target   won  med  avg  ≤3  b1   top share  cross  gut  key');
 const rows=[];
-for(const pn of plans){for(const L of levels){const set=PLANS[pn][tier(L)];if(!set)continue;for(const k of gk){const gi=(L-1)*3+(k==='boss'?2:k==='mid'?1:0);
-  const rs=seeds.map(s=>JSON.parse(ev(`JSON.stringify(oneGame(${s},${JSON.stringify(set).replace(/"/g,'')},${gi}))`)));
-  const w=rs.filter(r=>r.won),bs=w.map(r=>r.balls),share=avg(w.map(r=>Math.max(...r.bl.map(b=>b.net))/r.t)),cross=avg(rs.map(r=>r.bl.reduce((a,b)=>a+b.cost,0)));
-  const row={pn,L,gi,target:rs[0].target,won:w.length,n:rs.length,med:med(bs),avg:avg(bs),le3:w.filter(r=>r.balls<=3).length,b1:w.filter(r=>r.balls===1).length,cross,share};rows.push(row);
-  console.log(`${pn.padEnd(14)} ${String(L).padStart(3)} ${String(gi+1).padStart(4)} ${String(row.target).padStart(6)}  ${(w.length+'/'+rs.length).padStart(5)}  ${String(row.med).padStart(4)}  ${f1(row.avg).padStart(4)}  ${String(row.le3).padStart(2)}  ${String(row.b1).padStart(2)}  ${f1(cross).padStart(5)}  ${isNaN(share)?'  -':(share*100).toFixed(0)+'%'}`);}}}
+for(const pn of plans){for(const L of levels){let set=PLANS[pn][tier(L)];if(!set)continue;if(process.env.CHANNEL)set=set.filter(([i])=>i!==9).concat([[9,it('channel',+process.env.CHANNEL||3)]]);
+  for(const k of gk){const gi=/^\d+$/.test(k)?+k-1:(L-1)*3+(k==='boss'?2:k==='mid'?1:0);
+  const rs=seeds.map(s=>JSON.parse(ev(`JSON.stringify(oneGame(${s},${JSON.stringify(set).replace(/"/g,'')},${gi},'${POLICY}'))`)));
+  const w=rs.filter(r=>r.won),bs=w.map(r=>r.balls),share=med(w.map(r=>Math.round(100*Math.max(...r.bl.map(b=>b.net))/r.t))),cross=avg(rs.map(r=>r.bl.reduce((a,b)=>a+b.cost,0))),top=Math.max(...rs.map(r=>Math.max(...r.bl.map(b=>b.net))));
+  const kf=KEY[pn]?KEY[pn][1]:null,kg=kf?rs.filter(r=>r.bl.some(kf)).length:null,kn=kf?avg(rs.map(r=>r.bl.filter(kf).length)):NaN,gut=avg(rs.map(r=>r.bl.filter(b=>b.aimedGut).length));
+  const row={pn,L,gi,target:rs[0].target,won:w.length,n:rs.length,med:med(bs),avg:avg(bs),le3:w.filter(r=>r.balls<=3).length,b1:w.filter(r=>r.balls===1).length,top,share,cross,gut,kg,kn,key:KEY[pn]?KEY[pn][0]:''};rows.push(row);
+  console.log(`${pn.padEnd(14)} ${String(L).padStart(3)} ${String(gi+1).padStart(4)} ${String(row.target).padStart(6)}  ${(w.length+'/'+rs.length).padStart(5)}  ${String(row.med).padStart(3)}  ${f1(row.avg).padStart(4)}  ${String(row.le3).padStart(2)}  ${String(row.b1).padStart(2)}  ${String(top).padStart(4)} ${String(share==='-'?'-':share+'%').padStart(5)}  ${f1(cross).padStart(5)}  ${f1(gut).padStart(3)}  ${kf?kg+'/'+rs.length+' ('+f1(kn)+')':''}`);
+  if(process.env.BALLS)rs.forEach(r=>console.log('   '+(r.won?'W':'L')+' '+r.bl.map(b=>(b.aimedGut?'g':'')+(b.strike?'X':'')+b.net).join(' · ')));}}}
 if(process.env.OUT)fs.writeFileSync(process.env.OUT,JSON.stringify(rows));
 console.log(`errors ${errs.length}${errs[0]?' '+errs[0]:''}; ${Math.round((Date.now()-t0)/1000)} s`);process.exit(0);},300);
