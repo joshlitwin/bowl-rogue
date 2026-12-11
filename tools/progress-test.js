@@ -29,7 +29,7 @@ const P=x=>JSON.parse(x['advten-progress']||'null');
     ok('bots: first shop has balls, gear and reroll',s.ballTray&&s.gearTray&&s.reroll,JSON.stringify(s));
     ok('bots: All pieces switch shows on and is disabled',A.ev("openBuild(),$('rackAll').click(),(b=>b.getAttribute('aria-checked')==='true'&&b.disabled)($('labList').querySelector('[data-all]'))"));
     ok('pip steps: 150 points is one, 449 one, 450 two; 2 strikes one, 6 two',A.ev('psteps(150,150)===1&&psteps(449,150)===1&&psteps(450,150)===2&&psteps(2,2)===1&&psteps(6,2)===2&&psteps(0,50)===0'));
-    ok('track: every piece is either in the starter shop or on the track, once',A.ev(`(()=>{const all=[...Object.keys(POWERS).map(k=>'pow:'+k),...Object.keys(PINS).filter(k=>k!=='plain'&&!PINS[k].gone&&!PINS[k].fam).map(k=>'pin:'+k),...Object.keys(BALLOFFERS).map(k=>'ball:'+k),...Object.keys(GEAR).filter(k=>!GEAR[k].gone).map(k=>'gear:'+k),'shop:reroll'];   // round 5: Open roof is retired (gone), off the track
+    ok('track: every piece is either in the starter shop or on the track, once',A.ev(`(()=>{const all=[...Object.keys(POWERS).map(k=>'pow:'+k),...Object.keys(PINS).filter(k=>k!=='plain'&&!PINS[k].gone&&!PINS[k].fam).map(k=>'pin:'+k),...Object.keys(BALLOFFERS).filter(k=>!BALLOFFERS[k].gone).map(k=>'ball:'+k),...Object.keys(GEAR).filter(k=>!GEAR[k].gone).map(k=>'gear:'+k),'shop:reroll'];   // round 5: Open roof is retired (gone), off the track
       const have=[...STARTER.pin.map(k=>'pin:'+k),...STARTER.pow.map(k=>'pow:'+k),...TRACK.map(t=>t.join(':'))];return have.length===all.length&&all.every(k=>have.includes(k))&&new Set(have).size===have.length;})()`));}
 
   // ---- a first run with progress on, fresh storage: the starter shop ----

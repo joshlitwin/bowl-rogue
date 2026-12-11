@@ -25,7 +25,7 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
   for(const o of OLD){const k=NEW[o],G=J(`GEAR['${k}']||null`);
     ok(`${o} ball is gear "${G&&G.name}": name, one-line rule, price, icon, a place on the track`,!!G&&!!G.name&&G.text.length>10&&G.cost>0&&J(`!BALLOFFERS['${o}']&&!BALLS['${o}']`)&&J(`/^data:image\\/png/.test(gicon('${k}'))&&GLYPH['${k}'].length===11`)&&J(`TRACK.filter(([a,b])=>b==='${k}').length===1&&TRACK.find(([a,b])=>b==='${k}')[0]==='gear'`)&&J(`!TRACK.some(([a,b])=>a==='ball'&&b==='${o}')`),G&&`$${G.cost}  ${G.text}`);
     ok(`   its rule is in the game's voice: no "with it", one or two short sentences`,!!G&&!/with it/i.test(G.text)&&G.text.length<=80,G&&G.text.length+' characters');}
-  ok('every ball and gear is in STARTER or TRACK exactly once (retired gear, Open roof since round 5, on neither)',J("[...Object.keys(BALLOFFERS).map(k=>['ball',k]),...Object.keys(GEAR).filter(k=>!GEAR[k].gone).map(k=>['gear',k])].every(([a,b])=>TRACK.filter(t=>t[0]===a&&t[1]===b).length+((STARTER[a]||[]).includes(b)?1:0)===1)"));
+  ok('every ball and gear is in STARTER or TRACK exactly once (retired pieces, Open roof since round 5 and the cuts of 10 December, on neither)',J("[...Object.keys(BALLOFFERS).filter(k=>!BALLOFFERS[k].gone).map(k=>['ball',k]),...Object.keys(GEAR).filter(k=>!GEAR[k].gone).map(k=>['gear',k])].every(([a,b])=>TRACK.filter(t=>t[0]===a&&t[1]===b).length+((STARTER[a]||[]).includes(b)?1:0)===1)"));
   ok('the house ball has a name and a line',J("HOUSEBALL.name==='House ball'&&HOUSEBALL.text.length>8&&ballOf('house')===HOUSEBALL"),J('HOUSEBALL.text'));
   ok("Reactive's text names its cost",/fewer strikes/.test(J('BALLOFFERS.reactive.text')),J('BALLOFFERS.reactive.text'));
   ok("the Results log's header lists the five as gear and what each was",J("(()=>{LOG.push({run:1,game:1,frame:1});const t=logText();LOG.pop();return ['was Rush ball','was Brake ball','was Toll ball','was Sweep ball','was Seed ball','Deep net','Short strike','replaces it and pays back half'].every(s=>t.includes(s))&&!/the house ball with an effect/.test(t)})()"));
@@ -93,15 +93,15 @@ var vk=st=>st.kept.map(p=>[p.item.t,p.k,p.v]);`;
     c("$('brake').click();saveRun('aim')");const d=open('',c.store());await wait(250);ok('pressed and then closed: it comes back pressed, unspent',d.J("g.brake===true&&!g.brakeUsed&&$('brake').getAttribute('aria-pressed')==='true'"));}
   // ---------- the shelf ----------
   {const s=open('');await wait(200);s(KIT);
-    const R=s.J(`(()=>{const cnt={},slot=[{},{}];let moved=0,n=0;for(let i=0;i<${SHOPS};i++){run.hook=null;run.ballStock=[];rollOffers();n++;run.ballStock.forEach((k,j)=>{cnt[k]=(cnt[k]||0)+1;slot[j][k]=(slot[j][k]||0)+1;if(MOVED[k])moved++;});if(run.ballOffers.length!==2)moved+=1000;}return{cnt,slot,moved,n};})()`);
+    const R=s.J(`(()=>{const cnt={},slot=[{},{}];let moved=0,n=0;for(let i=0;i<${SHOPS};i++){run.hook=null;run.ballStock=[];rollOffers();n++;run.ballStock.forEach((k,j)=>{cnt[k]=(cnt[k]||0)+1;slot[j][k]=(slot[j][k]||0)+1;if(MOVED[k])moved++;});if(run.ballOffers.length!==BALLSLOTS)moved+=1000;}return{cnt,slot,moved,n};})()`);
     const share=k=>R.cnt[k]/R.n,line=Object.keys(R.cnt).sort().map(k=>`${k} ${(share(k)*100).toFixed(1)}%`).join(', ');
-    ok(`the shelf never holds one of the five moved pieces (${R.n} shops, lab pieces on, whole shop open)`,R.moved===0&&Object.keys(R.cnt).length===5);
-    ok('both slots draw from all five balls: each ball is on the shelf in about 2 shops in 5 (36% to 44%)',Object.keys(R.cnt).every(k=>share(k)>.36&&share(k)<.44),line);
-    for(const j of [0,1])ok(`   slot ${j+1}: every ball about 1 time in 5 (16% to 24%)`,['big','small','plastic','reactive','drop'].every(k=>(R.slot[j][k]||0)/R.n>.16&&(R.slot[j][k]||0)/R.n<.24),['big','small','plastic','reactive','drop'].map(k=>`${k} ${((R.slot[j][k]||0)/R.n*100).toFixed(1)}%`).join(', '));
+    ok(`the shelf never holds one of the five moved pieces or a cut ball (${R.n} shops, lab pieces on, whole shop open)`,R.moved===0&&Object.keys(R.cnt).sort().join()==='big,small');   // 10 December: Plastic, Reactive and Drop are cut
+    ok('one slot (10 December) draws evenly from the two balls left: each on the shelf in about 1 shop in 2 (45% to 55%)',Object.keys(R.cnt).every(k=>share(k)>.45&&share(k)<.55),line);
+    ok('   no second slot',Object.keys(R.slot[1]||{}).length===0);
     const H=s.J(`(()=>{const cnt={};for(let i=0;i<${SHOPS};i++){run.hook='plastic';run.ballStock=[];rollOffers();run.ballStock.forEach(k=>cnt[k]=(cnt[k]||0)+1);}run.hook=null;return cnt;})()`);
-    ok('with a ball on the hook the other four share the shelf evenly (each 45% to 55%), and the hooked ball is not offered',!H.plastic&&['big','small','reactive','drop'].every(k=>H[k]/SHOPS>.45&&H[k]/SHOPS<.55),Object.keys(H).sort().map(k=>`${k} ${(H[k]/SHOPS*100).toFixed(1)}%`).join(', '));
+    ok('with a ball on the hook the other one fills the shelf, and the hooked ball is not offered',!H.plastic&&Object.keys(H).every(k=>!['plastic','reactive','drop'].includes(k)),Object.keys(H).sort().map(k=>`${k} ${(H[k]/SHOPS*100).toFixed(1)}%`).join(', '));
     const Z=s.J("(()=>{let bad=0,balls={},gear={};for(let i=0;i<1500;i++){for(const p of rollPrizes()){if(p.kind==='ball'){if(!BALLOFFERS[p.t])bad++;balls[p.t]=1;}if(p.kind==='gear')gear[p.t]=1;}}return{bad,balls:Object.keys(balls).sort(),gear:Object.keys(MOVED).map(k=>MOVED[k]).filter(k=>gear[k])};})()");
-    ok('the prize counter: only real balls as balls; the five turn up as gear',Z.bad===0&&Z.balls.length===5&&Z.gear.length===5,Z);
+    ok('the prize counter: only the two balls left as balls; the five moved ones turn up as gear',Z.bad===0&&Z.balls.length===2&&Z.gear.length===5,Z);
     const g5=s.J("(()=>{const seen={};for(let i=0;i<4000;i++){run.gear={};run.gearOffer=null;rollOffers();if(run.gearOffer)seen[run.gearOffer.t]=1;}return Object.keys(MOVED).map(k=>MOVED[k]).filter(k=>seen[k]);})()");
     ok('each of the five can be the shop\'s gear offer',g5.length===5,g5);}
   // ---------- replacing a ball: the counter's readout warns first (8 December: the confirm went; the drop buys, Undo takes it back) ----------

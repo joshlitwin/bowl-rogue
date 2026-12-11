@@ -27,6 +27,9 @@ var toGame4=function(){run.bosses=['quota','sweep','short','bolted'];for(let i=0
 const OFFER=`var offer=function(ts){run.pinOffers=ts.map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));composeOffers();};`;
 const POW=`var powOffer=function(ts){run.powOffers=ts.map(t=>({kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false}));composeOffers();};`;
 const S={
+  'shop-tiers':{js:OFFER+POW+`winGame();$('winNext').click();run.cash=30;offer(['bench','echo','breakaway']);powOffer(['pocket','kick','quick']);showShop();`},   // 10 December: stands and plates, one of each tier
+  'shop-tiers-trophies':{js:OFFER+POW+`winGame();$('winNext').click();run.cash=30;run.game=8;offer(['bench','echo','breakaway']);powOffer(['pocket','kick','quick']);showShop();`},
+  'shop-tiers-poor':{js:OFFER+POW+`winGame();$('winNext').click();run.cash=7;offer(['bench','echo','breakaway']);run.pinOffers[0].bought=true;powOffer(['pocket','kick','quick']);showShop();`},
   'shop-rares':{js:OFFER+POW+`winGame();$('winNext').click();run.cash=30;offer(['breakaway','doubles','foul']);powOffer(['pocket','kick','quick']);showShop();`},
   'shop-pick-breakaway':{js:OFFER+POW+`winGame();$('winNext').click();run.cash=30;offer(['breakaway','doubles','foul']);powOffer(['pocket','kick','quick']);showShop();ctap('pin',0);`},
   'shop-pick-forfeit':{js:OFFER+POW+`winGame();$('winNext').click();run.cash=30;offer(['forfeit','openf','channel']);powOffer(['pocket','kick','quick']);showShop();ctap('pin',0);`},

@@ -17,7 +17,7 @@ const pin=(c,k,v,t,pw)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:1,pw:${JSON.
   ev("LABOFF=new Set(['pin:peg','pin:king','pow:tap','ball:reactive','ball:drop','gear:livewood','gear:deadwood','gear:wedges','gear:frontline','gear:split'])");
   let any=0;for(let i=0;i<30;i++){ev('run.ballStock=[];rollOffers()');if(JSON.parse(ev("JSON.stringify(run.offers.some(o=>LAB[o.kind]&&LAB[o.kind].includes(o.t)))")))any++;}
   ok('with every lab piece off, none are offered',any===0,any);ev('LABOFF=new Set()');
-  ev("openBuild();$('rackAll').click()");ok('Lab pieces sheet lists ten switches',ev("!$('labSheet').hidden&&$('labList').querySelectorAll('button[data-k]').length===10&&$('labList').querySelectorAll('button[data-all]').length===1"));
+  ev("openBuild();$('rackAll').click()");ok('Lab pieces sheet lists five switches (five were cut on 10 December)',ev("!$('labSheet').hidden&&$('labList').querySelectorAll('button[data-k]').length===5&&$('labList').querySelectorAll('button[data-all]').length===1"));
   ev("$('labList').querySelector('[data-k=\"pin:king\"]').click()");ok('a switch turns a piece off and is stored',ev("LABOFF.has('pin:king')&&localStorage.getItem('advten-lab-off').includes('pin:king')"));
   ev("$('labList').querySelector('[data-k=\"pin:king\"]').click();$('labDone').click();$('rackDone')&&$('rackDone').click()");
   // Live wood and Dead wood replace each other

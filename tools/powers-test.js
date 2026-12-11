@@ -92,11 +92,11 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Rent pin beside a Lantern still never grows',[1],J("vals([P(0,0,1,'rent'),P(1,1,1,'anchor',['lantern'])],1)"),'text');
   ok('Five Rent pins standing: +5, not +25 (one Rent pin counts a ball, since 5 December)',1+5,J("sc([P(0,4,1)],[-2,-1,0,1,2].map(c=>P(c,Math.abs(c)%2,1,'rent'))).score"));
 
-  sec('Crowd pin: "... +1 per other pin standing, up to +6. Only one Crowd pays a ball."');
-  ok('Crowd and three others standing, a pin worth 1 falls: 1 + 3',4,J("sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1),P(1,1,1)]).score"));
-  ok('Crowd and eight others standing: +6, not +8',1+6,J("sc([P(0,4,1)],[P(0,0,1,'crowd')].concat([-3,-1,1,3].map(c=>P(c,1,1)),[-2,2,0,-3].map(c=>P(c,2,1)))).score"));
-  ok('Two Crowds and two others standing: one pays, +3',4,J("sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1,'crowd'),P(-2,0,1),P(1,1,1)]).score"));
-  ok('Crowd standing alone: +0',1,J("sc([P(0,4,1)],[P(0,0,1,'crowd')]).score"));
+  sec('Crowd pin (10 December): "Left standing when 1 to 3 pins fall: +1 Mult." One Crowd counts.');
+  ok('Crowd and three others standing, a pin worth 1 falls: 1 × 2',2,J("sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1),P(1,1,1)]).score"));
+  ok('Crowd standing, four pins fall: no Mult',4,J("sc([P(0,4,1),P(1,4,1),P(-1,4,1),P(2,4,1)],[P(0,0,1,'crowd'),P(2,0,1)]).score"));
+  ok('Two Crowds standing: one pays, ×2',2,J("sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1,'crowd'),P(-2,0,1),P(1,1,1)]).score"));
+  ok('Crowd standing alone, three fall: ×2',6,J("sc([P(0,4,1),P(1,4,1),P(-1,4,1)],[P(0,0,1,'crowd')]).score"));
   ok('Crowd standing, nothing falls: 0',0,J("sc([],[P(0,0,1,'crowd'),P(2,0,1)]).score"));
   ok('Crowd knocked down itself: +0',1,J("sc([P(0,0,1,'crowd')],[P(2,0,1),P(-2,0,1)]).score"));
 
@@ -254,7 +254,7 @@ function ok(name,exp,got,kind){n++;const pass=JSON.stringify(exp)===JSON.stringi
   ok('Flat rate: a fresh Spark is ×1.5; a Spark strike (×3) is ×2',[1.5,2],J("flat(()=>[sc([P(0,2,4,'spark')],[P(2,0,1)]).m,sc([P(0,2,4,'spark')],[]).m])"));
   ok('Flat rate: a Crown strike (×3) is ×2; two Crowns (×3, one counts) ×2',[2,2],J("flat(()=>[sc([P(0,4,4,'crown')],[]).m,sc([P(0,4,4,'crown'),P(2,4,4,'crown')],[]).m])"));
   ok('Flat rate: Untouched (×2) is ×1.5',1.5,J("flat(()=>sc(F5(),[P(2,1,8,'plain',['tap'])]).m)"));
-  ok('Flat rate: Rent, Crowd and Kingpin are not multipliers and pay in full: 1+5, 1+2, 1+8',[6,3,9],J("flat(()=>[sc([P(0,4,1)],[P(0,0,1,'rent')]).score,sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1)]).score,sc([P(0,2,1,'king')],[P(2,0,8)]).score])"));
+  ok('Flat rate: Rent and Kingpin pay in full (1+5, 1+8); Crowd is Mult since 10 December and halves (1 × 1.5)',[6,2,9],J("flat(()=>[sc([P(0,4,1)],[P(0,0,1,'rent')]).score,sc([P(0,4,1)],[P(0,0,1,'crowd'),P(2,0,1),P(-2,0,1)]).score,sc([P(0,2,1,'king')],[P(2,0,8)]).score])"));
 
   ok('no page errors',0,errs.length);if(errs.length)console.log(errs.join('\n'));
   console.log(`\n${n} tests, ${failed.length} failed`+(failed.length?` (${failed.filter(f=>f.kind==='bug').length} bug, ${failed.filter(f=>f.kind==='text').length} text)`:''));

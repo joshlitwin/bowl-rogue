@@ -18,7 +18,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0,n=0;const ok=(name,c
     ok('no lean: lab pins fill the first pin slot about as often as their share of the pool (not always), lab powers likewise',r.first<0.5&&r.pow<0.5&&Math.abs(r.first-r.pinShare)<0.12,r);}
   {const r=J(`(()=>{run.game=4;rollOffers();run.cash=50;showShop();const b0=run.ballOffers.map(o=>o.t).join(),g0=run.gearOffer&&run.gearOffer.t;let changed=0;for(let i=0;i<6;i++){$('shopReroll').click();if(run.ballOffers.map(o=>o.t).join()!==b0||(run.gearOffer&&run.gearOffer.t)!==g0)changed++;}
       return{changed,balls:run.ballOffers.length,gear:!!run.gearOffer,inOffers:run.offers.some(o=>o.kind==='gear'&&o.t===run.gearOffer.t)&&run.ballOffers.every(b=>run.offers.some(o=>o.kind==='ball'&&o.t===b.t))};})()`);
-    ok('Reroll redraws the ball shelf and the gear offer too, and the shop shows the new ones',r.changed>=5&&r.balls===2&&r.gear&&r.inOffers,r);}
+    ok('Reroll redraws the ball shelf and the gear offer too, and the shop shows the new ones',r.changed>=5&&r.balls===1&&r.gear&&r.inOffers,r);}
   {const r=J(`(()=>{run.game=4;rollOffers();run.cash=60;showShop();const g=run.gearOffer;buy(g);const t=g.t;$('shopReroll').click();return{same:run.gearOffer.t===t&&run.gearOffer.bought};})()`);
     ok('a gear piece already bought this shop is not rerolled away',r.same,r);}
   ok('no page errors',errs.length===0,errs.slice(0,2));

@@ -59,8 +59,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       ok(`${W}:   let go: back home, nothing bought`,await p.evaluate(()=>run.cash===25&&!run.powOffers[0].bought&&pwOf(run.rack[4]).length===3));
       await p.evaluate(()=>{run.rack[4].pw.pop();showShop();});
       r=await hold(p,'ball',0,['deck']);ok(`${W}: a ball over the rack: "Buy · $6", its slot in the near corner the target`,r.label==='Buy · $6'&&r.tgt.kind==='slot',r);await let_go(p);
-      r=await hold(p,'ball',1,['deck']);ok(`${W}: the second ball: "Replace · $5 +$3" (the first pays back half)`,r.label==='Replace · $5 +$3',r);await let_go(p,'touchCancel');
-      ok(`${W}: the gear stands beside the balls on their rail`,await p.evaluate(()=>{const g=document.querySelector('#shop .pc[data-k="gear"]').getBoundingClientRect(),b=document.querySelector('#shop .pc[data-k="ball"][data-i="1"]').getBoundingClientRect();return g.left>=b.right-4&&Math.abs(g.top-b.top)<40&&!document.querySelector('#shop .case');}));
+      await p.evaluate(()=>{run.ballStock=['small'];run.ballOffers=[{kind:'ball',t:'small',name:BALLOFFERS.small.name,text:BALLOFFERS.small.text,cost:BALLOFFERS.small.cost,bought:false}];composeOffers();showShop();});   // one ball slot since 10 December: the second ball is on the next shelf
+      r=await hold(p,'ball',0,['deck']);ok(`${W}: the second ball: "Replace · $5 +$3" (the first pays back half)`,r.label==='Replace · $5 +$3',r);await let_go(p,'touchCancel');
+      ok(`${W}: the gear stands beside the balls on their rail`,await p.evaluate(()=>{const g=document.querySelector('#shop .pc[data-k="gear"]').getBoundingClientRect(),b=document.querySelector('#shop .pc[data-k="ball"][data-i="0"]').getBoundingClientRect();return g.left>=b.right-4&&Math.abs(g.top-b.top)<40&&!document.querySelector('#shop .case');}));
       r=await hold(p,'gear',0,['deck']);ok(`${W}: gear over the rack: "Buy · $5", its place on the gear shelf the target`,r.label==='Buy · $5'&&r.tgt.kind==='slot',r);await let_go(p);
       ok(`${W}:   bought: on the shelf by the rack`,await p.evaluate(()=>run.gear.net&&!!document.querySelector('#shop .own[data-own="gear:net"] img')));
       const c=await piece(p,'rack',4);await T(p,'touchStart',c.x,c.y);await T(p,'touchEnd');await sleep(300);

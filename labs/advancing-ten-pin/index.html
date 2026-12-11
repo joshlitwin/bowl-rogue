@@ -1053,6 +1053,17 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #scSlab{background:linear-gradient(180deg,var(--ctop-hi) 0 2px,var(--ctop) 2px 7px,var(--cface) 7px 11px,var(--ctrim) 11px 13px,var(--ink) 13px 15px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
 #scFront{background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(0,0,0,.12) 30px 32px)}
 #shop .fp{position:absolute;border-radius:50%;background:rgba(0,0,0,.28)}
+/* display stands (10 December, Josh's pick): the tier is what the pin stands on. One height for all three, so a reroll never moves a pin. Common: a wood block one step darker than the counter; uncommon: a chrome riser; rare: brass with four lit bulbs along its front */
+#shop .stand{position:absolute;z-index:9;border-radius:2px;box-shadow:0 0 0 2px rgba(20,10,6,.75),0 4px 0 rgba(0,0,0,.28)}
+#shop .stand.s-c{background:linear-gradient(var(--ctop-hi) 0 2px,color-mix(in srgb,var(--ctop) 72%,#000) 2px calc(100% - 3px),color-mix(in srgb,var(--ctop) 50%,#000) calc(100% - 3px))}
+#shop .stand.s-u{background:linear-gradient(#ffffff 0 2px,#c8d4e2 2px 5px,#97a6b8 5px calc(100% - 3px),#5e6b80 calc(100% - 3px));border-radius:6px/4px}
+#shop .stand.s-r{background:linear-gradient(#fff0b0 0 2px,#e0a83c 2px 4px,#b47a1e 4px calc(100% - 3px),#6e4410 calc(100% - 3px))}
+#shop .stand.s-r::after{content:'';position:absolute;left:8%;right:8%;top:5px;height:4px;background:radial-gradient(circle,#fffbe0 0 1px,#ffd866 1.5px 2px,transparent 2.5px) 0 0/25% 100% repeat-x}
+#shop .stand.empty{opacity:.55}
+#shop .plate .star{display:inline-block;width:10px;height:10px;margin:0 3px -1px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath fill='%232a160e' d='M2 0h1v1H2zM0 1h5v1H0zM1 2h3v1H1zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z'/%3E%3C/svg%3E") 0 0/10px 10px;image-rendering:pixelated}
+#shop .plate.p-u{background:#2f6fb4;color:#fff;box-shadow:inset 0 0 0 2px #e8f4ff,0 2px 0 rgba(0,0,0,.45)}
+#shop .plate.p-r{background:linear-gradient(#fff2b0 0 3px,#ffd866 3px 13px,#d79a2c 13px);color:#2a160e;box-shadow:inset 0 0 0 1px #8a5a12,0 2px 0 rgba(0,0,0,.45)}
+#shop .plate.p-u.poor{background:#2f6fb4;color:#fff;text-decoration:line-through;filter:saturate(.5) brightness(.75)}#shop .plate.p-r.poor{background:linear-gradient(#fff2b0 0 3px,#ffd866 3px 13px,#d79a2c 13px);color:#2a160e;text-decoration:line-through;filter:saturate(.5) brightness(.75)}   /* a tier you can't afford yet keeps its material, dimmed: the rare worth saving for still reads as rare */
 #shop .fp.empty{background:transparent;border:2px dashed var(--ctop-hi)}
 #shop .ncol{position:absolute;display:flex;justify-content:center;pointer-events:none}
 #shop .ntag{display:block;max-width:100%;height:18px;padding:0 5px;border-radius:3px;background:var(--ntag);color:var(--ntag-ink);box-shadow:inset 0 0 0 1px var(--ntag-edge),0 2px 0 rgba(0,0,0,.35);font:400 13px/18px var(--display);white-space:nowrap;overflow:hidden}   /* a long name (Landslide, Runaway) shrinks to fit its column (fitTags), never an ellipsis */
@@ -1336,9 +1347,10 @@ function pathAt(p,d){
 function pinR(p,rt){if(!p.down)return RP;const r=p.rt||rt;return RP+(r-RP)*Math.min(1,p.age/0.1);}   // p.rt: a piece's own size once fallen
 // ---------- Pieces Lab: knock style and precision candidates (each off unless bought or set in a kit) ----------
 // the ten pieces this lab adds (survivors of the bot model: docs/design/pieces-lab/); each can be switched off in Lab pieces (rack sheet)
-const LAB={pin:['peg','king'],pow:['tap'],ball:['reactive','drop'],gear:['livewood','deadwood','wedges','frontline','split']};
+const LAB={pin:['king'],pow:['tap'],ball:[],gear:['livewood','deadwood','wedges']};   // 10 December: Bumper, Reactive, Drop, Row sweep and Gap pair are cut (gone)
 let LABOFF=new Set();try{LABOFF=new Set(JSON.parse(localStorage.getItem('advten-lab-off')||'[]'));}catch(e){}
-const labOn=(kind,k)=>!LAB[kind].includes(k)||!LABOFF.has(kind+':'+k);
+const goneOf=(kind,k)=>{const T={pin:PINS,pow:POWERS,ball:BALLOFFERS,gear:GEAR}[kind];return!!(T&&T[k]&&T[k].gone);};   // a cut piece (10 December: three balls, two pins, six gear) is never offered; one already owned still works and loads
+const labOn=(kind,k)=>!goneOf(kind,k)&&(!LAB[kind].includes(k)||!LABOFF.has(kind+':'+k));
 // the shop leans to lab pieces: the first pin and power offer and most gear are lab pieces when any are on (the ball shelf does not lean: both slots draw from every open ball)
 const LABLEAN=false;   // until 29 November evening the first pin and power slot were always lab pieces and gear leaned 60% to them; the playtests found it crowded the shop
 function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!LABLEAN||!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
@@ -1613,9 +1625,9 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
       if(b){pts+=b.n;notes.push('Rent +'+b.n);paid.push({k:'rent',p:b.src,n:b.n});}}
     {const by=new Map();for(const p of fell)if(p.blast)by.set(p.blast,(by.get(p.blast)||[]).concat(p));let B=null,bv=0;for(const L of by.values()){const v=L.reduce((x,p)=>x+p.v,0);if(v>bv){bv=v;B=L;}}
       if(B){const a=Math.floor(bv*TUNE.bombX);if(a){pts+=a;notes.push('Bomb +'+a);paid.push({k:'bomb2',pins:B,n:a});}}}   // Bomb (4 December): the pins its blast fells count 1½ times; one Bomb's blast counts (p.blast: which Bomb)
-    {const b=bestOf(left.filter(p=>p.item.t==='crowd').map(cp=>{const cl=LVL(cp.item);return{src:cp,n:Math.min(6+3*(cl-1),Math.floor((left.length-1)*(cl>2?1.5:1)))};}));
-      if(b&&b.n){const cp=b.src,n=b.n;pts+=n;notes.push('Crowd +'+n);paid.push({k:'crowd',p:cp,n,pins:left.filter(q=>q!==cp).sort((a,b)=>Math.hypot(a.x-cp.x,a.y-cp.y)-Math.hypot(b.x-cp.x,b.y-cp.y)).slice(0,6)});}}}   // one Crowd counts: the one that adds most (5 December: was the first found)
-  if(strike){const h=!!gear.harvest;m=h?(ctx.ball>=ctx.max-1?5:1):ADV.STRIKEX;if(m>1)notes.push((h?'Harvest bell +':'Strike +')+(m-1)+' Mult');   // Harvest bell: a strike adds nothing, +4 on a game's last two balls; since 5 December Lane bell, Strike night and the first ball add on top of it
+    if(fell.length<=3){const b=bestOf(left.filter(p=>p.item.t==='crowd').map(cp=>({src:cp,n:LVL(cp.item)})));
+      if(b&&b.n){up+=b.n;notes.push('Crowd +'+b.n+' Mult');paid.push({k:'xpin',key:'crowd',pins:[b.src],n:b.n});}}}   // Crowd (10 December, Josh's pick): standing while 1 to 3 pins fall, +1 Mult (+2, +3 at levels); one Crowd counts, the highest level
+  if(strike){const h=!!gear.harvest;m=h?(ctx.ball>=4?4:1):ADV.STRIKEX;if(m>1)notes.push((h?'Harvest bell +':'Strike +')+(m-1)+' Mult');   // Harvest bell: a strike adds nothing, +4 on a game's last two balls; since 5 December Lane bell, Strike night and the first ball add on top of it
     if(gear.bell){m+=1;notes.push('Lane bell +1 Mult');}
     if(cond()==='strike'){m+=1;notes.push('Strike night +1 Mult');}
     if(pocket)notes.push('Pocket strike');
@@ -2463,10 +2475,10 @@ const PINS={
   huddle:{tier:'c',name:'Huddle pin',cost:4,text:(l=1)=>`Fallen pins come back around it. When it and 3 or more pins next to it fall: +${l} Mult.`},
   crown:{tier:'u',name:'Crown pin',cost:7,text:(l=1)=>`+${l} Mult on a strike, if it was in the red-line row or the row behind it.`},
   rent:{gone:1,name:'Rent pin',cost:4,text:()=>`Left standing when pins fall: +half its value in points, at least +${TUNE.rentMin}. Never grows. Crossing the red line costs nothing.`},
-  crowd:{tier:'c',name:'Crowd pin',cost:5,text:(l=1)=>`Left standing when pins fall: +${l>2?'1½ points':'1 point'} per other standing pin, up to +${6+3*(l-1)}.`},
+  crowd:{tier:'c',name:'Crowd pin',cost:5,text:(l=1)=>`Left standing when 1 to 3 pins fall: +${l} Mult.`},   // 10 December (Josh's pick): was +1 point per other standing pin, up to +6
   toll:{gone:1,name:'Fare pin',cost:4,text:()=>'Knocked down on the red-line row: +$1. All Fares together: up to $3 a game.'},
   // Pieces Lab candidates
-  peg:{lab:1,tier:'u',name:'Bumper pin',cost:5,text:(l=1)=>`Only the ball can knock it down. Each pin that bounces off it: +1 Mult, up to +${1+l}.`},
+  peg:{gone:1,lab:1,tier:'u',name:'Bumper pin',cost:5,text:(l=1)=>`Only the ball can knock it down. Each pin that bounces off it: +1 Mult, up to +${1+l}.`},
   king:{lab:1,tier:'u',name:'Kingpin',cost:8,text:(l=1)=>`Knock down only this pin: standing pins add their value too, up to +${TUNE.kingCap+20*(l-1)}. They stay up.`},
   // Pin families lab (1 December, docs/design/pin-families/): offered only in a ?pins=new run. tier: c common, u uncommon, r rare (shop odds 60/30/10 there)
   mirror:{fam:1,tier:'u',name:'Mirror pin',cost:7,text:(l=1)=>`After each frame, it takes the value of the best pin ${(l>1?'within '+REACH(l):'next to it')}, if higher. Other Mirrors don’t count.`},
@@ -2488,7 +2500,7 @@ const PINS={
   target:{fam:1,tier:'c',name:'Target pin',cost:5,text:(l=1)=>`The ball knocks it down first: +${l} Mult.`},
   landslide:{fam:1,tier:'u',name:'Landslide pin',cost:5,text:(l=1)=>`When it falls with 5 or more other pins: +${l} Mult.`},
   fading:{fam:1,tier:'c',name:'Fading pin',cost:4,text:(l=1)=>`When it falls: +${l} Mult. After ${TUNE.fadeUses} falls it’s a plain pin.`},
-  savings:{fam:1,tier:'c',name:'Savings pin',cost:4,text:(l=1)=>`Left standing when pins fall: +$1. Up to $${1+l} a game per Savings pin you own.`},
+  savings:{gone:1,fam:1,tier:'c',name:'Savings pin',cost:4,text:(l=1)=>`Left standing when pins fall: +$1. Up to $${1+l} a game per Savings pin you own.`},
   furnace:{fam:1,tier:'r',name:'Furnace pin',cost:8,text:(l=1)=>`Starts each game and comes back worth 1. Each power you sell while you own it adds 2, up to ${TUNE.furnaceCap+2*(l-1)}.`},
   // rule-changing rares (Josh's picks, 10 December; docs/design/rares/pitches.md, model in docs/design/rares/model.md). Each level raises the limit in the rule
   breakaway:{fam:1,tier:'r',name:'Breakaway pin',cost:8,text:(l=1)=>`While it stands, pins that cross the red line cost nothing, and each one adds +1 Mult to your next frame, up to +${3+l}.`},
@@ -2519,7 +2531,7 @@ const POWERS={
   bomb:{s:n=>['','knocks neighbours down','wider','widest'][Math.min(3,n)],name:'Bomb',cost:5,c:['#4a4a56','#16161c'],text:n=>`When it falls, pins ${(n>1?'within '+(n>2?'2 spaces':'1½ spaces'):'next to it')} fall too and count 1½ times their value.`,more:'More on a pin: reaches further.'},
   rent:{s:n=>`standing: +${['','½','all','1½×'][Math.min(3,n)]} its value`,name:'Rent',cost:4,c:['#b48aee','#5a2f8a'],text:n=>`Left standing while others fall: ${['','half','all','1½ times'][Math.min(3,n)]} its value in points, at least +${TUNE.rentMin*Math.min(3,n)}.`,more:`Twice: its full value (${2*TUNE.rentMin} or more). Three times: 1½ times (${3*TUNE.rentMin} or more).`},
   toll:{s:n=>`$${Math.min(3,n)} on red-line row`,name:'Fare',cost:3,c:['#ff86aa','#b8406a'],text:n=>`Knocked down on the red-line row: +$${Math.min(3,n)}. All Fares together: up to $3 a game.`,more:'Twice on a pin: $2. Three times: $3.'},
-  tap:{lab:1,s:n=>`stands, ${untN(n)}+ fall: +1 Mult`,name:'Untouched',cost:5,c:['#f08ad8','#9a3a84'],text:n=>`Left standing when ${untN(n)} or more pins fall: +1 Mult.`,more:'Twice on a pin: 4 or more. Three times: 3 or more.'},
+  tap:{lab:1,s:n=>`stands, ${untN(n)}+ fall: +1 Mult`,name:'Untouched',cost:4,c:['#f08ad8','#9a3a84'],text:n=>`Left standing when ${untN(n)} or more pins fall: +1 Mult.`,more:'Twice on a pin: 4 or more. Three times: 3 or more.'},
   pull:{s:n=>'falls: neighbours back 2 rows',name:'Pull back',cost:4,c:['#e0a870','#8a5a2a'],text:n=>`When it falls, standing pins ${(n>1?'within '+(n>2?'2 spaces':'1½ spaces'):'next to it')} go back two rows.`,more:'More on a pin: reaches further.'},
   // 10 December (Josh's picks, docs/design/rares/): Pocket, a rare power; Kickback, a common one (its physics was in the code as kick, never offered)
   pocket:{tier:'r',s:n=>'down alone: a strike',name:'Pocket',cost:8,c:['#f05a6a','#8a1a2e'],text:n=>`Knock down only this pin: it counts as a strike. ${['','Once','Twice','Three times'][Math.min(3,TUNE.pocketN)]} a game.`,more:'More on a pin adds nothing.'},
@@ -2897,15 +2909,15 @@ const GEAR={
   overtime:{name:'Overtime',cost:8,b:'strike',text:'12 frames a game, but a pin that crosses the red line costs twice its value.'},
   stand:{name:'Last stand',cost:8,b:'ripen',text:'A pin about to cross the red line waits on it for one frame, still growing.'},
   hothouse:{name:'Hothouse',cost:7,b:'ripen',text:'Pins that double get Growth +1 (2 → 3) on the red-line row and the one behind it.'},
-  net:{name:'Catch net',cost:5,b:'ripen',text:'The first pin to cross the red line each game costs nothing.'},
-  harvest:{name:'Harvest bell',cost:7,b:'harvest',text:'A strike itself adds no Mult, except +4 Mult on a game’s last two frames.'},
-  rebound:{name:'Rebound',cost:8,b:'harvest',text:'After a strike, pins come back worth half what they fell at.'},
+  net:{gone:1,name:'Catch net',cost:5,b:'ripen',text:'The first pin to cross the red line each game costs nothing.'},
+  harvest:{name:'Harvest bell',cost:7,b:'harvest',text:'A strike on frames 1 to 3 adds no Mult. From frame 4 on, each strike adds +3 Mult.'},   // 10 December (Josh's pick): was +4 only on a game's last two frames
+  rebound:{name:'Rebound',cost:6,b:'harvest',text:'After a strike, pins come back worth half what they fell at.'},
   front:{name:'Close strike',cost:6,b:'harvest',text:'Each strike: +1 Mult for each pin it knocks down on the red-line row, up to +4.'},
-  steady:{name:'Steady hands',cost:4,text:'A wider green zone on the timing bar.'},
-  breath:{name:'Slow breath',cost:4,text:'The timing needle moves slower.'},
-  wrist:{name:'Strong wrist',cost:4,text:'The ball’s path bends further.'},
+  steady:{gone:1,name:'Steady hands',cost:4,text:'A wider green zone on the timing bar.'},
+  breath:{gone:1,name:'Slow breath',cost:4,text:'The timing needle moves slower.'},
+  wrist:{gone:1,name:'Strong wrist',cost:4,text:'The ball’s path bends further.'},
   // the five that were balls until 29 November (docs/design/balls-audit/): a ball only changes the hit, a rule is gear
-  rush:{name:'Rush',cost:12,b:'ripen',text:'Pins advance two rows a frame. A pin that advances grows twice that frame.'},
+  rush:{name:'Rush',cost:9,b:'ripen',text:'Pins advance two rows a frame. A pin that advances grows twice that frame.'},
   brake:{name:'Brake',cost:7,b:'ripen',text:'Once a game: press Brake, then throw. Pins grow but don’t advance that frame.'},
   deepnet:{name:'Deep net',cost:9,b:'ripen',per:3,text:'Three a game: a pin that crosses the red line costs nothing. Replaces Catch net.'},
   backrow:{name:'Short strike',cost:7,b:'strike',text:'Knock down every pin not on the back row: it counts as a strike.'},
@@ -2914,9 +2926,9 @@ const GEAR={
   wedges:{lab:1,name:'Wedges',cost:5,b:'harvest',text:'Three a game: tap a pin, then Hold. It doesn’t advance this frame.'},
   livewood:{lab:1,name:'Light pins',cost:7,b:'strike',text:'Pins knock each other down more easily. Replaces Heavy pins.'},
   deadwood:{lab:1,name:'Heavy pins',cost:6,b:'harvest',text:'Pins barely knock each other down. Replaces Light pins.'},
-  frontline:{lab:1,name:'Row sweep',cost:6,text:'Knock down every pin on the red-line row (2 or more) without a strike: +1 Mult.'},
+  frontline:{gone:1,lab:1,name:'Row sweep',cost:6,text:'Knock down every pin on the red-line row (2 or more) without a strike: +1 Mult.'},
   roof:{gone:1,name:'Open roof',cost:10,rare:1,b:'strike',text:'Does nothing now: Mult has no stop.'},   // 4 December: rare. Round 5 (Josh, 5 December): the Mult stop is gone, so Open roof is retired: never offered, off the track; a save holding it still loads and it does nothing
-  split:{lab:1,name:'Gap pair',cost:7,text:'Knock down just two pins with a gap between them: +1 Mult.'},
+  split:{gone:1,lab:1,name:'Gap pair',cost:7,text:'Knock down just two pins with a gap between them: +1 Mult.'},
 };
 {let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams('');}if(q.get('line'))ADV.LASTK=Math.max(2,Math.min(5,+q.get('line')));if(q.get('strike'))ADV.STRIKEX=+q.get('strike')||1;if(q.get('breach')==='0')ADV.BREACH=0;if(q.get('grow')==='add')ADV.GROW='add';if(q.get('cap'))ADV.CAP=Math.max(8,+q.get('cap')||32);}
 // ?tutorial=1 (the cover's Tutorial button): a run as a first-time player sees it, kept apart from the real one. Its own save, log and tips flags;
@@ -2961,9 +2973,9 @@ function kitApply(r,id){const K=KITS[id];r.kit=id;for(const i in K.pins)r.rack[i
 const BALLOFFERS={
   big:{name:'Big ball',cost:6,text:'Wider. Strikes more often.'},
   small:{name:'Small ball',cost:5,text:'Narrower. Easier to hit just one pin.'},
-  plastic:{name:'Plastic ball',cost:6,text:'As light as a pin. It stops on a full hit, so pins behind it stay up.'},
-  reactive:{lab:1,name:'Reactive ball',cost:6,text:'Pins it hits fly out wide. Good on a scattered rack; fewer strikes on a full one.'},
-  drop:{lab:1,name:'Drop ball',cost:7,text:'Pins it hits fall where they stand. It stops after four pins.'}
+  plastic:{gone:1,name:'Plastic ball',cost:6,text:'As light as a pin. It stops on a full hit, so pins behind it stay up.'},
+  reactive:{gone:1,lab:1,name:'Reactive ball',cost:6,text:'Pins it hits fly out wide. Good on a scattered rack; fewer strikes on a full one.'},
+  drop:{gone:1,lab:1,name:'Drop ball',cost:7,text:'Pins it hits fall where they stand. It stops after four pins.'}
 };
 const HOUSEBALL={name:'House ball',cost:0,text:'The lane’s own. No tricks, always yours.'},ballOf=k=>k==='house'?HOUSEBALL:BALLOFFERS[k]||HOUSEBALL;
 // the five balls that became gear on 29 November: old ball id -> gear id. Saves and the per-piece counts are carried over by these (moveBalls, progLoad)
@@ -4268,17 +4280,20 @@ const pickOut=a=>a.splice(Math.floor(rng()*a.length),1)[0];
 const famRun=()=>typeof run!=='undefined'&&run&&!!run.fam;
 const pinSold=k=>k!=='plain'&&!PINS[k].gone&&(!PINS[k].fam||famRun());
 const TIERS={c:{name:'Common',p:.6},u:{name:'Uncommon',p:.3},r:{name:'Rare',p:.1}};
-function tierPick(pool){if(!famRun()||!pool.length)return pickOut(pool);let r=rng(),t='c';for(const k of ['r','u','c']){if(r<TIERS[k].p){t=k;break;}r-=TIERS[k].p;}
-  const a=pool.filter(k=>(PINS[k].tier||'c')===t);if(!a.length)return pickOut(pool);const k=a[Math.floor(rng()*a.length)];pool.splice(pool.indexOf(k),1);return k;}
+// 10 December (Josh's pick): each piece is drawn by its own weight (common 3, uncommon 1, rare ½), not tier first: with 8 commons, 17 uncommons and 3 rares the tier draw made one uncommon rarer than one rare
+const TW={c:3,u:1,r:.5};
+function wPick(pool,tierOf){if(!pool.length)return undefined;let tot=0;for(const k of pool)tot+=TW[tierOf(k)||'c']||3;let r=rng()*tot;for(let i=0;i<pool.length;i++){r-=TW[tierOf(pool[i])||'c']||3;if(r<0)return pool.splice(i,1)[0];}return pool.pop();}
+function tierPick(pool){if(!famRun()||!pool.length)return pickOut(pool);return wPick(pool,k=>PINS[k].tier);}
 // pins: three at random; the only thing Reroll changes
 function rollPins(){const gt=gate(),pins=Object.keys(PINS).filter(k=>pinSold(k)&&!(k==='anchor'&&anchorsFull())&&(!gt||gt.pin.includes(k))&&labOn('pin',k));run.pinOffers=[0,1,2].map(i=>{const t=famRun()?tierPick(pins):labPick(pins,'pin',i===0,0);return t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};}).filter(Boolean);brkOffers();
-  const pws=Object.keys(POWERS).filter(k=>(!gt||gt.pow.includes(k))&&labOn('pow',k));run.powOffers=[0,1,2].map(i=>{const t=labPick(pws,'pow',i===0,0);return{kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false};});
+  const pws=Object.keys(POWERS).filter(k=>(!gt||gt.pow.includes(k))&&labOn('pow',k));run.powOffers=[0,1,2].map(i=>{const t=wPick(pws,k=>POWERS[k].tier);return t&&{kind:'pow',t,name:POWERS[t].name,text:POWERS[t].text(1),cost:POWERS[t].cost,bought:false};}).filter(Boolean);   // powers by weight too (Pocket is rare)
   for(const o of run.pinOffers.concat(run.powOffers))pstat(pkey(o.kind,o.t),'o');progSave();run.seen.push('pins: '+run.pinOffers.map(o=>o.name+' $'+o.cost).join('; ')+' | powers: '+run.powOffers.map(o=>o.name+' $'+o.cost).join('; '));composeOffers();}
 function composeOffers(){run.offers=(run.pinOffers||[]).concat(run.powOffers||[],run.ballOffers||[],run.gearOffer?[run.gearOffer]:[]);}
 // a new shop: pins rolled; balls stay on the shelf for a level (two at a time, a bought one replaced) and the whole shelf restocks after each boss; one piece of gear, which also stays until it is bought or the boss is beaten (a bought one is replaced next shop). Reroll redraws both
-function rollOffers(){const gt=gate();if(run.game%3===2)run.ballStock=[];
+const BALLSLOTS=1;   // 10 December (Josh's pick): two balls are left (Big, Small), so the counter shows one
+function rollOffers(){const gt=gate();if(run.game%3===2)run.ballStock=[];if(run.ballStock.length>BALLSLOTS)run.ballStock=run.ballStock.slice(0,BALLSLOTS);
   if(gt)run.ballStock=run.ballStock.filter(k=>gt.ball.includes(k));
-  if(OPT.balls){const pool=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!run.ballStock.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k));while(run.ballStock.length<2&&pool.length)run.ballStock.push(pickOut(pool));   // both slots draw evenly from every open ball that is not on the hook or already on the shelf (no lean to lab balls)
+  if(OPT.balls){const pool=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!run.ballStock.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k));while(run.ballStock.length<BALLSLOTS&&pool.length)run.ballStock.push(pickOut(pool));   // both slots draw evenly from every open ball that is not on the hook or already on the shelf (no lean to lab balls)
     run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:false}));}else run.ballOffers=[];
   const gear=Object.keys(GEAR).filter(k=>(!GEAR[k].rare||rng()<.35)&&gearFree(k)&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
   const stay=run.game%3!==2&&run.gearOffer&&!run.gearOffer.bought&&gear.includes(run.gearOffer.t)?run.gearOffer.t:null;   // gear not bought stays on its hook until the level's boss is beaten (Josh, 29 Nov: he saved up for Seed and it was gone)
@@ -4643,7 +4658,7 @@ function layout(){art0();org();const W=BX.clientWidth||innerWidth||390,H=BX.clie
   const sy=iy+hh+G;l.scene={x:ix,y:sy,w:iw,h:0};
   const ry0=sy+2,rx0=ix+2,rw0=iw-4;l.rx0=rx0;l.rw0=rw0;
   l.slabTop=ev(ry0+roomMin+extra);l.room={w:rw0,h:l.slabTop-ry0+SLAB};
-  l.pinBase=l.slabTop+4;l.pinTop=l.pinBase+BOp-PHT;
+  l.pinBase=l.slabTop+4;l.pinTop=l.pinBase+BOp-PHT-STANDH;   // 10 December: each counter pin stands on its tier's display stand (STANDH tall)
   l.ledgeY=ry0+TRZ-6;l.bdY=ev(l.ledgeY+6-ry0);
   const slabB=l.slabTop+SLAB;l.tagY=slabB+3;
   l.dishY=l.tagY+TAG+14;l.frontB=l.dishY+dishH+6;l.scene.h=l.frontB+2-sy;
@@ -4653,13 +4668,13 @@ function layout(){art0();org();const W=BX.clientWidth||innerWidth||390,H=BX.clie
   const x0=rx0+side;l.pinX=[0,1,2].map(k=>ev(x0+PC*k+PC/2));l.cr=l.pinX.map(x=>({x}));
   // row 2, on the counter front: the power dish (three rings), the rack (two balls, then the gear; no balls before balls open, no gear before gear
   // opens; with neither, no rack and the dish takes its room)
-  const BC=K.gear?(small?46:48):(small?54:56),GC=K.gear?(small?54:56):0,RK=K.balls||K.gear,BW=RK?(K.balls?2*BC:0)+GC+(small?6:8):0,dishW=rw0-2*side-(RK?gap+BW:0);
+  const BC=K.gear?(small?46:48):(small?54:56),GC=K.gear?(small?54:56):0,RK=K.balls||K.gear,BW=RK?(K.balls?BALLSLOTS*BC:0)+GC+(small?6:8):0,dishW=rw0-2*side-(RK?gap+BW:0);
   l.dish={x:x0,y:l.dishY,w:dishW,h:2+DIN+l.rh+4+2};
   const pcol=Math.floor((dishW-8)/3);l.pcol=pcol;
   l.powX=[0,1,2].map(k=>ev(x0+4+pcol*k+pcol/2));
   l.ringTop=l.dishY+2+DIN;l.pnameY=l.dish.y+l.dish.h+3;l.pnameB=l.pnameY+NAMEH;
-  const bx0=x0+dishW+gap;l.brack=RK?{x:bx0,y:l.dishY,w:BW,h:dishH}:null;l.gearX=K.gear?ev(bx0+(small?3:4)+(K.balls?2*BC:0)+GC/2):null;
-  l.ballX=[0,1].map(k=>ev(bx0+(small?3:4)+BC*k+BC/2));l.bnameY=l.pnameY;l.railY=l.bnameY-14;l.ballTop=l.railY-32;
+  const bx0=x0+dishW+gap;l.brack=RK?{x:bx0,y:l.dishY,w:BW,h:dishH}:null;l.gearX=K.gear?ev(bx0+(small?3:4)+(K.balls?BALLSLOTS*BC:0)+GC/2):null;
+  l.ballX=Array.from({length:BALLSLOTS},(_,k)=>ev(bx0+(small?3:4)+BC*k+BC/2));l.bnameY=l.pnameY;l.railY=l.bnameY-14;l.ballTop=l.railY-32;
   // your rack: the deck fills what is left between the counter and the buttons
   const dy=l.scene.y+l.scene.h+G,dB=l.footY-G;l.deck={x:ix,y:dy,w:iw,h:dB-dy};
   l.fx=ix+2;l.fy=dy+2;l.fw=iw-4;l.fh=ev(dB-dy-4);
@@ -4721,18 +4736,20 @@ function drawTrophies(){const cv=$('scTroph'),N=trophies();if(!N){cv.style.displ
 // ---------- the pieces on their furniture (#scChrome: smooth CSS furniture; #scPieces: the sprites) ----------
 const imgH=(src,w,h,sc,cls)=>`<img class="scs${cls?' '+cls:''}" src="${src}" width="${w}" height="${h}" style="width:${w*sc}px;height:${h*sc}px" alt="">`;
 const pcH=(k,i,x,y,w,h,inner,extra,lab)=>`<div class="pc${extra||''}" data-k="${k}" data-i="${i}" role="button" aria-label="${(lab||'').replace(/"/g,'&quot;')}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`;
-const plateH=(x,y,c,cls,src)=>{const w=String(c).length>1?38:32;return `<div class="plate${cls?' '+cls:''}" data-src="${src}" style="left:${Math.round(x-w/2)}px;top:${y}px;width:${w}px">$${c}</div>`;};
+// price plates by tier (10 December, Josh's pick): red paper (common), blue enamel (uncommon), gold foil with a stamped star (rare)
+const plateH=(x,y,c,cls,src,tr)=>{const w=(String(c).length>1?38:32)+(tr==='r'?12:0);return `<div class="plate${cls?' '+cls:''}${tr&&tr!=='c'?' p-'+tr:''}" data-src="${src}" style="left:${Math.round(x-w/2)}px;top:${y}px;width:${w}px">${tr==='r'?'<i class="star"></i>':''}$${c}</div>`;};
+const STANDH=8,pinTier=t=>famRun()&&PINS[t]&&PINS[t].tier||'c',powTier=t=>POWERS[t]&&POWERS[t].tier||'c';
 const boxH=(cls,r,inner)=>`<div class="${cls}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px">${inner||''}</div>`;
 const tokArt=k=>L.small?[ringArt(k,24),24,20]:[ringArt(k,28),28,27];
 const gearBottom=k=>GEARFINEB[k]!=null?GEARFINEB[k]:25,gearTop=k=>L.railY+6-(gearBottom(k)+1)*2;   // the gear stands on the rail by its base row
 const pinName=t=>short(PINS[t].name),ballName=k=>ballOf(k).name.replace(/ ball$/,'');
 function renderPieces(anim){const l=L,K=l.K;let c='',h='';
   (run.pinOffers||[]).slice(0,3).forEach((o,i)=>{const cx=l.pinX[i],fw=PW+6;
-    c+=`<i class="fp${o.bought?' empty':''}" style="left:${cx-fw/2}px;top:${l.pinBase-5}px;width:${fw}px;height:10px"></i>`;if(o.bought)return;
+    const st=pinTier(o.t),sw=PW+12;c+=`<i class="stand s-${st}${o.bought?' empty':''}" style="left:${cx-sw/2}px;top:${l.pinBase-STANDH-2}px;width:${sw}px;height:${STANDH+4}px"></i>`;if(o.bought)return;   // the stand stays when its pin is bought
     const poor=run.cash<o.cost,tr=famRun()&&PINS[o.t].tier&&PINS[o.t].tier!=='c'?PINS[o.t].tier:'';
-    c+=`<div class="ncol" style="left:${cx-l.PC/2+1}px;top:${l.tagY}px;width:${l.PC-2}px"><span class="ntag${tr?' r-'+tr:''}${poor?' poor':''}${brkO(o)?' brk':''}">${pinName(o.t)}${brkO(o)?' · '+(o.brk||o.brkF):''}</span></div>`;
+    c+=`<div class="ncol" style="left:${cx-l.PC/2+1}px;top:${l.tagY}px;width:${l.PC-2}px"><span class="ntag${poor?' poor':''}${brkO(o)?' brk':''}">${pinName(o.t)}${brkO(o)?' · '+(o.brk||o.brkF):''}</span></div>`;
     h+=pcH('pin',i,cx-PW/2,l.pinTop,PW,PHT,imgH(counterPin(o.t,[]),PN[0],PN[1],PSC),(anim?' reroll-in':'')+(poor?' poor':''),`${o.name}, $${o.cost}`);
-    h+=plateH(cx,l.pinTop-23,o.cost,poor?'poor':'','pin'+i);
+    h+=plateH(cx,l.pinTop-23,o.cost,poor?'poor':'','pin'+i,st);
     if(lvUp(o.t)&&!brkO(o))h+=`<i class="lvup arw" data-arw="${i}" style="left:${cx+8}px;top:${l.pinTop+2}px"></i>`;});
   c+=boxH('dish',l.dish);
   (run.powOffers||[]).slice(0,3).forEach((o,i)=>{const cx=l.powX[i];
@@ -4740,10 +4757,10 @@ function renderPieces(anim){const l=L,K=l.K;let c='',h='';
     const poor=run.cash<o.cost,nm=POWERS[o.t].name;
     c+=`<span class="nm fit${poor?' poor':''}" style="left:${cx-l.pcol/2-2}px;top:${l.pnameY}px;width:${l.pcol+4}px">${l.small?nm.replace(' ','<br>'):nm}</span>`;
     const ta=tokArt(o.t);h+=pcH('pow',i,cx-l.rw/2,l.ringTop,l.rw,l.rh,imgH(ta[0],ta[1],ta[2],2),(anim?' reroll-side':'')+(poor?' poor':''),`${nm}, $${o.cost}`);
-    h+=plateH(cx,l.dish.y-10,o.cost,poor?'poor':'','pow'+i);
+    h+=plateH(cx,l.dish.y-10,o.cost,poor?'poor':'','pow'+i,powTier(o.t));
     if(!TIPS.off&&!TIPS.seen['pw:'+o.t])h+=`<i class="tnew" style="left:${cx-l.rw/2+2}px;top:${l.ringTop}px"></i>`;});   // a power this player has never held: a dot on its ring
   if(l.brack){const r=l.brack;c+=`<i class="rail" style="left:${r.x+2}px;top:${l.railY}px;width:${r.w-4}px;height:12px"></i>`;
-    for(let i=0;i<(K.balls?2:0);i++){const o=run.ballOffers[i],cx=l.ballX[i];
+    for(let i=0;i<(K.balls?BALLSLOTS:0);i++){const o=run.ballOffers[i],cx=l.ballX[i];
       c+=`<i class="cup${!o||o.bought?' empty':''}" style="left:${cx-17}px;top:${l.railY-4}px;width:34px;height:10px"></i>`;if(!o||o.bought)continue;
       const poor=run.cash<o.cost;
       c+=`<span class="nm${poor?' poor':''}${K.gear?' tight':''}" style="left:${cx-29}px;top:${l.bnameY}px;width:58px">${ballName(o.t)}</span>`;
@@ -5129,7 +5146,7 @@ function shopUndo(){const u=SHOPUNDO;if(!u)return'none';SHOPUNDO=null;const r=JS
 function rollShelf(){const gt=gate();
   if(OPT.balls){const keep=run.ballOffers.filter(o=>o.bought).map(o=>o.t),open=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!keep.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k)),
       pool=open.filter(k=>!run.ballStock.includes(k)),old=open.filter(k=>run.ballStock.includes(k));run.ballStock=run.ballStock.filter(k=>keep.includes(k));   // balls not on the shelf first, then the ones it showed (5 December: with two balls open, a reroll emptied the shelf)
-    while(run.ballStock.length<2&&(pool.length||old.length))run.ballStock.push(pickOut(pool.length?pool:old));run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:keep.includes(k)}));}
+    while(run.ballStock.length<BALLSLOTS&&(pool.length||old.length))run.ballStock.push(pickOut(pool.length?pool:old));run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:keep.includes(k)}));}
   if(!run.gearOffer||!run.gearOffer.bought){const was=run.gearOffer&&run.gearOffer.t,gear=Object.keys(GEAR).filter(k=>k!==was&&gearFree(k)&&!(OPT.balls&&k==='big')&&(!gt||gt.gear.includes(k))&&labOn('gear',k));if(gear.length){const k=pickOut(gear);run.gearOffer={kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false};}}
   for(const o of run.ballOffers.filter(o=>!o.bought).concat(run.gearOffer&&!run.gearOffer.bought?[run.gearOffer]:[]))pstat(pkey(o.kind,o.t),'o');
   run.seen.push('reroll: balls: '+(run.ballOffers.map(o=>o.name+' $'+o.cost).join('; ')||'none')+' | gear: '+(run.gearOffer?run.gearOffer.name+' $'+run.gearOffer.cost:'none'));}
@@ -6735,14 +6752,14 @@ $('shop').addEventListener('pointerdown',()=>{FULL=null;SHOPTIP=null;},true);
 // Under jsdom or a driven browser (the bots, the playtest agents) the whole shop is open unless ?progress=on; ?progress=off opens it anywhere.
 const PROG_KEY='advten-progress',STARTER={pin:['runner','anchor','crown'],pow:['quick','head','spark','rent','slow']};
 const TRACK=[['pow','lantern'],['pin','glass'],['ball','big'],['shop','reroll'],['gear','bell'],['pow','bomb'],['pin','huddle'],['ball','small'],
-  ['gear','net'],['pow','toll'],['ball','plastic'],['gear','hothouse'],['pin','crowd'],['pow','shield'],['gear','chain'],['gear','brake'],['gear','steady'],['gear','front'],
-  ['gear','deepnet'],['gear','stand'],['gear','home'],['gear','backrow'],['gear','harvest'],['gear','breath'],['gear','rebound'],['gear','rush'],['gear','wrist'],['gear','seed'],['gear','overtime'],   // Brake, Deep net, Short strike, Rush and Seed keep the places they had as balls
-  // the ten lab pieces, last on the track while they are on trial (with All pieces on they are in every shop)
-  ['gear','livewood'],['pin','king'],['ball','reactive'],['gear','wedges'],['pow','tap'],['gear','deadwood'],['pin','peg'],['gear','split'],['ball','drop'],['gear','frontline'],
+  ['pow','toll'],['gear','hothouse'],['pin','crowd'],['pow','shield'],['gear','chain'],['gear','brake'],['gear','front'],
+  ['gear','deepnet'],['gear','stand'],['gear','home'],['gear','backrow'],['gear','harvest'],['gear','rebound'],['gear','rush'],['gear','seed'],['gear','overtime'],   // Brake, Deep net, Short strike, Rush and Seed keep the places they had as balls
+  // the lab pieces still on trial, last on the track (with All pieces on they are in every shop); five of the ten were cut on 10 December
+  ['gear','livewood'],['pin','king'],['gear','wedges'],['pow','tap'],['gear','deadwood'],
   // the pin and power refresh (4 December): new pieces go last, so a player's opened pieces don't shift
   ['pow','pull'],
   // 10 December: the rare Pocket and the common Kickback (the new pins are open from the start, as the other families pins)
-  ['pow','kick'],['pow','pocket']];   // Open roof came off the end in round 5 (retired with the Mult stop)
+  ['pow','kick'],['pow','pocket']];   // Open roof came off the end in round 5 (retired with the Mult stop); 10 December: the cut pieces came off (Catch net, three balls, three throw aids, Bumper, Gap pair, Row sweep)
 const tcost=i=>2,spent=n=>{let a=0;for(let i=0;i<n;i++)a+=tcost(i);return a;};
 const PSTEP={pts:200,pins:80,strikes:3,cash:15};
 const psteps=(v,b)=>{let k=0;while(b*(k+1)*(k+2)/2<=v)k++;return k;};
@@ -6751,7 +6768,7 @@ const PROG0=()=>({v:1,met:{},beat:{},lv:{},wins:0,runs:0,tot:{pts:0,pins:0,strik
 let PROG=PROG0();
 // the five balls that became gear: their counts (ball:seed and the rest) are added to the gear's and the old key goes, so the pieces table reads on under the new name
 function progMoved(P){const ps=P.ps||{};let n=0;for(const old in MOVED){const a=ps['ball:'+old];if(!a)continue;const key='gear:'+MOVED[old],b=ps[key]||(ps[key]={o:0,b:0,g:0,w:0});for(const f in a)b[f]=(b[f]||0)+(a[f]||0);delete ps['ball:'+old];n++;}return n;}
-(function progLoad(){if(TUT)return;try{const d=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(d&&d.v===1){PROG=Object.assign(PROG0(),d);PROG.tot=Object.assign(PROG0().tot,d.tot);PROG.rec=Object.assign(PROG0().rec,d.rec);if(progMoved(PROG))progSave();}}catch(e){}})();
+(function progLoad(){if(TUT)return;try{const d=JSON.parse(localStorage.getItem(PROG_KEY)||'null');if(d&&d.v===1){PROG=Object.assign(PROG0(),d);if(PROG.open>TRACK.length)PROG.open=TRACK.length;PROG.tot=Object.assign(PROG0().tot,d.tot);PROG.rec=Object.assign(PROG0().rec,d.rec);if(progMoved(PROG))progSave();}}catch(e){}})();
 function progSave(){if(TUT)return;try{localStorage.setItem(PROG_KEY,JSON.stringify(PROG));}catch(e){}}
 // pieces, counted across runs for balancing (shown only in the log): shops each was offered in, times bought, games it was in your build, and how many of those were won
 function pkey(kind,t){return kind+':'+t;}

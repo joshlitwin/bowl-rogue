@@ -61,7 +61,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0,n=0;const ok=(name,c
   for(const [open_,want] of [[9,['big','small']],[11,null]]){const P=JSON.stringify({v:1,met:{},beat:{},lv:{},wins:0,runs:3,tot:{pts:0,pins:0,strikes:0,cash:0},open:open_,rec:{game:0,ball:0,run:0},all:false,ps:{}});
     const r=open('?tips=off&len=4&progress=on',{'advten-progress':P});await wait(300);
     const out=r.J(`(()=>{run.game=3;rollOffers();run.cash=99;run.rerolls=0;showShop();const g0=gate(),seen=[];for(let i=0;i<6;i++){$('shopReroll').click();seen.push(run.ballOffers.map(o=>o.t).sort().join());}return{open:g0&&g0.ball,seen};})()`);
-    ok(`Reroll with ${out.open.length} balls open: the shelf keeps two balls every time`,out.seen.every(s=>s.split(',').filter(Boolean).length===2)&&(!want||out.seen.every(s=>s===want.join())),out);}
+    ok(`Reroll with ${out.open.length} balls open: the shelf keeps its one ball every time (one slot since 10 December)`,out.seen.every(s=>s.split(',').filter(Boolean).length===1)&&(!want||out.seen.every(s=>want.includes(s))),out);}
   // 4b. the winning ball's score card shows first, then WON, then the card (not for the bots: they end at once)
   {const w=open('?tips=off&len=4');await wait(300);
     const r=w.J(`[typeof WONCARD,WONCARD]`);
