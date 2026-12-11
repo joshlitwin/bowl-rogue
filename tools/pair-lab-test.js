@@ -100,7 +100,7 @@ const P=(c,k,v,t,t2,lv,lv2)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:${lv||1
         if(!$('claw').hidden){out.claw++;break;}
         if(!$('win').hidden){out.games++;$('winNext').click();if(!$('win').hidden)$('winNext').click();continue;}
         if(!$('over').hidden||run.done)break;
-        if(g.mode==='aim'){run.target=1;${THROW.replace('g.sx=0;g.ex=0;g.bx=0','g.sx=180;g.ex=180;g.bx=180')}continue;}
+        if(g.mode==='aim'){run.target=-1e6;${THROW.replace('g.sx=0;g.ex=0;g.bx=0','g.sx=180;g.ex=180;g.bx=180')}continue;}
         if(g.endWait){g.endWait=0;endGame();continue;}break;}
       out.pairs=run.rack.filter(pairOf).length;out.game=run.game;out.over=!$('over').hidden;out.log=LOG.length;out.shopLine=LOG.some(r=>/paired [A-Z]/.test(r.offers||''));out.won=run.game===TARGETS.length-1&&total()>=run.target;return JSON.stringify(out);})()`);
     const f=JSON.parse(flow);ok('a whole run plays: games won, shops visited, a pair made, no prize counter',f.games>=11&&f.shops>=10&&f.pairs>=1&&f.shopLine&&f.claw===0,flow);}
