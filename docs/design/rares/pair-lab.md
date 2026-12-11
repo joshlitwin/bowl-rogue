@@ -122,3 +122,12 @@ Balls used per game (target): 3 (60), 2 (75), 5 (90, Flat rate), 3 (100), 4 (125
 - Pairs owned: Bomb+Lantern (Bomb to L3, Lantern L2), Huddle+Fading, Fuse+Target. Bomb+Lantern was best: 77 points over 24 balls. Huddle+Fading: +9 Mult over 9 balls; Fading wore out twice (six falls), once inside the pair. Fuse+Target: +3 Mult. No pair changed how he played; each was a small add.
 - Game 8: two gutters then a strike for 152 under Strike night. Only the first gutter grew the board (10 to 28), as built.
 - Log fix: when Fading wore out on a ball, rules_fired read "Fading +1 Mult [?]"; it now names the pin as it was (e.g. [Huddle+Fading]).
+
+## Josh's second log and notes (10 December, 20:35)
+Run 3, the Cluster bomb kit (Huddle + Bomb from the start): all 12 games won. Balls per game: 1, 1, 1, 1, 1, 3, 2, 2, 2, 4, 3, 5. Huddle + Bomb paid 97 points and 33 Mult over 37 balls; a Head start + Veteran pin sat at 16 from game 10. A kit that starts with a levelled engine is well ahead of the targets until level 4.
+His notes, and what was done:
+- **Win card:** keep the old layout, but the flat colour blocks are ugly. Now dressed in both the lab and the game: a framed panel with grain, the score on a dark scoreboard glass, the meter in pixel segments, the pay lines one recessed tray with dotted rules, Paid a dark plaque with a gold rim, Next a paper ticket with clipped corners, the boss a dark badge with a hazard edge. `?win=flat` shows the old card; the lab's default is the dressed one (`?win=boxes`), Score ticket and Open stay on `?win=ticket` / `?win=open`.
+- **Dragging didn't say pair or replace, and a level up only showed after the drop:** while a shop pin is held, each rack pin it would change wears a chip (gold ↑L2, teal +, orange ⇄ for replacing a pair; a plain pin none), the one under the finger grows, and the shop card shows the result (the levelled rule with old → new, the pair's two rules, or the new pin and the pair it replaces).
+- **Fading wearing out made the score card look odd:** "now plain" notes stay in the log but no longer show on the score card (lab and game).
+- **Levelling a Fading didn't refresh its falls:** levelling a Fading (or a Fading half) starts its six falls again (lab and game); the level-up card says so.
+- **League champions:** the last ball's score card sat on top of it; it is cleared when the card opens (lab and game).
