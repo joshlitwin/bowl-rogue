@@ -22,5 +22,5 @@ Josh, 08:42: Grown pins is the version to keep refining ("I'm already paying way
 - [ ] Every test the main game has, ported or retired; `npm test`, the save test and the progress test pointed at the new game.
 
 ## The switch
-- [ ] The cover's Play button and Continue card point at the new game; the Mult game stays at its URL as a lab.
+- [x] The cover's Play button and Continue card point at the new game; the Mult game stays at its URL as a lab. Done 11 December, 13:47 (Josh): Play, Tutorial and New run open `labs/grown-pins/`; the card reads `advten-grown-save` and `advten-grown-progress`.
 - [ ] `docs/STATE.md`, `CLAUDE.md` and the labs page updated.
