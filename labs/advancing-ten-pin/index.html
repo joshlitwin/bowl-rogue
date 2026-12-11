@@ -1399,7 +1399,8 @@ function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].incl
 function lvCap(it){if(it.t==='trophy')return 4*(4+LVL(it));   // Trophy counts strikes up to 4 for each × it can pay
   const b={veteran:TUNE.vetCap,trophy:TUNE.trophyCap,grudge:TUNE.grudgeCap,furnace:TUNE.furnaceCap}[it.t]||0;return b+2*(LVL(it)-1);}
 var TUNE={huddleThree:1,bombX:.5,pullRows:2,shieldM:1,   // balance of 4 December, late: Huddle pays once 3 fell with it, a blast scores half again, Pull back goes back two rows, a Shield save adds +1×
-  fadeUses:6,shieldX:3,shieldFree:0,shieldStrike:0,rentX:.5,rentMin:5,freshX:2,gutterX:1,vetCap:6,trophyCap:6,grudgeCap:8,furnaceCap:6,penBase:0,penCap:3,pocketN:3,chanStep:1,chanBase:2,front:2,splitX:2,react:20,callX:3,callLo:1,callHi:4,kingCap:40,tapX:3,cleanX:3};   // Pieces Lab tuning (bots set these)
+  fadeUses:6,shieldX:3,shieldFree:0,shieldStrike:0,rentX:.5,rentMin:5,freshX:1,gutterX:1,vetCap:6,trophyCap:6,grudgeCap:8,furnaceCap:6,penBase:0,penCap:3,pocketN:3,chanStep:1,chanBase:2,front:2,splitX:2,react:20,callX:3,callLo:1,callHi:4,kingCap:40,tapX:3,cleanX:3};   // Pieces Lab tuning (bots set these)
+{const q=(()=>{try{return new URLSearchParams(location.search).get('first');}catch(e){return null;}})();if(['0','1','2'].includes(q))TUNE.freshX=+q;}   // Josh, 10 December: a first-ball strike at ×4 made the game easy; ×3 now (First frame +1), ?first=2 the old ×4, ?first=0 none (×2)
 const gearOn=k=>typeof run!=='undefined'&&run&&run.gear&&!!run.gear[k];
 // pin-on-pin: how hard a hit a standing pin needs to fall. Pegged pin: never from a pin. Felt base: ×2, ×3. Live wood ×0.7, Dead wood ×1.6. A Kickback pin hitting it: ×0.8
 function knockAt(p,by){if(p.bolt&&BOSS)return BOSS.boltK;if(p.item&&p.item.t==='peg')return 1e9;let t=(p.knock||KNOCK);const f=pc(p,'felt');if(f)t*=1+f;
@@ -6927,7 +6928,7 @@ const COACHV={
   rednum2:'These pins cross the red line next frame. Knock them down, or lose points equal to their value.',   // two or more: lit on each
   peekclose:'A pin holds up to three powers. Tap the lane to close.',
   strikeX:'That X is a strike. Every pin went down, so it scored double (added 1 to your Mult).',
-  strike1:'That X is a strike on your first frame. It scored 4 times the points (added 3 to your Mult).',   // "That ball scored" ran to 21 words (the cap is 20),
+  strike1:'That X is a strike on your first frame. It scored '+(ADV.STRIKEX+TUNE.freshX)+' times the points (added '+(ADV.STRIKEX+TUNE.freshX-1)+' to your Mult).',   // "That ball scored" ran to 21 words (the cap is 20),
   strikeN:'That X is a strike. Its Mult was N, so the ball scored N times the points.',
   cardS:'Each ball scores points times Mult. Mult starts at 1. Strikes add 1, or 3 on frame 1.',   // with a ghost tap on the card's corner (it opens How a ball scores)
   cardSX:'A ball scores its points times Mult. Mult starts at 1, and this strike added 1.',
@@ -6971,7 +6972,7 @@ const plN=(nm,kind)=>kind==='pow'?(/ed$/.test(nm)?nm:nm+'s'):/ pin$/.test(nm)?nm
 // the card step's line: the strike's +1 Mult rides on the card if no strike was taught yet
 function cardLine(){const f=g&&lastF(),nt=f&&f.nt&&f.nt.length,taught=!!CO&&CO.log.includes('strike');
   if(!taught&&f&&f.marks.includes('X')&&f.m===2)return COACHV.cardSX;return nt?COACHV.cardN:COACHV.cardS;}
-function strikeLine(){const i=firstX(),m=i>=0?g.frames[i].m:2;return i===0&&m===4?COACHV.strike1:m===2?COACHV.strikeX:COACHV.strikeN.replace(/N/g,m);}
+function strikeLine(){const i=firstX(),m=i>=0?g.frames[i].m:2;return i===0&&m===ADV.STRIKEX+TUNE.freshX?COACHV.strike1:m===2?COACHV.strikeX:COACHV.strikeN.replace(/N/g,m);}
 function growPin(){if(!growPlain())return null;let b=null,bn=2;for(const p of coachStanding()){if(!(p.b>=1))continue;const n=growthOf(p,g.pins);if(n>bn){bn=n;b=p;}}return b?{p:b,n:bn}:null;}   // the standing pin with the most Growth, if above 2
 // the same line on the piece's own card, in the shop and at the prize counter, whenever the tour isn't saying it (skipped, over, or said once already)
 const dupeNote=(o,more)=>!!o&&!brkO(o)&&(o.kind==='pin'||o.kind==='pow')&&dupeOf(o)&&!(coachOn()&&!CO.log.includes('dupe'))?dupeLine(o):'';   // (9 December: Spark's second line no longer says the two-pins rule, so its card shows this too)
