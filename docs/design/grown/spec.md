@@ -56,3 +56,4 @@ No formula. The fallen pins' worths fly into one total; what a pin adds pops ove
 - Shop tips: every verb that applies, one after another, from the first shop (`?shoptips=one` for one a visit).
 - The Pair lab is off the labs page (still at its URL).
 - Asked to talk more: Foul line's triple crossing cost, and the two return limits (worth 8 at most; ×2 at most on its first growth back).
+- Chooser answers (12:22): Foul line keeps the triple crossing cost. Return limits: keep the cap of 8, drop the ×2 limit on a returned pin's first growth (`?rb=on` brings it back); bots: Head start loops still take 6–10 balls at level 4, none in ≤3. Channel L3 gets a different job: on a held miss, pins on the red-line row go back a row if the spot is free (bots: plain rack with it, 7 of 12 at level 3 in 10 balls, no worse than the cap alone).

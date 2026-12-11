@@ -1625,6 +1625,7 @@ const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=gxOf(p);if(!t.fixed&&cond()
   if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane: no faster than ×2. Flat rate: Growth above 2 counts 1 less
   const c=famCap(p,t,ctx);return ADV.GROW==='add'?p.v+1:p.v>=c?p.v:Math.min(c,p.v*x);};
 // whether a standing Lantern pin reaches p (p grows 1 faster; more Lanterns add reach, not growth)
+const RBQ=(()=>{try{return new URLSearchParams(location.search).get('rb')==='on';}catch(e){return false;}})();
 const KSPOT=(()=>{try{return new URLSearchParams(location.search).get('kingpin')==='spot';}catch(e){return false;}})();
 const LSTACK=(()=>{try{return new URLSearchParams(location.search).get('lantern')==='stack';}catch(e){return false;}})();   // Josh, 11 December: Lanterns don't stack; a pin gets +1 however many reach it (?lantern=stack for the old rule)
 const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern'),on=n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0;return LSTACK?a+on:Math.max(a,on);},0);
@@ -1637,7 +1638,7 @@ const growthOf=(p,pins)=>{const t=ptOf(p),up=pins.filter(q=>!q.down&&!q.broke);l
 // A pin that came back worth more than 1 only doubles on its first frame back (the Head start guard)
 const gv=(p,k,gear,ctx,lx,stand)=>{let v=grow(p,k,gear,lx,ctx);const rushed=!!(ctx&&ctx.rush&&(k>p.k||stand));if(rushed)v=grow(Object.assign({},p,{v}),k,gear,lx,ctx);
   else if(ctx&&ctx.xg&&ctx.xg.has(p)){if(v>p.v)p._g1=v;v=grow(Object.assign({},p,{v}),k,gear,lx,ctx);}
-  if(p.rb&&v>p.v*2)v=Math.max(p.v,p.v*2);return v;};
+  if(RBQ&&p.rb&&v>p.v*2)v=Math.max(p.v,p.v*2);return v;};   // Josh, 11 December: the ×2 limit on a returned pin's first growth is off (?rb=on); the cap of 8 on return worth stays
 const LINEY=()=>ADV.BACKY+LK()*ADV.STEP+30;
 const colX=c=>180+c*34.5,rowY=k=>ADV.BACKY+k*ADV.STEP;
 function mkPin(c,k,v,item,stand,ex){item=item||{t:'plain',lv:1};const t=ptItem(item),P=famP(item);return{P,shield:ex&&'shield' in ex?ex.shield:(P.shield||0)+(isT(item,'shield')?1:0),w:ex&&ex.w||0,b:ex&&ex.b||0,wk:ex&&ex.wk||0,stand:!!stand,x:colX(c),y:rowY(k)+(stand?30:0),c,k,v,vx:0,vy:0,down:false,gone:false,age:0,ang:0,bolt:!!(BOSS&&BOSS.boltAll),knock:t.knock||0,mass:t.mass||0,fric:t.fric||0,slot:0,item,kind:kindOf(item)};}
@@ -1690,7 +1691,8 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   if(raked){const rx=Math.max(...fell.filter(p=>isT(p.item,'rake')).map(p=>lvOf(p.item,'rake')));for(const p of left.slice().sort((a,b)=>a.k-b.k)){let put=p.k;for(let k=0;k<=LK();k++)if(!kept.some(q=>Math.hypot(colX(p.c)-q.x,rowY(k)-q.y)<30)){put=k;break;}
       const q=mkPin(p.c,put,rx>1&&p.v<famCap(p,ptOf(p),ctx)?Math.min(famCap(p,ptOf(p),ctx),p.v*rx):p.v,p.item,false,{shield:p.shield,w:(p.w||0)+1,b:(p.b||0)+1,wk:(p.wk||0)+(hit?1:0)});q.pulled=1;kept.push(q);}left=[];pulled.clear();}
   for(const p of left.slice().sort((a,b)=>b.k-a.k).filter(p=>!pulled.has(p)).concat([...pulled].sort((a,b)=>a.k-b.k))){const t=ptOf(p),slip=isT(p.item,'anchor')&&amode()==='slip',base=slip?1:t.step===undefined?1:t.step,sl=pc(p,'slow')+(t.slow?1:0)+(slip?2:0),w=p.w||0;   // a slipping Anchor is a pin with two Slows built in
-    const st0=sl>=3?0:sl?((w+1)%(sl+1)===0?base:0):base,st=ctx.brake||chanHold||p.hold||isT(p.item,'bench')&&ballNo<=2+lvOf(p.item,'bench')?0:st0*(ctx.rush?2:1);let k=p.k+st;const ex={shield:p.shield,w:w+1,b:(p.b||0)+1,wk:(p.wk||0)+(hit?1:0)},lx=lit.get(p);   // Bench: doesn't advance in a game's first three frames (four, five)
+    const cb=chanHold&&chanL>=3&&p.k===LK()&&p.k>0&&!kept.concat(left).some(q=>q!==p&&Math.hypot(colX(p.c)-q.x,rowY(p.k-1)-q.y)<30);   // Channel L3 (11 December): on a held miss, a pin on the red-line row goes back a row if the spot is free
+    const st0=sl>=3?0:sl?((w+1)%(sl+1)===0?base:0):base,st=cb?-1:ctx.brake||chanHold||p.hold||isT(p.item,'bench')&&ballNo<=2+lvOf(p.item,'bench')?0:st0*(ctx.rush?2:1);let k=p.k+st;const ex={shield:p.shield,w:w+1,b:(p.b||0)+1,wk:(p.wk||0)+(hit?1:0)},lx=lit.get(p);   // Bench: doesn't advance in a game's first three frames (four, five)
     if(pulled.has(p)){let put=null;const bk=TUNE.pullRows;for(const k of [p.k-bk,p.k-bk+1,p.k,p.k-bk-1,p.k+1])if(k>=0&&k<=LK()&&!kept.some(q=>Math.hypot(colX(p.c)-q.x,rowY(k)-q.y)<30)){put=k;break;}if(put===null)put=Math.max(0,p.k-bk);const q=mkPin(p.c,put,noGrow?p.v:gv(p,put,gear,ctx,lx,true),p.item,false,ex);q.pulled=1;kept.push(q);continue;}
     if(k>LK()){if(gear.stand&&!p.stand){kept.push(mkPin(p.c,LK(),gv(p,LK(),gear,ctx,lx,true),p.item,true,ex));continue;}broke.push(p);continue;}
     while(k>p.k&&kept.some(q=>Math.hypot(colX(p.c)-q.x,rowY(k)-q.y)<30))k--;
@@ -2610,7 +2612,7 @@ const PINS={
   prize:{fam:1,tier:'r',name:'Prize fund pin',cost:8,text:(l=1)=>`While it stands, every pin can grow 8 past its limit for every $5 you have, up to +${16+16*l}.`},
   forfeit:{fam:1,tier:'r',name:'Forfeit pin',cost:7,text:(l=1)=>`When it falls, it’s out for the game. From then on, every pin gets Growth +1 for each pin out for the game, up to +${l}.`},
   doubles:{fam:1,tier:'r',name:'Doubles pin',cost:9,text:(l=1)=>`When it falls, the best ${l>1?l+' other pin rules':'other pin rule'} that paid this frame ${l>1?'pay':'pays'} again. Not rare pins.`},
-  channel:{fam:1,tier:'u',name:'Channel pin',cost:6,text:(l=1)=>MISSFIRST?`While it stands, a game’s ${['','second','second and third','second, third and fourth'][l]} miss${l>1?'es':''} grow the board too.`:`While it stands, pins grow but don’t advance on ${l>1?'a game’s first two misses':'a game’s first miss'}.`},
+  channel:{fam:1,tier:'u',name:'Channel pin',cost:6,text:(l=1)=>MISSFIRST?`While it stands, a game’s ${['','second','second and third','second, third and fourth'][l]} miss${l>1?'es':''} grow the board too.`:`While it stands, pins grow but don’t advance on ${l>1?'a game’s first two misses':'a game’s first miss'}.${l>2?' On those, pins on the red-line row go back a row.':''}`},
   dwood:{fam:1,tier:'r',name:'Deadwood pin',cost:8,text:(l=1)=>`While it stands, each pin that crosses the red line adds ${['','its value','twice its value','three times its value'][l]} to this one, up to 128.`},
   respot:{fam:1,tier:'r',name:'Re-spot pin',cost:9,text:(l=1)=>`${l>2?'Twice':'Once'} a game, after a strike it falls in, pins come back where they stood, worth ${l>1?'what':'half what'} they fell at.`},
   legacy:{fam:1,tier:'r',name:'Legacy pin',cost:8,text:(l=1)=>`When it falls, pins that fall ${l>1?'within '+REACH(l)+' of it':'next to it'} come back worth 1 more for the rest of the run, up to 2 more.`},
