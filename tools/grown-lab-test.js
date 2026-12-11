@@ -122,4 +122,5 @@ const P=(c,k,v,t,t2,lv,lv2)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:${lv||1
     const f=JSON.parse(flow);ok('a whole run plays: twelve games won, every shop, three claw pins on the prize platform, pairs made, no Mult in the log',f.games>=11&&f.shops>=10&&f.claw>=3&&f.placed===3&&f.onPlat===3&&f.pairs>=1&&!f.mult&&f.clawLine,flow);
     ok('the Results log has its header and the Pairs by run table',w("/^Temperance Lanes Grown pins lab log/.test(logText())&&/\\nPairs by run\\./.test(logText())"));}
   ok('no page errors',!errs.length,errs.join('\n'));
+  ok('a strike: the new rack starts unseen and kept pins on their old spot, so nothing flashes before the step (11 December)',e(`(()=>{const w=JSON.stringify(run);try{g.mode='roll';g.sim=g.sim||{ball:{gutter:false}};g.sim.ball=g.sim.ball||{gutter:false};g.pins.forEach(p=>p.down=true);resolve();const S=g.step;if(!S)return 'no step';const f=S.pins.filter(p=>p.fresh);return f.length>0&&f.every(p=>p.alpha===0&&p.y===p.y0);}finally{run=JSON.parse(w);}})()`)===true);
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();
