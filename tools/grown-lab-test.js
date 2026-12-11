@@ -95,8 +95,8 @@ const P=(c,k,v,t,t2,lv,lv2)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:${lv||1
   ok('a Burner half takes the whole pair out for the game',e(`(()=>{const b=${P(0,1,1,'glass','burner')};b.down=true;g.burnt=new Set();famAfter([b],{notes:[]});const st=advance([${P(3,0,1)}],[b],()=>.5,3,{gear:{},misses:0,strike:false});return g.burnt.has(b.item)&&!st.fresh.some(p=>p.item===b.item);})()`));
   ok('Sleeper + Anchor: never advances, grows twice a frame, but stays at 32',e(`(()=>{const s=${P(0,0,16,'anchor','sleeper',1,3)},h=${P(3,0,1)};h.down=true;const st=advance([s],[h],()=>.5,3,{gear:{},misses:0,strike:false});return st.kept[0].v===32&&st.kept[0].k===0;})()`));
   // ---- the prize claw ----
-  {let okc=0;for(let i=0;i<40;i++){const L=JSON.parse(e('JSON.stringify(rollPrizes())'));const l2=L.filter(p=>p.lv===2);if(L.length===5&&L.every(p=>p.kind==='pin')&&L.some(p=>e(`PINS['${p.t}'].tier==='r'`))&&l2.length===1&&!['head','fuse','runaway'].includes(l2[0].t)&&new Set(L.map(p=>p.t)).size===5)okc++;}
-    ok('the claw: five pins, at least one rare, one at L2 (never Head start, Fuse or Runaway)',okc===40,okc);}
+  {let okc=0;for(let i=0;i<40;i++){const L=JSON.parse(e('JSON.stringify(rollPrizes())'));const l2=L.filter(p=>p.lv===2);if(L.length===3&&L.every(p=>p.kind==='pin')&&L.some(p=>e(`PINS['${p.t}'].tier==='r'`))&&l2.length===1&&!['head','fuse','runaway'].includes(l2[0].t)&&new Set(L.map(p=>p.t)).size===3)okc++;}
+    ok('the claw: three pins (one shake), at least one rare, one at L2 (never Head start, Fuse or Runaway)',okc===40,okc);}
   ok('a claw prize at L2 dropped on that rule at L1 takes it to L3; on another one-rule pin it pairs at L2',e("clawVerdict({t:'bomb',lv:2},{t:'bomb',lv:1}).to===3&&clawVerdict({t:'bomb',lv:2},{t:'glass',lv:1}).verb==='Pair'&&clawVerdict({t:'bomb',lv:2},{t:'plain',lv:1}).verb==='Buy'&&clawVerdict({t:'bomb',lv:1},{t:'glass',lv:1,t2:'runner',lv2:1}).verb==='Replace pair'"));
   // ---- save and reload ----
   {const a=open();await wait(250);a("run.rack[2]={t:'glass',lv:2,gain:0,pw:[],t2:'head',lv2:3};g.pins=boardStart(run.rack);g.gutN=1;g.burnt=new Set([run.rack[2]]);saveRun('aim')");const st=a.store();

@@ -20,10 +20,11 @@ const LANE=RACK+`$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hid
 // a grown board: worths 2 to 32 standing, the head pin and its neighbours ready to fall
 const GROWN=LANE+`[[0,4,16],[1,8,2],[2,32,3],[3,4,1],[4,16,2],[5,8,1],[6,2,0],[7,32,1],[8,4,0],[9,1,0]].forEach(([i,v,k])=>{const p=g.pins.find(q=>q.item===run.rack[i]);if(p){p.v=v;p.k=k;p.y=pinY(p);}});`;
 const ROLL=`g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBall();{let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);}g.mode='settle';resolve();`;
-const CLAW=RACK+`$('shop').hidden=true;run.game=2;run.claw={prizes:[{kind:'pin',t:'prize',lv:1},{kind:'pin',t:'lantern',lv:2},{kind:'pin',t:'huddle',lv:1},{kind:'pin',t:'sleeper',lv:1},{kind:'pin',t:'bomb',lv:1}],shook:false,took:null,placed:false,done:false};showClaw();`;
+const CLAW=RACK+`$('shop').hidden=true;run.game=2;run.claw={prizes:[{kind:'pin',t:'prize',lv:1},{kind:'pin',t:'lantern',lv:2},{kind:'pin',t:'huddle',lv:1}],shook:false,took:null,placed:false,done:false};showClaw();`;
 const S={
   'shop':{js:SHOP},
-  'drag-pair':{js:SHOP,drag:['pin',0,'rack',2]},          // Shield held over the Glass pin: Pair
+  'drag-pair':{js:SHOP,drag:['pin',0,'rack',2]},
+  'drag-rack-merge':{js:SHOP,drag:['rack',5,'rack',2]},   // 11 December: your Quick growth held over your Glass: Pair $3, chips on every pin it can merge with          // Shield held over the Glass pin: Pair
   'drag-replace':{js:SHOP,drag:['pin',1,'rack',4]},       // Echo over Huddle + Bomb: Replace pair
   'drag-level':{js:SHOP,drag:['pin',3,'rack',7]},         // Lantern over Tall + Lantern: Level up the second half
   'claw-case':{js:CLAW,wait:1600},

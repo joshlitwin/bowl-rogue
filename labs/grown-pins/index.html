@@ -3587,13 +3587,13 @@ $('win').firstElementChild.addEventListener('click',e=>{if(!e.target.closest('bu
 // One shake per case tumbles in three new ones. A pin or power then goes on a pin you pick; a ball or gear is yours at once. Saved in run.claw, so a reload comes back here.
 // The cabinet is drawn on a 264x300 grid (twice the old density) and mapped onto the screen's own pixels every frame, so it stays sharp at any size;
 // its signs and the prizes' name tags are set in the game's fonts. Prize places are fixed (no draw), so reopening never reshuffles them or moves the run's dice.
-const CW=264,CH2=300,CXC=118,FYF=206,FYB=158,CASEH=140,CTOP=44,CHUTE=[22,62],CHOME=42,TRAY=[20,236,82,50],CZ=.15,CSPOT=[86,113,141,168,196],CZS=[.15,.62,.15,.62,.15],CPH=8,NPRIZE=5;   // Grown pins: five stands, three in front and two behind   // TRAY: x, y, w, h
+const CW=264,CH2=300,CXC=118,FYF=206,FYB=158,CASEH=140,CTOP=44,CHUTE=[22,62],CHOME=42,TRAY=[20,236,82,50],CZ=.15,CSPOT=[86,141,196],CZS=[.15,.15,.15],CPH=8,NPRIZE=3;   // Josh, 11 December: three prizes and one shake, as in the game (was five here)   // TRAY: x, y, w, h
 const zs=z=>1-.28*z,zy=z=>FYF-(FYF-FYB)*z,zx=(x,z)=>CXC+(x-CXC)*zs(z);   // scale, floor line and x at depth z
 let CL=null,clawRAF=0;
 function prizeOf(kind,t,lv){const B={pin:PINS,pow:POWERS,ball:BALLOFFERS,gear:GEAR}[kind][t];return{kind,t,lv:lv||1,name:B.name,text:typeof B.text==='function'?B.text(lv||1):B.text,cost:B.cost};}
 const PRIZEKIND={pin:'Pin',pow:'Power',ball:'Ball',gear:'Gear'};
 // three prizes: a pin, a power and a ball or gear. No power when every pin already holds three (it would have nowhere to go); a missing kind is made up with another pin.
-// Grown pins (Josh, 21:39; pins.md §6): pins only. Five, drawn with rares weighted up (the game already favours dearer pieces), at least one rare,
+// Grown pins (Josh, 21:39; pins.md §6): pins only. Three (Josh, 11 December), drawn with rares weighted up (the game already favours dearer pieces), at least one rare,
 // and one prize at L2 (never Head start, Fuse or Runaway, until their guards are bot-checked)
 const CLAWNOL2=['head','fuse','runaway'];
 function rollPrizes(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)),w=k=>Math.pow(PINS[k].cost,1.6)*(PINS[k].tier==='r'?2:1);
@@ -3603,7 +3603,7 @@ function rollPrizes(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('
   shuffle(out,rng);const ok=out.filter(k=>!CLAWNOL2.includes(k)),l2=ok.length?ok[Math.floor(rng()*ok.length)]:null;
   return out.map(t=>({kind:'pin',t,lv:t===l2?2:1}));}
 // a case saved when it held five: keep a pin, a power and a ball or gear (in that order of finding), then fill to three
-function trimPrizes(list){if(!Array.isArray(list)||list.length<=NPRIZE||list.every(p=>p.kind==='pin'))return list;const out=[],has=f=>list.find(p=>f(p)&&!out.includes(p));
+function trimPrizes(list){if(!Array.isArray(list)||list.length<=NPRIZE)return list;if(list.every(p=>p.kind==='pin')){const keep=list.filter(p=>p.lv>1||PINS[p.t]&&PINS[p.t].tier==='r').slice(0,2);for(const p of list)if(keep.length<NPRIZE&&!keep.includes(p))keep.push(p);return keep;}   // a five-pin case saved before 11 December keeps its rare and its L2const out=[],has=f=>list.find(p=>f(p)&&!out.includes(p));
   for(const f of [p=>p.kind==='pin',p=>p.kind==='pow',p=>p.kind==='ball'||p.kind==='gear']){const p=has(f);if(p)out.push(p);}
   for(const p of list)if(out.length<NPRIZE&&!out.includes(p))out.push(p);return out;}
 // a prize's look, at the case's density: the shop's pin, the shop's power token, the ball as thrown (at its true size against the others), gear glyphs at 4x
@@ -3619,7 +3619,7 @@ function prizeArt(p){const key='Z'+p.kind+p.t;if(ICON[key]&&typeof ICON[key]!=='
 function trayArt(p){const a=prizeArt(p);if(p.kind!=='pin')return a;const key='Zt'+p.t;if(ICON[key])return ICON[key];const cv=mk(a.height,a.width),q=cv.getContext('2d');
   if(q){q.imageSmoothingEnabled=false;q.translate(cv.width,0);q.rotate(Math.PI/2);q.drawImage(a,0,0);}return ICON[key]=cv;}
 function clawSet(list,drop){return list.map((p,i)=>{const a=prizeArt(p);return{p,art:a,w:a.width,h:a.height,x:CSPOT[i%CSPOT.length],z:CZS[i%CZS.length],y:drop?120+i*26:CPH,vy:0,rest:!drop};});}
-function showClaw(){const C=run.claw;try{document.fonts.load("700 12px Jost");document.fonts.load("12px 'Fugaz One'");}catch(e){}   // the canvas signs need these faces loaded; the page alone may not have asked for them yet
+function showClaw(){const C=run.claw;if(C&&!C.took)C.prizes=trimPrizes(C.prizes);try{document.fonts.load("700 12px Jost");document.fonts.load("12px 'Fugaz One'");}catch(e){}   // the canvas signs need these faces loaded; the page alone may not have asked for them yet
   $('claw').hidden=false;$('clawCase').hidden=false;$('clawDeck').hidden=true;
   let shown=C.prizes;if(C.took){const i=C.prizes.findIndex(p=>p.kind===C.took.kind&&p.t===C.took.t);if(i>=0)shown=C.prizes.filter((_,j)=>j!==i);}   // the prize you took is in the tray, not in the case
   const da=C.took?trayArt(C.took):null;
@@ -5000,7 +5000,7 @@ const mixC=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(
 const FAINT=()=>{const f=FL();return{ring:mixC(f.ring,f.base,.45),gold:mixC('#ffd866',f.base,.5)};};
 function holdOn(d){const H={k:d.k,i:d.i,lv:[],ok:[],top:[]};
   H.pair=[];if(d.k==='pin'){const o=run.pinOffers[d.i];run.rack.forEach((it,i)=>{const v=pairVerdict(o.t,it);if(v.gold)H.lv.push(i);else if(v.bad)H.top.push(i);else if(v.teal)H.pair.push(i);});}
-  if(d.k==='rack'&&RACKPAIR)run.rack.forEach((it,i)=>{if(i!==d.i&&rackPairOk(d.i,i))H.pair.push(i);});
+  if(d.k==='rack'&&RACKPAIR)run.rack.forEach((it,i)=>{const m=i!==d.i&&rackMerge(d.i,i);if(m)(m.verb==='Pair'?H.pair:H.lv).push(i);});
   if(d.k==='pow'||d.k==='ring')run.rack.forEach((it,i)=>{if(d.k==='ring'&&i===d.i)return;if(pwOf(it).length<3)H.ok.push(i);});
   HOLD=H;drawLit();}
 function holdOff(){if(!HOLD)return;HOLD=null;drawLit();}
@@ -5053,16 +5053,23 @@ const rackEl=i=>SH.querySelector(`.pc[data-k="rack"][data-i="${i}"]`);
 // Josh, 10 December: what a drop will do, before the drop. While a shop pin is held, every rack pin it can change wears a chip: gold ↑L2 (level up, to that level),
 // teal + (pair), orange ⇄ (replace the pair); a plain pin wears none (the new pin simply takes its spot). The chip under the finger grows, and a card shows the result:
 // the levelled rule with old → new, the pair's two rules, or the new pin and the pair it replaces.
-function holdChips(d){clearChips();if(d.k!=='pin')return;const o=run.pinOffers[d.i];if(!o)return;
+function holdChips(d){clearChips();if(d.k==='rack'&&RACKPAIR){run.rack.forEach((it,i)=>{const m=i!==d.i&&rackMerge(d.i,i);if(!m)return;chipAt(i,m.verb==='Pair'?'pr':'lv',m.verb==='Pair'?'+':'↑L'+m.to);});return;}
+  if(d.k!=='pin')return;const o=run.pinOffers[d.i];if(!o)return;
   run.rack.forEach((it,i)=>{const v=pairVerdict(o.t,it);let c,tx;
     if(v.gold){c='lv';tx='↑L'+(lvOf(it,o.t)+1);}else if(v.teal){c='pr';tx='+';}else if(v.verb==='Replace pair'){c='rp';tx='⇄';}else return;
     const el=rackEl(i);if(!el)return;const ch=document.createElement('i');ch.className='hchip '+c;ch.dataset.i=i;ch.textContent=tx;ch.setAttribute('aria-hidden','true');
     ch.style.left=Math.round(parseFloat(el.style.left)+parseFloat(el.style.width)/2)+'px';ch.style.top=Math.round(parseFloat(el.style.top)+2)+'px';el.parentNode.appendChild(ch);});}
+function chipAt(i,c,tx){const el=rackEl(i);if(!el)return;const ch=document.createElement('i');ch.className='hchip '+c;ch.dataset.i=i;ch.textContent=tx;ch.setAttribute('aria-hidden','true');
+  ch.style.left=Math.round(parseFloat(el.style.left)+parseFloat(el.style.width)/2)+'px';ch.style.top=Math.round(parseFloat(el.style.top)+2)+'px';el.parentNode.appendChild(ch);}
 function clearChips(){SH.querySelectorAll('.hchip').forEach(e=>e.remove());}
 function chipOn(i){SH.querySelectorAll('.hchip').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));}
 let PVC=false;
 function pvOff(){if(PVC){PVC=false;CARD.hidden=true;CARDK=null;}}
-function pvCard(d,t){pvOff();if(d.k!=='pin'||!t||t.kind!=='spot'||t.bad)return;const o=run.pinOffers[d.i],it=run.rack[t.i];if(!o||!it)return;const v=pairVerdict(o.t,it);let h='';
+function pvCard(d,t){pvOff();if(d.k==='rack'&&t&&t.kind==='spot'&&t.merge){const A=run.rack[d.i],B=run.rack[t.i],m=rackMerge(d.i,t.i);if(!m)return;let h;
+    if(m.verb==='Pair'){const tmp=Object.assign({},B,{t2:A.t,lv2:m.lv});h=`${imgH(counterPin(B.t+'+'+A.t,[]),PN[0],PN[1],PSC)}<div style="flex:1;min-width:0"><h3>${ruleName(tmp)}</h3>${ruleLines(tmp)}</div>`;}
+    else{const a=lvOf(B,m.k);h=`<div style="flex:1;min-width:0"><h3>Level up <b class="lvl">L${a} → L${m.to}</b></h3>`+rulesOf(B).map(r=>`<p class="rl">${swatch(r.k)}${lvPips(r.k===m.k?m.to:r.lv)} ${r.k===m.k?lvDiff(r.k,a,m.to):rich(pinText(r.k,r.lv))}</p>`).join('')+'</div>';}
+    CARD.innerHTML=h;CARD.hidden=false;CARDK=null;PVC=true;return;}
+  if(d.k!=='pin'||!t||t.kind!=='spot'||t.bad)return;const o=run.pinOffers[d.i],it=run.rack[t.i];if(!o||!it)return;const v=pairVerdict(o.t,it);let h='';
   if(v.gold){const a=lvOf(it,o.t),b=a+1;h=`<div style="flex:1;min-width:0"><h3>Level up <b class="lvl">L${a} → L${b}</b></h3>`
       +rulesOf(it).map(r=>`<p class="rl">${swatch(r.k)}${lvPips(r.k===o.t?b:r.lv)} ${r.k===o.t?lvDiff(r.k,a,b):rich(pinText(r.k,r.lv))}</p>`).join('')
       +(o.t==='fading'?`<p class="up">Its ${TUNE.fadeUses} falls start again.</p>`:'')+'</div>';}
@@ -5095,7 +5102,7 @@ function pickSpot(){const x=D.px,y=D.py;
 function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
   if(s.kind==='spot'){const it=run.rack[s.i];
     if(d.k==='pin'){const o=run.pinOffers[d.i];t.c=o.cost;t.price='$'+o.cost;Object.assign(t,pairVerdict(o.t,it));}   // tour lines, 9 December (Josh's picks): Place and Fit read Buy, as balls and gear do   // Josh, 8 December: the readout warns that a levelled pin loses its level
-    else if(d.k==='rack'){if(RACKPAIR&&rackPairOk(d.i,s.i)){t.verb='Pair';t.teal=true;t.c=RACKPAIRC;t.price='$'+RACKPAIRC;}else{t.verb='Trade places';t.price=null;t.c=0;}}
+    else if(d.k==='rack'){const m=RACKPAIR&&rackMerge(d.i,s.i);if(m){t.verb=m.verb;t.merge=true;if(m.verb==='Pair')t.teal=true;else t.gold=true;t.c=RACKPAIRC;t.price='$'+RACKPAIRC;}else{t.verb='Trade places';t.price=null;t.c=0;}}
     else{const full=pwOf(it).length>=3,c=d.k==='pow'?run.powOffers[d.i].cost:moveCost();t.c=c;t.price='$'+c;t.verb=d.k==='pow'?'Buy':'Move power';
       if(full){t.full=true;t.bad='full';}else if(pwOf(it).length===2)t.gold=true;}}
   else if(s.kind==='slot'){const o=offerOf(d);t.c=o.cost;t.price='$'+o.cost;t.slot=s.slot;
@@ -5167,7 +5174,7 @@ function back(d,tEnd,cancel){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;
   if(t&&t.bad==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);}}
 // the drop's state change, through the shop's verbs (they keep the stats, the log line and the save); returns why not, or null
 function commit(d,t){
-  if(t.kind==='spot'){if(d.k==='pin')return shopPlacePin(d.i,t.i);if(d.k==='pow')return shopFitPow(d.i,t.i);if(d.k==='ring')return shopMovePow(d.i,d.ringJ,t.i);if(d.k==='rack')return t.teal?shopRackPair(d.i,t.i):shopSwap(d.i,t.i);}
+  if(t.kind==='spot'){if(d.k==='pin')return shopPlacePin(d.i,t.i);if(d.k==='pow')return shopFitPow(d.i,t.i);if(d.k==='ring')return shopMovePow(d.i,d.ringJ,t.i);if(d.k==='rack')return t.merge?shopRackPair(d.i,t.i):shopSwap(d.i,t.i);}
   else if(t.kind==='slot'){t.at=gearSlot();return d.k==='ball'?shopBuyBall(d.i):shopBuyGear();}
   return'none';}
 // ---------- a piece's card (tap), over the counter: the game's words for it ----------
@@ -5269,8 +5276,13 @@ function pairVerdict(k,it){const R=rulesOf(it);
   if(R.length===1){if(XPK.includes(k)&&XPK.includes(R[0].k))return{verb:'These two don’t pair',bad:'xp'};return{verb:'Pair',teal:true,into:it.t+'+'+k};}
   return{verb:'Replace pair',into:k};}
 // ?rackpair=on (Ultrapool's bar): drag one rack pin onto another for $3; both one-rule pins of different types; the dragged pin's spot becomes plain
-const RACKPAIR=UIQ.get('rackpair')==='on',RACKPAIRC=3;
-function rackPairOk(a,b){const A=run.rack[a],B=run.rack[b];if(!A||!B||a===b)return false;const ra=rulesOf(A),rb=rulesOf(B);return ra.length===1&&rb.length===1&&ra[0].k!==rb[0].k&&!(XPK.includes(ra[0].k)&&XPK.includes(rb[0].k));}   // a rack pin the picked (or dragged) shop pin would level up
+// Josh, 11 December: "you should be able to merge 2 pins that you have already if they are not already paired". On by default here (?rackpair=off turns it off), $3.
+// Drag one of your one-rule pins onto another of yours: a different type pairs them; the same type levels it up by the dropped pin's level (to L3 at most). The dragged pin's spot becomes plain.
+const RACKPAIR=UIQ.get('rackpair')!=='off',RACKPAIRC=3;
+function rackMerge(a,b){const A=run.rack[a],B=run.rack[b];if(!A||!B||a===b)return null;const ra=rulesOf(A);if(ra.length!==1)return null;const k=ra[0].k,rb=rulesOf(B);
+  if(hasR(B,k))return lvOf(B,k)<3?{verb:'Level up',k,to:Math.min(3,lvOf(B,k)+ra[0].lv)}:null;
+  if(rb.length!==1||XPK.includes(k)&&XPK.includes(rb[0].k))return null;return{verb:'Pair',k,lv:ra[0].lv};}
+function rackPairOk(a,b){return !!rackMerge(a,b);}   // a rack pin the picked (or dragged) shop pin would level up
 // round 5 (Josh: "This says 'copy of your Target'… but it is not a copy"): the shop pin levels yours up; the line names the levels
 const lvLine=t=>`Drop it on your ${short(PINS[t].name)} to level it up, or use it as a new pin.`;   // tour lines, 9 December (Josh's pick; was “Place it, or level up your Runner (L1 → L2).”)   // 6 December (Josh): "Levels up your Target" read as if it had to; it can also go on another spot
 const copyFor=i=>{const it=run.rack[i];return it?run.offers.find(o=>o.kind==='pin'&&!o.bought&&hasR(it,o.t)&&lvOf(it,o.t)<3)||null:null;};   // the shop's copy of this pin, if it has one: Level up on the pin's card   // Level up lab: this pin would level one on the rack   // the spot a bought pin would replace, waiting on Replace
@@ -5290,8 +5302,9 @@ function shopPlacePin(oi,i){const o=shopOffer(run.pinOffers,oi),it=run.rack[i];i
   else if(v.verb==='Pair'){it.t2=o.t;it.lv2=1;run.seen.push('paired '+ruleTag(it)+' $'+o.cost+at);}
   else{const was=ruleTag(it);run.rack[i]=newItem(o.t);run.seen.push((v.verb==='Buy'?'bought ':'replaced pair '+was+' with ')+short(o.name)+' $'+o.cost+at);}
   shopDone();return null;}
-function shopRackPair(a,b){if(!RACKPAIR||!rackPairOk(a,b))return'none';if(run.cash<RACKPAIRC)return'cash';const A=run.rack[a],B=run.rack[b];
-  shopSnap();run.cash-=RACKPAIRC;B.t2=A.t;B.lv2=LVL(A);run.rack[a]=newItem('plain');run.bought=true;tipsChanged(a);tipsChanged(b);run.seen.push('paired on the rack '+ruleTag(B)+' $'+RACKPAIRC+' at '+(b+1));shopDone();return null;}
+function shopRackPair(a,b){const m=RACKPAIR&&rackMerge(a,b);if(!m)return'none';if(run.cash<RACKPAIRC)return'cash';const A=run.rack[a],B=run.rack[b];
+  shopSnap();run.cash-=RACKPAIRC;if(m.verb==='Pair'){B.t2=A.t;B.lv2=m.lv;}else{if(B.t2===m.k&&B.t!==m.k)B.lv2=m.to;else B.lv=m.to;if(m.k==='fading')delete B.xp;}
+  run.rack[a]=newItem('plain');run.bought=true;tipsChanged(a);tipsChanged(b);run.seen.push((m.verb==='Pair'?'paired on the rack ':'merged on the rack, levelled to L'+m.to+' ')+ruleTag(B)+' $'+RACKPAIRC+' at '+(b+1));shopDone();return null;}
 // sell a rack pin on its card (Pair lab: no splitting; sell to start over): half of what its rules cost, each level counted; the spot becomes a plain pin
 const pinSellVal=it=>rulesOf(it).reduce((a,r)=>a+Math.ceil(PINS[r.k].cost*r.lv/2),0);
 function shopSellPin(i){const it=run.rack[i];if(!it||!rulesOf(it).length)return'none';
@@ -5404,7 +5417,7 @@ function rulesFired(r,fell,left,st){const all=fell.concat(left,st?st.broke:[]),o
   for(const n of r.notes){const m=/^(Gutter pin|Pull back|Foul line|Re-spot|[A-Z][a-z]+)( L3)?(?:: [^+]+)?(?: \+(\$?)(\d+)( Mult)?)?$/.exec(n);if(!m)continue;const k=NOTEK[m[1]];if(!k)continue;
     const p=srcOf(k);out.push(short(PINS[k].name)+(m[2]||'')+(m[4]?' +'+(m[3]||'')+m[4]+(m[5]?' Mult':''):'')+' ['+(p?p._fadedTag||ruleTag(p.item):'?')+']');}
   all.forEach(p=>{delete p._fadedTag;});return out.join(' ; ');}
-function logText(){const sg=v=>(v>0?'+':'')+v;let t='Temperance Lanes Grown pins lab log (labs/grown-pins/, 10 December, night; docs/design/grown/). A ball scores the worth of the pins it knocks down, plus what pins add (score = points). '+(STRK2?'Strike: every pin counts twice (?strike=twice); pins come back worth 1. ':STRKD?'Strike: every pin comes back worth twice what it would (?strike=double; 4 times on Strike night; up to 16). ':'Strike: seeds the board, its pins come back worth 2 (4 on Strike night). ')+'Pins double each frame they stand (Growth 2), up to 32; Quick growth 64, Glass 81, Tall 128, Sleeper 32/64/128; a pin that never advances (Anchor, Slow L3, Bench while it holds) stays at 32. Only a game\'s first miss grows the board. A returning pin\'s worth stops at 8 (Twin, Breakaway, Rebound: 16), and a pin that came back worth more than 1 only doubles on its first frame back. A pin grows at most twice a frame. Runaway gains up to 32/48/64. The Gutter pin pays on a game\'s first two gutter balls. Crossing the red line costs a pin\'s worth. Counter: five pins by weight (common 3, uncommon 1, rare 0.5), one a type on your rack. Prize claw after each boss but the last: five pins, one rare and one at L2, take one free. Pair look: '+(PAIRLOOK==='band'?'Body and band':'Split body')+(RACKPAIR?'; rackpair on':'')+'. Column rules_fired: each rule that paid on the ball, what it paid, and [the rules of the pin it came from] (a pair reads Huddle+Bomb). card_taps: pin cards opened on the lane before that ball. After the balls: the pairs each run owned and the best pair by points.\n';
+function logText(){const sg=v=>(v>0?'+':'')+v;let t='Temperance Lanes Grown pins lab log (labs/grown-pins/, 10 December, night; docs/design/grown/). A ball scores the worth of the pins it knocks down, plus what pins add (score = points). '+(STRK2?'Strike: every pin counts twice (?strike=twice); pins come back worth 1. ':STRKD?'Strike: every pin comes back worth twice what it would (?strike=double; 4 times on Strike night; up to 16). ':'Strike: seeds the board, its pins come back worth 2 (4 on Strike night). ')+'Pins double each frame they stand (Growth 2), up to 32; Quick growth 64, Glass 81, Tall 128, Sleeper 32/64/128; a pin that never advances (Anchor, Slow L3, Bench while it holds) stays at 32. Only a game\'s first miss grows the board. A returning pin\'s worth stops at 8 (Twin, Breakaway, Rebound: 16), and a pin that came back worth more than 1 only doubles on its first frame back. A pin grows at most twice a frame. Runaway gains up to 32/48/64. The Gutter pin pays on a game\'s first two gutter balls. Crossing the red line costs a pin\'s worth. Counter: five pins by weight (common 3, uncommon 1, rare 0.5), one a type on your rack. Prize claw after each boss but the last: three pins, one rare and one at L2, one shake, take one free. Pair look: '+(PAIRLOOK==='band'?'Body and band':'Split body')+(RACKPAIR?'; rackpair on':'')+'. Column rules_fired: each rule that paid on the ball, what it paid, and [the rules of the pin it came from] (a pair reads Huddle+Bomb). card_taps: pin cards opened on the lane before that ball. After the balls: the pairs each run owned and the best pair by points.\n';
   t+='run,game,target,ball,ball_used,start,aim,bend,moved,timing_ms,drift_px,setup_seconds,board_value,hot,pins_down,value_down,clean_pins,score,triggers,broke_through,cost,swept,net,result,board_before,board_after,boss,cash,your_ten,gear,shop_before_game,open,tips,next,condition,kit,rules_fired,card_taps\n';
   // newest run first (balls in order within a run), so a paste cut short keeps the latest runs
   const runs=[];LOG.forEach(r=>{const l=runs.length&&runs[runs.length-1];if(l&&l[0].run===r.run)l.push(r);else runs.push([r]);});

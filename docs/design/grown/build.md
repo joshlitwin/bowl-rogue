@@ -72,3 +72,6 @@ Level-4 boss at 480: orchard 7 (11), Kingpin bank 9 (4), runners 10 (1), big pin
 
 ## Backlog from Josh's play (11 December, 08:29)
 - The score callout: "the way the numbers jump to the score counter on the bottom is weird to me". Not fixed yet; to redo after the current round (the flying worths and the total's landing in the score bar).
+- Prize claw: three pins and one shake, as in the game (Josh, 08:34; was five). A five-pin case saved before keeps its rare and its L2.
+- Merging your own pins (Josh, 08:35: "you should be able to merge 2 pins that you have already if they are not already paired"): on by default ($3, `?rackpair=off` turns it off). Drag one of your one-rule pins onto another of yours: a different type pairs them, the same type levels it up by the dragged pin's level (L3 at most); the dragged pin's spot becomes plain. The chips and the result card show it while you hold.
+- Josh, 08:36: "I am already loving this version way more."
