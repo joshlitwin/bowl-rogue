@@ -115,3 +115,10 @@ Same timeline as before (score counts up, coins pop into the frame boxes, lines 
 ## Josh, first play (10 December, 19:29)
 "I'm liking this so far. Much simpler to understand." Still needs visual and feel polish.
 Backlog for the visual pass: the pins for sale should sit closer to the pins on the rack below (the counter's pins are far from the lane's, with the ball and gear row between them).
+
+## Josh's first log (10 December, 19:32): one run, lost game 9 by 4
+Balls used per game (target): 3 (60), 2 (75), 5 (90, Flat rate), 3 (100), 4 (125), 7 (150, Sweep bar), 4 (190), 7 (240), 10 (285, Short line: 281, lost).
+- Much tighter than his 9 December runs (late games in 2-5 balls). The Pair lab carries the 10 December targets and first-miss growth, has no prize counter, and its Mult stayed low: ×6 on first-ball strikes, ×1-3 on most late balls.
+- Pairs owned: Bomb+Lantern (Bomb to L3, Lantern L2), Huddle+Fading, Fuse+Target. Bomb+Lantern was best: 77 points over 24 balls. Huddle+Fading: +9 Mult over 9 balls; Fading wore out twice (six falls), once inside the pair. Fuse+Target: +3 Mult. No pair changed how he played; each was a small add.
+- Game 8: two gutters then a strike for 152 under Strike night. Only the first gutter grew the board (10 to 28), as built.
+- Log fix: when Fading wore out on a ball, rules_fired read "Fading +1 Mult [?]"; it now names the pin as it was (e.g. [Huddle+Fading]).
