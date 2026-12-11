@@ -1,0 +1,47 @@
+# Grown pins: what to build (10 December, night)
+
+Josh, 22:14–22:16: "Growth is the game, not Mult… I think Mult was a big mistake! Let's rework back to a Growth focused game. And we can change the way points are called out and scored after each frame." He asked for a pins-only (pair mode) version of the game built on these rules.
+
+This file reconciles `pins.md` (every pin reworked) and `economy.md` (base rules, targets, exploits). Where they gave Josh a choice and he hasn't answered, the pick below is the default and the other is behind a URL switch. Every pick is listed at the end so he can overrule it.
+
+## Where it lives
+`labs/grown-pins/`, a copy of `labs/pair-pins/` (pins only, pairing, the dressed win card, the drag chips). Its own storage keys (`advten-grown-…`); never reads or writes the game's or the Pair lab's saves, progress or log. Four bosses by default, `?len=6` / `?len=8`. Every piece open. Its own Results log with a Copy button.
+
+## Base rules (economy.md)
+- **No Mult anywhere.** A ball scores the worth of the pins it knocks down, plus what pins add. Remove Mult from the score, the notes, the cards, the tour and tips text, the log (keep a `mult` column only if it is always 1; better drop it).
+- **Strike seeds the board:** after a strike, the pins come back worth 2. `?strike=twice` instead counts every pin twice (today's ×2) and pins come back worth 1. Never both.
+- Growth ×2 a ball; plain limit 32 (Quick growth 64, Glass 81, Tall 128 as in pins.md); a game's first miss grows the board, later misses don't; no first-ball rule.
+- **Return worth stops at 8** (Twin and Breakaway, which pass on worth a pin really grew: 16).
+- **A pin that came back worth more than 1 only doubles on its first ball back** (the Head start guard; both guards together).
+- A pin that never advances (Anchor, Slow at L3, Bench while it holds) keeps the plain limit of 32.
+- Runaway's gain stops at 32 / 48 / 64.
+- Gutter pin pays only on a game's first two gutter balls.
+- A pin that crosses the red line costs its worth.
+
+## Pins (pins.md)
+Build every row of `pins.md` with its verdict: keep, rework (the new L1 rule and what L2/L3 change), cut, merge. Defaults on its open questions: Spark merges into Target; Kingpin comes back on its spot; Huddle: fallen pins come back around it worth 2; Trophy, Bumper, Pocket, Crowd, Savings cut; Grudge merges into Deadwood; Kickback a common pin. Port the 12 rares and Bench, Rookie, Edge from `labs/advancing-ten-pin/` in their reworked form. Rarity as in pins.md (each piece drawn by its own weight: common 3, uncommon 1, rare ½). The two caps in pins.md hold everywhere (return worth 8; at most two growths a frame).
+
+## Shop and claw
+- Five pins on the counter (no former-power slots), one of them always a type already on the rack when there is one, so levels and pairs are reachable. Reroll $2, +$1. Balls (Big, Small) and gear as in the game after tonight's cuts, minus any gear that only adds Mult (Lane bell, Strike chain, Harvest bell, Close strike: cut, or the growth version if economy.md gives one).
+- **Prize claw, pins only** (Josh, 21:39): after each boss beaten (not the last), five pins, at least one rare and one at L2, take one free, placed with the shop's drop readouts (it can level or pair). Keep Head start, Fuse and Runaway out of the L2 slot.
+
+## Bosses and conditions (economy.md)
+Mult bosses and conditions go or get their growth versions (Flat rate, Low ceiling, Strike night, Late harvest). Pickpocket halves the best pin; Early close is 8 balls; Short line's crossings cost half; Sweep bar comes on ball 6.
+
+## Targets
+Levels 1–4 as today (if the bots show the level-4 boss game at 510 is out of reach with seeding, 480). Levels 5–8 on the flatter curve in economy.md.
+
+## The score after a ball
+No formula. The fallen pins' worths fly into one total; what a pin adds pops over that pin; growth shows as the worth labels rolling up. Minimal text, show don't tell.
+
+## Picks Josh can overrule
+1. Strike seeds the board (switch: `?strike=twice`).
+2. Spark merged into Target.
+3. Kingpin comes back on its spot.
+4. Huddle: fallen pins come back around it worth 2.
+5. Cuts and merges as above.
+6. Return worth stops at 8, and a returned pin worth more than 1 doubles only once.
+7. Runaway's gain stops at 32 / 48 / 64.
+8. Boss changes (Short line most of all).
+9. Levels 1–4 targets kept; flatter curve for longer runs.
+10. One counter pin is always a type you own.
