@@ -1,5 +1,7 @@
 # Grown pins: the first-run tips (11 December)
 
+**Since 11 December, evening:** a first run is guided, step by step and locked (`guide.md`). These tips teach what the guide doesn't, and its lines wait while it runs.
+
 Josh, 08:42: "We should also start rewriting aspects of the tutorial so that we talk about how merging works and levelling up and pairing because that might be confusing to a new player."
 
 Built in `labs/grown-pins/index.html`. The tips are **on** in this lab now (they had been off because they taught the power dish and Mult).
