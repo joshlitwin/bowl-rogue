@@ -104,3 +104,10 @@ Labs page link: `<a href="pair-pins/"><strong>Pair lab</strong><span>Powers are 
 README row:
 
 | `labs/pair-pins/` | **Pair lab** (10 December): the game with ten powers as pins (each power's stacking line its level table; Untouched, Crowd and Savings out) and pairing: drop a shop pin on one of your pins of another type to pair them (teal ring, the dropped pin's price, two rules at most, each half levels to L3; a drop on a pair replaces it). Two pair looks on a switch (Split body, Body and band); four bosses; kits `?kit=cluster`, `crossing`, `gutterfarm`; `?rackpair=on`; its own save (`advten-pair-save`). Results log adds rules fired per ball by pair and card taps. Notes: `docs/design/rares/pair-lab.md` |
+
+## Win card looks (10 December, evening)
+Josh, playing the Pair lab: "the end of a game page is a bit ugly". The win card now has two new looks, picked with `?win=` and remembered (`advten-pair-winlook`):
+- `?win=ticket` (default here): one printed slip on the alley's paper colour, torn edge at the bottom. The score and target, the game's frames as a row of boxes (each ball's mark; frames not needed show a coin when they paid), one dotted line per payout, a double rule and Paid. Under it one Next line and the boss as a single bar (tap for its rule).
+- `?win=open`: no boxes. The score centred and large, the same frames row, the pay as one gold +$N with a one-line breakdown under it.
+- `?win=boxes`: the old card.
+Same timeline as before (score counts up, coins pop into the frame boxes, lines step in, the cash chip counts). Checked at 390x700 and 360x600, no scrolling. When Josh picks one it moves into the game.
