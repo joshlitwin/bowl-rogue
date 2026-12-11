@@ -85,7 +85,7 @@ const BAD=/Mult|\bpowers?\b|\bdish\b|\bcop(y|ies)\b/i;
         let i=run.rack.findIndex(it=>rulesOf(it).length===1&&pairVerdict(o.t,it).verb==='Pair');if(i<0)i=run.rack.findIndex(it=>pairVerdict(o.t,it).verb==='Level up');if(i<0)i=run.rack.findIndex(it=>it.t==='plain');if(i<0)return;shopPlacePin(oi,i);COUNTER.render();tipsShop();}};
       while(guard++<500){if(!$('intro').hidden)$('introGo').click();
         if(!$('shop').hidden){out.shops++;BUY();$('shopNext').click();if(!$('shop').hidden)$('shopNext').click();continue;}
-        if(!$('claw').hidden){out.claw++;const C=run.claw;if(!C.took){C.took=C.prizes[0];C.seenFall=true;clawGot(false);}$('clawGo').click();continue;}
+        if(!$('claw').hidden){out.claw++;const C=run.claw;if(!C.took){C.took=C.prizes[0];C.seenFall=true;clawGot(false);}if(!C.placed)clawPut(run.rack.findIndex(it=>!clawVerdict(C.took,it).bad));$('clawGo').click();continue;}
         if(!$('win').hidden){out.games++;$('winNext').click();if(!$('win').hidden)$('winNext').click();continue;}
         if(!$('over').hidden||run.done)break;
         if(g.mode==='aim'){run.target=-1e6;${ROLL}resolve();{let s=0;while(g.mode==='step'&&s++<10)stepAnim(1);}continue;}

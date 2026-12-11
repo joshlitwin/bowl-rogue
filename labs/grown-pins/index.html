@@ -695,6 +695,12 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 #claw .clawcase[hidden],#claw .deck[hidden]{display:none}
 #claw.sheet .deck{height:min(390px,52vh)}   /* as tall as the cabinet, so the button below stays put */
 #claw #clawMsg{height:auto;min-height:54px;flex:none}
+/* Josh, 11 December 17:04: the won pin is dragged from its card onto your pins, on the prize counter's own screen (it read as free there) */
+#claw #clawMsg.drag img.pinpic{cursor:grab;touch-action:none;animation:przBob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}
+#claw #clawMsg.drag{touch-action:none}
+@keyframes przBob{50%{transform:translateY(-3px)}}
+img.przghost{position:fixed;z-index:60;pointer-events:none;image-rendering:pixelated;opacity:.9;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+@media (prefers-reduced-motion:reduce){#claw #clawMsg.drag img.pinpic{animation:none}}
 #claw #clawMsg h3 small{font-family:var(--body);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-left:3px}
 .strip img.pinpic{width:auto;height:42px}
 #claw #clawShake:disabled,#claw #clawGo:disabled{opacity:.4}
@@ -3662,9 +3668,20 @@ function showClaw(){const C=run.claw;if(C&&!C.took)C.prizes=trimPrizes(C.prizes)
   if(C.took)clawGot(true);else clawUI();saveRun('claw');if(!clawRAF)clawRAF=requestAnimationFrame(clawLoop);}
 function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake');sh.hidden=!!C.took;sh.disabled=C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
-    b.innerHTML=!place?'Shop<i class="tri r"></i>':v&&!v.bad?v.verb:'Pick a pin';b.disabled=place&&!(v&&!v.bad);
-    m.innerHTML=prizeInfo(o);if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);return;}
-  b.textContent='Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'';}
+    b.innerHTML=!place?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':'Pick a pin';b.disabled=place&&!(v&&!v.bad);   // Josh, 11 December: the button says the prize is free
+    m.innerHTML=prizeInfo(o);m.classList.toggle('drag',place&&C.took.kind==='pin');clawDragInit();if(place&&!v&&C.took.kind==='pin')m.querySelector('div').insertAdjacentHTML('beforeend','<p class="rd">Drag it onto a pin.</p>');if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);return;}
+  m.classList.remove('drag');b.textContent='Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'';}
+// the won pin's picture drags onto your pins: over a pin it picks it (chips and the readout show what it would do), let go to place it; a tap still picks, as before
+function clawDragInit(){const m=$('clawMsg');if(m._dg)return;m._dg=1;let D=null;
+  const over=e=>{const el=$('clawMap'),r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top+18;let best=null,bd=1.5;for(const h of el._hit||[]){const d=Math.hypot((x-h.x)/h.rx,(y-h.y)/h.ry);if(d<bd){bd=d;best=h.i;}}return best;};
+  m.addEventListener('pointerdown',e=>{const C=run.claw;if(!C||!C.took||C.placed||C.took.kind!=='pin'||e.button>0)return;const im=e.target.closest('img.pinpic');if(!im)return;e.preventDefault();
+    const gh=new Image();gh.src=im.src;gh.className='przghost';const w=im.getBoundingClientRect().width*2.2;gh.style.width=w+'px';document.body.appendChild(gh);
+    D={id:e.pointerId,gh,w,at:null};try{m.setPointerCapture(e.pointerId);}catch(_){}move(e);});
+  const move=e=>{if(!D||e.pointerId!==D.id)return;const h=D.gh.getBoundingClientRect().height||D.w*2.5;D.gh.style.left=(e.clientX-D.w/2)+'px';D.gh.style.top=(e.clientY-h*.85)+'px';
+    const i=over(e),C=run.claw;if(i!==D.at){D.at=i;if(i!==null&&run.rack[i]){C.sel=i;clawMap();clawUI();}}};
+  m.addEventListener('pointermove',move);
+  const up=e=>{if(!D||e.pointerId!==D.id)return;const i=D.at,C=run.claw;D.gh.remove();D=null;if(i!==null&&run.rack[i]&&!C.placed&&!clawVerdict(C.took,run.rack[i]).bad)clawPut(i);};
+  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',e=>{if(D&&e.pointerId===D.id){D.gh.remove();D=null;}});}
 // what a prize does dropped on a rack pin, as the shop's drop readouts say it (free here): Buy, Level up (adding its levels, up to 3), Pair, Replace pair
 function clawVerdict(p,it){const R=rulesOf(it),k=p.t,lv=p.lv||1,nm=short(PINS[k].name);
   if(!R.length)return{verb:'Buy',line:`${nm}${lv>1?' L'+lv:''} takes this spot.`};
@@ -3688,7 +3705,7 @@ function clawShakeIt(){const C=run.claw;if(!CL||C.shook||CL.mode!=='idle'||C.too
 function clawCommit(){const C=run.claw,p=C.took,o=prizeOf(p.kind,p.t);pstat(pkey(p.kind,p.t),'p');progSave();
     if(p.kind==='gear'){takeGear(run,p.t);applyKit();C.placed=true;run.seen.push('won '+o.name+' at the prize counter');}
     else if(p.kind==='ball'){hookBall(p.t);C.placed=true;run.seen.push('won '+o.name+' at the prize counter');}
-    else if(p.kind==='pin'){run.prize={t:p.t,lv:p.lv||1};C.placed=true;run.seen.push('won '+o.name+(p.lv>1?' L'+p.lv:'')+' at the prize counter (on the shop platform)');}   // Josh, 11 December: placed by dragging, like any shop pin
+    else if(p.kind==='pin'&&PRIZEPLAT){run.prize={t:p.t,lv:p.lv||1};C.placed=true;run.seen.push('won '+o.name+(p.lv>1?' L'+p.lv:'')+' at the prize counter (on the shop platform)');}   // Josh, 11 December: placed by dragging, like any shop pin
     saveRun('claw');}
 function clawGot(again){const C=run.claw;CL.mode='got';if(!again)clawCommit();
   if(!C.placed){$('clawCase').hidden=true;$('clawDeck').hidden=false;clawMap();}
@@ -4468,6 +4485,7 @@ function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pi
   while(out.length<5&&pool.length){const k=pickW(pool);out.push(k);pool.splice(pool.indexOf(k),1);}
   shuffle(out,rng);run.pinOffers=out.map(mk);run.powOffers=[];
   for(const o of run.pinOffers)pstat(pkey(o.kind,o.t),'o');progSave();run.seen.push('pins: '+run.pinOffers.map(o=>o.name+' $'+o.cost).join('; '));prizeOn();composeOffers();}
+const PRIZEPLAT=(()=>{try{return new URLSearchParams(location.search).get('prize')==='platform';}catch(e){return false;}})();   // Josh, 11 December 17:04: the shop platform didn't read as free; the won pin is placed on the claw's own screen again, now by dragging (?prize=platform for the platform)
 const PZS=.75;   // the prize pin stands at three quarters size on its platform, below the counter's name tags
 const prizeOffer=()=>run.prize&&{kind:'pin',t:run.prize.t,lv:run.prize.lv||1,name:PINS[run.prize.t].name,text:PINS[run.prize.t].text(1),cost:0,bought:false,prize:true};
 function prizeOn(){if(run.prize&&run.pinOffers){run.pinOffers[5]=prizeOffer();}else if(run.pinOffers&&run.pinOffers.length>5)run.pinOffers.length=5;}   // a claw pin not placed yet stays on its platform, shop after shop
@@ -7031,14 +7049,14 @@ function drawTipOnLane(o,cm,t){const lane=cm.id==='lane';if(Math.floor(t*4)%2)re
   for(const p of g.pins){if(p.down||!rulesOf(p.item).length)continue;const q=cm.proj(p.x,p.y);ringPx(c,Math.round(q.X),Math.round(q.Y)+(lane?1:3),lane?8:7,lane?3:6,o.handle);}}
 // --- the boss game's first ball, the first time each boss is met: its effect played on the real lane ---
 const BOSSGO={
-  short:{draw(o,cm,t){const gy=ADV.BACKY+ADV.LASTK*ADV.STEP+30,ly=LINEY(),y=gy+(ly-gy)*ease((t%1.1)/.6);
+  short:{draw(o,cm,t){const gy=ADV.BACKY+ADV.LASTK*ADV.STEP+30,ly=LINEY(),y=gy+(ly-gy)*ease(t>=2.2?1:(t%1.1)/.6);   // twice, then it rests on the line (Josh, 11 December: tips settle)
     for(let x=G.L;x<=G.R;x+=6){const a=cm.proj(x,y),b=cm.proj(Math.min(G.R,x+4),y);plotLine(c,Math.round(a.X),Math.round(a.Y),Math.round(b.X),Math.round(b.Y),'#ffd866');plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,'#ff6a52');}}},
   sweep:{tick(t){TIP.barY=t<.5?-40+(ADV.BACKY-6+40)*ease(t/.5):t<1.2?ADV.BACKY-6:ADV.BACKY-6-18*ease((t-1.2)/.6);}},
-  bolted:{draw(o,cm,t){const ps=g.pins.filter(p=>p.bolt&&!p.down).sort((a,b)=>a.k-b.k||a.c-b.c),f=(t%1.1)/1.1*(ps.length+2)-1,lane=cm.id==='lane';
+  bolted:{draw(o,cm,t){if(t>=2.2)return;const ps=g.pins.filter(p=>p.bolt&&!p.down).sort((a,b)=>a.k-b.k||a.c-b.c),f=(t%1.1)/1.1*(ps.length+2)-1,lane=cm.id==='lane';
     ps.forEach((p,i)=>{if(Math.abs(f-i)>1)return;const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y);
       if(lane){px(c,X-6,Y,13,1,'#ffffff');px(c,X-4,Y-3,9,1,'#ffffff');px(c,X+6,Y-2,1,1,'#ffffff');px(c,X+5,Y-3,3,1,'#fff8e8');px(c,X+6,Y-4,1,3,'#fff8e8');}
       else ringPx(c,X,Y,7,7,'#ffffff');});}},
-  tentacle:{tick(t){TIP.rise=Math.min(1,t/.6);},draw(o,cm,t){const T=BOSS&&BOSS.tent;if(!T||t<.6||Math.floor(t*4)%2)return;const k=T.k+1>LK()?0:T.k+1;
+  tentacle:{tick(t){TIP.rise=Math.min(1,t/.6);},draw(o,cm,t){const T=BOSS&&BOSS.tent;if(!T||t<.6||(t<2.6&&Math.floor(t*4)%2))return;const k=T.k+1>LK()?0:T.k+1;
     c.globalAlpha=.4;drawPost(o,cm,{x:colX(T.c),y:rowY(k),r:13});c.globalAlpha=1;}}};
 function tipsBossGo(){if(TIPS.off||!BOSS||g.frame||g.frames[0].balls.length)return false;const k=lvlBoss(run.game),B=BOSSGO[k]||{};
   return moment('bossgo:'+k,{dur:2.2,draw:B.draw,tick:B.tick});}
