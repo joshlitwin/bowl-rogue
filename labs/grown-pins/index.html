@@ -710,6 +710,7 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 #rackMsg p{line-height:1.17}   /* a pin with three powers is five lines at 13px: this keeps the sheet inside 390x700 */
 #rackSheet.reading #rackPows{display:none}
 #rackMsg img.bp{display:none}
+@media (max-width:374px){#rackMsg.tally span i{display:inline}}   /* Grown pins: the rack sheet keeps its Strike label on a 360-wide phone (the shop's tally drops it) */
 #rackTips[hidden]{display:none}
 /* Menu (9 December): Sound and Music, each a switch; the cover is one more tap */
 .sndopts{display:flex;flex-direction:column;gap:8px}
@@ -1138,6 +1139,10 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #scLabel .poor{color:var(--go);text-decoration:line-through;text-decoration-thickness:2px}
 #shopRead.gold #scLabel .poor{color:#8a2a10}
 #shopRead.full #scLabel .vb{color:var(--dim)}
+/* Grown pins, 11 December: a first-time shop tip takes the top bar until the first touch (one short line; two at most on a narrow phone) */
+#shopRead.tip{box-shadow:inset 0 0 0 2px var(--coin);white-space:normal}#shopRead.tip #scSign{font:500 15px/1.1 var(--body);text-align:center;overflow:visible;white-space:normal}
+#shop .hchip.tipc{animation:chipTip .5s steps(2) 6}#shop .hchip.tipg{z-index:83}   /* a tip's chip shows over its ghost pin */
+@keyframes chipTip{50%{transform:translate(-50%,-100%) scale(1.35)}}
 #shopCash{position:relative;align-self:center;flex:none;text-align:center;font:500 20px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accent);padding:5px 9px 6px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
 #shopCash.bump{animation:bump .35s steps(4)}
 #shopCash.poor{background:var(--go);color:var(--go-ink)}
@@ -1661,7 +1666,7 @@ function refill(pins,items,rnd){rnd=rnd||rng;const out=[];
     if(put)out.push(put);}
   return out;}
 // the step after a ball: returns the next board and what broke through
-function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo});const gear=ctx.gear||{},kept=[],broke=[];let swept=[];const hit=fell.some(p=>!p.gfall);   // hit: the ball knocked pins down (a Gutter or Edge pin that fell to a gutter ball doesn't count)
+function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo});const gear=ctx.gear||{},kept=[],broke=[];let swept=[];const hit=!!ctx.assumeHit||fell.some(p=>!p.gfall);   // hit: the ball knocked pins down (a Gutter or Edge pin that fell to a gutter ball doesn't count)
   const strike0=ctx.strike!==undefined?ctx.strike:left.length===0&&fell.length>0;
   if(BOSS&&BOSS.sweep&&ballNo===BOSS.sweepAt){swept=left;left=[];}
   // front pins first, so a pin that can't move into an occupied spot stops behind it
@@ -3335,7 +3340,7 @@ function nextBtn(){const b=$('next');if(!b)return;const img=b.firstElementChild;
 function preview(){if(!g||g.mode!=='aim'||g.frame>=ballsLeftMax()-1)return null;const left=g.pins.filter(p=>!p.down&&!p.gone&&!p.broke);
   const key=[g.frame,run.ball,Object.keys(MOVED).map(k=>run.gear[MOVED[k]]?1:0).join(''),g.brake?1:0,g.brakeUsed?1:0,g.netUsed?1:0,g.homeUsed?1:0,g.tollUsed||0,g.seedUsed||0,boardText(left),left.map(p=>p.hold?1:0).join('')].join('|');if(NCACHE&&NCACHE.key===key)return NCACHE.v;
   const t0=BOSS&&BOSS.tent?Object.assign({},BOSS.tent):null,p0=BOSS?BOSS.posts:null;let st=null;
-  try{st=advance(left,[],()=>.5,g.frame+1,Object.assign(ruleCtx(false),{seed:false}));}catch(e){st=null;}
+  try{st=advance(left,[],()=>.5,g.frame+1,Object.assign(ruleCtx(false),{seed:false,assumeHit:true}));}catch(e){st=null;}   // Josh, 11 December: Next shows the pins as they'd be after a ball that knocks other pins down, not after a miss
   finally{if(t0)Object.assign(BOSS.tent,t0);if(BOSS)BOSS.posts=p0;}
   const v=st?{kept:st.kept,broke:st.broke.map((p,i)=>({x:colX(p.c),y:LINEY()+40,item:p.item,kind:p.kind,cost:st.costs?st.costs[i]:p.v})),swept:st.swept.length>0}:null;NCACHE={key,v};return v;}
 function drawNext(o,cm,ents){const P=preview();if(!P)return false;const lane=cm.id==='lane';
@@ -4972,7 +4977,7 @@ function full(anim){const K=kit(),key=[BX.clientWidth,BX.clientHeight,K.gear,K.b
   if(!D&&!WARMED){WARMED=true;const pi=(run.pinOffers||[]).findIndex(x=>!x.bought);if(pi>=0&&run.rack[0]){try{D={k:'pin',i:pi,noPips:[]};const t=judge({kind:'spot',i:0,x:0,y:0});readout(t,'');OV.t=t;drawOv();}catch(e){}finally{D=null;OV.t=null;readout(null);drawOv();}}}}   // the first drag's first target: its code compiled ahead
 let WARMED=false;
 // ---------- the readout: in the top bar, over the tally; the tally comes back when the piece is down ----------
-function readout(t,held){RO.className='';
+function readout(t,held){RO.className='';SIGN.style.fontSize='';
   if(!t&&!held){HEAD.classList.remove('held');return;}
   HEAD.classList.add('held');
   if(t){SIGN.hidden=true;LBL.hidden=false;
@@ -5051,7 +5056,7 @@ function lift(){const d=D,el=d.el,im=el.querySelector('img');el.classList.remove
   if(d.k==='ring'){hideCard();const f=run.rack[d.i],pw=pwOf(f).filter((k,j)=>j!==d.ringJ);d.srcEl=rackEl(d.i);d.srcSrc=d.srcEl.querySelector('img').src;d.srcEl.querySelector('img').src=counterPin(f.t,pw);}
   else hideCard();
   if(d.k==='pow')tipMark('pw:'+run.powOffers[d.i].t);
-  cacheSpots();holdOn(d);holdChips(d);drawOv();readout(null,heldName(d));
+  cacheSpots();holdOn(d);holdChips(d);chipNew();drawOv();readout(null,heldName(d));
   d.on=true;d.lift0=performance.now();T.lift=d.lift0;SND.pickUp();
   const step=()=>{if(!D||D!==d||!HELD)return;const k=still?1:Math.min(1,(performance.now()-d.lift0)/48),e=ease(k),f=follow(d.px,d.py);
     put(Math.round(d.rx+(f.x-d.rx)*e),Math.round(d.ry+(f.y-d.ry)*e));if(k<1)requestAnimationFrame(step);else d.lifted=true;};
@@ -5175,7 +5180,7 @@ function drop(d,tEnd){const sndUp=d.k==='pin'&&!!d.tgt&&d.tgt.kind==='spot'&&!!d
     OV.t=Object.assign({},t,{done:true});drawOv();const blink=t.gold&&t.verb==='Level up'&&!still;   // the ring stays two steps of 100 ms; a level up blinks its gold ring twice
     if(blink){setTimeout(()=>{if(OV.t)OV.t.show=false;drawOv();},50);setTimeout(()=>{if(OV.t)OV.t.show=true;drawOv();},100);setTimeout(()=>{if(OV.t)OV.t.show=false;drawOv();},150);}
     setTimeout(()=>{OV.t=null;if(L)drawOv();},200);
-    readout(null);});}
+    readout(null);tipsShop();});}
 // back home: no target, one that can't take it, too little cash, or a cancelled touch
 function back(d,tEnd,cancel){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;NOTE.back++;
   const dist=Math.hypot(d.rx-d.hx,d.ry-d.hy),ms=Math.max(120,Math.min(196,100+.3*dist));
@@ -5221,23 +5226,35 @@ function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p
   const b=old||box.appendChild(document.createElement('button'));b.type='button';b.className='rsell';b.innerHTML=`Sell <b>+$${sellVal(k)}</b>`;
   b.onclick=()=>{const i=d.i,sv=sellVal(k);if(shopSellPow(i,d.ringJ))return;SND.sell({value:sv});DUPE=null;RSEL=null;render();showCard({k:'rack',i},true);};}
 function hideCard(){RSEL=null;if(CARD.hidden&&!CARDK)return;CARD.hidden=true;CARDK=null;if(bsel){bsel=false;if(!SH.hidden)header();}}
-// ---------- first-time tips: the faint rings under the pins a power could go on, then a ghost ring from the dish to the first of them ----------
-let TIPT=[];
-function tipShow(){TIPT.forEach(clearTimeout);TIPT=[];if(SH.hidden||D)return;
-  const fa=FAINT(),cv=$('scLit'),q=cv.getContext('2d'),l=L,F=v=>Math.round(v/2),free=run.rack.map((it,i)=>pwOf(it).length<3?i:-1).filter(i=>i>=0);
-  TIPT.push(setTimeout(()=>{if(D||SH.hidden)return;free.forEach(i=>{const s=l.spots[i];ring1(q,F(s.x-l.fx),F(s.y-l.fy)-BO,fa.ring,false,PHW);});},300));
-  TIPT.push(setTimeout(()=>{if(D||SH.hidden)return;const o=(run.powOffers||[]).findIndex(o=>!o.bought),to=free[0];if(o<0||to==null)return;
-    const s=l.spots[to],ta=tokArt(run.powOffers[o].t),g=document.createElement('img');g.id='scGhost';g.className='scs';g.src=ta[0];g.width=ta[1];g.height=ta[2];g.style.width=ta[1]*2+'px';g.style.height=ta[2]*2+'px';g.alt='';BX.appendChild(g);
-    const x0=l.powX[o]-ta[1],y0=l.ringTop+(l.rh-ta[2]*2)/2,x1=s.x-ta[1],y1=s.y-48-ta[2],at=(x,y,op,off)=>Object.assign({transform:`translate(${Math.round(x)}px,${Math.round(y)}px)`,opacity:op},off==null?{}:{offset:off});
-    if(!g.animate||still){g.remove();return;}g.animate([at(x0,y0,0),at(x0,y0,.8,.15),at(x1,y1,.8,.75),at(x1,y1,0)],{duration:1500,easing:'ease-in-out',fill:'both'}).onfinish=()=>{g.remove();if(!D)drawLit();};},1100));}
+// ---------- first-time tips (Grown pins, 11 December): the line in the top bar, and a ghost pin dragged twice from where it stands onto the pin it teaches,
+// that pin wearing the chip a real drag would show, pulsing. t: {k, line, from:['pin',j] (j 5: the prize platform) or ['rack',i], to: a rack spot, chip:[class,text]} ----------
+let TIPT=[],TIPON=null;
+function tipOff(){TIPT.forEach(clearTimeout);TIPT=[];const gh=$('scGhost');if(gh)gh.remove();SH.querySelectorAll('.hchip.tipc').forEach(e=>e.remove());if(TIPON){TIPON=null;if(!D)readout(null);}}
+function tipFrom(t){const [k,j]=t.from;if(k==='rack'){const s=L.spots[j],it=run.rack[j];return s&&it?{src:rackPin(it),x:s.x-PW/2,y:s.y-PHT}:null;}
+  const o=run.pinOffers[j];if(!o)return null;if(j===5)return L.prizeX==null?null:{src:counterPin(o.t,[]),x:L.prizeX-PW/2,y:L.prizeTop+Math.round(PHT*PZS)-PHT};
+  return{src:counterPin(o.t,[]),x:L.pinX[j]-PW/2,y:L.pinTop};}
+function tipShow(t){tipOff();if(SH.hidden||D||!L||!t)return;TIPON=t;
+  HEAD.classList.add('held');LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=t.line;RO.className='tip';SIGN.style.fontSize='';
+  {let fs=15;while(fs>11&&(SIGN.scrollHeight>RO.clientHeight-2||SIGN.scrollWidth>RO.clientWidth))SIGN.style.fontSize=(fs-=.5)+'px';}   // a line too long for a narrow bar takes a smaller type (as fitLabel)
+  const play=()=>{if(D||SH.hidden||TIPON!==t)return;const a=tipFrom(t),s=L.spots[t.to],el=rackEl(t.to);if(!a||!s)return;
+    let ch=null;if(t.chip&&el){ch=document.createElement('i');ch.className='hchip tipc tipg '+t.chip[0];ch.textContent=t.chip[1];ch.setAttribute('aria-hidden','true');
+      ch.style.left=Math.round(parseFloat(el.style.left)+parseFloat(el.style.width)/2)+'px';ch.style.top=Math.round(parseFloat(el.style.top)+2)+'px';el.parentNode.appendChild(ch);}
+    const gh=document.createElement('img');gh.id='scGhost';gh.className='scs';gh.src=a.src;gh.width=PN[0];gh.height=PN[1];gh.style.width=PW+'px';gh.style.height=PHT+'px';gh.alt='';BX.appendChild(gh);
+    const x1=s.x-PW/2,y1=s.y-PHT-LIFT,at=(x,y,op,off)=>Object.assign({transform:`translate(${Math.round(x)}px,${Math.round(y)}px)`,opacity:op},off==null?{}:{offset:off});
+    const done=()=>{gh.remove();setTimeout(()=>{if(ch)ch.remove();},500);};
+    if(!gh.animate||still){gh.style.opacity='.8';gh.style.transform=`translate(${x1}px,${y1}px)`;TIPT.push(setTimeout(done,1600));return;}
+    gh.animate([at(a.x,a.y,0),at(a.x,a.y-LIFT,.8,.15),at(x1,y1,.8,.7),at(x1,y1,0)],{duration:1700,easing:'ease-in-out',fill:'both'}).onfinish=done;};
+  TIPT.push(setTimeout(play,500));TIPT.push(setTimeout(play,3200));}
+// the first time a real drag puts up each kind of chip (gold ↑, teal +, orange ⇄), those chips pulse
+function chipNew(){for(const c of ['lv','pr','rp']){const es=SH.querySelectorAll('.hchip.'+c+':not(.tipc)');if(!es.length||tipSeen('chip:'+c))continue;tipMark('chip:'+c);es.forEach(e=>e.classList.add('tipc'));}}
 // ---------- wiring ----------
 const above=()=>['log','rackSheet','labSheet','lenSheet','elsewhere'].some(id=>$(id)&&!$(id).hidden);
 document.addEventListener('pointerdown',e=>{if(SH.hidden||above())return;const el=e.target.closest('.pc');
   if(!el||!SH.contains(el)){if(!CARD.hidden&&!e.target.closest('#shopInfo')&&!e.target.closest('#shopResult button'))hideCard();return;}down(e);});
 addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
 SH.addEventListener('contextmenu',e=>e.preventDefault());
-$('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;SND.undo();DUPE=null;hideCard();render();});
-$('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();const why=shopReroll();if(why==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;SND.reroll();hideCard();DUPE=null;render(true);});
+$('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;SND.undo();DUPE=null;hideCard();render();tipsShop();});
+$('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();const why=shopReroll();if(why==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;SND.reroll();hideCard();DUPE=null;render(true);tipsShop();});
 $('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
   if(OPT.layout)run.seen.push('chose rack: '+LAYOUTS[run.nextLayout].name);if(!run.bought)run.seen.push('bought nothing');
   const nb=[TAPS.shop&&TAPS.shop+' card tap'+(TAPS.shop>1?'s':''),NOTE.back&&NOTE.back+' drag'+(NOTE.back>1?'s':'')+' back',NOTE.poor&&NOTE.poor+' not enough cash',NOTE.undo&&NOTE.undo+' undo'+(NOTE.undo>1?'s':'')].filter(Boolean);if(nb.length)run.seen.push('shop: '+nb.join(', '));   // one short line a shop (Josh, 8 December)
@@ -5246,7 +5263,7 @@ let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{i
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!SH.hidden&&L){fitTags();fitLabel($('shopNext').querySelector('.nx'));}});
 // the shop open or shut: the lane under it is hidden (and not drawn: loop), Undo and anything held go when it shuts
 new MutationObserver(()=>{const on=!SH.hidden;document.body.classList.toggle('shopping',on);if(on)return;
-  SHOPUNDO=null;DUPE=null;TIPT.forEach(clearTimeout);if(ANIM)ANIM.finish();if(D&&D.on){clearHeld();holdOff();clearChips();PVC=false;PV={};OV.t=null;OV.home=null;readout(null);}D=null;CARD.hidden=true;CARDK=null;}).observe(SH,{attributes:true,attributeFilter:['hidden']});
+  SHOPUNDO=null;DUPE=null;tipOff();if(ANIM)ANIM.finish();if(D&&D.on){clearHeld();holdOff();clearChips();PVC=false;PV={};OV.t=null;OV.home=null;readout(null);}D=null;CARD.hidden=true;CARDK=null;}).observe(SH,{attributes:true,attributeFilter:['hidden']});
 // showShop: open (or redraw) the shop for the run as it stands; it saves the run at 'shop'
 function show(){const was=SH.hidden;SH.hidden=false;document.body.classList.add('shopping');
   const key=run.n+':'+run.game;if(NOTE.key!==key){NOTE.key=key;NOTE.back=0;NOTE.poor=0;NOTE.undo=0;}
@@ -5262,7 +5279,7 @@ if(SFQ)window.__sf={get S(){return{cash:run.cash,rerolls:run.rerolls,moves:run.m
     metaAll:()=>{const m={};for(const k in PINS)m['pin:'+k]={cost:PINS[k].cost,name:PINS[k].name};for(const k in POWERS)m['pw:'+k]={cost:POWERS[k].cost,name:POWERS[k].name};
       for(const k in BALLOFFERS)m['ball:'+k]={cost:BALLOFFERS[k].cost,name:BALLOFFERS[k].name};for(const k in GEAR)m['gear:'+k]={cost:GEAR[k].cost,name:GEAR[k].name};return m;}}};
 // for the walkthrough, the tips and the tests: what is held, what card is open, the last drop's second copy, places on screen (box px + the box's origin)
-return{show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,flush:()=>{},
+return{show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,tipOff,tip:()=>TIPON,flush:()=>{},
   held:()=>D&&D.on?{k:D.k,i:D.i,o:offerOf(D)}:null,card:()=>CARDK,dupe:()=>DUPE,clearDupe:()=>{DUPE=null;},
   at:(k,i,j0)=>{if(!L)return null;org();const r=(x,y,w,h)=>({l:x+OX,t:y+OY,w,h});
     if(k==='dish')return r(L.dish.x,L.dish.y,L.dish.w,L.pnameB-L.dish.y);/* the dish and the powers' names under it (review: the walkthrough's frame ran through the names) */if(k==='pins')return r(L.rx0,L.pinTop-24,5*L.PC+12,PHT+24+20);if(k==='deck')return r(L.deck.x,L.deck.y,L.deck.w,L.deck.h);
@@ -5366,7 +5383,7 @@ function showRack(){const m=$('rackMsg');$('rackCash').textContent='$'+run.cash;
   pe.querySelectorAll('.pwchip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;rpw=rpw===k?null:k;rsel=null;rgsel=null;showRack();}));
   drawGear($('rackGear'),k=>{rgsel=rgsel===k?null:k;rsel=null;rpw=null;showRack();},rgsel,true);
   m.className='strip'+(rsel===null&&!rgsel&&!rpw?' tally':'');
-  $('rackSheet').classList.toggle('reading',rsel!==null);m.innerHTML=rsel!==null?pinInfo(rsel):rgsel?gearInfo(rgsel):rpw?powInfo(rpw):'<span>Pins double each frame</span><span><i>Strike</i>'+(STRK2?'pins count twice':STRKD?'pins come back doubled':'pins come back worth 2')+'</span>';}
+  $('rackSheet').classList.toggle('reading',rsel!==null);m.innerHTML=rsel!==null?pinInfo(rsel):rgsel?gearInfo(rgsel):rpw?powInfo(rpw):'<span>Pins double each frame</span><span><i>Strike</i>'+(STRK2?'counts twice':STRKD?'back doubled':'back worth 2')+'</span>';}   // 11 December: shorter, so the Strike label shows at 360 wide too
 function openBuild(){allBtn();rsel=null;rgsel=null;rpw=null;newAsk=false;$('rackNew').textContent='New run';tipsAsk=false;$('rackTips').textContent='Tips again';$('rackTips').classList.remove('ask');$('rackTips').hidden=TIPS.off;showRack();}
 $('rackBtn').addEventListener('click',openBuild);
 $('rackClose').addEventListener('click',()=>$('rackSheet').hidden=true);
@@ -6884,7 +6901,9 @@ const TOPT={rings:TQ.get('rings')==='on'};if(TQ.get('toast')!=='high')document.b
 const TIPS={seen:{},shops:0,off:false},TIPN={};let TIPLOG=[],TIP=null,tipKey='',TIPHOLD=false,SHOPTIP=null;
 (function tipsLoad(){const q=TQ.get('tips');let d=null;try{d=JSON.parse(LSX.getItem(TIPS_KEY)||'null');}catch(e){}
   if(d&&d.seen)TIPS.seen=d.seen;if(d&&d.shops)TIPS.shops=d.shops;
-  TIPS.off=true;   // Grown pins: tips are off (they teach the power dish and Mult)
+  // Grown pins (11 December): the tips are rewritten for growth and the shop's drags (docs/design/grown/tutorial.md) and on; ?tips=off skips them,
+  // ?tips=reset plays them again (as Tips again in Your build does). Under jsdom or a driven browser (the bots, the tests' whole runs) they are off unless ?tips=on.
+  TIPS.off=q==='off'||(!TUT&&q!=='on'&&q!=='reset'&&(/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true));
   if(q==='reset'||(TUT&&TQ.get('new')==='1')){TIPS.seen={};TIPS.shops=0;tipsSave();}})();
 function tipsSave(){if(TIPS.off)return;try{LSX.setItem(TIPS_KEY,JSON.stringify({seen:TIPS.seen,shops:TIPS.shops}));}catch(e){}}
 function tipSeen(k){return TIPS.off||!!TIPS.seen[k];}
@@ -6896,7 +6915,7 @@ const sheetUp=()=>['win','shop','rackSheet','menuSheet','log','intro','over'].so
 // o.slow slows the advance animation, o.aim ends it when the board is back to aiming, o.dur ends it on its own (0: never; the throw ends it).
 function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
   TIP=Object.assign({k,t:0,dur:2},o);tipKey=ballKey();tipMark(k);if(TIP.start)TIP.start();tipLine(TIP.line);return true;}
-function tipLine(s){const el=$('tipLine');el.textContent=s||'';el.hidden=!s;el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
+function tipLine(s){const el=$('tipLine');el.textContent=s||'';el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w)el.style.maxWidth=Math.round(w-8)+'px';}   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
 function tipEnd(){if(!TIP)return;const T=TIP;TIP=null;tipLine('');if(T.end)T.end();}
 function tipTick(dt){if(!TIP)return;if(g.mode==='roll'||g.mode==='settle'){tipEnd();return;}if(sheetUp())return;TIP.t+=dt;if(TIP.tick)TIP.tick(TIP.t);if(TIP.dur&&TIP.t>=TIP.dur)tipEnd();}
 // (a touch no longer ends a lane tip: the line stays until the throw, 5 December tour pass. It sits over the back wall and takes no taps)
@@ -6906,11 +6925,32 @@ const ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 // where a cost flies to: the score panel on the back wall (the top view has none: the top right corner)
 function scoreSpot(o,cm){const R=(lookOf(o)||o).dispR;return cm.id==='lane'&&R?{X:R[0]+R[2]/2,Y:R[1]+R[3]/2}:{X:LW-24,Y:10};}
 
-// --- moments after a ball: first advance, first break-through, each power's first effect ---
+// --- moments after a ball: the first strike, the first advance, the first break-through, each piece's first effect ---
+// Grown pins (11 December): the words are growth's, never Mult's; every line is in TIPW so grown-tips-test can check them all
+const TIPW={
+  controls:'Drag a handle, then tap READY.',
+  needle:'Tap THROW while the needle is in the green.',
+  advance:'Pins left standing advance and double.',
+  worth:'Knock a pin down to score the number over it.',
+  redline:'A pin that crosses the red line costs its worth.',
+  strikeShow:STRK2?'A strike counts every pin twice.':STRKD?'A strike brings every pin back worth double.':'A strike brings every pin back worth 2.',
+  strikeTell:STRK2?'All pins down is a strike: each counts twice.':STRKD?'All pins down is a strike: they come back worth double.':'All pins down is a strike: they come back worth 2.',
+  grow3:'Growth 3: this pin triples each frame it stands.',
+  growN:'Growth N: this pin grows ×N each frame it stands.',
+  cap:'Pins stop growing at '+ADV.CAP+'.',
+  onlane:'Tap a pin to see what it does.',
+  // the shop: one a visit, when its verb first applies (shopTipPick)
+  'sh:buy':'Drag a pin onto yours to buy it.',
+  'sh:level':'Same type on yours: it levels up.',
+  'sh:pair':'A new type on yours makes a pair.',
+  'sh:replace':'Dropped on a pair, it replaces both.',
+  'sh:merge':'Merge two of your own pins, free.',
+  'sh:prize':'Your prize: drag it onto a pin.'};
 function tipsResolve(fell,left,st,r){if(TIPS.off)return;
-  if(r&&r.strike&&!TIPS.seen.strike){TIPS.seen.strike=1;tipsSave();}   // a player who has already struck has seen what a strike is: the strike line never comes after one
   const now=p=>st.kept.find(q=>q.item===p.item),was=p=>left.find(q=>q.item===p.item);
-  if(st.kept.length&&moment('advance',{slow:3,dur:0,aim:1,line:'Standing pins advance and double in value.',
+  // the first strike, shown as it happens: the pins coming back wear ×2 (?strike=twice: the line only, the ball's score shows the doubling)
+  if(r&&r.strike&&moment('strike',{slow:2,dur:0,aim:1,line:TIPW.strikeShow,draw:STRK2?null:drawTipStrike}))return;
+  if(st.kept.length&&moment('advance',{slow:3,dur:0,aim:1,line:TIPW.advance,
     start(){for(const p of st.kept){const o=was(p);if(o)p.v0=o.v;}},
     tick(){const S=g.step;if(!S)return;const u=S.t/.35;for(const p of S.pins)if(p.v0!==undefined)p.show=u<.6?p.v0:undefined;},
     end(){for(const p of g.pins){delete p.show;delete p.v0;}},draw:drawTipAdvance}))return;
@@ -6919,7 +6959,6 @@ function tipsResolve(fell,left,st,r){if(TIPS.off)return;
     start(){$('tot').classList.add('tipneg');},end(){$('tot').classList.remove('tipneg');}}))return;
   // each piece's first effect: the lane effects (fxRoll, fxScore, fxAdvance) show it this time as every time; the moment only records that it has been seen
   // (fx:<piece> in the Results log) and keeps this ball to one moment. g.fxBall: the kinds shown on this ball
-  if(false&&moment('mult',{dur:0,line:'Mult bonuses stack. Last frame you had Mult\u00a0'+r.m+'.'}))return;   // the first ball where two or more things add to Mult (8 December: the card no longer lists them; since Tally on the lane each pops over its source) (in the tour too: the shop's fit step no longer says the sum)
   {const k=(g.fxBall||[]).find(k=>!tipSeen('fx:'+k));if(k)moment('fx:'+k,{dur:.6});}}
 function drawTipAdvance(o,cm){const S=g.step;if(!S)return;const u=S.t/.35,lane=cm.id==='lane';
   for(const p of S.pins){const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y),ty=lane?Y-24:Y-19;
@@ -6928,27 +6967,39 @@ function drawTipAdvance(o,cm){const S=g.step;if(!S)return;const u=S.t/.35,lane=c
 function drawTipBroke(o,cm){const S=g.step;if(!S)return;const T=TIP,ps=T.pins,lane=cm.id==='lane',u=clamp((S.t-.2)/.45,0,1);if(u<=0)return;
   const x=ps.reduce((a,p)=>a+p.x,0)/ps.length,a=cm.proj(x,LINEY()),to=scoreSpot(o,cm),e=ease(u),X=a.X+(to.X-a.X)*e,Y=a.Y-12+(to.Y-(a.Y-12))*e;
   c.globalAlpha=u>.85?(1-u)/.15:1;tipTxt('-'+T.cost,X,Y-(lane?5:3),'#ff6a52','#5a0e06',2);c.globalAlpha=1;}
-// --- moment at aim: front row warning (a ghost of the pin slides past the red line; its value flies off the score), twice ---
-function tipsAim(){if(TIP&&TIP.aim)tipEnd();if(TIPS.off||!tipSeen('advance'))return;
-  const front=g.pins.filter(p=>p.k===LK()&&!p.stand&&!p.broke).sort((a,b)=>b.v-a.v);
-  if(front.length&&moment('redline',{dur:0,pin:front[0],line:'A pin that crosses the red line costs points equal to its value.',draw:drawTipRed}))return;
-  if(g.frame>=2&&moment('strike',{dur:0,line:strikeTip()}))return;
-  if(!coachOn()&&growPlain()&&g.pins.some(p=>!p.down&&!p.broke&&growthOf(p,g.pins)>2)&&moment('growth',{dur:0,line:'Growth\u00a03 means a pin triples each frame. Growth\u00a04 means 4 times.'}))return;
-  if(g.frame>=1)tipsOnLane();}   // "Tap a pin" in game 1: three of five new players had found it on their own before it came in game 2   // two of five new players never learned what a strike is worth
+// the first strike: \u00d72 over each pin as it comes back (the plain worth 2, a Head start 8...)
+function drawTipStrike(o,cm){const S=g.step;if(!S)return;const u=S.t/.35,lane=cm.id==='lane';if(u<.5)return;c.globalAlpha=clamp((u-.5)/.25,0,1);
+  for(const p of S.pins){if(!p.fresh||(p.alpha||0)<=.3)continue;const q=cm.proj(p.x,p.y);tipTxt('x2',Math.round(q.X),Math.round(q.Y)-(lane?32:27),'#ffd866','#6a3a08');}c.globalAlpha=1;}
+// a pulsing ring at the foot of each pin in ps (the worth tip's biggest pins, the growth tip's pin, the cap tip's pin)
+function drawTipRings(ps){return(o,cm,t)=>{if(Math.floor(t*4)%2)return;const lane=cm.id==='lane';
+  for(const p of ps){if(p.down||p.broke||!g.pins.includes(p))continue;const q=cm.proj(p.x,p.y);ringPx(c,Math.round(q.X),Math.round(q.Y)+(lane?1:3),lane?8:7,lane?3:6,'#ffd866');}};}
+// --- moments at aim, one a ball, most urgent first: the red line (a ghost of the front pin slides past it; its worth flies off the score), what a pin's
+// number is, a strike (told, if none has shown it by ball 4), a pin whose Growth is above 2, a pin at the limit, and a pin with a rule to tap ---
+function tipsAim(){if(TIP&&TIP.aim)tipEnd();if(TIPS.off)return;
+  const up=g.pins.filter(p=>!p.down&&!p.broke),front=up.filter(p=>p.k===LK()&&!p.stand).sort((a,b)=>b.v-a.v);
+  if(front.length&&moment('redline',{dur:0,pin:front[0],line:TIPW.redline,draw:drawTipRed}))return;
+  const big=up.filter(p=>p.v>1).sort((a,b)=>b.v-a.v).slice(0,3);
+  if(big.length&&moment('worth',{dur:0,line:TIPW.worth,draw:drawTipRings(big)}))return;
+  if(g.frame>=3&&moment('strike',{dur:0,line:TIPW.strikeTell}))return;
+  {const q=growPin();if(q&&moment('growth',{dur:0,line:(q.n===3?TIPW.grow3:TIPW.growN.replace(/N/g,q.n)),draw:drawTipRings([q.p])}))return;}
+  {const p=up.find(p=>!rulesOf(p.item).length&&p.v===ADV.CAP);if(p&&moment('cap',{dur:0,line:TIPW.cap,draw:drawTipRings([p])}))return;}
+  if(up.some(p=>rulesOf(p.item).length))tipsOnLane();}
 function drawTipRed(o,cm,t){const p=TIP.pin,u=(t%1.6)/1.6,ly=LINEY(),lane=cm.id==='lane';
   if(Math.floor(t*5)%2===0)for(let x=G.L;x<=G.R;x+=6){const a=cm.proj(x,ly),b=cm.proj(Math.min(G.R,x+4),ly);plotLine(c,Math.round(a.X),Math.round(a.Y)-1,Math.round(b.X),Math.round(b.Y)-1,'#ff6a52');plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,'#ff6a52');}
   const ga=ease(u/.5),gy=p.y+ADV.STEP*ga,q=cm.proj(p.x,gy);
   if(u<.7){c.globalAlpha=.45*(u<.5?1:(.7-u)/.2);drawPinUp(o,cm,pinKey(o,p.kind,p.item),Math.round(q.X),Math.round(q.Y));c.globalAlpha=1;}
   if(u>.45){const b=clamp((u-.45)/.45,0,1),a=cm.proj(p.x,ly),to=scoreSpot(o,cm),e=ease(b),X=a.X+(to.X-a.X)*e,Y=a.Y-10+(to.Y-(a.Y-10))*e;
     c.globalAlpha=b>.85?(1-b)/.15:1;tipTxt('-'+p.v,X,Y-(lane?4:2),'#ff6a52','#5a0e06',2);c.globalAlpha=1;}}
-// --- moments as a game opens: the level's boss badge pulses the first time each boss is ahead; the first game with powers shows them on the lane ---
+// --- moments as a game opens: the run's first ball says how to throw (the lane's AIM, BEND and START labels show the handles until the first throw);
+// the level's boss badge pulses the first time each boss is ahead; the first game with a pin that has a rule rings it on the lane ---
 function tipsGame(){if(TIPS.off||TIPHOLD)return;tipEnd();tipKey='';if(BOSS)return;   // the boss game waits for its intro card to close
+  if(run.game===0&&!g.frame&&!g.frames[0].balls.length&&moment('controls',{dur:0,line:TIPW.controls,
+    tick(){const l=g.ready?TIPW.needle:TIPW.controls;if($('tipLine').textContent!==l)tipLine(l);}}))return;   // the line turns to the needle once READY is tapped; the throw ends it
   const k=lvlBoss(run.game);if(moment('boss:'+k,{dur:2.4,start(){const b=$('bossBtn');b.classList.remove('tip');void b.offsetWidth;b.classList.add('tip');},end(){$('bossBtn').classList.remove('tip');}}))return;
-  if(run.rack.some(it=>pwOf(it).length))tipsOnLane();}   // at a game's start only once there are powers to look at; otherwise it comes on a later ball (tipsAim)
-function tipsOnLane(){moment('onlane',{dur:0,line:'Tap a pin to see what it does.',draw:drawTipOnLane});}
-function drawTipOnLane(o,cm,t){const lane=cm.id==='lane',on=Math.floor(t*4)%2===0,any=g.pins.some(p=>!p.down&&pwOf(p.item).length);   // the pins with powers, or every standing pin when none has one
-  for(const p of g.pins){const pw=pwOf(p.item);if((any&&!pw.length)||p.down)continue;const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y);
-    if(on)ringPx(c,X,Y+(lane?1:3),lane?8:7,lane?3:6,pw.length?POWERS[pw[0]].c[0]:o.handle);if(pw.length)c.drawImage(bandCanvas(pw[0]),X-6,Y-(lane?(p.v>1?33:27):(p.v>1?27:21)));}}
+  if(run.rack.some(it=>rulesOf(it).length))tipsOnLane();}   // at a game's start once there are pins with rules to look at; otherwise it comes on a later ball (tipsAim)
+function tipsOnLane(){if(!g.pins.some(p=>!p.down&&rulesOf(p.item).length))return false;return moment('onlane',{dur:0,line:TIPW.onlane,draw:drawTipOnLane});}
+function drawTipOnLane(o,cm,t){const lane=cm.id==='lane';if(Math.floor(t*4)%2)return;   // the pins with a rule, each ringed in the handles' colour
+  for(const p of g.pins){if(p.down||!rulesOf(p.item).length)continue;const q=cm.proj(p.x,p.y);ringPx(c,Math.round(q.X),Math.round(q.Y)+(lane?1:3),lane?8:7,lane?3:6,o.handle);}}
 // --- the boss game's first ball, the first time each boss is met: its effect played on the real lane ---
 const BOSSGO={
   short:{draw(o,cm,t){const gy=ADV.BACKY+ADV.LASTK*ADV.STEP+30,ly=LINEY(),y=gy+(ly-gy)*ease((t%1.1)/.6);
@@ -6974,10 +7025,22 @@ function tipsChanged(i){if(TOPT.rings){(run.changed=run.changed||[]).includes(i)
 // --- the win card: the first early finish lands the ball coins slowly, a +$1 rising off each (drawn by showWin) ---
 function tipsWin(){const p=run.pay;if(TIPS.off||tipSeen('early')||!p||!p.extra)return false;tipMark('early');return true;}
 
-// --- the shop (the counter, 8 December): the first one lights the faint rings under the pins a power can go on, then a ring travels from the dish to the first of them ---
-function tipsShop(){if(TIPS.off||tipSeen('shop'))return;tipMark('shop');if(coachOn())return;   // the walkthrough teaches the first shop itself, with the bosses left in view
-  SHOPTIP='shop';showShop();COUNTER.tips();}
-$('shop').addEventListener('pointerdown',()=>{FULL=null;SHOPTIP=null;},true);
+// --- the shop (Grown pins, 11 December): each of the shop's verbs is taught once, the first visit it applies to: one short line in the top bar and a ghost
+// of the pin dragged onto the pin it would change, that pin wearing the chip a real drag would show (gold ↑L2, teal +, orange ⇄), pulsing. One tip a visit,
+// looked for when the shop opens and again after each drop, reroll or undo (buying a pin can make a pair possible). The line goes at the first touch.
+// Order: a claw prize waiting on its platform; buy onto a plain pin; level up (same type); pair (a new type on a one-rule pin); merge two of your own (free); replace a pair.
+let SHOPTIPV='';   // the visit (run and game) that has had its tip
+const tipChip=(o,it)=>{const v=pairVerdict(o.t,it);return v.gold?['lv','↑L'+Math.min(3,lvOf(it,o.t)+(o.lv||1))]:v.teal?['pr','+']:v.verb==='Replace pair'?['rp','⇄']:null;};
+function shopTipPick(){if(!run||!run.pinOffers)return null;const O=run.pinOffers,R=run.rack,ix=f=>R.findIndex(f);
+  const pin=(k,o,j,f)=>{if(tipSeen(k)||!o||o.bought||brkO(o)||!o.prize&&o.cost>run.cash)return null;const i=ix(it=>f(pairVerdict(o.t,it),it));return i<0?null:{k,line:TIPW[k],from:['pin',j],to:i,chip:tipChip(o,R[i])};};
+  {const o=O[5];if(o&&o.prize){const t=pin('sh:prize',o,5,v=>v.gold)||pin('sh:prize',o,5,v=>v.teal)||pin('sh:prize',o,5,v=>v.verb==='Buy');if(t)return t;}}
+  const each=(k,f)=>{for(let j=0;j<5;j++){const t=pin(k,O[j],j,f);if(t)return t;}return null;};
+  const t=each('sh:buy',v=>v.verb==='Buy')||each('sh:level',v=>!!v.gold)||each('sh:pair',v=>!!v.teal);if(t)return t;
+  if(RACKPAIR&&!tipSeen('sh:merge'))for(let a=0;a<R.length;a++)for(let b=0;b<R.length;b++){const m=a!==b&&rackMerge(a,b);if(m)return{k:'sh:merge',line:TIPW['sh:merge'],from:['rack',a],to:b,chip:m.verb==='Pair'?['pr','+']:['lv','↑L'+m.to]};}
+  return each('sh:replace',v=>v.verb==='Replace pair');}
+function tipsShop(){if(TIPS.off||!run||$('shop').hidden||COUNTER.held())return;const v=run.n+':'+run.game;if(SHOPTIPV===v)return;
+  const t=shopTipPick();if(!t)return;SHOPTIPV=v;tipMark(t.k);COUNTER.tips(t);}
+$('shop').addEventListener('pointerdown',()=>{FULL=null;SHOPTIP=null;COUNTER.tipOff();},true);
 // a power this player has never held carries a dot on its ring in the dish (COUNTER); holding it or opening its card marks it seen
 // ---------- progress from run to run (advten-progress), kept apart from the run save (advten-save) and the tips (advten-tips) ----------
 // A first run sees a small starter shop; pieces open in a fixed order, two pips each. Pips: meeting a boss the first time 1, beating it the first time 1,
@@ -7050,7 +7113,7 @@ $('rackAll').addEventListener('click',labSheet);
 // --- Tips again, in the Your build sheet: a second tap confirms; every moment (and the first-shop gating) plays again ---
 let tipsAsk=false;
 $('rackTips').addEventListener('click',e=>{const b=e.currentTarget;if(!tipsAsk){tipsAsk=true;b.textContent='Replay all tips?';b.classList.add('ask');return;}
-  tipsAsk=false;b.classList.remove('ask');b.textContent='Tips again';TIPS.seen={};TIPS.shops=0;tipsSave();TIPLOG.push('tips-again');tipEnd();tipKey='';$('rackSheet').hidden=true;});
+  tipsAsk=false;b.classList.remove('ask');b.textContent='Tips again';TIPS.seen={};TIPS.shops=0;tipsSave();TIPLOG.push('tips-again');tipEnd();tipKey='';SHOPTIPV='';$('rackSheet').hidden=true;tipsShop();});
 // ---------- save state: the run is kept at the start of each ball, on the win card and in the shop; opening the page picks it up there ----------
 const KITQ=new URLSearchParams(location.search).get('kit'),KIT=KITS[KITQ]?KITQ:null;
 const SAVE=KIT?'advten-kit-save':LENQ>4?'advten-len'+LENQ+'-save':'advten-save';   // Pair lab: stored as advten-pair-save, advten-pair-kit-save, advten-pair-len6-save (LSX)
@@ -7092,7 +7155,10 @@ function coachOn(){return!!CO&&!CO.over;}
 function coachSave(){try{LSX.setItem(COACH_KEY,JSON.stringify({i:CO.i,over:CO.over,log:CO.log,fresh:CO.fresh||0}));}catch(e){}}
 // It also runs, once, for a first-time player who opens the game (no progress, no saved run, no tip ever seen): their real first run is the coached one,
 // on the same fixed run, and it counts toward progress. ?coach=on forces that (tests); ?tips=on, a build attempt or a driven browser never get it unasked.
-function coachLoad(){if(COACHQ==='off'||TIPS.off||KIT||PINSQ)return;let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(COACH_KEY)||'null');}catch(e){}
+// Grown pins (11 December): no walkthrough here, with or without ?tutorial=1 or ?coach=on. Its steps teach the Mult game's first run; the first-time
+// tips (TIPW) teach this lab's, one line at a time and never in the way of a throw (docs/design/grown/tutorial.md). Its lines below are rewritten without Mult or powers.
+const COACHGROWN=true;
+function coachLoad(){if(COACHGROWN||COACHQ==='off'||TIPS.off||KIT||PINSQ)return;let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(COACH_KEY)||'null');}catch(e){}
   if(!TUT&&!d){let fresh=COACHQ==='on';try{fresh=fresh||TQ.get('tips')===null&&!LSX.getItem('advten-progress')&&!LSX.getItem(SAVE)&&!Object.keys(TIPS.seen).length;}catch(e){}if(!fresh)return;}
   CO={i:d&&d.i||0,over:!!(d&&d.over),log:d&&d.log||[],fresh:d&&d.fresh||0,shown:null,fl:null,t0:0,away:0};document.body.classList.toggle('coaching',!CO.over);coachSave();}
 // where a thing is on screen: an element (by id or node), or a spot on the lane canvas (canvas pixels, with a radius) or the whole lane
@@ -7113,51 +7179,41 @@ function lineR(){const cm=CAM[T.cam],a=cm.proj(60,LINEY()),b=cm.proj(300,LINEY()
 const ONEOF={pin:['huddle','crown','crowd','peg','king','echo','encore','ringer','sleeper','trophy','grudge','pennant','burner','fuse','gutter','target','landslide','fading'],pow:['spark','shield','bomb','rent','tap']},
   MULTPIN=['huddle','peg','sleeper','trophy','pennant','burner','target','landslide','fading'],MULTPOW=['spark','shield','tap'];
 const COACHV={
-  // The tour language pass (5 December, docs/design/tutorial/tour-language-pass.md): one idea a box, plain words, and four shared Mult sentences
-  // (a ball scores its points times its Mult; Mult starts at 1, a strike adds 1; on ball 1 a strike adds 2 more; every +Mult adds on)
-  // Tour round 4 (5 December, late; docs/design/tutorial/tour-round4.md): the first-ball strike in the same Mult words everywhere: a strike is Mult +1;
-  // on a game's first ball, +3 instead: Mult 4 (the goal, the strike step, the card step, ball 1's box card, How a ball scores and the strike lane tip)
-  goal:'Score T in B frames to win.\nA strike (every pin down) on frame 1 scores N times the points.',   // 8 December: no "Mult" before the card step teaches it (rated 3 by a new player)   // two ideas, a line each (the X×4 box is lit with the goal)
-  advance:'Pins left standing advance a row and double in value.',   // shown at aim, once the advance has played and the pins are still
-  rednum:'This pin crosses the red line next frame. Knock it down, or lose points equal to its value.',   // lit on that pin only
-  rednum2:'These pins cross the red line next frame. Knock them down, or lose points equal to their value.',   // two or more: lit on each
-  peekclose:'A pin holds up to three powers. Tap the lane to close.',
-  strikeX:'That X is a strike. Every pin went down, so it scored double (added 1 to your Mult).',
-  strike1:'That X is a strike on your first frame. It scored '+(ADV.STRIKEX+TUNE.freshX)+' times the points (added '+(ADV.STRIKEX+TUNE.freshX-1)+' to your Mult).',   // "That ball scored" ran to 21 words (the cap is 20),
-  strikeN:'That X is a strike. Its Mult was N, so the ball scored N times the points.',
-  cardS:'Each ball scores points times Mult. Mult starts at 1. Strikes add 1, or 3 on frame 1.',   // with a ghost tap on the card's corner (it opens How a ball scores)
-  cardSX:'A ball scores its points times Mult. Mult starts at 1, and this strike added 1.',
-  cardN:'Each ball scores points times Mult. Anything that adds Mult flashes on the lane.',   // 6 December: Tally on the lane (the card has no list)
+  // Grown pins (11 December): the walkthrough is off here (COACHGROWN); its lines are kept in growth's words, no Mult and no powers, so nothing on this page teaches them
+  goal:'Score T in B frames to win.',
+  advance:'Pins left standing advance a row and double.',
+  rednum:'This pin crosses the red line next frame. Knock it down, or lose its worth.',
+  rednum2:'These pins cross the red line next frame. Knock them down, or lose their worth.',
+  peekclose:'Tap the lane to close.',
+  strikeX:TIPW.strikeShow,strike1:TIPW.strikeShow,strikeN:TIPW.strikeShow,
+  cardS:'A ball scores the worth of the pins it knocks down.',
+  cardSX:'A ball scores the worth of the pins it knocks down.',
+  cardN:'A ball scores the worth of the pins it knocks down, plus what pins add.',
   track:'Your run is G games. Lose one and the run ends.',
-  pows:'Drag a power onto one of your pins.',   // the counter (8 December): one drag step; the drop buys it
-  fit:'Tap the pin it goes on to buy it.',   // (the old second step, no longer shown)   // the Mult sum waits for the ball where two +Mult add on (the mult lane tip)
-  pins:'Drop a new pin on one of yours to replace it. Powers stay.',
+  pows:TIPW['sh:buy'],
+  fit:'Drop it on one of your pins.',
+  pins:'Drop a new pin on one of yours to replace it.',
   cond:'There’s a twist this game. Tap to see it again.',
   bosses:'The run’s NUM bosses. Tap one to see its rule.',
   claw:'A free prize. Tap one, then Grab.',
   over:'Start a new run from here.',
-  overOn:'Start a new run. The tour picks up where it left off.',   // 8 December: a tour lost before its first shop goes on into the next run
-  harvest:'Pins left standing grow. Knock the big ones down before they reach the red line.',   // 8 December: how a game is won (4 of 5 new players lost game 1)
-  pace:'You need about N a frame from here. Go for the biggest numbers.',   // shown once, in game 1, when behind
+  overOn:'Start a new run. The tour picks up where it left off.',
+  harvest:'Pins left standing grow. Knock the big ones down before they reach the red line.',
+  pace:'You need about N a frame from here. Go for the biggest numbers.',
   end:'That’s the tour. Tap anything to find out more.',
-  fresh:'A strike on this frame makes Mult N.',   // ball 1's box, tapped (9 December: no PARTS; freshLine's sum still picks freshN when the box shows another Mult)
-  freshN:'A strike on frame 1 makes Mult N.',
-  grow3:'This pin triples each frame it’s left standing (Growth 3).',
-  growN:'This pin is worth N times as much each frame it’s left standing (Growth N).',
-  dupePow:'NAME on two pins won’t both count. Put both on one pin to make it stronger.',
+  fresh:TIPW.strikeTell,freshN:TIPW.strikeTell,
+  grow3:TIPW.grow3,growN:TIPW.growN,
+  dupePow:'Only your best NAME counts each frame.',
   dupePin:'Only your best NAME counts each frame.',
-  dupePinLv:'Two NAMEs won’t both count. Drop this on yours to level it up.'};
+  dupePinLv:'Only your best NAME counts each frame.'};
 for(const k in COACHV)COACHV[k]=COACHV[k].replace(/(\+\d+|Growth|Mult|ball|frame) (?=[\dMN])/g,'$1\u00a0').replace(/ (?=×[\dN])/g,'\u00a0');   // and “make ×3” keeps its ×3   // “+1 Mult”, “Growth 2”, “Mult 6” never break across lines
 const firstX=()=>g.frames.findIndex(f=>f.marks[0]==='X'),boxR=i=>{const c=$('board').children[i];return c?elR(c):null;},   // the game's first strike so far (-1: none), a ball's box
   freshBox=()=>document.querySelector('#board .cell.fresh'),freshN=()=>{const b=freshBox(),m=b&&/×(\d+)/.exec(b.dataset.x||'');return m?+m[1]:4;},
   lastF=()=>g.frames.filter(f=>f.balls.length).pop(),lastI=()=>g.frames.reduce((a,f,i)=>f.balls.length?i:a,-1);
 const growPlain=()=>!(BOSS&&BOSS.cold)&&!(cond()==='warm'&&ballNo()<=3)&&!(run.gear&&run.gear.hothouse);   // no game rule or gear bends Growth on the coming advance (Cold lane, Warm start's balls, Hothouse), so a pin's own Growth is the one it grows by
 // what ball 1's box adds up to (its card, tapped; was game 2's first-ball step): +1 Mult, +2 Mult for ball 1, and Lane bell's or Strike night's +1 if they are on (Harvest bell: no +1)
-function freshLine(){const h=run.gear&&run.gear.harvest,b=run.gear&&run.gear.bell,tw=cond()==='strike',n=freshN(),k=h?0:ADV.STRIKEX-1,
-  parts=[k?'Mult\u00a0+'+(k+TUNE.freshX)+' instead of +'+k:'Mult\u00a0+'+TUNE.freshX+' for frame\u00a01'].concat(b?['+1 for Lane bell']:[],tw?['+1 for the twist']:[]);   // round 4: the same Mult words as the goal and the strike step
-  if(n!==1+k+TUNE.freshX+(b?1:0)+(tw?1:0))return COACHV.freshN.replace('N',n);
-  const l=COACHV.fresh.replace('PARTS',parts.join(', ')).replace('N',n);return l.split(/\s+/).length<=20?l:COACHV.freshN.replace('N',n);}
-const goalLine=()=>{const n=freshBox()?freshN():0,l=COACHV.goal.replace('T',run.target).replace('B',ballsLeftMax()).replace('N',n);return n?l:l.slice(0,l.indexOf('\n'));};   // no X×4 box (a Harvest bell game): the first line only
+function freshLine(){return COACHV.fresh;}   // Grown pins: no Mult parts to add up
+const goalLine=()=>{const n=freshBox()?freshN():0,l=COACHV.goal.replace('T',run.target).replace('B',ballsLeftMax()).replace('N',n);return l.split('\n')[0];};   // no X×4 box (a Harvest bell game): the first line only
 const unionR=(a,b)=>a&&b?{l:Math.min(a.l,b.l),t:Math.min(a.t,b.t),w:Math.max(a.l+a.w,b.l+b.w)-Math.min(a.l,b.l),h:Math.max(a.t+a.h,b.t+b.h)-Math.min(a.t,b.t)}:a||b;
 const pinSpot=p=>{const s=CAM[T.cam].proj(p.x,p.y);return laneR(s.X,s.Y-10,9,15);};   // a pin and the number over it
 const redPins=()=>coachStanding().filter(p=>(p.k===LK()||p.stand)&&p.v>1).sort((a,b)=>b.v-a.v),redPin=()=>redPins()[0];   // red numbers: pins that cross next ball (drawn red when they show a number), most valuable first
@@ -7176,9 +7232,9 @@ function dupeOf(o){if(!o||!ONEOF[o.kind]||!ONEOF[o.kind].includes(o.t))return fa
 const multKeys=it=>(MULTPIN.includes(it.t)?['pin:'+it.t]:[]).concat(pwOf(it).filter(k=>MULTPOW.includes(k)).map(k=>'pow:'+k));
 function multNew(o){if(!o||!(o.kind==='pin'?MULTPIN:o.kind==='pow'?MULTPOW:[]).includes(o.t))return false;const k=o.kind+':'+o.t;return run.rack.some(it=>multKeys(it).some(x=>x!==k));}   // a +Mult piece while you own a different one
 // the strike lane tip, for players who skip the tour (it used to say +3 Mult on ball 1: it is +2 more)
-const strikeTip=()=>{const x=ADV.STRIKEX,n=x+TUNE.freshX;return`A strike (every pin down) adds ${x-1} to Mult. On a game’s first frame it adds ${n-1}, for Mult\u00a0${n}.`;};   // round 4: the same Mult words as the tour
+const strikeTip=()=>TIPW.strikeTell;   // Grown pins: the strike in growth's words (it was Mult's)
 const pin1=nm=>/ pin$/.test(nm)?nm:nm+' pin';   // a pin's name, once (Crown pin)
-function dupeLine(o){if(!o)return COACHV.dupePin.replace('NAME','Crown pin');return o.kind==='pow'?COACHV.dupePow.replace('NAME',POWERS[o.t].name):LVQ_()?COACHV.dupePinLv.replace('NAMEs',pin1(PINS[o.t].name)+'s'):COACHV.dupePin.replace('NAME',pin1(PINS[o.t].name));}   // dupePinLv: the plural (Two Crown pins)
+function dupeLine(o){if(!o)return COACHV.dupePin.replace('NAME','Crown pin');return o.kind==='pow'?COACHV.dupePow.replace('NAME',POWERS[o.t].name):LVQ_()?COACHV.dupePinLv.replace('NAME',pin1(PINS[o.t].name)):COACHV.dupePin.replace('NAME',pin1(PINS[o.t].name));}   // dupePinLv: the plural (Two Crown pins)
 const COACH=[
   // Revised 29 November (late) after five new-player playtests (docs/playtests/2026-11-29-walkthrough.md): the board's whole loop taught on ball 2;
   // run structure on the win card's level track; no money-only steps; steps that point at something to read let the tap through (tapit).
@@ -7224,7 +7280,7 @@ const COACH=[
   {id:'nextball',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=2&&inAim()&&!$('next').hidden,el:()=>elR('next'),say:'Hold this to see where the pins will stand next frame.',done:()=>NHOLD||g.mode!=='aim',pass:true},
   {id:'card2',late:()=>run.game>=2||CO.log.includes('card'),at:()=>run.game===1&&ballNo()>=2&&cardUp()&&g.mode!=='over'&&!sheetUp(),el:()=>elR('toast'),
     say:cardLine,tapit:true,nxt:true,hand:()=>{const r=elR('toast');return r&&[[r.l+r.w-2,r.t+2]];},done:()=>HELP},   // the card step, if game 1 ended before it
-  {id:'rack',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=3&&inAim(),el:()=>elR('rackBtn'),say:'Your rack: every pin and power you own.',tapit:true,done:'next'},   // ball 3 (was ball 1), so game 2's first ball has one line
+  {id:'rack',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=3&&inAim(),el:()=>elR('rackBtn'),say:'Your rack: every pin you own.',tapit:true,done:'next'},   // ball 3 (was ball 1), so game 2's first ball has one line
   // the second shop, the one before the first boss: the run's bosses
   {id:'bosses',scr:'shop',late:()=>run.game>=2,at:()=>onSheet('shop')&&run.game===1&&!!$('shopResult').querySelector('.bosses'),el:()=>elR($('shopResult').querySelector('.bosses')),say:()=>COACHV.bosses.replace('NUM',({4:'four',6:'six',8:'eight'})[run.bosses.length]||run.bosses.length),done:'next'},   // round 4: ends on Next like the other read steps (a boss tapped closed it for Bev)
   // when they happen, once each: a red number on the lane; a standing pin with Growth above 2 (the pin's card opens if tapped); in the shop, a second copy of a
