@@ -224,7 +224,17 @@ body.end1 .stage::after{opacity:1;box-shadow:inset 0 0 44px rgba(232,50,36,.62),
 @media (prefers-reduced-motion:reduce){body.end2 .stage::after,body.end1 .stage::after,.cell.now.e2,.cell.now.e1{animation:none}}
 canvas{display:block;touch-action:none;border-radius:6px;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .toast{position:absolute;left:0;right:0;top:25%;margin:0 auto;width:max-content;max-width:94%;transform:translateY(-50%);display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2px 10px;padding:6px 12px 7px;background:var(--ink);color:var(--chalk);border:3px solid var(--accent);border-radius:3px;box-shadow:0 4px 0 rgba(0,0,0,.5);font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;max-width:96%}
-body[data-toast=low] .toast{top:calc(58% - 24px);transform:none}   /* the score card sits on the open lane below the red line, so it does not cover the back rows while their effects play (the default since 29 November; ?toast=high puts it back at the top). Its top edge is fixed just under the aim handle, so a taller card grows down toward the ball, never up over the handle */
+body[data-toast=low] .toast{top:calc(58% - 24px);transform:none}
+/* Josh, 11 December 17:02: "the scoring popup needs a redo, it's not centred and looks weird with Pull back on it". The ball's card now sits in a fixed slot,
+   centred in the back windows over the pins (nothing plays there), and shows only the number (a strike's X and a crossing's cost beside it); what the pieces did shows on the lane.
+   ?card=lane: the same clean card in the old spot; ?card=old: as it was */
+body[data-card=top] .toast.ball{top:var(--cardY,12%);transform:translateY(-50%);padding:3px 14px 4px}
+body[data-card=top] .toast.ball b.one{font-size:28px;line-height:30px}
+body:not([data-card=old]) .toast.ball p.nt{display:none}
+body:not([data-card=old]) .toast.ball{grid-template-columns:auto auto auto;column-gap:8px}
+body:not([data-card=old]) .toast.ball em{grid-row:auto;font-size:30px;line-height:32px}
+body:not([data-card=old]) .toast.ball p{grid-column:auto;grid-row:1;margin:0;padding:0;border:0;font-size:22px;align-self:center}
+body:not([data-card=old]) .toast.ball b.one{grid-row:1}   /* the score card sits on the open lane below the red line, so it does not cover the back rows while their effects play (the default since 29 November; ?toast=high puts it back at the top). Its top edge is fixed just under the aim handle, so a taller card grows down toward the ball, never up over the handle */
 .toast.gone{visibility:hidden}
 .toast.won{z-index:21}   /* round 4: the last ball's card stays readable over WON and BEATEN, whose words move clear of it (stampClear) */
 .toast em{grid-row:span 2;font-style:normal;font-size:40px;line-height:40px;color:var(--accent)}
@@ -3065,7 +3075,9 @@ const T={speed:.45,win:80,bend:90,risk:1,two:true,cam:'lane'};
 try{if(LSX.getItem('pinrun-cam')==='top')T.cam='top';}catch(e){}
 const cv=document.getElementById('lane'),c=cv.getContext('2d');
 const LW=180,LH=300;
-function fit(){const box=cv.parentElement.getBoundingClientRect();const s=Math.max(.5,Math.min((box.width-16)/LW,box.height/LH));cv.style.width=Math.floor(LW*s)+'px';cv.style.height=Math.floor(LH*s)+'px';}
+const CARDWINY=24;   // the back windows' middle, in canvas pixels
+function fit(){const box=cv.parentElement.getBoundingClientRect();const s=Math.max(.5,Math.min((box.width-16)/LW,box.height/LH));cv.style.width=Math.floor(LW*s)+'px';cv.style.height=Math.floor(LH*s)+'px';
+  cv.parentElement.style.setProperty('--cardY',Math.round((box.height-Math.floor(LH*s))/2+CARDWINY*s)+'px');}   // the ball's card sits in the middle of the back windows
 window.addEventListener('resize',fit);
 // re-fit whenever the lane's space changes (late web fonts, safe areas, the iPhone toolbar), not only on window resize
 try{new ResizeObserver(()=>requestAnimationFrame(fit)).observe(cv.parentElement);}catch(e){}
@@ -3467,7 +3479,7 @@ function resolve(){const hold0=total()+(g.live||0);g.live=0;const fell=g.pins.fi
   {const T=runTot();T.pts+=net;T.pins+=fell.length;T.strikes+=r.strike?1:0;T.best=Math.max(T.best,net);T.balls++;}
   const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();f.pt=r.pts;f.sc=r.score;f.cs=cost;f.sw=st?st.swept.length:0;f.pv=fell.map(p=>p.v).sort((a,b)=>b-a);   /* round 5: the fallen pins' values, for the Game recap's frame card */   // the multiplier and the trigger notes ride with the ball, for the Game recap; points, score, cost and sweep too, so a tapped box can show its card
   const head=g.sim.ball.gutter&&!fell.length?'Gutter':r.strike?'Strike!':fell.length?'':'Nothing';   // a ball that scores and then rolls off the lane isn't a gutter ball
-  g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
+  g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
   {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,swept:st?st.swept.length:0};$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell,still?null:hold0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
@@ -6941,7 +6953,7 @@ const SHOPEL=$('shop');
 // ?tips=reset clears them on load, ?tips=off skips every tip (and shows the full shop); under jsdom (the bots) tips are off unless ?tips=on.
 // ?rings=on rings the pins changed in the last shop for the first ball of the next game.
 const TIPS_KEY=TUT?'advten-tut-tips':'advten-tips',TQ=(()=>{try{return new URLSearchParams(location.search);}catch(e){return new URLSearchParams('');}})();
-const TOPT={rings:TQ.get('rings')==='on'};if(TQ.get('toast')!=='high')document.body.dataset.toast='low';
+const TOPT={rings:TQ.get('rings')==='on'};document.body.dataset.card=['lane','old'].includes(TQ.get('card'))?TQ.get('card'):'top';if(TQ.get('toast')!=='high')document.body.dataset.toast='low';
 const TIPS={seen:{},shops:0,off:false},TIPN={};let TIPLOG=[],TIP=null,tipKey='',TIPHOLD=false,SHOPTIP=null;
 (function tipsLoad(){const q=TQ.get('tips');let d=null;try{d=JSON.parse(LSX.getItem(TIPS_KEY)||'null');}catch(e){}
   if(d&&d.seen)TIPS.seen=d.seen;if(d&&d.shops)TIPS.shops=d.shops;
