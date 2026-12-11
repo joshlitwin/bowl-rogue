@@ -35,7 +35,7 @@ Levels 1–4 as today (if the bots show the level-4 boss game at 510 is out of r
 No formula. The fallen pins' worths fly into one total; what a pin adds pops over that pin; growth shows as the worth labels rolling up. Minimal text, show don't tell.
 
 ## Picks Josh can overrule
-1. Strike seeds the board (switch: `?strike=twice`).
+1. Strike seeds the board (switch: `?strike=twice`). **Josh, 11 December 07:36: "The strike doubling pins is brilliant because it disincentivizes the gutter ball without being overpowered" — kept.**
 2. Spark merged into Target.
 3. Kingpin comes back on its spot.
 4. Huddle: fallen pins come back around it worth 2.
