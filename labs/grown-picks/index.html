@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grown pins picks</title>
+<meta name="claude:search" content="A set of design questions about a bowling roguelike's growth-based version, one card at a time, each with the context needed to answer it and buttons for the choices. Answers are kept on the device and copied out as text with one button. Looks like a dark pixel-game form with gold accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b0f0a;--card:#2c1912;--deep:#140a06;--ink:#f6e8d2;--dim:#c4a684;--line:#5a3826;--gold:#ffd866;--teal:#3ec8c0;--orange:#e07a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,.btn,.tag{font-family:"Fugaz One",Jost,sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
+header h1{margin:0;font-size:22px;line-height:1.1;flex:1}
+#count{font-size:14px;color:var(--dim);white-space:nowrap}
+#bar{height:6px;margin:0 16px;background:var(--deep);border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+</style>
+<header><h1>Grown pins: your picks</h1><span id="count"></span></header>
+<div id="bar"><i></i></div>
+<style>
+#deck{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px 0}
+#deck::-webkit-scrollbar{display:none}
+.q{flex:0 0 100%;scroll-snap-align:center;padding:0 16px;display:flex;min-height:0}
+.c{flex:1;background:var(--card);border-radius:10px;padding:14px 16px 16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.06),0 0 0 2px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+@media (max-height:720px){.c{padding:12px 14px;gap:7px}.c h2{font-size:18px}.c p{font-size:14px;line-height:1.38}.c p.now{font-size:13px}.opts{gap:6px}.opts button{min-height:44px;padding:6px 10px;font-size:14px}textarea{min-height:44px}header{padding-top:8px}header h1{font-size:19px}footer{padding-bottom:10px}}
+.tag{font-size:12px;letter-spacing:.06em;color:var(--dim)}
+.c h2{margin:0;font-size:21px;line-height:1.15}
+.c p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+.c p.now{color:var(--gold);font-size:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.opts button{min-height:46px;text-align:left;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:500 15px/1.3 Jost,sans-serif;cursor:pointer}
+.opts button[aria-pressed=true]{border-color:var(--gold);background:#3a2410;box-shadow:inset 0 0 0 1px var(--gold)}
+.opts button b{font-weight:700}
+textarea{width:100%;min-height:44px;resize:vertical;border-radius:8px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font:16px/1.35 Jost,sans-serif;padding:8px 10px}
+textarea::placeholder{color:#8f7458}
+.sum{gap:8px}.sum ol{margin:0;padding-left:20px;font-size:14px;line-height:1.4;overflow:auto;flex:1}.sum li{margin-bottom:4px}.sum li span{color:var(--dim)}
+</style>
+<main id="deck" aria-live="polite"></main>
+<style>
+footer{display:flex;gap:8px;padding:8px 16px 14px}
+.btn{flex:1;min-height:48px;border-radius:9px;border:2px solid var(--line);background:var(--deep);color:var(--ink);font-size:16px;cursor:pointer}
+.btn.main{background:var(--orange);border-color:var(--orange);color:#2a130a;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.2)}
+.btn:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<footer><button class="btn" id="prev">Back</button><button class="btn main" id="next">Next</button></footer>
+<script>
+{
+const Q=[
+ {id:'miss',tag:'Growth rules',t:'Every miss grows the board',ctx:'Pins not growing after your gutter was the old rule: only a game’s first miss grew the board. I changed it this morning so every miss grows, and Next now assumes your ball hits something.',now:'Every miss grows. ?miss=first brings back the old rule.',o:['Keep: every miss grows','Back to: only the first miss grows','Something else (note)']},
+ {id:'channel',tag:'Growth rules',t:'Channel’s new rule',ctx:'Channel only made sense with the first-miss rule. Reworked: while it stands, a miss grows the pins without moving them forward. That lets you ripen a board safely, at the cost of a ball.',now:'L1 a game’s first miss, L2 first two, L3 every miss.',o:['Keep the new Channel','Cut Channel','Something else (note)']},
+ {id:'spark',tag:'Pins',t:'Spark folded into Target',ctx:'Spark paid Mult for knocking a pin down on its first frame, the exact first-ball reward we moved away from. Its job went to Target: when the ball hits Target first, the pins next to it grow once more.',now:'Spark is gone; Target does its job.',o:['Keep Spark folded into Target','Bring Spark back as its own growth pin','Something else (note)']},
+ {id:'kingpin',tag:'Pins',t:'Kingpin comes back on its spot',ctx:'Knock down only the Kingpin: the standing pins add their worth to the ball (up to 60 / 120 / 200) and stay up. It comes back on its own spot, so you can repeat it. Risk: with Anchors the board never resets.',now:'Comes back on its spot.',o:['Keep: back on its spot','Comes back at the back like other pins','Something else (note)']},
+ {id:'huddle',tag:'Pins',t:'Huddle’s new rule',ctx:'Huddle used to add Mult when it fell with three neighbours. Now fallen pins come back around it, worth 2 (3, 4 by level). It builds a cluster you can later cash with Bomb or Echo.',now:'Fallen pins come back around it, worth 2.',o:['Keep','Something else (note)']},
+ {id:'cuts',tag:'Pins',t:'Pieces cut or merged',ctx:'Trophy (Mult for strikes), Bumper (barely bought), Pocket (counting as a strike means little without Mult), Crowd and Savings are cut. Grudge merged into Deadwood, which grows from pins that cross the red line.',now:'All cut or merged as listed.',o:['Accept all','Bring some back (note which)']},
+ {id:'cap8',tag:'Balance',t:'Returning pins worth 8 at most',ctx:'Head start with Glass or Quick growth won late Pair lab games in 1–2 balls. Now no pin comes back worth more than 8 (16 for Twin and Breakaway), and a pin that came back worth more than 1 grows at most ×2 a ball. In the bots those pairs now take 6–10 balls.',now:'Both limits on.',o:['Keep both limits','Loosen them (note how)']},
+ {id:'runaway',tag:'Balance',t:'Runaway’s gain capped',ctx:'Runaway turns crossing the red line into a gain of its worth. On a fast-growing pin that could pay 192 for a ball that knocked nothing down, so the gain stops at 32 (48, 64 by level).',now:'Gain stops at 32 / 48 / 64.',o:['Keep the cap','Raise it','Something else (note)']},
+ {id:'bosses',tag:'Bosses',t:'Bosses changed for growth',ctx:'Some bosses were built around Mult or got too harsh without it. Pickpocket now halves your best standing pin (it dropped it to 1). Early close ends the game after ball 8 (was 7). Short line: crossings cost half, since the line is a row closer. Sweep bar sweeps the board after ball 6 (was 5). Flat rate and Low ceiling now limit growth instead of Mult.',now:'All of these are in.',o:['Accept all','Some feel wrong (note which)']},
+ {id:'targets',tag:'Balance',t:'Targets',ctx:'Without Mult, the bots took about 4 to 8 balls a game on the old targets for levels 1 to 4, so they stayed. The last boss of a 4-level run went from 510 to 480. Longer runs (6 or 8 levels) get a flatter curve, not yet played or bot-tested.',now:'Levels 1–4 kept, last boss 480.',o:['Keep for now; judge from my runs','Make it harder','Make it easier']},
+ {id:'owned',tag:'Shop',t:'One counter pin is always a type you own',ctx:'With five random pins from 48, you could go many shops without a chance to level up or pair what you have. So one of the five is always a type already on your rack.',now:'On.',o:['Keep','Turn off: all five random']},
+ {id:'legacy',tag:'Pins',t:'Legacy’s wording',ctx:'Legacy: when it falls, the pins that fall next to it come back worth 1 more for the rest of the run, up to 2 more. So a plain pin it touched comes back worth 3, not 1. The design said “up to 3”, which could mean +3 or worth 3; I read it as worth 3.',now:'Up to 2 more (a plain pin comes back worth 3).',o:['Worth 3 is right','Should be up to 3 more (worth 4)']},
+ {id:'tipcontrols',tag:'Tutorial',t:'The “drag a handle” line',ctx:'The first tip says “Drag a handle, then tap READY.”, then “Tap THROW while the needle is in the green.” The handles already show AIM, BEND and START labels on a first run.',now:'Both lines show.',o:['Keep both','Only the needle line','Neither']},
+ {id:'tipstrike',tag:'Tutorial',t:'Teaching the strike',ctx:'A strike brings every pin back worth double its base. The tip shows this on your first strike (×2 over the returning pins). If you haven’t struck by ball 4, it tells you in words instead.',now:'Shown on the first strike, or told at ball 4.',o:['Keep','Only show it when it happens']},
+ {id:'tippace',tag:'Tutorial',t:'Shop tips: how fast',ctx:'Each shop teaches one thing, the first visit it applies: prize platform, buy, level up, pair, merge your own pins, replace a pair. Merge and replace may come late in a run.',now:'One tip a visit.',o:['Keep one a visit','Teach all that apply in the first shop']},
+ {id:'tipplace',tag:'Tutorial',t:'Where the shop tip sits',ctx:'The shop tip takes over the top bar (with a gold edge) until you first touch something, hiding the tally and the boss row for a moment.',now:'In the top bar.',o:['Keep in the top bar','Over the counter’s window instead']},
+ {id:'paid',tag:'Look',t:'The win card’s Paid line',ctx:'When I dressed the old win card, Paid became a dark plaque with a gold rim. My first try was a bevelled gold bar, which reads more like a reward.',now:'Dark plaque, gold rim.',o:['Keep the dark plaque','Gold bar']},
+ {id:'pairlab',tag:'Labs',t:'The Pair lab',ctx:'Grown pins grew out of the Pair lab and now does everything it did, without Mult. The Pair lab could come off the labs page (it stays at its address).',now:'On the labs page.',o:['Take it off the page','Keep it there']},
+];
+const KEY='grown-picks',S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const deck=document.getElementById('deck'),N=Q.length;
+deck.innerHTML=Q.map((q,i)=>`<section class="q" id="q-${q.id}"><div class="c"><span class="tag">${i+1} of ${N} · ${q.tag}</span><h2>${q.t}</h2><p>${q.ctx}</p><p class="now">Now: ${q.now}</p>
+ <div class="opts" role="group" aria-label="${q.t}">${q.o.map((o,j)=>`<button type="button" data-q="${q.id}" data-j="${j}" aria-pressed="false">${o}</button>`).join('')}</div>
+ <textarea data-n="${q.id}" rows="2" placeholder="Note (optional)" aria-label="Note on ${q.t}"></textarea></div></section>`).join('')
+ +`<section class="q" id="q-done"><div class="c sum"><span class="tag">Done</span><h2>Your answers</h2><ol id="list"></ol><button type="button" class="btn main" id="copy">Copy answers</button></div></section>`;
+const paint=()=>{let n=0;for(const q of Q){const a=S[q.id]||{};if(a.j!=null)n++;deck.querySelectorAll(`[data-q="${q.id}"]`).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.j===a.j)));const t=deck.querySelector(`[data-n="${q.id}"]`);if(document.activeElement!==t)t.value=a.n||'';}
+ document.getElementById('count').textContent=n+' of '+N+' answered';document.querySelector('#bar i').style.width=(n/N*100)+'%';
+ document.getElementById('list').innerHTML=Q.map(q=>{const a=S[q.id]||{};return `<li>${esc(q.t)}: ${a.j!=null?esc(q.o[a.j]):'<span>no answer</span>'}${a.n?' — '+esc(a.n):''}</li>`;}).join('');};
+const text=()=>'Grown pins picks ('+new Date().toLocaleDateString()+')\n'+Q.map((q,i)=>{const a=S[q.id]||{};return (i+1)+'. '+q.t+': '+(a.j!=null?q.o[a.j]:'no answer')+(a.n?' — '+a.n:'');}).join('\n');
+deck.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const a=S[b.dataset.q]=S[b.dataset.q]||{};a.j=+b.dataset.j;save();paint();});
+deck.addEventListener('input',e=>{const t=e.target.closest('textarea[data-n]');if(!t)return;const a=S[t.dataset.n]=S[t.dataset.n]||{};a.n=t.value;save();paint();});
+const cards=()=>[...deck.children],cur=()=>Math.round(deck.scrollLeft/deck.clientWidth);
+const go=i=>{const c=cards();i=Math.max(0,Math.min(c.length-1,i));c[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});};
+const nav=()=>{const i=cur();document.getElementById('prev').disabled=i===0;document.getElementById('next').textContent=i>=N?'Copy answers':i===N-1?'Finish':'Next';};
+document.getElementById('prev').addEventListener('click',()=>go(cur()-1));
+const copy=async b=>{try{await navigator.clipboard.writeText(text());b.textContent='Copied';}catch(e){b.textContent='Copy failed: select the list';}setTimeout(nav,1600);};
+document.getElementById('next').addEventListener('click',e=>{const i=cur();if(i>=N)copy(e.currentTarget);else go(i+1);});
+document.getElementById('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(text());b.textContent='Copied';}catch(err){b.textContent='Copy failed';}setTimeout(()=>b.textContent='Copy answers',1600);});
+deck.addEventListener('scroll',()=>{clearTimeout(deck._t);deck._t=setTimeout(nav,60);},{passive:true});
+document.addEventListener('keydown',e=>{if(e.target.closest('textarea'))return;if(e.key==='ArrowRight')go(cur()+1);if(e.key==='ArrowLeft')go(cur()-1);});
+paint();nav();
+}
+</script>
+</body></html>
