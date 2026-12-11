@@ -24,6 +24,8 @@ const CLAW=RACK+`$('shop').hidden=true;run.game=2;run.claw={prizes:[{kind:'pin',
 const S={
   'shop':{js:SHOP},
   'drag-pair':{js:SHOP,drag:['pin',0,'rack',2]},
+  'shop-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`},   // 11 December: a won claw pin on its platform
+  'drag-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`,drag:['pin',5,'rack',7]},   // held over the Tall+Lantern pair: Level up L1 → L3
   'drag-rack-merge':{js:SHOP,drag:['rack',5,'rack',2]},   // 11 December: your Quick growth held over your Glass: Pair $3, chips on every pin it can merge with          // Shield held over the Glass pin: Pair
   'drag-replace':{js:SHOP,drag:['pin',1,'rack',4]},       // Echo over Huddle + Bomb: Replace pair
   'drag-level':{js:SHOP,drag:['pin',3,'rack',7]},         // Lantern over Tall + Lantern: Level up the second half

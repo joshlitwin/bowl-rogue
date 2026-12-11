@@ -111,13 +111,13 @@ const P=(c,k,v,t,t2,lv,lv2)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:${lv||1
         let i=run.rack.findIndex(it=>rulesOf(it).length===1&&pairVerdict(o.t,it).verb==='Pair');if(i<0)i=run.rack.findIndex(it=>pairVerdict(o.t,it).verb==='Level up');if(i<0)i=run.rack.findIndex(it=>it.t==='plain');if(i<0)return;shopPlacePin(oi,i);}};
       while(guard++<500){if(!$('intro').hidden)$('introGo').click();
         if(!$('shop').hidden){out.shops++;BUY();$('shopNext').click();if(!$('shopNext').closest('#shop')||!$('shop').hidden)$('shopNext').click();continue;}
-        if(!$('claw').hidden){out.claw++;const C=run.claw;if(!C.took){C.took=C.prizes[0];C.seenFall=true;clawGot(false);}if(!C.placed){const i=run.rack.findIndex(it=>!clawVerdict(C.took,it).bad);clawPlace(i);clawPlace(i);if(C.placed)out.placed++;}$('clawGo').click();continue;}
+        if(!$('claw').hidden){out.claw++;const C=run.claw;if(!C.took){C.took=C.prizes[0];C.seenFall=true;clawGot(false);}if(C.placed&&run.prize)out.placed++;$('clawGo').click();if(run.pinOffers[5]&&run.pinOffers[5].prize)out.onPlat=(out.onPlat||0)+1;continue;}   // 11 December: a won pin waits on the shop's prize platform
         if(!$('win').hidden){out.games++;$('winNext').click();if(!$('win').hidden)$('winNext').click();continue;}
         if(!$('over').hidden||run.done)break;
         if(g.mode==='aim'){run.target=-1e6;${THROW}continue;}
         if(g.endWait){g.endWait=0;endGame();continue;}break;}
       out.pairs=run.rack.filter(pairOf).length;out.game=run.game;out.log=LOG.length;out.mult=LOG.some(r=>/Mult/.test(r.notes||'')||/Mult/.test(r.rules||''));out.clawLine=LOG.some(r=>/at the prize counter/.test(r.offers||''));return JSON.stringify(out);})()`);
-    const f=JSON.parse(flow);ok('a whole run plays: twelve games won, every shop, three claws placed, pairs made, no Mult in the log',f.games>=11&&f.shops>=10&&f.claw>=3&&f.placed===3&&f.pairs>=1&&!f.mult&&f.clawLine,flow);
+    const f=JSON.parse(flow);ok('a whole run plays: twelve games won, every shop, three claw pins on the prize platform, pairs made, no Mult in the log',f.games>=11&&f.shops>=10&&f.claw>=3&&f.placed===3&&f.onPlat===3&&f.pairs>=1&&!f.mult&&f.clawLine,flow);
     ok('the Results log has its header and the Pairs by run table',w("/^Temperance Lanes Grown pins lab log/.test(logText())&&/\\nPairs by run\\./.test(logText())"));}
   ok('no page errors',!errs.length,errs.join('\n'));
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();
