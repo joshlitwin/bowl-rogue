@@ -1624,8 +1624,10 @@ function famSold(){for(const it of run.rack)if(isT(it,'furnace'))it.xp=Math.min(
 const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=gxOf(p);if(!t.fixed&&cond()==='warm'&&ctx&&ctx.ballNo<=3)x=Math.max(x,3);if(gear&&gear.hothouse&&x===2&&k>=LK()-1)x=3;x+=pc(p,'quick')+(t.fixed?0:(lx||0)+(ctx&&ctx.forf||0));   // forf: Forfeit's Growth +1 a pin out for the game
   if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane: no faster than ×2. Flat rate: Growth above 2 counts 1 less
   const c=famCap(p,t,ctx);return ADV.GROW==='add'?p.v+1:p.v>=c?p.v:Math.min(c,p.v*x);};
-// how many standing Lantern pins reach p (each one: p grows 1 faster)
-const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern');return a+(n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0);},0);
+// whether a standing Lantern pin reaches p (p grows 1 faster; more Lanterns add reach, not growth)
+const KSPOT=(()=>{try{return new URLSearchParams(location.search).get('kingpin')==='spot';}catch(e){return false;}})();
+const LSTACK=(()=>{try{return new URLSearchParams(location.search).get('lantern')==='stack';}catch(e){return false;}})();   // Josh, 11 December: Lanterns don't stack; a pin gets +1 however many reach it (?lantern=stack for the old rule)
+const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern'),on=n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0;return LSTACK?a+on:Math.max(a,on);},0);
 // Pennant: while it stands, pins next to it (1½, 2 spaces) get Growth +1 for each boss beaten this run, up to +3; one Pennant counts
 const penN=()=>typeof run!=='undefined'&&run?Math.min(3,Math.floor(run.game/3)):0;
 const pennant=(p,pins)=>{const n=penN();return n&&pins.some(q=>!q.down&&isT(q.item,'pennant')&&famReach(q,p,'pennant'))?n:0;};
@@ -1682,7 +1684,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   // a miss: only a game's first ball that knocks nothing down grows the board (a standing Channel: the second too; third, fourth at levels)
   // 11 December (Josh, game 8: "pins just stopped growing" — the first-miss rule read as a glitch): every miss grows the board again; ?miss=first brings back the 10 December rule.
   // Channel, reworked with it: while it stands, a miss grows the board without advancing it (a game's first miss; first two; every miss at L3)
-  const chanL=Math.max(0,...left.filter(p=>isT(p.item,'channel')).map(p=>lvOf(p.item,'channel'))),noGrow=MISSFIRST&&!hit&&(ctx.misses||0)>=1+chanL,chanHold=!MISSFIRST&&!hit&&chanL>0&&(chanL>=3||(ctx.misses||0)<chanL);
+  const chanL=Math.max(0,...left.filter(p=>isT(p.item,'channel')).map(p=>lvOf(p.item,'channel'))),noGrow=MISSFIRST&&!hit&&(ctx.misses||0)>=1+chanL,chanHold=!MISSFIRST&&!hit&&chanL>0&&(ctx.misses||0)<Math.min(chanL,2);   // Josh, 11 December: Channel holds two misses a game at most (the bots' L3 gutter loop). L3 is open: extra growth on held misses made the loop worse (bots: plain rack 12 of 12 at level 3 in 6 balls)
   const pulled=new Set();for(const f of fell){const n=pc(f,'pull');if(n&&!f.gfall)for(const q of left)if(spotNear(f,q,REACHU(n)))pulled.add(q);}   // Pull back: standing pins near a pin with it that fell go back two rows (placed after the rest)
   const raked=fell.some(p=>isT(p.item,'rake')&&!p.gfall);   // Rake: every standing pin goes back to the back row, as far back as it fits in its own column, keeping its value (twice, three times at levels); it doesn't grow this ball
   if(raked){const rx=Math.max(...fell.filter(p=>isT(p.item,'rake')).map(p=>lvOf(p.item,'rake')));for(const p of left.slice().sort((a,b)=>a.k-b.k)){let put=p.k;for(let k=0;k<=LK();k++)if(!kept.some(q=>Math.hypot(colX(p.c)-q.x,rowY(k)-q.y)<30)){put=k;break;}
@@ -1702,8 +1704,8 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   const back=fell.concat(broke,swept).map(p=>p.item).filter(it=>!(OUTK.some(k=>isT(it,k))&&fell.some(p=>p.item===it&&!p.gfall))),strike=strike0&&!swept.length;
   // Re-spot: once a game (twice at L3), after a strike it falls in, pins come back where they stood, worth half what they fell at (what they fell at, from L2)
   const RS=fell.filter(p=>isT(p.item,'respot')&&!p.gfall),rsL=RS.length?Math.max(...RS.map(p=>lvOf(p.item,'respot'))):0,rsp=strike&&rsL>0&&(ctx.respotUsed||0)<(rsL>=3?2:1);
-  // Kingpin: knocked down alone, it comes back on its spot
-  const pre=[];{const K=fell.length===1&&!fell[0].gfall&&isT(fell[0].item,'king')?fell[0]:null;if(K&&!rsp&&back.includes(K.item)&&!kept.some(q=>Math.hypot(q.x-colX(K.c),q.y-pinY(K))<30)){const q=mkPin(K.c,K.k,startV(K.item),K.item);q.kspot=1;pre.push(q);}}
+  // Kingpin: knocked down alone, it comes back on its spot (?kingpin=spot only; Josh, 11 December: it comes back at the back like other pins)
+  const pre=[];if(KSPOT){const K=fell.length===1&&!fell[0].gfall&&isT(fell[0].item,'king')?fell[0]:null;if(K&&!rsp&&back.includes(K.item)&&!kept.some(q=>Math.hypot(q.x-colX(K.c),q.y-pinY(K))<30)){const q=mkPin(K.c,K.k,startV(K.item),K.item);q.kspot=1;pre.push(q);}}
   const back2=back.filter(it=>!pre.some(q=>q.item===it));
   let fresh;
   const home=!!(strike&&gear.home&&!ctx.homeUsed&&!rsp);   // Home rack: once a game
@@ -2582,7 +2584,7 @@ const PINS={
   crowd:{gone:1,tier:'c',name:'Crowd pin',cost:5,text:()=>'Cut.'},
   toll:{gone:1,name:'Fare pin',cost:4,text:()=>'Knocked down on the red-line row: +$1. All Fares together: up to $3 a game.'},
   peg:{gone:1,lab:1,tier:'u',name:'Bumper pin',cost:5,text:()=>'Cut.'},
-  king:{tier:'u',name:'Kingpin',cost:8,text:(l=1)=>`Knock down only this pin: standing pins add their value too, up to +${[0,60,120,200][l]}. They stay up, and it comes back on its spot.`},
+  king:{tier:'u',name:'Kingpin',cost:8,text:(l=1)=>`Knock down only this pin: standing pins add their value too, up to +${[0,60,120,200][l]}. They stay up.${KSPOT?' It comes back on its spot.':''}`},
   mirror:{fam:1,tier:'u',name:'Mirror pin',cost:7,text:(l=1)=>`After each frame, it takes the value of the best pin ${(l>1?'within '+REACH(l):'next to it')}, if higher. Other Mirrors don’t count.`},
   twin:{fam:1,tier:'c',name:'Twin pin',cost:4,text:(l=1)=>`Comes back worth half the best pin that fell with it, up to ${4+4*l}.`},
   echo:{fam:1,tier:'u',name:'Echo pin',cost:6,text:(l=1)=>`When it falls, fallen pins ${(l>1?'within '+REACH(l):'next to it')} count again.`},
@@ -2608,7 +2610,7 @@ const PINS={
   prize:{fam:1,tier:'r',name:'Prize fund pin',cost:8,text:(l=1)=>`While it stands, every pin can grow 8 past its limit for every $5 you have, up to +${16+16*l}.`},
   forfeit:{fam:1,tier:'r',name:'Forfeit pin',cost:7,text:(l=1)=>`When it falls, it’s out for the game. From then on, every pin gets Growth +1 for each pin out for the game, up to +${l}.`},
   doubles:{fam:1,tier:'r',name:'Doubles pin',cost:9,text:(l=1)=>`When it falls, the best ${l>1?l+' other pin rules':'other pin rule'} that paid this frame ${l>1?'pay':'pays'} again. Not rare pins.`},
-  channel:{fam:1,tier:'r',name:'Channel pin',cost:7,text:(l=1)=>MISSFIRST?`While it stands, a game’s ${['','second','second and third','second, third and fourth'][l]} miss${l>1?'es':''} grow the board too.`:`While it stands, pins grow but don’t advance on ${['','a game’s first miss','a game’s first two misses','every miss'][l]}.`},
+  channel:{fam:1,tier:'u',name:'Channel pin',cost:6,text:(l=1)=>MISSFIRST?`While it stands, a game’s ${['','second','second and third','second, third and fourth'][l]} miss${l>1?'es':''} grow the board too.`:`While it stands, pins grow but don’t advance on ${l>1?'a game’s first two misses':'a game’s first miss'}.`},
   dwood:{fam:1,tier:'r',name:'Deadwood pin',cost:8,text:(l=1)=>`While it stands, each pin that crosses the red line adds ${['','its value','twice its value','three times its value'][l]} to this one, up to 128.`},
   respot:{fam:1,tier:'r',name:'Re-spot pin',cost:9,text:(l=1)=>`${l>2?'Twice':'Once'} a game, after a strike it falls in, pins come back where they stood, worth ${l>1?'what':'half what'} they fell at.`},
   legacy:{fam:1,tier:'r',name:'Legacy pin',cost:8,text:(l=1)=>`When it falls, pins that fall ${l>1?'within '+REACH(l)+' of it':'next to it'} come back worth 1 more for the rest of the run, up to 2 more.`},
@@ -4433,12 +4435,13 @@ function tierPick(pool){if(!famRun()||!pool.length)return pickOut(pool);let r=rn
   const a=pool.filter(k=>(PINS[k].tier||'c')===t);if(!a.length)return pickOut(pool);const k=a[Math.floor(rng()*a.length)];pool.splice(pool.indexOf(k),1);return k;}
 // pins: three at random; the only thing Reroll changes
 // Grown pins (pins.md §5, economy.md §5): five pins on the counter, each drawn by its own weight (common 3, uncommon 1, rare ½), no repeats;
-// one of the five is always a type already on your rack when you own any, so levels and pairs are reachable
+// all five random (Josh, 11 December); ?owned=on keeps one a type already on your rack
+const OWNEDQ=(()=>{try{return new URLSearchParams(location.search).get('owned')==='on';}catch(e){return false;}})();
 const TIERW={c:3,u:1,r:.5},tierW=k=>TIERW[PINS[k].tier||'c']||1;
 function pickW(a){const tot=a.reduce((x,k)=>x+tierW(k),0);let r=rng()*tot;for(const k of a){r-=tierW(k);if(r<=0)return k;}return a[a.length-1];}
 function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
   const own=[...new Set(run.rack.flatMap(it=>rulesOf(it).map(r=>r.k)))].filter(k=>pool.includes(k)),out=[];
-  if(own.length){const k=pickW(own);out.push(k);pool.splice(pool.indexOf(k),1);}
+  if(OWNEDQ&&own.length){const k=pickW(own);out.push(k);pool.splice(pool.indexOf(k),1);}
   while(out.length<5&&pool.length){const k=pickW(pool);out.push(k);pool.splice(pool.indexOf(k),1);}
   shuffle(out,rng);run.pinOffers=out.map(mk);run.powOffers=[];
   for(const o of run.pinOffers)pstat(pkey(o.kind,o.t),'o');progSave();run.seen.push('pins: '+run.pinOffers.map(o=>o.name+' $'+o.cost).join('; '));prizeOn();composeOffers();}
@@ -6939,7 +6942,7 @@ const TIPW={
   growN:'Growth N: this pin grows ×N each frame it stands.',
   cap:'Pins stop growing at '+ADV.CAP+'.',
   onlane:'Tap a pin to see what it does.',
-  // the shop: one a visit, when its verb first applies (shopTipPick)
+  // the shop: each when its verb first applies (shopTipPick); the next comes after the drop that clears one
   'sh:buy':'Drag a pin onto yours to buy it.',
   'sh:level':'Same type on yours: it levels up.',
   'sh:pair':'A new type on yours makes a pair.',
@@ -7029,7 +7032,7 @@ function tipsWin(){const p=run.pay;if(TIPS.off||tipSeen('early')||!p||!p.extra)r
 // of the pin dragged onto the pin it would change, that pin wearing the chip a real drag would show (gold ↑L2, teal +, orange ⇄), pulsing. One tip a visit,
 // looked for when the shop opens and again after each drop, reroll or undo (buying a pin can make a pair possible). The line goes at the first touch.
 // Order: a claw prize waiting on its platform; buy onto a plain pin; level up (same type); pair (a new type on a one-rule pin); merge two of your own (free); replace a pair.
-let SHOPTIPV='';   // the visit (run and game) that has had its tip
+let SHOPTIPV='';const SHOPONE=TQ.get('shoptips')==='one';   // Josh, 11 December: teach every verb that applies, in turn, from the first shop (?shoptips=one: one a visit)   // the visit (run and game) that has had its tip
 const tipChip=(o,it)=>{const v=pairVerdict(o.t,it);return v.gold?['lv','↑L'+Math.min(3,lvOf(it,o.t)+(o.lv||1))]:v.teal?['pr','+']:v.verb==='Replace pair'?['rp','⇄']:null;};
 function shopTipPick(){if(!run||!run.pinOffers)return null;const O=run.pinOffers,R=run.rack,ix=f=>R.findIndex(f);
   const pin=(k,o,j,f)=>{if(tipSeen(k)||!o||o.bought||brkO(o)||!o.prize&&o.cost>run.cash)return null;const i=ix(it=>f(pairVerdict(o.t,it),it));return i<0?null:{k,line:TIPW[k],from:['pin',j],to:i,chip:tipChip(o,R[i])};};
@@ -7039,7 +7042,7 @@ function shopTipPick(){if(!run||!run.pinOffers)return null;const O=run.pinOffers
   if(RACKPAIR&&!tipSeen('sh:merge'))for(let a=0;a<R.length;a++)for(let b=0;b<R.length;b++){const m=a!==b&&rackMerge(a,b);if(m)return{k:'sh:merge',line:TIPW['sh:merge'],from:['rack',a],to:b,chip:m.verb==='Pair'?['pr','+']:['lv','↑L'+m.to]};}
   return each('sh:replace',v=>v.verb==='Replace pair');}
 function tipsShop(){if(TIPS.off||!run||$('shop').hidden||COUNTER.held())return;const v=run.n+':'+run.game;if(SHOPTIPV===v)return;
-  const t=shopTipPick();if(!t)return;SHOPTIPV=v;tipMark(t.k);COUNTER.tips(t);}
+  const t=shopTipPick();if(!t)return;if(SHOPONE)SHOPTIPV=v;tipMark(t.k);COUNTER.tips(t);}
 $('shop').addEventListener('pointerdown',()=>{FULL=null;SHOPTIP=null;COUNTER.tipOff();},true);
 // a power this player has never held carries a dot on its ring in the dish (COUNTER); holding it or opening its card marks it seen
 // ---------- progress from run to run (advten-progress), kept apart from the run save (advten-save) and the tips (advten-tips) ----------

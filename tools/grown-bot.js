@@ -7,18 +7,14 @@
 // Each game: a fixed rack (no boss, no condition, no gear), the game's target, up to 10 balls; the game ends at the target. Seeds 1000 + 7919·i.
 // env: PLANS=orchard,kingbank,...  LEVELS=1,2,3,4  GAMES=first,mid,boss or game numbers (GAMES=10,11,12)  Q='?miss=first' (the page's query)
 //      POLICY=plan|random  GUT=0 (never aims a ball that knocks nothing down)  LOOPS=1 (the loop checks at level 4)  CHANNEL=3 (adds Channel at that level on the 9 spot)  F=.65 T=3 (planner knobs)
-//      PATCH=lantern1,grow4,chan2,chan3,chan1,foulcost (tuning proposals, in memory only)  PAGE=path (another copy of the page)  OUT=file.json (rows)  BALLS=1 (print each game's balls)
+//      PATCH=grow4,foulcost (tuning proposals, in memory only)  PAGE=path (another copy of the page)  OUT=file.json (rows)  BALLS=1 (print each game's balls)
 // usage: node tools/grown-bot.js [seeds=12] [random lines=24]
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path');
 let html=fs.readFileSync(process.env.PAGE||path.join(__dirname,'../labs/grown-pins/index.html'),'utf8');
 // PATCH=a,b: tuning proposals tried in memory only (the file is never changed); each must match the page's text exactly once
-const PATCHES={
-  lantern1:['return a+(n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0);},0);','return Math.max(a,n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0);},0);'],   // Lanterns don't stack
+const PATCHES={   // lantern1 and chan2 went into the page on 11 December (Josh's picks); chan1/chan3 were variants of the old Channel text
   grow4:["if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane","x=Math.min(x,4);if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane"],   // Growth stops at 4
-  chan2:['chanHold=!MISSFIRST&&!hit&&chanL>0&&(chanL>=3||(ctx.misses||0)<chanL)','chanHold=!MISSFIRST&&!hit&&chanL>0&&(ctx.misses||0)<Math.min(chanL,2)'],   // Channel holds at most two misses a game
-  chan3:['chanHold=!MISSFIRST&&!hit&&chanL>0&&(chanL>=3||(ctx.misses||0)<chanL)','chanHold=!MISSFIRST&&!hit&&chanL>0&&(ctx.misses||0)<chanL'],   // Channel L3 holds a game's first three misses (not every miss)
   foulcost:['if(kept.some(p=>isT(p.item,\'foul\')))costs.forEach((c,i)=>{if(c>0)costs[i]=c*3;});',''],   // Foul line no longer triples what a crossing costs
-  chan1:['chanHold=!MISSFIRST&&!hit&&chanL>0&&(chanL>=3||(ctx.misses||0)<chanL)','chanHold=!MISSFIRST&&!hit&&chanL>0&&(ctx.misses||0)<1'],   // Channel holds one miss a game at every level
 };
 for(const k of (process.env.PATCH||'').split(',').filter(Boolean)){const [a,b]=PATCHES[k];if(html.split(a).length!==2)throw new Error('patch '+k+' does not match the page');html=html.replace(a,()=>b);}
 const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));

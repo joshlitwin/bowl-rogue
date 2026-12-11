@@ -45,3 +45,14 @@ No formula. The fallen pins' worths fly into one total; what a pin adds pops ove
 8. Boss changes (Short line most of all).
 9. Levels 1–4 targets kept; flatter curve for longer runs.
 10. One counter pin is always a type you own.
+
+
+## Josh's picks, 11 December, 12:12 (labs/grown-picks/)
+- Kept: every miss grows; Spark folded into Target; Huddle; the cuts; Runaway's cap; the boss changes; targets for now (judge from his runs); Legacy worth 3; both control lines; the strike tip; shop tip in the top bar; the dark Paid plaque.
+- Channel holds two misses a game at most, at every level. He asked whether it should be uncommon or rare: now uncommon at $6 (capped, it's a tool rather than a run-maker). L3 has no job yet: extra growth on held misses made the bots' gutter loop worse (plain rack 12 of 12 at level 3 in 6 balls, against 7 of 12 in 10 with the cap alone).
+- Lanterns don't stack: a pin gets Growth +1 however many Lanterns reach it; more Lanterns cover more pins (`?lantern=stack` for the old rule).
+- Kingpin comes back at the back like other pins ("don't want it to be too easy; keep an eye on it"; `?kingpin=spot` for the old rule).
+- The counter is all five random (`?owned=on` keeps one type you own).
+- Shop tips: every verb that applies, one after another, from the first shop (`?shoptips=one` for one a visit).
+- The Pair lab is off the labs page (still at its URL).
+- Asked to talk more: Foul line's triple crossing cost, and the two return limits (worth 8 at most; ×2 at most on its first growth back).

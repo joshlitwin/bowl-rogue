@@ -1,5 +1,5 @@
 // Grown pins lab (labs/grown-pins/): the first-time tips, rewritten for growth on 11 December (docs/design/grown/tutorial.md). Under jsdom.
-// Each lane tip and each shop tip fires at its moment and only once; the shop shows one tip a visit; ?tips=off (and a driven browser without ?tips=on)
+// Each lane tip and each shop tip fires at its moment and only once; the shop shows each tip that applies, one after another; ?tips=off (and a driven browser without ?tips=on)
 // silences them; Tips again plays them again; no tip line (nor the walkthrough's lines, the scoring help or the lane hint) speaks of Mult, powers, the
 // dish or copies; the walkthrough never starts; a whole run with the tips on plays through without a page error.
 // Touch input is not covered: the shop's drops are the shop's verbs called directly, the ghost drag is checked as started, not seen.
@@ -67,8 +67,7 @@ const BAD=/Mult|\bpowers?\b|\bdish\b|\bcop(y|ies)\b/i;
   {const t=shopTip('a pair on your rack','sh:replace',`run.rack[4]={t:'huddle',lv:1,gain:0,pw:[],t2:'bomb',lv2:2};`);ok('  its target is the pair, with the orange ⇄ chip',t&&t.to===4&&t.chip.join()==='rp,⇄');}
   {const t=shopTip('a claw prize on its platform','sh:prize',`run.rack[7]=newItem('tall');run.prize={t:'lantern',lv:2};`,null,`prizeOn();composeOffers();showShop();`);ok('  dragged from the platform (a level up of the Tall? no: the first pin it pairs with or buys onto)',!!t&&t.to>=0);}
   {e(ONLY('sh:buy','sh:pair')+SHOP('',[['runner',3],['glass',5],['huddle',4],['lantern',5],['bench',3]])+'tipsShop()');const a=e('COUNTER.tip()&&COUNTER.tip().k');
-    e("COUNTER.tipOff();shopPlacePin(0,0);tipsShop()");ok('one tip a visit: buying makes a pair possible, but the pair waits for the next visit',a==='sh:buy'&&!e('COUNTER.tip()')&&!e("TIPS.seen['sh:pair']"));
-    e("run.game++;$('shop').hidden=true;showShop();tipsShop()");ok('  and comes then',e("COUNTER.tip()&&COUNTER.tip().k")==='sh:pair');}
+    e("COUNTER.tipOff();shopPlacePin(0,0);tipsShop()");ok('every tip that applies, in turn (11 December): buying makes a pair possible, and the pair tip comes in the same visit',a==='sh:buy'&&e("COUNTER.tip()&&COUNTER.tip().k")==='sh:pair');}
   {e(ONLY('sh:pair')+SHOP('',[['runner',3],['glass',5],['huddle',4],['lantern',5],['bench',3]])+'tipsShop()');const none=!e('COUNTER.tip()');e("shopPlacePin(0,0);COUNTER.render();tipsShop()");
     ok('a visit with no tip at its opening gets one once a verb applies (after a buy)',none&&e("COUNTER.tip()&&COUNTER.tip().k")==='sh:pair');}
   {e(ONLY('sh:buy')+SHOP('',[['runner',3],['glass',5],['huddle',4],['lantern',5],['bench',3]])+'tipsShop()');const was=shopLine(e);e("$('shop').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");
