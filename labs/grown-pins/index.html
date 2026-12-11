@@ -3383,7 +3383,8 @@ function tallySpot(name,fell){const all=g.pins||[],pick=f=>fell.find(f)||all.fin
   if(p)return{x:p.x,y:p.y};const s=fell.length?fell:all;if(!s.length)return null;return{x:s.reduce((a,q)=>a+q.x,0)/s.length,y:s.reduce((a,q)=>a+q.y,0)/s.length};}
 // a piece's colour for its pop: its material's light tone
 function tallyCol(name){const k=tallyKey(name),m=k&&PMAT[POWN[k]];return m?m.r.l:'#ffd866';}
-const TFLY=.36;   // how long a number takes to fly into the total
+const TFLY=.36;   // how long a number takes to fly into the total (and, with the flights off, the beat before it counts in)
+const FLYQ=(()=>{try{return new URLSearchParams(location.search).get('fly')==='on';}catch(e){return false;}})();   // Josh, 11 December: no numbers flying from the pins to the ball's box; the box counts up in place (?fly=on brings the flights back)
 // the plan: one flight per fallen pin (biggest first), then one per add; land: the total is complete; bar: it flies on into the score bar
 function tallyPlan(r,fell,hold){const fl=[],pts=r.pts;let at=.1;
   const F=fell.slice().sort((a,b)=>b.v-a.v),dp=Math.min(.09,.55/Math.max(1,F.length));
@@ -3411,7 +3412,7 @@ function tallyTick(dt){const T0=g.tally;if(!T0)return;
   if(g.toast!=='x'||!b||g.toastT<=0||g.mode==='roll'){tallyDone();return;}   // the card went (a touch, a tapped box, the next ball): everything lands at once
   T0.t+=dt;const tp=b.querySelector('.tp');
   for(const f of T0.fl){if(f.pop&&!f.popped&&T0.t>=f.popAt){f.popped=true;g.pops.push(f.pop);}
-    if(!f.gone&&T0.t>=f.at){f.gone=true;try{f.el=flyNum(String(f.v),laneScreen(f.x,f.y),centreOf(tp),{size:flySize(f.v),col:f.col||(f.v>=16?'#ffd866':'#fff8e8')});}catch(e){}}
+    if(!f.gone&&T0.t>=f.at){f.gone=true;if(FLYQ)try{f.el=flyNum(String(f.v),laneScreen(f.x,f.y),centreOf(tp),{size:flySize(f.v),col:f.col||(f.v>=16?'#ffd866':'#fff8e8')});}catch(e){}}
     if(!f.in&&T0.t>=f.at+TFLY){f.in=true;T0.cum+=f.v;tp.textContent=T0.pts>=0?Math.min(T0.cum,T0.pts):T0.cum;SND.tick(T0.arr++);bumpSoft(tp,f.v>=16?1.3:1.15);}}
   if(!T0.shown&&T0.t>=T0.land){T0.shown=true;tp.textContent=T0.score;b.classList.add('done');if(T0.snd)try{SND.slam(Object.assign({lead:.05},T0.snd));}catch(e){}
     if(tp.animate){tp.animate([{transform:'scale(1.35)',color:'#fff'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'});
