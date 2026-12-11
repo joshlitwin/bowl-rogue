@@ -1,0 +1,70 @@
+# Grown pins lab: built (10 December, night)
+
+Page: `labs/grown-pins/index.html`, a copy of the Pair lab (`labs/pair-pins/`) built to `spec.md`, with every pin row of `pins.md` and the base rules, guards, bosses and claw of `economy.md`. Nothing in the game or the Pair lab changed.
+
+Play it at https://joshlitwin.github.io/bowl-rogue/labs/grown-pins/ once `dec10` is merged to `main`. Labs page: section **Grown pins**.
+
+## What Josh will see
+- **No Mult anywhere.** A ball scores the worth of the pins it knocks down, plus what pins add. Mult is gone from the score, the cards, the gear, the bosses, the scoring help and the log (the `mult` column is dropped).
+- **The strike seeds the board:** its pins come back worth 2 (4 on Strike night). `?strike=twice` instead counts every pin twice (a `Strike +N` add over the fallen pins) and pins come back worth 1.
+- **The score after a ball:** one total on the card, no formula. Each fallen pin's worth flies from where it fell into the total, biggest first and in a larger size (gold from 16). What a pin adds pops over that pin in its material's colour, then flies in too. When the total is complete it flies on into the score bar, which counts up. As the pins advance, each standing pin's worth label rolls up (8 → 16); a pin that grew once more ticks twice. Crossings still show their cost in red at the line.
+- **Shop:** five pins on the counter, each drawn by its own weight (common 3, uncommon 1, rare ½), no repeats, and one of them always a type already on the rack. Pairing, the drag chips (gold ↑L2, teal +, orange ⇄), the result card, Undo, Sell on the card and the dressed win card are the Pair lab's.
+- **Prize claw, pins only,** after each boss but the last: five pins (three stands in front, two behind), at least one rare, one at L2 (its pips over its tag; never Head start, Fuse or Runaway). Take one free; New prizes shakes once. Then tap a rack pin: every pin it can change wears the shop's chip, and the card says what happens (Buy, Level up adding its levels to L3, Pair, Replace pair). Place, or tap the pin again.
+- **Gear:** the Mult gear is cut (Lane bell, Strike chain, Harvest bell, Close strike), as are tonight's game cuts (Catch net, Steady hands, Slow breath, Strong wrist, Row sweep, Gap pair, Open roof). Balls: Big and Small.
+- **Results log** with Copy: a header stating this lab's rules, then the Pair lab's columns (`rules_fired`, `card_taps`) without `mult`, then **Pairs by run**. Shop lines include the claw (`won Lantern L2 at the prize counter: levelled to L3 at 8`).
+
+## The rules as built
+- Growth ×2 a frame; plain limit 32; Quick growth 64, Glass 81, Tall's neighbours 128, Sleeper 32/64/128, Prize fund +8 per $5 (to +32/48/64). Only a game's first miss grows the board (a standing Channel adds the second; third and fourth at L2/L3).
+- **Guards:** a return worth stops at 8 (Twin, Breakaway and Rebound pass on grown worth up to 16; Legacy's +N adds on top, never past the stop). A pin that came back worth more than 1 only doubles on its first frame back (every such pin: Head start, Huddle, Landslide, the strike's seed, Veteran, Rookie, Furnace, Twin, Breakaway, Re-spot, Kingpin). A pin that never advances (Anchor, Slow L3, Bench while it holds) keeps 32 whatever raises it. A pin grows at most twice a frame (Target, Burner, Sleeper and Open frame add one extra growth between them; Rush gear's second growth counts as the extra). Runaway gains up to 32/48/64. The Gutter pin pays (and falls) on a game's first two gutter balls. Crossing costs a pin's worth.
+- **Pins** (48: 18 common, 16 uncommon, 14 rare, as `pins.md` §5): each card is `pins.md`'s text at each level. Spark merged into Target; Bumper, Trophy, Crowd, Savings cut; Grudge merged into Deadwood; Pocket not ported; Kickback is a common pin ($3). The twelve rares, Bench, Rookie and Edge are ported from `labs/advancing-ten-pin/` with their materials, in their reworked form. Counting pins that don't pair: Veteran, Fading, Furnace, Rookie. A Burner, Forfeit or Rake half takes the whole pin out for the game.
+- **Bosses:** Flat rate is "Growth above 2 counts 1 less" (Growth 3 is 2); Low ceiling "No pin grows past 16"; Pickpocket halves the dearest standing pin; Early close 8 frames; Short line's crossings cost half; Sweep bar after frame 6. Conditions: Strike night "after a strike, pins come back worth 4"; Late harvest "from frame 8, pins worth 16 or more count twice".
+- **Targets:** levels 1-3 as the game; level 4 is 340, 425, **480** (see the bots; `?boss4=510` for the game's). Levels 5-8 (`?len=6`, `?len=8`) on `economy.md`'s flatter curve: 560 645 730 | 760 875 990 | 1030 1185 1340 | 1400 1610 1820.
+- **Storage:** every key is `advten-grown-…` (`LSX` maps `advten-x` to `advten-grown-x`): the run `advten-grown-save`, a kit `advten-grown-kit-save`, the log, progress, sound, pair look. The game's and the Pair lab's keys are never read or written (tested).
+- URL switches: `?strike=twice`, `?boss4=N`, `?len=6|8`, `?kit=cluster|crossing|gutterfarm`, `?look=band`, `?rackpair=on`, `?card=list` (a plain card instead of the flying total).
+
+## Deviations from spec.md, and why
+- **Level-4 boss 480, not 510:** the spec's own rule. With seeding, the bots' plans won 0 to 6 of 12 at 510 (only the Lantern orchard won 11); at 480 the short rack went to 9 of 12.
+- **Legacy "up to 2 more":** `pins.md` says "up to 3" (was 4 in the game, where 4 was the pin's worth). Built so a plain pin comes back worth 3 (+2), and the card says "up to 2 more" so it is true on a Head start pin too.
+- **Pennant's card says "While it stands"**: it reaches from where it stands, like Lantern.
+- **Head start $5** (pins.md's table), not economy.md's $6.
+- **Flat rate** takes `pins.md`'s growth version ("Growth above 2 counts 1 less"), not Frost, so the boss keeps its name and art.
+- **Seed (gear)** now brings the rack back worth at least 4 (a strike already seeds 2); **Rebound** stops at 16.
+- **The doubles-once guard** applies to every pin back worth more than 1 (the spec's wording); only Head start's card says it.
+- **The total lands in the score bar,** not a frame box: the frame boxes show pins knocked down, not points.
+- **Tips are off** in this lab, even with `?tips=on` (they teach the power dish and Mult). The walkthrough was already off in the Pair lab.
+- **Kingpin** comes back on its spot when the spot is free; otherwise it returns as any pin. **Huddle**: a pin that finds no free spot around it comes back elsewhere worth 1. **Re-spot** pins are not held to the stop of 8 (it is a second harvest, not a return rule).
+- **Doubles** repeats points rules only (Echo, Ringer, Gutter pin, Kingpin, Encore, Crown, Edge, Rent, Bomb, Shield); rares stay excluded.
+
+## Left out
+- No kits for `pins.md`'s seven plans (the Pair lab's three kits stay).
+- The lane card of a plain pin doesn't show what Legacy has given it (a pin with a rule does).
+- Levels 5-8 are not bot-tested; the bot plays single games from fixed racks, not whole runs that buy.
+- Not covered by any test: real touch input (the shop drags are mouse events in headless Chrome; the claw is tapped through its functions), sound, and how the flying total reads at speed. The roll-up of the labels is drawn on the canvas; the shots catch it only mid-step.
+
+## Bot sweep (`tools/grown-bot.js`)
+Single games of this page, unpatched, no boss or condition, the patient policy of `tools/pair-bot.js` (24 lines a ball, 60 ms spread, 12 seeds), up to 10 balls, the game ending at the target. Each plan at three strengths: early (levels 1-2, one or two pieces), mid (level 3, about four pieces with a pair), full (level 4, five or six pieces, pairs, some L2). Median balls per won game (wins of 12), before the 480 change:
+
+| Plan | G1 (60) | G3 (90) | G4 (100) | G6 (150) | G7 (190) | G9 (285) | G10 (340) | G12 (510) |
+|---|---|---|---|---|---|---|---|---|
+| plain | 5 (12) | 8 (12) | 8 (10) | 10 (6) | lost | lost | lost | lost |
+| Lantern orchard | 3 (12) | 5 (11) | 4 (11) | 7 (11) | 4 (12) | 7 (12) | 7 (12) | 7 (11) |
+| Kingpin bank | 5 (12) | 7 (12) | 7 (12) | 9 (6) | 8 (11) | 10 (3) | 9 (9) | 10 (4) |
+| Runners crossing | 3 (11) | 5 (12) | 5 (11) | 8 (11) | 8 (11) | 10 (3) | 9 (8) | lost |
+| Big pin | 5 (12) | 7 (11) | 7 (11) | 9 (9) | 5 (10) | 10 (8) | 9 (8) | 10 (1) |
+| Short rack | 4 (12) | 5 (12) | 5 (12) | 7 (11) | 7 (12) | 8 (11) | 8 (11) | 10 (6) |
+| Red-line row | 6 (12) | 7 (12) | 7 (12) | 9 (6) | 8 (7) | 10 (3) | 9 (3) | lost |
+| Seedbed | 5 (12) | 7 (12) | 7 (12) | 9 (9) | 9 (8) | 10 (2) | 10 (6) | lost |
+
+Level-4 boss at 480: orchard 7 (11), Kingpin bank 9 (4), runners 10 (1), big pin 10 (2), short rack 10 (9), red-line row lost, seedbed 10 (1).
+
+- **Ball 1:** no plan won a game on ball 1 at any level. Wins in three balls or fewer: only at game 1 (orchard 8 of 12, runners 7 of 12).
+- **The biggest ball** is 30-80% of a won game; the orchard's is 64-83% (one harvest wins it).
+- **Head start and the other loops** (level 4, rich builds: three pairs at L3/L3; games 10 / 11 / 12): Glass + Head start 6 / 6 / 7 balls (11, 11, 10 of 12), none in three or fewer (the Pair lab: 11 of 12 in three or fewer). Quick growth + Head start 6 / 8 / 10; Head start + Lantern 7 / 9 / 10; Runaway + Quick growth 10 / lost / lost; Anchor + Tall + Rent 7 / 8 / 10; Kingpin + Anchors (and Sleepers) 7 / 8 / 9. **No loop survives,** so the guards' numbers were left alone.
+- **Strike variants at the boss games of levels 3 and 4** (285 / 480): `?strike=twice` is easier for every plan (orchard 5 / 6, all won; seedbed 9 of 12 / 6 of 12 against 2 / 1). The strike-seeking policy did worse than the patient one (orchard 2 of 12 at 480).
+- **Reading these:** the bots aim at random lines and know none of the plans (no lone Kingpin hits, no holding pins on the red-line row, no crossing on purpose), so every plan but the orchard sits at 8-10 balls and loses often at levels 3-4: far below `economy.md`'s pass bar (4-7 balls, 9 of 12 at level 3). Josh strikes and aims far better; his balls-used is the measure. Changed by the bots: only the level-4 boss (510 → 480), as the spec allows.
+
+## Tests and shots
+- `node tools/grown-lab-test.js`: 69 checks, all passing. Storage keys apart from the game and the Pair lab; no Mult in any card at any level, gear, boss, condition, the scoring help, the log, or any note of a whole run; the strike seeding (and Strike night's 4) and `?strike=twice`; each guard; 23 pins against their card text (Head start, Runaway, Channel and the Gutter pin are in the guards); Pickpocket, Short line, Low ceiling, Flat rate, Late harvest; the counter (five, one owned, by weight); pairs (verdicts, counting pins, a Burner half out for the game, Sleeper + Anchor held at 32); the claw (five pins, a rare, one L2 not Head start/Fuse/Runaway; levelling an L1 to L3; pairing at L2); save and reload (a pair, a just-back pin, the gutter count, pins out for the game); the callout's single total landing on the ball's score; a whole run of twelve games through every shop and three claws with no page errors.
+- `node tools/grown-lab-shots.js`: 24 shots at 390x700 and 360x600 in `/tmp/grown-lab/shots/`: the shop, three drags (Pair, Replace pair, Level up readouts), the claw case and placing (chips, readout, Level up), the lane with grown pins, a lane card, the score mid-flight and landed, the labels rolling up, the win card. None scrolls or clips; I looked at them.
+- Bots: `node tools/grown-bot.js 12 24` (the plans; about 4 minutes), `LOOPS=1 GAMES=first,mid,boss node tools/grown-bot.js 12 24`, `Q='?boss4=510' LEVELS=4 GAMES=boss …`, `Q='?strike=twice' …`, `STRIKER=40 …`. One process at a time.
+- `node tools/pair-lab-test.js` and `npm test` still pass.

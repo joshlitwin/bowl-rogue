@@ -1,0 +1,65 @@
+// Screenshots of the Grown pins lab (labs/grown-pins/) at 390x700 and 360x600: the shop with grown pins and rares on the rack, a shop pin held over
+// a one-rule pin (Pair), a pair (Replace pair) and its own rule (Level up), the prize claw (its five pins, then placing one with the readout chips),
+// the lane with grown pins, the score callout mid-flight and landed, the worth labels rolling up as the pins advance, and the win card.
+// Each shot is checked: the page does not scroll, the shop's card and the lane card stay on screen.
+// usage: node tools/grown-lab-shots.js [case ...]   env: OUT (default /tmp/grown-lab/shots), FONTS as in pair-lab-shots.js
+// The drag is mouse events through puppeteer, not real touch input.
+const fs=require('fs'),path=require('path');
+const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
+const root=path.join(__dirname,'..'),lab=path.join(root,'labs/grown-pins/index.html');
+const out=path.resolve(root,process.env.OUT||'/tmp/grown-lab/shots');fs.mkdirSync(out,{recursive:true});
+const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
+function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;
+  return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('');}
+// a rack with pairs, rares and starters, and a shop whose pins can pair, level and replace
+const RACK=`run.rack[0]={t:'runner',lv:2,gain:0,pw:[],t2:'fuse',lv2:1};run.rack[4]={t:'huddle',lv:1,gain:0,pw:[],t2:'bomb',lv2:2};run.rack[7]={t:'tall',lv:1,gain:0,pw:[],t2:'lantern',lv2:1};
+  run.rack[2]=newItem('glass');run.rack[5]=newItem('quick');run.rack[9]=newItem('breakaway');run.rack[3]=newItem('bench');run.cash=24;run.game=1;run.hook='big';run.ball='big';applyKit();rollOffers();
+  run.pinOffers=[['shield',4],['echo',6],['runner',6],['lantern',5],['forfeit',7]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();`;
+const SHOP=RACK+`$('shop').hidden=true;showShop();`;
+const LANE=RACK+`$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();g.toastT=0;g.toast=null;BOSS=null;run.cond=null;`;
+// a grown board: worths 2 to 32 standing, the head pin and its neighbours ready to fall
+const GROWN=LANE+`[[0,4,16],[1,8,2],[2,32,3],[3,4,1],[4,16,2],[5,8,1],[6,2,0],[7,32,1],[8,4,0],[9,1,0]].forEach(([i,v,k])=>{const p=g.pins.find(q=>q.item===run.rack[i]);if(p){p.v=v;p.k=k;p.y=pinY(p);}});`;
+const ROLL=`g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBall();{let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);}g.mode='settle';resolve();`;
+const CLAW=RACK+`$('shop').hidden=true;run.game=2;run.claw={prizes:[{kind:'pin',t:'prize',lv:1},{kind:'pin',t:'lantern',lv:2},{kind:'pin',t:'huddle',lv:1},{kind:'pin',t:'sleeper',lv:1},{kind:'pin',t:'bomb',lv:1}],shook:false,took:null,placed:false,done:false};showClaw();`;
+const S={
+  'shop':{js:SHOP},
+  'drag-pair':{js:SHOP,drag:['pin',0,'rack',2]},          // Shield held over the Glass pin: Pair
+  'drag-replace':{js:SHOP,drag:['pin',1,'rack',4]},       // Echo over Huddle + Bomb: Replace pair
+  'drag-level':{js:SHOP,drag:['pin',3,'rack',7]},         // Lantern over Tall + Lantern: Level up the second half
+  'claw-case':{js:CLAW,wait:1600},
+  'claw-place':{js:CLAW+`setTimeout(()=>{const C=run.claw;C.took={kind:'pin',t:'lantern',lv:2};C.seenFall=true;clawGot(false);clawPlace(7);},1500);`,wait:2000},   // Lantern L2 picked over Tall + Lantern: ↑L3
+  'lane-grown':{js:GROWN},
+  'lane-card':{js:GROWN+`peek(g.pins.find(p=>p.item===run.rack[9]));`},
+  'score-flight':{js:GROWN+`run.target=9999;`+ROLL,wait:330},
+  'score-landed':{js:GROWN+`run.target=9999;`+ROLL,wait:1500},
+  'grow-rollup':{js:GROWN+`run.target=9999;`+ROLL+`g.toastT=0;g.toast=null;`,freeze:`g.step&&(g.step.t=.42,stepAnim(0));`},
+  'win':{js:GROWN+`run.target=10;`+ROLL+`g.endWait=0;endGame();`,wait:3500},
+};
+const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);
+(async()=>{const css=fontCss();if(!css)console.log('note: no local fonts at '+FONTS+', fallback fonts in use');
+  const browser=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--allow-file-access-from-files','--disable-gpu','--hide-scrollbars']});
+  let bad=0,n=0;
+  for(const name of names){const sc=S[name];if(!sc){console.log('no case',name);bad++;continue;}
+    for(const [w,h] of [[390,700],[360,600]]){const p=await browser.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2});
+      await p.setRequestInterception(true);
+      p.on('request',r=>{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css||''});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();});
+      const errs=[];p.on('pageerror',e=>errs.push(String(e.stack||e).split('\n').slice(0,3).join(' <- ')));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+      await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}});
+      await p.goto('file://'+lab+(sc.qs||''),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await new Promise(r=>setTimeout(r,250));
+      try{const er=await p.evaluate('try{'+sc.js+';null}catch(e){String(e.stack)}');if(er)errs.push(er.split('\n').slice(0,4).join(' <- '));}catch(e){errs.push(String(e));}
+      if(sc.freeze){await p.evaluate('window.__fz=setInterval(()=>{try{'+sc.freeze+'}catch(e){}},5)');}
+      await new Promise(r=>setTimeout(r,sc.wait||300));
+      let read='';
+      if(sc.drag){const [k1,i1,k2,i2]=sc.drag;const a=await p.evaluate((k,i)=>{const r=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6};},k1,i1);
+        const b=await p.evaluate((k,i)=>{const r=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.55};},k2,i2);
+        await p.mouse.move(a.x,a.y);await p.mouse.down();for(let s=1;s<=12;s++){await p.mouse.move(a.x+(b.x-a.x)*s/12,a.y+(b.y-a.y)*s/12);await new Promise(r=>setTimeout(r,16));}
+        await new Promise(r=>setTimeout(r,250));read=await p.evaluate(()=>document.getElementById('scLabel').textContent);}
+      const chk=await p.evaluate(()=>{const o=[],de=document.documentElement;if(de.scrollHeight>innerHeight+1||de.scrollWidth>innerWidth+1)o.push('page scrolls '+de.scrollWidth+'x'+de.scrollHeight);
+        for(const id of ['shopInfo','laneInfo','clawMsg','toast']){const e=document.getElementById(id);if(!e||e.hidden||!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.width&&(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth))o.push(id+' off screen');if(e.scrollHeight>e.clientHeight+1&&getComputedStyle(e).overflow!=='visible')o.push(id+' clipped');}
+        for(const id of ['shop','claw','win']){const sh=document.getElementById(id);if(sh&&!sh.hidden){const box=sh.firstElementChild;if(box.scrollHeight>box.clientHeight+1)o.push(id+' box scrolls');}}
+        return o;});
+      const file=path.join(out,`${name}-${w}x${h}.png`);await p.screenshot({path:file});n++;
+      console.log((chk.length||errs.length?'CHECK ':'ok    ')+path.basename(file)+(read?'  readout: '+read:'')+(chk.length?'  '+chk.join(' | '):'')+(errs.length?'  ERR '+errs.join(' | '):''));if(chk.length||errs.length)bad++;
+      if(sc.drag)await p.mouse.up();
+      await p.close();}}
+  await browser.close();console.log(`${n} shots in ${out}, ${n-bad} pass, ${bad} to check`);process.exit(bad?1:0);})();
