@@ -211,6 +211,17 @@ body.bossgame #bossBand.show{opacity:1;pointer-events:auto;transition:opacity .2
 body.bdshake .stage{animation:bdThud .28s 1.05s both}
 @keyframes bdThud{30%{transform:translateY(5px)}60%{transform:translateY(-2px)}}
 .stage{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;padding:0 8px}
+/* the end of the game builds (Josh, 11 December: "I throw frame 10 and didn't realize I was at the end"): the last three frame boxes go amber, orange, red;
+   two frames left the lane's edge glows orange and the box pulses; on the last frame the edge pulses red, the lane's frame sign flashes, and a card says so with a bell */
+.stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .6s}
+body.end2 .stage::after{opacity:1;box-shadow:inset 0 0 26px rgba(232,110,40,.38);animation:endGlow 2s ease-in-out infinite}
+body.end1 .stage::after{opacity:1;box-shadow:inset 0 0 44px rgba(232,50,36,.62),inset 0 0 0 3px rgba(232,50,36,.85);animation:endGlow .9s ease-in-out infinite}
+@keyframes endGlow{50%{opacity:.5}}
+.cell.e3{border-color:#d89a2e}.cell.e2{border-color:#e8722a}.cell.e1{border-color:#e8392a}
+.cell.now.e2{animation:endBox 1.6s ease-in-out infinite}.cell.now.e1{background:#ffd8cc;animation:endBox .9s ease-in-out infinite}
+@keyframes endBox{50%{box-shadow:0 0 0 3px rgba(232,57,42,.75)}}
+.toast.lastf{border-color:#e8392a;background:#3a0f0a}.toast.lastf strong{color:#ff6a52;font-size:26px;letter-spacing:.04em;text-transform:uppercase}.toast.lastf b{color:#ffe2c8}
+@media (prefers-reduced-motion:reduce){body.end2 .stage::after,body.end1 .stage::after,.cell.now.e2,.cell.now.e1{animation:none}}
 canvas{display:block;touch-action:none;border-radius:6px;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .toast{position:absolute;left:0;right:0;top:25%;margin:0 auto;width:max-content;max-width:94%;transform:translateY(-50%);display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2px 10px;padding:6px 12px 7px;background:var(--ink);color:var(--chalk);border:3px solid var(--accent);border-radius:3px;box-shadow:0 4px 0 rgba(0,0,0,.5);font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;max-width:96%}
 body[data-toast=low] .toast{top:calc(58% - 24px);transform:none}   /* the score card sits on the open lane below the red line, so it does not cover the back rows while their effects play (the default since 29 November; ?toast=high puts it back at the top). Its top edge is fixed just under the aim handle, so a taller card grows down toward the ball, never up over the handle */
@@ -2096,6 +2107,7 @@ function makeSND(){
     till(t){nz(t,{ft:'lowpass',f:520,d:.05,g:.35});thump(t,140,.07,.4);[.07,.13,.18,.24].forEach((dt,k)=>clink(t+dt,2700+((k*811)%1500),.09-.012*k,wet,.07));return .35;},        // the drawer, coins counted out
     coin(t){tone(t,{type:'square',f:1319,d:.07,g:.16,lp:5200});tone(t+.075,{type:'square',f:988,hold:.06,d:.2,g:.16,lp:5200});return .3;},
     mallet(t){[67,64,60].forEach((m,k)=>mallet(t+k*.07,mtof(m),k===2?.5:.25,.2,wet));return .6;}});
+  def('last',{bell(t){[76,71,76,71].forEach((m,k)=>tone(t+k*.16,{type:'triangle',f:mtof(m),a:.002,d:.22,g:.16}));return .7;}});   // the last frame: a level-crossing bell, four strokes
   def('deny',{
     buzz(t){[0,.13].forEach(dt=>{tone(t+dt,{type:'square',f:112,d:.075,g:.22,lp:1200});nz(t+dt,{ft:'lowpass',f:400,d:.03,g:.15});});return .22;},
     knock(t){[0,.12].forEach((dt,k)=>{tone(t+dt,{f:290-30*k,a:.001,d:.06,g:.3});tone(t+dt,{f:700,a:.001,d:.03,g:.12});nz(t+dt,{f:600,q:1,d:.025,g:.25});});return .2;},      // knuckles on the counter
@@ -3173,6 +3185,13 @@ function closeIntro(){SND.ballReturn();$('intro').hidden=true;if(!tipsBossGo())t
 $('introGo').addEventListener('click',closeIntro);
 $('introGo').addEventListener('click',()=>bossBand());
 // a rule shown over the lane for a few seconds (the boss badge)
+const ENDQ=(()=>{try{return new URLSearchParams(location.search).get('endwarn')!=='off';}catch(e){return true;}})();   // ?endwarn=off for no end-of-game warning
+// frames left (counting this one) while the game is still open and the target not reached: 3, 2, 1; else 0
+function endLeft(){if(!ENDQ||!g||g.mode==='over'||(run.target>0&&total()>=run.target))return 0;const l=ballsLeftMax()-g.frame;return l>=1&&l<=3?l:0;}
+function endWarn(){const l=endLeft();document.body.classList.toggle('end2',l===2);document.body.classList.toggle('end1',l===1);}
+// the last frame starts: a red card over the lane (what you still need) and a bell, once a game
+function lastFrameCard(){if(endLeft()!==1||g.lastWarned)return;g.lastWarned=true;const need=run.target-total();
+  ruleToast('Last frame',need>0?`need ${need}`:'');toastEl.classList.add('lastf');g.toastT=2.2;try{SND.last();}catch(e){}}
 function ruleToast(head,line,opened){g.toast='rule';g.toastHold=!!opened&&typeof coachOn==='function'&&coachOn();toastEl.className='toast wrap';toastEl.innerHTML=`<strong>${head}</strong>${line?`<b>${line}</b>`:''}`;g.toastT=3.4;}
 $('condBtn').addEventListener('click',()=>{const k=run.cond;if(k&&!BOSS)ruleToast(`${condImg(k)}${CONDS[k].name}`,CONDS[k].rule,true);});
 $('bossBtn').addEventListener('click',()=>{const k=lvlBoss(run.game),on=run.game%3===2;ruleToast(`${bossImg(k)}${BOSSES[k].name}`,(on?'':`Boss in game ${bossGame(run.game)+1}. `)+BOSSUI[k].rule,true);});
@@ -3250,8 +3269,8 @@ function liveScore(){const t=liveTot();$('tot').textContent=t;$('fill').style.wi
 function total(){let t=0;g.frames.forEach(f=>f.balls.forEach(v=>t+=v));return t;}
 function board(){let h='';
   for(let i=0;i<ballsLeftMax();i++){const f=g.frames[i];let m='';for(let k=0;k<ballsIn(i);k++){const mk=f.marks[k]||'';m+=`<span${/^\d+$/.test(mk)?' class="pn"':''}>${mk}</span>`;}
-    h+=`<div class="cell${i===g.frame&&g.mode!=='over'?' now':f.balls.length?' done':''}${BOSS&&BOSS.sweep&&i===(BOSS.sweepAt||5)-1?' sweep':''}${i===0&&!f.balls.length&&TUNE.freshX?' fresh':''}"${i===0&&!f.balls.length&&TUNE.freshX?` data-x="X×${(run.gear&&run.gear.harvest?1:ADV.STRIKEX)+TUNE.freshX+(run.gear&&run.gear.bell?1:0)+(cond()==='strike'?1:0)}"`:''}>${m}</div>`;}   // ball 1's box shows its strike pays more
-  $('board').innerHTML=h;
+    const ew=ENDQ&&ballsLeftMax()-i<=3?' e'+(ballsLeftMax()-i):'';h+=`<div class="cell${ew}${i===g.frame&&g.mode!=='over'?' now':f.balls.length?' done':''}${BOSS&&BOSS.sweep&&i===(BOSS.sweepAt||5)-1?' sweep':''}${i===0&&!f.balls.length&&TUNE.freshX?' fresh':''}"${i===0&&!f.balls.length&&TUNE.freshX?` data-x="X×${(run.gear&&run.gear.harvest?1:ADV.STRIKEX)+TUNE.freshX+(run.gear&&run.gear.bell?1:0)+(cond()==='strike'?1:0)}"`:''}>${m}</div>`;}   // ball 1's box shows its strike pays more
+  $('board').innerHTML=h;endWarn();
   $('tgt').textContent=run.target;goalBar(barTot());}
 function hint(t){$('hint').textContent=t!==undefined?t:(run.thrown?(run.game===0&&g.frame<3?'Standing pins advance and double. Past the red line they cost you. Reach the target to end the game early.':''):'Drag the ball, the bend handle and the aim ring. Only the one you touch moves. Then press Ready.');}
 function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
@@ -3466,7 +3485,7 @@ function stepAnim(dt){const S=g.step;S.t+=dt;const a=Math.min(1,S.t/.35),e=a*a*(
   if(S.sweep){const u=clamp(S.t/.7,0,1);S.barY=LINEY()+10-(LINEY()+10-(G.BACK-12))*u*u*(3-2*u);}   // the bar sweeps from the line into the pit
   for(const p of S.pins){if(p.vs){const n=p.vs.length-1;p.show=p.vs[Math.min(n,Math.floor(clamp((S.t-.12)/.36,0,1)*n+.5))];}if(p.y0===undefined)continue;if(p.fresh){p.alpha=b;p.y=p.y0+(pinY(p)-p.y0)*b;}else p.y=p.y0+(pinY(p)-p.y0)*e;}
   for(const p of S.broke){if(p.swept){p.y=Math.min(p.y0,S.barY-12);p.alpha=clamp((p.y-G.BACK)/24,0,1);}else{p.y=p.y0+(p.y1-p.y0)*e;p.alpha=1-b;}}
-  if(S.t>=(S.sweep?1.05:.65)){for(const p of S.pins){p.y=pinY(p);p.alpha=1;delete p.y0;delete p.vs;delete p.show;}g.pins=S.pins;g.step=null;g.mode='aim';g.ready=false;g.t0=performance.now();hint();setBtn();saveRun('aim');tipsAim();
+  if(S.t>=(S.sweep?1.05:.65)){for(const p of S.pins){p.y=pinY(p);p.alpha=1;delete p.y0;delete p.vs;delete p.show;}g.pins=S.pins;g.step=null;g.mode='aim';g.ready=false;g.t0=performance.now();hint();setBtn();saveRun('aim');tipsAim();endWarn();lastFrameCard();
     if(BOSS&&BOSS.sweep&&sweepWarn()){ruleToast(`${bossImg('sweep')}Sweep after this frame`,'');g.toastT=2.4;}}}
 // ---------- end screens. The win card is the Counting tally: the score counts up along a bar past the target notch, then one line per thing that paid,
 // coin by coin, and the cash chip steps up a dollar at a time. Game recap (a button, never the default) shows the game ball by ball. Run over is further down.
@@ -6705,7 +6724,7 @@ function draw(){
   const hg=hallStep(o);
   if(fx)drawFx(cm);else c.drawImage(hallBg(o,cm,hg).cv,0,0);
   if(lane){const D=lookOf(o)||o,L=D.dispL,R=D.dispR,s=liveTot()+'/'+run.target;
-    px(c,L[0],L[1],L[2],L[3],L[4]);txt(c,String(Math.min(ballsLeftMax(),g.frame+1)),L[0]+Math.floor((L[2]-7)/2),L[1]+Math.floor((L[3]-5)/2),L[5]);
+    px(c,L[0],L[1],L[2],L[3],L[4]);{const el=endLeft(),fl=el===1&&Math.floor(performance.now()/450)%2===0;px(c,L[0],L[1],L[2],L[3],fl?'#c8281c':L[4]);txt(c,String(Math.min(ballsLeftMax(),g.frame+1)),L[0]+Math.floor((L[2]-7)/2),L[1]+Math.floor((L[3]-5)/2),el===1?(fl?'#fff3e8':'#ff5a40'):el===2?'#ff8a3a':el===3?'#ffc04a':L[5]);}
     px(c,R[0],R[1],R[2],R[3],R[4]);txt(c,s,R[0]+Math.floor((R[2]-(s.length*4-1))/2),R[1]+Math.floor((R[3]-5)/2),R[5]);}
   if(!fx)hallLive(o,cm,hg,(lastT-HALL.t0)/1000);
   drawClosed(o,cm);
