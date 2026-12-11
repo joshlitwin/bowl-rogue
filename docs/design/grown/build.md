@@ -68,3 +68,7 @@ Level-4 boss at 480: orchard 7 (11), Kingpin bank 9 (4), runners 10 (1), big pin
 - `node tools/grown-lab-shots.js`: 24 shots at 390x700 and 360x600 in `/tmp/grown-lab/shots/`: the shop, three drags (Pair, Replace pair, Level up readouts), the claw case and placing (chips, readout, Level up), the lane with grown pins, a lane card, the score mid-flight and landed, the labels rolling up, the win card. None scrolls or clips; I looked at them.
 - Bots: `node tools/grown-bot.js 12 24` (the plans; about 4 minutes), `LOOPS=1 GAMES=first,mid,boss node tools/grown-bot.js 12 24`, `Q='?boss4=510' LEVELS=4 GAMES=boss …`, `Q='?strike=twice' …`, `STRIKER=40 …`. One process at a time.
 - `node tools/pair-lab-test.js` and `npm test` still pass.
+
+
+## Backlog from Josh's play (11 December, 08:29)
+- The score callout: "the way the numbers jump to the score counter on the bottom is weird to me". Not fixed yet; to redo after the current round (the flying worths and the total's landing in the score bar).
