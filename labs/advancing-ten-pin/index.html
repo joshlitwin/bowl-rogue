@@ -2970,6 +2970,7 @@ const KITS={
   mix:{name:'Mixed rack',pins:{0:'encore',1:'anchor',2:'echo',3:'king',5:'crown',6:'burner',7:'runaway',8:'veteran',9:'pennant'},pows:{4:['spark'],5:['quick']},gear:[]}   // the pin-memory study (2 December): one of most kinds, so names have something to name
 };
 function kitApply(r,id){const K=KITS[id];r.kit=id;for(const i in K.pins)r.rack[i]=newItem(K.pins[i]);for(const i in K.pows)r.rack[i].pw=K.pows[i].slice();for(const k of K.gear)r.gear[k]=true;if(K.ball){r.hook=K.ball;r.ball=K.ball;}r.seen.push('kit: '+K.name);}
+const BALLSLOTS=1;   // 10 December (Josh's pick): two balls are left (Big, Small), so the counter shows one
 const BALLOFFERS={
   big:{name:'Big ball',cost:6,text:'Wider. Strikes more often.'},
   small:{name:'Small ball',cost:5,text:'Narrower. Easier to hit just one pin.'},
@@ -2993,7 +2994,7 @@ function moveBalls(r){r.gear=r.gear||{};const was=[];
   if(MOVED[r.ball]&&!was.includes(r.ball)){was.push(r.ball);takeGear(r,MOVED[r.ball]);}
   if(r.hook&&!BALLOFFERS[r.hook])r.hook=null;
   if(r.ball!=='house'&&r.ball!==r.hook)r.ball='house';
-  r.ballStock=(r.ballStock||[]).filter(k=>BALLOFFERS[k]);if(r.ballOffers)r.ballOffers=r.ballOffers.filter(o=>BALLOFFERS[o.t]);
+  r.ballStock=(r.ballStock||[]).filter(k=>BALLOFFERS[k]&&!BALLOFFERS[k].gone).slice(0,BALLSLOTS);if(r.ballOffers)r.ballOffers=r.ballOffers.filter(o=>BALLOFFERS[o.t]&&(o.bought||!BALLOFFERS[o.t].gone));   // 10 December: a cut ball left on a saved shelf goes (one on the hook stays)
   if(r.gearOffer&&(!GEAR[r.gearOffer.t]||r.gear[r.gearOffer.t]&&!r.gearOffer.bought))r.gearOffer=null;
   if(r.claw){if(!r.claw.took)r.claw.prizes=trimPrizes(r.claw.prizes);const fix=p=>p&&p.kind==='ball'&&MOVED[p.t]?{kind:'gear',t:MOVED[p.t]}:p;if(Array.isArray(r.claw.prizes))r.claw.prizes=r.claw.prizes.map(fix);if(r.claw.took)r.claw.took=fix(r.claw.took);}
   if(was.length&&r.seen)r.seen.push(was.map(k=>k[0].toUpperCase()+k.slice(1)+' ball is now gear: '+GEAR[MOVED[k]].name).join('; '));
@@ -4290,8 +4291,7 @@ function rollPins(){const gt=gate(),pins=Object.keys(PINS).filter(k=>pinSold(k)&
   for(const o of run.pinOffers.concat(run.powOffers))pstat(pkey(o.kind,o.t),'o');progSave();run.seen.push('pins: '+run.pinOffers.map(o=>o.name+' $'+o.cost).join('; ')+' | powers: '+run.powOffers.map(o=>o.name+' $'+o.cost).join('; '));composeOffers();}
 function composeOffers(){run.offers=(run.pinOffers||[]).concat(run.powOffers||[],run.ballOffers||[],run.gearOffer?[run.gearOffer]:[]);}
 // a new shop: pins rolled; balls stay on the shelf for a level (two at a time, a bought one replaced) and the whole shelf restocks after each boss; one piece of gear, which also stays until it is bought or the boss is beaten (a bought one is replaced next shop). Reroll redraws both
-const BALLSLOTS=1;   // 10 December (Josh's pick): two balls are left (Big, Small), so the counter shows one
-function rollOffers(){const gt=gate();if(run.game%3===2)run.ballStock=[];if(run.ballStock.length>BALLSLOTS)run.ballStock=run.ballStock.slice(0,BALLSLOTS);
+function rollOffers(){const gt=gate();if(run.game%3===2)run.ballStock=[];run.ballStock=run.ballStock.filter(k=>BALLOFFERS[k]&&!BALLOFFERS[k].gone).slice(0,BALLSLOTS);
   if(gt)run.ballStock=run.ballStock.filter(k=>gt.ball.includes(k));
   if(OPT.balls){const pool=Object.keys(BALLOFFERS).filter(k=>k!==run.hook&&!run.ballStock.includes(k)&&(!gt||gt.ball.includes(k))&&labOn('ball',k));while(run.ballStock.length<BALLSLOTS&&pool.length)run.ballStock.push(pickOut(pool));   // both slots draw evenly from every open ball that is not on the hook or already on the shelf (no lean to lab balls)
     run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:false}));}else run.ballOffers=[];
