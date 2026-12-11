@@ -7,7 +7,7 @@ Josh, 08:42: Grown pins is the version to keep refining ("I'm already paying way
 - [ ] His answers to the picks at the end of `spec.md` (Spark into Target, Kingpin back on its spot, Huddle's worth 2, the cuts, return worth stops at 8, Runaway's cap, the boss changes, one counter pin a type you own). Strike decided: pins come back at twice their base (`?strike=double`, now the default).
 
 ## Teaching it
-- [ ] The tutorial rewritten for growth: worth, growing, the red line, what a strike does, and the shop's verbs: buy, level up (same type), pair (different type), replace a pair, merge two of your own pins, place a claw prize from its platform (in progress, 11 December).
+- [x] The tutorial rewritten for growth (11 December, `tutorial.md`): eight lane tips and six shop tips, shown once each. Open questions for Josh at the end of `tutorial.md`. The old guided walkthrough still points at the power dish and is switched off here.
 - [ ] The score callout after a ball redone (Josh, 08:29: the numbers jumping to the counter feel weird).
 
 ## The game around it (the lab inherited these from the Pair lab copy; check each)
