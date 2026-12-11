@@ -111,3 +111,7 @@ Josh, playing the Pair lab: "the end of a game page is a bit ugly". The win card
 - `?win=open`: no boxes. The score centred and large, the same frames row, the pay as one gold +$N with a one-line breakdown under it.
 - `?win=boxes`: the old card.
 Same timeline as before (score counts up, coins pop into the frame boxes, lines step in, the cash chip counts). Checked at 390x700 and 360x600, no scrolling. When Josh picks one it moves into the game.
+
+## Josh, first play (10 December, 19:29)
+"I'm liking this so far. Much simpler to understand." Still needs visual and feel polish.
+Backlog for the visual pass: the pins for sale should sit closer to the pins on the rack below (the counter's pins are far from the lane's, with the ball and gear row between them).
