@@ -131,3 +131,6 @@ His notes, and what was done:
 - **Fading wearing out made the score card look odd:** "now plain" notes stay in the log but no longer show on the score card (lab and game).
 - **Levelling a Fading didn't refresh its falls:** levelling a Fading (or a Fading half) starts its six falls again (lab and game); the level-up card says so.
 - **League champions:** the last ball's score card sat on top of it; it is cleared when the card opens (lab and game).
+
+## Josh, 10 December, 21:39: the prize counter in a pins-only game
+"If we go to only pins (no powers) then the vending machine claw game should only have pins in it." The Pair lab has no prize counter yet (it was left out to keep a run to one sitting). When pins-only moves into the game, or the lab gets a prize counter, its cases hold pins only: no balls or gear in the claw.
