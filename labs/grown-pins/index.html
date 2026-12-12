@@ -6939,7 +6939,7 @@ function drawBall(o,cm,b){const q=cm.proj(b.x,b.y),X=Math.round(q.X),Y=Math.roun
 // Aim line (Josh's pick, 12 December: "draw the ball's real path and width through the pins"; display only, the throw doesn't change). From the ring on,
 // the ball's own width is drawn as a band along the path it really takes, up to the first pin it would touch (a ring where it meets it) or the gutter.
 // ?aim=old keeps the 11 December dotted line (saved in advten-aim).
-const AIMOLD=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('aim');if(v==='old'||v==='band')LSX.setItem('advten-aim',v);else v=LSX.getItem('advten-aim');}catch(e){}return v==='old';})();
+let AIMV=null;const AIMOLD=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('aim');if(v==='old'||v==='band'||v==='ring')LSX.setItem('advten-aim',v);else v=LSX.getItem('advten-aim');}catch(e){}AIMV=v;return v==='old';})();   // 12 December, 11:35 (Josh: "too much information, esp with the white circle and red circle in different spots"): the band alone is the default; ?aim=ring brings back the touch ring
 function aimReach(p){const up=g.pins.filter(q=>!q.down&&!q.gone&&!q.broke),posts=BOSS&&BOSS.posts?BOSS.posts.map(postNow).filter(Boolean):[];let pts=[];
   let prev=null;for(let i=0;i<p.pts.length;i++){const q=p.pts[i];   // the touch is looked for along the whole path; the band is kept from the ring on
     if(q.y<G.BACK)break;
@@ -6959,7 +6959,7 @@ function drawAimBand(o,cm,p){const A=aimReach(p),P=A.pts;AIMHIT=A.at||null;if(P.
   for(const E of [L,R])for(let i=1;i<E.length;i++){if(i%2)continue;const a=E[i-1],b=E[i];plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,o.dotSh);plotLine(c,Math.round(a.X),Math.round(a.Y),Math.round(b.X),Math.round(b.Y),o.dot);}
   AIMHIT=A.at||null;}
 let AIMHIT=null;   // where the band meets its first pin; its ring is drawn over the pins
-function drawAimHit(o,cm){if(!AIMHIT||AIMOLD)return;const s=cm.proj(AIMHIT.x,AIMHIT.y),r=Math.max(4,Math.round(Math.abs(cm.proj(AIMHIT.x+RB,AIMHIT.y).X-s.X))),ry=Math.max(2,Math.round(r*(cm.id==='lane'?.4:1)));
+function drawAimHit(o,cm){if(!AIMHIT||AIMOLD||AIMV!=='ring')return;const s=cm.proj(AIMHIT.x,AIMHIT.y),r=Math.max(4,Math.round(Math.abs(cm.proj(AIMHIT.x+RB,AIMHIT.y).X-s.X))),ry=Math.max(2,Math.round(r*(cm.id==='lane'?.4:1)));
   ringPx(c,Math.round(s.X),Math.round(s.Y)+1,r+1,ry+1,o.dotSh);ringPx(c,Math.round(s.X),Math.round(s.Y),r,ry,o.hi);}
 function dots(o,cm,p,dim){let i=0;for(const q of p.pts){if(q.y<G.BACK)break;const s=cm.proj(q.x,q.y),X=Math.round(s.X),Y=Math.round(s.Y);
   if(dim){if(i%2===0)px(c,X,Y,1,1,o.dim);}else{px(c,X,Y+1,1,1,o.dotSh);px(c,X,Y,1,1,o.dot);}i++;}}
