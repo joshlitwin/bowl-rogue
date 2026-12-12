@@ -7,3 +7,4 @@
 - **Pins**: "Its own material", one build for all pins (3 Dec). A pin's look is how players read what it does before a throw (28 Nov).
 - **Gear art**: Bold objects (3 Dec). **Boss crests**: Varsity felt patch (3 Dec).
 - **Cover**: a high-fidelity pixel-art cover (22 Nov) with only Tutorial, New run and Labs (Labs behind a numpad passcode) (29 Nov).
+- **Style round two** (12 Dec): three variations each of Vector arcade, Art deco and Cel-shaded comic, plus the shop and a second level's alley in each.

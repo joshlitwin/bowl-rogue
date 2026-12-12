@@ -5,3 +5,4 @@
 - **Bosses are visible**: all of a run's bosses show from the start, so you can build against them (29 Nov), each with a "hard on" label (29 Nov). The in-lane boss name band fades rather than persists (3 Dec).
 - **Early game**: progress possible and relatively easy in the early rounds (22 Nov). The tutorial's first game stays losable (8 Dec).
 - **Scaling**: he was "cruising" and wants difficulty scaling, Balatro-like limits or steeper targets, balanced carefully (9 Dec); games "were never close" (9 Dec). Expects difficulty levels later where targets scale harder, so a tamer base game is fine (4 Dec).
+- **Picks from the 11 Dec playtest** (12 Dec): boss target ×1.65 at levels 2–3; a level-1 boss pool where every boss bites; deadline bosses earlier (Sweep bar after frame 4–5, Late harvest from 6). Then re-run the boss bot.

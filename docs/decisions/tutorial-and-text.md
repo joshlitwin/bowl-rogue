@@ -5,3 +5,4 @@
 - **The guided first run** starts automatically for first-time players, with Skip (29 Nov); it is locked (each step waits until you do it) and inside the real run, the first game of the run, not a separate practice lane (11 Dec, 17:41). It should teach merging, levelling and pairing (11 Dec).
 - **Wording picks** (9 Dec): games are "Game N"; red-line lines say "lose points equal to its value". (Grown pins had drifted to "lose its worth"; restored 12 Dec.)
 - **Names**: no opaque labels like "Option 2"; use names that carry their meaning.
+- **Picks from the 11 Dec playtest** (12 Dec): fix all the tutorial findings (read cards during shop steps and see your cash; "minus its value" wording; teach bend, early/late, the 32 limit, swapping your own pins; no step that eats a READY), then re-test with the same five players.

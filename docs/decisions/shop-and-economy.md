@@ -8,3 +8,4 @@
 - **Prize counter** after each boss: a claw machine "with a little fun and personality" (28 Nov); three prizes, all pins, one reshuffle (29 Nov, 11 Dec). The won pin lands on a pedestal on that screen and is dragged from there onto your pins (11 Dec, 21:41), with an Undo for a wrong drop (11 Dec, 21:54).
 - **Rarity look**: display stands and price plates (10 Dec).
 - **Progression across runs**: a small starter shop that opens up over runs; pieces open on first boss met, first boss beaten, new level reached, full-run win, plus lifetime totals; records shown on run-over and cover; a visible "unlock everything" setting (24 Nov). Balls and gear stay out of the shop until they open for a new player (8 Dec).
+- **Picks from the 11 Dec playtest** (12 Dec): level 1's cabinet offers two gear and you buy one. "Open to trying" the frames-left cap rising by level ($4, $5, $6, $7) "with a bot testing audience too".

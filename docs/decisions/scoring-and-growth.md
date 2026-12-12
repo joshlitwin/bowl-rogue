@@ -11,3 +11,8 @@
 - **Scoring display**: pins score the instant they fall, the value shown above each, more exciting as values climb, "more arcade like and dopamine inducing" (22 Nov). Points go straight into the score bar, filling it in real time as pins fall, then the ball's total flashes up after: "I think it will feel better to fill the bar in real time" (11 Dec, 21:40). The ball's score card sits by the back windows (11 Dec).
 - **The throw**: "The throw is fine as it is" (8 Dec). Don't make the throw or lane harder: finding and keeping the line is hard enough (20 Nov). Don't change its feel unless Josh asks.
 - **How close a game was** is judged by throws left, not score margin (9 Dec).
+- **Picks from the 11 Dec playtest** (12 Dec, 10:11). Build to try, each with a switch back:
+  - **Aim line**: draw the ball's real path and width through the pins. (Display only; the throw's feel doesn't change.)
+  - **Where fallen pins come back**: special pins return to their own spot if it's free, else the back row: "I would try this but I'm not convinced yet".
+  - **Misses**: a miss advances the board two rows: "Again this is a try it. The 'first throw' is too fragile of a rule for me. I could also lose warm start altogether."
+  - **What each ball earned**: a one-line breakdown on the ball's card, and points (not pin counts) in the frame boxes: "Try it - this is a two way door to me."
