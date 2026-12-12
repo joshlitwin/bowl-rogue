@@ -74,7 +74,10 @@ const KEY={
 };
 const tier=L=>L<=2?'early':L===3?'mid':'full';
 setTimeout(()=>{if(errs.length){console.log(errs.join('\n'));process.exit(1);}
-ev(require('./grown-planner.js')(NL));
+{let pl=require('./grown-planner.js')(NL);   // GEAR=a,b and BALL=k (11 December, evening, the gear and ball refresh): every game is played owning them
+  if(process.env.GEAR||process.env.BALL){const gs=JSON.stringify(Object.fromEntries((process.env.GEAR||'').split(',').filter(Boolean).map(k=>[k,1]))),bk=process.env.BALL||'house';
+    if(pl.split('run.gear={};').length!==2)throw new Error('GEAR/BALL: the planner no longer matches');pl=pl.replace('run.gear={};',`run.gear=${gs};run.hook=${bk==='house'?'null':`'${bk}'`};run.ball='${bk}';applyKit();`);}
+  ev(pl);}
 if(process.env.GUT==='0')ev('PLAN.gut=false');if(process.env.F)ev(`PLAN.f=${+process.env.F}`);if(process.env.T)ev(`PLAN.T=${+process.env.T}`);
 ev('newRun()');
 const seeds=Array.from({length:N},(_,i)=>1000+i*7919);

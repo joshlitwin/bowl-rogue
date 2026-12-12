@@ -31,6 +31,14 @@ const S={
   'drag-level':{js:SHOP,drag:['pin',3,'rack',7]},         // Lantern over Tall + Lantern: Level up the second half
   'drag-gear':{js:SHOP,drag:['gear',0,'rack',9]},         // 11 December, evening: the gear lifted out of its cabinet, the glass swung open
   'gear-press':{js:SHOP,press:['gear',0]},                 // a finger on the gear: the cabinet's glass opens before any drag
+  // the growth-era gear in the cabinet, each with another one on your shelf (11 December, evening)
+  'cab-headline':{js:SHOP+`run.gearOffer={kind:'gear',t:'headline',name:GEAR.headline.name,text:GEAR.headline.text,cost:GEAR.headline.cost,bought:false};run.gear.jar=1;showShop();`},
+  'cab-night':{js:SHOP+`run.gearOffer={kind:'gear',t:'night',name:GEAR.night.name,text:GEAR.night.text,cost:GEAR.night.cost,bought:false};run.gear.punch=1;showShop();`},
+  'cab-jar':{js:SHOP+`run.gearOffer={kind:'gear',t:'jar',name:GEAR.jar.name,text:GEAR.jar.text,cost:GEAR.jar.cost,bought:false};run.gear.headline=1;showShop();`},
+  'cab-punch':{js:SHOP+`run.gearOffer={kind:'gear',t:'punch',name:GEAR.punch.name,text:GEAR.punch.text,cost:GEAR.punch.cost,bought:false};run.gear.night=1;showShop();`},
+  'card-uncommon':{js:SHOP,press:['pin',1],tap:1},   // Echo's card: the Uncommon badge reads (11 December, 19:56)
+  'win-jar':{js:GROWN+`run.gear.jar=1;run.cash=23;run.target=10;`+ROLL+`g.endWait=0;endGame();`,wait:3500},   // Tip jar: $23 held pays +$4 on the win card
+  'shop-seedball':{js:RACK+`run.ballStock=['seedb','small'];$('shop').hidden=true;showShop();run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:false}));showShop();`},
   'claw-case':{js:CLAW,wait:1600},
   'claw-place':{js:CLAW+`setTimeout(()=>{const C=run.claw;C.took={kind:'pin',t:'lantern',lv:2};C.seenFall=true;clawGot(false);clawPlace(7);},1500);`,wait:2000},   // Lantern L2 picked over Tall + Lantern: ↑L3
   'lane-grown':{js:GROWN},
@@ -60,13 +68,13 @@ const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);
         await p.mouse.move(a.x,a.y);await p.mouse.down();for(let s=1;s<=12;s++){await p.mouse.move(a.x+(b.x-a.x)*s/12,a.y+(b.y-a.y)*s/12);await new Promise(r=>setTimeout(r,16));}
         await new Promise(r=>setTimeout(r,250));read=await p.evaluate(()=>document.getElementById('scLabel').textContent);}
       if(sc.press){const [k1,i1]=sc.press;const a=await p.evaluate((k,i)=>{const r=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6};},k1,i1);
-        await p.mouse.move(a.x,a.y);await p.mouse.down();await new Promise(r=>setTimeout(r,300));}
+        await p.mouse.move(a.x,a.y);await p.mouse.down();if(sc.tap){await p.mouse.up();}await new Promise(r=>setTimeout(r,300));}
       const chk=await p.evaluate(()=>{const o=[],de=document.documentElement;if(de.scrollHeight>innerHeight+1||de.scrollWidth>innerWidth+1)o.push('page scrolls '+de.scrollWidth+'x'+de.scrollHeight);
         for(const id of ['shopInfo','laneInfo','clawMsg','toast']){const e=document.getElementById(id);if(!e||e.hidden||!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.width&&(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth))o.push(id+' off screen');if(e.scrollHeight>e.clientHeight+1&&getComputedStyle(e).overflow!=='visible')o.push(id+' clipped');}
         for(const id of ['shop','claw','win']){const sh=document.getElementById(id);if(sh&&!sh.hidden){const box=sh.firstElementChild;if(box.scrollHeight>box.clientHeight+1)o.push(id+' box scrolls');}}
         return o;});
       const file=path.join(out,`${name}-${w}x${h}.png`);await p.screenshot({path:file});n++;
       console.log((chk.length||errs.length?'CHECK ':'ok    ')+path.basename(file)+(read?'  readout: '+read:'')+(chk.length?'  '+chk.join(' | '):'')+(errs.length?'  ERR '+errs.join(' | '):''));if(chk.length||errs.length)bad++;
-      if(sc.drag||sc.press)await p.mouse.up();
+      if(sc.drag||sc.press&&!sc.tap)await p.mouse.up();
       await p.close();}}
   await browser.close();console.log(`${n} shots in ${out}, ${n-bad} pass, ${bad} to check`);process.exit(bad?1:0);})();

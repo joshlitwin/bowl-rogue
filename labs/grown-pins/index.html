@@ -1457,7 +1457,7 @@ const cond=()=>!BOSS&&run&&run.cond||null;
 let BOSS=null;
 function startRange(){const a=G.L+RB+2,b=G.R-RB-2;return !BOSS||!BOSS.side?[a,b]:BOSS.side<0?[a,170]:[190,b];}
 // a full-size ball (8.5 in) and pins (4.8 in) at the same scale
-let RB=16,MB=2.2,FRIC=1.5;const BALLS={house:{rb:16,mb:2.2},big:{rb:20,mb:2.2},small:{rb:13,mb:2.2},plastic:{rb:16,mb:1},reactive:{rb:16,mb:2.2},drop:{rb:16,mb:2.2}};/* a ball only changes how it hits: its size, its weight, or what a pin it touches does */const RP=14,MP=1,REST=.78;var RT=18,KNOCK=62;   // ten-pin: fallen pins sweep less and need a firmer hit to fall, so about one line in nine strikes, as in five-pin
+let RB=16,MB=2.2,FRIC=1.5;const BALLS={house:{rb:16,mb:2.2},big:{rb:20,mb:2.2},small:{rb:13,mb:2.2},plastic:{rb:16,mb:1},reactive:{rb:16,mb:2.2},drop:{rb:16,mb:2.2},seedb:{rb:16,mb:2.2}};/* a ball only changes how it hits: its size, its weight, or what a pin it touches does */const RP=14,MP=1,REST=.78;var RT=18,KNOCK=62;   // ten-pin: fallen pins sweep less and need a firmer hit to fall, so about one line in nine strikes, as in five-pin
 let CARRY=1.5,KICK=-.9,DRIVE=0,MESS=.8;
 const POW=[{speed:400,needle:.85},{speed:500,needle:1},{speed:620,needle:1.3}];
 function rack(){return RACK.map((p,i)=>({x:p.x,y:p.y,v:p.v,vx:0,vy:0,down:false,gone:false,age:0,ang:0,bolt:!!(BOSS&&BOSS.bolt&&BOSS.bolt.includes(i))}));}
@@ -1665,7 +1665,8 @@ function famBroke(st,r){st.broke.forEach((p,i)=>{if(isT(p.item,'runaway')&&st.co
 // Furnace: each pin sold
 function famSold(){for(const it of run.rack)if(isT(it,'furnace'))it.xp=Math.min(Math.ceil((lvCap(it)-1)/2),(it.xp||0)+1);}
 // one growth: × Growth up to the pin's limit. A pin already past its limit (a Mirror's copy, a Deadwood) keeps its worth
-const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=gxOf(p);if(!t.fixed&&cond()==='warm'&&ctx&&ctx.ballNo<=3)x=Math.max(x,3);if(gear&&gear.hothouse&&x===2&&k>=LK()-1)x=3;x+=pc(p,'quick')+(t.fixed?0:(lx||0)+(ctx&&ctx.forf||0));   // forf: Forfeit's Growth +1 a pin out for the game
+const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=gxOf(p);if(!t.fixed&&cond()==='warm'&&ctx&&ctx.ballNo<=3)x=Math.max(x,3);if(gear&&gear.hothouse&&x===2&&k>=LK()-1)x=3;if(gear&&gear.night&&ctx&&ctx.ballNo>=6)x+=1;   // Night shift (gear): from frame 6, Growth +1
+  x+=pc(p,'quick')+(t.fixed?0:(lx||0)+(ctx&&ctx.forf||0));   // forf: Forfeit's Growth +1 a pin out for the game
   if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane: no faster than ×2. Flat rate: Growth above 2 counts 1 less
   const c=famCap(p,t,ctx);return ADV.GROW==='add'?p.v+1:p.v>=c?p.v:Math.min(c,p.v*x);};
 // whether a standing Lantern pin reaches p (p grows 1 faster; more Lanterns add reach, not growth)
@@ -1768,7 +1769,8 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     if(slide&&fellBy.has(p.item))w=Math.max(w,retW(p.item,slide));
     if(seedW)w=Math.max(w,retW(p.item,seedW));
     if(cond()==='fresh')w=Math.max(w,retW(p.item,2));
-    if(strike&&ctx.seed)w=Math.max(w,retW(p.item,4));   // Seed (gear): twice a game, after a strike, at least 4
+    if(strike&&ctx.seed)w=Math.max(w,retW(p.item,4));
+    if(typeof run!=='undefined'&&run&&run.ball==='seedb'&&fellBy.has(p.item)&&fellBy.get(p.item).by==='ball')w=Math.max(w,retW(p.item,2));   // Seed ball: pins it hits come back worth 2   // Seed (gear): twice a game, after a strike, at least 4
     let pass=0;
     if(isT(p.item,'twin')){const b=fell.filter(q=>q.item!==p.item).reduce((a,q)=>Math.max(a,q.v),0);pass=Math.max(pass,Math.min(4+4*lvOf(p.item,'twin'),b>>1));}   // Twin: half the best pin that fell with it, up to 8 (12, 16)
     if(bkCap&&brokeBy.has(p.item))pass=Math.max(pass,Math.min(bkCap,brokeBy.get(p.item).v>>1));
@@ -1807,7 +1809,8 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
       if(b){pts+=b.n;notes.push('Rent +'+b.n);paid.push({k:'rent',p:b.src,n:b.n});}}
     {const by=new Map();for(const p of fell)if(p.blast)by.set(p.blast,(by.get(p.blast)||[]).concat(p));let B=null,bv=0;for(const L of by.values()){const v=L.reduce((x,p)=>x+p.v,0);if(v>bv){bv=v;B=L;}}
       if(B){const a=Math.floor(bv*TUNE.bombX);if(a){pts+=a;notes.push('Bomb +'+a);paid.push({k:'bomb2',pins:B,n:a});}}}   // Bomb: the pins its blast fells count 1½ times; one Bomb's blast counts
-    if(fell.length===1&&isT(fell[0].item,'king')&&!fell[0].gfall){const v=Math.min([0,60,120,200][lvOf(fell[0].item,'king')],left.reduce((a,p)=>a+p.v,0));if(v){pts+=v;notes.push('Kingpin +'+v);paid.push({k:'king',p:fell[0],n:v,pins:left.slice()});}}}   // Kingpin: knocked down alone, standing pins add their value, up to +60 (120, 200)
+    if(fell.length===1&&isT(fell[0].item,'king')&&!fell[0].gfall){const v=Math.min([0,60,120,200][lvOf(fell[0].item,'king')],left.reduce((a,p)=>a+p.v,0));if(v){pts+=v;notes.push('Kingpin +'+v);paid.push({k:'king',p:fell[0],n:v,pins:left.slice()});}}
+    if(gear.headline){const b=bestOf(fell.filter(p=>!p.gfall).map(p=>({src:p,n:p.v})));if(b&&b.n){pts+=b.n;notes.push('Headliner +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[]});}}}   // Headliner (gear, 11 December, evening): the best pin a ball knocks down counts twice   // Kingpin: knocked down alone, standing pins add their value, up to +60 (120, 200)
   if(strike){
     {const b=bestOf(fell.filter(p=>isT(p.item,'crown')&&p.v>=16).map(p=>({src:p,n:p.v*(1+lvOf(p.item,'crown'))})));if(b){pts+=b.n;notes.push('Crown +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[]});}}   // Crown: on a strike, worth 16 or more, it scores 3 times its value (4, 5); one counts
     if(STRK2){const a=fell.reduce((x,p)=>x+p.v,0);pts+=a;notes.push('Strike +'+a);paid.push({k:'strike2',pins:fell.slice(),n:a});}}   // ?strike=twice: every pin counts twice
@@ -3056,7 +3059,7 @@ Object.assign(PAL,{peg:PAL.wall,iron:PAL.bomb,gap:PAL.sweep,king:PAL.gold,carry:
 const GEAR={
   bell:{gone:1,name:'Lane bell',cost:6,b:'strike',text:'Each strike: +1 Mult.'},
   chain:{gone:1,name:'Strike chain',cost:7,b:'strike',text:'Strikes in a row this game: the 2nd gets +1 Mult, the 3rd +2, each one after +3.'},
-  home:{name:'Home rack',cost:6,b:'strike',per:1,text:'Once a game: after a strike, pins come back as the full triangle.'},
+  home:{gone:1,name:'Home rack',cost:6,b:'strike',per:1,text:'Once a game: after a strike, pins come back as the full triangle.'},
   overtime:{name:'Overtime',cost:8,b:'strike',text:'12 frames a game, but a pin that crosses the red line costs twice its value.'},
   stand:{name:'Last stand',cost:8,b:'ripen',text:'A pin about to cross the red line waits on it for one frame, still growing.'},
   hothouse:{name:'Hothouse',cost:7,b:'ripen',text:'Pins that double get Growth +1 (2 → 3) on the red-line row and the one behind it.'},
@@ -3068,14 +3071,19 @@ const GEAR={
   breath:{gone:1,name:'Slow breath',cost:4,text:'The timing needle moves slower.'},
   wrist:{gone:1,name:'Strong wrist',cost:4,text:'The ball’s path bends further.'},
   // the five that were balls until 29 November (docs/design/balls-audit/): a ball only changes the hit, a rule is gear
-  rush:{name:'Rush',cost:12,b:'ripen',text:'Pins advance two rows a frame. A pin that advances grows twice that frame.'},
-  brake:{name:'Brake',cost:7,b:'ripen',text:'Once a game: press Brake, then throw. Pins grow but don’t advance that frame.'},
-  deepnet:{name:'Deep net',cost:9,b:'ripen',per:3,text:'Three a game: a pin that crosses the red line costs nothing. Replaces Catch net.'},
-  backrow:{name:'Short strike',cost:7,b:'strike',text:'Knock down every pin not on the back row: it counts as a strike.'},
-  seed:{name:'Seed',cost:14,b:'strike',per:2,text:'Twice a game: after a strike, the whole rack comes back worth at least 4.'},
+  rush:{name:'Rush',cost:10,b:'ripen',text:'Pins advance two rows a frame. A pin that advances grows twice that frame.'},
+  brake:{name:'Brake',cost:6,b:'ripen',text:'Once a game: press Brake, then throw. Pins grow but don’t advance that frame.'},
+  deepnet:{name:'Deep net',cost:7,b:'ripen',per:3,text:'Three a game: a pin that crosses the red line costs nothing. Replaces Catch net.'},
+  backrow:{gone:1,name:'Short strike',cost:7,b:'strike',text:'Knock down every pin not on the back row: it counts as a strike.'},
+  seed:{gone:1,name:'Seed',cost:14,b:'strike',per:2,text:'Twice a game: after a strike, the whole rack comes back worth at least 4.'},
+  // the growth-era gear (11 December, evening, Josh: gear "kinda weak now"): a harvest payoff, a higher limit, and two that work on the shop
+  headline:{name:'Headliner',cost:9,b:'harvest',text:'The best pin each ball knocks down counts twice.'},
+  night:{name:'Night shift',cost:8,b:'ripen',text:'From frame 6 on, every pin gets Growth +1 (2 → 3).'},   // (High ceiling, a plain limit of 64, was tried first: the bots' pins never reached 32 to use it)
+  jar:{name:'Tip jar',cost:6,text:'After each game you win: +$1 for every $5 you have, up to $4.'},
+  punch:{name:'Punch card',cost:5,text:'Your first reroll in each shop is free.'},
   // Pieces Lab candidates
   wedges:{lab:1,name:'Wedges',cost:5,b:'harvest',text:'Three a game: tap a pin, then Hold. It doesn’t advance this frame.'},
-  livewood:{lab:1,name:'Light pins',cost:7,b:'strike',text:'Pins knock each other down more easily. Replaces Heavy pins.'},
+  livewood:{lab:1,name:'Light pins',cost:6,b:'strike',text:'Pins knock each other down more easily. Replaces Heavy pins.'},
   deadwood:{lab:1,name:'Heavy pins',cost:6,b:'harvest',text:'Pins barely knock each other down. Replaces Light pins.'},
   frontline:{gone:1,lab:1,name:'Row sweep',cost:6,text:'Knock down every pin on the red-line row (2 or more) without a strike: +1 Mult.'},
   roof:{gone:1,name:'Open roof',cost:10,rare:1,b:'strike',text:'Does nothing now: Mult has no stop.'},   // 4 December: rare. Round 5 (Josh, 5 December): the Mult stop is gone, so Open roof is retired: never offered, off the track; a save holding it still loads and it does nothing
@@ -3131,7 +3139,9 @@ const BALLOFFERS={
   small:{name:'Small ball',cost:5,text:'Narrower. Easier to hit just one pin.'},
   plastic:{gone:1,name:'Plastic ball',cost:6,text:'As light as a pin. It stops on a full hit, so pins behind it stay up.'},
   reactive:{gone:1,lab:1,name:'Reactive ball',cost:6,text:'Pins it hits fly out wide. Good on a scattered rack; fewer strikes on a full one.'},
-  drop:{gone:1,lab:1,name:'Drop ball',cost:7,text:'Pins it hits fall where they stand. It stops after four pins.'}
+  drop:{gone:1,lab:1,name:'Drop ball',cost:7,text:'Pins it hits fall where they stand. It stops after four pins.'},
+  // the growth-era ball (11 December, evening): what it hits regrows faster. (A Heavy ball was tried in the bots the same evening and did next to nothing)
+  seedb:{name:'Seed ball',cost:7,text:'Pins it hits come back worth 2.'}
 };
 const HOUSEBALL={name:'House ball',cost:0,text:'The lane’s own. No tricks, always yours.'},ballOf=k=>k==='house'?HOUSEBALL:BALLOFFERS[k]||HOUSEBALL;
 // the five balls that became gear on 29 November: old ball id -> gear id. Saves and the per-piece counts are carried over by these (moveBalls, progLoad)
@@ -3578,7 +3588,7 @@ const meterWin=(score,target,t0,dur,atTick)=>{   // atTick: the bar starts full 
 const r=score>0?Math.min(1,target/score):1;return `<div class="meter" style="--tick:${(r*100).toFixed(1)}%;--t:${r.toFixed(4)};--fd:${dur}ms" role="img" aria-label="${score} against a target of ${target}"><i class="fill"${atTick?` style="--p:${(r*100).toFixed(1)}%"`:''} data-set="--p=100%" data-sat="${t0}"></i><i class="tick"></i></div>`;};
 function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(n),box=$('win').firstElementChild;
   if(!p.balls)p.balls=gameBalls();if(p.toll==null)p.toll=run.tips||0;   // a save from before the recap: rebuilt from the score sheet
-  const used=p.balls.length,strikes=p.balls.filter(b=>b.x).length,tot=p.base+p.extra+p.toll,first=tipsWin();
+  const used=p.balls.length,strikes=p.balls.filter(b=>b.x).length,tot=p.base+p.extra+p.toll+(p.jar||0),first=tipsWin();
   box.classList.toggle('s-boss',!!bo);{const h=$('winTitle');h.textContent=bo?bo.name+' beaten':kindName(run.game)+' won';h.classList.toggle('long',h.textContent.length>17);}$('win').hidden=false;
   $('winPanel').innerHTML=`<div class="bigrow"><b class="num n${String(p.t).length>4?' long':''}" data-count="${p.t}" data-from="${Math.min(p.t,p.target)}" data-dur="700" data-cat="100">${p.target}</b><span class="tg"><span class="lb">Target</span><b class="num">${p.target}</b></span></div>
     ${meterWin(p.t,p.target,100,700,true)}<div class="under"><span class="lb">${nz(plural(used,'frame')+(strikes?' · '+plural(strikes,'strike'):''))}</span><b class="tagb pop" data-at="820">+${p.t-p.target}</b></div>`;
@@ -3586,9 +3596,10 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
   let t=880,h='';const gL=first?300:Math.min(110,Math.round(480/Math.max(1,p.left)));
   h+=`<div class="trow base rv" data-at="${t}"><span class="tl">${bo?bossImg(lvlBoss(run.game)):''}<span>${bo?bo.name:kindName(run.game)}</span></span><i class="cs">${Array.from({length:p.base},(_,i)=>`<span class="pop" data-at="${t+100+i*50}">${egCoin()}</span>`).join('')}</i><b>$${p.base}</b></div>`;t+=200+p.base*50;
   if(p.left>0){h+=`<div class="trow balls rv" data-at="${t}"><span class="tl"><span>${nz(plural(p.left,'frame'))} left</span></span><i class="cs${p.left>7?' tight':''}">${Array.from({length:p.left},(_,i)=>i<p.extra?`<span class="ballt pays" data-at="${t+100+i*gL}">${egCoin()}${first?`<i class="tfly" aria-hidden="true" style="animation-delay:${t+100+i*gL}ms">+$1</i>`:''}</span>`:`<span class="ballt nopay"></span>`).join('')}</i><b>$${p.extra}</b></div>`;t+=200+p.extra*gL;}
+  if(p.jar>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Tip jar</span></span><i class="cs">${Array.from({length:p.jar},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.jar}</b></div>`;t+=200+p.jar*60;}
   if(p.toll>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Fare</span></span><i class="cs">${Array.from({length:p.toll},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.toll}</b></div>`;t+=200+p.toll*60;}
   h+=`<div class="trow sum rv flash" data-at="${t}"><span class="tl">Paid</span><b>+$${tot}</b></div>`;
-  const P=$('winPay');P.innerHTML=h;P.setAttribute('aria-label',`+$${p.base} for the win, +$${p.extra} for frames left${p.toll?`, +$${p.toll} fare`:''}`);
+  const P=$('winPay');P.innerHTML=h;P.setAttribute('aria-label',`+$${p.base} for the win, +$${p.extra} for frames left${p.toll?`, +$${p.toll} fare`:''}${p.jar?`, +$${p.jar} tip jar`:''}`);
   {const nt=$('winNote'),show=p.left>0&&!tipSeen('earlyend');nt.hidden=!show;if(show){nt.innerHTML=nz('You hit the target early. Each frame you didn’t need pays $1, up to $4.');tipMark('earlyend');}}
   // the cash chip steps up a dollar at a time once the total lands
   const ch=$('winCash'),c0=run.cash,tc=t+150;   // from the new total: counting up from the old one read as $0 earned while the top bar already showed the new cash (playtest round 3)
@@ -3873,8 +3884,9 @@ function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
   if(won&&BOSS)progMark('beat',lvlBoss(run.game));
   if(won&&BOSS&&!final)run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};   // Grown pins: the prize claw is back, pins only
-  if(won&&!final){const extra=Math.min(4,g.left||0),earn=PAY[run.game%3]+extra;run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;topBar();tipsShopVisit();if(TOPT.rings)run.changed=[];rollOffers();
-    run.pay={t,target:run.target,extra,earn,base:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
+  if(won&&!final){const extra=Math.min(4,g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=PAY[run.game%3]+extra+jar;   // Tip jar (gear): +$1 for every $5 you held, up to $4
+    run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;topBar();tipsShopVisit();if(TOPT.rings)run.changed=[];rollOffers();
+    run.pay={t,target:run.target,extra,jar,earn,base:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
   run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;const nx=won&&final&&!BOTPAGE?showChamp:showOver;if(won&&BOSS&&!still&&!BOTPAGE)bossDown(nx);else nx();}
 // Run over is the Build recap: the bar split into what the strikes scored, what the other balls scored and the gap to the target; what stopped the run;
 // the rack and kit as they stood (tap a piece: what it does); records; the pieces this run opened; the run as twelve pips.
@@ -4125,6 +4137,62 @@ function spriteCanvas(grid,opts={}){const H=grid.length,W=grid[0].length,c=docum
 
 // ---- Bold objects: one whole object per piece, 13x13 ----
 const ART_A={
+headline:[
+"......Y......",
+".....YYY.....",
+".....Y+Y.....",
+"YYYYYY+YYYYYY",
+".YYYY+YYYYYY.",
+"..YYYYYYYYY..",
+"...YYYYYYY...",
+"...YYYYYYY...",
+"..YYYY.YYYY..",
+"..YYY...YYY..",
+".YY.......YY.",
+".............",
+"............."],
+night:[
+"....BBBB.....",
+"..BBBB+......",
+".BBB+........",
+".BB+.......Y.",
+"BBB.......YYY",
+"BBB........Y.",
+"BBB..........",
+"BBB......Y...",
+".BBB.........",
+".BBBB.....BB.",
+"..BBBBBBBBB..",
+"....BBBBB....",
+"............."],
+jar:[
+"...KKKKKKK...",
+"...KKKKKKK...",
+"..CCCCCCCCC..",
+"..C+......C..",
+"..C+......C..",
+"..C+...YY.C..",
+"..C+.YYYY.C..",
+"..C..YYYYYC..",
+"..CYYYYYYYC..",
+"..CYYYYYYYC..",
+"..CCCCCCCCC..",
+".............",
+"............."],
+punch:[
+".............",
+".............",
+"WWWWWWWWWWWWW",
+"W+++++++++++W",
+"WRRRRRRRRRRRW",
+"WWWWWWWWWWWWW",
+"WWuWWuWWuWWWW",
+"WWWWWWWWWWWWW",
+"WWuWWuWWWWWWW",
+"WWWWWWWWWWWWW",
+"WWWWWWWWWWWWW",
+".............",
+"............."],
 roof:[
 "......Z......",
 ".....ZZZ.....",
@@ -4471,7 +4539,7 @@ function gicon(k,N=22){if(GEARBOLD.has(k)){const id='gb'+k+N;return ICON[id]||(I
 // drawings come in frozen; a new gear piece needs that script run again, and falls back to GEARBOLD at 26 until then). Shown at x2 like the pins.
 const GEARFINE={"roof":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAHVSURBVEiJ3ZY/SMNAFMa/SMHFwSGgQ1yPujhJloCTbo6C4iK4iKvg6uBacBWDCDo5ODo4dNDSOGhRyGDroUubIZaCRcQ/IJyD5rwkd/GidvGDQPIu7/3u3Xt3iYEccojFxGePBkYef20IezhiT5fzrOEWWcMtsiQ4S326kGptO2VfGH9MZalSQXdGz7d7AIDm+YWuS0xaGXk0MKZmKzFb5TjEbm2gd3VquEXmzg/mqs+PYT2DqILngWaubxRkZ2UCALC4UeE1cYjFRDu+2VfKATEQANR9CgAolUOIcHG8VA6VMGnX5a1B3ac4o51M39Q+SmYCIRuVRscIAGBhhkTvsmRmMZBsNuJsVfAz2oFNzJjNIVYMVhAHVJnYxEzBoixk2lmZwO7BKYAvWCGCrE4O88CyDFSSLWvdp7CJCaDDYbwZxBnaxOSXqJPmGzwaGB4NjKildcXXMKrP5tZa7IXlpXV+nyywWFOVn7TdHWIx9hLy675Z1dr5On5ap/df6P+B5F/Y/iHg9Q4AcFjex/TkXGadqn6N+3TbN2jdXmmCPiGDI85HoOsWt8nUbd8AkAMipVrPIRar+rVP5y8YAHRbnjKQCFleWk+1tfRI/+0XtCf/Ebp6B33NDfj3/Cj6AAAAAElFTkSuQmCC","bell":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAF8SURBVEiJzZa/SsNAHMe/EZdiH8AhuAjByUEqiIHi4ENIBh0E8QHc0wfIE9Q46NY3sNShlFSEhqajFFxKh26ChIjTz6WJl+tdcomN+Fnv+H3um9/9CfBfMQ2dTEOnyiVRYFEUWNXJYgl9PFIUWPTa3isk21CVlBlj2VSR9DpN1HbPAQCfbw/JWK/TxGw0xqWj03A617LqZCYSrba27ybS2WicOZdFuoo4CYCVNKwAAHYOD5bJQsiS5fYolmDr5/Px8GIRQjvfF3C9ySosS6W061hUVi9CScSmKYtUJOpH2TRCEbvbUCLN3U1duNVTIn6C6gYAgEF/gUF/Ia2lsQPsuSki4RGdq9QVJDsnKsRpmifbwoVpWKbxfBcAcHt9Vlom4t6vYzida0midQt4Uj26aIRrLR6nAX8FZd3Ap1ctAMDxUQMA8PziAwCe2i2pKO/pEGIaOhER2Y5LtuNS15sUemFzHz6W9/BrJVElmIZOXW9CtuP+zZ9Q5ZLf8A0G/MS7jlsZ0wAAAABJRU5ErkJggg==","chain":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAFsSURBVEiJ7VU7bsJAEH1GNEg+AIVFg5QDoFBFWrlJ4wuksUiBcgSfIhwgRRqjFPEFaNwgK66wOIClNMgFB0BK6RR4lvF6jAgRnV/n+eybNzuzBjp0qGBJxoc7p5TsaV5Y18Q1iCgxjhQG4xl+vpfat9tsMV8ckOaFdUmcSdjnJHGkAEAn7zbbWlXP9wcATvmVvWsbkfDYOFIVoVMSWR8GBuOZ1A0k6z0jkwm4KrF1pIZIuBoiMKHcoWg3Qe3WikySZL1HmNkAbK3EDzx8vK5qBRxjjqDWS6p6/IMrCTMbaV5Y1GM/8LTPDzwod6hVUdzjU9La+p5ovQFEorZ7+Wsc92siaZyvQds5jfFGNVHKBeaL0+bTgEC4aL7AbagRjaYTfdBoOkEcnXw0bTBaYi4vL4hDPxH8ZSAiqXp+yMvbZ2NxuZ8mt6GIJ5y7rzCzEUfq7OvQqghGr3myuZz0sF4SJxKZhCb+85vo0EHjF5Vv/b4/xhYbAAAAAElFTkSuQmCC","home":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAC2SURBVEiJxZIxDoMwDEWtniNzLpGb9jJdOEEHpnahS9SFjtk+UyrVUSILvukbHcjD6In8gxQDUgzwmn8PUTJQ8s9DrHlziJKxLhPqVzHmIiIXvdnn/ZDXc242Zs0lxYB1mXC/XZtfwZg3MvcYTrlYv0SrzCI5Wpmmqa5Cq2y0Fb2ykcw9BoZ4t4RWm0Wyt7ZKtzoNrbYeLrWNZO4xnHKxltAqs0islWnM1VVolfVwqWwkc5ccZQNm8/IQl/myHgAAAABJRU5ErkJggg==","overtime":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAIxSURBVEiJ7ZaxbxJxFMc/EBO3xjigJteJ5lJJmhpLDeUc+gdgHfwDTFD/jZaQuHVhMiA0acLKIHSpadIOUIlwRtpUKcEFOlAG2qQOsPhzgDsPuDsO0tHvdPd7+b3P773fy3s/Fw6kyJKwsxdqF65JPu44AQHk1DqlSpXV5UVKlSoAx8UyB4mIUxfOpMiSUGRJdG66Yj//XWj/Tve7nUJmsRllmzrNSf68ydXvHoCetpxaByAWT0MiIphwV5YGRZZE/rwJwOdCxfa0q8uLxOJpDhIRS5jpoiJLQrv842KZVyt/bEEZ1U0w4AcgGg6ZwsZSZwZZWtuAuw8A2P3wHoDX4beGXVkyxTLBgJ+cWufFyoKwLXmtqjo3XbG1nRQnhwkhhBCi2xKi2xJXjbzweeaEzzPXXzPYTg4TYms7qe8fLRLTYihVqv1I1t9B79I2bZqW1jaALLF4Wk+jUY7K26nmvT5L262C7GQJ+vazPfR/3a7bOrpu1/m0dzQ9aBpNOoQt6OljT/9jUNb3PAsAnDVqnDVqpHxPSHkfcfolq9tehtanB9lJi+D5w/t8fbM5BLtVEMCzVJR8qzMEmwqkNc2M6ub06GN/cZA+o+a9Ph2mqfnrBwzm1KjG2oQiS2JzZ0/fMNqC6F0OXb7mPKP+O7NZcx2LqFC7cEXDIQCCAX8/MkNadneSY2VsbKpWHdx2TBibq52CAb8+1qcaE0YYhveCmYzvhpkGnxnQSk5eQf81s/4CxIkxlkqF8hoAAAAASUVORK5CYII=","stand":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAFmSURBVEiJvZa/a8JAFMdfpFAKXbqnIA5ZuxbyD3Rw7F/gP1JxLnSX/g1dnCyOFxGqEDcNbjo4xUGhZul1aF9qvPfuXuqPLwSS3N33c19ydy8AZ5JHvQwDXx9iGiUL0teApOutTtdbTQnbuKurYk1N1NuHdEYzuLm+JCex2mSF54/xhJ1wq1EvJLtge359AlSuSIALQskA5WkYSFkAC8q1k0gK6Q+G5UA/KSoAkIkALgj8uhGQPx0DAlwi6XeQAFjQ211VPPjW6ly0NkCPD/dOwDJOrO1qmZpcp6vQnANYQRJTibkV9FKrA9TEHF7tZuHROGXDwNdqOifHupY+rsJeu2mc4MY+QsP3aJzf42WDuGStR2o6Fx2ou0mAqUdkIuy42mSGqSsJV/SslRCTdUYzEiRJgrLuoyhZeAj7bxKUu7bvJUNgfzAUJUGR36jMbEU/ImUVBr7uqlg/Pb+SPyBHh50ccoi+ARYr/yq1U2V4AAAAAElFTkSuQmCC","hothouse":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAHvSURBVEiJzZZNSwJRFIZfxY37YAolgmD6WFQLaTOQGxcSIkJQLY3+QdB+2gVB/6CyRbsEiRAXblpMiwjUIFPDkHThQHsXirfFdMf5undmKKF3N+fOmee85x7uHeC/ShKjRBKjZOqQ/pCQ/pBMD0YhhGigy0bfFyzoFQIAQghQR0CxrdrW3BTyAsi/dnWIUfnXrgZNxwgAKK1egPUtxwUjgDoB7G6othcFFNsqLtIxsIC2gCRGiRXAg7CAVpj7Ho0HANwhbu+YQNSNEDK4CYZte2NUudpAudowxQ7vnm1Dwh6G8QAIhnHV1Ko8Od3XiknKSGws6xClJP8kyDjfiTNd2UD6xo/DKL6bkzLZFAo5GYD2caUkI5NNoVr5YFvmOVJHgBAc4GBJwFVTNbVmAgMW1ldRrXygU6sjMscHMYdBHU/althYhpSUUcjd67BMNgUA6NTqkJL8tnFBVtF9oW3itcs6HL5A+BmEyNyu7ozGbvb4buB2BFlFXSklc9w4/k5u4OSIJvEqlJIyOrW6nxr9tQ6Mir2cGo6tc0p0AngZayr94JPEKLk82sL17aO3TBdtijM4K/f1wzVAIceJWWbSyppoen57aXmCPbW+8PA5gtLqBULGIC/htzK1Lj7va9pdRd3AevH99Z8N72qfmr4BuGb6hgmVlnoAAAAASUVORK5CYII=","net":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAF7SURBVEiJ7ZQ/T8JAGMafGhLXDgaW4tTUCSdiYkp06dg4N8TJheDoB3Bg5QOIDibuDsbZxKXowlQTDKQslAFY6CjTOcgdR7krtejWJ7nhvT/P79733hyQKVNUpqER09DIv/qZhkZ6rSrptap/AhP55fgNn16fbdwWxvutgQDg5vYapeOzn2C3sFyYTxIDwqmP5sU5jow9OYjfrBYLKzEAqHk9NpZJCAqnPmzLAQC4XidVHNVO7DVSKhh0xQu0S54uy8Q0NEK+xsvBi59fjNnQJbOhy2Lv9Y5E/aQZVQ7LwgvxJQmn/lr88f6Meq0hPCsEtfsjhcHmE4RBG5WDInsH+ia25UDN61DzOoJBF/VaA+3+SEkM4mGbugkAy0QGQVx7U5htOcT1OnB7AcsQi+5KCkGSrmNlXABohvybbIJszCgCE35LSSAAoJiGRu6vTlb+pebLOLFBVDI/YelO93OpPlYKESkHAA+Pb7/1jBWfDZUiu/k2pUtzLpNU30RhF1htkZlEAAAAAElFTkSuQmCC","harvest":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAGESURBVEiJvZavT8NAHMVfl5lZ0hDEQhCkAoG8EJaA2TT/A2lQC4IENTODRRAUAleDAj0MJF1I5URJLhUNqSLNLIZQxHbN9ed9rw081V6v9+nr+963NaChgdVP5HOXRwb13q4O5P7iCADwvuBiOKHCOlRQW5FAshtZx9vdwutsBZIlvTYtkUAuj4zT69fMmMdjvHx8kwvi3zIilyfWWV0Ot7TdkEEicMdmeHh8AwAwy8RkvgSI+0k5YWD1E8dm2Nw/AAB8Llag0A+ws7eL0A8wmS+VsNqMVKUb+gF5bmVnEE4AFNzk5dhs5aymUyirTkB6o3F6nJfsrEql9HwuyLmpW7gqL6Wj3misfFqKlKCv2S3ZTSNQVR5NVQDJ1QaNbISuDjdKSz0Dyk/QgXg8hsfjyrUM+YK8b9rkUtYxMhu2TS7CDbPM0gczsHYzuzlPB+V+pgMRYpaZjj3FHbg8MlLQifnT2E2dMqC/ggkI8i2I8qMxPJsCAJ7vpkqQ3Iq0v7BVC6n0C6UPyVdvNQxUAAAAAElFTkSuQmCC","rebound":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAE9SURBVEiJ7Za/asMwEMY/Bz+GhtLBQ5akkE3v0McIdMujZDNkyiME01dwpkLSpYMJoYMfo6AO5YSk6KSz43bqt1l33O/+SRj4IxUSJ10pk7K3XZ+Nk3QgwGq3YX3Opyu+6iYLZA26UoYDnE9X73v59GiBHKzkIBJA7FxXysRgNwdcJRzEVaqyaEUh4PP9AwCgjhfPttptbAIE4eRRw2oIQoAwy9iyECysapariBTru2StsyDKTB0vyYBt1xdv6+14EAA7mylUuqscbtvDYg4s5tB1Y32GtMsDxQDh9pD9sH+FBqL3RARKQbizobIzygWjNZdUE5tt2XZ9gfX2ZwZBC92LqgTzSSU7g3DAY5eAZGfkVla+PCdfhLtAbkBdN0bSqtGgEDilxG/dvZosc10p4872N7riwXI/Mv8arG+B9sLgRsndrQAAAABJRU5ErkJggg==","front":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAEISURBVEiJxZUxDoIwFIZ/DCdwcmDmBMYFRy/iDTyDiZcwMZ7C2QV24+BAdFGGxgEciSF5DqakpZWBPvCfSr8/ef3bVwr8S1EYUBQG1BevTVQKolJYza7cMFEpqLjHmtmV6yYizSjNrhwA/Gay1/Najx+3i5G8K/fUVACwrCoAwN7/riFJM4+Dj2QhOTGfjNGc4+B1Ian3ZoXZbm1sCRc3uqbZoq7cSCSlHiobt7WnuipX3pqIO9VgW9eaiFOthWw3vyu3Fuql46TUe1DcYzoftz/vSRc+2BlpisLAuhoubpj7eMqNZ4Jb8g/uyyKHxZS1gDiliEUOhAElaeb5TcilWOTa92BbN5g+muQNcPN3FKYAAAAASUVORK5CYII=","steady":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAEUSURBVEiJY2CgE2AkVqG1msx/bOJHbz0h2gyiLPn/48X/////Q2gofv/oyH9cDkAHTORa/uHVHYbHd6+Rqx03gPsKii/tn0W0b8i2jJQggwGyg45UwILMIdWVhNQjp0i4RdZqMv/ff/gEV+S6qg5D44Xz9xguH9/EIKusxfDESoUhIMEHQ/51+xIUh8AsY8FmCTYL8AFc8u8/fIJbRnEcVVoXMxwomEpQHUGLkF374CJmvtl29yXDyz+45WGABacMGsBlyMLtTQwLCVjCAPPR0VtPGAUF+DAkyY0bGBAU4IOnPJQCkZjkfeTSGYYPr+4w+LhEEFKKPXmjS2AD1moy/5HLOKqW3Ngso1kZNwpGwSgYHAAAl4Ckbhyn1jwAAAAASUVORK5CYII=","breath":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAHqSURBVEiJvZa/SyNBFMc/HqnFQjiLBbslpYXYLORSWFkEwU7SBf+BA1uLtB7WIkRQLBQMyBbbaBFFLVREDsLFhS3yo8iCpXCFgbEws6yb2dnxB/lWS2byPvN98+bxYEyaSP7g2Jb4jsBXfu9d7FwSsvu78CXAv78+N/4TYIk4LJe2+aN6C56u1NTNVg8AKLrLRqBG6QSA9kYZslInNzi2JbZWfuEFIQMX1rYPAfgf7Ef7Orf30fdFow/A4lyemgKiBKkUByQlIVn6kbbgBSEMU3Kw6WkhjdIJi3N5zh5aqaARi1KObYmKewfA2UOLortMeX0JhmlTQdobZWXatI6u/N5ErTQPw9yrnJlCtI50zgrFGaqT28YQrSOVs6RMIZg4kpLv6/SoQOf2nsqf5+ggJv/PdDRWObYl+i9C7Lb6Ymd1SrR28mL1sCH6L0KYNuFMR45tiXqzm7peb3aNOr4WFA/gBeHIg/SCMHrYWbBUkHRy+diNILK0GTZbCa43u1TcOy1M6+hnDsKBek0CibUrnZSlKd3IAINqHoDy+pKya8sOAVArzStLPrMYZHqSkKSrLI2AZJ6T95KESDeF4kx0X/JQqrt6ZzE+M+wdXxufNq4Fe5ob/4nzzgCjmWHBnv4UKG12GNu4NTa9Al/JHgPIbkPGAAAAAElFTkSuQmCC","wrist":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAGjSURBVEiJxZaxS8NAFMa/SCAdHByEVAi0Q7lRHDoIcXQszg7u4t7ZwT/D2b+guLs04NChdBAJCqXNkIrQjul0Du3Fl9dLcrEtflBS7i7v9753944A/yVfeNIXntw7RCaxlEm8c5hFIf3RIDN5cdoufDkII6twAZGtIJlRxwUAcDDV4usDnctraQyk5ZJJLDOi4+w3n/TTp0mZbZ0TAMBytuFA54omXOTMzpuA42IxDcoSBdYlVqXMg/2CHBdYztIsp59vuLt9yA2s1leS6p35pC9HL4+yrJfUfLqn670q2i8b5NSYnqIgjKy9NzWVcqXcqGro1ho3HAcAQKPVxevwOTNXPxawkh7AKlMZ5AtPNlrdjfFxFKb/m57AOAphJb0Uln+8C5zogi/iJwDAWVt/Uo1B3ImCxN+rZ03zjqxdwRc9GYSRVckRhSgH56mDTiYBrgOTwNQNDzQc3BslZwTS6ah+UwpTZd0KxGFlqrxHTU9kB7zVHtGSUidKxn2U1z9FkJPD97/1EQ/KpXOiVOlmoFcPB3In2PYKgu4bg6nKR8vO9QPbBCqcMx7ofgAAAABJRU5ErkJggg==","rush":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAEjSURBVEiJ7ZaxDYMwEEXPUUpGiCgzABJVpHTMwABZJ4swA02ERIXEAJSIIgOkJ03OOswdPgNJlV8B5j5++PxlgB/J4MXlfBrpQN0Nhq3wSPIxOFgW10lBllfBH1vyOXAFfdOyswshoT4AAEeuKE4TKAs7o9FHxpG4mhDRGYCSTBrrmxaqx9Pez5pBmhm3ZhJJ37Rwu78ASDNYImqiIdOQUM/Zv9eQSeMcCWrWdRqyEBKRCOUj05KgbHtzOxqf9U0LcZp4SKJJDfUBTTIskbkkm5JBWjN3TXZLhiyvPmSUJBJJXKmTgZL5SFxiWJMM+N4SyS7JUHeD0ZL8k0E015Cg2H3kFmwhQXnPBCHJsOTDblgqN/OoaMb5fNSnHKmd1x7LvqY3Wp5eahuJRk4AAAAASUVORK5CYII=","brake":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAF/SURBVEiJ7ZYxasMwFIZ/B0PGlizxkEwFD4VChmIoztitEDr0Br6HB9/D9AIeQqDQA9RQPGXqYNIpGdxSStKtUzoIKbb0JMsZMvXf7Ke8T58iRQFOFMdmUOiP9qZ6Xm5a+7g2gKfba+2YalkiAhtnAmoLoT/ac8DZ7N44291izoBfP1oYaSQv1W4xVyxME6Rgyou6CRUTxJv4WrOeDNF2aYHIdbmXUy/oTNoAcigz466zhbxU343nKfEZB4RNFwMZImDeAACElWKUPb8iSBNrUEC8K6JYLB9PA1QtSwRpgqubGXvRHx6Kvx9G4PZzdXhIE2RRLKwUUNc0mrdEARVRDKTA+OISwArn45AV+kNs17m20fr9rdGjbqOAvImPBwBZFKOwnquaqTc4bBKXIazOkS663ckhj64rzlFPHmS7tbseYrF0eblx7gB2LRwJqJtAujYaRvUC1dAGQvUCtetszSgAZcKjfEfyQG5B2VA/P50uPliY2ZrwnOzPyX+Ozh+nuNMR0HrrlQAAAABJRU5ErkJggg==","deepnet":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAG+SURBVEiJ7VYxT8JAGH0lJiwOdYGYlI0QF3UQB1NHxurM7EL4E8b0HzgZGI2/ADZD4tKKCTAACUFSFtoBWejAANM5wB0HPQoUcPIlTe7d9b537/u+S04CBzWhEOwRZseR6JgN1IRCijULAHByHMa7WQ8scH15hkq9Df1BY2ISFTG+bQxHE1TqbQCA/qAFEhHFMTuOFKI/8IufX9XAbnjwcYSpwyx9w9Fk6+DPuTc2LuWfWOqO6KTZcaS7qzgp1izmbBfwIgtCFE71FacAshkdAPCSewQC8NJSXI/Q+c093IG1N04h8URNKMRocI0Qjs7Hkx/PZhGoiJZK+6eO3yDHogscAORI3JevglDIHVjQUmkAgNGoBuLLCHlmDoSda7QqhXuv0fI6ANjdlifeQWokwp/VSOhIjsSnJ5vVSI5F2UlpilbxZrkgFFpwZHYc6fYiOZ/gG4BvjCXY3RbcgcVEsxl9oRFWOnIHFuRIfJb7JDvxJrURNYLHEXWlpdJrb7oIzXJB6MYXakIhZNyffhSUj/tk2DPIsGcw3vjIE783h68yvcDTO6UCAFzb9Pxnd1trnay1uOnLaKt0/WMb/AJSxV4mMVEGBwAAAABJRU5ErkJggg==","backrow":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAHRSURBVEiJ7ZUhb8JAFMf/LEuwBAEIUFsQSzq1NCUgkFWofoOGLPsSFf0aS79BZ6YmJ0q2NBNkJIimKCagYqkFw0Tvjne9FsYyyV+16b336/3fe3fAWX9Uhb70u+3dfyafRF8iv3jod9u74PNjv6ralKM265NBg9s7AavkIWkSAwBqnf6vQTyGqta4lmCX+YCnoSXedc9F5+omg1abCowClos5QttRYrkkEJdlGlhNIwS2g5AFacOxBOMQChi06gCAYPWt5LzIb1f3XPgv7yJw0KojtB3MXh+VnXCIZRoSRPdcaL2RBJJ3VG1mCzxgCyC0HQELbAfwIOygkNU0EgAdUCDF1nEYIAF1z0XIrKR18Nk3HcjszVlbDiLSeqMsgEEs0wAArKZRZhODaMNxFnCgMy9Kv5S0LYecGlcKyhecNglI0aVGyQ85kWrdZo00iZW25TZt2TKd1c4yDfi2gxB7G2uNYzXarDF7ey6cC1ELWgcP8GnnUSCvbxEoTWKpZRVITnwUfDIGYE1CR6HYOlZwaS5KuipN4iwZs5TPXZEkED8ZtqwG0i4OnHPiz0ksWCNxKddE2emdLieFf1qm5WKOh3tXviYo7KRsR0QvvrPOEvoBzpscrPifejgAAAAASUVORK5CYII=","seed":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAGMSURBVEiJvVa9SsNQFP4ieQQHhUwiF7oEFenghbo4+xYOuigBn6KCY0Ek4O7UwcnBDnVwSexgIUiQksHBRyhcBz0htufk3tjqtyT35Jzznd8kwD/B44RaBaZ6HmYFq9dE3+MMdq/OSlma5Jj2+qyDJvpe1ahqUDXc2t4oHZBxU31fMkqTnL2vA+nRtdjbhAbMMCs838nDN/zjQ+hef65cXDBvzy8/znOlo9Q5B5KccwwAweNrWTqxuVK5iCxNctY5EUAaBo5wFlQuIiGHs7CtgxVaBeb04cLsX54YKRgJKwsx/yVRXW/q4DTeVKY46uDm9g4aQPtgDQAMHHtiVdAqMHHUmZOPRxlaocJ4lKF7/24lqy2dreHjUeasK5ZOyoRDHHWI1EiZOQ+DOrrGergDzGTCnTmICytlIzl9yj4AAIPJlO3X0vaorVZrnzuNN2VBUf8GTkQ0xlLULgGIs69VYM6/lrIkspFI/YGtR61QAQ4D4AKnv5vKnrAkg8kUsLyKnL4btq1f+PuzTHwCeQPzumzC06EAAAAASUVORK5CYII=","wedges":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAFXSURBVEiJxZU9S8NAGMf/KUE3Bxc7ZM4kmcQlRRc/g7uzCH4G0Y/gIhTXfgDHggjJ1ilDkWCXJENwaXEqpXhOz5Ge95bmqv8pcC8/fne55wH+O3EYsDgM2M4hbFkztqx3B2tCXMJ6pgmLz4+ujN/hNoxxm3mRsHmRdLbSGpFNOZt2YchDVmSSvT45uSNPBbtarwEAz76PNK+k89pEeXSD/mHXve1Aq4dbnA7vnMI28ifvSLYh/XnOKsTGG2q8o23NxFrp2y5sUyHiMGCPFxEA4BpgaV55PRpIsolxg5fxSHuEZEGQ97zgY9ZGJgMAIIAIsQapjk0GkEGsQDKICqBLq6Oj4qoCiCZZ/cW/rap3M+d78iU6CAeleeUNohMdE+VsitHNPS7Pjo0QWYwd1hQZRLSB2CbokpNsAuwfYVGmQMMm6h9ooSLgbfXNW4yyH1npGOKij7XODxOc/FJrhubyAAAAAElFTkSuQmCC","livewood":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAHkSURBVEiJvZU/SyNRFMV/CWkEC9nKYrARhlQWi2szwc7PIKQQxELs/AzCVusnCAFRtnD7ZRG0CGFSZYhgITGYZjbFsMW6LIvKIlwb32P+vDczmuCpZt7c+8475917B94JFdsHz3UEoDeaWGNsOaXzPNcReYxEHiOJJ+fFe64j95dNub9syrBVz+TVTEn+VaDf/auAxsqq2E7ouY6cf1sHIOwPAOh2ImA+EVctOu2fX7e5SgDmlrf0WrcTcRzM51unLRPR1t2FvtyFfsYKZZX8PZNhqy6t5oIoC017Z6wzqfk5vjYqAXgYnwAUqsh8UHcUJ9nbPdCbeK4jftDmYXyi7wRg5/BfYp80aUZRbzSpNFZWZfvpCYCjWi1DEsfSp4+E/QGqIAC+fvkBOIkCslrXWPyAH/3OrKeVqOf4mglWov+f91kDjnYPEmo3NruJy/aDNjen+/q9VNWRataiplWVN2zVdZPaYqvpxHSAKgpTeftBm7A/oNuJXpq0xOhJ9FCsj0zKXqPEqCgPtglRVkkVw3yz4fvFqbZQWVbq4osmgw290aSyc+gIlCMpTWSy7TX/Kaad3jMliiM9XGdGNCs1muhlkOYGpqf4m4iKMI1lConTqR4x/Y94Q6VZidKECtMQvDueAQrBcMAFr+p4AAAAAElFTkSuQmCC","deadwood":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAFwSURBVEiJ7VU9S8NAGH4iwV/gGJxKEBGaSZBAXcRf4KRLxw6Z+gP8DRk6BAq1HezUWaRkcYiFThcpFY5OkrE/QYhDc8flcvm0Y54l5L2793me931zAVq0SKCpgrZpxOJ7QCPlvjrQVQSjqcdjISGA68X/JeQHbdOIRQIZISEYu14uGROZt66rgjKBnFBOJop0+oPMOndUxQ0AdC0Lr/MFVks/tS6XWuW81BEjYLi67ODp8UEppAiViGSUJb65vwPgp0pYSCQn3Gx3uHh7BwC86DpGUw8hIehaVin5SVPVODQeY/fQH1bezXaH1dJv1iOWAIkTCGPMxrqSo4BGmtMflJIwpaJa8Wyem1xHVcomIqCRVnZ7KD88kUh0UxfKqbNNI54Me5g9O6nNp8lzMuzVIvn+ogDAR5w3tChRcohjTfeZPdfmWSa2pnt8/PwioJHGHc0Wn7UUq5IWIXV73543uihywdxANQzHJDrGD7MF/gA+b8m7MIbxRgAAAABJRU5ErkJggg==","frontline":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAAFvSURBVEiJ7VMha8NAFP4yKiqmZlYRUSYOZqZKTUZVxXzzN2YK+xOzdaEUCjOD2kHUWCGdOCLKzCByVDRQpiImBjcx3nFtkrtL007tM7n3Lnfffd97D/gjOMe41GOuoPUiWTkA0DgGwWTYAwC8vyUAIBbJyjkYkcdccddvAQCms9fc/kGISMnlFZM5nmww//iW1tWukcdcoVpFBFDqAwAndUnK9lQS1FFkq4Swl6IqSgiVFVVVQqhVIxU6EtgqUq2aDHs0iLkW1sE4Rx5zxVO/I+PZ/bNcXwCYN+xGUfsXkayXicxdt87kOlp/WpGUEpFVUeDjMXgA2sWHT9sAYjtFOW895ooo8EsPpDzM5QbjzFinra7TzYcOt50v41mpW6ekSAXhZbmxeoxxjopI6HL6juKm3Rypauji8+6NloRgQ4Ldrkt5iME4AwBE3d+cjAMfKQ8xips7cWbiAFTrUh5uvbZqbIKUvG/H2dj2j1r4AekyyTghKDsmAAAAAElFTkSuQmCC","split":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAADZSURBVEiJY2AYKGCtJvPfWk3mP031W6vJ/P//48X//z9ekGUZUfqRFZFjGSH9TLg0fnh1h1QPEdYPd83//3DXvH905P/7R0eI8hUx+rH6COaax3evUeQbrPphroK55NL+WWTFES79jOiKE//8YWBgYGCYz8LCcPTWE0YsZuK1DJd+jKCzkRAixWwMgEs/hkW/WgsYzOY2kW0RQf3DPx+R4iti9OP0EbV9Rbegw+sjagK8FpFbBGHTj7esIxfg1Y+cDygp63Dpp1scYbiKHN+QpZ8ujZNRQAoAANJqbAPcy8N4AAAAAElFTkSuQmCC"};
 const gearFine=k=>GEARFINE[k]||(GEARBOLD.has(k)?gicon(k,26):'');
-const GEARFINEB={"roof":24,"bell":24,"chain":20,"home":24,"overtime":22,"stand":24,"hothouse":24,"net":22,"harvest":25,"rebound":22,"front":24,"steady":16,"breath":24,"wrist":24,"rush":24,"brake":22,"deepnet":22,"backrow":20,"seed":24,"wedges":24,"livewood":24,"deadwood":22,"frontline":22,"split":22};   // each drawing's lowest opaque row (0-25), so it stands on the gear case's plinth
+const GEARFINEB={"headline":21,"night":23,"jar":21,"punch":21,"roof":24,"bell":24,"chain":20,"home":24,"overtime":22,"stand":24,"hothouse":24,"net":22,"harvest":25,"rebound":22,"front":24,"steady":16,"breath":24,"wrist":24,"rush":24,"brake":22,"deepnet":22,"backrow":20,"seed":24,"wedges":24,"livewood":24,"deadwood":22,"frontline":22,"split":22};   // each drawing's lowest opaque row (0-25), so it stands on the gear case's plinth
 // the powers as rings on their own (no token disc): the game's collar (drawCollar's colours and patterns) seen a little more from above, filling the
 // disc's space. Coloured edge, lit rim (8 December, Josh's pick from labs/power-rings/): the outline is a dark shade of the power's own colour (a lighter
 // one round the hole), the near face's top row is lit brighter, and a two-pixel glint sits on the near face. Sizes: 28 (28x27, the dish on a tall phone)
@@ -5053,8 +5121,8 @@ function header(){const p=run.pay,n=run.game+1,ck=condFor(n);
   $('shopResult').querySelectorAll('.bosses button').forEach(b=>b.addEventListener('click',()=>{const Lv=+b.dataset.l;if(CARDK&&CARDK.k==='boss'&&CARDK.i===Lv){hideCard();return;}showCard({k:'boss',i:Lv});}));}
 function setCash(bump){const t='$'+run.cash;if(CASH.textContent===t)return;CASH.textContent=t;CASH.style.width=(18+12*t.length)+'px';/* a whole-pixel width: the top bar's sprites sit on whole pixels */if(!bump)return;CASH.classList.remove('bump');void CASH.offsetWidth;CASH.classList.add('bump');setTimeout(()=>CASH.classList.remove('bump'),360);}
 function render(anim){renderPieces(anim);warm();drawOv();drawTrophies();setCash(true);header();
-  const gt=gate(),rc=2+run.rerolls,rb=$('shopReroll');rb.hidden=!!gt&&!gt.reroll;
-  rb.classList.toggle('poor',run.cash<rc);rb.innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>$${rc}</b> <i class="nx">next $${rc+1}</i></span>`;rb.setAttribute('aria-label',`Reroll the shop, $${rc}. The next reroll costs $${rc+1}`);
+  const gt=gate(),rc=rerollAt(run.rerolls),rb=$('shopReroll');rb.hidden=!!gt&&!gt.reroll;
+  rb.classList.toggle('poor',run.cash<rc);rb.innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>${rc?'$'+rc:'Free'}</b> <i class="nx">next $${rerollAt(run.rerolls+1)}</i></span>`;rb.setAttribute('aria-label',`Reroll the shop, ${rc?'$'+rc:'free'}. The next reroll costs $${rerollAt(run.rerolls+1)}`);
   $('shopUndo').disabled=!SHOPUNDO;
   if(!skipAsk){const bo=bossOf(n1());$('shopNext').innerHTML=`<span class="nx">${bo?bossImg(lvlBoss(n1()))+bo.name:kindName(n1())}</span><span class="nr">reach <b>${tgtOf(n1())}</b><i class="tri"></i></span>`;fitLabel($('shopNext').querySelector('.nx'));}}
 const n1=()=>run.game+1;
@@ -5447,7 +5515,9 @@ function shopBuyGear(oi){const o=oi||run.gearOffer;if(!o)return'none';if(o.bough
   shopSnap();run.cash-=o.cost;run.bought=true;pstat(pkey('gear',o.t),'b');progSave();takeGear(run,o.t);o.bought=true;applyKit();run.seen.push('bought '+o.name+' $'+o.cost);shopDone();return null;}   // Live wood and Dead wood replace each other; Deep net replaces Catch net
 function shopSwap(a,b){if(a===b||!run.rack[a]||!run.rack[b])return'none';
   shopSnap();const x=run.rack[a];run.rack[a]=run.rack[b];run.rack[b]=x;run.seen.push('moved '+PINS[run.rack[b].t].name+' from '+SLOTN[a]+' to '+SLOTN[b]);shopDone();return null;}
-function shopReroll(){const gt=gate(),c=2+run.rerolls;if(gt&&!gt.reroll)return'shut';if(run.cash<c)return'cash';
+// a reroll's price: $2, then $1 more each time this shop; Punch card (gear) makes the first one free, then $2, $3 …
+const rerollAt=n=>run.gear&&run.gear.punch?(n?1+n:0):2+n;
+function shopReroll(){const gt=gate(),c=rerollAt(run.rerolls);if(gt&&!gt.reroll)return'shut';if(run.cash<c)return'cash';
   SHOPUNDO=null;run.cash-=c;run.rerolls++;rollShelf();rollPins();shopDone();return null;}   // rollShelf redraws the unbought balls and gear, rollPins the pins and powers
 // Undo: the last buy, sell, move or swap of this shop, once. It puts back the run and the per-piece counts (not the tips or the walkthrough)
 function shopUndo(){const u=SHOPUNDO;if(!u)return'none';SHOPUNDO=null;const r=JSON.parse(u.run);for(const k of Object.keys(run))delete run[k];Object.assign(run,r);
@@ -5598,8 +5668,8 @@ const BALLART=(()=>{
   const R={red:['#3a0c14','#6e1218','#a8201e','#d8452c','#f58a58'],pine:['#04140f','#0a2c20','#12503a','#23805a','#5cc294'],vein:['#28584a','#5c9478','#9ccaa8','#d4eed4','#f6fff2'],
     ivory:['#6e5a40','#a8926a','#d6c69c','#f0e6c6','#fffbea'],ice:['#124a6a','#2a86a8','#5cc0dc','#a4e6f4','#e6fcff'],
     pink:['#5c0a3c','#9a1260','#d82484','#ff5aa8','#ffaed6'],night:['#07040c','#120a1a','#20142e','#34244a','#5a4878'],
-    iron:['#121218','#24242c','#3a3a44','#52525e','#70707c'],steel:['#5a5a66','#84848e','#aeaeb8','#d2d2da','#f2f2f6']};
-  const OUT={house:'#22060c',big:'#020a07',small:'#3e3020',plastic:'#0a3450',reactive:'#0a0410',drop:'#050507'};
+    iron:['#121218','#24242c','#3a3a44','#52525e','#70707c'],husk:['#2a1408','#56301a','#8a5a2c','#bc8a4e','#e8c48a'],moss:['#14200a','#2c4412','#4e741e','#7eaa34','#bcdc6a'],steel:['#5a5a66','#84848e','#aeaeb8','#d2d2da','#f2f2f6']};
+  const OUT={house:'#22060c',big:'#020a07',small:'#3e3020',plastic:'#0a3450',reactive:'#0a0410',drop:'#050507',seedb:'#160a04'};
   const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],RR={};for(const k in R)RR[k]=R[k].map(rgb);
   const TAU=Math.PI*2,WHITE=[255,255,255];
   const holes=s=>[[-.19,-.16],[.19,-.16],[0,.25]].map(h=>nrm([h[0]*s,h[1]*s,Math.sqrt(1-(h[0]*h[0]+h[1]*h[1])*s*s)]));
@@ -5621,7 +5691,10 @@ const BALLART=(()=>{
       pre(){},f(x,y,z){return Math.sin(2*Math.atan2(y,x)+4.2*Math.acos(z>1?1:z<-1?-1:z))>0?0:1;}},
     drop:{mat:'iron',base:pose(.42,.3,-.75),parts:[{r:'iron'},{r:'steel',w:1.5},{r:'steel',dt:1,w:3}],   // raw iron, matte; a pale steel strap round the middle, riveted where there is room
       pre(X){X.ca=Math.cos(Math.max(.13,X.fa));X.w=Math.max(.22,X.fa*1.4);},
-      f(x,y,z,X){if(X.r>=8&&y<.3&&y>-.3)for(let i=0;i<8;i++)if(x*RIVETS[i][0]+z*RIVETS[i][2]>X.ca)return 2;return y<X.w&&y>-X.w?1:0;}}};
+      f(x,y,z,X){if(X.r>=8&&y<.3&&y>-.3)for(let i=0;i<8;i++)if(x*RIVETS[i][0]+z*RIVETS[i][2]>X.ca)return 2;return y<X.w&&y>-X.w?1:0;}},
+    // Seed ball (11 December, evening): a husk-brown shell flecked with green, like a seed
+    seedb:{mat:'polished',base:pose(.3,.35,.5),parts:[{r:'husk'},{r:'moss',w:2}],
+      pre(X){X.t=X.r<8?.35:.55;},f(x,y,z,X){return Math.sin(9.3*x+1.7)*Math.sin(8.1*y+.4)*Math.sin(7.7*z+2.9)>X.t*.4?1:0;}}};
   for(const id in LOOK)for(const P of LOOK[id].parts){P.cols=RR[P.r];P.rgb=P.col?rgb(P.col):null;P.w=P.w||1;P.dt=P.dt||0;}
   const NF=16,C={},TAL=[0,0,0];   // roll steps a turn; sprites are painted once each and kept
   function paint(id,r,rot){const K=LOOK[id]||LOOK.house,M=MAT[K.mat],PT=K.parts,N=2*r+1,k=mk(N,N),q=k.getContext('2d'),rho=r+.4,c=N/2,Rm=rot?mul(rot,K.base):K.base,ow=r<=2?0:1.05,rim=r>=8;
@@ -7151,7 +7224,9 @@ const TRACK=[['pow','lantern'],['pin','glass'],['ball','big'],['shop','reroll'],
   // the ten lab pieces, last on the track while they are on trial (with All pieces on they are in every shop)
   ['gear','livewood'],['pin','king'],['ball','reactive'],['gear','wedges'],['pow','tap'],['gear','deadwood'],['pin','peg'],['gear','split'],['ball','drop'],['gear','frontline'],
   // the pin and power refresh (4 December): new pieces go last, so a player's opened pieces don't shift
-  ['pow','pull']];   // Open roof came off the end in round 5 (retired with the Mult stop)
+  ['pow','pull'],
+  // the growth-era gear (11 December, evening)
+  ['gear','headline'],['gear','night'],['gear','jar'],['gear','punch'],['ball','seedb']];   // Open roof came off the end in round 5 (retired with the Mult stop)
 const tcost=i=>2,spent=n=>{let a=0;for(let i=0;i<n;i++)a+=tcost(i);return a;};
 const PSTEP={pts:200,pins:80,strikes:3,cash:15};
 const psteps=(v,b)=>{let k=0;while(b*(k+1)*(k+2)/2<=v)k++;return k;};
