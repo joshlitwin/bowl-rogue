@@ -9,3 +9,4 @@
 - **Picks of 12 December, 13:23**: Low ceiling at level 4 and on: no pin past 32 (16 before). A boss that bites the seedbed (Landslide harvests): built as Bare rack (fallen pins come back worth 1, whatever would raise them).
 - **Gutter-banking in game 1** (12 December, 15:41): "Keep it: it’s the drama of letting pins build."
 - **12 December, 16:35**: Strike night: bot-check it first. The tentacle: "I don't think the tentacle fits our aesthetic anymore and is kind of out of place so let's think about replacing it with something else?"
+- **12 December, 17:22**: Strike night: pins come back worth 3 (was 4). The Rising tentacle becomes the Mop bucket (labs/boss-swap; same rule), team The Night Crew.

@@ -33,7 +33,7 @@ const P=(c,k,v,t,t2,lv,lv2)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:${lv||1
   ok('scoreAdv has no Mult: score is points',e(`(()=>{const F=[${P(0,1,4)},${P(1,1,8)}],L=[${P(3,0,2)}];F.forEach(p=>p.down=true);const r=scoreAdv(F,L,{},{ball:3,max:10});return r.m===1&&r.score===12&&r.pts===12;})()`));
   // ---- the strike ----
   ok('a strike seeds the board: its pins come back worth 2',e(`(()=>{const F=[${P(0,1,4)},${P(1,1,1)},${P(-1,1,1)}];F.forEach(p=>p.down=true);const r=scoreAdv(F,[],{},{ball:3,max:10});const st=advance([],F,()=>.5,3,Object.assign(ruleCtx(true),{gear:{}}));return r.strike&&r.score===6&&st.fresh.length===3&&st.fresh.every(p=>p.v===2);})()`));
-  ok('Strike night: after a strike, pins come back worth 4',e(`(()=>{run.cond='strike';const F=[${P(0,1,4)}];F[0].down=true;const st=advance([],F,()=>.5,3,Object.assign(ruleCtx(true),{gear:{}}));run.cond=null;return st.fresh[0].v===4;})()`));
+  ok('Strike night: after a strike, pins come back worth 3 (12 December, 17:22)',e(`(()=>{run.cond='strike';const F=[${P(0,1,4)}];F[0].down=true;const st=advance([],F,()=>.5,3,Object.assign(ruleCtx(true),{gear:{}}));run.cond=null;return st.fresh[0].v===3;})()`));
   ok('no strike: pins come back worth 1',e(`(()=>{const F=[${P(0,1,4)}];F[0].down=true;const st=advance([${P(2,0,1)}],F,()=>.5,3,Object.assign(ruleCtx(false),{gear:{}}));return st.fresh[0].v===1;})()`));
   {const t=open('?strike=twice');await wait(200);t('BOSS=null;run.cond=null');
     ok('?strike=twice: a strike counts every pin twice',t(`(()=>{const F=[${P(0,1,4)},${P(1,1,2)}];F.forEach(p=>p.down=true);const r=scoreAdv(F,[],{},{ball:3,max:10});return r.score===12&&r.notes.includes('Strike +6');})()`));

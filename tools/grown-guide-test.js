@@ -31,7 +31,8 @@ for(const [W,H] of sizes){const tag=W+'x'+H,p=await br.newPage();await p.setView
   const lockCheck=async(id,inside,all=inside?[inside]:[])=>{   // a touch on the READY bar or the score bar (whichever is outside the lit spot) lands on the blocker; the lit spot doesn't
     const r=await e(`(()=>{const k=$('coach').querySelector('.cblock');return k.hidden?null:1;})()`);if(!r)return;
     const capR=await e(()=>{const r=$('coach').querySelector('.ccap').getBoundingClientRect();return{l:r.left,t:r.top,w:r.width,h:r.height};}),readStep=!inside&&id!=='goal';   // 12 December: a lane read box lets READY through, and the box itself takes touches
-    for(const pid of ['throw','goal','rackBtn']){if(pid==='throw'&&readStep)continue;const q=await R(pid);if(!q)continue;const c=mid(q);const und=await e(()=>!$('shop').hidden&&!$('shopUndo').disabled)?await R('shopUndo'):null;   /* 12 December, 16:35: Undo is always open under a box */
+    const inShop=await e(()=>!$('shop').hidden);   // 12 December, 17:22: the shop's steps point but never block
+    for(const pid of inShop?[]:['throw','goal','rackBtn']){if(pid==='throw'&&readStep)continue;const q=await R(pid);if(!q)continue;const c=mid(q);const und=await e(()=>!$('shop').hidden&&!$('shopUndo').disabled)?await R('shopUndo'):null;   /* 12 December, 16:35: Undo is always open under a box */
       if(all.concat([capR],und?[und]:[]).some(q=>c[0]>=q.l-8&&c[0]<=q.l+q.w+8&&c[1]>=q.t-8&&c[1]<=q.t+q.h+8))continue;blockedN++;if((await hit(c[0],c[1]))==='cblock')blockedOK++;else console.log('  not blocked at',id,pid,await hit(c[0],c[1]));break;}
     if(inside){const c=mid(inside),h=await hit(c[0],c[1]);blockedN++;if(h!=='cblock')blockedOK++;else console.log('  lit spot blocked at',id);}};
   while(guard++<900){

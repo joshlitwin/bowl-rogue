@@ -51,8 +51,12 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
     ok('tutorial: the first buy can be any shop pin, not your rack pins',r.anyPin===true&&r.rack===false,JSON.stringify(r));
     ok('tutorial: the pin bought becomes the one the guide teaches with, and is saved with the guide',r.done&&r.pin==='rent'&&r.pair==='quick'&&r.saved==='rent',JSON.stringify(r));}
   ok('the drift box comes before the ball\'s score in the guide',e("GS.findIndex(x=>x.id==='timing')<GS.findIndex(x=>x.id==='score')"));
-  {const r=JSON.parse(e(`JSON.stringify((()=>{newRun(1);const p=g.pins[0];p.v=16;p.down=true;g.pins.slice(1).forEach(q=>q.down=false);g.mode='settle';try{resolve();}catch(x){}return{mk:(g.fellMk||[]).map(m=>m.v)};})())`));
-    ok('a pin worth 16 that falls leaves a mark until the next throw (?fell=ghost)',r.mk.join()==='16',JSON.stringify(r));}
+  {const e=open('?guide=off&fell=ghost');await wait(250);const r=JSON.parse(e(`JSON.stringify((()=>{newRun(1);const p=g.pins[0];p.v=16;p.down=true;g.pins.slice(1).forEach(q=>q.down=false);g.mode='settle';try{resolve();}catch(x){}return{mk:(g.fellMk||[]).map(m=>m.v)};})())`));
+    ok('?fell=ghost: a pin worth 16 that falls leaves a mark until the next throw',r.mk.join()==='16',JSON.stringify(r));}
+  {const e=open('?guide=off');await wait(250);const r=JSON.parse(e(`JSON.stringify((()=>{newRun(1);const p=g.pins[0];p.v=16;p.down=true;g.mode='roll';FELLFX.length=0;drawFellFx(PAL,CAM.lane);const n=FELLFX.length;drawFellFx(PAL,CAM.lane);return{fell:FELLV,n,again:FELLFX.length,v:FELLFX[0]&&FELLFX[0].v};})())`));
+    ok('the default: a built-up pin\'s worth drops and fades the moment it falls, once (?fell=drop)',r.fell==='drop'&&r.n===1&&r.again===1&&r.v===16,JSON.stringify(r));}
+  ok('Strike night: pins come back worth 3',/worth 3/.test(e('CONDS.strike.rule')));
+  ok('the tentacle is the mop bucket now (same rule, key kept)',e('BOSSES.tentacle.name')==='Mop bucket'&&/mop bucket/.test(e('BOSSUI.tentacle.rule'))&&e('TEAM.tentacle')==='The Night Crew');
   ok('the aim line goes on past the ring by default (?path=ring stops it)',e('PATHFULL')===true);
   ok('no page errors (jsdom)',true);
   // ---- the drop: where the held pin's foot meets a pin's foot ----

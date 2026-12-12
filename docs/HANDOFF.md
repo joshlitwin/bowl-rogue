@@ -19,6 +19,14 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## Tests to run after any change to the game
 `node tools/<name>.js` for each of: `fixes-r3-test`, `balance-nov29-test`, `tutorial-mode-test`, `looks-test`, `bosses-track-test`, `kit-test`, `pieces-lab-test`, `progress-test`, `advancing-tips-test`, `advancing-save-test`, `peek-test`, `tab-lock-test`, `replay-test`, `endgame-test`, `cover-newrun-test`, `powers-test` (148 checks), `powersfx-test`, `coach-test`, `gear-stays-test`, `ballsgame-test`, `pin-families-test`, `anchor-trials-test`, `longer-run-test`, `gutter-pin-test`, `level-up-test`, `boss-pool-test`, `refresh-test`, `sound-game-test`, `alley-looks-game-test`, and for the shop: `counter-test` (jsdom, 76 checks), `counter-drag` (Chrome touch, 48), `shop-fixes-test`, `drag-pins-test`, `shop-drag-test`. Walkthrough in Chrome: `node tools/coach-walk.js`. Also `npm run -s advancing-run-bot` (slow), `npm run -s powers-bot`, `node tools/mult-balance-bot.js`. The shop's feel: `ADAPTER=tools/shop-final/adapter-game.js SETUP=tools/counter-fixture.js node tools/shop-feel-r3/review.js labs/advancing-ten-pin/index.html` (about 9 minutes; run it alone, item 19 is load-sensitive). Screenshot scripts: `counter-shots` (the shop), `gamefonts-shots`, `endgame-shots`, `powersfx-shots`, `pieces-lab-shots`. `cover-newrun-test` needs `@fontsource/silkscreen` next to the other fonts in `/tmp/gamefonts`.
 
+## 12 December, night: Josh's picks of 17:22 (merged)
+- Snap stays (from the dragged pin). Drop lab 2 and Replace the tentacle are settled and off the labs page.
+- **A fallen built-up pin**: `?fell=drop` (default): the moment a pin worth 8+ (or a special pin worth 4+) goes down, its worth appears over it, drops a little and fades (`drawFellFx`, about a second). `?fell=ghost|tag|off` kept.
+- **Guide steps in the shop** point but never block (no blocker in the shop, `guideLift` true there).
+- **Strike night**: pins come back worth 3 (`sseed` 3).
+- **The Mop bucket** replaces the Rising tentacle: same rule, key `tentacle` kept for saves; the artist's sprite on the lane (`bucketSpr`), it rolls in from behind the pins (`drawRise`), in the boss picture, a new crest and team (The Night Crew), grey advance marks.
+- Not re-tested with the agents this round (small changes); tests pass.
+
 ## 12 December, evening: Josh's picks of 16:35 (merged)
 Decisions in `docs/decisions/` (12 December, 16:35). Tests: `tools/grown-dec12b-test.js`, `grown-guide-test` (Undo holes allowed), the rest unchanged and passing.
 - **Drops**: Snap is the default (`DROPMODE`, `?drop=` sticky). Drop lab 2 has a sixth mode, **Snap at finger** (`snapf`: the same snap from the finger, y+40, not the held pin's foot), after tutorial round five: four of five new players aim with the finger and missed with Snap. Waiting on Josh's pick.
