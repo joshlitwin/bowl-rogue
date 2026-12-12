@@ -7,7 +7,7 @@
 // Each game: a fixed rack (no boss, no condition, no gear), the game's target, up to 10 balls; the game ends at the target. Seeds 1000 + 7919·i.
 // env: PLANS=orchard,kingbank,...  LEVELS=1,2,3,4  GAMES=first,mid,boss or game numbers (GAMES=10,11,12)  Q='?miss=first' (the page's query)
 //      POLICY=plan|random  GUT=0 (never aims a ball that knocks nothing down)  LOOPS=1 (the loop checks at level 4)  CHANNEL=3 (adds Channel at that level on the 9 spot)  F=.65 T=3 (planner knobs)
-//      PATCH=grow4,foulcost (tuning proposals, in memory only)  PAGE=path (another copy of the page)  OUT=file.json (rows)  BALLS=1 (print each game's balls)
+//      BOSS=key (boss games against that boss)  PATCH=grow4,foulcost (tuning proposals, in memory only)  PAGE=path (another copy of the page)  OUT=file.json (rows)  BALLS=1 (print each game's balls)
 // usage: node tools/grown-bot.js [seeds=12] [random lines=24]
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path');
 let html=fs.readFileSync(process.env.PAGE||path.join(__dirname,'../labs/grown-pins/index.html'),'utf8');
@@ -79,7 +79,7 @@ setTimeout(()=>{if(errs.length){console.log(errs.join('\n'));process.exit(1);}
     if(pl.split('run.gear={};').length!==2)throw new Error('GEAR/BALL: the planner no longer matches');pl=pl.replace('run.gear={};',`run.gear=${gs};run.hook=${bk==='house'?'null':`'${bk}'`};run.ball='${bk}';applyKit();`);}
   ev(pl);}
 if(process.env.GUT==='0')ev('PLAN.gut=false');if(process.env.F)ev(`PLAN.f=${+process.env.F}`);if(process.env.T)ev(`PLAN.T=${+process.env.T}`);
-ev('newRun()');
+ev('newRun()');if(process.env.BOSS)ev(`window.BOTBOSS=${JSON.stringify(process.env.BOSS)}`);   // BOSS=cold: the boss games (GAMES=boss) are played against that boss (12 December; Sol's matrix)
 const seeds=Array.from({length:N},(_,i)=>1000+i*7919);
 const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:'-';},avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,f1=x=>isNaN(x)?' -':x.toFixed(1);
 const t0=Date.now();

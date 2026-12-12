@@ -3,11 +3,12 @@
 // pin doubles only on its first frame back, a pin that never advances keeps 32, Runaway's cap, the Gutter pin's two balls, first miss only, at most two
 // growths a frame); a sample of reworked pins against their card text; the counter (five pins, one a type you own); pairs; the prize claw; save and
 // reload; a whole run through every shop and claw with no page errors. Touch input is not covered (drops are the verbs, called directly).
+// 12 December: run with ?miss=grow&return=random, the switches back to 11 December's misses and returns (tools/grown-dec12-test.js covers the new ones).
 // usage: node tools/grown-lab-test.js
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(require('path').join(__dirname,'../labs/grown-pins/index.html'),'utf8');const errs=[];
 function open(qs,store){const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
-  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/'+(qs||''),beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/'+(qs?qs+(qs.includes('miss=')?'':'&miss=grow')+'&return=random':'?miss=grow&return=random'),beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
   const ev=s=>dom.window.eval(s);ev.store=()=>{const o={},S=dom.window.localStorage;for(let i=0;i<S.length;i++)o[S.key(i)]=S.getItem(S.key(i));return o;};return ev;}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+x:''));if(!c)fails++;};
 const THROW="g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBall();{let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);}g.mode='settle';resolve();{let s=0;while(g.mode==='step'&&s++<10)stepAnim(1);}";
@@ -21,7 +22,7 @@ const P=(c,k,v,t,t2,lv,lv2)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:${lv||1
     ok('the game\'s and the Pair lab\'s save, progress and log are untouched',Object.keys(OTHER).every(k=>st[k]===OTHER[k]));
     ok('every key it wrote is advten-grown-',Object.keys(st).filter(k=>!OTHER[k]).every(k=>k.startsWith('advten-grown-')),Object.keys(st).join(' '));
     ok('the title names the lab',e("document.title")==='Grown Pins Lab · Temperance Lanes');
-    ok('four bosses, twelve games; levels 1-3 targets as the game, the level-4 boss 480',e("TARGETS.length===12&&run.bosses.length===4&&TARGETS.join()==='60,75,90,100,125,150,190,240,285,340,425,480'"));
+    ok('four bosses, twelve games; levels 1-3 targets (bosses ×1.65 at levels 2-3, 12 December), the level-4 boss 480',e("TARGETS.length===12&&run.bosses.length===4&&TARGETS.join()==='60,75,90,100,125,165,190,240,315,340,425,480'"));
     ok('levels 5-8 on the flatter curve',e("TGTS[8].slice(12).join()==='560,645,730,760,875,990,1030,1185,1340,1400,1610,1820'"));}
   const e=open();await wait(250);e('BOSS=null;run.cond=null');
   // ---- no Mult anywhere ----

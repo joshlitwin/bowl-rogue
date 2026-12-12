@@ -48,5 +48,29 @@ if(require.main!==module)return;
   // ---- claw: no dead picks at L2 ----
   {const r=JSON.parse(e(`JSON.stringify((()=>{run.rack=run.rack.map(()=>({t:'plain',lv:1,pw:[]}));const bad=[];for(let i=0;i<400;i++){for(const p of rollPrizes())if(p.lv>1&&['kick','respot','doubles','head','fuse','runaway'].includes(p.t))bad.push(p.t);}return bad;})())`));
     ok('the claw never offers Kickback, Re-spot, or Doubles (with no points pin) at L2',r.length===0,r.join());}
+  // ---- misses advance two rows (?miss=grow: one) ----
+  {const q=`(()=>{const L=[${P(0,0,2)},${P(2,0,2)}];const st=advance(L,[],null,2,{});return st.kept.map(p=>p.k+':'+p.v).join();})()`;
+   ok('a miss advances the board two rows and grows once',e(q)==='2:4,2:4',e(q));
+   const e2=open('?miss=grow&guide=off');await wait(250);e2('BOSS=null;run.cond=null');ok('?miss=grow: one row, as on 11 December',e2(q)==='1:4,1:4',e2(q));
+   ok('a hit still advances one row',e(`(()=>{const L=[${P(0,0,2)}],h=${P(-3,0,1)};h.down=true;return advance(L,[h],null,2,{}).kept[0].k;})()`)===1);}
+  // ---- special pins come back to their own spot ----
+  {e("run.rack=run.rack.map(()=>({t:'plain',lv:1,pw:[]}));run.rack[5]={t:'rent',lv:1,pw:[]};");
+   const r=JSON.parse(e(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const st=advance([],[f],null,2,{});const q=st.fresh.find(p=>p.item===it);return[q.c,q.k,START[5][0],START[5][1]];})())`));
+   ok('a Rent pin that falls comes back to its own spot when it is free',r[0]===r[2]&&r[1]===r[3],JSON.stringify(r));
+   const b=JSON.parse(e(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const blk=mkPin(START[5][0],START[5][1]-1,2);const st=advance([blk],[f],null,2,{});const q=st.fresh.find(p=>p.item===it);return[q.c,q.k,START[5][0],START[5][1]];})())`));
+   ok('…and somewhere else when its spot is taken',!(b[0]===b[2]&&b[1]===b[3]),JSON.stringify(b));
+   const e3=open('?return=random&guide=off');await wait(250);e3("BOSS=null;run.cond=null;run.rack=run.rack.map(()=>({t:'plain',lv:1,pw:[]}));run.rack[5]={t:'rent',lv:1,pw:[]};");
+   let same=0;for(let i=0;i<12;i++){const c=JSON.parse(e3(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const q=advance([],[f],null,2,{}).fresh[0];return[q.c,q.k,START[5][0],START[5][1]];})())`));if(c[0]===c[2]&&c[1]===c[3])same++;}
+   ok('?return=random: it lands anywhere, as on 11 December',same<12,same);}
+  // ---- what each ball earned ----
+  {const h=e(`ballBreak({nPins:3,pinSum:12,notes:['Echo +8','Rent +5','Fare +$1','Re-spot'],nScore:3,cost:4})`);
+   ok('the breakdown names the pins, each add and the red line, and leaves out cash',/3 pins <b>12<\/b>/.test(h)&&/Echo <b>\+8/.test(h)&&/Rent <b>\+5/.test(h)&&/red line <b class="neg">−4/.test(h)&&!/Fare|Re-spot/.test(h),h);
+   e("g.frames[0].balls=[24];g.frames[0].marks=['X'];g.frames[1].balls=[-8];g.frames[1].marks=['-'];g.frame=2;board()");
+   const cells=e("[...document.querySelectorAll('#board .cell')].slice(0,2).map(c=>c.textContent).join('|')");ok('the frame boxes show points (−8 below zero)',cells==='24|−8',cells);
+   const e4=open('?tally=old&guide=off');await wait(250);e4("g.frames[0].balls=[24];g.frames[0].marks=['7'];g.frame=1;board()");ok('?tally=old: pin counts as on 11 December',e4("document.querySelector('#board .cell').textContent")==='7');}
+  // ---- level 1's cabinet: two gear, buy one ----
+  {const r=JSON.parse(e(`JSON.stringify((()=>{run.cash=30;run.game=0;run.gear={};run.gearOffer=null;run.gearOffer2=null;rollOffers();composeOffers();const a=run.gearOffer,b=run.gearOffer2;const two=!!a&&!!b&&a.t!==b.t;
+      const why=shopBuyGear(b);const both=a.bought&&b.bought&&!!run.gear[b.t]&&!run.gear[a.t];run.game=1;rollOffers();const still=!!run.gearOffer2&&run.gearOffer2.bought;run.game=2;rollOffers();return{two,why,both,still,l2:!run.gearOffer2&&!!run.gearOffer&&!run.gearOffer.bought};})())`));
+   ok('level 1: two gear in the cabinet; buying one sells out both; it stays sold out through the level; level 2 has one again',r.two&&r.why===null&&r.both&&r.still&&r.l2,JSON.stringify(r));}
   ok('no page errors',errs.length===0,errs.join('\n'));
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();

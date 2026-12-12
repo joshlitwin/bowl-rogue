@@ -18,7 +18,7 @@
 // Every command prints the screenshot path. State: /tmp/tutplay/<player>/.
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process'),http=require('http');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const PAGE='file://'+path.join(__dirname,'..','labs/grown-pins/index.html');
+const PAGE='file://'+(()=>{try{const p=fs.readFileSync('/tmp/tutplay/page.txt','utf8').trim();if(p&&fs.existsSync(p))return p;}catch(e){}return path.join(__dirname,'..','labs/grown-pins/index.html');})();   // /tmp/tutplay/page.txt: a frozen copy for a round, so work on the page doesn't change it under the players
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const [who,cmd,...args]=process.argv.slice(2);
 if(!who||!cmd){console.log(fs.readFileSync(__filename,'utf8').split('\n').filter(l=>l.startsWith('//')).join('\n'));process.exit(1);}

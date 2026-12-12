@@ -29,7 +29,8 @@ for(const [W,H] of sizes){const tag=W+'x'+H,p=await br.newPage();await p.setView
   const seen=[],shots=new Set(),info={};let lastBall=0,guard=0,blockedOK=0,blockedN=0,holdOK=0,holdN=0;
   const lockCheck=async(id,inside,all=inside?[inside]:[])=>{   // a touch on the READY bar or the score bar (whichever is outside the lit spot) lands on the blocker; the lit spot doesn't
     const r=await e(`(()=>{const k=$('coach').querySelector('.cblock');return k.hidden?null:1;})()`);if(!r)return;
-    for(const pid of ['throw','goal','rackBtn']){const q=await R(pid);if(!q)continue;const c=mid(q);if(all.some(q=>c[0]>=q.l-8&&c[0]<=q.l+q.w+8&&c[1]>=q.t-8&&c[1]<=q.t+q.h+8))continue;blockedN++;if((await hit(c[0],c[1]))==='cblock')blockedOK++;else console.log('  not blocked at',id,pid,await hit(c[0],c[1]));break;}
+    const capR=await e(()=>{const r=$('coach').querySelector('.ccap').getBoundingClientRect();return{l:r.left,t:r.top,w:r.width,h:r.height};}),readStep=!inside&&id!=='goal';   // 12 December: a lane read box lets READY through, and the box itself takes touches
+    for(const pid of ['throw','goal','rackBtn']){if(pid==='throw'&&readStep)continue;const q=await R(pid);if(!q)continue;const c=mid(q);if(all.concat([capR]).some(q=>c[0]>=q.l-8&&c[0]<=q.l+q.w+8&&c[1]>=q.t-8&&c[1]<=q.t+q.h+8))continue;blockedN++;if((await hit(c[0],c[1]))==='cblock')blockedOK++;else console.log('  not blocked at',id,pid,await hit(c[0],c[1]));break;}
     if(inside){const c=mid(inside),h=await hit(c[0],c[1]);blockedN++;if(h!=='cblock')blockedOK++;else console.log('  lit spot blocked at',id);}};
   while(guard++<900){
     const st=await e(()=>({on:guideOn(),cur:guideOn()&&!$('coach').hidden?GD.cur:null,mode:g.mode,ready:g.ready,game:run.game,frame:g.frame,shop:!$('shop').hidden,win:!$('win').hidden,over:!$('over').hidden,claw:!$('claw').hidden,intro:!$('intro').hidden,tip:COUNTER.tip&&COUNTER.tip()?COUNTER.tip().k:null,step:g.step?g.step.t:null,peek:!!PEEK,done:GD.done.slice()}));
@@ -43,16 +44,20 @@ for(const [W,H] of sizes){const tag=W+'x'+H,p=await br.newPage();await p.setView
       if(b.next){
         if(st.step!==null){const t0=st.step;await sleep(500);const t1=await e(()=>g.step?g.step.t:null);holdN++;if(t1!==null&&Math.abs(t1-t0)<1e-6)holdOK++;else console.log('  advance not held at',id,t0,t1);}
         await lockCheck(id,null);await click(await e(()=>{const r=$('coach').querySelector('.cnext').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];}));await sleep(250);continue;}
-      const lit=await e(`(()=>{const s=GS.find(x=>x.id==='${id}'),r=s.el&&s.el();const a=Array.isArray(r)?r.filter(Boolean):[r];return a.map(q=>({l:q.l,t:q.t,w:q.w,h:q.h}));})()`);
-      await lockCheck(id,lit[0],lit);
+      const lit=await e(`(()=>{const s=GS.find(x=>x.id==='${id}'),r=s.el&&s.el();const a=Array.isArray(r)?r.filter(Boolean):[r];return a.map(q=>({l:q.l,t:q.t,w:q.w,h:q.h}));})()`),readR=await e(`(()=>{const s=GS.find(x=>x.id==='${id}');return s.read?s.read().filter(Boolean).map(q=>({l:q.l,t:q.t,w:q.w,h:q.h})):[];})()`);   // 12 December: the shop steps' read holes (any pin can be tapped and read) count as open
+      await lockCheck(id,lit[0],lit.concat(readR));
       if(id==='aim'||id==='bend'||id==='start'){const a=await e(`(()=>{const h=HPOS['${id==='aim'?'aim':id==='bend'?'bend':'ball'}'];const r=laneR(h.X,h.Y,1,1);return[r.l,r.t];})()`);await drag(a,[a[0]+(id==='bend'?-28:30),a[1]]);}
       else if(id==='ready'||id==='throw'){await click(mid(await R('throw')));}
       else if(id==='winnext'){await click(mid(await R('winNext')));}
       else if(id==='over'){await click(mid(await R('again')));}
       else if(id==='hold'){const c=mid(await R('next'));await p.mouse.move(c[0],c[1]);await p.mouse.down();await sleep(400);await p.mouse.up();}
       else if(id==='peek'){await click(mid(lit[0]));await sleep(300);ok(`${tag}   tapping the lit pin opens its card`,await e(()=>!!PEEK));await e(()=>peekOff());}
-      else if(id==='buy'||id==='level'||id==='pair'){const h=await e(`GS.find(x=>x.id==='${id}').hand()`);
-        const off=await e(()=>run.pinOffers.map(o=>o.t+(o.bought?'*':'')));info[id+'-counter']=off.join(' ');await drag(h[0],h[1],16);await sleep(400);
+      else if(id==='buy'||id==='level'||id==='pair'||id==='swap'){const h=await e(`GS.find(x=>x.id==='${id}').hand()`);
+        if(id==='buy'&&!info.read){const q=await e(`(()=>{const j=run.pinOffers.findIndex((o,j)=>j!==GS.find(x=>x.id==='buy').src().i);const r=COUNTER.at('piece','pin',j);return r&&[r.l+r.w/2,r.t+r.h/2];})()`);   // 12 December: another pin can be tapped and read, and doesn't lift
+          if(q){await click(q);await sleep(350);info.read=1;ok(`${tag}   during the buy, tapping another counter pin opens its card`,await e(()=>!document.getElementById('shopInfo').hidden));
+            await drag(q,[q[0],q[1]+120],12);await sleep(300);ok(`${tag}   …and dragging it buys nothing`,await e(()=>run.rack.every(it=>it.t==='plain')));
+            await click([8,Math.round(H*.55)]);await sleep(300);ok(`${tag}   a touch outside closes the card`,await e(()=>$('shopInfo').hidden));}}
+        const off=await e(()=>run.pinOffers.map(o=>o.t+(o.bought?'*':'')));info[id+'-counter']=off.join(' ');info.n=(info.n||0)+1;if(process.env.DBG&&info.n>2&&info.n<5)console.log('DBG',id,JSON.stringify(h),await e(()=>JSON.stringify({card:!$('shopInfo').hidden,blk:$('coach').querySelector('.cblock').hidden,cur:GD.cur,held:COUNTER.held(),at:document.elementFromPoint(...[0,0].map(x=>x+1)).id,rack:run.rack.map(i=>i.t).join(',')})),await e(`(()=>{const el=document.elementFromPoint(${h[0][0]},${h[0][1]});return el&&(el.id||el.className||el.tagName);})()`));await drag(h[0],h[1],16);await sleep(400);
         const r=await e(()=>run.rack.filter(it=>!isT(it,'plain')).map(it=>it.t+(it.lv>1?' L'+it.lv:'')+(it.t2?'+'+it.t2:'')));info[id+'-rack']=r.join(' ');}
       await sleep(250);continue;}
     // no box: play on
@@ -70,7 +75,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,p=await br.newPage();await p.setView
   const fin=await e(()=>({over:GD.over,done:GD.done,rack:run.rack.filter(it=>!isT(it,'plain')).map(it=>it.t+' L'+(it.lv||1)+(it.t2?'+'+it.t2+' L'+(it.lv2||1):'')),game:run.game}));
   console.log(tag,'steps seen:',seen.join(' '));console.log(tag,'done:',fin.done.join(' '));for(const k in info)if(/-/.test(k))console.log(' ',k,info[k]);
   ok(`${tag} the guide finished`,fin.over&&!fin.done.includes('skipped'));
-  ok(`${tag} it met the throw, a ball's score or a strike, the advance, the bend and start, the win card and the three shop drops`,['goal','aim','ready','throw','advance','bend','start','buy','level','pair','peek','hold'].every(k=>seen.includes(k)&&fin.done.includes(k))&&(seen.includes('score')||seen.includes('strike')));
+  ok(`${tag} it met the throw, a ball's score or a strike, the advance, the bend and start, the win card and the three shop drops`,['goal','aim','ready','throw','advance','bend','start','buy','level','pair','swap','peek','hold'].every(k=>seen.includes(k)&&fin.done.includes(k))&&(seen.includes('score')||seen.includes('strike')));
   ok(`${tag} the first shop held two Slow pins`,/(^| )slow( |\*|$).*slow/.test(info['buy-counter']||''));
   ok(`${tag} after the shop drops: a Slow pin levelled, then paired (${info['level-rack']} | ${info['pair-rack']})`,/slow L2/.test(info['level-rack']||'')&&/slow L2\+quick|quick\+slow/.test(info['pair-rack']||''));
   ok(`${tag} touches outside the lit spot were blocked, inside it reached the game (${blockedOK}/${blockedN})`,blockedN>0&&blockedOK===blockedN);
