@@ -3727,7 +3727,7 @@ function showClaw(){const C=run.claw;if(C&&!C.took)C.prizes=trimPrizes(C.prizes)
   CL={items:clawSet(shown,!C.seenFall),mode:C.took?'got':'fall',claw:{x:CHOME,z:0,drop:0,open:1},sel:C.took?null:Math.min(1,shown.length-1),t:0,shake:0,phase:null,carry:null,last:0,door:da?{art:da,w:da.width,h:da.height}:null};
   if(!C.seenFall){C.seenFall=true;for(const p of C.prizes)pstat(pkey(p.kind,p.t),'z');progSave();run.seen.push('prize counter: '+C.prizes.map(p=>prizeOf(p.kind,p.t).name).join('; '));}
   if(C.took)clawGot(true);else clawUI();saveRun('claw');if(!clawRAF)clawRAF=requestAnimationFrame(clawLoop);}
-function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake');sh.hidden=!!C.took;sh.disabled=C.shook||CL.mode!=='idle';
+function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'),un=!!(C.took&&C.placed&&C.undo);sh.hidden=!!C.took&&!un;sh.textContent=un?'Undo':'New prizes';sh.disabled=un?false:C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
     b.innerHTML=!place?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':'Pick a pin';b.disabled=place&&!(v&&!v.bad);   // Josh, 11 December: the button says the prize is free
     m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);return;}
@@ -3784,10 +3784,14 @@ function clawPed(held){const dk=$('clawDeck'),C=run.claw;let ped=$('clawPed');co
   ped.setAttribute('aria-label',prizeOf('pin',C.took.t,C.took.lv).name+', drag it onto one of your pins');if(!held)ped.classList.remove('lifted');}
 function clawPlace(i){const C=run.claw;if(C.placed||!run.rack[i])return;if(C.sel===i&&!clawVerdict(C.took,run.rack[i]).bad){clawPut(i);return;}C.sel=i;clawMap();clawUI();}
 function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it),lv=p.lv||1,nm=short(PINS[p.t].name);if(C.placed||v.bad)return;
+  C.undo={i,item:JSON.parse(JSON.stringify(it)),seen:run.seen.length};   // one Undo until you leave for the shop (Josh, 11 December, 21:54: he dropped it on the wrong pin)
   if(v.verb==='Level up'){if(it.t2===p.t&&it.t!==p.t)it.lv2=v.to;else it.lv=v.to;if(p.t==='fading')delete it.xp;run.seen.push('won '+nm+' L'+lv+' at the prize counter: levelled to L'+v.to+' at '+(i+1));}
   else if(v.verb==='Pair'){it.t2=p.t;it.lv2=lv;run.seen.push('won '+nm+' L'+lv+' at the prize counter: paired '+ruleTag(it)+' at '+(i+1));}
   else{const was=ruleTag(it);run.rack[i]=Object.assign(newItem(p.t),{lv});run.seen.push('won '+nm+' L'+lv+' at the prize counter'+(v.verb==='Replace pair'?': replaced pair '+was:'')+' at '+(i+1));}
   C.placed=true;C.placedAt=i;C.sel=null;if(v.verb==='Level up')SND.levelUp(v.to);else if(v.verb==='Pair'){SND.place();}else SND.tap({variant:'knock'});tipsChanged(i);saveRun('claw');clawMap();clawUI();strip();}
+// Undo the prize's drop: the pin it went on comes back as it was, and the prize stands on its pedestal again
+function clawUndo(){const C=run.claw,u=C&&C.undo;if(!u||!C.placed)return;run.rack[u.i]=u.item;run.seen.length=Math.min(run.seen.length,u.seen);run.seen.push('undid the prize counter drop');
+  C.undo=null;C.placed=false;C.placedAt=null;C.sel=null;try{SND.undo();}catch(e){}tipsChanged(u.i);saveRun('claw');clawMap();clawUI();strip();}
 function clawSell(){const C=run.claw,v=sellVal(C.took.t);run.cash+=v;famSold();C.placed=true;run.seen.push('sold '+prizeOf('pow',C.took.t).name+' from the prize counter for $'+v);saveRun('claw');topBar();}
 function clawDone(){const C=run.claw;C.done=true;$('claw').hidden=true;CL=null;prizeOn();composeOffers();showShop();tipsShop();}
 function clawStep(dt){if(!CL)return;CL.t+=dt;const C=run.claw,k=CL.claw,G=900;k.vx=0;k.vz=0;
@@ -3897,7 +3901,7 @@ function clawDraw(){const cv=$('clawCase');if(!CL||cv.hidden)return;
 function clawLoop(ts){clawRAF=0;if(CL&&!(run&&run.claw)){$('claw').hidden=true;CL=null;}   // the run changed under an open counter
   if(!CL||$('claw').hidden)return;const dt=Math.min(.05,CL.last?(ts-CL.last)/1000:.016);CL.last=ts;clawStep(dt);clawDraw();clawRAF=requestAnimationFrame(clawLoop);}
 $('clawCase').addEventListener('click',clawTap);
-$('clawShake').addEventListener('click',clawShakeIt);
+$('clawShake').addEventListener('click',()=>{const C=run.claw;if(C&&C.took&&C.placed&&C.undo){clawUndo();return;}clawShakeIt();});   // after the drop the same button is Undo
 $('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took){clawGrab();return;}if(!C.placed){if(C.sel!=null)clawPut(C.sel);return;}clawDone();});
 
 function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target,final=run.game===TARGETS.length-1;sndEnd(won,final,t);
