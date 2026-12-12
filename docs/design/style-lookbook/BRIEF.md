@@ -20,3 +20,8 @@ Rules Josh has set that apply: no cute or chibi art; no effect clutter; text min
 Also write, at the top of the file in a `<script type="application/json" id="meta">` block: `{"id":..., "name":..., "pitch": one sentence (what it feels like), "refs": [2-4 real games, films, artists or design movements it draws on, as names only], "risk": one sentence (what could go wrong making the whole game this way)}`. Names must be descriptive (never "Style 3").
 
 Check each mockup by screenshotting it in headless Chrome at 390x700 and 360x600 (`/usr/bin/google-chrome`, puppeteer at /opt/npm-tools/node_modules/puppeteer) and looking at the result; fix what looks wrong. Fonts from Google may not load in this sandbox: that's fine, but make sure the fallback still reads. Go for distinctive and fun, well executed: each one should look like a real game someone would want to play, not a placeholder.
+
+## Josh's picks (11 December, 22:49)
+- Yes: none.
+- Maybe: Vector arcade cabinet; Temperance-era Art Deco; Bold Cel-Shaded Comic.
+- No: Riso poster print; Cut paper diorama; Plasticine Stop-Motion; Faceted Low-Poly Diorama; Ink and Watercolour Sketchbook; Liquid Chrome Sunset; Kitchen Table Board Game; Engineering Blueprint; Swiss Modernist Poster.
