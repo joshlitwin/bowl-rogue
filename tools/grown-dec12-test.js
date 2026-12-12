@@ -55,12 +55,12 @@ if(require.main!==module)return;
    ok('a hit still advances one row',e(`(()=>{const L=[${P(0,0,2)}],h=${P(-3,0,1)};h.down=true;return advance(L,[h],null,2,{}).kept[0].k;})()`)===1);}
   // ---- special pins come back to their own spot ----
   {e("run.rack=run.rack.map(()=>({t:'plain',lv:1,pw:[]}));run.rack[5]={t:'rent',lv:1,pw:[]};");
-   const r=JSON.parse(e(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const st=advance([],[f],null,2,{});const q=st.fresh.find(p=>p.item===it);return[q.c,q.k,START[5][0],START[5][1]];})())`));
-   ok('a Rent pin that falls comes back to its own spot when it is free',r[0]===r[2]&&r[1]===r[3],JSON.stringify(r));
-   const b=JSON.parse(e(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const blk=mkPin(START[5][0],START[5][1]-1,2);const st=advance([blk],[f],null,2,{});const q=st.fresh.find(p=>p.item===it);return[q.c,q.k,START[5][0],START[5][1]];})())`));
+   const r=JSON.parse(e(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const st=advance([],[f],null,2,{});const q=st.fresh.find(p=>p.item===it);return[q.c,q.k,START[5][0],0];})())`));
+   ok('a Rent pin that falls comes back on the back row, in its own column, when that spot is free',r[0]===r[2]&&r[1]===r[3],JSON.stringify(r));
+   const b=JSON.parse(e(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const blk=mkPin(START[5][0],-1,2);blk.k=-1;blk.y=rowY(-1);const st=advance([blk],[f],null,2,{});const q=st.fresh.find(p=>p.item===it);return[q.c,q.k,START[5][0],0];})())`));
    ok('…and somewhere else when its spot is taken',!(b[0]===b[2]&&b[1]===b[3]),JSON.stringify(b));
    const e3=open('?return=random&guide=off');await wait(250);e3("BOSS=null;run.cond=null;run.rack=run.rack.map(()=>({t:'plain',lv:1,pw:[]}));run.rack[5]={t:'rent',lv:1,pw:[]};");
-   let same=0;for(let i=0;i<12;i++){const c=JSON.parse(e3(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const q=advance([],[f],null,2,{}).fresh[0];return[q.c,q.k,START[5][0],START[5][1]];})())`));if(c[0]===c[2]&&c[1]===c[3])same++;}
+   let same=0;for(let i=0;i<12;i++){const c=JSON.parse(e3(`JSON.stringify((()=>{const it=run.rack[5],f=mkPin(2,2,1,it);f.down=true;const q=advance([],[f],null,2,{}).fresh[0];return[q.c,q.k,START[5][0],START[5][1]];})())`));if(c[0]===c[2]&&c[1]===0)same++;}
    ok('?return=random: it lands anywhere, as on 11 December',same<12,same);}
   // ---- what each ball earned ----
   {const h=e(`ballBreak({nPins:3,pinSum:12,notes:['Echo +8','Rent +5','Fare +$1','Re-spot'],nScore:3,cost:4})`);

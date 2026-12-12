@@ -78,7 +78,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,p=await br.newPage();await p.setView
   ok(`${tag} the guide finished`,fin.over&&!fin.done.includes('skipped'));
   ok(`${tag} it met the throw, a ball's score or a strike, the advance, the bend and start, the win card and the three shop drops`,['goal','aim','ready','throw','advance','bend','start','buy','level','pair','swap','peek','hold'].every(k=>seen.includes(k)&&fin.done.includes(k))&&(seen.includes('score')||seen.includes('strike')));
   ok(`${tag} the first shop held two Slow pins`,/(^| )slow( |\*|$).*slow/.test(info['buy-counter']||''));
-  ok(`${tag} after the shop drops: a Slow pin levelled, then paired (${info['level-rack']} | ${info['pair-rack']})`,/slow L2/.test(info['level-rack']||'')&&/slow L2\+quick|quick\+slow/.test(info['pair-rack']||''));
+  ok(`${tag} after the shop drops: a Slow pin levelled, then paired (${info['level-rack']} | ${info['pair-rack']})`,/slow L2/.test(info['level-rack']||'')&&/slow L2\+\w+|\w+\+slow/.test(info['pair-rack']||''));
   ok(`${tag} touches outside the lit spot were blocked, inside it reached the game (${blockedOK}/${blockedN})`,blockedN>0&&blockedOK===blockedN);
   ok(`${tag} the advance waited while its step was up (${holdOK}/${holdN})`,holdN>0&&holdOK===holdN);
   ok(`${tag} no page errors`,!errs.length);if(errs.length)console.log(errs.slice(0,5));

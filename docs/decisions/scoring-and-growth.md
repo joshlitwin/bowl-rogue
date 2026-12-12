@@ -16,3 +16,4 @@
   - **Where fallen pins come back**: special pins return to their own spot if it's free, else the back row: "I would try this but I'm not convinced yet".
   - **Misses**: a miss advances the board two rows: "Again this is a try it. The 'first throw' is too fragile of a rule for me. I could also lose warm start altogether."
   - **What each ball earned**: a one-line breakdown on the ball's card, and points (not pin counts) in the frame boxes: "Try it - this is a two way door to me."
+- **Tried 12 December** (built, each with a switch): aim band, ball breakdown, misses two rows, special pins home. Josh on the aim (11:35): "too much information, esp with the white circle and red circle in different spots": the touch ring is off (`?aim=ring` keeps it). On where pins come back (12:49): "I don't want pins coming back where they fell, they need to reset so they can build up again from the back": special pins now come back on the back row, in their own column if free.

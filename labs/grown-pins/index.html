@@ -1235,9 +1235,9 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shop .gcab .gft.l{left:2px}#shop .gcab .gft.r{right:2px}
 #shop .nm.gsold{color:var(--dim)}
 #shop .gglass{position:absolute;z-index:11;pointer-events:none;box-sizing:border-box;border:2px solid #d9b25a;border-radius:2px;background:linear-gradient(115deg,rgba(220,240,255,.06) 0 24%,rgba(235,248,255,.42) 24% 31%,rgba(220,240,255,.08) 31% 46%,rgba(235,248,255,.26) 46% 50%,rgba(220,240,255,.06) 50%);
-  transform-origin:0 50%;transform:perspective(160px) rotateY(0deg);transition:transform 140ms steps(4,end),opacity 140ms steps(4,end)}
+  transform:translateY(0);clip-path:inset(0 0 0 0);transition:transform 220ms ease-out,clip-path 220ms ease-out}   /* 12 December (Josh: the swing open was aggressive): the pane slides up into the cabinet's top */
 #shop .gglass::after{content:'';position:absolute;right:3px;top:44%;width:3px;height:9px;border-radius:1px;background:#d9b25a;box-shadow:0 0 0 1px var(--ink)}
-#shop .gglass.open{transform:perspective(160px) rotateY(-72deg);opacity:.55}
+#shop .gglass.open{transform:translateY(-88%);clip-path:inset(88% 0 0 0)}
 @media (prefers-reduced-motion:reduce){#shop .gglass{transition:none}}
 #shop .gshelf{position:absolute;z-index:11;border:2px solid var(--ink);border-radius:4px;height:8px;background:linear-gradient(180deg,var(--ctop-hi) 0 2px,var(--ctop) 2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 #shop .gmore{position:absolute;z-index:11;font:500 13px/16px var(--num);color:var(--deck-ink)}
@@ -1719,10 +1719,12 @@ const retW=(item,w)=>Math.min(TUNE.retMax,Math.max(startV0(item),w)+(item&&item.
 // Where fallen pins come back (Josh's pick, 12 December: "I would try this but I'm not convinced yet"): a special pin (any type or rule but a plain pin)
 // comes back to its own spot, where it starts each game, if that spot is free; otherwise, and every plain pin, as before (a random free spot, back row
 // first). ?return=random keeps 11 December's rule for every pin (saved in advten-return; ?return=home goes back).
-const RETHOME=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('return');if(v==='random'||v==='home')LSX.setItem('advten-return',v);else v=LSX.getItem('advten-return');}catch(e){}return v!=='random';})();
+let RETV='back';const RETHOME=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('return');if(v==='random'||v==='home'||v==='back')LSX.setItem('advten-return',v);else v=LSX.getItem('advten-return');}catch(e){}RETV=v==='home'?'home':'back';return v!=='random';})();
+// 12 December, 12:49 (Josh: "they need to reset so they can build up again from the back"): a special pin comes back on the back row, in its own column if
+// that spot is free (so where you place it still matters), else a free back spot as before. ?return=home is the morning's try (its starting spot).
 const special=it=>!!it&&(it.t!=='plain'||!!it.t2||!!(it.pw&&it.pw.length));
 function homeBack(pins,items){const out=[],rest=[];const R=typeof run!=='undefined'&&run&&run.rack||[];
-  for(const it of items){const i=R.indexOf(it),sp=i>=0&&special(it)&&!isT(it,'king')?START[i]:null;   // Kingpin keeps coming back at the back (Josh, 11 December)
+  for(const it of items){const i=R.indexOf(it),sp0=i>=0&&special(it)&&!isT(it,'king')?START[i]:null,sp=sp0&&(RETV==='back'?[sp0[0],0]:sp0);   // Kingpin keeps coming back at the back (Josh, 11 December)
     if(sp&&sp[1]<=LK()){const x=colX(sp[0]),y=rowY(sp[1]);if(blockers(pins.concat(out)).every(b=>Math.hypot(b.x-x,b.y-y)>=(b.post?40:30))){const q=mkPin(sp[0],sp[1],startV(it),it);q.home=1;out.push(q);continue;}}
     rest.push(it);}
   return{out,rest};}
@@ -7731,7 +7733,8 @@ const GUIDEW={
   pair:'Drop a different pin on it: it keeps both rules.',
   peek:'Tap your NAME to see what it does.',
   read:'Tap any pin to read it.',
-  home:'A knocked-down NAME comes back to its own spot, worth 1.',
+  undo:'Changed your mind? Undo takes back your last drop.',
+  home:'A knocked-down NAME comes back at the back, in line with where it started, worth 1.',
   hold:'Hold this to see where the pins will stand next frame.',
   over:COACHV.overOn};
 for(const k in GUIDEW)GUIDEW[k]=GUIDEW[k].replace(/(ball|frame) (?=[\dN])/g,'$1 ');
@@ -7754,7 +7757,7 @@ function gPins(ps){ps=ps.filter(p=>!p.broke);if(!ps.length)return laneAll();cons
 const gOwned=()=>run.rack.findIndex(it=>it.t===GPIN),
   gOffer=f=>(run.pinOffers||[]).findIndex(o=>o&&!o.bought&&!o.prize&&o.cost<=run.cash&&f(o)),
   gPlain=()=>run.rack.findIndex(it=>isT(it,'plain')),
-  gLvTarget=o=>run.rack.findIndex(it=>it.t===GPIN&&!!pairVerdict(o.t,it).gold),
+  gLvTarget=o=>run.rack.findIndex(it=>it.t===GPIN&&!it.t2&&!!pairVerdict(o.t,it).gold),   // 12 December (Josh): never onto a pair
   gPairTarget=o=>run.rack.findIndex(it=>it.t===GPIN&&!it.t2&&!!pairVerdict(o.t,it).teal),gPairOffer=()=>{const j=gOffer(o=>o.t===GPAIR&&gPairTarget(o)>=0);return j>=0?j:gOffer(o=>o.t!==GPIN&&gPairTarget(o)>=0);},gPaired=()=>run.rack.some(it=>it.t2&&(it.t===GPIN||it.t2===GPIN));
 const gDrag=(j,i)=>{const a=COUNTER.at('piece','pin',j),b=COUNTER.at('spot',i);return a&&b?[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h*.4]]:null;};
 function gShop(){return onSheet('shop')&&!COUNTER.held();}
@@ -7791,6 +7794,8 @@ const GS=[
   {id:'winnext',req:['track'],at:()=>onSheet('win')&&since('win')>2.6,late:()=>run.game>0&&!onSheet('win'),el:()=>elR('winNext'),say:GUIDEW.winnext,hand:()=>{const r=elR('winNext');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('win').hidden},
   {id:'buy',at:()=>gShop()&&gOwned()<0&&gOffer(o=>o.t===GPIN)>=0&&gPlain()>=0,late:()=>gOwned()>=0,el:()=>{const j=gOffer(o=>o.t===GPIN);return[COUNTER.at('piece','pin',j),COUNTER.at('deck')];},
     say:GUIDEW.buy,hand:()=>gDrag(gOffer(o=>o.t===GPIN),gPlain()),done:()=>gOwned()>=0,tip:['sh:buy'],read:gRead,src:()=>({k:'pin',i:gOffer(o=>o.t===GPIN)})},
+  // 12 December (Josh): the guide shows Undo right after its first drop
+  {id:'undo',req:['buy'],at:()=>gShop()&&!$('shopUndo').disabled,el:()=>elR('shopUndo'),say:GUIDEW.undo,done:'next'},
   {id:'level',req:['buy'],at:()=>gShop()&&gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0)>=0,late:()=>run.rack.some(it=>it.t===GPIN&&lvOf(it,GPIN)>=2),
     el:()=>{const j=gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0);return j<0?null:[COUNTER.at('piece','pin',j),COUNTER.at('spot',gLvTarget(run.pinOffers[j]))];},
     say:GUIDEW.level,hand:()=>{const j=gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0);return j<0?null:gDrag(j,gLvTarget(run.pinOffers[j]));},done:()=>run.rack.some(it=>it.t===GPIN&&lvOf(it,GPIN)>=2),tip:['sh:level'],read:gRead,src:()=>({k:'pin',i:gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0)})},
@@ -7806,7 +7811,7 @@ const GS=[
   {id:'hold',open:true,req:['redline'],at:()=>gLane()&&!PEEK&&ballNo()>=3&&!$('next').hidden&&!$('next').disabled,el:()=>elR('next'),say:GUIDEW.hold,done:()=>NHOLD||g.mode!=='aim'},
   // a game lost on the way: Run over says the guide carries on into the next run (not a step to finish)
   {id:'over',free:true,at:()=>onSheet('over'),el:()=>elR('again'),say:GUIDEW.over,hand:()=>{const r=elR('again');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('over').hidden}];
-const GNEED=GS.filter(s=>!s.free&&!['strikeTell','score','strike','timing','cap','home'].includes(s.id)).map(s=>s.id);   // all done: the guide is over (score, strike told: when they come)
+const GNEED=GS.filter(s=>!s.free&&!['strikeTell','score','strike','timing','cap','home','undo'].includes(s.id)).map(s=>s.id);   // all done: the guide is over (score, strike told: when they come)
 // the stacked counter: while the buy is due, two Slow pins; then a Slow pin until it's levelled; then a Quick growth pin until the pair
 function guideNeed(){if(!guideOn())return[];if(!gDone('buy'))return[GPIN,GPIN];if(!gDone('level'))return[GPIN];if(!gDone('pair'))return[GPAIR];return[];}
 // the point the advance after a ball waits at, while a step that holds it is due
