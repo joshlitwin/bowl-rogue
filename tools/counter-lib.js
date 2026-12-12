@@ -14,7 +14,7 @@ const piece=(k,i)=>document.querySelector(k==='ring'?'#shopInfo .pc[data-k="ring
 const centre=(k,i)=>{const a=COUNTER.at('piece',k,i);return a?{x:Math.round(a.l+a.w/2),y:Math.round(a.t+a.h/2)}:null;};
 window.cdrag=function(k,i,to,end){const el=piece(k,i);if(!el)return{err:'no piece '+k+' '+i};const a=centre(k,i);let f;
   if(!to)f={x:a.x+10,y:Math.max(0,a.y-140)};
-  else if(to[0]==='spot'){const s=COUNTER.at('spot',to[1]);f={x:Math.round(s.l+s.w/2),y:Math.round(s.t+s.h*.4)};}
+  else if(to[0]==='spot'){const s=COUNTER.at('spot',to[1]);f={x:Math.round(s.l+s.w/2),y:Math.round(typeof DROPFINGER!=='undefined'&&!DROPFINGER&&k!=='ring'&&k!=='pow'?s.t+s.h+16:s.t+s.h*.4)};}   // Grown pins (12 December): a pin lands where its foot meets a pin's foot
   else if(to[0]==='deck'){const s=COUNTER.at('deck');f={x:Math.round(s.l+s.w/2),y:Math.round(s.t+s.h/2)};}
   else f={x:to[1],y:to[2]};
   ev('pointerdown',a.x,a.y,el);for(let n=1;n<=6;n++)ev('pointermove',Math.round(a.x+(f.x-a.x)*n/6),Math.round(a.y+(f.y-a.y)*n/6));
