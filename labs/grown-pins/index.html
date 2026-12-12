@@ -6911,7 +6911,9 @@ function drawPin(o,cm,p){const q=cm.proj(p.x,p.y),Y=Math.round(q.Y);let X=Math.r
   for(let i=arcs-1;i>=1;i--)arc(i);   // shield up: a steel arc over the pin for each one left (three drawn at most), each outside the last; the outermost breaks when it takes a hit
   drawPinBody(o,cm,p,X,Y);if(p.item&&(isT(p.item,'shield')||p.P&&p.P.shield)&&p.cracked&&!p.shield&&!p.down&&cm.id==='lane'){px(c,X-1,Y-15,2,3,'#1a1010');}
   if(arcs)arc(0);
-  const pv=p.show!==undefined?p.show:p.v;if(!p.down&&!p.broke&&pv>1&&g.mode!=='roll'&&g.mode!=='settle'){const s=String(pv),w=s.length*4-1,ty=cm.id==='lane'?Y-24:Y-19,col=(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',tn=fxTint(p);if(tn)px(c,X-Math.floor(w/2)-2,ty-2,w+4,9,FXE);px(c,X-Math.floor(w/2)-1,ty-1,w+2,7,tn||'rgba(20,10,6,.72)');txt(c,s,X-Math.floor(w/2),ty,tn?FXE:col);}   // tn: an effect is on this pin, the label wears its colour
+  pinLabel(cm,p,X,Y);}
+// a pin's worth over its head; drawn again over a boss post that stands in front (12 December, Kai: the tentacle hid a red 18)
+function pinLabel(cm,p,X,Y){const pv=p.show!==undefined?p.show:p.v;if(!p.down&&!p.broke&&pv>1&&g.mode!=='roll'&&g.mode!=='settle'){const s=String(pv),w=s.length*4-1,ty=cm.id==='lane'?Y-24:Y-19,col=(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',tn=fxTint(p);if(tn)px(c,X-Math.floor(w/2)-2,ty-2,w+4,9,FXE);px(c,X-Math.floor(w/2)-1,ty-1,w+2,7,tn||'rgba(20,10,6,.72)');txt(c,s,X-Math.floor(w/2),ty,tn?FXE:col);}   // tn: an effect is on this pin, the label wears its colour
   if(!p.down&&!p.broke&&p.k===LK()&&g.mode==='aim'){const bl=Math.floor(lastT/260)%2;px(c,X-4,Y+(cm.id==='lane'?2:6),9,1,bl?'#ff4a32':'#a8231a');}
   c.globalAlpha=1;}
 function drawPinBody(o,cm,p,X,Y){if(p.bolt&&!p.down)drawBolt(o,cm,p);const K=pinKey(o,p.kind,p.item);
@@ -7008,6 +7010,7 @@ function draw(){
     if(e.b.stuck&&g.sim){const u=Math.min(1,(g.sim.t-(g.sim.stuckT=g.sim.stuckT||g.sim.t))/.4);if(u<1){const r=ballPos.r+2+Math.round(u*8);ringPx(c,ballPos.X,ballPos.Y-2,r,Math.round(r*.7),'#fff8e8');}}}}
 
   if(g.mode==='aim'&&!nx)drawAimHit(o,cm);
+  if(BOSS&&BOSS.posts&&!nx){const P=BOSS.posts.map(postNow).filter(Boolean);for(const p of g.pins){if(p.gone||p.down||!P.some(q=>q.y>p.y&&Math.abs(q.x-p.x)<40))continue;const q=cm.proj(p.x,p.y);pinLabel(cm,p,Math.round(q.X),Math.round(q.Y));}}   // a worth hidden behind the tentacle is drawn again over it
   if(g.mode==='aim'){const s=cm.proj(g.bx,HY.bend),X=Math.round(s.X),Y=Math.round(s.Y);
     c.globalAlpha=al('bend');if(act==='bend')ringPx(c,X,Y,10,10,o.hi);
     c.fillStyle=o.edge;for(let d=-7;d<=7;d++){const w=7-Math.abs(d);c.fillRect(X-w,Y+d,2*w+1,1);}

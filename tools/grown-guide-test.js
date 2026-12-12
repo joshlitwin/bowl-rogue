@@ -19,6 +19,7 @@ const sizes=(process.argv.slice(2).length?process.argv.slice(2):['390x700','360x
 for(const [W,H] of sizes){const tag=W+'x'+H,p=await br.newPage();await p.setViewport({width:W,height:H,deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto(lab+'?tutorial=1&new=1');await sleep(1500);
   const e=f=>p.evaluate(f);
+  await e(()=>{TARGETS.forEach((t,i)=>TARGETS[i]=Math.min(t,45));run.target=Math.min(run.target,45);});   // 12 December: this test is about the guide, not the run; easy targets keep a straight-ball bot alive to the last shop step
   const cur=()=>e(()=>guideOn()&&GD.cur&&!$('coach').hidden?GD.cur:null);
   const box=()=>e(()=>{const c=$('coach').querySelector('.ccap').getBoundingClientRect();return{t:c.top,b:c.bottom,txt:$('coach').querySelector('.ccap p').textContent,next:!$('coach').querySelector('.cnext').hidden};});
   const hit=(x,y)=>e(`(()=>{const el=document.elementFromPoint(${x},${y});return el?(el.id||el.className||el.tagName):'';})()`);
