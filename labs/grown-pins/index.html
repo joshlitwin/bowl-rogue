@@ -3865,7 +3865,7 @@ function clawGot(again){const C=run.claw;CL.mode='got';if(!again)clawCommit();
   clawUI();topBar();}
 function clawMap(held){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.took.t,C.took.lv),el=$('clawMap');clawPed(held);drawMap(el,C.placed?null:i=>clawPlace(i),C.placed?C.placedAt:C.sel,o);
   const said=new Set();if(!C.placed)for(const h of el._hit||[]){const v=clawVerdict(C.took,run.rack[h.i]);if(!v.chip)continue;const ch=document.createElement('i');ch.className='hchip '+v.chip+(h.i===C.sel?' on':'');ch.textContent=v.tx;
-    {const K=C.saidK||(C.saidK={});if(!said.has(v.chip)&&(K[v.chip]===h.i||K[v.chip]==null&&!tipSeen('chip:'+v.chip))){said.add(v.chip);K[v.chip]=h.i;tipMark('chip:'+v.chip);ch.textContent+=' '+CHIPW[v.chip];}}/* the first time a badge shows, it says what it means (kept on that pin for this visit) */
+    {const K=C.saidK||(C.saidK={});if(!said.has(v.chip)&&(K[v.chip]===h.i||K[v.chip]==null&&h.i===C.sel&&!tipSeen('chipw:'+v.chip))){said.add(v.chip);K[v.chip]=h.i;tipMark('chipw:'+v.chip);ch.textContent+=' '+CHIPW[v.chip];}}/* the first time a badge shows, it says what it means (kept on that pin for this visit) */
     ch.setAttribute('aria-hidden','true');ch.style.left=Math.round(h.x)+'px';ch.style.top=Math.round(h.y-h.ry*1.6)+'px';el.appendChild(ch);}}
 // a tap picks a rack pin and shows what the prize would do there; a second tap on it, or the button, places it
 // the pedestal: a brass plinth in the deck's near left corner with the won pin standing on it, bobbing a little, until it is placed
@@ -5379,7 +5379,9 @@ function holdChips(d){clearChips();if(d.k==='rack'&&RACKPAIR){run.rack.forEach((
 function chipAt(i,c,tx){const el=rackEl(i);if(!el)return;const ch=document.createElement('i');ch.className='hchip '+c;ch.dataset.i=i;ch.textContent=tx;ch.setAttribute('aria-hidden','true');
   ch.style.left=Math.round(parseFloat(el.style.left)+parseFloat(el.style.width)/2)+'px';ch.style.top=Math.round(parseFloat(el.style.top)+2)+'px';el.parentNode.appendChild(ch);}
 function clearChips(){SH.querySelectorAll('.hchip').forEach(e=>e.remove());}
-function chipOn(i){SH.querySelectorAll('.hchip').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));}
+function chipOn(i){SH.querySelectorAll('.hchip').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+  // the first time the held pin is over each kind of badge, that badge says what it means (Dana: a word on another pin's badge read as pointing there)
+  const e=SH.querySelector(`.hchip[data-i="${i}"]:not(.tipg)`),c=e&&['lv','pr','rp'].find(k=>e.classList.contains(k));if(c&&!e.classList.contains('said')&&!tipSeen('chipw:'+c)){e.textContent+=' '+CHIPW[c];e.classList.add('said');tipMark('chipw:'+c);}}
 let PVC=false;
 function pvOff(){if(PVC){PVC=false;CARD.hidden=true;CARDK=null;}}
 function pvCard(d,t){pvOff();if(d.k==='rack'&&t&&t.kind==='spot'&&t.merge){const A=run.rack[d.i],B=run.rack[t.i],m=rackMerge(d.i,t.i);if(!m)return;let h;
@@ -5569,7 +5571,7 @@ function tipShow(t){tipOff();if(SH.hidden||D||!L||!t)return;TIPON=t;
   TIPT.push(setTimeout(play,500));TIPT.push(setTimeout(play,3200));}
 // the first time a real drag puts up each kind of chip (gold ↑, teal +, orange ⇄), those chips pulse
    // 12 December, 16:35 (Josh, from Walt, Rio, Kai): the first time each badge shows, one of them says what it means
-function chipNew(){for(const c of ['lv','pr','rp']){const es=SH.querySelectorAll('.hchip.'+c+':not(.tipc)');if(!es.length||tipSeen('chip:'+c))continue;tipMark('chip:'+c);es.forEach(e=>e.classList.add('tipc'));es[0].textContent+=' '+CHIPW[c];es[0].classList.add('said');}}
+function chipNew(){for(const c of ['lv','pr','rp']){const es=SH.querySelectorAll('.hchip.'+c+':not(.tipc)');if(!es.length||tipSeen('chip:'+c))continue;tipMark('chip:'+c);es.forEach(e=>e.classList.add('tipc'));}}
 // ---------- wiring ----------
 const above=()=>['log','rackSheet','labSheet','lenSheet','elsewhere'].some(id=>$(id)&&!$(id).hidden);
 document.addEventListener('pointerdown',e=>{if(SH.hidden||above())return;const el=e.target.closest('.pc');
@@ -7737,7 +7739,7 @@ function stripR(){if(!run||!g||typeof T==='undefined'||T.cam!=='lane')return nul
   const L=D&&D.dispL,R=D&&D.dispR;if(!L||!R)return null;const r=cv.getBoundingClientRect(),k=r.width/LW,x0=Math.min(L[0],R[0]),y0=Math.min(L[1],R[1]),x1=Math.max(L[0]+L[2],R[0]+R[2]),y1=Math.max(L[1]+L[3],R[1]+R[3]);
   return{l:r.left+x0*k,t:r.top+y0*k,w:(x1-x0)*k,h:(y1-y0)*k};}
 // what a box must leave in view besides its target and the open cards: on the lane the displays and the score row; in the shop its rows and bottom buttons
-function coachKeep(){const sh=coachSheet();if(sh==='shop'&&typeof guideOn==='function'&&guideOn())return[COUNTER.at('head')].filter(Boolean);   // 12 December (Priya, Dana): the guide's shop boxes keep your cash in sight
+function coachKeep(){const sh=coachSheet();if(sh==='shop'&&typeof guideOn==='function'&&guideOn())return[COUNTER.at('head'),!$('shopUndo').disabled&&elR('shopUndo')].filter(Boolean);   // 12 December evening (Dana): and Undo, once there is a drop to take back   // 12 December (Priya, Dana): the guide's shop boxes keep your cash in sight
   if(sh==='shop')return[COUNTER.at('foot')].filter(Boolean);   // the counter's buttons
   if(sh)return[];return[stripR(),elR('goal')].filter(Boolean);}
 function coachDocks(s,r,ch,H){const sh=coachSheet();
