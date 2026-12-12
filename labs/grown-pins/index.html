@@ -3289,6 +3289,11 @@ function needleHz(){return T.speed*(1+T.risk*Math.abs(g.bend)/T.bend)*POW[g.powe
 // card's count, and move once, when the +N lands (?live=on for the old live count). The pops over the falling pins still show at once.
 const LIVEQ=(()=>{try{return new URLSearchParams(location.search).get('live')==='on';}catch(e){return false;}})();
 function liveTot(){if(LIVEQ)return total()+(g&&(g.mode==='roll'||g.mode==='settle')?g.live||0:0);return barTot();}
+// Josh, 11 December 19:01: "I like where the number is but it should update in realtime as the points fall". The ball's card comes up in its slot at the
+// first pin down and counts each pin's worth as it falls; once the ball settles it adds what the pins' rules pay (if any), lands, and its +N flies to the score
+function liveCard(v){if(LIVEQ||!TALLY||!g)return;const el=toastEl0();let tp=g.liveCard?el.querySelector('b.one .tp'):null;
+  if(!tp){tallyDone();g.liveCard=true;g.tally=null;g.toast='x';el.className='toast ball';el.innerHTML='<b class="one"><span class="tp">0</span></b>';tp=el.querySelector('.tp');}
+  g.toastT=60;g.toastHold=false;tp.textContent=g.live;tp.style.minWidth=String(g.live).length+'ch';bumpSoft(tp,v>=16?1.3:1.15);try{SND.tick((g.liveN=(g.liveN||0)+1)-1);}catch(e){}}
 function liveScore(){if(!LIVEQ)return;const t=liveTot();$('tot').textContent=t;$('fill').style.width=Math.min(100,t/run.target*100)+'%';}
 function total(){let t=0;g.frames.forEach(f=>f.balls.forEach(v=>t+=v));return t;}
 function board(){let h='';
@@ -3416,7 +3421,7 @@ const fmtM=m=>Number.isInteger(m)?m:+(+m).toFixed(1);
 // what a ball's notes say that the flights don't show: anything without points (Re-spot, Rake, Fare +$1, Under 3 pins), and every note made after scoring (Legacy +1, Deadwood +12)
 const tallyKeep=o=>(o.notes||[]).filter((n,i)=>(i>=(o.nScore===undefined?1e9:o.nScore)||!TPTS.test(n))&&!/: (now plain|plain again)$/.test(n));
 function tallyHtml(o){const keep=tallyKeep(o);
-  return (o.strike?'<em>X</em>':'')+`<b class="one" aria-label="${o.score}"><span class="tp" style="min-width:${String(o.score).length}ch">0</span></b>`
+  return (o.strike?'<em>X</em>':'')+`<b class="one" aria-label="${o.score}"><span class="tp" style="min-width:${String(o.score).length}ch">${o.start||0}</span></b>`
     +(keep.length?`<p class="nt">${keep.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+`<p class="nt tall" style="display:none">${(o.notes||[]).map(n=>`<span>${n}</span>`).join('')}</p>`
     +(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'');}
 // where a note's piece is on the lane, in lane units: its pin (a fallen one first), else the middle of the fallen pins
@@ -3429,14 +3434,14 @@ function tallyCol(name){const k=tallyKey(name),m=k&&PMAT[POWN[k]];return m?m.r.l
 const TFLY=.36;   // how long a number takes to fly into the total (and, with the flights off, the beat before it counts in)
 const FLYQ=(()=>{try{return new URLSearchParams(location.search).get('fly')==='on';}catch(e){return false;}})();   // Josh, 11 December: no numbers flying from the pins to the ball's box; the box counts up in place (?fly=on brings the flights back)
 // the plan: one flight per fallen pin (biggest first), then one per add; land: the total is complete; bar: it flies on into the score bar
-function tallyPlan(r,fell,hold){const fl=[],pts=r.pts;let at=.1;
-  const F=fell.slice().sort((a,b)=>b.v-a.v),dp=Math.min(.09,.55/Math.max(1,F.length));
+function tallyPlan(r,fell,hold,live){const fl=[],pts=r.pts;let at=.1;
+  const F=live?[]:fell.slice().sort((a,b)=>b.v-a.v),dp=Math.min(.09,.55/Math.max(1,F.length));   // pins counted live as they fell: only the rules' adds are left to count
   for(const q of F){fl.push({at,v:q.v,x:q.x,y:q.y});at+=dp;}
   if(fl.length)at+=.1;
   for(const n of r.notes.slice(0,r.nScore===undefined?r.notes.length:r.nScore)){const k=TPTS.exec(n);if(!k)continue;const nm=k[1].replace(/^Doubles: /,''),sp=tallySpot(nm,fell)||{x:180,y:200};
     fl.push({at:at+.16,v:+k[2],x:sp.x,y:sp.y,col:tallyCol(nm),pop:{x:sp.x,y:sp.y,v:+k[2],t:0,col:tallyCol(nm)},popAt:at});at+=.36;}
   const land=(fl.length?fl[fl.length-1].at+TFLY:.1)+.05;
-  return{t:0,fl,fi:0,arr:0,cum:0,pts,score:r.score,land,bar:land+.32,end:land+.35,hold:hold==null?null:hold,shown:false,landed:hold==null};}
+  return{t:0,fl,fi:0,arr:live?fell.length:0,cum:live||0,pts,score:r.score,land,bar:land+.32,end:land+.35,hold:hold==null?null:hold,shown:false,landed:hold==null};}
 // a number in flight: a DOM span over the page, from a lane spot (lane units) to an element's centre
 function flyNum(text,from,to,o){const el=document.createElement('span');el.className='flyn';el.textContent=text;el.style.fontSize=(o.size||14)+'px';el.style.color=o.col||'#fff8e8';
   el.style.left=from.x+'px';el.style.top=from.y+'px';document.body.appendChild(el);const dx=to.x-from.x,dy=to.y-from.y;
@@ -3469,7 +3474,7 @@ function tallyDone(){const T0=g&&g.tally;if(!T0)return;const b=toastEl0().queryS
   if(b){const tp=b.querySelector('.tp');if(tp)tp.textContent=T0.score;b.classList.add('done');}
   for(const f of T0.fl){f.gone=f.in=f.popped=true;}T0.shown=true;if(!T0.landed){T0.landed=true;goalBar(total());}}
 function cardHtml(o,lb){return (o.strike?'<em>X</em>':'')+`<strong>${o.score<0?'−'+(-o.score):'+'+o.score}</strong>`+(o.pv&&o.pv.length?`<b class="eq">${o.pv.map(v=>`<span class="pt">${v}</span>`).join('')}</b>`:'')+((o.notes||[]).length?`<p class="nt">${o.notes.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');}
-function resolve(){const hold0=total()+(LIVEQ?g.live||0:0);g.live=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),gut0=!!(g.sim&&g.sim.ball&&g.sim.ball.gutter),r=scoreAdv(fell,left,run.gear,{gutter:gut0,chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips,saveLeft:saveCap()-(g.saved||0),gutLeft:TUNE.gutterN-(g.gutN||0)});
+function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard?g.live||0:0;g.live=0;g.liveCard=false;g.liveN=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),gut0=!!(g.sim&&g.sim.ball&&g.sim.ball.gutter),r=scoreAdv(fell,left,run.gear,{gutter:gut0,chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips,saveLeft:saveCap()-(g.saved||0),gutLeft:TUNE.gutterN-(g.gutN||0)});
   if(gut0&&!fell.length)g.gutN=(g.gutN||0)+1;g.open=r.strike?0:(g.open||0)+1;const burnt0=new Set(g.burnt||[]);   // Grown pins: the Gutter pin pays on a game's first two gutter balls; a Burner's first fall in a game
   r.nScore=r.notes.length;   // notes up to here came from scoring; the tally flies their points in
   g.chain=r.strike?(g.chain||0)+1:0;g.heldN=run.gear.held&&!fell.length?Math.min(3,(g.heldN||0)+1):0;if(run.gear.called)g.call=TUNE.callLo+Math.floor(rng()*(TUNE.callHi-TUNE.callLo+1));
@@ -3486,7 +3491,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0);g.live=0;const fell=g
   const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();f.pt=r.pts;f.sc=r.score;f.cs=cost;f.sw=st?st.swept.length:0;f.pv=fell.map(p=>p.v).sort((a,b)=>b-a);   /* round 5: the fallen pins' values, for the Game recap's frame card */   // the multiplier and the trigger notes ride with the ball, for the Game recap; points, score, cost and sweep too, so a tapped box can show its card
   const head=g.sim.ball.gutter&&!fell.length?'Gutter':r.strike?'Strike!':fell.length?'':'Nothing';   // a ball that scores and then rolls off the lane isn't a gutter ball
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
-  {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,swept:st?st.swept.length:0};$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell,still?null:hold0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
+  {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,swept:st?st.swept.length:0};o.start=live0;$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
   if(st)tipsResolve(fell,left,st,r);
@@ -6935,7 +6940,7 @@ let lastT=0,acc=0;
 function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
   if(g.mode==='aim'&&g.ready)g.phase+=needleHz()*dt;
   if(g.mode==='roll'){acc+=dt;while(acc>1/240){tick(g.sim);acc-=1/240;}
-    for(const p of g.sim.pins)if(p.down&&!p.popped){p.popped=true;sndPin(p);g.live=(g.live||0)+p.v;g.pops.push({x:p.x,y:p.y,v:p.v,t:0,col:p.sparked?FXC.spark:null});liveScore();}   // a live Spark's value pops in Spark orange
+    for(const p of g.sim.pins)if(p.down&&!p.popped){p.popped=true;sndPin(p);g.live=(g.live||0)+p.v;g.pops.push({x:p.x,y:p.y,v:p.v,t:0,col:p.sparked?FXC.spark:null});liveScore();liveCard(p.v);}   // a live Spark's value pops in Spark orange
     fxRoll(g.sim);if(g.sim.ball.gutter)sndGutter();
     const b=g.sim.ball;if(!b.out)g.trail.push({x:b.x,y:b.y});
     if(g.sim.done){g.mode='settle';g.wait=.55;sndRollStop();}}
