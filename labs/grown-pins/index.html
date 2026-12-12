@@ -1199,6 +1199,7 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shop .fp.empty{background:transparent;border:2px dashed var(--ctop-hi)}
 #shop .ncol{position:absolute;display:flex;justify-content:center;pointer-events:none}
 #shop .ntag{display:block;max-width:100%;height:18px;padding:0 5px;border-radius:3px;background:var(--ntag);color:var(--ntag-ink);box-shadow:inset 0 0 0 1px var(--ntag-edge),0 2px 0 rgba(0,0,0,.35);font:400 13px/18px var(--display);white-space:nowrap;overflow:hidden}   /* a long name (Landslide, Runaway) shrinks to fit its column (fitTags), never an ellipsis */
+#shop span.gor{position:absolute;display:block;width:20px;height:14px;text-align:center;font:500 12px/14px var(--num);color:#2a160e;background:#f3e2b8;border-radius:7px;box-shadow:0 0 0 1px #2a160e;pointer-events:none;z-index:12;opacity:1;visibility:visible}
 #shop .ntag.brk{outline:2px dashed var(--ntag-ink);outline-offset:-4px}   /* a breaking pin (?breaking=): plain again after the number on its tag */
 #shop .ntag.r-u{box-shadow:inset 0 0 0 2px #4cc4f0,0 2px 0 rgba(0,0,0,.35)}
 #shop .ntag.r-r{box-shadow:inset 0 0 0 2px #ffd866,0 2px 0 rgba(0,0,0,.35)}
@@ -3366,7 +3367,7 @@ function board(){let h='';
   $('tgt').textContent=run.target;goalBar(barTot());}
 function hint(t){$('hint').textContent=t!==undefined?t:(run.thrown?(run.game===0&&g.frame<3?'Standing pins advance and double. Past the red line they cost you. Reach the target to end the game early.':''):'Drag the ball, the bend handle and the aim ring. Only the one you touch moves. Then press Ready.');}
 function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
-  if(!g.ready){g.ready=true;g.phase=Math.random();setBtn();hint('The needle is live. Stop it in the green. × or a touch on the lane goes back.');return;}
+  if(!g.ready){if(typeof peekOff==='function'&&PEEK)peekOff();g.ready=true;g.phase=Math.random();setBtn();hint('The needle is live. Stop it in the green. × or a touch on the lane goes back.');return;}
   bandOff();
   const n=tri(g.phase),z=zone(),hz0=needleHz(),ms=Math.round(n/(4*hz0)*1000);let eff=0;if(Math.abs(n)>z)eff=Math.sign(n)*(Math.abs(n)-z)/(1-z);
   g.stopped=n;g.zoneAt=z;g.err=eff;g.intended=makePath(g.sx,g.ex,g.bend);
@@ -3486,6 +3487,7 @@ function ballBreak(o){const P=[];if(o.nPins){P.push(`<span>${o.nPins===1?'1 pin'
   for(const n of (o.notes||[]).slice(0,o.nScore==null?99:o.nScore)){const q=/^(.+?) ([+−-])(\$?)(\d+)$/.exec(n);if(!q||q[3])continue;P.push(`<span>${q[1]} <b${q[2]==='+'?'':' class="neg"'}>${q[2]==='+'?'+':'−'}${q[4]}</b></span>`);}
   for(const n of (o.notes||[]))if(/^Gutter fine −\d+$/.test(n)||/^Under \d+ pins$/.test(n))P.push(`<span>${n.replace(/(−\d+)$/,'<b class="neg">$1</b>')}</span>`);
   if(o.cost>0)P.push(`<span>red line <b class="neg">−${o.cost}</b></span>`);else if(o.cost<0)P.push(`<span>red line <b>+${-o.cost}</b></span>`);
+  if(o.cost&&o.score!=null){const n=o.score-o.cost;P.push(`<span>= <b${n<0?' class="neg"':''}>${n<0?'−'+(-n):n}</b></span>`);}   // 12 December (Dana): what the ball really got, after the red line
   return P.length>1||o.cost?`<p class="bd">${P.join('')}</p>`:'';}
 const TMULT=/^(.+?) \+(\d+) (?:more )?Mult$/,TX2=/^(.+?) ×2 Mult$/,TPTS=/^(.+?) \+(\d+)$/;
 const fmtM=m=>Number.isInteger(m)?m:+(+m).toFixed(1);
@@ -5163,6 +5165,7 @@ function renderPieces(anim){const l=L,K=l.K;let c='',h='';
   if(l.gcab){const os=gearOffers(),r=l.gcab,hasAny=os.some(o=>!o.bought);
     c+=`<div class="gcab${hasAny?'':' empty'}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><i class="gcr"></i><i class="gin"></i><i class="gfl"></i><i class="gft l"></i><i class="gft r"></i></div>`;
     h+=`<i class="gglass" id="gGlass" style="left:${r.x+4}px;top:${r.y+8}px;width:${r.w-8}px;height:${r.floor-r.y-6}px"></i>`;
+    if(os.length>1&&os.every(o=>!o.bought))h+=`<span class="gor" style="left:${l.gearX-10}px;top:${Math.round((r.y+8+r.floor)/2)-7}px">or</span>`;   // 12 December (Kai): two in the cabinet, one to take
     if(os.length&&!hasAny)c+=`<span class="nm gsold" style="left:${l.gearX-36}px;top:${r.y+r.h+3}px;width:72px">Sold out</span>`;
     os.forEach((o,j)=>{const cx=l.gearXs[j]!=null?l.gearXs[j]:l.gearX;if(o.bought)return;const poor=run.cash<o.cost,nm=GEAR[o.t].name,nw=os.length>1?Math.min(72,Math.round(r.w/2)+6):72;
       c+=`<span class="nm fit${poor?' poor':''}" style="left:${cx-nw/2}px;top:${r.y+r.h+3}px;width:${nw}px">${nm.replace(' ','<br>')}</span>`;
@@ -7708,7 +7711,7 @@ const GUIDEW={
   aim:'Drag the ring to aim.',
   ready:'Tap READY.',
   throw:'Tap THROW while the needle is in the green.',
-  score:'Each pin you knock down scores the number over it.',
+  score:'Each pin you knock down scores its worth. A new pin is worth 1.',
   advance:'Pins left standing advance a row and double, up to 32.',
   strike:STRK2?TIPW.strikeShow:'Strike! Every pin comes back worth 2.',
   strikeTell:STRK2?TIPW.strikeTell:'Knock every pin down at once for a strike. They all come back worth 2.',
@@ -7716,7 +7719,7 @@ const GUIDEW={
   bend:'Drag the diamond: the ball bends through it on its way to the ring.',
   timing:'Off the green, the ball drifts: needle left, ball left; needle right, ball right.',
   cap:'Pins stop growing at 32.',
-  swap:'Drag one of your pins onto another to swap their spots.',
+  swap:'Drag your NAME onto another pin: they swap spots.',
   start:'Drag the ball to start from another spot.',
   track:COACHV.track,
   winnext:'Spend your winnings in the shop.',
@@ -7725,6 +7728,7 @@ const GUIDEW={
   pair:'Drop a different pin on it: it keeps both rules.',
   peek:'Tap your NAME to see what it does.',
   read:'Tap any pin to read it.',
+  home:'A knocked-down NAME comes back to its own spot, worth 1.',
   hold:'Hold this to see where the pins will stand next frame.',
   over:COACHV.overOn};
 for(const k in GUIDEW)GUIDEW[k]=GUIDEW[k].replace(/(ball|frame) (?=[\dN])/g,'$1 ');
@@ -7752,7 +7756,7 @@ const gOwned=()=>run.rack.findIndex(it=>it.t===GPIN),
 const gDrag=(j,i)=>{const a=COUNTER.at('piece','pin',j),b=COUNTER.at('spot',i);return a&&b?[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h*.4]]:null;};
 function gShop(){return onSheet('shop')&&!COUNTER.held();}
 const gRulePin=()=>coachStanding().find(p=>rulesOf(p.item).length);
-const gRead=()=>[COUNTER.at('pins'),COUNTER.at('deck'),COUNTER.at('piece','gear',0)];   // 12 December: what can be tapped and read during the guide's shop steps
+const gRead=()=>[COUNTER.at('pins'),COUNTER.at('deck'),COUNTER.at('piece','gear',0),COUNTER.at('piece','gear',1)];   // 12 December: what can be tapped and read during the guide's shop steps
 // The steps, in the order they are looked for. at: its moment; el: the spot(s) lit, the only place a touch lands; done: 'next' (the box's Next) or a test;
 // hold: while it is due, the advance after a ball stops at this point (seconds into it); req: steps that come first; late: the moment has gone by for good.
 const GS=[
@@ -7775,7 +7779,9 @@ const GS=[
   // 12 December (Walt, Kai, Priya): off the green the ball drifts; told once, after the first throw that missed the green
   {id:'timing',at:()=>gLane()&&!PEEK&&!!GD.drift,el:()=>laneR(LW/2,289,72,10),say:GUIDEW.timing,done:'next'},
   // the limit, when a pin first reaches it
-  {id:'cap',at:()=>gLane()&&!PEEK&&coachStanding().some(p=>p.v>=32),el:()=>{const p=coachStanding().filter(p=>p.v>=32).sort((a,b)=>b.v-a.v)[0];return p?pinSpot(p):null;},say:GUIDEW.cap,done:'next',tip:['cap']},
+  // 12 December (Priya, Rio): a special pin that came home after it fell, said once (the ?return=home try)
+  {id:'home',open:true,at:()=>gLane()&&!PEEK&&!!g.pins.find(p=>p.home&&!p.down),el:()=>{const p=g.pins.find(p=>p.home&&!p.down);return p?pinSpot(p):null;},say:()=>{const p=g.pins.find(p=>p.home&&!p.down);return GUIDEW.home.replace('NAME',p?pin1(PINS[p.item.t].name):'pin');},done:'next'},
+  {id:'cap',open:true,at:()=>gLane()&&!PEEK&&coachStanding().some(p=>p.v>=32),el:()=>{const p=coachStanding().filter(p=>p.v>=32).sort((a,b)=>b.v-a.v)[0];return p?pinSpot(p):null;},say:GUIDEW.cap,done:'next',tip:['cap']},
   {id:'strikeTell',req:['start'],at:()=>gLane()&&!PEEK&&run.game===0&&ballNo()>=5&&firstX()<0,late:()=>gDone('strike')||run.game>0,el:()=>gPins(coachStanding()),say:GUIDEW.strikeTell,done:'next'},
   // the win card, then the first shops: buy a Slow pin, drop the second on it (level up), then pair a Quick growth pin with it
   {id:'track',at:()=>onSheet('win')&&since('win')>2.6,late:()=>run.game>0&&!onSheet('win'),el:()=>elR('winTrack'),say:()=>GUIDEW.track.replace('G',TARGETS.length),done:'next'},
@@ -7790,14 +7796,14 @@ const GS=[
     say:GUIDEW.pair,hand:()=>{const j=gPairOffer();return j<0?null:gDrag(j,gPairTarget(run.pinOffers[j]));},done:gPaired,tip:['sh:pair'],read:gRead,src:()=>({k:'pin',i:gPairOffer()})},
   // 12 December (Dana): your own pins can trade spots; taught in a shop once nothing else is due there
   {id:'swap',req:['buy'],at:()=>gShop()&&gOwned()>=0&&gPlain()>=0&&gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0)<0&&(gDone('pair')||gPairOffer()<0),late:()=>run.game>=4,on:()=>{GD.sw=gOwned();},
-    el:()=>[COUNTER.at('spot',gOwned()),COUNTER.at('deck')],say:GUIDEW.swap,hand:()=>{const a=COUNTER.at('spot',gOwned()),j=run.rack.findIndex((it,i)=>isT(it,'plain')&&Math.abs(i-gOwned())>1),b=COUNTER.at('spot',j>=0?j:gPlain());return a&&b?[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h*.4]]:null;},
+    el:()=>[COUNTER.at('spot',gOwned()),COUNTER.at('deck')],say:()=>GUIDEW.swap.replace('NAME',pin1(PINS[GPIN].name)),hand:()=>{const a=COUNTER.at('spot',gOwned()),j=run.rack.findIndex((it,i)=>isT(it,'plain')&&Math.abs(i-gOwned())>1),b=COUNTER.at('spot',j>=0?j:gPlain());return a&&b?[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h*.4]]:null;},
     done:()=>gOwned()!==GD.sw,read:gRead,src:()=>({k:'rack',i:gOwned()})},
   // game 2 on: read your pin, hold Next
   {id:'peek',open:true,at:()=>gLane()&&!PEEK&&run.game>=1&&!!gRulePin(),el:()=>{const p=gRulePin();return p?pinSpot(p):null;},say:()=>{const p=gRulePin();return GUIDEW.peek.replace('NAME',p?pin1(PINS[p.item.t].name):'pin');},done:()=>!!PEEK||g.mode!=='aim',tip:['onlane']},
-  {id:'hold',open:true,req:['peek'],at:()=>gLane()&&!PEEK&&run.game>=1&&ballNo()>=2&&!$('next').hidden&&!$('next').disabled,el:()=>elR('next'),say:GUIDEW.hold,done:()=>NHOLD||g.mode!=='aim'},
+  {id:'hold',open:true,req:['redline'],at:()=>gLane()&&!PEEK&&ballNo()>=3&&!$('next').hidden&&!$('next').disabled,el:()=>elR('next'),say:GUIDEW.hold,done:()=>NHOLD||g.mode!=='aim'},
   // a game lost on the way: Run over says the guide carries on into the next run (not a step to finish)
   {id:'over',free:true,at:()=>onSheet('over'),el:()=>elR('again'),say:GUIDEW.over,hand:()=>{const r=elR('again');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('over').hidden}];
-const GNEED=GS.filter(s=>!s.free&&!['strikeTell','score','strike','timing','cap'].includes(s.id)).map(s=>s.id);   // all done: the guide is over (score, strike told: when they come)
+const GNEED=GS.filter(s=>!s.free&&!['strikeTell','score','strike','timing','cap','home'].includes(s.id)).map(s=>s.id);   // all done: the guide is over (score, strike told: when they come)
 // the stacked counter: while the buy is due, two Slow pins; then a Slow pin until it's levelled; then a Quick growth pin until the pair
 function guideNeed(){if(!guideOn())return[];if(!gDone('buy'))return[GPIN,GPIN];if(!gDone('level'))return[GPIN];if(!gDone('pair'))return[GPAIR];return[];}
 // the point the advance after a ball waits at, while a step that holds it is due

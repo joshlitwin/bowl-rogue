@@ -79,6 +79,6 @@ function randomPick(){const sr=startRange();let best=null;const last=g.frame>=ba
     if(u>=need)u+=1e6;else if(!last){const hot=left.filter(p=>p.k===LK()||p.stand).reduce((a,p)=>a+p.v,0),gr=left.filter(p=>p.k<LK()&&!p.stand).reduce((a,p)=>a+grow(p,p.k+1,run.gear,lantern(p,left)),0);u=r.score-hot+1.2*gr;}
     if(!best||u>best.u)best={u,L};}
   return (best||{L:[180,180,0]}).L;}
-function oneGame(seed,set,gi,policy){R0=seed;run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));for(const [i,x] of set)run.rack[i]=x;run.gear={};run.game=gi;run.cash=10;run.tips=0;run.rs=seed>>>0;run.conds={};const bb=typeof BOTBOSS!=='undefined'&&BOTBOSS&&gi%3===2;if(bb)run.bosses[Math.floor(gi/3)]=BOTBOSS;startGame();if(!bb)BOSS=null;run.cond=null;
+function oneGame(seed,set,gi,policy){R0=seed;run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));for(const [i,x] of set)run.rack[i]=x;run.gear={};run.game=gi;run.cash=10;run.tips=0;run.rs=seed>>>0;run.conds={};const bb=typeof BOTBOSS!=='undefined'&&BOTBOSS&&gi%3===2;if(bb)run.bosses[Math.floor(gi/3)]=BOTBOSS;startGame();if(!bb)BOSS=null;run.cond=typeof BOTCOND!=='undefined'&&BOTCOND?BOTCOND:null;
   let b=0;const balls=[];while(g.mode==='aim'&&b<10){b++;balls.push(throwOne(policy));if(total()>=run.target)break;}return{t:total(),target:run.target,balls:b,won:total()>=run.target,bl:balls};}
 `;
