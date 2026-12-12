@@ -1,0 +1,52 @@
+// Grown pins, 12 December: the fixes and "try" switches from Josh's picks of the 11 December playtest (docs/design/grown/next-12dec.md), checked
+// against the page's own code under jsdom. Touch input is not covered.
+// usage: node tools/grown-dec12-test.js
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(require('path').join(__dirname,'../labs/grown-pins/index.html'),'utf8');const errs=[];
+function open(qs,store){const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/'+(qs||''),beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
+  const ev=s=>dom.window.eval(s);ev.win=dom.window;return ev;}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+x:''));if(!c)fails++;};
+const P=(c,k,v,t,t2,lv,lv2)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:${lv||1},${t2?`t2:'${t2}',lv2:${lv2||1},`:''}pw:[]})`;
+module.exports={open,wait,P};
+if(require.main!==module)return;
+(async()=>{
+  const e=open('?guide=off');await wait(250);e('BOSS=null;run.cond=null');
+  // ---- Gutter fine: only a pin that falls waives it ----
+  e("BOSS=Object.assign({},BOSSES.fine);run.target=300");
+  const fine=(pins,gl)=>e(`(()=>{const L=[${pins}];return scoreAdv([],L,{}, {gutter:true,gutLeft:${gl}}).score;})()`);
+  ok('Gutter fine: a plain gutter ball pays the fine',fine(P(0,0,1),2)===-30,fine(P(0,0,1),2));
+  ok('Gutter fine: a Gutter pin that falls (its first two gutters) waives it',fine(P(0,0,1,'gutter'),2)>=0,fine(P(0,0,1,'gutter'),2));
+  ok('Gutter fine: a spent Gutter pin standing does not',fine(P(0,0,1,'gutter'),0)===-30,fine(P(0,0,1,'gutter'),0));
+  ok('Gutter fine: an Edge pin falls on a gutter ball, so it still waives it',fine(P(0,0,1,'edge'),2)>=0);
+  e('BOSS=null');
+  // ---- Re-spot: back worth at most 16 ----
+  {const r=JSON.parse(e(`JSON.stringify((()=>{const F=[${[[0,3],[-1,2],[1,2],[-2,1],[0,1],[2,1],[-3,0],[-1,0],[1,0],[3,0]].map(([c,k],i)=>P(c,k,32,i===0?'respot':'plain',null,i===0?3:1)).join(',')}];F.forEach(p=>p.down=true);const st=advance([],F,null,2,{strike:true});return{respot:st.respot,vs:st.fresh.map(p=>p.v)};})())`));
+    ok('Re-spot L3 on a rack of 32s brings them back worth 16, not 32',r.respot&&r.vs.every(v=>v<=16),JSON.stringify(r));}
+  // ---- Fuse counts as a growth: a pin that grew twice this frame doesn't take it ----
+  {const r=JSON.parse(e(`JSON.stringify((()=>{const q=${P(0,1,2,'quick')};const fz=${P(3,0,1,'fuse',null,3)};fz.k=LK();fz.y=rowY(LK());const hitp=${P(-3,0,1)};hitp.down=true;
+      const a=advance([q,fz],[hitp],null,2,{rush:true});const q2=${P(0,1,2,'quick')};const fz2=${P(3,0,1,'fuse',null,3)};fz2.k=LK();fz2.y=rowY(LK());const h2=${P(-3,0,1)};h2.down=true;const b=advance([q2,fz2],[h2],null,2,{});
+      return{rush:a.kept.find(p=>p.c===0).v,fused:a.fused,once:b.kept.find(p=>p.c===0).v,fused2:b.fused};})())`));
+    ok('Fuse: a pin that grew twice this frame (Rush) is not quadrupled on top',r.fused&&r.rush<=18,JSON.stringify(r));
+    ok('Fuse: a pin that grew once still takes it',r.fused2&&r.once>6,JSON.stringify(r));}
+  // ---- Brake counts as one of Channel's two held misses ----
+  {const r=JSON.parse(e(`JSON.stringify((()=>{const L=()=>[${P(0,1,2,'channel',null,2)},${P(2,1,2)}];
+      const a=advance(L(),[],null,2,{misses:0,held:0,brake:true}),b=advance(L(),[],null,3,{misses:1,held:1}),c=advance(L(),[],null,4,{misses:2,held:2});
+      return{a:a.heldMiss,b:b.heldMiss,c:c.heldMiss,ck:c.kept.map(p=>p.k).join()};})())`));
+    ok('Brake on a miss is a held miss; Channel L2 holds one more, then the board advances',r.a&&r.b&&!r.c,JSON.stringify(r));}
+  // ---- texts ----
+  ok('Deep net no longer says it replaces Catch net',!/Catch net/.test(e("GEAR.deepnet.text")));
+  ok('Head start no longer promises a first-frame double',!/first frame back/.test(e("PINS.head?PINS.head.text(1):POWERS.head.text(1)")));
+  ok('an Anchor with Quick growth does not promise 64',!/64/.test(e("pwText2({t:'anchor',lv:1,pw:['quick']})")),e("pwText2({t:'anchor',lv:1,pw:['quick']})"));
+  ok('a plain pin with Quick growth still says 64',/64/.test(e("pwText2({t:'plain',lv:1,pw:['quick']})")));
+  // ---- boss notes ----
+  {e("BOSS=Object.assign({},BOSSES.cold)");const n=e(`(()=>{const L=[${P(0,1,2,'glass')}],h=${P(-3,0,1)};h.down=true;const st=advance(L,[h],null,2,{});return st.bcut;})()`);ok('Cold lane: a Glass pin held to ×2 is counted for its note',n===1,n);
+   e("BOSS=Object.assign({},BOSSES.ceil)");const m=e(`(()=>{const L=[${P(0,1,16)}],h=${P(-3,0,1)};h.down=true;const st=advance(L,[h],null,2,{});return st.bcut;})()`);ok('Low ceiling: a 16 held at 16 is counted',m===1,m);
+   e("BOSS=Object.assign({},BOSSES.flat)");const f=e(`(()=>{const L=[${P(0,1,2)}],h=${P(-3,0,1)};h.down=true;const st=advance(L,[h],null,2,{});return st.bcut;})()`);ok('Flat rate: a plain pin (Growth 2) is not held back',f===0,f);e('BOSS=null');}
+  // ---- the score bar below zero ----
+  {e("run.target=90;goalBar(-51)");ok('a negative total reads −51 with a red bar',e("$('tot').textContent")==='−51'&&e("$('goal').classList.contains('debt')")&&parseFloat(e("$('fill').style.width"))>50);e("goalBar(10)");ok('back above zero, the bar is the normal one',!e("$('goal').classList.contains('debt')"));}
+  // ---- claw: no dead picks at L2 ----
+  {const r=JSON.parse(e(`JSON.stringify((()=>{run.rack=run.rack.map(()=>({t:'plain',lv:1,pw:[]}));const bad=[];for(let i=0;i<400;i++){for(const p of rollPrizes())if(p.lv>1&&['kick','respot','doubles','head','fuse','runaway'].includes(p.t))bad.push(p.t);}return bad;})())`));
+    ok('the claw never offers Kickback, Re-spot, or Doubles (with no points pin) at L2',r.length===0,r.join());}
+  ok('no page errors',errs.length===0,errs.join('\n'));
+  console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();
