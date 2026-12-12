@@ -77,16 +77,16 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
   {const p=await br.newPage();await p.setViewport({width:390,height:700});const errs=[];p.on('pageerror',x=>errs.push(x.message));
     await p.goto('file://'+path.join(__dirname,'../labs/grown-pins/index.html')+'?droplab=1&guide=off&tips=off');await new Promise(r=>setTimeout(r,800));await p.evaluate(DRIVE);
     const save0=await p.evaluate(()=>localStorage.getItem('advten-grown-save'));
-    for(const m of ['foot','finger','snap','high']){await p.evaluate(m=>document.querySelector(`#dlabBar [data-m="${m}"]`).click(),m);
-      await p.evaluate(m=>{const t=DLAB.target(),s=COUNTER.at('spot',t);const y=m==='finger'?s.t+s.h*.5:m==='high'?s.t+s.h+64:s.t+s.h+16;cdrag('pin',0,['xy',Math.round(s.l+s.w/2),Math.round(y)]);},m);await new Promise(r=>setTimeout(r,1200));}
+    for(const m of ['foot','finger','snap','snapf','high']){await p.evaluate(m=>document.querySelector(`#dlabBar [data-m="${m}"]`).click(),m);
+      await p.evaluate(m=>{const t=DLAB.target(),s=COUNTER.at('spot',t);const y=m==='finger'||m==='snapf'?s.t+s.h*.5:m==='high'?s.t+s.h+64:s.t+s.h+16;cdrag('pin',0,['xy',Math.round(s.l+s.w/2),Math.round(y)]);},m);await new Promise(r=>setTimeout(r,1200));}
     await p.evaluate(()=>document.querySelector('#dlabBar [data-m="tap"]').click());await p.evaluate(()=>ctap('pin',1));await new Promise(r=>setTimeout(r,200));
     const t=await p.evaluate(()=>DLAB.target());await p.evaluate(t=>ctap('rack',t),t);await new Promise(r=>setTimeout(r,200));const mid=await p.evaluate(()=>DLAB.log().length);await p.evaluate(t=>ctap('rack',t),t);await new Promise(r=>setTimeout(r,1300));
     const L=await p.evaluate(()=>DLAB.log().map(r=>r.m+':'+(r.hit?1:0)));
-    ok('drop lab: a drop aimed each mode\'s way lands on the marked pin, in all five modes',L.join()==='foot:1,finger:1,snap:1,high:1,tap:1',L.join());
-    ok('drop lab: Tap, tap places only on the second tap of the same pin',mid===4);
+    ok('drop lab: a drop aimed each mode\'s way lands on the marked pin, in all six modes',L.join()==='foot:1,finger:1,snap:1,snapf:1,high:1,tap:1',L.join());
+    ok('drop lab: Tap, tap places only on the second tap of the same pin',mid===5);
     ok('drop lab: the run\'s save is never written',save0===await p.evaluate(()=>localStorage.getItem('advten-grown-save')));
     const txt=await p.evaluate(()=>{document.getElementById('dlabLog').click();return document.getElementById('dlabText').value;});
-    ok('drop lab: the log sheet has a summary and one line per try, with Copy',/Pin’s foot: 1 of 1 hit/.test(txt)&&txt.split('\n').filter(l=>/^\d+,/.test(l)).length===5&&!!(await p.evaluate(()=>document.getElementById('dlabCopy'))),txt.slice(0,200));
+    ok('drop lab: the log sheet has a summary and one line per try, with Copy',/Pin’s foot: 1 of 1 hit/.test(txt)&&txt.split('\n').filter(l=>/^\d+,/.test(l)).length===6&&!!(await p.evaluate(()=>document.getElementById('dlabCopy'))),txt.slice(0,200));
     ok('no page errors in the drop lab',!errs.length,errs.join(' | '));await p.close();}
   await br.close();
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();

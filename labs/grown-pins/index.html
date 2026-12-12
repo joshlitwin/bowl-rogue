@@ -3521,7 +3521,7 @@ const TALLY=!/[?&]card=list/.test(location.search);
 // foot: the rack pin whose foot is nearest the held pin's foot. finger: the pin under the finger (9 December). snap: foot, but the target only changes when the held
 // pin is clearly nearer another, and the held pin fades so the new pin standing in the spot is what you see. high: foot, with the held pin carried well above the
 // thumb. tap: tap a shop pin, tap one of yours to see what it does, tap it again to place (dragging works as foot).
-const DROPMODES=['foot','finger','snap','high','tap'];
+const DROPMODES=['foot','finger','snap','snapf','high','tap'];   // snapf (12 December, evening; four of the five new players aim with the finger): Snap, measured from the finger, not the held pin's foot
 const CHIPW={lv:'level up',pr:'pair',rp:'replaces both'};
 let DROPMODE=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('drop');if(DROPMODES.includes(v))LSX.setItem('advten-drop',v);else v=LSX.getItem('advten-drop');}catch(e){}return DROPMODES.includes(v)?v:'snap';})();   // 12 December, 16:35 (Josh, from Drop lab 2): Snap
 let DROPFINGER=DROPMODE==='finger';
@@ -5420,7 +5420,7 @@ function pickSpot(){const x=D.px,y=D.py;
   for(const s of SP)if(s.rect&&inR(s.rect,x,y))return s;
   const ok=new Set(SP.filter(s=>s.kind==='spot').map(s=>s.i));let i;
   if(DROPFINGER||D.hot!=='base')i=pinUnder(x,y,i=>ok.has(i));
-  else if(DROPMODE==='snap'){const fy=y-LIFT,dd=j=>Math.hypot((x-L.spots[j].x)/36,(fy-L.spots[j].y)/22),c=footNear(x,fy,i=>ok.has(i)),o=D.snapI;
+  else if(DROPMODE==='snap'||DROPMODE==='snapf'){const fy=DROPMODE==='snap'?y-LIFT:y+40,dd=j=>Math.hypot((x-L.spots[j].x)/36,(fy-L.spots[j].y)/22),c=footNear(x,fy,i=>ok.has(i)),o=D.snapI;
     i=o!=null&&ok.has(o)&&dd(o)<2.4&&(c==null||c===o||dd(c)>dd(o)*.7)?o:c;D.snapI=i;}   // hold the target until another pin is clearly nearer
   else i=footNear(x,y-liftOf(D),i=>ok.has(i));return i==null?null:SP.find(s=>s.kind==='spot'&&s.i===i);}
 // what a drop on s does, by the game's rules: verb, price, whether it can't (too little cash, a full pin, a level-3 copy)
@@ -5439,7 +5439,7 @@ function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performanc
   if(!d.on){if(Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;if(typeof guideLift==='function'&&!guideLift(d.k,d.i)){if(!d.nudged){d.nudged=1;guideNudge();}return;}lift();}   // the guide's shop steps: only the lit piece lifts; the others can still be tapped and read
   else if(d.lifted){const f=follow(d.px,d.py);put(f.x,f.y);}
   const s=pickSpot();if((s||null)!==(d.tgt?d.tgt.s:null)){d.tgt=judge(s);d.changes++;preview(d.tgt);}
-  if(HELD)HELD.classList.toggle('snapdim',DROPMODE==='snap'&&!!d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad);
+  if(HELD)HELD.classList.toggle('snapdim',(DROPMODE==='snap'||DROPMODE==='snapf')&&!!d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad);
   else if(!d.tgt&&d.on){const tx=idleText(d);if(tx!==d.idle){d.idle=tx;readout(null,tx);}}
   const dt=performance.now()-t0;PM.n++;if(dt>PM.max)PM.max=dt;}
 // what the target shows, the same frame it changes
@@ -7975,7 +7975,7 @@ $('playHere').addEventListener('click',()=>location.reload());
 <style>
 body.dlab #scFoot>button{display:none!important}
 #dlabBar{display:flex;gap:4px;width:100%}
-#dlabBar button{flex:1;min-width:0;height:100%;padding:0 2px;border-radius:8px;border:2px solid var(--dim);background:var(--ink);color:var(--chalk);font:500 12px/1.1 var(--body)}
+#dlabBar button{flex:1;min-width:0;height:100%;padding:0 2px;border-radius:8px;border:2px solid var(--dim);background:var(--ink);color:var(--chalk);font:500 11px/1.05 var(--body);white-space:normal;overflow-wrap:anywhere}
 #dlabBar button.on{border-color:var(--accent);background:var(--accent);color:var(--ink)}
 #dlabBar button.lg{flex:.8;color:var(--dim)}
 #dlabT{position:fixed;left:0;top:0;z-index:95;pointer-events:none}
@@ -7989,10 +7989,10 @@ body.dlab #scFoot>button{display:none!important}
 // is marked. Five ways a drop finds its pin (DROPMODES), one button each. The finger's end point against the marked pin's foot is logged too (dx, dy, px).
 // Your run is read but nothing is written: no save, no records, no switches (LSX.lab).
 if(LSX.lab){(function(){
-  const MODES=[['foot','Pin’s foot','Lands where the held pin’s foot is'],['finger','Finger','Lands on the pin under your finger'],['snap','Snap','Snaps to the nearest pin'],
+  const MODES=[['foot','Pin’s foot','Lands where the held pin’s foot is'],['finger','Finger','Lands on the pin under your finger'],['snap','Snap','Snaps to the nearest pin'],['snapf','Snap at finger','Snaps to the pin nearest your finger'],
     ['high','High lift','Held high, lands at its foot'],['tap','Tap, tap','Tap a shop pin, then yours twice']];
   const KEY='advten-droplab-log',ML='advten-droplab-mode';let LOG=[];try{LOG=JSON.parse(LSX.getItem(KEY)||'[]');}catch(e){}
-  let mode=LSX.getItem(ML)||'foot';if(!DROPMODES.includes(mode))mode='foot';setDropMode(mode);
+  let mode=LSX.getItem(ML)||DROPMODE;if(!DROPMODES.includes(mode))mode='foot';setDropMode(mode);
   let tgt=null,snap=null,tr=null,busy=false,n=LOG.length;
   document.body.classList.add('dlab');
   const bar=document.createElement('div');bar.id='dlabBar';bar.innerHTML=MODES.map(([k,nm])=>`<button type="button" data-m="${k}">${nm}</button>`).join('')+'<button type="button" class="lg" id="dlabLog">Log</button>';
