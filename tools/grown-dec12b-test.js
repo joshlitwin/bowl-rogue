@@ -41,6 +41,9 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
     ok('specials that share a back spot all come back on the back row, ahead of the plain pins',r.length===4&&r.every(x=>/:0$/.test(x)),JSON.stringify(r));}
   // ---- the ball's card is centred (no empty grid columns beside a lone number) ----
   ok('the ball\'s card lays out as a wrapping row',/\.toast\.ball\{display:flex;flex-wrap:wrap;justify-content:center/.test(e("document.documentElement.innerHTML")));
+  // ---- the red line's number is the real cost (Priya: the box said −4, the preview −2 under Soft line) ----
+  {const r=JSON.parse(e(`JSON.stringify((()=>{newRun(1);BOSS=null;run.cond='soft';g.mode='aim';g.frame=0;const q=mkPin(0,LK(),4,newItem('plain'));g.pins=[q];NCACHE=null;const a=redCost([q]);run.cond=null;NCACHE=null;g.pins=[mkPin(0,LK(),4,newItem('plain'))];const b=redCost(g.pins);return{soft:a,plain:b};})())`));
+    ok('the red line\'s cost reads half under Soft line, whole without',r.soft===2&&r.plain===4,JSON.stringify(r));}
   ok('no page errors (jsdom)',true);
   // ---- the drop: where the held pin's foot meets a pin's foot ----
   const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');const {DRIVE}=require('./counter-lib.js');

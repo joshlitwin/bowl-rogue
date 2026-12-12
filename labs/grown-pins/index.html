@@ -7332,7 +7332,9 @@ function tipsAim(){if(TIP&&TIP.aim)tipEnd();if(TIPS.off)return;
   {const p=up.find(p=>!rulesOf(p.item).length&&p.v===ADV.CAP);if(p&&moment('cap',{dur:0,line:TIPW.cap,draw:drawTipRings([p])}))return;}
   if(up.some(p=>rulesOf(p.item).length))tipsOnLane();}
 // Josh, 11 December (a clip): "this should not just keep repeating". The ghost slides past the line twice, then it settles: the line steady, the cost resting just past it
-function drawTipRed(o,cm,t){const p=TIP.pin,ly=LINEY(),lane=cm.id==='lane',F=g.pins.filter(q=>!q.down&&!q.broke&&q.k===LK()&&!q.stand),cost=F.length?F.reduce((a,q)=>a+q.v,0):p.v;   // 12 December (Theo): every pin on the red row crosses, so the cost is their worth together
+// 12 December (Priya): the red line's number is what crossing would really cost (Soft line, Foul line, Overtime, a boss), the same number the Next preview shows
+function redCost(F){let P=null;try{P=preview();}catch(e){}if(P&&P.broke.length)return P.broke.reduce((a,q)=>a+Math.max(0,q.cost),0);return F.reduce((a,q)=>a+q.v,0);}
+function drawTipRed(o,cm,t){const p=TIP.pin,ly=LINEY(),lane=cm.id==='lane',F=g.pins.filter(q=>!q.down&&!q.broke&&q.k===LK()&&!q.stand),cost=F.length?redCost(F):p.v;   // 12 December (Theo): every pin on the red row crosses, so the cost is their worth together
   if(t>=3.2){const q=cm.proj(p.x,ly);tipTxt('-'+cost,q.X+(q.X<90?-1:1)*(lane?16:12),q.Y-(lane?2:1),'#ff6a52','#5a0e06',lane?2:1);return;}
   const u=(t%1.6)/1.6;
   if(Math.floor(t*5)%2===0)for(let x=G.L;x<=G.R;x+=6){const a=cm.proj(x,ly),b=cm.proj(Math.min(G.R,x+4),ly);plotLine(c,Math.round(a.X),Math.round(a.Y)-1,Math.round(b.X),Math.round(b.Y)-1,'#ff6a52');plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,'#ff6a52');}
@@ -7847,7 +7849,7 @@ const GS=[
   {id:'strike',at:()=>gStep()&&gX()&&g.step.pins.some(p=>p.fresh),el:()=>gPins(g.step.pins),hold:.6,say:GUIDEW.strike,done:'next',tip:['strike']},
   {id:'advance',at:()=>gStep()&&!gX()&&g.step.pins.some(p=>!p.fresh&&p.vs),el:()=>gPins(g.step.pins.filter(p=>!p.fresh)),hold:.6,say:GUIDEW.advance,done:'next',tip:['advance']},
   // at aim: the red line, then the other two handles (balls 2 and 3), and a strike told if none has come by ball 5
-  {id:'redline',at:()=>gLane()&&!PEEK&&redPins().length>0,el:()=>redPins().map(pinSpot),say:()=>{const R=redPins(),c=R.reduce((a,p)=>a+p.v,0);return (R.length>1?GUIDEW.redline2:GUIDEW.redline).replace(/\.$/,': −'+c+'.');},done:'next',tip:['redline']},
+  {id:'redline',at:()=>gLane()&&!PEEK&&redPins().length>0,el:()=>redPins().map(pinSpot),say:()=>{const R=redPins(),c=redCost(R);return (R.length>1?GUIDEW.redline2:GUIDEW.redline).replace(/\.$/,': −'+c+'.');},done:'next',tip:['redline']},
   {id:'start',req:['bend'],at:()=>gLane()&&!PEEK&&ballNo()>=3,el:()=>HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,HPOS.ball.r+8),say:GUIDEW.start,on:()=>{GD.v0=g.sx;},
     hand:()=>{const r=HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,1,1);return r&&[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.1,r.t]];},done:()=>Math.abs(g.sx-GD.v0)>4||g.mode!=='aim'||g.ready},
   // 12 December, afternoon (all five): no gold pin means the line hits nothing; said the first time it happens
