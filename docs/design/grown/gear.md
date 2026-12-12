@@ -57,3 +57,11 @@ The new pieces go last on the progress track. `node tools/grown-lab-test.js` che
 ## Tests
 - `node tools/grown-lab-test.js`: all passing, with the new checks.
 - `node tools/grown-guide-test.js` fails at 360x600 both before and after the cabinet (4 failures on the pre-cabinet commit, 1 after; different steps each run), so it is flaky there, not broken by this change. At 390x700 it passes.
+
+## 21:03: no balls, one gear a level
+Josh: "Maybe we get rid of other balls, and then shops have one piece of gear for every three game set and once you buy it, it's sold out until the next three game set."
+- **No balls in the shop.** You throw the house ball all run. `?balls=1` brings the ball rail back. A save holding a bought ball gets its price back on load; a Seed ball becomes the Seed bag.
+- **The Seed ball's rule is now gear: Seed bag** $7, "Pins the ball hits come back worth 2." It was the one ball that changed games in the bots, so it stays as gear. (A sack of seed with a sprout, in the cabinet.)
+- **One piece of gear a level.** It is drawn at the level's first shop and stays in the cabinet through that level's shops; Reroll leaves it alone. Buy it and the cabinet stands empty with "Sold out" under it until the next level (after the boss). An unbought piece is replaced at the next level.
+- With no balls, the cabinet stands in the middle of the counter front; a won claw pin's prize platform stays on the left.
+- `node tools/grown-lab-test.js` checks no balls, the one-a-level gear (same piece next shop and after a reroll, sold out once bought, new after the boss) and the save refund.

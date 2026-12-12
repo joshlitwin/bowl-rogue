@@ -13,7 +13,7 @@ function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)
   return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('');}
 // a rack with pairs, rares and starters, and a shop whose pins can pair, level and replace
 const RACK=`run.rack[0]={t:'runner',lv:2,gain:0,pw:[],t2:'fuse',lv2:1};run.rack[4]={t:'huddle',lv:1,gain:0,pw:[],t2:'bomb',lv2:2};run.rack[7]={t:'tall',lv:1,gain:0,pw:[],t2:'lantern',lv2:1};
-  run.rack[2]=newItem('glass');run.rack[5]=newItem('quick');run.rack[9]=newItem('breakaway');run.rack[3]=newItem('bench');run.cash=24;run.game=1;run.hook='big';run.ball='big';applyKit();rollOffers();
+  run.rack[2]=newItem('glass');run.rack[5]=newItem('quick');run.rack[9]=newItem('breakaway');run.rack[3]=newItem('bench');run.cash=24;run.game=1;applyKit();rollOffers();
   run.pinOffers=[['shield',4],['echo',6],['runner',6],['lantern',5],['forfeit',7]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();`;
 const SHOP=RACK+`$('shop').hidden=true;showShop();`;
 const LANE=RACK+`$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();g.toastT=0;g.toast=null;BOSS=null;run.cond=null;`;
@@ -38,6 +38,8 @@ const S={
   'cab-punch':{js:SHOP+`run.gearOffer={kind:'gear',t:'punch',name:GEAR.punch.name,text:GEAR.punch.text,cost:GEAR.punch.cost,bought:false};run.gear.night=1;showShop();`},
   'card-uncommon':{js:SHOP,press:['pin',1],tap:1},   // Echo's card: the Uncommon badge reads (11 December, 19:56)
   'win-jar':{js:GROWN+`run.gear.jar=1;run.cash=23;run.target=10;`+ROLL+`g.endWait=0;endGame();`,wait:3500},   // Tip jar: $23 held pays +$4 on the win card
+  'cab-seedb':{js:SHOP+`run.gearOffer={kind:'gear',t:'seedb',name:GEAR.seedb.name,text:GEAR.seedb.text,cost:GEAR.seedb.cost,bought:false};showShop();`},
+  'cab-sold':{js:SHOP+`run.gearOffer.bought=true;run.gear[run.gearOffer.t]=true;showShop();`},
   'shop-seedball':{js:RACK+`run.ballStock=['seedb','small'];$('shop').hidden=true;showShop();run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:false}));showShop();`},
   'claw-case':{js:CLAW,wait:1600},
   'claw-place':{js:CLAW+`setTimeout(()=>{const C=run.claw;C.took={kind:'pin',t:'lantern',lv:2};C.seenFall=true;clawGot(false);clawPlace(7);},1500);`,wait:2000},   // Lantern L2 picked over Tall + Lantern: ↑L3
