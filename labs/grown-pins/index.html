@@ -1200,6 +1200,7 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shop .ncol{position:absolute;display:flex;justify-content:center;pointer-events:none}
 #shop .ntag{display:block;max-width:100%;height:18px;padding:0 5px;border-radius:3px;background:var(--ntag);color:var(--ntag-ink);box-shadow:inset 0 0 0 1px var(--ntag-edge),0 2px 0 rgba(0,0,0,.35);font:400 13px/18px var(--display);white-space:nowrap;overflow:hidden}   /* a long name (Landslide, Runaway) shrinks to fit its column (fitTags), never an ellipsis */
 #shop span.gor{position:absolute;display:block;width:20px;height:14px;text-align:center;font:500 12px/14px var(--num);color:#2a160e;background:#f3e2b8;border-radius:7px;box-shadow:0 0 0 1px #2a160e;pointer-events:none;z-index:12;opacity:1;visibility:visible}
+body.coaching #shop .rsell{display:none}   /* 12 December (Priya, Rio): no Sell inside the guide's lit spot while it runs */
 #shop .ntag.brk{outline:2px dashed var(--ntag-ink);outline-offset:-4px}   /* a breaking pin (?breaking=): plain again after the number on its tag */
 #shop .ntag.r-u{box-shadow:inset 0 0 0 2px #4cc4f0,0 2px 0 rgba(0,0,0,.35)}
 #shop .ntag.r-r{box-shadow:inset 0 0 0 2px #ffd866,0 2px 0 rgba(0,0,0,.35)}
@@ -1451,7 +1452,8 @@ const BOSSES={
   steep:{name:'Steep toll',steep:3,kills:'hold'},          // a break-through costs three times its value: holding pins at the line
   single:{name:'Single count',single:true,kills:'bonus'},  // pins score only their own value: Echo, Ringer, Rent, Crowd, Kingpin… add nothing
   shuffle:{name:'Shuffle',shuffle:true,kills:'place'},     // after each ball the standing pins swap places: plans built on where a pin stands
-  side:{name:'One side',sideBoss:true,kills:'line'}        // the approach is closed on one side, a different side each game: one strike line
+  side:{name:'One side',sideBoss:true,kills:'line'},        // the approach is closed on one side, a different side each game: one strike line
+  bare:{name:'Bare rack',bare:true,kills:'return'}   // Josh, 12 December, 13:23: a boss that bites the seedbed (Landslide harvests): fallen pins come back worth 1, whatever would raise them
 };
 // bosses are drawn each run, so no plan is safe every time: level 1 from the milder four, then three of the rest, no repeats (Sweep bar never in level 1)
 const BOSSL1=['tentacle','quota','fine','side'];   // 12 December (Josh's pick): every level-1 boss bites a plain rack; Flat rate, Cold lane and Low ceiling did nothing to one (Sol)   // the milder ones, for level 1
@@ -1463,7 +1465,8 @@ const CONDS={
   late:{name:'Late harvest',rule:'From frame 6 on, pins worth 16 or more count twice.',ic:['..yyyy...','.yyy.....','yyy......','yyy......','yyy......','yyy......','.yyy.....','..yyyy...','.........']},
   soft:{name:'Soft line',rule:'A pin that crosses the red line costs half its value.',ic:['....w....','....w....','..w.w.w..','...www...','....w....','.........','rr.rr.rr.','.........','.........']},
   warm:{name:'Warm start',rule:'First three frames: pins that double get Growth +1 (2 → 3).',ic:['....r....','...rr....','...roo...','..rooor..','..royor..','.royyyor.','.royyyor.','..ryyyr..','...rrr...']}};
-const CONDK=Object.keys(CONDS),condIcons={};
+const WARMON=(()=>{try{return new URLSearchParams(location.search).get('warm')==='on';}catch(e){return false;}})();
+const CONDK=Object.keys(CONDS).filter(k=>k!=='warm'||WARMON),condIcons={};   // Josh, 12 December, 13:23: Warm start dropped (?warm=on brings it back); its rules stay so a saved run still loads
 function condIcon(k){return condIcons[k]||(condIcons[k]=sprite(CONDS[k].ic,{y:'#ffd866',g:'#5ac85a',w:'#fff8e8',r:'#e8452e',o:'#ff9a3a'}).toDataURL());}
 const condImg=(k,cls)=>`<img class="gl cond${cls?' '+cls:''}" src="${condIcon(k)}" alt="">`;
 function condFor(n){if(!run||n<=0||n%3===2||n>=TARGETS.length)return null;run.conds=run.conds||{};if(!(n in run.conds)){const prev=run.conds[n-1],pool=CONDK.filter(k=>k!==prev);run.conds[n]=pool[Math.floor(rng()*pool.length)];}return run.conds[n];}
@@ -1656,7 +1659,7 @@ const famCap=(p,t,ctx)=>{let c=ctx&&ctx.tall&&ctx.tall.has(p)?Math.max(128,t.cap
   if(isT(p.item,'sleeper'))c=Math.max(c,[32,64,128][lvOf(p.item,'sleeper')-1]);   // Sleeper: up to 32, 64, 128
   if(ctx&&ctx.prize)c+=ctx.prize;   // Prize fund: 8 past the limit for every $5 you have
   if(neverAdv(p,ctx))c=ADV.CAP;
-  if(BOSS&&BOSS.ceil&&!(ctx&&ctx.noCeil))c=Math.min(c,BOSS.ceil);   // Low ceiling: no pin grows past 16
+  if(BOSS&&BOSS.ceil&&!(ctx&&ctx.noCeil))c=Math.min(c,ceilOf());   // Low ceiling: no pin grows past 16
   return isT(p.item,'dwood')?Math.max(c,Math.min(128,p.v)):c;};   // a Deadwood pin fed past its limit keeps what it was fed
 // one of each (text audit, 5 December): of the pins of one kind that would count, the one that adds most; a tie goes to the higher level
 const bestOf=a=>a.reduce((b,o)=>!b||o.n>b.n||o.n===b.n&&LVL(o.src.item)>LVL(b.src.item)?o:b,null);
@@ -1686,6 +1689,8 @@ const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=gxOf(p);if(!t.fixed&&cond()
   if(BCUT&&ADV.GROW!=='add'){const c0=BOSS&&BOSS.ceil?famCap(p,t,Object.assign({},ctx,{noCeil:1})):c,v0=p.v>=c0?p.v:Math.min(c0,p.v*x0);if(v0>v)BCUT.add(p.item);}   // 12 December (Sol): what the boss held back, for its note on the ball
   return v;};
 let BCUT=null;
+// Low ceiling: no pin grows past 16, or 32 from level 4 on (Josh, 12 December, 13:23: it beat every plan but one at level 4)
+const ceilOf=()=>BOSS&&BOSS.ceil?(typeof run!=='undefined'&&run&&lvOfGame(run.game)>=3?32:BOSS.ceil):Infinity;
 // whether a standing Lantern pin reaches p (p grows 1 faster; more Lanterns add reach, not growth)
 const RBQ=(()=>{try{return new URLSearchParams(location.search).get('rb')==='on';}catch(e){return false;}})();
 const KSPOT=(()=>{try{return new URLSearchParams(location.search).get('kingpin')==='spot';}catch(e){return false;}})();
@@ -1811,6 +1816,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     if(pass>w)w=Math.min(TUNE.retPass,pass+(p.item.leg||0));
     if(strike&&STRKD&&ctx.sseed)w=Math.min(TUNE.retPass,w*ctx.sseed);   // ?strike=double: the whole rack grows once as it comes back (twice on Strike night)
     p.v=w;p.rb=w>1;}
+  let bared=0;if(BOSS&&BOSS.bare)for(const p of fresh){if(p.v>1)bared++;p.v=1;p.rb=false;}   // Bare rack
   {const all=kept.concat(fresh);for(const p of all)if(isT(p.item,'mirror')){const b=all.reduce((a,q)=>!isT(q.item,'mirror')&&famReach(p,q,'mirror')?Math.max(a,q.v):a,0);if(b>p.v){p.v=b;p.mirrored=1;}}}   // Mirror: after the ball it matches the best pin next to it, if that is more (other Mirrors don't count)
   // crossing the red line costs the pin's worth. Runaway gains it (twice, three times) up to 32 (48, 64); Fuse and Rent cross free; Short line: half
   const costs=broke.map(p=>{if(isT(p.item,'runaway')){const l=lvOf(p.item,'runaway');return -Math.min(16+16*l,p.v*l);}
@@ -1821,12 +1827,12 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   {let tl=ctx.toll===true?Infinity:(ctx.toll|0);while(tl>0){const i=costs.indexOf(Math.max(0,...costs));if(i<0||!(costs[i]>0))break;costs[i]=0;tl--;tollUsed++;}}   // Deep net: three a game, the dearest first
   if(gear.net&&!ctx.netUsed&&broke.length){const i=costs.indexOf(Math.max(...costs));if(costs[i]>0){costs[i]=0;netUsed=true;}}
   const bcut=BCUT?BCUT.size:0;BCUT=null;
-  return{pins:kept.concat(fresh),kept,fresh,broke,swept,bcut,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
+  return{pins:kept.concat(fresh),kept,fresh,broke,swept,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
 // what one ball is worth (Grown pins: no Mult): the worth of the pins it knocks down, plus what pins add. One of each pin counts on a ball (bestOf)
 const MISSFIRST=(()=>{try{return new URLSearchParams(location.search).get('miss')==='first';}catch(e){return false;}})();
 // Misses (Josh's pick, 12 December: "Again this is a try it"): a ball that knocks nothing down advances the board two rows (it still grows once). ?miss=grow keeps
 // 11 December's one row (saved in advten-miss; ?miss=two goes back).
-const MISS2=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('miss');if(v==='grow'||v==='two')LSX.setItem('advten-miss',v);else if(v!=='first')v=LSX.getItem('advten-miss');}catch(e){}return v!=='grow'&&v!=='first';})();
+const MISS2=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('miss');if(v==='grow'||v==='two')LSX.setItem('advten-miss',v);else if(v!=='first')v=LSX.getItem('advten-miss');}catch(e){}return v==='two';})();   // Josh, 12 December, 13:23: back to one row (?miss=two keeps the two-row try)
 const STRKD=(()=>{try{const v=new URLSearchParams(location.search).get('strike');return v!=='seed'&&v!=='twice';}catch(e){return true;}})();   // default since 11 December 08:20 (Josh: "maybe the compromise is worth twice their base value"); ?strike=seed brings back plain worth 2   // ?strike=double (Josh, 11 December: "should a strike actually double all pins, not just come back at 2?"): after a strike every returning pin comes back at twice what it would (a plain pin 2, Head start 8, Huddle 4), up to 16
 const STRK2=(()=>{try{return new URLSearchParams(location.search).get('strike')==='twice';}catch(e){return false;}})();   // ?strike=twice: a strike counts every pin twice and pins come back worth 1 (the default: a strike seeds the board)
 const DBLN={'Echo':'echo','Ringer':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield'};   // Doubles: the notes it can repeat, by the pin they name
@@ -2776,9 +2782,10 @@ const BOSSUI={short:{rule:'The red line is one row closer to the pins. A pin tha
   quota:{rule:'A ball scores only if it knocks down 3 or more pins.',hard:'one-pin balls'},flat:{rule:'Growth above 2 counts 1 less: Growth 3 is 2, Growth 5 is 4.',hard:'fast growers'},
   cold:{rule:'No pin’s Growth goes above 2.',hard:'high Growth'},
   fine:{rule:'A ball that knocks nothing down costs a tenth of the target.',hard:'gutter balls'},pick:{rule:'After each frame, your most valuable standing pin loses half its value.',hard:'one big pin'},
-  early:{rule:'The game ends after frame 8.',hard:'slow plans'},ceil:{rule:'No pin grows past 16.',hard:'big pins'},
+  early:{rule:'The game ends after frame 8.',hard:'slow plans'},ceil:{get rule(){return 'No pin grows past '+(typeof run!=='undefined'&&run&&lvOfGame(run.game)>=3?32:16)+'.';},hard:'big pins'},
   steep:{rule:'A pin that crosses the red line costs 3 times its value.',hard:'letting pins cross'},single:{rule:'Only fallen pins’ own values score. Nothing adds points.',hard:'extra points'},
-  shuffle:{rule:'After each frame, the standing pins swap places.',hard:'placement'},side:{rule:'One side of the approach is closed.',hard:'one throwing line'}};
+  shuffle:{rule:'After each frame, the standing pins swap places.',hard:'placement'},side:{rule:'One side of the approach is closed.',hard:'one throwing line'},
+  bare:{rule:'Pins that fall come back worth 1, whatever would raise them.',hard:'pins that come back worth more'}};
 // the rule with the kind of plan the boss is hard on, for the boss's card (shop, intro)
 const bossRule=k=>`${BOSSUI[k].rule}${BOSSUI[k].hard?` <i class="hard">Hard on ${BOSSUI[k].hard}.</i>`:''}`;
 const GLYC={};
@@ -2920,6 +2927,7 @@ cold:[".BB...BB.","BbBBBBBbB","BWWWWWWWB","BBKWWWKBB",".WWWKWWW.",".WKRRRKW.",".
 const TEAM={short:'The Gators',sweep:'The Rams',bolted:'The Bulldogs',tentacle:'The Krakens',quota:'The Wolves',flat:'The Sharks',cold:'The Polar Bears'};
 // the eight new teams (3 December, evening), drawn by hand in the same felt patch rule
 Object.assign(CR_BIG,{
+bare:["................",".....K....K.....","..CCC.K..K.CCC..",".CcccCK..KCcccC.","CccOccC..CccOccC","CcOOcccKKcccOOcC","CccccKWKKWKccccC",".CcccKKKKKKcccC.","..CCcKKKKKKcCC..","....CcKKKKcC....",".....CKKKKC.....","......KKKK......",".......KK.......","................","................","................"],
 fine:[
 "................",
 ".....KKKKK......",
@@ -3056,9 +3064,9 @@ side:[
 "................",
 "................",
 "................"]});
-Object.assign(CR_SMALL,{fine:["...KKK...", "..KVVVK..", "..KWKVVK.", "iiKKVVVK.", ".TTKVvVVK", "...KVvvVK", "....KvvKK", ".....KKK.", "........."],pick:[".T.....T.", "TtTTTTTtT", ".TtttttT.", "KKKKtKKKK", "KWKKiKKWK", ".TttittT.", "..TWKWT..", "...TWT...", "........."],early:[".D.....D.", "DdDDDDDdD", "DWWWdWWWD", "WyKWdWKyW", "DWWWoWWWD", ".DddodddD", ".DcdcdcD.", "..DDDDD..", "........."],ceil:["...V.V...", "V..VVV..V", "VV.rvr.VV", "VvVvKvVvV", "VvvvWvvvV", "VvVvvvVvV", "V..VvV..V", "....V....", "........."],steep:["...KKKK..", ".KKWWWWK.", "KyKWWWWWK", "yyyKWWWWK", "KYK.KWWWK", ".K..KDDDK", "...KDDdDK", "...KKKKKK", "........."],single:["....h....", "...hKh...", ".h.ZZZ.h.", "hZZYZYZZh", ".ZYZYZYZ.", "hZZYZYZZh", ".h.ZZZ.h.", "....h....", "........."],shuffle:["D.......D", "DdD...DdD", "DWdDDDdWD", ".DKdddKdD", "DWdddddWD", ".DWWWWWD.", "..DWKWD..", "...DWD...", "........."],side:["RR.....RR", "RrR...RrR", ".RR.K.RR.", "..RRRRR..", ".RrWrWrR.", ".RrKKKrR.", "R.RRRRR.R", ".R.....R.", "........."]});
-const CR_RIM=Object.assign({},CR_RIM_0,{"fine": "u", "pick": "r", "early": "c", "ceil": "o", "steep": "g", "single": "y", "shuffle": "b", "side": "n"});
-Object.assign(TEAM,{"fine": "The Crows", "pick": "The Raccoons", "early": "The Owls", "ceil": "The Bats", "steep": "The Eagles", "single": "The Turtles", "shuffle": "The Foxes", "side": "The Crabs"});
+Object.assign(CR_SMALL,{bare:[".K.....K.","CCK...KCC","CcCK.KCcC","CcOKWKOcC","CcccKcccC",".CccKccC.","..CCKCC..","....K....","........."],fine:["...KKK...", "..KVVVK..", "..KWKVVK.", "iiKKVVVK.", ".TTKVvVVK", "...KVvvVK", "....KvvKK", ".....KKK.", "........."],pick:[".T.....T.", "TtTTTTTtT", ".TtttttT.", "KKKKtKKKK", "KWKKiKKWK", ".TttittT.", "..TWKWT..", "...TWT...", "........."],early:[".D.....D.", "DdDDDDDdD", "DWWWdWWWD", "WyKWdWKyW", "DWWWoWWWD", ".DddodddD", ".DcdcdcD.", "..DDDDD..", "........."],ceil:["...V.V...", "V..VVV..V", "VV.rvr.VV", "VvVvKvVvV", "VvvvWvvvV", "VvVvvvVvV", "V..VvV..V", "....V....", "........."],steep:["...KKKK..", ".KKWWWWK.", "KyKWWWWWK", "yyyKWWWWK", "KYK.KWWWK", ".K..KDDDK", "...KDDdDK", "...KKKKKK", "........."],single:["....h....", "...hKh...", ".h.ZZZ.h.", "hZZYZYZZh", ".ZYZYZYZ.", "hZZYZYZZh", ".h.ZZZ.h.", "....h....", "........."],shuffle:["D.......D", "DdD...DdD", "DWdDDDdWD", ".DKdddKdD", "DWdddddWD", ".DWWWWWD.", "..DWKWD..", "...DWD...", "........."],side:["RR.....RR", "RrR...RrR", ".RR.K.RR.", "..RRRRR..", ".RrWrWrR.", ".RrKKKrR.", "R.RRRRR.R", ".R.....R.", "........."]});
+const CR_RIM=Object.assign({},CR_RIM_0,{"bare": "y","fine": "u", "pick": "r", "early": "c", "ceil": "o", "steep": "g", "single": "y", "shuffle": "b", "side": "n"});
+Object.assign(TEAM,{"bare": "The Moths","fine": "The Crows", "pick": "The Raccoons", "early": "The Owls", "ceil": "The Bats", "steep": "The Eagles", "single": "The Turtles", "shuffle": "The Foxes", "side": "The Crabs"});
 function crGrid(rows){const c=mk(rows[0].length,rows.length),q=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(CRPAL[ch]){q.fillStyle=CRPAL[ch];q.fillRect(x,y,1,1);}}));return c;}
 // die-cut felt edge: every clear pixel touching the creature (8 ways) becomes the edge
 function crRim(rows,rim){const N=rows.length+2,g=[...Array(N)].map((_,y)=>[...Array(N)].map((_,x)=>(rows[y-1]||'')[x-1]||'.')),o=g.map(r=>r.slice());
@@ -3564,7 +3572,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   let fellB=fell,leftB=left;if(!fell.length&&g.sim&&g.sim.ball&&g.sim.ball.gutter){const gp=left.filter(p=>isT(p.item,'gutter')&&(g.gutN||0)<=TUNE.gutterN||isT(p.item,'edge'));if(gp.length){gp.forEach(p=>{p.gfall=1;p.down=true;});fellB=gp;leftB=left.filter(p=>!p.gfall);}}   // Gutter harvest (4 December): a gutter ball fells every Gutter pin; they come back at the back
   const post0=BOSS&&BOSS.tent&&BOSS.posts&&BOSS.posts[0]?Object.assign({},BOSS.posts[0]):null;   // where the tentacle stood, so its advance can be drawn
   let sofar=total()+r.score,last=g.frame>=ballsLeftMax()-1||sofar>=run.target&&run.target>0,bctx=last?null:Object.assign(ruleCtx(r.strike),{burnt0}),st=last?null:advance(leftB,fellB,null,g.frame+1,bctx);if(st&&st.respot){g.respotUsed=(g.respotUsed||0)+1;r.notes.push('Re-spot');}if(st&&st.fed)r.notes.push('Deadwood +'+st.fed);if(st&&st.raked)r.notes.push('Rake');if(!fellB.some(p=>!p.gfall))g.misses=(g.misses||0)+1;if(st&&st.heldMiss)g.heldM=(g.heldM||0)+1;if(bctx&&bctx.brake){g.brakeUsed=true;r.notes.push('Brake');}g.brake=false;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}if(st&&st.homeUsed){g.homeUsed=true;r.notes.push('Home rack');}if(st&&st.tollUsed){g.tollUsed=(g.tollUsed||0)+st.tollUsed;r.notes.push('Deep net');}if(bctx&&bctx.seed&&r.strike){g.seedUsed=(g.seedUsed||0)+1;r.notes.push('Seed');}
-  if(st)famBroke(st,r);if(st&&st.picked)r.notes.push('Pickpocket: '+(PINS[st.picked.item.t]||{name:'pin'}).name.replace(/ pin$/,'')+' '+st.picked.v+' to '+st.picked.to);if(st&&st.shuffled)r.notes.push('Shuffle');if(st&&st.bcut)r.notes.push((BOSS.ceil?'Low ceiling':BOSS.cold?'Cold lane':'Flat rate')+': '+plural(st.bcut,'pin')+' held back');if(st&&st.pulled)r.notes.push('Pull back');
+  if(st)famBroke(st,r);if(st&&st.picked)r.notes.push('Pickpocket: '+(PINS[st.picked.item.t]||{name:'pin'}).name.replace(/ pin$/,'')+' '+st.picked.v+' to '+st.picked.to);if(st&&st.shuffled)r.notes.push('Shuffle');if(st&&st.bared)r.notes.push('Bare rack: '+plural(st.bared,'pin')+' back at 1');if(st&&st.bcut)r.notes.push((BOSS.ceil?'Low ceiling':BOSS.cold?'Cold lane':'Flat rate')+': '+plural(st.bcut,'pin')+' held back');if(st&&st.pulled)r.notes.push('Pull back');
   const cost=st?st.cost:0,net=r.score-cost;
   if(!last&&run.target>0&&total()+net>=run.target)last=true;   // a Runaway crossing the line can pay past the target after the advance: the game ends on this ball (Josh, 4 December: 262 of 250 and still a ball to throw)
   {const T=runTot();T.pts+=net;T.pins+=fell.length;T.strikes+=r.strike?1:0;T.best=Math.max(T.best,net);T.balls++;}
@@ -3951,7 +3959,7 @@ $('clawShake').addEventListener('click',()=>{const C=run.claw;if(C&&C.took&&C.pl
 $('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took){clawGrab();return;}if(!C.placed){if(C.sel!=null)clawPut(C.sel);return;}clawDone();});
 
 // ?fcap=rise (12 December, Josh: "open to trying" with the bots first): the $1-a-frame-left bonus stops at $4, $5, $6, $7 by level (today $4 at every level)
-const FCAPRISE=(()=>{try{return new URLSearchParams(location.search).get('fcap')==='rise';}catch(e){return false;}})();
+const FCAPRISE=(()=>{try{return new URLSearchParams(location.search).get('fcap')!=='flat';}catch(e){return true;}})();   // Josh, 12 December, 13:23: adopted (?fcap=flat keeps $4 at every level)
 function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target,final=run.game===TARGETS.length-1;sndEnd(won,final,t);
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
   if(won&&BOSS)progMark('beat',lvlBoss(run.game));
@@ -4656,7 +4664,7 @@ function pairLookSet(v){PAIRLOOK=v==='band'?'band':'split';try{LSX.setItem('advt
   for(const n in THEME){const o=THEME[n];if(o&&o.pins)for(const k in o.pins)if(k.includes('+'))delete o.pins[k];}}   // the plain pin is 'p5' to bigPin, as kindOf says
 const counterBall=k=>{const id='cb'+k;if(PICU[id])return PICU[id];const c=mk(21,21);c.getContext('2d').drawImage(BALLART.get(BALLS[k]?k:'house',10),0,0);return PICU[id]=c.toDataURL();};
 const short=n=>n.replace(' pin','');
-const rich=s=>s.replace(/(\+\d+ (?:more )?Mult|×2 Mult|Growth \+?\d+(?: \(\d+ → \d+\))?|\+\$\d+)/g,m=>'<b>'+m.replace(/^Growth /,'Growth\u00a0')+'</b>');   // (9 December: “Growth 2” keeps its number on the line; the Plain pin's card broke it at 360 px)   // the numbers a rule turns on: a Mult add, a Growth, money
+const rich=s=>s.replace(/(\+\d+ (?:more )?Mult|×2 Mult|Growth \+?\d+(?: \(\d+ → \d+\))?|\+\$\d+)/g,m=>'<b>'+m.replace(/^Growth (\d+)$/,'Grows\u00a0×$1 a frame').replace(/^Growth /,'Growth\u00a0')+'</b>');   // 12 December (Priya): a bare "Growth 4" reads as "Grows ×4 a frame"   // (9 December: “Growth 2” keeps its number on the line; the Plain pin's card broke it at 360 px)   // the numbers a rule turns on: a Mult add, a Growth, money
 function randLayout(not){const ids=Object.keys(LAYOUTS).filter(k=>k!==run.layout&&!(not||[]).includes(k));return ids[Math.floor(rng()*ids.length)];}
 const pickOut=a=>a.splice(Math.floor(rng()*a.length),1)[0];
 // Pin families lab (?pins=new): its run carries run.fam; only then are the new pins sold, and each pin offer draws a tier first (common 60%, uncommon 30%, rare 10%)
@@ -4799,7 +4807,7 @@ function paintInfoArt(root){root.querySelectorAll('canvas.bandcard').forEach(c=>
 // T: loop length (s); still: the moment shown when motion is reduced
 // each loop is one cause and its effect, about 3 s; still: the moment shown when motion is reduced. The art fills the picture box at a whole-pixel scale
 const BOSSPIC={short:{T:3.4,still:2.3},sweep:{T:3.8,still:2.2},bolted:{T:3.2,still:1.3},tentacle:{T:3.2,still:2},quota:{T:3.6,still:1.2},flat:{T:3.4,still:2},cold:{T:3.4,still:2},
-  fine:{T:3.2,still:1.9},pick:{T:3.4,still:2.2},early:{T:3.4,still:2.2},ceil:{T:3.4,still:2.4},steep:{T:3.4,still:2.4},single:{T:3.4,still:2.3},shuffle:{T:3.6,still:1.1},side:{T:3.2,still:1.6}};
+  fine:{T:3.2,still:1.9},pick:{T:3.4,still:2.2},early:{T:3.4,still:2.2},ceil:{T:3.4,still:2.4},steep:{T:3.4,still:2.4},single:{T:3.4,still:2.3},shuffle:{T:3.6,still:1.1},side:{T:3.2,still:1.6},bare:{T:3.4,still:2.4}};
 const PTOP=['..o..','.owo.','.owo.','..o..','.oRo.','owwwo','owwwo','owwwo','.ooo.'],PFELL=['..ooo.oo.','.owwwoRwo','owwwwoRwo','.owwwoRwo','..ooo.oo.'],BTOP=['..ooo..','.orrrro.','orrwrrro','orrrrro','orrrrro','.orrro.','..ooo..'];
 function drawBossPic(cv,k,t){const box=cv.parentElement,bw=box.clientWidth,bh=box.clientHeight,S=Math.max(2,Math.floor(Math.min(bw/84,bh/56))),W=Math.ceil(bw/S),H=Math.ceil(bh/S),q=cv.getContext('2d'),wd=floorPal();
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}Object.assign(cv.style,{width:W*S+'px',height:H*S+'px',left:Math.floor((bw-W*S)/2)+'px',top:Math.floor((bh-H*S)/2)+'px'});
@@ -4839,7 +4847,7 @@ function drawBossPic(cv,k,t){const box=cv.parentElement,bw=box.clientWidth,bh=bo
       if(d!==undefined&&t>=d){fellAt(x-3,y-2,c<0);const red=d1[k1]!==undefined,flash=red?t>.75&&t<1.7:t>2.55;if(flash&&Math.floor(t*6)%2)ring(x,y-1,5,red?'#ff4a32':'#ffd866');continue;}
       pinAt(x,y,1);}
     if(t<1)ballAt(lerp(CX(3)+2,CX(3)+5,a1),lerp(H+5,-6,a1));if(t>1.8&&t<2.7)ballAt(C,lerp(H+5,-6,a2));}
-  else if(k==='fine'||k==='pick'||k==='early'||k==='ceil'||k==='steep'||k==='single'||k==='shuffle'||k==='side'||k==='flat'||k==='cold'){
+  else if(k==='fine'||k==='pick'||k==='early'||k==='ceil'||k==='steep'||k==='single'||k==='shuffle'||k==='side'||k==='flat'||k==='cold'||k==='bare'){
     const DG={'0':['yyy','y.y','y.y','y.y','yyy'],'1':['.y.','yy.','.y.','.y.','yyy'],'2':['yyy','..y','yyy','y..','yyy'],'3':['yyy','..y','.yy','..y','yyy'],'4':['y.y','y.y','yyy','..y','..y'],'5':['yyy','y..','yyy','..y','yyy'],'6':['yyy','y..','yyy','y.y','yyy'],'7':['yyy','..y','..y','.y.','.y.'],'8':['yyy','y.y','yyy','y.y','yyy'],'9':['yyy','y.y','yyy','..y','yyy'],
       '-':['...','...','yyy','...','...'],'+':['...','.y.','yyy','.y.','...'],'x':['...','y.y','.y.','y.y','...']};
     const txt=(str,x,y,col)=>{[...str].forEach((ch,i)=>{const g=DG[ch];if(g)q.drawImage(spr(g,{y:col}),Math.round(x)+i*4,Math.round(y));});},tw=str=>str.length*4-1;
@@ -4859,6 +4867,11 @@ function drawBossPic(cv,k,t){const box=cv.parentElement,bw=box.clientWidth,bh=bo
       const v=['4','8','16','16'][fr],x=CX(0),y=RY(1)-15;R(x-tw(v)/2-2,y-2,tw(v)+4,9,'#120a06');txt(v,x-tw(v)/2,y,'#ffd866');
       if(t>1.9){const cy=Math.round(lerp(-2,y-5,ease(seg(1.9,2.2))));for(let x2=C-D;x2<C+D;x2++)R(x2,cy,1,2,((x2>>2)&1)?'#ff4a32':'#9c2218');}
       if(t>2.5){const w='32',x2=x+9,y2=y;R(x2-2,y2-2,tw(w)+4,9,'#120a06');txt(w,x2,y2,'#ff8a6a');const u=ease(seg(2.6,2.9));for(let i=0;i<Math.round((tw(w)+2)*u);i++)R(x2-1+i,y2+3-Math.round(i*.5),2,1,'#ff4a32');}}
+    else if(k==='bare'){   // a strike: every pin falls; they come back at the back as 2s, and each 2 drops to a 1
+      const back=[[-3,0],[-1,0],[1,0],[3,0]];for(const [c,r] of rack){const d=.45+(3-r)*.08+Math.abs(c)*.02;if(t<1.3){if(t>=d)fellAt(CX(c)-3,RY(r)-2,c<0);else pinAt(CX(c),RY(r),1);}}
+      if(t<1.1)ballAt(C-1,lerp(H+5,-6,seg(.1,1.1)));
+      if(t>1.4){const a=ease(seg(1.4,1.8));for(const [c,r] of back){const x=CX(c),y=RY(r);pinAt(x,y,a);const v=t>2.2?'1':'2';R(x-3,y-17,7,8,'#120a06');txt(v,x-1,y-16,t>2.2?'#f3e2b8':'#ffd866');}
+        if(t>1.9&&t<2.4&&Math.floor(t*8)%2)for(const [c,r] of back)ring(CX(c),RY(r)-3,5,'#ff4a32');}}
     else if(k==='flat'||k==='cold'){   // Grown pins: a fast grower (Glass, Growth 3) worth 4 is about to grow to 12; Flat rate takes 1 off its Growth (8), Cold lane holds it at x2 (8); frost creeps down for Cold lane
       if(k==='cold'){const fr=ease(seg(.2,1.6)),fy=Math.round(lerp(4,LY,fr));for(let y=5;y<fy;y+=2)for(let x=C-D+((y>>1)&3);x<C+D;x+=5)R(x,y,1,1,'#bfe6ff');}
       const gl=[0,1],adv=ease(seg(2.3,2.7));for(const [c,r] of rack){const me=c===gl[0]&&r===gl[1];pinAt(CX(c),RY(r)+(r<3?adv*9:0),r===3?1-adv:1,me?(k==='cold'&&t>1.2?'#6ab8f0':'#2a7ac0'):null,me?'#bfe6ff':null);}
@@ -5288,7 +5301,7 @@ function down(e){const el=e.target.closest('.pc');if(!el||!SH.contains(el))retur
   D={el,k,i,ringK:el.dataset.ring||null,ringJ:el.dataset.j!=null?+el.dataset.j:-1,x0:e.clientX-OX,y0:e.clientY-OY,px:e.clientX-OX,py:e.clientY-OY,pid:e.pointerId,on:false,tgt:null,changes:0,t0:performance.now()};
   D.sc=2;el.style.setProperty('--rise',-(k==='ring'?2:2)+'px');el.classList.add('press');if(k==='gear')glass(true);
   try{el.setPointerCapture(e.pointerId);}catch(_){}}
-function lift(){const d=D,el=d.el,im=el.querySelector('img');el.classList.remove('press');d.rest=rest(el);
+function lift(){SHOPTIP=null;tipOff();const d=D,el=d.el,im=el.querySelector('img');el.classList.remove('press');d.rest=rest(el);
   const nat=[im.naturalWidth||+im.getAttribute('width'),im.naturalHeight||+im.getAttribute('height')],sc=d.sc;d.w=nat[0]*sc;d.h=nat[1]*sc;
   HELD=document.createElement('img');HELD.id='scHeld';HELD.className='scs';HELD.src=im.src;HELD.width=nat[0];HELD.height=nat[1];HELD.style.width=d.w+'px';HELD.style.height=d.h+'px';HELD.alt='';
   const sw=nat[0]+2,sh=3,fl=FL();HSH=mk(sw,sh);HSH.id='scHsh';HSH.style.width=sw*sc+'px';HSH.style.height=sh*sc+'px';
@@ -6959,14 +6972,15 @@ function aimReach(p){const up=g.pins.filter(q=>!q.down&&!q.gone&&!q.broke),posts
       if(y<=G.EY+2&&(!prev||j===n))pts.push({x,y});}
     prev=q;}
   return{pts};}
-function drawAimBand(o,cm,p){const A=aimReach(p),P=A.pts;AIMHIT=A.at||null;if(P.length<2)return;
+function drawAimBand(o,cm,p){const A=aimReach(p),P=A.pts;AIMHIT=A.at||null;AIMPIN=A.hit&&A.hit.item?A.hit:null;if(P.length<2)return;
   const edge=(sg)=>P.map((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/l,ny=(b.x-a.x)/l;return cm.proj(q.x+nx*RB*sg,q.y+ny*RB*sg);});
   const L=edge(-1),R=edge(1);
   c.save();c.globalAlpha=.16;c.fillStyle=o.dot;c.beginPath();c.moveTo(L[0].X,L[0].Y);for(const q of L)c.lineTo(q.X,q.Y);for(let i=R.length-1;i>=0;i--)c.lineTo(R[i].X,R[i].Y);c.closePath();c.fill();c.restore();
   for(const E of [L,R])for(let i=1;i<E.length;i++){if(i%2)continue;const a=E[i-1],b=E[i];plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,o.dotSh);plotLine(c,Math.round(a.X),Math.round(a.Y),Math.round(b.X),Math.round(b.Y),o.dot);}
   AIMHIT=A.at||null;}
-let AIMHIT=null;   // where the band meets its first pin; its ring is drawn over the pins
-function drawAimHit(o,cm){if(!AIMHIT||AIMOLD||AIMV!=='ring')return;const s=cm.proj(AIMHIT.x,AIMHIT.y),r=Math.max(4,Math.round(Math.abs(cm.proj(AIMHIT.x+RB,AIMHIT.y).X-s.X))),ry=Math.max(2,Math.round(r*(cm.id==='lane'?.4:1)));
+let AIMHIT=null,AIMPIN=null;   // where the band meets its first pin; its ring is drawn over the pins
+function drawAimHit(o,cm){if(!AIMHIT||AIMOLD)return;
+  if(AIMV!=='ring'){if(AIMPIN&&!drag){c.save();{const fy=Math.round(cm.proj(AIMPIN.x,pinY(AIMPIN)).Y)+2;c.beginPath();c.rect(0,0,c.canvas.width,fy);c.clip();}c.filter='drop-shadow(1px 0 0 #ffd866) drop-shadow(-1px 0 0 #ffd866) drop-shadow(0 1px 0 #ffd866) drop-shadow(0 -1px 0 #ffd866)';drawPin(o,cm,AIMPIN);c.restore();}   /* a gold outline (canvas filter: iOS 18+; elsewhere the pin is only redrawn) */return;}   // Josh, 12 December, 13:23: light the first pin the ball will touch (no extra ring)const s=cm.proj(AIMHIT.x,AIMHIT.y),r=Math.max(4,Math.round(Math.abs(cm.proj(AIMHIT.x+RB,AIMHIT.y).X-s.X))),ry=Math.max(2,Math.round(r*(cm.id==='lane'?.4:1)));
   ringPx(c,Math.round(s.X),Math.round(s.Y)+1,r+1,ry+1,o.dotSh);ringPx(c,Math.round(s.X),Math.round(s.Y),r,ry,o.hi);}
 function dots(o,cm,p,dim){let i=0;for(const q of p.pts){if(q.y<G.BACK)break;const s=cm.proj(q.x,q.y),X=Math.round(s.X),Y=Math.round(s.Y);
   if(dim){if(i%2===0)px(c,X,Y,1,1,o.dim);}else{px(c,X,Y+1,1,1,o.dotSh);px(c,X,Y,1,1,o.dot);}i++;}}
@@ -6993,7 +7007,7 @@ function draw(){
 
   const act=drag?drag.which:null,al=k=>act&&act!==k?.35:1;
   let aimPos=null,bendPos=null;
-  if(g.mode==='aim'){if(g.last&&g.last.length>1){c.globalAlpha=.6;for(let i=1;i<g.last.length;i++){const a=cm.proj(g.last[i-1].x,g.last[i-1].y),b=cm.proj(g.last[i].x,g.last[i].y);plotLine(c,a.X,a.Y,b.X,b.Y,o.ink);}c.globalAlpha=1;}AIMHIT=null;const p=makePath(g.sx,g.ex,g.bend);if(AIMOLD)dots(o,cm,p,false);else{dots(o,cm,{pts:p.pts.filter(q=>q.y>=G.EY)},false);drawAimBand(o,cm,p);}
+  if(g.mode==='aim'){if(g.last&&g.last.length>1){c.globalAlpha=.6;for(let i=1;i<g.last.length;i++){const a=cm.proj(g.last[i-1].x,g.last[i-1].y),b=cm.proj(g.last[i].x,g.last[i].y);plotLine(c,a.X,a.Y,b.X,b.Y,o.ink);}c.globalAlpha=1;}AIMHIT=null;AIMPIN=null;const p=makePath(g.sx,g.ex,g.bend);if(AIMOLD)dots(o,cm,p,false);else{dots(o,cm,{pts:p.pts.filter(q=>q.y>=G.EY)},false);drawAimBand(o,cm,p);}
     // aim ring: a mark on the floor in front of the headpin row
     const a=cm.proj(g.ex,G.EY+(lane?24:34)),AX=Math.round(a.X),AY=Math.round(a.Y),rx=lane?9:6,ry=lane?3:6;
     c.globalAlpha=al('aim');if(act==='aim')ringPx(c,AX,AY,rx+3,ry+2,o.hi);
@@ -7329,7 +7343,7 @@ function shopTipPick(){if(!run||!run.pinOffers)return null;const O=run.pinOffers
   return each('sh:replace',v=>v.verb==='Replace pair');}
 function tipsShop(){if(TIPS.off||typeof GD!=='undefined'&&guideOn()||!run||$('shop').hidden||COUNTER.held())return;const v=run.n+':'+run.game;if(SHOPTIPV===v)return;
   const t=shopTipPick();if(!t)return;if(SHOPONE)SHOPTIPV=v;tipMark(t.k);COUNTER.tips(t);}
-$('shop').addEventListener('pointerdown',()=>{FULL=null;SHOPTIP=null;COUNTER.tipOff();},true);
+$('shop').addEventListener('pointerdown',()=>{FULL=null;},true);   // 12 December (Priya): a shop tip stays until a piece is lifted, not until the first tap
 // a power this player has never held carries a dot on its ring in the dish (COUNTER); holding it or opening its card marks it seen
 // ---------- progress from run to run (advten-progress), kept apart from the run save (advten-save) and the tips (advten-tips) ----------
 // A first run sees a small starter shop; pieces open in a fixed order, two pips each. Pips: meeting a boss the first time 1, beating it the first time 1,
@@ -7471,7 +7485,7 @@ const ONEOF={pin:['huddle','crown','crowd','peg','king','echo','encore','ringer'
   MULTPIN=['huddle','peg','sleeper','trophy','pennant','burner','target','landslide','fading'],MULTPOW=['spark','shield','tap'];
 const COACHV={
   // Grown pins (11 December): the walkthrough is off here (COACHGROWN); its lines are kept in growth's words, no Mult and no powers, so nothing on this page teaches them
-  goal:'Score T in B frames to win.',
+  goal:'Score T in B frames to win. Lose a game and the run is over.',
   advance:'Pins left standing advance a row and double.',
   rednum:'This pin crosses the red line next frame. Knock it down, or lose points equal to its value.',
   rednum2:'These pins cross the red line next frame. Knock them down, or lose points equal to their values.',
@@ -7729,7 +7743,7 @@ const GUIDEW={
   track:COACHV.track,
   winnext:'Spend your winnings in the shop.',
   buy:'Drag this pin onto one of yours to buy it.',
-  level:'Drop the same pin on it: it levels up.',
+  level:'Drop the same pin on it: it levels up. L2: TEXT',
   pair:'Drop a different pin on it: it keeps both rules.',
   peek:'Tap your NAME to see what it does.',
   read:'Tap any pin to read it.',
@@ -7798,7 +7812,7 @@ const GS=[
   {id:'undo',req:['buy'],at:()=>gShop()&&!$('shopUndo').disabled,el:()=>elR('shopUndo'),say:GUIDEW.undo,done:'next'},
   {id:'level',req:['buy'],at:()=>gShop()&&gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0)>=0,late:()=>run.rack.some(it=>it.t===GPIN&&lvOf(it,GPIN)>=2),
     el:()=>{const j=gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0);return j<0?null:[COUNTER.at('piece','pin',j),COUNTER.at('spot',gLvTarget(run.pinOffers[j]))];},
-    say:GUIDEW.level,hand:()=>{const j=gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0);return j<0?null:gDrag(j,gLvTarget(run.pinOffers[j]));},done:()=>run.rack.some(it=>it.t===GPIN&&lvOf(it,GPIN)>=2),tip:['sh:level'],read:gRead,src:()=>({k:'pin',i:gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0)})},
+    say:()=>GUIDEW.level.replace('TEXT',pinText(GPIN,2)),hand:()=>{const j=gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0);return j<0?null:gDrag(j,gLvTarget(run.pinOffers[j]));},done:()=>run.rack.some(it=>it.t===GPIN&&lvOf(it,GPIN)>=2),tip:['sh:level'],read:gRead,src:()=>({k:'pin',i:gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0)})},
   {id:'pair',req:['level'],at:()=>gShop()&&gPairOffer()>=0,late:gPaired,
     el:()=>{const j=gPairOffer();return j<0?null:[COUNTER.at('piece','pin',j),COUNTER.at('spot',gPairTarget(run.pinOffers[j]))];},
     say:GUIDEW.pair,hand:()=>{const j=gPairOffer();return j<0?null:gDrag(j,gPairTarget(run.pinOffers[j]));},done:gPaired,tip:['sh:pair'],read:gRead,src:()=>({k:'pin',i:gPairOffer()})},

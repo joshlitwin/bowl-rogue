@@ -6,3 +6,4 @@
 - **Early game**: progress possible and relatively easy in the early rounds (22 Nov). The tutorial's first game stays losable (8 Dec).
 - **Scaling**: he was "cruising" and wants difficulty scaling, Balatro-like limits or steeper targets, balanced carefully (9 Dec); games "were never close" (9 Dec). Expects difficulty levels later where targets scale harder, so a tamer base game is fine (4 Dec).
 - **Picks from the 11 Dec playtest** (12 Dec): boss target ×1.65 at levels 2–3; a level-1 boss pool where every boss bites; deadline bosses earlier (Sweep bar after frame 4–5, Late harvest from 6). Then re-run the boss bot.
+- **Picks of 12 December, 13:23**: Low ceiling at level 4 and on: no pin past 32 (16 before). A boss that bites the seedbed (Landslide harvests): built as Bare rack (fallen pins come back worth 1, whatever would raise them).

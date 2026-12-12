@@ -10,3 +10,4 @@
 - **Progression across runs**: a small starter shop that opens up over runs; pieces open on first boss met, first boss beaten, new level reached, full-run win, plus lifetime totals; records shown on run-over and cover; a visible "unlock everything" setting (24 Nov). Balls and gear stay out of the shop until they open for a new player (8 Dec).
 - **Picks from the 11 Dec playtest** (12 Dec): level 1's cabinet offers two gear and you buy one. "Open to trying" the frames-left cap rising by level ($4, $5, $6, $7) "with a bot testing audience too".
 - **The cabinet glass** (12 December, 12:50): the swing open was "aggressive"; it slides up instead.
+- **Frames-left cap rises by level** ($4, $5, $6, $7), adopted 12 December, 13:23, after Mara's bot check.

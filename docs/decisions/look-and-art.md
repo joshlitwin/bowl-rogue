@@ -8,3 +8,4 @@
 - **Gear art**: Bold objects (3 Dec). **Boss crests**: Varsity felt patch (3 Dec).
 - **Cover**: a high-fidelity pixel-art cover (22 Nov) with only Tutorial, New run and Labs (Labs behind a numpad passcode) (29 Nov).
 - **Style round two** (12 Dec): three variations each of Vector arcade, Art deco and Cel-shaded comic, plus the shop and a second level's alley in each.
+- **Style round two** (12 December, 13:23): no Yes. Maybe: Machine Age Metropolis, Clear Line Album, Midnight Ink Noir, Spray Can Street. No: the three vector looks, Streamline Moderne, Lakeshore Travel Poster. 13:24: "Spray can street is the most interesting to me if we can make the dimensions work. It has a fun zaniness to it. I would look at a playable level mocked up in the style to judge."

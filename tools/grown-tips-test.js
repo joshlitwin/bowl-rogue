@@ -70,8 +70,8 @@ const BAD=/Mult|\bpowers?\b|\bdish\b|\bcop(y|ies)\b/i;
     e("COUNTER.tipOff();shopPlacePin(0,0);tipsShop()");ok('every tip that applies, in turn (11 December): buying makes a pair possible, and the pair tip comes in the same visit',a==='sh:buy'&&e("COUNTER.tip()&&COUNTER.tip().k")==='sh:pair');}
   {e(ONLY('sh:pair')+SHOP('',[['runner',3],['glass',5],['huddle',4],['lantern',5],['bench',3]])+'tipsShop()');const none=!e('COUNTER.tip()');e("shopPlacePin(0,0);COUNTER.render();tipsShop()");
     ok('a visit with no tip at its opening gets one once a verb applies (after a buy)',none&&e("COUNTER.tip()&&COUNTER.tip().k")==='sh:pair');}
-  {e(ONLY('sh:buy')+SHOP('',[['runner',3],['glass',5],['huddle',4],['lantern',5],['bench',3]])+'tipsShop()');const was=shopLine(e);e("$('shop').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");
-    ok('the shop line goes at the first touch, and the tally comes back',!!was&&shopLine(e)===''&&!e("$('scHead').classList.contains('held')"));}
+  {e(ONLY('sh:buy')+SHOP('',[['runner',3],['glass',5],['huddle',4],['lantern',5],['bench',3]])+'tipsShop()');const was=shopLine(e);e("$('shop').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");const stays=shopLine(e)===was;e("COUNTER.tipOff()");
+    ok('the shop line stays through a tap (12 December, Josh: hints that vanish at the first tap), goes when a piece is lifted, and the tally comes back',!!was&&stays&&shopLine(e)===''&&!e("$('scHead').classList.contains('held')"));}
   {e(ONLY()+SHOP(`run.rack[5]=newItem('runner');run.rack[2]=newItem('glass');run.rack[4]={t:'huddle',lv:1,gain:0,pw:[],t2:'bomb',lv2:2};`)+'tipsShop()');ok('with every shop tip seen, none comes',!e('COUNTER.tip()')&&shopLine(e)==='');}
   // ---- Tips again ----
   {e(`$('shop').hidden=true;openBuild();`);const vis=!e("$('rackTips').hidden");e("$('rackTips').click();$('rackTips').click()");
