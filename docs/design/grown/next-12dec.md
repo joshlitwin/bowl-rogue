@@ -14,3 +14,6 @@ Order (merge and push each as it's ready; every "try" gets a URL switch back to 
 8. **Economy**: level 1's cabinet offers two gear, buy one. Bot-test the frames-left cap rising by level ($4/$5/$6/$7) with expert-mara.
 9. **Style round two** (`.claude/agents/style-artist`): three variations each of Vector arcade, Art deco, Cel-shaded comic, plus the shop and a second level's alley in each; add to `labs/style-lookbook/` as a second round.
 10. Then the full playtest round again (all nine agents), and a new summary page with tappable picks.
+
+## Status, 12 December, 13:10
+Items 1-9 built and merged (see `docs/HANDOFF.md`, 12 December). Tutorial re-test: `docs/playtests/2026-12-12-tutorial/`. Bots: `bots-12dec.md` (boss matrix, misses) and Mara's cap report in the re-test reports. Item 10 (the full nine-agent round) not run. Summary with picks: Claude artifact "Temperance Lanes: round of 12 December".
