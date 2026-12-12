@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script type="application/json" id="meta">{"id":"ink","name":"Ink and Watercolour Sketchbook","pitch":"The lane drawn live in a travel sketchbook: quick pen lines that wobble and overshoot, watercolour washes that bleed past them, and every number lettered by hand.","refs":["Ronald Searle","Quentin Blake","Gris","Urban Sketchers reportage drawing"],"risk":"Loose, bleeding washes fight the need to read each pin's type and level at a glance, and hand-drawn charm gets lost if every new pin, boss and alley has to be drawn in code to the same looseness."}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Temperance Lanes style: Ink and Watercolour Sketchbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#e9dfca}
+svg{display:block;width:100vw;height:100vh;height:100dvh}
+text{font-family:'Caveat Brush','Caveat','Segoe Print','Bradley Hand','Comic Relief',cursive}
+.wash{mix-blend-mode:multiply}
+.pop{animation:pop 2.6s ease-out infinite;transform-box:fill-box;transform-origin:30% 80%}
+@keyframes pop{0%{transform:scale(.6) rotate(-8deg);opacity:0}14%{transform:scale(1.08) rotate(2deg);opacity:1}24%,88%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" aria-label="Temperance Lanes lane screen in ink and watercolour sketchbook style"></svg>
+<script>
+const S=document.getElementById('s');
+const INK='#2b211c';
+const hsh=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x);};
+const P=[[0,.60],[.05,.78],[.16,.96],[.27,1],[.39,.9],[.51,.67],[.61,.47],[.68,.41],[.75,.44],[.83,.53],[.9,.55],[.955,.46],[.985,.28],[1,0]];
+function prof(t){let i=0;while(i<P.length-2&&P[i+1][0]<t)i++;const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],u=(t-b[0])/(c[0]-b[0]);
+  const cr=(a,b,c,d)=>.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);return Math.max(0,cr(a[1],b[1],c[1],d[1]));}
+const pts2d=a=>'M'+a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+function pinOutline(h,w){const N=40,R=[],L=[];for(let k=0;k<=N;k++){const t=k/N;R.push([prof(t)*w,-t*h]);L.push([-prof(t)*w,-t*h]);}return pts2d(R.concat(L.reverse()))+'Z';}
+function pinHalf(h,w,from,to){const N=30,R=[];for(let k=0;k<=N;k++){const t=from+(to-from)*k/N;R.push([prof(t)*w,-t*h]);}for(let k=N;k>=0;k--){const t=from+(to-from)*k/N;R.push([prof(t)*w*.15,-t*h]);}return pts2d(R)+'Z';}
+function band(h,w,t0,t1,pad=1.15){const N=8,A=[];for(let k=0;k<=N;k++){const t=t0+(t1-t0)*k/N;A.push([prof(t)*w*pad,-t*h]);}for(let k=N;k>=0;k--){const t=t0+(t1-t0)*k/N;A.push([-prof(t)*w*pad,-t*h]);}return pts2d(A)+'Z';}
+// camera: a steep three-quarter look down the lane, as if sketched from the bowler's shoulder
+const CX=195,Y0=598,W0=150,K=.95,YEND=168;
+const sOf=z=>1/(1+K*z),S1=sOf(1),YH=(YEND-Y0*S1)/(1-S1);
+const prj=(x,z)=>{const s=sOf(z);return [CX+x*W0*s,YH+(Y0-YH)*s,s];};
+const ROWZ=[.3,.46,.62,.78];
+const PINS=[{r:3,c:0,w:1,t:'white'},{r:3,c:1,w:2,t:'glass'},{r:3,c:2,w:1,t:'white'},{r:3,c:3,w:1,t:'white'},
+ {r:2,c:0,w:4,t:'runner'},{r:2,c:2,w:2,t:'white'},{r:1,c:0,w:8,t:'lantern'},{r:1,c:1,w:16,t:'white'},{r:0,c:0,w:32,t:'white'}];
+let o=`<defs>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="5"/><feColorMatrix type="matrix" values="0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .24  0 0 0 -1.5 .86"/></filter>
+<filter id="mottle" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 .62  0 0 0 0 .5  0 0 0 0 .3  0 0 0 -.9 .55"/></filter>
+<filter id="pen" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wash" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="7" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feGaussianBlur in="d" stdDeviation=".9" result="b"/>
+ <feMorphology in="b" operator="erode" radius="1.8" result="e"/>
+ <feComposite in="b" in2="e" operator="out" result="rim"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1" result="g"/>
+ <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.35" result="ga"/>
+ <feComposite in="b" in2="ga" operator="in" result="gran"/>
+ <feMerge><feMergeNode in="gran"/><feMergeNode in="rim"/><feMergeNode in="rim"/></feMerge>
+</filter>
+<filter id="wet" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="21" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feGaussianBlur in="d" stdDeviation="3" result="b"/>
+ <feMorphology in="b" operator="erode" radius="2" result="e"/><feComposite in="b" in2="e" operator="out" result="rim"/>
+ <feMerge><feMergeNode in="b"/><feMergeNode in="rim"/></feMerge>
+</filter>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-50)"><line x1="0" y1="0" x2="0" y2="5" stroke="${INK}" stroke-width=".8" stroke-opacity=".55"/></pattern>
+</defs>`;
+// ---------- the sketchbook page ----------
+o+=`<rect width="390" height="700" fill="#f4ecdb"/><rect width="390" height="700" filter="url(#mottle)" opacity=".35"/><rect width="390" height="700" filter="url(#paper)" opacity=".5"/>`;
+// ---------- alley window at the far end: wet-in-wet dusk ----------
+const WIN={x:58,y:100,w:274,h:58};
+o+=`<g class="wash" filter="url(#wet)"><rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h*.5}" fill="#6a6aa8" opacity=".55"/><rect x="${WIN.x}" y="${WIN.y+WIN.h*.35}" width="${WIN.w}" height="${WIN.h*.4}" fill="#e2788a" opacity=".5"/><rect x="${WIN.x}" y="${WIN.y+WIN.h*.65}" width="${WIN.w}" height="${WIN.h*.35}" fill="#f4b060" opacity=".6"/><circle cx="262" cy="${WIN.y+WIN.h*.68}" r="11" fill="#f7c24a" opacity=".8"/></g>`;
+o+=`<g filter="url(#pen)" fill="none" stroke="${INK}" stroke-linecap="round"><path d="M${WIN.x-4} ${WIN.y}H${WIN.x+WIN.w+6}M${WIN.x-2} ${WIN.y+WIN.h+1}H${WIN.x+WIN.w+3}M${WIN.x} ${WIN.y-4}V${WIN.y+WIN.h+5}M${WIN.x+WIN.w} ${WIN.y-3}V${WIN.y+WIN.h+4}" stroke-width="1.6"/><path d="M${WIN.x+WIN.w/3} ${WIN.y-2}V${WIN.y+WIN.h+2}M${WIN.x+WIN.w*2/3} ${WIN.y-2}V${WIN.y+WIN.h+3}M${WIN.x-2} ${WIN.y+WIN.h*.4}H${WIN.x+WIN.w+2}" stroke-width="1.1"/>
+<path d="M${WIN.x+4} ${WIN.y+WIN.h-6} l14 -8 l12 5 l16 -9 l20 7 l18 -6 l22 6 l20 -4 l18 5 l26 -7 l20 6 l24 -5 l20 6 l18 -3 l26 5" stroke-width=".9" opacity=".7"/></g>`;
+// ---------- the lane ----------
+const q=(x,z)=>prj(x,z).slice(0,2).map(v=>v.toFixed(1)).join(' ');
+o+=`<g class="wash" filter="url(#wash)"><path d="M${q(-1.06,-.12)}L${q(1.08,-.12)}L${q(1.04,1)}L${q(-1.04,1)}Z" fill="#e6b070" opacity=".34"/><path d="M${q(-1.0,.05)}L${q(-.2,-.1)}L${q(-.3,1)}L${q(-1.02,.98)}Z" fill="#d89650" opacity=".22"/><path d="M${q(.35,-.12)}L${q(1.05,-.02)}L${q(1.02,.99)}L${q(.5,1)}Z" fill="#c98a4a" opacity=".2"/><path d="M${q(-1.04,.62)}L${q(1.04,.62)}L${q(1.04,1)}L${q(-1.04,1)}Z" fill="#b87a48" opacity=".22"/><path d="M${q(-1.4,-.12)}L${q(-1.08,-.12)}L${q(-1.06,1)}L${q(-1.3,1)}Z" fill="#8a9cb8" opacity=".3"/><path d="M${q(1.1,-.12)}L${q(1.42,-.12)}L${q(1.3,1)}L${q(1.06,1)}Z" fill="#8a9cb8" opacity=".3"/><path d="M${q(-1.4,.5)}L${q(-1.08,.5)}L${q(-1.06,1)}L${q(-1.3,1)}Z" fill="#5a6a90" opacity=".25"/><path d="M${q(1.1,.5)}L${q(1.42,.5)}L${q(1.3,1)}L${q(1.06,1)}Z" fill="#5a6a90" opacity=".25"/>
+<path d="M${q(-1.3,1)}L${q(1.3,1)}L${q(1.3,1.06)}L${q(-1.3,1.06)}Z" fill="#4a4060" opacity=".6"/></g>`;
+// board lines in pencil, the lane edges in pen (twice, a little off)
+o+=`<g filter="url(#pen)" fill="none" stroke-linecap="round">`;
+for(let i=1;i<8;i++){const x=-1+i*.25;o+=`<path d="M${q(x,-.1)}L${q(x,.98)}" stroke="#7a6a5a" stroke-width=".55" opacity="${.25+hsh(i,2)*.25}" stroke-dasharray="${40+hsh(i,1)*60} ${6+hsh(i,3)*10}"/>`;}
+for(const x of [-1.06,1.06]){o+=`<path d="M${q(x,-.14)}L${q(x*.985,1.02)}" stroke="${INK}" stroke-width="1.7"/><path d="M${q(x*1.01,-.05)}L${q(x*.995,.9)}" stroke="${INK}" stroke-width=".8" opacity=".6"/>`;}
+for(const x of [-1.32,1.32])o+=`<path d="M${q(x*1.06,-.14)}L${q(x*.98,1.01)}" stroke="${INK}" stroke-width="1.2" opacity=".8"/>`;
+o+=`<path d="M${q(-1.34,1)}L${q(1.36,1)}" stroke="${INK}" stroke-width="1.5"/>`;
+// faint construction lines toward the vanishing point, left over from the sketch
+o+=`<path d="M${q(-1.06,1)}L${CX-6} ${YH+40}M${q(1.06,1)}L${CX+8} ${YH+42}" stroke="#8a7a6a" stroke-width=".5" opacity=".35"/>`;
+for(const x of [-.6,-.3,0,.3,.6]){const a=prj(x,.18),b=prj(x-.05,.13),c=prj(x+.05,.13);o+=`<path d="M${b[0]} ${b[1]}L${a[0]} ${a[1]}L${c[0]} ${c[1]}" stroke="${INK}" stroke-width=".9" opacity=".55"/>`;}
+o+=`</g>`;
+// ---------- the red line: one brushstroke ----------
+{const a=prj(-1.08,.2),b=prj(1.08,.2);o+=`<g class="wash" filter="url(#wash)"><path d="M${a[0]} ${a[1]+1}Q${CX} ${a[1]-3} ${b[0]} ${b[1]+2}L${b[0]-4} ${b[1]+7}Q${CX} ${a[1]+4} ${a[0]+3} ${a[1]+6}Z" fill="#d8322a" opacity=".85"/></g>`;}
+// ---------- pins ----------
+const WASH={white:null,lantern:'#f7d830',glass:'#7cc0ea',runner:'#ef7a2a'};
+function drawPin(p,x,y,s,rot){
+  const H=150*s,W=H*.2,d=pinOutline(H,W),lineCol=p.t==='glass'?'#245a8c':INK;
+  let g=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot||0})">`;
+  // washes, a touch off-register from the pen line
+  g+=`<g class="wash" filter="url(#wash)" transform="translate(${1.5+hsh(x,1)} ${1+hsh(y,2)})">`;
+  if(WASH[p.t])g+=`<path d="${d}" fill="${WASH[p.t]}" opacity="${p.t==='glass'?.5:.78}"/>`;
+  g+=`<path d="${pinHalf(H,W,.02,.97)}" fill="${p.t==='white'?'#7f93ad':'#5a3a40'}" opacity="${p.t==='white'?.45:.3}"/>`;
+  if(p.t==='white')g+=`<path d="${band(H,W,.65,.75)}" fill="#d32f27" opacity=".9"/>`;
+  if(p.t==='runner')g+=`<path d="${band(H,W,.65,.75)}" fill="#fff" opacity="0"/>`;
+  if(p.t==='lantern')for(const [a,b] of [[.1,.16],[.44,.5],[.84,.9]])g+=`<path d="${band(H,W,a,b)}" fill="#8a4a1a" opacity=".85"/>`;
+  g+=`</g>`;
+  // pen: outline twice, hatching on the shadow side, the band edges
+  g+=`<g filter="url(#pen)" fill="none" stroke="${lineCol}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke-width="1.5"/><path d="${d}" stroke-width=".7" opacity=".45" transform="translate(.9 -.6) rotate(${(hsh(x,y)-.5)*2})"/>`;
+  g+=`<path d="${pinHalf(H,W,.1,.55)}" fill="url(#hatch)" stroke="none" opacity="${p.t==='glass'?.25:.6}" transform="translate(${W*.3} 0) scale(.65 1)"/>`;
+  if(p.t==='white'||p.t==='runner')for(const t of [.65,.75])g+=`<path d="M${-prof(t)*W} ${-t*H}Q0 ${-t*H+2.2} ${prof(t)*W} ${-t*H}" stroke-width=".9"/>`;
+  if(p.t==='lantern')for(const t of [.1,.16,.44,.5,.84,.9])g+=`<path d="M${-prof(t)*W} ${-t*H}Q0 ${-t*H+2} ${prof(t)*W} ${-t*H}" stroke-width=".8"/>`;
+  if(p.t==='glass')g+=`<path d="M${-W*.5} ${-H*.14}Q${-W*.72} ${-H*.3} ${-W*.42} ${-H*.46}M${-W*.22} ${-H*.82}l-1 -${H*.07}" stroke="#245a8c" stroke-width="1"/>`;
+  g+=`</g></g>`;return g;}
+function number(p,x,y,s){const H=150*s,fs=Math.max(17,H*.2)*(p.w>9?1:1.1);
+  return `<text x="${x+.5}" y="${y-H*.2}" font-size="${fs.toFixed(1)}" text-anchor="middle" fill="${INK}" transform="rotate(${(hsh(p.r,p.c)-.5)*8} ${x} ${y-H*.27})" stroke="#f4ecdb" stroke-width="3" paint-order="stroke" stroke-opacity=".75">${p.w}</text>`;}
+const placed=PINS.map(p=>{const [sx,sy,s]=prj((p.c-p.r/2)*.5,ROWZ[p.r]);return {...p,sx,sy,s};}).sort((a,b)=>b.r-a.r);
+// soft wash shadows under the pins
+o+=`<g class="wash" filter="url(#wash)">`;for(const p of placed)o+=`<ellipse cx="${p.sx+8*p.s}" cy="${p.sy-1}" rx="${22*p.s}" ry="${7*p.s}" fill="#6a5a7a" opacity=".35"/>`;o+=`</g>`;
+for(const p of placed){o+=drawPin(p,p.sx,p.sy,p.s,0);o+=number(p,p.sx,p.sy,p.s);}
+// the pin just knocked down, with a couple of pen speed strokes
+{const [x,y,s]=prj(.72,.36);o+=`<g class="wash" filter="url(#wash)"><ellipse cx="${x+6}" cy="${y+2}" rx="${70*s}" ry="${7*s}" fill="#6a5a7a" opacity=".35"/></g>`;
+  o+=drawPin({t:'white'},x-40*s,y-3*s,s*.95,84);
+  o+=`<g filter="url(#pen)" stroke="${INK}" stroke-width="1" stroke-linecap="round" fill="none" opacity=".75"><path d="M${x-54*s} ${y-30*s}l-12 -4M${x-50*s} ${y-20*s}l-16 -2M${x-48*s} ${y-10*s}l-11 1"/></g>`;
+  o+=`<g class="pop"><text x="${x+8}" y="${y-38*s}" font-size="34" text-anchor="middle" fill="#c4261e" transform="rotate(-8 ${x+8} ${y-38*s})">+16</text><path d="M${x-18} ${y-33*s+4}q24 5 50 -6" stroke="#c4261e" stroke-width="2" fill="none" filter="url(#pen)" stroke-linecap="round"/></g>`;}
+// ---------- ball, ring and the aim line ----------
+{const [bx,by]=prj(-.02,.0),[tx,ty]=prj(-.08,.26);
+  o+=`<g class="wash" filter="url(#wash)"><ellipse cx="${bx+8}" cy="${by+1}" rx="30" ry="8" fill="#5a4a6a" opacity=".45"/><circle cx="${bx}" cy="${by-28}" r="27" fill="#2c56c8" opacity=".8"/><circle cx="${bx+8}" cy="${by-22}" r="18" fill="#1a2a7a" opacity=".55"/><circle cx="${bx-10}" cy="${by-38}" r="7" fill="#fff" opacity=".5"/></g>`;
+  o+=`<g filter="url(#pen)" fill="none" stroke="${INK}" stroke-linecap="round"><path d="M${bx-58} ${by-1}C${bx-60} ${by-26} ${bx+56} ${by-24} ${bx+57} ${by-5}C${bx+58} ${by+16} ${bx-52} ${by+16} ${bx-56} ${by-6}" stroke-width="1.3"/><path d="M${bx-50} ${by-10}C${bx-40} ${by-21} ${bx+40} ${by-22} ${bx+53} ${by-8}" stroke-width=".7" opacity=".6"/>
+  <path d="M${bx+27} ${by-26}A27 27 0 1 1 ${bx+22} ${by-44}" stroke-width="1.6"/><path d="M${bx+24} ${by-42}A27 27 0 0 1 ${bx+27.5} ${by-22}" stroke-width="1"/>
+  <path d="M${bx-.5} ${by-60}L${tx} ${ty+4}" stroke="#5a5a5a" stroke-width="1.2" stroke-dasharray="6 6"/><path d="M${tx-7} ${ty+14}L${tx} ${ty+2}L${tx+7} ${ty+13}" stroke-width="1.4"/></g>
+  <g fill="${INK}"><ellipse cx="${bx-7}" cy="${by-40}" rx="3.4" ry="4.2"/><ellipse cx="${bx+5}" cy="${by-41}" rx="3.4" ry="4.2"/><ellipse cx="${bx-1}" cy="${by-29}" rx="4" ry="4.6"/></g>`;}
+// ---------- the ball's total: a scrap of paper taped over the lane ----------
+o+=`<g transform="translate(298 486) rotate(5)"><rect x="-50" y="-34" width="100" height="66" fill="#5a4a3a" opacity=".18" transform="translate(3 4)" filter="url(#wash)"/><path d="M-50 -34L48 -35L51 -12L49 31L-48 33L-51 4Z" fill="#fbf7ee"/><path d="M-50 -34L48 -35L51 -12L49 31L-48 33L-51 4Z" fill="none" stroke="${INK}" stroke-width=".7" opacity=".5" filter="url(#pen)"/>
+<rect x="-22" y="-42" width="44" height="15" fill="#e8d9a8" opacity=".75" transform="rotate(-4)"/>
+<text x="0" y="16" font-size="46" text-anchor="middle" fill="${INK}">+52</text></g>`;
+// ---------- top: a ruled score sheet ----------
+o+=`<g filter="url(#pen)" fill="none" stroke="${INK}" stroke-linecap="round">`;
+o+=`<rect x="10" y="12" width="40" height="40" rx="8" stroke-width="1.5"/>`;
+for(let r=0;r<4;r++)for(let c=0;c<=r;c++)o+=`<circle cx="${30+(c-r/2)*8}" cy="${21+r*7.3}" r="2.6" fill="${INK}" stroke="none"/>`;
+o+=`</g>`;
+o+=`<g class="wash" filter="url(#wash)">`;for(let i=0;i<4;i++)o+=`<rect x="${60+i*23.4}" y="15" width="19" height="34" fill="#d8a24e" opacity=".55"/>`;o+=`<circle cx="${60+4*23.4+10}" cy="32" r="15" fill="#e0574a" opacity=".35"/></g>`;
+o+=`<g filter="url(#pen)" fill="none" stroke="${INK}" stroke-linecap="round"><path d="M58 13H${58+234}M58 51H${58+235}" stroke-width="1.3"/>`;
+for(let i=0;i<=10;i++)o+=`<path d="M${58+i*23.4} ${12+hsh(i,4)*2}V${52-hsh(i,5)*2}" stroke-width="${i%5?1:1.4}"/>`;
+for(let i=0;i<4;i++)o+=`<path d="M${64+i*23.4} 33l4 5l8 -11" stroke-width="1.5"/>`;
+o+=`<path d="M${60+4*23.4-3} 30C${60+4*23.4-4} 14 ${60+4*23.4+25} 14 ${60+4*23.4+23} 32C${60+4*23.4+22} 49 ${60+4*23.4-4} 49 ${60+4*23.4-2} 27" stroke="#c4261e" stroke-width="1.6"/></g>`;
+o+=`<text x="${60+4*23.4+10}" y="40" font-size="22" text-anchor="middle" fill="${INK}">5</text>`;
+o+=`<text x="380" y="44" font-size="32" text-anchor="end" fill="${INK}">$11</text>`;
+// four bosses, doodled: frost, iron, crown, eye
+const BW=['#7ab0e0','#9a9aa0','#e0604a','#7ab06a'];
+const BD=['M0 -8V8M-7 -4L7 4M-7 4L7 -4','M-8 4H8L5 -3H-3ZM-1 -3V-7H3','M-8 5V-5L-4 0L0 -7L4 0L8 -5V5Z','M-9 0Q0 -9 9 0Q0 9 -9 0ZM-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0'];
+o+=`<g class="wash" filter="url(#wash)">`;BW.forEach((c,i)=>o+=`<circle cx="${24+i*30}" cy="74" r="12" fill="${c}" opacity=".6"/>`);o+=`</g>`;
+o+=`<g filter="url(#pen)" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round">`;BD.forEach((d,i)=>o+=`<circle cx="${24+i*30}" cy="74" r="12.5" stroke-width="1.2"/><path d="${d}" transform="translate(${24+i*30} 74)" stroke-width="1.4"/>`);o+=`</g>`;
+// score bar
+o+=`<g class="wash" filter="url(#wash)"><rect x="142" y="63" width="${236*52/75}" height="22" fill="#78ac5a" opacity=".7"/></g>
+<g filter="url(#pen)" fill="none" stroke="${INK}"><rect x="140" y="61" width="240" height="26" stroke-width="1.4"/><path d="M${142+236*52/75} 60V88" stroke-width="1"/></g>
+<text x="262" y="82" font-size="23" text-anchor="middle" fill="${INK}" stroke="#f4ecdb" stroke-width="3" paint-order="stroke" stroke-opacity=".6">52 / 75</text>`;
+// ---------- READY: a big wash with brush letters ----------
+o+=`<g class="wash" filter="url(#wash)"><path d="M40 624L352 620L348 688L44 690Z" fill="#e0573c" opacity=".85"/></g>
+<g filter="url(#pen)" fill="none" stroke="${INK}" stroke-linecap="round"><path d="M34 628L356 623M37 686L353 692M36 622L39 694M352 618L350 690" stroke-width="1.6"/></g>
+<text x="195" y="675" font-size="50" text-anchor="middle" fill="${INK}" letter-spacing="4">READY</text>`;
+S.innerHTML=o;
+</script>
+</body></html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="application/json" id="meta">{"id":"papercut","name":"Cut paper diorama","pitch":"The alley is built on a craft table: every pin, lane board and window pane is a scrap of coloured card or vellum, scissor-cut or torn, stacked in layers that cast soft shadows.","refs":["Tearaway","Paper Mario","Lotte Reiniger silhouette animation","Eric Carle collage"],"risk":"Shadows and torn edges on every piece get busy fast, and a cut-paper look leans toward a children's-book feel unless the palette and shapes stay grown-up and spare."}</script>
+<title>Temperance Lanes · Cut paper diorama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#8a6a4b;overflow:hidden}
+  svg{display:block;width:100vw;height:100vh;cursor:pointer}
+  .h{font-family:'Alfa Slab One','Bitter',Georgia,serif;font-weight:800}
+  .t{font-family:'Courier Prime','Courier New',monospace;font-weight:700}
+  #pop{animation:sway 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0%}
+  @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- soft shadow for flat cut pieces lying on the layer below -->
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0.6" dy="1.8" stdDeviation="1.3" flood-color="#1b1022" flood-opacity="0.45"/>
+    </filter>
+    <filter id="shBig" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="1.5" dy="4" stdDeviation="3" flood-color="#1b1022" flood-opacity="0.5"/>
+    </filter>
+    <!-- standing card: a longer shadow thrown back and right -->
+    <filter id="stand" x="-40%" y="-20%" width="200%" height="140%">
+      <feDropShadow dx="3.5" dy="-1" stdDeviation="2.2" flood-color="#2a1608" flood-opacity="0.5"/>
+    </filter>
+    <!-- torn edge: displace, then shadow -->
+    <filter id="torn" x="-10%" y="-20%" width="120%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="4" seed="4" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feDropShadow in="d" dx="0" dy="2" stdDeviation="1.6" flood-color="#160c22" flood-opacity="0.45"/>
+    </filter>
+    <filter id="tornW" x="-10%" y="-20%" width="120%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="4" seed="9" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- paper fibre over everything -->
+    <filter id="fibre" filterUnits="userSpaceOnUse" x="-300" y="-100" width="990" height="900">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="5" result="n"/>
+      <feDiffuseLighting in="n" surfaceScale="1.4" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+    </filter>
+  </defs>
+  <rect x="-300" y="-100" width="990" height="900" fill="#8a6a4b"/>
+  <g id="lane"></g>
+  <g id="shop" style="display:none"></g>
+  <rect x="-300" y="-100" width="990" height="900" filter="url(#fibre)" opacity="0.22" style="mix-blend-mode:multiply" pointer-events="none"/>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(p,tag,a={},txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const jit=(v,a)=>v+(rnd()-.5)*2*a;
+const C={ink:'#24182b',card:'#f6f0e2',card2:'#e9e0cb',red:'#c8323a',yel:'#f2c230',yel2:'#d99a12',orange:'#ea6a26',vellum:'#bfe3ef',
+  sky1:'#2c2f5e',sky2:'#5b4a8a',sky3:'#c45d7b',sky4:'#f29a6b',sun:'#ffd58a',city:'#1d1730',wood:'#dcae72',wood2:'#e8c38e',deck:'#f0d6a6',
+  gut:'#3a3440',floor:'#5a2f4a',floor2:'#6d3a58',kraft:'#c49a6c',teal:'#2f7f7a'};
+
+// ---------- scissor-cut pin: sampled outline, straight snips with a little wobble ----------
+const PROF=[[0,.13],[.05,.17],[.16,.2],[.3,.205],[.42,.185],[.52,.14],[.6,.095],[.655,.085],[.71,.095],[.79,.122],[.87,.122],[.94,.09],[.985,.04],[1,0]];
+function profAt(t){for(let i=0;i<PROF.length-1;i++){const [t0,w0]=PROF[i],[t1,w1]=PROF[i+1];if(t<=t1){const f=(t-t0)/(t1-t0),g=(1-Math.cos(f*Math.PI))/2;return w0+(w1-w0)*g;}}return 0;}
+function pinPts(cx,by,h,n=15){const R=[],L=[];for(let i=0;i<=n;i++){const t=i/n*0.995;const w=profAt(t)*h;R.push([jit(cx+w,h*.006),jit(by-t*h,h*.004)]);}
+  const top=[cx,by-h];for(let i=n;i>=0;i--){const t=i/n*0.995;const w=profAt(t)*h;L.push([jit(cx-w,h*.006),jit(by-t*h,h*.004)]);}return R.concat([top],L);}
+const poly=pts=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+function snipRect(x,y,w,h,j=0.8){return poly([[jit(x,j),jit(y,j)],[jit(x+w,j),jit(y,j)],[jit(x+w,j),jit(y+h,j)],[jit(x,j),jit(y+h,j)]]);}
+
+// ---------- perspective (shared with the other mockups) ----------
+const CX=195,D=66,sAt=y=>0.156+0.00211*y,hw=y=>1.75*D*sAt(y),Y_FAR=228,Y_NEAR=700;
+const lane=document.getElementById('lane');
+const defs=document.querySelector('defs');
+
+// ---------- backdrop: dusk seen through a cut-card window ----------
+{
+  const g=el(lane,'g');
+  el(g,'rect',{x:-300,y:80,width:990,height:160,fill:C.sky1});
+  // torn bands of sky paper, each with a white fibre fringe
+  const bands=[[C.sky2,138],[C.sky3,172],[C.sky4,198]];
+  for(const [col,y] of bands){
+    el(g,'path',{d:`M-20 ${y-3} Q100 ${y-12} 200 ${y-4} T410 ${y-6} V240 H-20Z`,fill:'#fbefe6',filter:'url(#tornW)'});
+    el(g,'path',{d:`M-20 ${y} Q100 ${y-9} 200 ${y-1} T410 ${y-3} V240 H-20Z`,fill:col,filter:'url(#torn)'});
+  }
+  // sun: a cut disc with a smaller disc glued on top
+  el(g,'circle',{cx:248,cy:186,r:34,fill:'#ffb877',filter:'url(#sh)'});
+  el(g,'circle',{cx:248,cy:186,r:25,fill:C.sun,filter:'url(#sh)'});
+  // skyline from black card, scissor-cut
+  let x=-10,pts=[[-10,240]];seed=21;
+  while(x<400){const w=10+rnd()*22,h=18+rnd()*40;pts.push([x,228-h],[x+w,228-h]);if(rnd()<.3){pts.push([x+w,228-h-8],[x+w+4,228-h-8]);}x+=w+2;}
+  pts.push([400,240]);
+  el(g,'path',{d:poly(pts.map(p=>[jit(p[0],.5),jit(p[1],.5)])),fill:C.city,filter:'url(#sh)'});
+  // the window frame: a cream card with four panes cut out
+  const m=el(defs,'mask',{id:'panes',maskUnits:'userSpaceOnUse',x:-300,y:0,width:990,height:700});
+  el(m,'rect',{x:-300,y:0,width:990,height:700,fill:'#fff'});
+  const px=[20,112,204,296];px.forEach(x0=>el(m,'path',{d:snipRect(x0,98,74,118,1.2),fill:'#000'}));
+  el(lane,'rect',{x:-300,y:86,width:990,height:144,fill:'#efe2c6',mask:'url(#panes)',filter:'url(#shBig)'});
+  // tape holding the frame
+  for(const [tx,ty,r] of [[16,92,-28],[374,92,24]])el(lane,'rect',{x:tx-14,y:ty-6,width:28,height:12,fill:'#f4e6a6',opacity:0.75,transform:`rotate(${r} ${tx} ${ty})`});
+}
+
+// ---------- floor, gutters, lane ----------
+{
+  const trap=(w,y0=Y_FAR,y1=Y_NEAR)=>`M${CX-hw(y0)-w*sAt(y0)} ${y0} L${CX+hw(y0)+w*sAt(y0)} ${y0} L${CX+hw(y1)+w*sAt(y1)} ${y1} L${CX-hw(y1)-w*sAt(y1)} ${y1}Z`;
+  // carpet: plum card, with a few cut diamonds glued on
+  el(lane,'path',{d:`M-300 ${Y_FAR-8}H690V800H-300Z`,fill:C.floor,filter:'url(#shBig)'});
+  seed=5;
+  for(let i=0;i<14;i++){const side=i%2?1:-1,y=260+Math.floor(i/2)*62,x=CX+side*(hw(y)+34*sAt(y)+12+rnd()*20),s=sAt(y)*7;
+    el(lane,'path',{d:poly([[x,y-s],[x+s*.7,y],[x,y+s],[x-s*.7,y]]),fill:i%3?C.floor2:'#c79b4a',filter:'url(#sh)'});}
+  // pit: a strip of black card
+  el(lane,'path',{d:snipRect(-20,Y_FAR-12,430,16,0.6),fill:'#120c18',filter:'url(#sh)'});
+  // gutters
+  el(lane,'path',{d:trap(18),fill:C.gut,filter:'url(#shBig)'});
+  // lane bed
+  el(lane,'path',{d:trap(0),fill:C.wood,filter:'url(#sh)'});
+  // long strips of lighter card, cut slightly uneven
+  for(const [u0,u1] of [[-1.55,-1.05],[-0.35,0.15],[0.75,1.2]]){
+    const p=[[CX+u0*D*sAt(Y_FAR),Y_FAR],[CX+u1*D*sAt(Y_FAR),Y_FAR],[CX+u1*D*sAt(Y_NEAR),Y_NEAR],[CX+u0*D*sAt(Y_NEAR),Y_NEAR]];
+    el(lane,'path',{d:poly(p.map(q=>[jit(q[0],.6),q[1]])),fill:C.wood2,opacity:0.9,filter:'url(#sh)'});
+  }
+  // pin deck: a paler sheet laid over the far end
+  el(lane,'path',{d:poly([[CX-hw(Y_FAR),Y_FAR],[CX+hw(Y_FAR),Y_FAR],[CX+hw(436),436],[jit(CX+hw(436)*.3,1),438],[CX-hw(436),435]]),fill:C.deck,filter:'url(#sh)'});
+  // arrows: brown card triangles
+  for(let i=-3;i<=3;i++){const y=522-Math.abs(i)*10,s=sAt(y),x=CX+i*0.45*D*s;el(lane,'path',{d:poly([[x-5.5*s,y+9*s],[x,y-9*s],[x+5.5*s,y+9*s]]),fill:'#8a5a2b',filter:'url(#sh)'});}
+}
+
+// ---------- pins ----------
+const PINS=[
+  {r:3,u:-1.5,w:1,t:'white'},{r:3,u:-0.5,w:1,t:'lantern'},{r:3,u:0.5,w:2,t:'white'},{r:3,u:1.5,w:1,t:'white'},
+  {r:2,u:-1,w:4,t:'glass'},{r:2,u:0,w:2,t:'white'},{r:2,u:1,w:8,t:'white'},
+  {r:1,u:-0.5,w:16,t:'runner'},{r:1,u:0.5,w:16,t:'white',down:true},
+  {r:0,u:0,w:32,t:'white'}];
+const ROWY=[400,352,310,272];
+const pinGeom=p=>{const by=ROWY[p.r],s=sAt(by);return {x:CX+p.u*D*s,by,h:80*s,s};};
+let cid=0;
+function cardPin(parent,x,by,h,type,worth,opts={}){
+  const g=el(parent,'g',opts.tf?{transform:opts.tf}:{});
+  const pts=pinPts(x,by,h);const d=poly(pts);
+  const id='pc'+(cid++);el(el(defs,'clipPath',{id}),'path',{d});
+  const body={white:C.card,lantern:C.yel,runner:C.orange,glass:C.vellum}[type];
+  const piece=el(g,'g',{filter:`url(#${opts.flat?'sh':'stand'})`});
+  el(piece,'path',{d,fill:body,'fill-opacity':type==='glass'?0.62:1,stroke:type==='glass'?'#eaf7fb':'none','stroke-width':1.2});
+  // glued strips, each a separately cut piece with its own small shadow
+  const strip=(col,t0,t1,skew=0)=>{const y0=by-t1*h,y1=by-t0*h;el(el(piece,'g',{'clip-path':`url(#${id})`}),'path',{d:poly([[x-h*.3,jit(y0,.6)+skew],[x+h*.3,jit(y0,.6)-skew],[x+h*.3,jit(y1,.6)-skew],[x-h*.3,jit(y1,.6)+skew]]),fill:col,filter:'url(#sh)'});};
+  if(type==='white')strip(C.red,.6,.71,0.8);
+  if(type==='lantern'){strip(C.yel2,.12,.17,-.5);strip(C.yel2,.44,.5,.6);strip(C.ink,.6,.7,.4);strip(C.yel2,.8,.85,-.4);}
+  if(type==='runner'){strip(C.ink,.6,.7,.6);strip('#f7a04a',.08,.13,-.6);}
+  if(type==='glass'){el(el(piece,'g',{'clip-path':`url(#${id})`}),'path',{d:`M${x-h*.11} ${by-h*.06}L${x-h*.06} ${by-h*.5}L${x-h*.02} ${by-h*.5}L${x-h*.06} ${by-h*.06}Z`,fill:'#fff',opacity:0.75});}
+  // worth: a small round sticker on the belly
+  if(worth!=null){const r=Math.max(9.5,h*.15),cy=by-h*.29;
+    el(g,'circle',{cx:x,cy,r,fill:type==='white'?C.ink:C.card,filter:'url(#sh)'});
+    const fs=r*(String(worth).length>1?1.05:1.25);
+    el(g,'text',{x,y:cy+fs*.35,'text-anchor':'middle','font-size':fs,class:'h',fill:type==='white'?C.card:C.ink},worth);}
+  return g;
+}
+for(let r=3;r>=0;r--)PINS.filter(p=>p.r===r).forEach(p=>{const {x,by,h}=pinGeom(p);
+  if(p.down)cardPin(lane,x,by,h,p.t,null,{tf:`rotate(76 ${x} ${by}) translate(0 -2)`,flat:true});
+  else cardPin(lane,x,by,h,p.t,p.w);});
+
+// ---------- red line: a strip of red tape ----------
+{const y=432,w=hw(y)+8;el(lane,'path',{d:snipRect(CX-w,y-3,2*w,6,0.7),fill:C.red,filter:'url(#sh)'});}
+
+// ---------- +16: a torn scrap hanging off a pin-pricked thread ----------
+{
+  const p=PINS.find(q=>q.down),{x,by}=pinGeom(p);
+  const g=el(lane,'g',{id:'pop'});
+  const tx=318,ty=322;
+  el(g,'path',{d:`M${tx-26} ${ty-18}L${tx+30} ${ty-21}L${tx+28} ${ty+17}L${tx-28} ${ty+19}Z`,fill:'#fff8e6',filter:'url(#tornW)'});
+  el(g,'path',{d:`M${tx-25} ${ty-17}L${tx+29} ${ty-20}L${tx+27} ${ty+16}L${tx-27} ${ty+18}Z`,fill:C.yel,filter:'url(#torn)'});
+  el(g,'text',{x:tx,y:ty+9,'text-anchor':'middle','font-size':25,class:'h',fill:C.ink},'+16');
+}
+
+// ---------- ball: plum disc, holes cut through, ring of card around it, hole-punch dots up the lane ----------
+{
+  const bx=CX,by=560,r=27,tx=CX-8,ty=418;
+  for(let i=1;i<=8;i++){const f=i/9,x=bx+(tx-bx)*f,y=by-r-14+(ty-(by-r-14))*f;el(lane,'circle',{cx:jit(x,.4),cy:y,r:3.4-f*1.3,fill:C.card,filter:'url(#sh)'});}
+  el(lane,'circle',{cx:tx,cy:ty,r:6,fill:'none',stroke:C.card,'stroke-width':2.4,filter:'url(#sh)'});
+  // ring: an annulus cut from teal card
+  el(lane,'path',{d:`M${bx-r-12} ${by}a${r+12} ${r+12} 0 1 0 ${2*(r+12)} 0a${r+12} ${r+12} 0 1 0 ${-2*(r+12)} 0ZM${bx-r-7} ${by}a${r+7} ${r+7} 0 1 1 ${2*(r+7)} 0a${r+7} ${r+7} 0 1 1 ${-2*(r+7)} 0Z`,fill:C.teal,'fill-rule':'evenodd',filter:'url(#sh)'});
+  const m=el(defs,'mask',{id:'holes',maskUnits:'userSpaceOnUse',x:0,y:0,width:390,height:700});
+  el(m,'rect',{x:0,y:0,width:390,height:700,fill:'#fff'});
+  for(const [dx,dy,hr] of [[-8,-9,3.8],[3,-13,3.8],[-3,0,4.4]])el(m,'circle',{cx:bx+dx,cy:by+dy,r:hr,fill:'#000'});
+  el(lane,'circle',{cx:bx,cy:by,r,fill:'#5b2a5e',mask:'url(#holes)',filter:'url(#shBig)'});
+  el(lane,'path',{d:`M${bx-20} ${by+4}A21 21 0 0 1 ${bx-4} ${by-20}A24 24 0 0 0 ${bx-16} ${by+12}Z`,fill:'#8c4b8e',filter:'url(#sh)'});
+}
+
+// ---------- +52: a luggage-tag card with a punched hole and string ----------
+{
+  const x=302,y=480,g=el(lane,'g',{transform:`rotate(-7 ${x} ${y})`});
+  el(g,'path',{d:poly([[x-36,y-22],[x+42,y-22],[x+42,y+24],[x-36,y+24],[x-48,y+12],[x-48,y-10]]),fill:C.card,filter:'url(#shBig)'});
+  el(g,'circle',{cx:x-38,cy:y+1,r:3.2,fill:C.wood});
+  el(g,'text',{x:x+4,y:y+12,'text-anchor':'middle','font-size':31,class:'h',fill:C.red},'+52');
+}
+
+// ---------- READY: a big red ticket, notched corners, on a darker card ----------
+{
+  const x=38,y=614,w=314,h=64,n=10;
+  const tick=(o,x,y,w,h)=>poly([[x+n,y],[x+w-n,y],[x+w,y+n],[x+w,y+h-n],[x+w-n,y+h],[x+n,y+h],[x,y+h-n],[x,y+n]]);
+  el(lane,'path',{d:tick(0,x-4,y-4,w+8,h+8),fill:'#5e1820',filter:'url(#shBig)'});
+  el(lane,'path',{d:tick(0,x,y,w,h),fill:C.red,filter:'url(#sh)'});
+  el(lane,'path',{d:`M${x+14} ${y+8}H${x+w-14}M${x+14} ${y+h-8}H${x+w-14}`,stroke:'#f6c9c2','stroke-width':1,'stroke-dasharray':'3 4',opacity:0.8});
+  el(lane,'text',{x:x+w/2,y:y+h/2+13,'text-anchor':'middle','font-size':36,class:'h',fill:C.card,'letter-spacing':3},'READY');
+}
+
+// ---------- top bar: a kraft strip taped across the top ----------
+{
+  el(lane,'path',{d:poly([[-300,-100],[690,-100],[690,82],[300,85],[120,82],[-300,84]]),fill:C.kraft,filter:'url(#shBig)'});
+  // rack button: a card square with ten punched dots
+  el(lane,'path',{d:snipRect(8,8,36,34,.6),fill:C.card,filter:'url(#sh)'});
+  [4,3,2,1].forEach((n,i)=>{for(let k=0;k<n;k++)el(lane,'circle',{cx:26+(k-(n-1)/2)*7.2,cy:15+i*6.4,r:2.5,fill:C.red});});
+  // frames: little card squares; used ones are inked, the current one raised and red
+  seed=3;
+  for(let i=0;i<10;i++){const x=52+i*20.6,y=10,w=18,h=30;
+    if(i<4)el(lane,'path',{d:snipRect(x,y,w,h,.5),fill:C.ink,filter:'url(#sh)',transform:`rotate(${jit(0,2)} ${x+w/2} ${y+h/2})`});
+    else if(i===4){el(lane,'path',{d:snipRect(x-1,y-2,w+2,h+4,.5),fill:C.red,filter:'url(#shBig)'});el(lane,'text',{x:x+w/2,y:y+h/2+6,'text-anchor':'middle','font-size':15,class:'h',fill:C.card},'5');}
+    else el(lane,'path',{d:snipRect(x+1,y+1,w-2,h-2,.4),fill:'none',stroke:C.ink,'stroke-width':1.2,'stroke-dasharray':'2.5 2',opacity:0.65});}
+  // cash: a cream price tag
+  el(lane,'path',{d:poly([[316,12],[384,10],[384,42],[316,44],[304,28]]),fill:C.card,filter:'url(#sh)'});
+  el(lane,'circle',{cx:314,cy:28,r:2.4,fill:C.kraft});
+  el(lane,'text',{x:350,y:37,'text-anchor':'middle','font-size':24,class:'h',fill:C.ink},'$11');
+  // bosses: cut emblems glued on card discs
+  const em=[
+    (g)=>el(g,'path',{d:'M3 -9A10 10 0 1 0 3 9A7.5 7.5 0 1 1 3 -9Z',fill:C.yel}),
+    (g)=>el(g,'path',{d:'M2 -11L-6 2H0L-2 11L7 -2H1Z',fill:C.yel}),
+    (g)=>el(g,'path',{d:'M-9 6L-9 -5L-4.5 0L0 -8L4.5 0L9 -5L9 6Z',fill:C.yel}),
+    (g)=>{el(g,'path',{d:'M-10 0Q0 -10 10 0Q0 10 -10 0Z',fill:C.yel});el(g,'circle',{cx:0,cy:0,r:3.4,fill:C.ink});}];
+  em.forEach((f,i)=>{const cx=24+i*30,cy=63;el(lane,'circle',{cx,cy,r:13,fill:C.ink,filter:'url(#sh)'});f(el(lane,'g',{transform:`translate(${cx} ${cy}) rotate(${jit(0,6)})`,filter:'url(#sh)'}));});
+  // score: a cream strip with a red strip glued over two thirds of it
+  const sx=142,sy=51,sw=240,sh=25,f=52/75;
+  el(lane,'path',{d:snipRect(sx,sy,sw,sh,.6),fill:C.card,filter:'url(#sh)'});
+  el(lane,'path',{d:poly([[sx+3,sy+3],[sx+sw*f,sy+2.5],[sx+sw*f+2,sy+sh-3],[sx+3,sy+sh-3]]),fill:C.red,filter:'url(#sh)'});
+  el(lane,'text',{x:sx+10,y:sy+18.5,'font-size':17,class:'h',fill:C.card},'52 / 75');
+}
+
+// ---------- the shop: a counter made of card, tap to flip ----------
+const shop=document.getElementById('shop');
+{
+  // pegboard wall
+  el(shop,'rect',{x:-300,y:-100,width:990,height:430,fill:'#c9a77a'});
+  for(let y=14;y<300;y+=18)for(let x=10;x<390;x+=18)el(shop,'circle',{cx:x,cy:y,r:1.6,fill:'#8e6c46'});
+  el(shop,'path',{d:snipRect(-10,70,180,48,1),fill:C.ink,filter:'url(#shBig)'});
+  el(shop,'text',{x:80,y:103,'text-anchor':'middle','font-size':24,class:'h',fill:C.yel},'PRO SHOP');
+  el(shop,'path',{d:poly([[316,82],[384,80],[384,112],[316,114],[304,98]]),fill:C.card,filter:'url(#sh)'});
+  el(shop,'text',{x:350,y:107,'text-anchor':'middle','font-size':24,class:'h',fill:C.ink},'$11');
+  // gear cabinet: vellum front over a dark box
+  const gx=262,gy=138,gw=106,gh=150;
+  el(shop,'path',{d:snipRect(gx-6,gy-6,gw+12,gh+12,.8),fill:'#6b4426',filter:'url(#shBig)'});
+  el(shop,'rect',{x:gx,y:gy,width:gw,height:gh,fill:'#3a2a3e'});
+  el(shop,'path',{d:poly([[gx+30,gy+70],[gx+53,gy+58],[gx+76,gy+70],[gx+76,gy+96],[gx+53,gy+108],[gx+30,gy+96]]),fill:'#f6f0e2',filter:'url(#sh)'});
+  el(shop,'path',{d:poly([[gx+30,gy+70],[gx+53,gy+82],[gx+53,gy+108],[gx+30,gy+96]]),fill:'#ddd3bd'});
+  el(shop,'rect',{x:gx,y:gy,width:gw,height:gh,fill:C.vellum,opacity:0.38,filter:'url(#sh)'});
+  el(shop,'path',{d:`M${gx+14} ${gy+gh-10}L${gx+44} ${gy+18}M${gx+28} ${gy+gh-10}L${gx+52} ${gy+40}`,stroke:'#fff',opacity:0.6,'stroke-width':4});
+  el(shop,'path',{d:poly([[gx+34,gy+gh-36],[gx+74,gy+gh-36],[gx+74,gy+gh-14],[gx+34,gy+gh-14]]),fill:C.card,filter:'url(#sh)'});
+  el(shop,'text',{x:gx+54,y:gy+gh-19,'text-anchor':'middle','font-size':16,class:'h',fill:C.ink},'$8');
+  // counter top
+  el(shop,'path',{d:snipRect(-20,292,430,80,1),fill:'#7a4a2a',filter:'url(#shBig)'});
+  el(shop,'path',{d:snipRect(-20,288,430,10,.6),fill:'#a8683a',filter:'url(#sh)'});
+  [['lantern',4],['glass',5],['runner',6]].forEach(([t,p],i)=>{const x=56+i*70,by=290;cardPin(shop,x,by,104,t,null);
+    el(shop,'path',{d:poly([[x+6,by-128],[x+40,by-128],[x+40,by-108],[x+6,by-108],[x-2,by-118]]),fill:C.card,filter:'url(#sh)'});
+    el(shop,'text',{x:x+22,y:by-112,'text-anchor':'middle','font-size':15,class:'h',fill:C.ink},'$'+p);});
+  // your rack: a felt tray
+  el(shop,'path',{d:snipRect(-20,392,430,320,1),fill:C.floor,filter:'url(#shBig)'});
+  ['white','lantern','white','glass','white','runner','white','white','glass','white'].forEach((t,i)=>{const col=i%5,row=Math.floor(i/5);cardPin(shop,44+col*76,500+row*108,88,t,null);});
+}
+document.getElementById('s').addEventListener('click',()=>{const L=document.getElementById('lane'),S=document.getElementById('shop');const on=S.style.display==='none';S.style.display=on?'':'none';L.style.display=on?'none':'';});
+</script>
+</body>
+</html>

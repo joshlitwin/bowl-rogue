@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="application/json" id="meta">{"id":"riso","name":"Riso poster print","pitch":"Every frame looks like a gig poster pulled off a risograph drum: fluorescent pink and teal ink on cream stock, halftone dots, overprints and a hair of misregistration.","refs":["Risograph zine and gig-poster printing","Saul Bass film posters","Hotline Miami","Sasha Krabbe / Hato Press riso work"],"risk":"With only a few inks, pin types and pin levels compete for the same colours, so reading a pin's type at a glance gets harder as the cast of pin types grows."}</script>
+<title>Temperance Lanes · Riso poster print</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#f1e8d4;overflow:hidden}
+  svg{display:block;width:100vw;height:100vh;cursor:pointer}
+  .ink{mix-blend-mode:multiply}
+  .h{font-family:'Bowlby One','Archivo Black','Arial Black',Impact,sans-serif}
+  .m{font-family:'Space Mono','Courier New',monospace;font-weight:700}
+  #pop{animation:pop 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+  @keyframes pop{from{transform:translateY(2px)}to{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="tex" filterUnits="userSpaceOnUse" x="-10" y="-10" width="410" height="720">
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -0.35" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in"/>
+    </filter>
+    <filter id="grain" filterUnits="userSpaceOnUse" x="-300" y="-100" width="990" height="900">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7 0.35" numOctaves="3" seed="2"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.48  0 0 0 0 0.36  0 0 0 -1.1 0.75"/>
+    </filter>
+    <mask id="ko" maskUnits="userSpaceOnUse" x="-20" y="-20" width="430" height="740">
+      <rect x="-20" y="-20" width="430" height="740" fill="#fff"/>
+      <g id="koShapes" fill="#000"></g>
+    </mask>
+  </defs>
+  <rect x="-300" y="-100" width="990" height="900" fill="#f1e8d4"/>
+  <g id="lane"></g>
+  <g id="shop" style="display:none"></g>
+  <rect x="-300" y="-100" width="990" height="900" filter="url(#grain)" opacity="0.55" style="mix-blend-mode:multiply" pointer-events="none"/>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const PINK='#ff48b0', TEAL='#00838a', YEL='#ffe100', PAPER='#f1e8d4';
+function el(p,tag,a={},txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+let uid=0;
+
+// ---------- pin silhouette ----------
+const PROF=[[0,.13],[.05,.17],[.16,.2],[.3,.205],[.42,.185],[.52,.14],[.6,.095],[.655,.085],[.71,.095],[.79,.122],[.87,.122],[.94,.09],[.985,.04],[1,0]];
+function smooth(pts){let d=`M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=`C${c1[0].toFixed(2)} ${c1[1].toFixed(2)} ${c2[0].toFixed(2)} ${c2[1].toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;}return d;}
+function pinD(cx,by,h){const R=PROF.map(([t,w])=>[cx+w*h,by-t*h]);const L=PROF.slice(0,-1).reverse().map(([t,w])=>[cx-w*h,by-t*h]);return smooth(R.concat(L))+'Z';}
+
+// ---------- halftone (amplitude-modulated dots on a rotated grid) ----------
+function halftone(parent,box,inside,dark,pitch,angDeg,fill,attrs={}){
+  const a=angDeg*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+  const [x0,y0,x1,y1]=box,cx=(x0+x1)/2,cy=(y0+y1)/2,R=Math.hypot(x1-x0,y1-y0)/2+pitch;
+  let d='';
+  for(let i=-R;i<=R;i+=pitch)for(let j=-R;j<=R;j+=pitch){
+    const x=cx+i*ca-j*sa,y=cy+i*sa+j*ca;
+    if(x<x0||x>x1||y<y0||y>y1||!inside(x,y))continue;
+    const k=dark(x,y);if(k<=0.02)continue;
+    const r=Math.min(pitch*0.72,pitch*0.56*Math.sqrt(k));if(r<0.35)continue;
+    d+=`M${(x-r).toFixed(2)} ${y.toFixed(2)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2*r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2*r).toFixed(2)} 0`;
+  }
+  return el(parent,'path',Object.assign({d,fill},attrs));
+}
+
+// ---------- ink plates ----------
+const lane=document.getElementById('lane');
+const ko=document.getElementById('koShapes');
+function plate(off){const g=el(lane,'g',{class:'ink',transform:`translate(${off[0]},${off[1]})`,filter:'url(#tex)'});return {bg:el(g,'g',{mask:'url(#ko)'}),fg:el(g,'g')};}
+const Y=plate([1.3,-0.9]), P=plate([-1.6,1.1]), T=plate([0,0]);
+
+// ---------- perspective ----------
+const CX=195, D=66;
+const sAt=y=>0.156+0.00211*y;
+const hw=y=>1.75*D*sAt(y);
+const Y_FAR=228, Y_NEAR=700;
+function inLane(x,y){return y>=Y_FAR&&Math.abs(x-CX)<=hw(y);}
+
+// ---------- backdrop: a halftone sun over the pit ----------
+{
+  const inside=(x,y)=>y<Y_FAR-6 && y>86;
+  const SR=112,SY=226;
+  // sky: a light teal tint that deepens upward
+  halftone(T.bg,[0,86,390,Y_FAR],(x,y)=>inside(x,y)&&Math.hypot(x-CX,y-SY)>SR+5,(x,y)=>0.12+0.4*(1-(y-86)/142),4,75,TEAL);
+  // the sun: solid pink disc with paper stripes cut through its lower half
+  const sm=el(document.querySelector('defs'),'mask',{id:'sun',maskUnits:'userSpaceOnUse',x:0,y:0,width:390,height:700});
+  el(sm,'rect',{x:0,y:0,width:390,height:700,fill:'#fff'});
+  for(let k=0;k<6;k++){const y=Y_FAR-14-k*15,th=7-k*1.1;el(sm,'rect',{x:0,y:y-th/2,width:390,height:th,fill:'#000'});}
+  const scp=el(document.querySelector('defs'),'clipPath',{id:'sky'});el(scp,'rect',{x:0,y:80,width:390,height:Y_FAR-12-80});
+  el(el(P.bg,'g',{'clip-path':'url(#sky)'}),'circle',{cx:CX,cy:SY,r:SR,fill:PINK,mask:'url(#sun)'});
+  halftone(T.bg,[CX-SR,SY-SR,CX+SR,SY],(x,y)=>inside(x,y)&&Math.hypot(x-CX,y-SY)<SR-2,(x,y)=>0.05+0.3*((y-(SY-SR))/SR),3.4,75,TEAL);
+  // pit: overprint of both inks
+  el(T.bg,'rect',{x:0,y:Y_FAR-12,width:390,height:14,fill:TEAL});
+  el(P.bg,'rect',{x:0,y:Y_FAR-12,width:390,height:14,fill:PINK});
+}
+
+// ---------- the lane ----------
+{
+  const trap=(w)=>`M${CX-hw(Y_FAR)-w*sAt(Y_FAR)} ${Y_FAR} L${CX+hw(Y_FAR)+w*sAt(Y_FAR)} ${Y_FAR} L${CX+hw(Y_NEAR)+w*sAt(Y_NEAR)} ${Y_NEAR} L${CX-hw(Y_NEAR)-w*sAt(Y_NEAR)} ${Y_NEAR}Z`;
+  // floor either side: pink tint
+  halftone(P.bg,[0,Y_FAR,390,700],(x,y)=>Math.abs(x-CX)>hw(y)+16*sAt(y),()=>0.32,4.6,15,PINK);
+  // gutters: solid teal, overprinted pink in their channel
+  el(T.bg,'path',{d:trap(16),fill:TEAL});
+  el(P.bg,'path',{d:trap(16),fill:PINK,opacity:0.0});
+  // lane bed: cut back to paper, then a teal tint that deepens down the lane
+  el(T.bg,'path',{d:trap(0),fill:PAPER});
+  const pinDeck=y=>y<430;
+  halftone(T.bg,[0,Y_FAR,390,700],inLane,(x,y)=>pinDeck(y)?0.12+0.22*(430-y)/200:0.08+0.22*(700-y)/270*0.6,4.2,75,TEAL);
+  // a few boards
+  for(const u of [-1.2,-0.6,0.6,1.2]){el(T.fg,'line',{x1:CX+u*D*sAt(Y_FAR),y1:Y_FAR,x2:CX+u*D*sAt(Y_NEAR),y2:Y_NEAR,stroke:TEAL,'stroke-width':0.6,opacity:0.5,mask:'url(#ko)'});}
+  // pin deck edge
+  el(T.bg,'line',{x1:CX-hw(430),y1:430,x2:CX+hw(430),y2:430,stroke:TEAL,'stroke-width':1});
+  // lane arrows, pink chevrons
+  for(let i=-3;i<=3;i++){const y=520-Math.abs(i)*10,s=sAt(y),x=CX+i*0.45*D*s;el(P.bg,'path',{d:`M${x-5*s} ${y+8*s}L${x} ${y-8*s}L${x+5*s} ${y+8*s}Z`,fill:PINK});}
+}
+
+// ---------- pins ----------
+const PINS=[ // row 0 front .. row 3 back; u in pin spacings across
+  {r:3,u:-1.5,w:1,t:'white'},{r:3,u:-0.5,w:1,t:'lantern'},{r:3,u:0.5,w:2,t:'white'},{r:3,u:1.5,w:1,t:'white'},
+  {r:2,u:-1,w:4,t:'glass'},{r:2,u:0,w:2,t:'white'},{r:2,u:1,w:8,t:'white'},
+  {r:1,u:-0.5,w:16,t:'runner'},{r:1,u:0.5,w:16,t:'white',down:true},
+  {r:0,u:0,w:32,t:'white'}];
+const ROWY=[400,352,310,272];
+function pinGeom(p){const by=ROWY[p.r],s=sAt(by);return {x:CX+p.u*D*s,by,h:80*s,s};}
+
+function drawPin(p){
+  const {x,by,h}=pinGeom(p);
+  let tf='';
+  if(p.down)tf=`rotate(74 ${x} ${by-2}) translate(0 ${-0})`;
+  const d=pinD(x,by,h);
+  const id='c'+(uid++);
+  const cp=el(document.querySelector('defs'),'clipPath',{id});el(cp,'path',{d});
+  const grp=(L)=>el(L,'g',tf?{transform:tf}:{});
+  el(grp(ko),'path',{d,stroke:'#000','stroke-width':1.2});
+  const t=grp(T.fg),pk=grp(P.fg),yl=grp(Y.fg);
+  const band=(L,col,t0,t1)=>el(L,'rect',{x:x-h*.3,y:by-t1*h,width:h*.6,height:(t1-t0)*h,fill:col,'clip-path':`url(#${id})`});
+  if(p.t==='white'){band(pk,PINK,.595,.715);}
+  if(p.t==='lantern'){el(yl,'path',{d,fill:YEL});for(const [a,b] of [[.1,.15],[.45,.5],[.6,.7],[.8,.84]])band(t,TEAL,a,b);}
+  if(p.t==='runner'){el(yl,'path',{d,fill:YEL});el(pk,'path',{d,fill:PINK});band(t,TEAL,.6,.7);}
+  if(p.t==='glass'){const fs=Math.max(13,h*.23);const mid='gm'+id;const mm=el(document.querySelector('defs'),'mask',{id:mid,maskUnits:'userSpaceOnUse',x:0,y:0,width:390,height:700});
+    el(mm,'rect',{x:0,y:0,width:390,height:700,fill:'#fff'});el(mm,'text',{x,y:by-h*.3+fs*.36,'text-anchor':'middle','font-size':fs,class:'h',fill:'#000',stroke:'#000','stroke-width':4,'stroke-linejoin':'round'},p.w);
+    const g=el(el(t,'g',{mask:`url(#${mid})`}),'g',{'clip-path':`url(#${id})`});halftone(g,[x-h*.25,by-h,x+h*.25,by],()=>true,(xx,yy)=>0.3+0.5*Math.abs(xx-x)/(h*.2),2.4,75,TEAL);
+    el(g,'path',{d,fill:'none',stroke:TEAL,'stroke-width':h*.12});
+    el(g,'path',{d:`M${x-h*.1} ${by-h*.08}Q${x-h*.15} ${by-h*.35} ${x-h*.04} ${by-h*.55}`,stroke:PAPER,'stroke-width':h*.045,fill:'none','stroke-linecap':'round'});}
+  el(t,'path',{d,fill:'none',stroke:TEAL,'stroke-width':1.5,'stroke-linejoin':'round'});
+  // worth label on the belly
+  if(!p.down){const fs=Math.max(13,h*.23);const a={x,y:by-h*.3+fs*.36,'text-anchor':'middle','font-size':fs,class:'h',fill:TEAL};
+    el(t,'text',a,p.w);}
+}
+for(let r=3;r>=0;r--)PINS.filter(p=>p.r===r).forEach(drawPin);
+
+// ---------- red line (pink over yellow = fluoro red) ----------
+{const y=432,w=hw(y)+4;for(const L of [P.fg,Y.fg])el(L,'rect',{x:CX-w,y:y-2.4,width:2*w,height:4.8,fill:L===P.fg?PINK:YEL});}
+
+// ---------- +16 pop over the fallen pin ----------
+{
+  const p=PINS.find(q=>q.down),{x,by}=pinGeom(p);
+  const g=el(lane,'g',{id:'pop'});
+  const tx=322,ty=322;
+  let star='';for(let k=0;k<24;k++){const a=k/24*Math.PI*2,rr=k%2?30:38;star+=(k?'L':'M')+(tx+Math.cos(a)*rr*1.15).toFixed(1)+' '+(ty+Math.sin(a)*rr*0.9).toFixed(1);}star+='Z';
+  el(g,'path',{d:star,fill:PAPER});
+  const pg=el(g,'g',{class:'ink',filter:'url(#tex)'});
+  el(pg,'path',{d:star,fill:'none',stroke:TEAL,'stroke-width':1.6,'stroke-linejoin':'round'});
+  el(pg,'text',{x:tx+2,y:ty+11,'text-anchor':'middle','font-size':26,class:'h',fill:TEAL},'+16');
+  el(pg,'text',{x:tx,y:ty+9,'text-anchor':'middle','font-size':26,class:'h',fill:PINK,style:'mix-blend-mode:multiply'},'+16');
+}
+
+// ---------- ball, ring, aim line ----------
+{
+  const bx=CX,by=560,s=sAt(by),r=27;
+  // aim line to just left of the headpin
+  const tx=CX-8,ty=410;
+  el(P.fg,'line',{x1:bx,y1:by-r-12,x2:tx,y2:ty+14,stroke:PINK,'stroke-width':3,'stroke-dasharray':'2 7','stroke-linecap':'round'});
+  el(T.fg,'circle',{cx:tx,cy:ty+8,r:7,fill:'none',stroke:TEAL,'stroke-width':1.6});
+  el(T.fg,'line',{x1:tx-11,y1:ty+8,x2:tx+11,y2:ty+8,stroke:TEAL,'stroke-width':1.2});
+  el(ko,'circle',{cx:bx,cy:by,r:r+10});
+  el(P.fg,'circle',{cx:bx,cy:by,r:r+9,fill:'none',stroke:PINK,'stroke-width':2.4,'stroke-dasharray':'7 4'});
+  el(T.fg,'circle',{cx:bx,cy:by,r,fill:TEAL});
+  // pink halftone shading on the ball (overprint gives navy-purple)
+  const g=el(P.fg,'g');const cpid='bc';const cp=el(document.querySelector('defs'),'clipPath',{id:cpid});el(cp,'circle',{cx:bx,cy:by,r});
+  halftone(el(g,'g',{'clip-path':'url(#bc)'}),[bx-r,by-r,bx+r,by+r],()=>true,(x,y)=>{const d=Math.hypot(x-(bx+9),y-(by+10))/(r*1.5);return 1-d;},3.2,15,PINK);
+  for(const [dx,dy] of [[-7,-9],[3,-12],[-2,-1]])el(T.fg,'circle',{cx:bx+dx,cy:by+dy,r:3.6,fill:PAPER});
+  el(T.fg,'path',{d:`M${bx-17} ${by-8}A19 19 0 0 1 ${bx-6} ${by-19}`,stroke:PAPER,'stroke-width':2.4,fill:'none','stroke-linecap':'round',opacity:0.8});
+}
+
+// ---------- +52 ball total card ----------
+{
+  const x=300,y=478;
+  const g=`rotate(-6 ${x} ${y})`;
+  el(el(ko,'g',{transform:g}),'rect',{x:x-44,y:y-24,width:88,height:48,rx:3});
+  el(el(Y.fg,'g',{transform:g}),'rect',{x:x-42,y:y-22,width:84,height:44,fill:YEL});
+  const tg=el(T.fg,'g',{transform:g});
+  el(tg,'rect',{x:x-42,y:y-22,width:84,height:44,fill:'none',stroke:TEAL,'stroke-width':1.6});
+  el(tg,'text',{x,y:y+11,'text-anchor':'middle','font-size':30,class:'h',fill:TEAL},'+52');
+  el(el(P.fg,'g',{transform:g}),'rect',{x:x-42+4,y:y+22-1,width:76,height:4,fill:PINK});
+}
+
+// ---------- READY button: pink plate, type knocked out to paper, teal offset shadow ----------
+{
+  const x=40,y=616,w=310,h=62;
+  el(ko,'rect',{x:x-6,y:y-6,width:w+16,height:h+16});
+  el(T.fg,'path',{d:`M${x+w} ${y+6}h6v${h}h${-w}v-6h${w-6}Z`,fill:TEAL});
+  const m=el(document.querySelector('defs'),'mask',{id:'rdy',maskUnits:'userSpaceOnUse',x:0,y:0,width:390,height:700});
+  el(m,'rect',{x,y,width:w,height:h,fill:'#fff'});
+  el(m,'text',{x:x+w/2,y:y+h/2+13,'text-anchor':'middle','font-size':36,class:'h',fill:'#000','letter-spacing':4},'READY');
+  el(P.fg,'rect',{x,y,width:w,height:h,fill:PINK,mask:'url(#rdy)'});
+}
+
+// ---------- top bar ----------
+{
+  // paper strip behind the HUD
+  // rack button: ten dots in a triangle
+  const rx=8,ry=8,rw=36,rh=34;
+  el(T.fg,'rect',{x:rx,y:ry,width:rw,height:rh,rx:4,fill:'none',stroke:TEAL,'stroke-width':1.8});
+  const rows=[4,3,2,1];rows.forEach((n,i)=>{for(let k=0;k<n;k++)el(P.fg,'circle',{cx:rx+rw/2+(k-(n-1)/2)*7.2,cy:ry+8+i*6.2,r:2.6,fill:PINK});});
+  // frames
+  const fx=52,fw=18,fg=2.6;
+  for(let i=0;i<10;i++){const x=fx+i*(fw+fg),y=10,h=30;
+    if(i<4){el(T.fg,'rect',{x,y,width:fw,height:h,fill:TEAL});halftone(P.fg,[x,y,x+fw,y+h],()=>true,()=>0.35,3,15,PINK);}
+    else if(i===4){el(P.fg,'rect',{x:x-1,y:y-1,width:fw+2,height:h+2,fill:PINK});el(T.fg,'rect',{x,y,width:fw,height:h,fill:'none',stroke:TEAL,'stroke-width':1.6});el(T.fg,'text',{x:x+fw/2,y:y+h/2+5,'text-anchor':'middle','font-size':13,class:'h',fill:TEAL},'5');}
+    else el(T.fg,'rect',{x:x+.6,y:y+.6,width:fw-1.2,height:h-1.2,fill:'none',stroke:TEAL,'stroke-width':1.2});
+  }
+  // cash, on a yellow highlighter swipe
+  el(Y.fg,'path',{d:'M300 14 L384 11 L382 40 L302 42Z',fill:YEL});
+  el(T.fg,'text',{x:342,y:37,'text-anchor':'middle','font-size':27,class:'h',fill:TEAL},'$11');
+  // bosses: four emblems, invented
+  const bosses=[
+    (g,c)=>el(g,'path',{d:'M3 -9A10 10 0 1 0 3 9A7.5 7.5 0 1 1 3 -9Z',fill:c}),                       // crescent
+    (g,c)=>el(g,'path',{d:'M2 -11L-6 2H0L-2 11L7 -2H1Z',fill:c}),                                      // bolt
+    (g,c)=>el(g,'path',{d:'M-9 6L-9 -5L-4.5 0L0 -8L4.5 0L9 -5L9 6Z',fill:c}),                         // crown
+    (g,c)=>{el(g,'path',{d:'M-10 0Q0 -10 10 0Q0 10 -10 0Z',fill:c});el(g,'circle',{cx:0,cy:0,r:3.4,fill:PAPER});} // eye
+  ];
+  bosses.forEach((f,i)=>{const cx=24+i*30,cy=64;
+    el(T.fg,'circle',{cx,cy,r:13,fill:'none',stroke:TEAL,'stroke-width':1.6});
+    f(el(P.fg,'g',{transform:`translate(${cx} ${cy})`}),PINK);});
+  // score bar 52 / 75
+  const sx=142,sy=52,sw=240,sh=24,f=52/75;
+  el(ko,'rect',{x:sx-2,y:sy-2,width:sw+4,height:sh+4});
+  el(P.fg,'rect',{x:sx,y:sy,width:sw*f,height:sh,fill:PINK});
+  halftone(T.fg,[sx+sw*f,sy,sx+sw,sy+sh],()=>true,()=>0.22,3,75,TEAL);
+  el(T.fg,'rect',{x:sx,y:sy,width:sw,height:sh,fill:'none',stroke:TEAL,'stroke-width':1.8});
+  el(T.fg,'text',{x:sx+9,y:sy+18,'font-size':17,class:'h',fill:TEAL},'52 / 75');
+}
+// HUD sits on paper: knock the backdrop out behind it
+el(ko,'rect',{x:0,y:0,width:390,height:86});
+
+// ---------- the shop, a second print (tap to flip) ----------
+const shop=document.getElementById('shop');
+{
+  const plateS=off=>el(shop,'g',{class:'ink',transform:`translate(${off[0]},${off[1]})`,filter:'url(#tex)'});
+  const sy=plateS([1.3,-0.9]),sp=plateS([-1.6,1.1]),st=plateS([0,0]);
+  // headline
+  el(st,'text',{x:195,y:62,'text-anchor':'middle','font-size':40,class:'h',fill:TEAL,'letter-spacing':2},'PRO SHOP');
+  el(sp,'rect',{x:60,y:70,width:270,height:6,fill:PINK});
+  el(sy,'path',{d:'M300 96 L384 93 L382 122 L302 124Z',fill:YEL});
+  el(st,'text',{x:342,y:119,'text-anchor':'middle','font-size':27,class:'h',fill:TEAL},'$11');
+  // wall behind the counter
+  halftone(st,[0,140,390,296],()=>true,(x,y)=>0.1+0.25*(y-140)/156,4,75,TEAL);
+  // counter
+  halftone(sp,[0,300,390,360],()=>true,(x,y)=>0.7-0.4*(y-300)/60,4.2,15,PINK);
+  el(st,'rect',{x:0,y:296,width:390,height:5,fill:TEAL});
+  const offers=[{t:'lantern',p:4},{t:'glass',p:5},{t:'runner',p:6}];
+  offers.forEach((o,i)=>{
+    const x=64+i*72,by=292,h=96;
+    const d=pinD(x,by,h);const id='sc'+i;const cp=el(document.querySelector('defs'),'clipPath',{id});el(cp,'path',{d});
+    const band=(L,col,a,b)=>el(L,'rect',{x:x-h*.3,y:by-b*h,width:h*.6,height:(b-a)*h,fill:col,'clip-path':`url(#${id})`});
+    if(o.t==='lantern'){el(sy,'path',{d,fill:YEL});for(const [a,b] of [[.1,.15],[.45,.5],[.6,.7],[.8,.84]])band(st,TEAL,a,b);}
+    if(o.t==='runner'){el(sy,'path',{d,fill:YEL});el(sp,'path',{d,fill:PINK});band(st,TEAL,.6,.7);}
+    if(o.t==='glass'){halftone(el(st,'g',{'clip-path':`url(#${id})`}),[x-30,by-h,x+30,by],()=>true,(xx)=>0.55+0.4*(xx-x)/30,2.6,75,TEAL);}
+    el(st,'path',{d,fill:'none',stroke:TEAL,'stroke-width':1.6});
+    // price tag on a string
+    el(st,'line',{x1:x+h*.1,y1:by-h*.62,x2:x+20,y2:by-h-14,stroke:TEAL,'stroke-width':1});
+    el(sy,'rect',{x:x+6,y:by-h-30,width:34,height:20,fill:YEL});
+    el(st,'rect',{x:x+6,y:by-h-30,width:34,height:20,fill:'none',stroke:TEAL,'stroke-width':1.2});
+    el(st,'text',{x:x+23,y:by-h-15,'text-anchor':'middle','font-size':14,class:'h',fill:TEAL},'$'+o.p);
+  });
+  // gear cabinet: glass as a teal tint with paper glints
+  const gx=262,gy=160,gw=104,gh=132;
+  halftone(st,[gx,gy,gx+gw,gy+gh],()=>true,(x,y)=>0.22,3.2,75,TEAL);
+  el(st,'rect',{x:gx,y:gy,width:gw,height:gh,fill:'none',stroke:TEAL,'stroke-width':2});
+  el(st,'line',{x1:gx,y1:gy+gh/2+10,x2:gx+gw,y2:gy+gh/2+10,stroke:TEAL,'stroke-width':1.4});
+  // the gear: a chalk cube
+  el(sp,'path',{d:`M${gx+52} ${gy+40}l22 10v24l-22 10l-22-10v-24z`,fill:PINK});
+  el(st,'path',{d:`M${gx+52} ${gy+40}l22 10v24l-22 10l-22-10v-24zM${gx+30} ${gy+50}l22 10l22-10M${gx+52} ${gy+60}v24`,fill:'none',stroke:TEAL,'stroke-width':1.4});
+  for(const o of [0,1])el(st,'line',{x1:gx+12+o*14,y1:gy+gh-8,x2:gx+30+o*14,y2:gy+gh-40,stroke:PAPER,'stroke-width':3});
+  el(sy,'rect',{x:gx+gw/2-17,y:gy+gh-32,width:34,height:20,fill:YEL});
+  el(st,'text',{x:gx+gw/2,y:gy+gh-17,'text-anchor':'middle','font-size':14,class:'h',fill:TEAL},'$8');
+  // your rack below
+  el(st,'text',{x:20,y:400,'font-size':14,class:'m',fill:TEAL},'YOUR RACK');
+  const rack=['white','lantern','white','glass','white','runner','white','white','glass','white'];
+  rack.forEach((t,i)=>{const col=i%5,row=Math.floor(i/5);const x=44+col*76,by=490+row*104,h=86;
+    const d=pinD(x,by,h);const id='rk'+i;const cp=el(document.querySelector('defs'),'clipPath',{id});el(cp,'path',{d});
+    const band=(L,c,a,b)=>el(L,'rect',{x:x-h*.3,y:by-b*h,width:h*.6,height:(b-a)*h,fill:c,'clip-path':`url(#${id})`});
+    if(t==='white')band(sp,PINK,.595,.715);
+    if(t==='lantern'){el(sy,'path',{d,fill:YEL});for(const [a,b] of [[.1,.15],[.45,.5],[.6,.7],[.8,.84]])band(st,TEAL,a,b);}
+    if(t==='runner'){el(sy,'path',{d,fill:YEL});el(sp,'path',{d,fill:PINK});band(st,TEAL,.6,.7);}
+    if(t==='glass')halftone(el(st,'g',{'clip-path':`url(#${id})`}),[x-25,by-h,x+25,by],()=>true,(xx)=>0.55+0.4*(xx-x)/25,2.6,75,TEAL);
+    el(st,'path',{d,fill:'none',stroke:TEAL,'stroke-width':1.5});
+  });
+  el(st,'rect',{x:0,y:596,width:390,height:3,fill:TEAL});
+}
+document.getElementById('s').addEventListener('click',()=>{const L=document.getElementById('lane'),S=document.getElementById('shop');const toShop=S.style.display==='none';S.style.display=toShop?'':'none';L.style.display=toShop?'none':'';});
+</script>
+</body>
+</html>

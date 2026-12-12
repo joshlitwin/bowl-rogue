@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="application/json" id="meta">{"id":"vector","name":"Vector arcade cabinet","pitch":"The game runs on an old vector monitor: thin phosphor lines on black, wireframe pins and lane, a hand-drawn stroke font, everything faintly blooming like a 1981 cabinet in a dark arcade.","refs":["Tempest","Battlezone","Asteroids","Tron (1982)"],"risk":"Lines alone carry little mass, so pin types lean entirely on colour and wire pattern; with many pins overlapping, the board can turn into a tangle of glowing lines."}</script>
+<title>Temperance Lanes · Vector arcade cabinet</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  svg{display:block;width:100vw;height:100vh;cursor:pointer}
+  #aim{animation:crawl 0.9s linear infinite}
+  @keyframes crawl{to{stroke-dashoffset:-14}}
+  #ready{animation:breathe 1.8s ease-in-out infinite alternate}
+  @keyframes breathe{from{opacity:.78}to{opacity:1}}
+  #pop{animation:rise 1.8s ease-out infinite}
+  @keyframes rise{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="-300" y="-100" width="990" height="900">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="b2"/>
+      <feComponentTransfer in="b2" result="b2b"><feFuncA type="linear" slope="1.6"/></feComponentTransfer>
+      <feMerge><feMergeNode in="b2b"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="tube" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#07101c"/><stop offset="0.7" stop-color="#020407"/><stop offset="1" stop-color="#000"/>
+    </radialGradient>
+  </defs>
+  <rect x="-300" y="-100" width="990" height="900" fill="url(#tube)"/>
+  <g id="lane" filter="url(#glow)"></g>
+  <g id="shop" filter="url(#glow)" style="display:none"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(p,tag,a={},txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+const K={blue:'#3a78ff',dim:'#1d3a8a',white:'#eaf2ff',red:'#ff3348',yel:'#ffe24a',cyan:'#4af2ff',orange:'#ff8c2e',green:'#4dff86',mag:'#ff52d9'};
+
+// ---------- a stroke font, in the spirit of the old vector cabinets (4 x 6 grid) ----------
+const F={
+ '0':[[[0,0],[4,0],[4,6],[0,6],[0,0]],[[4,0],[0,6]]],'1':[[[1,1],[2,0],[2,6]],[[1,6],[3,6]]],'2':[[[0,0],[4,0],[4,3],[0,3],[0,6],[4,6]]],
+ '3':[[[0,0],[4,0],[4,6],[0,6]],[[1,3],[4,3]]],'4':[[[0,0],[0,3],[4,3]],[[4,0],[4,6]]],'5':[[[4,0],[0,0],[0,3],[4,3],[4,6],[0,6]]],
+ '6':[[[4,0],[0,0],[0,6],[4,6],[4,3],[0,3]]],'7':[[[0,0],[4,0],[4,6]]],'8':[[[0,0],[4,0],[4,6],[0,6],[0,0]],[[0,3],[4,3]]],
+ '9':[[[4,3],[0,3],[0,0],[4,0],[4,6],[0,6]]],'+':[[[2,1],[2,5]],[[0,3],[4,3]]],'/':[[[0,6],[4,0]]],
+ '$':[[[4,1],[0,1],[0,3],[4,3],[4,5],[0,5]],[[2,0],[2,6]]],'R':[[[0,6],[0,0],[4,0],[4,3],[0,3],[4,6]]],'E':[[[4,0],[0,0],[0,6],[4,6]],[[0,3],[3,3]]],
+ 'A':[[[0,6],[0,2],[2,0],[4,2],[4,6]],[[0,4],[4,4]]],'D':[[[0,0],[2.5,0],[4,1.5],[4,4.5],[2.5,6],[0,6],[0,0]]],'Y':[[[0,0],[2,2.5],[4,0]],[[2,2.5],[2,6]]],
+ 'S':[[[4,1],[3,0],[1,0],[0,1],[0,2],[1,3],[3,3],[4,4],[4,5],[3,6],[1,6],[0,5]]],'H':[[[0,0],[0,6]],[[4,0],[4,6]],[[0,3],[4,3]]],'O':[[[0,0],[4,0],[4,6],[0,6],[0,0]]],
+ 'P':[[[0,6],[0,0],[4,0],[4,3],[0,3]]],'T':[[[0,0],[4,0]],[[2,0],[2,6]]],'B':[[[0,0],[3,0],[4,1],[4,2],[3,3],[0,3]],[[3,3],[4,4],[4,5],[3,6],[0,6],[0,0]]],
+ 'C':[[[4,0],[0,0],[0,6],[4,6]]],'K':[[[0,0],[0,6]],[[4,0],[0,3],[4,6]]],'X':[[[0,0],[4,6]],[[4,0],[0,6]]],' ':[]};
+function vwidth(str,size,space=2){const u=size/6;let w=0;for(const ch of str)w+=(ch===' '?3:4+space)*u;return w-space*u;}
+function vtext(p,str,x,y,size,col,anchor='start',sw=1.4,space=2){
+  const u=size/6;let cx=x;const w=vwidth(str,size,space);if(anchor==='middle')cx=x-w/2;if(anchor==='end')cx=x-w;
+  let d='';for(const ch of str){for(const line of (F[ch]||[])){d+='M'+line.map(([a,b])=>`${(cx+a*u).toFixed(2)} ${(y-6*u+b*u).toFixed(2)}`).join('L');}cx+=(ch===' '?3:4+space)*u;}
+  return el(p,'path',{d,fill:'none',stroke:col,'stroke-width':sw,'stroke-linecap':'round','stroke-linejoin':'round'});
+}
+
+// ---------- perspective, shared with the other mockups ----------
+const CX=195,D=66,sAt=y=>0.156+0.00211*y,hw=y=>1.75*D*sAt(y),Y_FAR=228,Y_NEAR=640;
+const lane=document.getElementById('lane');
+const L=(p,x1,y1,x2,y2,col,sw=1.2,extra={})=>el(p,'line',Object.assign({x1,y1,x2,y2,stroke:col,'stroke-width':sw,'stroke-linecap':'round'},extra));
+
+// ---------- horizon: wire mountains and a moon, Battlezone style ----------
+{
+  const g=el(lane,'g');
+  const hy=214;
+  L(g,-300,hy,690,hy,K.green,1);
+  const m=[[-20,hy],[20,hy-30],[44,hy-14],[78,hy-52],[112,hy-18],[136,hy-34],[160,hy]];
+  const m2=[[230,hy],[262,hy-40],[286,hy-20],[316,hy-62],[350,hy-26],[372,hy-38],[410,hy]];
+  for(const pts of [m,m2]){el(g,'path',{d:'M'+pts.map(p=>p.join(' ')).join('L'),fill:'none',stroke:K.green,'stroke-width':1.1,'stroke-linejoin':'round'});
+    // a few ridge lines down the faces
+    for(let i=1;i<pts.length-1;i+=2)L(g,pts[i][0],pts[i][1],(pts[i-1][0]+pts[i+1][0])/2+6,hy,K.green,0.7,{opacity:0.55});}
+  // crescent moon
+  el(g,'path',{d:'M206 112A26 26 0 1 0 206 160A20 20 0 1 1 206 112Z',fill:'none',stroke:K.yel,'stroke-width':1.2,transform:'translate(-6 0)'});
+  // a few stars as points
+  for(const [x,y] of [[40,104],[96,130],[150,98],[262,120],[330,102],[360,150],[20,160],[300,170]])el(g,'circle',{cx:x,cy:y,r:0.9,fill:K.white});
+}
+
+// ---------- the lane in wire ----------
+{
+  const g=el(lane,'g');
+  const ed=(u,y)=>CX+u*hw(y)/1.75/1*1.75/1.75; // unused helper kept simple
+  for(const sgn of [-1,1]){
+    L(g,CX+sgn*hw(Y_FAR),Y_FAR,CX+sgn*hw(Y_NEAR),Y_NEAR,K.blue,1.6);          // lane edge
+    L(g,CX+sgn*(hw(Y_FAR)+16*sAt(Y_FAR)),Y_FAR,CX+sgn*(hw(Y_NEAR)+16*sAt(Y_NEAR)),Y_NEAR,K.blue,1);   // gutter edge
+    L(g,CX+sgn*(hw(Y_FAR)+16*sAt(Y_FAR)),Y_FAR-14,CX+sgn*(hw(Y_FAR)+16*sAt(Y_FAR)),Y_FAR,K.blue,1);   // pit wall
+  }
+  L(g,CX-hw(Y_FAR)-11,Y_FAR,CX+hw(Y_FAR)+11,Y_FAR,K.blue,1.4);
+  L(g,CX-hw(Y_FAR)-11,Y_FAR-14,CX+hw(Y_FAR)+11,Y_FAR-14,K.blue,1);
+  // boards: faint converging lines
+  for(const u of [-1.1,-0.55,0,0.55,1.1])L(g,CX+u*D*sAt(Y_FAR),Y_FAR,CX+u*D*sAt(Y_NEAR),Y_NEAR,K.dim,0.8);
+  // depth rungs, closer together toward the pins (Tempest-style tube feel)
+  for(const y of [455,498,548,604])L(g,CX-hw(y),y,CX+hw(y),y,K.dim,0.8);
+  // pin deck edge
+  L(g,CX-hw(436),436,CX+hw(436),436,K.blue,1);
+  // arrows
+  for(let i=-3;i<=3;i++){const y=520-Math.abs(i)*10,s=sAt(y),x=CX+i*0.45*D*s;el(g,'path',{d:`M${x-5*s} ${y+8*s}L${x} ${y-8*s}L${x+5*s} ${y+8*s}Z`,fill:'none',stroke:K.blue,'stroke-width':1});}
+}
+
+// ---------- wireframe pins ----------
+const PROF=[[0,.13],[.05,.17],[.16,.2],[.3,.205],[.42,.185],[.52,.14],[.6,.095],[.655,.085],[.71,.095],[.79,.122],[.87,.122],[.94,.09],[.985,.04],[1,0]];
+function profAt(t){for(let i=0;i<PROF.length-1;i++){const [t0,w0]=PROF[i],[t1,w1]=PROF[i+1];if(t<=t1){const f=(t-t0)/(t1-t0),g=(1-Math.cos(f*Math.PI))/2;return w0+(w1-w0)*g;}}return 0;}
+function outline(x,by,h,n=22){const R=[],Lf=[];for(let i=0;i<=n;i++){const t=i/n;R.push([x+profAt(t)*h,by-t*h]);}for(let i=n;i>=0;i--){const t=i/n;Lf.push([x-profAt(t)*h,by-t*h]);}return 'M'+R.concat(Lf.slice(1)).map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z';}
+const PINS=[
+  {r:3,u:-1.5,w:1,t:'white'},{r:3,u:-0.5,w:1,t:'lantern'},{r:3,u:0.5,w:2,t:'white'},{r:3,u:1.5,w:1,t:'white'},
+  {r:2,u:-1,w:4,t:'glass'},{r:2,u:0,w:2,t:'white'},{r:2,u:1,w:8,t:'white'},
+  {r:1,u:-0.5,w:16,t:'runner'},{r:1,u:0.5,w:16,t:'white',down:true},
+  {r:0,u:0,w:32,t:'white'}];
+const ROWY=[400,352,310,272];
+const pinGeom=p=>{const by=ROWY[p.r],s=sAt(by);return {x:CX+p.u*D*s,by,h:80*s,s};};
+const TYPE={white:{c:K.white,rings:[.05,.3]},lantern:{c:K.yel,rings:[.05,.14,.22,.38,.46,.79,.87]},glass:{c:K.cyan,rings:[.05,.3]},runner:{c:K.orange,rings:[.05,.3]}};
+function wirePin(p,x,by,h,type,worth,tf){
+  const g=el(p,'g',tf?{transform:tf}:{});
+  const T=TYPE[type],d=outline(x,by,h);
+  el(g,'path',{d,fill:'#000'}); // hidden-line removal for pins behind
+  const ring=(t,col,sw=0.9,back=0.32)=>{const rx=profAt(t)*h,ry=rx*0.26,cy=by-t*h;
+    el(g,'path',{d:`M${x-rx} ${cy}A${rx} ${ry} 0 0 1 ${x+rx} ${cy}`,fill:'none',stroke:col,'stroke-width':sw,opacity:back});
+    el(g,'path',{d:`M${x-rx} ${cy}A${rx} ${ry} 0 0 0 ${x+rx} ${cy}`,fill:'none',stroke:col,'stroke-width':sw});};
+  T.rings.forEach(t=>ring(t,T.c));
+  if(type==='white'){ring(.62,K.red,1.6,.5);ring(.69,K.red,1.6,.5);}
+  if(type==='runner'){ring(.62,K.orange,1.3,.5);ring(.69,K.orange,1.3,.5);
+    // speed lines trailing off its left side
+    for(const [t,l] of [[.2,10],[.3,14],[.4,9]])L(g,x-profAt(t)*h-3,by-t*h,x-profAt(t)*h-3-l*h/60,by-t*h,K.orange,1);}
+  if(type==='glass'){el(g,'path',{d:outline(x,by-h*.04,h*.86),fill:'none',stroke:K.cyan,'stroke-width':0.6,opacity:0.6,'stroke-dasharray':'2 2'});}
+  if(type==='lantern'){ring(.62,K.yel,1.4,.5);ring(.69,K.yel,1.4,.5);}
+  // meridian through the middle, faint
+  el(g,'path',{d:`M${x} ${by}L${x} ${by-h}`,stroke:T.c,'stroke-width':0.6,opacity:0.25});
+  el(g,'path',{d,fill:'none',stroke:T.c,'stroke-width':1.5,'stroke-linejoin':'round'});
+  if(worth!=null){const sz=Math.max(10,h*.17),cy=by-h*.36+sz/2;
+    // a black chip behind the number so it reads through the wires
+    const w=vwidth(String(worth),sz,1.6);el(g,'rect',{x:x-w/2-2.5,y:cy-sz-2.5,width:w+5,height:sz+5,fill:'#000'});
+    vtext(g,String(worth),x,cy,sz,T.c,'middle',1.5,1.6);}
+  return g;
+}
+for(let r=3;r>=0;r--)PINS.filter(p=>p.r===r).forEach(p=>{const {x,by,h}=pinGeom(p);
+  if(p.down)wirePin(lane,x,by,h,p.t,null,`rotate(76 ${x} ${by})`);else wirePin(lane,x,by,h,p.t,p.w);});
+
+// ---------- red line ----------
+{const y=432,w=hw(y)+12;L(lane,CX-w,y,CX+w,y,K.red,2.2);L(lane,CX-w,y-3,CX-w,y+3,K.red,2);L(lane,CX+w,y-3,CX+w,y+3,K.red,2);}
+
+// ---------- +16 ----------
+{
+  const g=el(lane,'g',{id:'pop'});const tx=322,ty=322;
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;L(g,tx+Math.cos(a)*34,ty-8+Math.sin(a)*24,tx+Math.cos(a)*42,ty-8+Math.sin(a)*30,K.yel,1.2);}
+  vtext(g,'+16',tx,ty,20,K.yel,'middle',2);
+}
+
+// ---------- ball: wire sphere, segmented ring, crawling aim line ----------
+{
+  const bx=CX,by=568,r=26,tx=CX-8,ty=420;
+  el(lane,'line',{id:'aim',x1:bx,y1:by-r-16,x2:tx,y2:ty+10,stroke:K.green,'stroke-width':1.4,'stroke-dasharray':'6 8','stroke-linecap':'round'});
+  el(lane,'path',{d:`M${tx-9} ${ty}h18M${tx} ${ty-7}v14`,stroke:K.green,'stroke-width':1.3});
+  el(lane,'circle',{cx:tx,cy:ty,r:5,fill:'none',stroke:K.green,'stroke-width':1});
+  // ring: twelve arc segments
+  const R=r+11;let d='';for(let k=0;k<12;k++){const a0=k/12*Math.PI*2+0.06,a1=(k+1)/12*Math.PI*2-0.12;d+=`M${bx+Math.cos(a0)*R} ${by+Math.sin(a0)*R}A${R} ${R} 0 0 1 ${bx+Math.cos(a1)*R} ${by+Math.sin(a1)*R}`;}
+  el(lane,'path',{d,fill:'none',stroke:K.mag,'stroke-width':1.6});
+  el(lane,'circle',{cx:bx,cy:by,r,fill:'#000',stroke:K.mag,'stroke-width':1.6});
+  const gb=el(lane,'g',{transform:`rotate(-24 ${bx} ${by})`});
+  el(gb,'ellipse',{cx:bx,cy:by,rx:r,ry:r*.34,fill:'none',stroke:K.mag,'stroke-width':0.8,opacity:0.6});
+  el(gb,'ellipse',{cx:bx,cy:by,rx:r*.42,ry:r,fill:'none',stroke:K.mag,'stroke-width':0.8,opacity:0.6});
+  for(const [dx,dy] of [[-7,-10],[4,-13],[-2,-2]])el(lane,'circle',{cx:bx+dx,cy:by+dy,r:3.3,fill:'#000',stroke:K.white,'stroke-width':1.1});
+}
+
+// ---------- +52 card ----------
+{
+  const x=306,y=486,w=82,h=44;
+  el(lane,'rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:'#000',stroke:K.yel,'stroke-width':1.4});
+  el(lane,'rect',{x:x-w/2+4,y:y-h/2+4,width:w-8,height:h-8,fill:'none',stroke:K.yel,'stroke-width':0.7,opacity:0.6});
+  vtext(lane,'+52',x,y+11,22,K.yel,'middle',2.2);
+}
+
+// ---------- READY ----------
+{
+  const g=el(lane,'g',{id:'ready'});const x=40,y=618,w=310,h=60,c=12;
+  el(g,'path',{d:`M${x+c} ${y}H${x+w-c}L${x+w} ${y+c}V${y+h-c}L${x+w-c} ${y+h}H${x+c}L${x} ${y+h-c}V${y+c}Z`,fill:'#000',stroke:K.green,'stroke-width':1.8});
+  el(g,'path',{d:`M${x+c+5} ${y+5}H${x+w-c-5}M${x+c+5} ${y+h-5}H${x+w-c-5}`,stroke:K.green,'stroke-width':0.7,opacity:0.6});
+  vtext(g,'READY',x+w/2,y+h/2+13,26,K.green,'middle',2.6,3);
+}
+
+// ---------- top bar ----------
+{
+  const g=el(lane,'g');
+  // rack button
+  el(g,'rect',{x:8,y:8,width:36,height:34,fill:'none',stroke:K.white,'stroke-width':1.3});
+  [4,3,2,1].forEach((n,i)=>{for(let k=0;k<n;k++)el(g,'circle',{cx:26+(k-(n-1)/2)*7.2,cy:15+i*6.4,r:2.1,fill:'none',stroke:K.white,'stroke-width':1});});
+  // frames: used ones hatched, current one bright with its number
+  for(let i=0;i<10;i++){const x=52+i*20.6,y=10,w=18,h=30;
+    const col=i<4?K.blue:i===4?K.yel:K.dim;
+    el(g,'rect',{x,y,width:w,height:h,fill:'none',stroke:col,'stroke-width':i===4?1.8:1.1});
+    if(i<4)for(let k=0;k<4;k++)L(g,x+2,y+6+k*6.5,x+w-2,y+2+k*6.5,K.blue,0.9);
+    if(i===4)vtext(g,'5',x+w/2,y+h/2+6,12,K.yel,'middle',1.5);}
+  // cash
+  vtext(g,'$11',384,37,24,K.green,'end',2.2);
+  // bosses, outlined emblems in circles
+  const em=[
+    'M3 -9A10 10 0 1 0 3 9A7.5 7.5 0 1 1 3 -9Z',
+    'M2 -11L-6 2H0L-2 11L7 -2H1Z',
+    'M-9 6L-9 -5L-4.5 0L0 -8L4.5 0L9 -5L9 6Z',
+    'M-10 0Q0 -10 10 0Q0 10 -10 0ZM-3.4 0A3.4 3.4 0 1 0 3.4 0A3.4 3.4 0 1 0 -3.4 0Z'];
+  em.forEach((d,i)=>{const cx=24+i*30,cy=64;el(g,'circle',{cx,cy,r:13,fill:'none',stroke:K.red,'stroke-width':1.1,opacity:0.7});el(g,'path',{d,transform:`translate(${cx} ${cy})`,fill:'none',stroke:K.red,'stroke-width':1.3,'stroke-linejoin':'round'});});
+  // score bar: a raster of short vertical strokes fills it, like a vector gauge
+  const sx=142,sy=53,sw=240,sh=22,f=52/75;
+  el(g,'rect',{x:sx,y:sy,width:sw,height:sh,fill:'none',stroke:K.cyan,'stroke-width':1.3});
+  for(let x=sx+4;x<sx+sw*f;x+=4.2)L(g,x,sy+4,x,sy+sh-4,K.cyan,1.3);
+  vtext(g,'52 / 75',sx+sw-6,sy+sh/2+6,12,K.white,'end',1.5,1.6);
+}
+
+// ---------- the shop (tap to flip) ----------
+const shop=document.getElementById('shop');
+{
+  vtext(shop,'PRO SHOP',20,64,26,K.cyan,'start',2.4,3);
+  vtext(shop,'$11',384,64,24,K.green,'end',2.2);
+  // counter: a wire box in perspective
+  const cy=300;
+  el(shop,'path',{d:`M0 ${cy}H390M20 ${cy-26}H370M0 ${cy}L20 ${cy-26}M390 ${cy}L370 ${cy-26}M0 ${cy+60}H390`,fill:'none',stroke:K.blue,'stroke-width':1.3});
+  for(const x of [60,130,200,270,340])L(shop,x,cy,x,cy+60,K.dim,0.8);
+  [['lantern',4],['glass',5],['runner',6]].forEach(([t,p],i)=>{const x=58+i*68,by=cy-10;wirePin(shop,x,by,100,t,null);
+    el(shop,'rect',{x:x+8,y:by-128,width:36,height:20,fill:'#000',stroke:K.green,'stroke-width':1});vtext(shop,'$'+p,x+26,by-113,11,K.green,'middle',1.4);});
+  // gear in a glass cabinet: wire cube in a wire box with glare lines
+  const gx=262,gy=128,gw=104,gh=158;
+  el(shop,'rect',{x:gx,y:gy,width:gw,height:gh,fill:'none',stroke:K.cyan,'stroke-width':1.4});
+  el(shop,'path',{d:`M${gx} ${gy}l8 -8h${gw}v${gh}l-8 8M${gx+gw} ${gy}l8 -8`,fill:'none',stroke:K.cyan,'stroke-width':0.8,opacity:0.6});
+  const cx=gx+52,cyy=gy+70,s=20;
+  el(shop,'path',{d:`M${cx} ${cyy-s}l${s} ${s*.5}v${s*1.1}l${-s} ${s*.5}l${-s} ${-s*.5}v${-s*1.1}zM${cx-s} ${cyy-s*.5}l${s} ${s*.5}l${s} ${-s*.5}M${cx} ${cyy}v${s*1.1}`,fill:'none',stroke:K.mag,'stroke-width':1.4,'stroke-linejoin':'round'});
+  L(shop,gx+10,gy+gh-12,gx+40,gy+14,K.cyan,0.8,{opacity:0.5});L(shop,gx+22,gy+gh-12,gx+48,gy+38,K.cyan,0.8,{opacity:0.5});
+  el(shop,'rect',{x:gx+34,y:gy+gh-38,width:36,height:20,fill:'#000',stroke:K.green,'stroke-width':1});vtext(shop,'$8',gx+52,gy+gh-22,11,K.green,'middle',1.4);
+  // your rack
+  vtext(shop,'RACK',20,412,14,K.white,'start',1.6);
+  L(shop,0,420,390,420,K.dim,1);
+  ['white','lantern','white','glass','white','runner','white','white','glass','white'].forEach((t,i)=>{const c=i%5,r=Math.floor(i/5);wirePin(shop,44+c*76,520+r*106,86,t,null);});
+}
+document.getElementById('s').addEventListener('click',()=>{const a=document.getElementById('lane'),b=document.getElementById('shop');const on=b.style.display==='none';b.style.display=on?'':'none';a.style.display=on?'none':'';});
+</script>
+</body>
+</html>

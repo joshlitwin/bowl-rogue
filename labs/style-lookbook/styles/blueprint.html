@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script type="application/json" id="meta">{"id":"blueprint","name":"Engineering Blueprint","pitch":"The lane as a drafting-office plan: white line work on blueprint blue, pins drawn to spec with centrelines and item balloons, every score a dimension and every throw an annotated proposal.","refs":["Cyanotype architectural blueprints","Patent drawings","Opus Magnum","Teenage Engineering manuals"],"risk":"Line work on blue is low in contrast and similar in weight everywhere, so the eye may struggle to find the one pin that matters at speed; colour has to be rationed to type and danger only."}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Temperance Lanes, Engineering Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#173f78}
+svg{display:block;width:100vw;height:100vh}
+text{font-synthesis:none}
+.st{font-family:'Saira Stencil One','Archivo Black',sans-serif}
+.mn{font-family:'IBM Plex Mono','DejaVu Sans Mono',monospace;font-weight:600}
+.blink{animation:blink 1.4s steps(1) infinite}
+@keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.25}}
+.draw{stroke-dasharray:6 5;animation:march 1.2s linear infinite}
+@keyframes march{to{stroke-dashoffset:-11}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const f=n=>(+n).toFixed(2);
+const PROF=[[0,0],[.055,.012],[.095,.045],[.11,.1],[.098,.16],[.07,.215],[.06,.265],[.075,.33],[.125,.43],[.17,.55],[.178,.64],[.16,.76],[.125,.88],[.1,1]];
+function px(y){for(let i=1;i<PROF.length;i++){if(y<=PROF[i][1]){const[x0,y0]=PROF[i-1],[x1,y1]=PROF[i];return x0+(x1-x0)*(y-y0)/(y1-y0);}}return .1;}
+function cr(p){let d=`M${f(p[0][0])},${f(p[0][1])}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;d+=`C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])},${f(p2[1])}`;}return d;}
+const WK=1.15;
+function pinD(cx,by,h){const R=PROF.map(([x,y])=>[cx+x*h*WK,by-h+y*h]);const L=PROF.map(([x,y])=>[cx-x*h*WK,by-h+y*h]).reverse();return cr(R)+`L${f(L[0][0])},${f(L[0][1])}`+cr(L).replace(/^M[^C]*/,'')+'Z';}
+function bandD(cx,by,h,y0,y1){const a=[];for(let i=0;i<=6;i++){const y=y0+(y1-y0)*i/6;a.push([cx+px(y)*h*WK,by-h+y*h]);}for(let i=6;i>=0;i--){const y=y0+(y1-y0)*i/6;a.push([cx-px(y)*h*WK,by-h+y*h]);}return 'M'+a.map(p=>f(p[0])+','+f(p[1])).join('L')+'Z';}
+
+const PINS=[
+ {r:0,c:-3,w:1,t:'plain'},{r:0,c:-1,w:2,t:'glass'},{r:0,c:1,w:1,t:'plain'},{r:0,c:3,w:2,t:'plain'},
+ {r:1,c:-2,w:4,t:'plain'},{r:1,c:0,w:4,t:'lantern'},{r:1,c:2,w:2,t:'plain'},
+ {r:2,c:-1,w:8,t:'runner'},{r:2,c:1,w:16,t:'plain',down:true},
+ {r:3,c:0,w:32,t:'plain'}];
+const CX=195,HS=30,ROW0=214,RS=50,PH=46,LX0=80,LX1=310;
+const placed=PINS.map(p=>({...p,X:CX+p.c*HS,Y:ROW0+p.r*RS}));
+
+const W='#eef8ff',CY='#9fe0ff',BL='#1d4f91',RED='#ff5a52',YEL='#ffe066',ORG='#ffa04a';
+let o=`<defs>
+<pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="${CY}" stroke-width=".35" opacity=".28"/></pattern>
+<pattern id="major" width="50" height="50" patternUnits="userSpaceOnUse" x="-5" y="0"><path d="M50 0H0V50" fill="none" stroke="${CY}" stroke-width=".6" opacity=".3"/></pattern>
+<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${CY}" stroke-width=".9"/></pattern>
+<pattern id="hatchO" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="3.6" stroke="${ORG}" stroke-width="1"/></pattern>
+<pattern id="hatchR" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${RED}" stroke-width="1.1"/></pattern>
+<radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .8  0 0 0 0 .9  0 0 0 0 1  0 0 0 .35 -.12"/></filter>
+<marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1.5L10,5L0,8.5z" fill="${W}"/></marker>
+<marker id="arC" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1.5L10,5L0,8.5z" fill="${CY}"/></marker>
+<marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4"><circle cx="3" cy="3" r="2.4" fill="${W}"/></marker>
+</defs>`;
+// paper
+o+=`<rect width="390" height="700" fill="${BL}"/><rect width="390" height="700" fill="url(#minor)"/><rect width="390" height="700" fill="url(#major)"/><rect width="390" height="700" filter="url(#paper)"/><rect width="390" height="700" fill="url(#vig)"/>`;
+// sheet border with zone ticks
+o+=`<rect x="5" y="5" width="380" height="690" fill="none" stroke="${W}" stroke-width="1.4" opacity=".85"/><rect x="8.5" y="8.5" width="373" height="683" fill="none" stroke="${W}" stroke-width=".5" opacity=".6"/>`;
+{let t='';for(let i=1;i<6;i++){const x=5+i*76;t+=`<line x1="${x}" y1="5" x2="${x}" y2="8.5"/><line x1="${x}" y1="691.5" x2="${x}" y2="695"/>`;}for(let i=1;i<9;i++){const y=5+i*76.6;t+=`<line x1="5" y1="${f(y)}" x2="8.5" y2="${f(y)}"/><line x1="381.5" y1="${f(y)}" x2="385" y2="${f(y)}"/>`;}o+=`<g stroke="${W}" stroke-width=".8" opacity=".7">${t}</g>`;}
+
+// ---- top row: rack, frame table, cash block ----
+const box=(x,y,w,h,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${BL}" stroke="${W}" stroke-width="1.1" ${extra}/>`;
+o+=box(14,14,40,40);
+{let d='';[[0],[-1,1],[-2,0,2],[-3,-1,1,3]].forEach((r,i)=>r.forEach(c=>d+=`<circle cx="${34+c*4.3}" cy="${21.5+i*7.6}" r="2.4"/>`));o+=`<g fill="none" stroke="${W}" stroke-width="1">${d}</g>`;}
+o+=`<path d="M14 14l5 0M14 14l0 5M54 54l-5 0M54 54l0-5" stroke="${CY}" stroke-width="2"/>`;
+o+=box(60,14,240,40);
+for(let i=0;i<10;i++){const x=60+i*24;
+ if(i) o+=`<line x1="${x}" y1="14" x2="${x}" y2="54" stroke="${W}" stroke-width=".8"/>`;
+ o+=`<text x="${x+3}" y="22" class="mn" font-size="6.5" fill="${CY}" opacity=".75">${i+1}</text>`;
+ if(i<4) o+=`<rect x="${x+3}" y="25" width="18" height="25" fill="url(#hatch)" opacity=".8"/><path d="M${x+6},${38}l4 5 9-11" stroke="${W}" stroke-width="1.6" fill="none"/>`;
+ if(i===4) o+=`<rect x="${x+2}" y="16" width="20" height="36" fill="none" stroke="${YEL}" stroke-width="1.4" class="blink"/><text x="${x+12}" y="46" text-anchor="middle" class="st" font-size="20" fill="${YEL}">5</text>`;}
+o+=box(306,14,70,40);
+o+=`<line x1="306" y1="25" x2="376" y2="25" stroke="${W}" stroke-width=".6"/><text x="310" y="22.3" class="mn" font-size="6.5" fill="${CY}">FUNDS</text><text x="341" y="49" text-anchor="middle" class="st" font-size="22" fill="${W}">$11</text>`;
+
+// ---- row 2: boss marks + score as a dimensioned scale ----
+const EMB=[
+ (c,y)=>`<path d="M${c+2.5},${y-7.5}a7.5 7.5 0 1 0 0 15a6 6 0 1 1 0-15z"/>`,
+ (c,y)=>`<path d="M${c-8},${y}q8-8 16 0q-8 8-16 0z"/><circle cx="${c}" cy="${y}" r="2.6"/>`,
+ (c,y)=>`<path d="M${c-8},${y+6}l-1-11 5 4 4-7 4 7 5-4 -1 11z"/>`,
+ (c,y)=>`<path d="M${c+2},${y-8.5}l-7.5 10.5h5.5l-3 7.5 8.5-11.5h-5.5z"/>`];
+[30,66,102,138].forEach((c,i)=>{const y=82;
+ o+=`<circle cx="${c}" cy="${y}" r="15.5" fill="${BL}" stroke="${i===1?YEL:W}" stroke-width="${i===1?1.6:1}" ${i>1?'stroke-dasharray="3 2"':''}/>`;
+ o+=`<line x1="${c-21}" y1="${y}" x2="${c-16}" y2="${y}" stroke="${W}" stroke-width=".7"/><line x1="${c+16}" y1="${y}" x2="${c+21}" y2="${y}" stroke="${W}" stroke-width=".7"/>`;
+ o+=`<g fill="none" stroke="${i===1?YEL:W}" stroke-width="1.2" opacity="${i>1?.6:1}">${EMB[i](c,y)}</g>`;
+ if(i===0) o+=`<path d="M${c-13},${y+13}L${c+13},${y-13}" stroke="${RED}" stroke-width="1.8"/>`;});
+// scale
+{const x0=162,x1=374,y=94;const sx=v=>x0+(x1-x0)*v/75;
+ o+=`<rect x="${x0}" y="${y-8}" width="${f(sx(52)-x0)}" height="8" fill="url(#hatch)"/><rect x="${x0}" y="${y-8}" width="${x1-x0}" height="8" fill="none" stroke="${W}" stroke-width="1"/>`;
+ let t='';for(let v=0;v<=75;v+=5)t+=`<line x1="${f(sx(v))}" y1="${y}" x2="${f(sx(v))}" y2="${y+(v%25===0?6:3)}"/>`;o+=`<g stroke="${W}" stroke-width=".8">${t}</g>`;
+ o+=`<line x1="${f(sx(52))}" y1="${y-18}" x2="${f(sx(52))}" y2="${y+4}" stroke="${YEL}" stroke-width="1.4"/>`;
+ o+=`<line x1="${x0}" y1="${y-23}" x2="${f(sx(52)-1)}" y2="${y-23}" stroke="${W}" stroke-width=".7" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+ o+=`<rect x="${f((x0+sx(52))/2-36)}" y="${y-35}" width="72" height="20" fill="${BL}"/><text x="${f((x0+sx(52))/2)}" y="${y-18}" text-anchor="middle" class="st" font-size="19" fill="${W}">52<tspan fill="${CY}" font-size="14"> / 75</tspan></text>`;}
+
+// ---- lane plan ----
+o+=`<rect x="${LX0-16}" y="116" width="${LX1-LX0+32}" height="478" fill="${BL}" opacity=".55"/>`;
+{let b='';const n=39,w=(LX1-LX0)/n;for(let i=1;i<n;i++)b+=`<line x1="${f(LX0+i*w)}" y1="118" x2="${f(LX0+i*w)}" y2="592"/>`;o+=`<g stroke="${CY}" stroke-width=".35" opacity=".35">${b}</g>`;}
+o+=`<g fill="none" stroke="${W}"><rect x="${LX0}" y="116" width="${LX1-LX0}" height="478" stroke-width="1.5"/><rect x="${LX0-14}" y="116" width="${LX1-LX0+28}" height="478" stroke-width=".9"/></g>`;
+// gutter section arcs
+for(const gx of [LX0-7,LX1+7]){let s='';for(let y=130;y<590;y+=26)s+=`<path d="M${gx-5},${y}q5 6 10 0"/>`;o+=`<g fill="none" stroke="${CY}" stroke-width=".6" opacity=".6">${s}</g>`;}
+// centreline
+o+=`<line x1="${CX}" y1="110" x2="${CX}" y2="600" stroke="${CY}" stroke-width=".7" stroke-dasharray="14 3 2 3" opacity=".8"/><text x="${CX+3}" y="602" class="mn" font-size="7" fill="${CY}" opacity=".8">℄</text>`;
+// lane width dimension
+o+=`<line x1="${LX0}" y1="136" x2="${LX1}" y2="136" stroke="${W}" stroke-width=".7" marker-start="url(#ar)" marker-end="url(#ar)"/><rect x="${CX-17}" y="129" width="34" height="13" fill="${BL}"/><text x="${CX}" y="139.5" text-anchor="middle" class="mn" font-size="9" fill="${W}">41½″</text>`;
+// pin spacing dimension between two back pins
+{const a=placed[2],b=placed[3];o+=`<line x1="${a.X}" y1="160" x2="${b.X}" y2="160" stroke="${CY}" stroke-width=".6" marker-start="url(#arC)" marker-end="url(#arC)"/><line x1="${a.X}" y1="156" x2="${a.X}" y2="${a.Y-PH-3}" stroke="${CY}" stroke-width=".4"/><line x1="${b.X}" y1="156" x2="${b.X}" y2="${b.Y-PH-3}" stroke="${CY}" stroke-width=".4"/><text x="${(a.X+b.X)/2}" y="157" text-anchor="middle" class="mn" font-size="7.5" fill="${CY}">12″</text>`;}
+// row (advance) dimension on the right gutter
+{const y0=ROW0+2*RS,y1=ROW0+3*RS,x=LX1+30;o+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="${CY}" stroke-width=".6" marker-start="url(#arC)" marker-end="url(#arC)"/><line x1="${LX1+16}" y1="${y0}" x2="${x+4}" y2="${y0}" stroke="${CY}" stroke-width=".4"/><line x1="${LX1+16}" y1="${y1}" x2="${x+4}" y2="${y1}" stroke="${CY}" stroke-width=".4"/><text transform="translate(${x+10} ${(y0+y1)/2}) rotate(90)" text-anchor="middle" class="mn" font-size="7.5" fill="${CY}">1 ADV</text>`;}
+// pin footprints
+for(const p of placed){o+=`<circle cx="${p.X}" cy="${p.Y}" r="10" fill="none" stroke="${CY}" stroke-width=".6" stroke-dasharray="2 1.6" opacity=".8"/><path d="M${p.X-13},${p.Y}h26M${p.X},${p.Y-4}v8" stroke="${CY}" stroke-width=".4" opacity=".8"/>`;}
+// arrows (range finders) as small triangles in outline
+for(const x of [-3,-2,-1,0,1,2,3]){const y=478+Math.abs(x)*8,cx=CX+x*28;o+=`<path d="M${cx},${y-10}l-5 10h10z" fill="none" stroke="${W}" stroke-width=".9" opacity=".75"/>`;}
+o+=`<line x1="${LX0}" y1="582" x2="${LX1}" y2="582" stroke="${W}" stroke-width="1.1"/>`;
+// red line: a section cut A-A
+{const y=393;o+=`<rect x="${LX0}" y="${y-3}" width="${LX1-LX0}" height="6" fill="url(#hatchR)" opacity=".75"/><line x1="${LX0-22}" y1="${y}" x2="${LX1+22}" y2="${y}" stroke="${RED}" stroke-width="2" stroke-dasharray="16 4 3 4"/>`;
+ o+=`<path d="M${LX0-22},${y}v-10l-6 0" stroke="${RED}" stroke-width="2" fill="none"/><path d="M${LX1+22},${y}v-10l6 0" stroke="${RED}" stroke-width="2" fill="none"/><path d="M${LX0-28},${y-10}l-1 0" stroke="${RED}"/>`;
+ o+=`<path d="M${LX0-31},${y-10}l5-4v8z" fill="${RED}"/><path d="M${LX1+31},${y-10}l-5-4v8z" fill="${RED}"/>`;
+ o+=`<text x="${LX0-24}" y="${y+14}" text-anchor="middle" class="st" font-size="12" fill="${RED}">A</text><text x="${LX1+24}" y="${y+14}" text-anchor="middle" class="st" font-size="12" fill="${RED}">A</text>`;}
+
+// ---- pins in elevation ----
+function pin(cx,by,h,t){
+ const stroke={plain:W,lantern:YEL,runner:ORG,glass:CY}[t];
+ let s=`<path d="${pinD(cx,by,h)}" fill="${t==='glass'?'rgba(159,224,255,.10)':'#21579c'}" stroke="${stroke}" stroke-width="${t==='glass'?1.2:1.3}" ${t==='glass'?'stroke-dasharray="3 2"':''}/>`;
+ if(t==='runner') s+=`<path d="${pinD(cx,by,h)}" fill="url(#hatchO)" opacity=".9"/>`;
+ if(t==='plain') s+=`<path d="${bandD(cx,by,h,.2,.29)}" fill="${RED}"/>`;
+ if(t==='lantern') s+=[[.2,.27],[.44,.51],[.6,.67],[.76,.83]].map(([a,b])=>`<path d="${bandD(cx,by,h,a,b)}" fill="${YEL}"/>`).join('');
+ if(t==='glass') s+=`<path d="${bandD(cx,by,h,.2,.29)}" fill="none" stroke="${CY}" stroke-width=".8"/>`;
+ if(t==='runner') s+=`<path d="${bandD(cx,by,h,.2,.29)}" fill="${ORG}"/>`;
+ // section lines across the body (turned profile stations) + axis
+ if(t==='plain') s+=`<path d="M${f(cx-px(.55)*h*WK)},${f(by-h*.45)}h${f(2*px(.55)*h*WK)}M${f(cx-px(.76)*h*WK)},${f(by-h*.24)}h${f(2*px(.76)*h*WK)}" stroke="${CY}" stroke-width=".45" opacity=".8"/>`;
+ s+=`<line x1="${cx}" y1="${f(by-h-5)}" x2="${cx}" y2="${f(by+3)}" stroke="${CY}" stroke-width=".5" stroke-dasharray="6 2 1.5 2" opacity=".9"/>`;
+ return s;}
+function balloon(cx,cy,n,big){const r=big?10.5:8.6;return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${big?W:BL}" stroke="${W}" stroke-width="1.1"/><text x="${cx}" y="${f(cy+(big?4.6:4))}" text-anchor="middle" class="st" font-size="${big?13.5:12}" fill="${big?BL:W}">${n}</text>`;}
+function callout(p,tx,ty,label,col,anchor){const ex=p.X+(tx<p.X?-8:8),ey=p.Y-PH*.5;return `<polyline points="${ex},${ey} ${tx+(anchor==='end'?6:-6)},${ty} ${tx},${ty}" fill="none" stroke="${col}" stroke-width=".7"/><circle cx="${ex}" cy="${ey}" r="1.6" fill="${col}"/><text x="${tx+(anchor==='end'?-2:2)}" y="${ty+3}" text-anchor="${anchor}" class="mn" font-size="8" fill="${col}">${label}</text>`;}
+{const g=placed[1],l=placed[5],rn=placed[7];
+ o+=callout(g,58,176,'GLASS',CY,'end');
+ o+=callout(rn,58,276,'RUNNER',ORG,'end');
+ o+=callout(l,330,196,'LANTERN',YEL,'start');}
+// knocked pin with rotation dimension
+{const p=placed.find(q=>q.down);
+ o+=`<path d="${'M'+(p.X)+','+(p.Y-PH)}" />`;
+ o+=`<g opacity=".45"><path d="${pinD(p.X,p.Y,PH)}" fill="none" stroke="${W}" stroke-width=".7" stroke-dasharray="2 2.5"/></g>`;
+ o+=`<g transform="rotate(74 ${p.X} ${p.Y})">${pin(p.X,p.Y,PH,p.t)}</g>`;
+ o+=`<path d="M${p.X},${p.Y-PH+8} A${PH-8},${PH-8} 0 0 1 ${f(p.X+(PH-8)*Math.sin(74*Math.PI/180))},${f(p.Y-(PH-8)*Math.cos(74*Math.PI/180))}" fill="none" stroke="${CY}" stroke-width=".7" marker-end="url(#arC)"/>`;
+ o+=`<text x="${p.X+24}" y="${p.Y-30}" class="mn" font-size="7.5" fill="${CY}">74°</text>`;}
+for(const p of placed.filter(q=>!q.down).sort((a,b)=>a.Y-b.Y)){o+=pin(p.X,p.Y,PH,p.t);o+=balloon(p.X,p.Y+15,p.w,p.w===32);}
+// +16 stamp
+{const p=placed.find(q=>q.down);const x=p.X+50,y=p.Y+40;
+ o+=`<g transform="rotate(-8 ${x} ${y})"><rect x="${x-25}" y="${y-14}" width="50" height="26" fill="${BL}" stroke="${YEL}" stroke-width="1.6"/><rect x="${x-22}" y="${y-11}" width="44" height="20" fill="none" stroke="${YEL}" stroke-width=".6"/><text x="${x}" y="${y+6}" text-anchor="middle" class="st" font-size="18" fill="${YEL}">+16</text></g>`;
+ o+=`<line x1="${x-24}" y1="${y-10}" x2="${p.X+20}" y2="${p.Y+2}" stroke="${YEL}" stroke-width=".7" marker-end="url(#dot)"/>`;}
+// type callouts (leaders to the side margins)
+
+
+
+// ---- ball, protractor ring, aim centreline ----
+const BX=207,BY=540,BR=17,hp=placed.find(p=>p.r===3);
+{const tx=hp.X+3,ty=hp.Y+24;o+=`<line x1="${BX}" y1="${BY-BR-4}" x2="${tx}" y2="${ty}" stroke="${W}" stroke-width="1.2" class="draw" marker-end="url(#ar)"/>`;
+ const ang=Math.atan2(ty-BY,tx-BX)*180/Math.PI+90;o+=`<text x="${BX+40}" y="${BY-34}" class="mn" font-size="7.5" fill="${CY}">${ang.toFixed(1)}°</text>`;}
+o+=`<circle cx="${BX}" cy="${BY}" r="30" fill="none" stroke="${CY}" stroke-width=".8"/>`;
+{let t='';for(let i=0;i<36;i++){const a=i*10*Math.PI/180,r1=i%9===0?37:i%3===0?34.5:33;t+=`<line x1="${f(BX+Math.cos(a)*30)}" y1="${f(BY+Math.sin(a)*30)}" x2="${f(BX+Math.cos(a)*r1)}" y2="${f(BY+Math.sin(a)*r1)}"/>`;}o+=`<g stroke="${CY}" stroke-width=".7">${t}</g>`;}
+o+=`<path d="M${BX-42},${BY}h84M${BX},${BY-42}v84" stroke="${CY}" stroke-width=".5" stroke-dasharray="8 2 1.5 2"/>`;
+o+=`<circle cx="${BX}" cy="${BY}" r="${BR}" fill="#21579c" stroke="${W}" stroke-width="1.5"/><circle cx="${BX}" cy="${BY}" r="${BR}" fill="url(#hatch)" opacity=".35"/>`;
+o+=`<g fill="${BL}" stroke="${W}" stroke-width="1"><circle cx="${BX-4}" cy="${BY-6}" r="2.6"/><circle cx="${BX+4}" cy="${BY-6}" r="2.6"/><circle cx="${BX}" cy="${BY+4}" r="3.2"/></g>`;
+
+// ---- +52 total card ----
+o+=`<g><rect x="90" y="418" width="96" height="62" fill="${BL}" stroke="${W}" stroke-width="1.6"/><rect x="94" y="422" width="88" height="54" fill="none" stroke="${W}" stroke-width=".6"/>
+<path d="M90 418l8 0M90 418l0 8M186 480l-8 0M186 480l0-8" stroke="${CY}" stroke-width="2.2"/>
+<text x="138" y="466" text-anchor="middle" class="st" font-size="38" fill="${W}">+52</text></g>`;
+o+=`<line x1="186" y1="449" x2="200" y2="449" stroke="${W}" stroke-width=".6" stroke-dasharray="2 2"/>`;
+
+// ---- READY ----
+o+=`<rect x="36" y="610" width="318" height="66" fill="${W}"/><rect x="41" y="615" width="308" height="56" fill="none" stroke="${BL}" stroke-width="1.2"/>
+<path d="M36 610h12M36 610v12M354 676h-12M354 676v-12M354 610h-12M354 610v12M36 676h12M36 676v-12" stroke="${YEL}" stroke-width="2.4"/>
+<text x="195" y="655" text-anchor="middle" class="st" font-size="34" letter-spacing="6" fill="${BL}">READY</text>`;
+
+document.getElementById('s').innerHTML=o;
+</script>
+</body>
+</html>

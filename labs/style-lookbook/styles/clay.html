@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script type="application/json" id="meta">{"id":"clay","name":"Plasticine Stop-Motion","pitch":"A grown-up stop-motion short shot on a tabletop set: every pin hand-rolled from plasticine, thumbprints and all, lit by a warm studio lamp through the alley window.","refs":["Wallace & Gromit (Aardman)","Anomalisa","Fantastic Mr. Fox","Harvie Krumpet"],"risk":"Texture and soft lighting on every frame could muddy the small back-row pins and their numbers, and a true stop-motion feel needs hand-made animation frames that are slow to produce for every pin type and level."}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Temperance Lanes style: Plasticine Stop-Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1214}
+svg{display:block;width:100vw;height:100vh;height:100dvh}
+text{font-family:'Alfa Slab One','Archivo Black','Arial Black',Georgia,serif}
+.boil{animation:boil .5s steps(1) infinite}
+@keyframes boil{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(.6px,-.4px) rotate(.4deg)}50%{transform:translate(-.4px,.3px) rotate(-.3deg)}75%{transform:translate(.3px,.5px) rotate(.2deg)}}
+.pop{animation:pop 2.4s steps(12) infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pop{0%{transform:translateY(8px) scale(.7);opacity:0}12%{transform:translateY(-2px) scale(1.06);opacity:1}22%,90%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-6px) scale(1);opacity:0}}
+.glow{animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.boil,.pop,.glow{animation:none}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" aria-label="Temperance Lanes lane screen in plasticine stop-motion style"></svg>
+<script>
+const S=document.getElementById('s');
+// ---------- the plasticine pin profile (t=0 base, 1 top; r = half-width / max) ----------
+const P=[[0,.60],[.05,.78],[.16,.96],[.27,1],[.39,.9],[.51,.67],[.61,.47],[.68,.41],[.75,.44],[.83,.53],[.9,.55],[.955,.46],[.985,.28],[1,0]];
+function prof(t){let i=0;while(i<P.length-2&&P[i+1][0]<t)i++;const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],u=(t-b[0])/(c[0]-b[0]);
+  const cr=(a,b,c,d)=>.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);return Math.max(0,cr(a[1],b[1],c[1],d[1]));}
+function pinPath(h,w,lump,seed){const N=40,R=[],L=[];
+  for(let k=0;k<=N;k++){const t=k/N,j=1+lump*(Math.sin(t*11+seed)*.6+Math.sin(t*23+seed*2.3)*.4),j2=1+lump*(Math.sin(t*9+seed*1.7)*.7+Math.sin(t*19+seed)*.3);
+    R.push([prof(t)*w*j,-t*h]);L.push([-prof(t)*w*j2,-t*h]);}
+  return 'M'+R.concat(L.reverse()).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';}
+// ---------- camera: perspective down the lane ----------
+const CX=195,Y0=600,W0=172,K=1.15,YEND=138;
+const sOf=z=>1/(1+K*z), S1=sOf(1), YH=(YEND-Y0*S1)/(1-S1);
+const prj=(x,z)=>{const s=sOf(z);return [CX+x*W0*s, YH+(Y0-YH)*s, s];};
+// ---------- the board ----------
+const ROWZ=[.3,.45,.6,.75];
+const PINS=[ // row 0 = front
+ {r:3,c:0,w:1,t:'white'},{r:3,c:1,w:2,t:'glass'},{r:3,c:2,w:1,t:'white'},{r:3,c:3,w:1,t:'white'},
+ {r:2,c:0,w:4,t:'runner'},{r:1.5,c:0,w:16,t:'white',down:1,x:.66,z:.4},{r:2,c:2,w:2,t:'white'},
+ {r:1,c:0,w:8,t:'lantern'},{r:1,c:1,w:16,t:'white'},
+ {r:0,c:0,w:32,t:'white'}];
+const COL={white:['#efe4d0','#c63a2c'],lantern:['#f4c43a','#c8761a'],glass:['#8fcdef','#ffffff'],runner:['#ea7631','#a8461a']};
+let o='';
+o+=`<defs>
+<filter id="clay" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="lo"/>
+ <feDisplacementMap in="SourceGraphic" in2="lo" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="lump"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9" result="fine"/>
+ <feDiffuseLighting in="fine" surfaceScale="1.1" lighting-color="#fff" result="bump"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+ <feComposite in="lump" in2="bump" operator="arithmetic" k1="1.16" k2="0" k3="0" k4="0" result="tex"/>
+ <feComposite in="tex" in2="lump" operator="in"/>
+</filter>
+<filter id="claySoft" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="2" result="fine"/>
+ <feDiffuseLighting in="fine" surfaceScale="1.2" lighting-color="#fff" result="bump"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting>
+ <feComposite in="SourceGraphic" in2="bump" operator="arithmetic" k1="1.12" k2="0" k3="0" k4="0" result="tex"/>
+ <feComposite in="tex" in2="SourceGraphic" operator="in"/>
+</filter>
+<filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>
+<filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+<radialGradient id="shade" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#2a0e00" stop-opacity=".08"/><stop offset="1" stop-color="#2a0e00" stop-opacity=".5"/></radialGradient>
+<linearGradient id="roll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a6a"/><stop offset=".55" stop-color="#d0685a"/><stop offset="1" stop-color="#f6b860"/></linearGradient>
+<radialGradient id="vig" cx=".5" cy=".46" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#12060a" stop-opacity=".7"/></radialGradient>
+<radialGradient id="key" cx=".3" cy=".42" r=".6"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".22"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+<radialGradient id="ballG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4f9aa3"/><stop offset=".5" stop-color="#1f5a63"/><stop offset="1" stop-color="#0c2a30"/></radialGradient>
+<clipPath id="laneClip"><path d="${(()=>{const a=prj(-1.12,0),b=prj(1.12,0),c=prj(1.12,1),d=prj(-1.12,1);return `M${a[0]} ${a[1]+20}L${b[0]} ${b[1]+20}L${c[0]} ${c[1]}L${d[0]} ${d[1]}Z`;})()}"/></clipPath>
+</defs>`;
+// ---------- studio backdrop + alley window ----------
+o+=`<rect width="390" height="700" fill="#2b1a1e"/>`;
+o+=`<g filter="url(#claySoft)"><rect x="0" y="92" width="390" height="70" fill="#3a2428"/>
+<rect x="30" y="98" width="330" height="48" rx="5" fill="#5a3a30"/>
+<rect x="36" y="102" width="318" height="40" rx="3" fill="url(#sky)"/>
+<circle cx="262" cy="136" r="16" fill="#ffd27a"/>
+<path d="M36 142 L70 128 L96 134 L130 120 L168 132 L205 124 L240 134 L270 127 L300 135 L330 126 L354 133 L354 142Z" fill="#6a3446"/>
+<rect x="36" y="119" width="318" height="4" fill="#5a3a30"/><rect x="141" y="102" width="4" height="40" fill="#5a3a30"/><rect x="246" y="102" width="4" height="40" fill="#5a3a30"/></g>`;
+// ---------- the lane: hand-pressed planks, rolled gutters ----------
+const lanePoly=(x0,x1,z0,z1)=>{const a=prj(x0,z0),b=prj(x1,z0),c=prj(x1,z1),d=prj(x0,z1);return `${a[0].toFixed(1)},${a[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)} ${d[0].toFixed(1)},${d[1].toFixed(1)}`;};
+o+=`<g filter="url(#claySoft)">`;
+o+=`<polygon points="${lanePoly(-1.5,1.5,-.1,1)}" fill="#3c2822"/>`;
+const plank=['#d8a36c','#cf9862','#dcab74','#d39d66','#d9a56e','#cc9560','#d6a06a','#dba872'];
+for(let i=0;i<8;i++){const x0=-1+i*.25,x1=x0+.25;o+=`<polygon points="${lanePoly(x0,x1,-.1,1)}" fill="${plank[i]}" stroke="#a8703f" stroke-width=".8"/>`;}
+o+=`<polygon points="${lanePoly(-1,1,.985,1)}" fill="#8a5a36"/>`;
+for(const side of [-1,1]){ // gutters: rolled tubes
+  const xi=side*1.02,xo=side*1.28;o+=`<polygon points="${lanePoly(Math.min(xi,xo),Math.max(xi,xo),-.1,1)}" fill="#6e4a3c"/>`;
+  const m=side*1.15;o+=`<polygon points="${lanePoly(m-.05,m+.05,-.1,1)}" fill="#8a6050" opacity=".7"/>`;}
+// arrows pressed into the lane
+for(const x of [-.6,-.3,0,.3,.6]){const z=.2,a=prj(x,z),b=prj(x-.05,z-.06),c=prj(x+.05,z-.06);o+=`<polygon points="${a[0]},${a[1]} ${b[0]},${b[1]} ${c[0]},${c[1]}" fill="#a86c3a" opacity=".8"/>`;}
+o+=`</g>`;
+o+=`<rect width="390" height="700" fill="url(#key)"/>`;
+// ---------- red line: a rolled red snake ----------
+{const z=.2,a=prj(-1.02,z),b=prj(1.02,z);o+=`<g filter="url(#clay)"><path d="M${a[0]} ${a[1]} Q ${CX} ${a[1]+2} ${b[0]} ${b[1]}" stroke="#7a1810" stroke-width="10" fill="none" stroke-linecap="round" transform="translate(1,2)" opacity=".5"/><path d="M${a[0]} ${a[1]} Q ${CX} ${a[1]+2} ${b[0]} ${b[1]}" stroke="#c42a22" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M${a[0]+3} ${a[1]-1.4} Q ${CX} ${a[1]+.6} ${b[0]-3} ${b[1]-1.4}" stroke="#ef6a5a" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/></g>`;}
+// ---------- pins ----------
+let clipN=0;
+function drawPin(p,x,y,s,rot){
+  const H=150*s,W=H*.21,seed=p.r*3.1+p.c*1.7,id='pc'+(clipN++),d=pinPath(H,W,.05,seed),[base,acc]=COL[p.t];
+  let g=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot||0})">`;
+  g+=`<clipPath id="${id}"><path d="${d}"/></clipPath>`;
+  if(p.t==='lantern')g+=`<ellipse class="glow" cx="0" cy="${-H*.45}" rx="${W*2.2}" ry="${H*.55}" fill="#ffc94a" opacity=".35" filter="url(#blur8)"/>`;
+  g+=`<g filter="url(#clay)">`;
+  if(p.t==='glass'){g+=`<path d="${d}" fill="${base}" fill-opacity=".55" stroke="#3d8fc0" stroke-width="2.2"/>`;}
+  else g+=`<path d="${d}" fill="${base}"/>`;
+  g+=`<g clip-path="url(#${id})">`;
+  if(p.t==='lantern')for(const t of [.1,.47,.86])g+=`<rect x="${-W*1.2}" y="${-(t+.06)*H}" width="${W*2.4}" height="${H*.075}" fill="${acc}"/>`;
+  if(p.t==='white'||p.t==='runner'){const t0=.655,t1=.745;g+=`<rect x="${-W}" y="${-t1*H}" width="${W*2}" height="${(t1-t0)*H}" rx="${H*.03}" fill="${p.t==='white'?acc:'#fff0e0'}"/><rect x="${-W}" y="${-t1*H}" width="${W*2}" height="${(t1-t0)*H}" fill="url(#roll)"/>`;}
+  if(p.t==='glass')g+=`<path d="M${-W*.45} ${-H*.12} Q ${-W*.7} ${-H*.3} ${-W*.35} ${-H*.5}" stroke="#fff" stroke-width="${Math.max(2,W*.22)}" fill="none" stroke-linecap="round" opacity=".85"/><path d="M${-W*.18} ${-H*.8} L ${-W*.22} ${-H*.9}" stroke="#fff" stroke-width="${Math.max(1.5,W*.14)}" stroke-linecap="round" opacity=".8"/>`;
+  // a thumbprint left in the clay
+  const fx=W*(.25-(seed%1)*.3),fy=-H*(.2+((seed*7)%1)*.12);for(let k=1;k<=4;k++)g+=`<ellipse cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" rx="${(k*W*.13).toFixed(1)}" ry="${(k*W*.1).toFixed(1)}" fill="none" stroke="#3a1a08" stroke-opacity=".13" stroke-width=".7" transform="rotate(${-20+seed*13} ${fx} ${fy})"/>`;
+  g+=`<path d="${d}" fill="url(#shade)"/></g></g>`;
+  g+=`</g>`;return g;}
+function label(p,x,y,s){ // a pressed clay coin on the belly with the pin's worth
+  const H=150*s,r=Math.max(10.5,H*.13),cy=y-H*.27,fs=p.w>9?r*1.12:r*1.3;
+  return `<g filter="url(#claySoft)"><ellipse cx="${x+.6}" cy="${cy+1.4}" rx="${r}" ry="${r*.94}" fill="#1a0c08" opacity=".35"/><ellipse cx="${x}" cy="${cy}" rx="${r}" ry="${r*.94}" fill="#3b2218"/><ellipse cx="${x-r*.15}" cy="${cy-r*.2}" rx="${r*.75}" ry="${r*.55}" fill="#fff" opacity=".08"/>
+  <text x="${x}" y="${cy+fs*.36}" font-size="${fs.toFixed(1)}" text-anchor="middle" fill="#fbe9c8">${p.w}</text></g>`;}
+// shadows first (key light from front-left throws them back-right)
+const placed=PINS.map(p=>{const z=p.down?p.z:ROWZ[p.r],x=p.down?p.x:(p.c-p.r/2)*.5,[sx,sy,s]=prj(x,z);return {...p,sx,sy,s};});
+for(const p of placed){if(p.down)continue;o+=`<ellipse cx="${p.sx+9*p.s}" cy="${p.sy-3*p.s}" rx="${22*p.s}" ry="${9*p.s}" fill="#2a1206" opacity=".45" filter="url(#blur2)"/>`;}
+placed.sort((a,b)=>b.r-a.r);
+for(const p of placed){
+  if(p.down){ // just knocked down: lying on the lane, rolling to the right
+    o+=`<ellipse cx="${p.sx+30*p.s}" cy="${p.sy+2}" rx="${62*p.s}" ry="${9*p.s}" fill="#2a1206" opacity=".4" filter="url(#blur2)"/>`;
+    o+=drawPin(p,p.sx-34*p.s,p.sy-4*p.s,p.s*.96,82);
+    const px=p.sx+8,py=p.sy-52*p.s;
+    o+=`<g class="pop"><g filter="url(#claySoft)"><ellipse cx="${px}" cy="${py}" rx="27" ry="16" fill="#1a0c08" opacity=".35" transform="translate(1.5 2.5)"/><path d="M${px-26} ${py} C ${px-28} ${py-17} ${px+24} ${py-19} ${px+27} ${py-2} C ${px+29} ${py+15} ${px-25} ${py+18} ${px-26} ${py}Z" fill="#ffd25a"/><path d="M${px-26} ${py} C ${px-28} ${py-17} ${px+24} ${py-19} ${px+27} ${py-2} C ${px+29} ${py+15} ${px-25} ${py+18} ${px-26} ${py}Z" fill="url(#shade)"/>
+    <text x="${px}" y="${py+7}" font-size="20" text-anchor="middle" fill="#5a2a08">+16</text></g></g>`;
+    continue;}
+  o+=drawPin(p,p.sx,p.sy,p.s,0);}
+for(const p of placed){if(!p.down)o+=label(p,p.sx,p.sy,p.s);}
+// ---------- the ball, its ring and the aim line of rolled beads ----------
+{const [bx,by]=prj(-.02,.02);const [tx,ty]=prj(-.1,.27);
+  o+=`<g filter="url(#claySoft)">`;
+  for(let i=1;i<=9;i++){const u=i/10,x=bx+(tx-bx)*u,y=by-34+(ty-(by-34))*u,r=3.6-u*1.6;o+=`<circle cx="${x.toFixed(1)}" cy="${(y+1.2).toFixed(1)}" r="${r.toFixed(1)}" fill="#4a2a14" opacity=".35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#f3e2b8"/>`;}
+  o+=`<ellipse cx="${bx}" cy="${by-2}" rx="50" ry="15" fill="none" stroke="#4a2a14" stroke-width="7" opacity=".3" transform="translate(1 2)"/><ellipse cx="${bx}" cy="${by-2}" rx="50" ry="15" fill="none" stroke="#f0c850" stroke-width="6"/><ellipse cx="${bx}" cy="${by-3.5}" rx="50" ry="15" fill="none" stroke="#fff3c0" stroke-width="1.4" opacity=".6"/>`;
+  o+=`</g><ellipse cx="${bx+8}" cy="${by+2}" rx="30" ry="8" fill="#2a1206" opacity=".5" filter="url(#blur2)"/>`;
+  o+=`<g filter="url(#clay)"><circle cx="${bx}" cy="${by-26}" r="28" fill="url(#ballG)"/><ellipse cx="${bx-6}" cy="${by-38}" rx="4.2" ry="5" fill="#081a1e"/><ellipse cx="${bx+6}" cy="${by-38}" rx="4.2" ry="5" fill="#081a1e"/><ellipse cx="${bx}" cy="${by-26}" rx="5" ry="5.6" fill="#081a1e"/><ellipse cx="${bx-12}" cy="${by-40}" rx="6" ry="3.5" fill="#fff" opacity=".25" transform="rotate(-30 ${bx-12} ${by-40})"/></g>`;}
+// ---------- the ball's total card, floating over the lane ----------
+o+=`<g class="boil"><g transform="translate(296 500) rotate(-5)"><ellipse cx="6" cy="56" rx="44" ry="7" fill="#2a1206" opacity=".35" filter="url(#blur4)"/>
+<g filter="url(#claySoft)"><rect x="-50" y="-30" width="100" height="58" rx="14" fill="#1a0c08" opacity=".4" transform="translate(2 4)"/><rect x="-50" y="-30" width="100" height="58" rx="14" fill="#f6ead0"/><rect x="-50" y="-30" width="100" height="58" rx="14" fill="url(#shade)"/>
+<rect x="-42" y="-22" width="84" height="42" rx="9" fill="none" stroke="#c9a77a" stroke-width="1.6"/>
+<text x="0" y="12" font-size="32" text-anchor="middle" fill="#3b2218">+52</text></g></g></g>`;
+// ---------- top bar: a walnut clay slab ----------
+o+=`<g filter="url(#claySoft)"><rect x="0" y="0" width="390" height="92" fill="#3a2428"/><rect x="0" y="88" width="390" height="6" fill="#24151a"/></g>`;
+// rack button: a little tray holding a triangle of ten pin heads
+o+=`<g filter="url(#clay)"><rect x="10" y="12" width="40" height="40" rx="11" fill="#1c0e0e" opacity=".4" transform="translate(1 3)"/><rect x="10" y="12" width="40" height="40" rx="11" fill="#4f7a74"/><rect x="10" y="12" width="40" height="40" rx="11" fill="url(#shade)"/>`;
+for(let r=0;r<4;r++)for(let c=0;c<=r;c++){const x=30+(c-r/2)*8,y=22+(3-r)*0+r*7.2;o+=`<circle cx="${x}" cy="${y}" r="3" fill="#f3e6cf"/>`;}
+o+=`</g>`;
+// ten frame boxes: 1-4 used, 5 current
+o+=`<g filter="url(#claySoft)">`;
+for(let i=0;i<10;i++){const x=58+i*23.4,y=14;
+  if(i<4)o+=`<rect x="${x}" y="${y}" width="20" height="36" rx="5" fill="#c99a6a"/><rect x="${x}" y="${y}" width="20" height="36" rx="5" fill="url(#roll)"/><circle cx="${x+10}" cy="${y+25}" r="3.4" fill="#5a3420"/>`;
+  else if(i===4)o+=`<rect x="${x-1.5}" y="${y-3}" width="23" height="42" rx="6" fill="#1a0c08" opacity=".4" transform="translate(1 3)"/><rect x="${x-1.5}" y="${y-3}" width="23" height="42" rx="6" fill="#f2b040"/><rect x="${x-1.5}" y="${y-3}" width="23" height="42" rx="6" fill="url(#shade)"/><text x="${x+10}" y="${y+24}" font-size="15" text-anchor="middle" fill="#4a2408">5</text>`;
+  else o+=`<rect x="${x}" y="${y}" width="20" height="36" rx="5" fill="#2a181b"/><rect x="${x+1.5}" y="${y+1.5}" width="17" height="33" rx="4" fill="#33202a"/>`;}
+o+=`</g>`;
+// cash: a gold clay coin
+o+=`<g filter="url(#claySoft)"><circle cx="314" cy="32" r="15" fill="#1a0c08" opacity=".4" transform="translate(1 3)"/><circle cx="314" cy="32" r="15" fill="#e8b440"/><circle cx="314" cy="32" r="15" fill="url(#shade)"/><circle cx="314" cy="32" r="10.5" fill="none" stroke="#b07c1c" stroke-width="1.6"/><text x="314" y="38" font-size="15" text-anchor="middle" fill="#6a3c08">$</text></g>
+<text x="335" y="42" font-size="26" fill="#f6e4c4">11</text>`;
+// four bosses: clay medallions with pressed emblems (Frost, Iron, Crown, Eye)
+const BOSS=[
+ '<path d="M0 -8V8M-7 -4L7 4M-7 4L7 -4" stroke="#e8f4ff" stroke-width="2.6" stroke-linecap="round"/>',
+ '<path d="M-8 3H8L5 -3H-3Z" fill="#cfc6bc"/><rect x="-2" y="-7" width="5" height="4" rx="1.5" fill="#cfc6bc"/>',
+ '<path d="M-8 5L-8 -5L-4 0L0 -7L4 0L8 -5L8 5Z" fill="#f2c64a"/>',
+ '<path d="M-9 0Q0 -9 9 0Q0 9 -9 0Z" fill="#f3e6cf"/><circle r="3.4" fill="#3a1a10"/>'];
+const BC=['#3f6d8c','#5a5450','#8a3a2a','#3d5a3a'];
+o+=`<g filter="url(#claySoft)">`;
+BOSS.forEach((e,i)=>{const x=24+i*30,y=72;o+=`<circle cx="${x}" cy="${y}" r="12.5" fill="#1a0c08" opacity=".4" transform="translate(1 2.5)"/><circle cx="${x}" cy="${y}" r="12.5" fill="${BC[i]}"/><circle cx="${x}" cy="${y}" r="12.5" fill="url(#shade)"/><g transform="translate(${x} ${y})">${e}</g>`;});
+o+=`</g>`;
+// score bar: a pressed trough with a green clay snake two-thirds along
+o+=`<g filter="url(#claySoft)"><rect x="140" y="60" width="240" height="24" rx="12" fill="#1f1114"/><rect x="143" y="63" width="${234*52/75}" height="18" rx="9" fill="#8fbf4a"/><rect x="143" y="63" width="${234*52/75}" height="18" rx="9" fill="url(#roll)"/></g>
+<text x="260" y="78.5" font-size="15" text-anchor="middle" fill="#2a1a08" stroke="#f6ecd2" stroke-width="3" paint-order="stroke">52 / 75</text>`;
+// ---------- READY: a fat slab of coral clay ----------
+o+=`<g filter="url(#claySoft)"><rect x="0" y="606" width="390" height="94" fill="#2b1a1e"/></g>
+<g filter="url(#clay)"><rect x="34" y="620" width="322" height="66" rx="22" fill="#14080a" opacity=".5" transform="translate(2 5)"/><rect x="34" y="620" width="322" height="66" rx="22" fill="#d9573c"/><rect x="34" y="620" width="322" height="66" rx="22" fill="url(#shade)"/>
+<rect x="46" y="626" width="298" height="10" rx="5" fill="#fff" opacity=".12"/></g>
+<text x="195" y="667" font-size="30" text-anchor="middle" fill="#7a2210" letter-spacing="3" transform="translate(0 1.5)">READY</text>
+<text x="195" y="667" font-size="30" text-anchor="middle" fill="#fdeedb" letter-spacing="3">READY</text>`;
+o+=`<rect width="390" height="700" fill="url(#vig)" pointer-events="none"/>`;
+S.innerHTML=o;
+</script>
+</body></html>

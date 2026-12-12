@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script type="application/json" id="meta">{"id":"lowpoly","name":"Faceted Low-Poly Diorama","pitch":"A tiny faceted bowling alley seen from a three-quarter camera, every pin cut from crisp flat-lit triangles, with a dusk sky glowing through the back window like a paper lantern.","refs":["Monument Valley","Alto's Adventure","Timothy J. Reynolds' low-poly illustrations","Superhot"],"risk":"Flat-shaded facets make similar colours collapse in shadow, so pin types and levels need strong silhouettes or trims, and a real 3D pipeline is a large step up from a single canvas file."}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Temperance Lanes style: Faceted Low-Poly Diorama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#141530}
+svg{display:block;width:100vw;height:100vh;height:100dvh}
+text{font-family:'Chakra Petch','Rajdhani','DejaVu Sans Condensed','Arial Narrow',sans-serif;font-weight:700}
+.float{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.pop{animation:pop 2.2s cubic-bezier(.2,.8,.3,1) infinite}
+@keyframes pop{0%{transform:translateY(10px);opacity:0}15%,85%{transform:translateY(0);opacity:1}100%{transform:translateY(-6px);opacity:0}}
+.shim{animation:shim 4s ease-in-out infinite}
+@keyframes shim{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.float,.pop,.shim{animation:none}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" aria-label="Temperance Lanes lane screen in faceted low-poly style"></svg>
+<script>
+const S=document.getElementById('s');
+// ---------- tiny 3D kit ----------
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l];};
+const YAW=-.2,PIT=.8,DIST=16,T=[-.05,.4,1.95],E=[T[0]-Math.sin(YAW)*Math.cos(PIT)*DIST,T[1]+Math.sin(PIT)*DIST,T[2]-Math.cos(YAW)*Math.cos(PIT)*DIST],F=norm(sub(T,E)),R=norm(cross([0,1,0],F)),U=cross(F,R);
+const FOC=DIST*110,CX=194,CY=342;
+const cam=p=>{const d=sub(p,E);return [dot(d,R),dot(d,U),dot(d,F)];};
+const prj=p=>{const c=cam(p);return [CX+c[0]*FOC/c[2],CY-c[1]*FOC/c[2],c[2]];};
+const L=norm([-.55,.85,-.35]);
+const hex2=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const lit=(h,n,amb=.5,dif=.62,j=0)=>{const k=amb+dif*Math.max(0,dot(n,L))+j;const c=hex2(h);return `rgb(${c.map(v=>Math.min(255,Math.round(v*k))).join(',')})`;};
+const hsh=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x);};
+const poly=(pts,fill,extra='')=>{const p=pts.map(prj);return `<polygon points="${p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="${fill}" stroke="${fill}" stroke-width=".6" stroke-linejoin="round" ${extra}/>`;};
+const faceN=pts=>norm(cross(sub(pts[1],pts[0]),sub(pts[2],pts[0])));
+const facing=(pts,n)=>{const c=pts.reduce((a,p)=>add(a,p),[0,0,0]).map(v=>v/pts.length);return dot(n,sub(E,c))>0;};
+const depth=pts=>pts.reduce((a,p)=>a+cam(p)[2],0)/pts.length;
+// ---------- the pin: a lathe of flat facets ----------
+const P=[[0,.60],[.05,.78],[.16,.96],[.27,1],[.39,.9],[.51,.67],[.61,.47],[.68,.41],[.75,.44],[.83,.53],[.9,.55],[.955,.46],[.985,.28],[1,0]];
+const RINGS=[0,.06,.17,.3,.43,.55,.64,.7,.76,.85,.93,1];
+function prof(t){let i=0;while(i<P.length-2&&P[i+1][0]<t)i++;const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],u=(t-b[0])/(c[0]-b[0]);
+  const cr=(a,b,c,d)=>.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);return Math.max(0,cr(a[1],b[1],c[1],d[1]));}
+const PH=.98,PR=.165,SEG=8;
+const TYPE={white:{c:'#f1ede6',band:'#d8342c'},lantern:{c:'#ffd23a',band:'#e0861a',stripes:1},glass:{c:'#8fd8ff',glass:1},runner:{c:'#ff7a2c',band:'#fff1e0'}};
+function bandColor(ty,t){const T=TYPE[ty];if(T.stripes&&((t>=.17&&t<.3)||(t>=.55&&t<.64)||(t>=.85&&t<.93)))return T.band;if(T.band&&!T.stripes&&t>=.64&&t<.76)return T.band;return T.c;}
+function pinFaces(ty,xf,rot0){ // xf maps local [x,y,z] to world
+  const fs=[],T=TYPE[ty];
+  for(let i=0;i<RINGS.length-1;i++){const t0=RINGS[i],t1=RINGS[i+1],r0=prof(t0)*PR,r1=prof(t1)*PR;
+    for(let k=0;k<SEG;k++){const a0=(k+rot0)/SEG*Math.PI*2,a1=(k+1+rot0)/SEG*Math.PI*2;
+      const q=[[Math.cos(a0)*r0,t0*PH,Math.sin(a0)*r0],[Math.cos(a1)*r0,t0*PH,Math.sin(a1)*r0],[Math.cos(a1)*r1,t1*PH,Math.sin(a1)*r1],[Math.cos(a0)*r1,t1*PH,Math.sin(a0)*r1]].map(xf);
+      const pts=r1<1e-4?[q[0],q[1],q[2]]:q;
+      let n=faceN(pts);const mid=xf([Math.cos((a0+a1)/2)*(r0+r1)/2,(t0+t1)/2*PH,Math.sin((a0+a1)/2)*(r0+r1)/2]),ax=xf([0,(t0+t1)/2*PH,0]);if(dot(n,sub(mid,ax))<0){n=mul(n,-1);pts.reverse();}
+      const front=facing(pts,n);if(!front&&!T.glass)continue;
+      const col=bandColor(ty,(t0+t1)/2);
+      fs.push({d:depth(pts),s:T.glass?poly(pts,lit(col,n,.62,.5),`fill-opacity="${front?.42:.3}" stroke="#dff6ff" stroke-opacity="${front?.55:.15}" stroke-width=".7"`):poly(pts,lit(col,n,.48,.62,(hsh(i,k)-.5)*.04))});}}
+  // flat base cap
+  return fs;}
+// ---------- scene ----------
+const far=[],objs=[];let o='';
+o+=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2a66"/><stop offset=".45" stop-color="#7a3f86"/><stop offset=".78" stop-color="#e06a6a"/><stop offset="1" stop-color="#ffb35c"/></linearGradient>
+<linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1b42"/><stop offset="1" stop-color="#0f1028"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fd6b0"/><stop offset="1" stop-color="#b8f06a"/></linearGradient>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+o+=`<rect width="390" height="700" fill="url(#bgG)"/>`;
+// back wall with a big window onto a faceted dusk
+const WZ=4.85;
+{const wall=[[-4.5,0,WZ],[4.5,0,WZ],[4.5,4.2,WZ],[-4.5,4.2,WZ]];o+=poly(wall,'#23284f');
+  // window: triangulated sky bands, each triangle a touch different
+  const x0=-2.7,x1=2.7,y0=.12,y1=2.5,nx=7,ny=4,sky=['#ffb35c','#f08068','#c25478','#7a3f86','#3c3474'];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=[x0+(x1-x0)*i/nx,y0+(y1-y0)*j/ny,WZ-.01],b=[x0+(x1-x0)*(i+1)/nx,a[1],a[2]],c=[b[0],y0+(y1-y0)*(j+1)/ny,a[2]],d=[a[0],c[1],a[2]];
+    const c1=sky[j],c2=sky[j+1];o+=poly([a,b,c],lit(c1,[0,0,-1],1.02+hsh(i,j)*.08,0))+poly([a,c,d],lit(hsh(i+3,j)>.5?c1:c2,[0,0,-1],.98+hsh(j,i)*.08,0));}
+  // the sun as a faceted disc, low hills in front
+  const sc=[-1.45,.9,WZ-.02];for(let k=0;k<7;k++){const a0=k/7*6.283,a1=(k+1)/7*6.283;o+=poly([sc,[sc[0]+Math.cos(a0)*.5,sc[1]+Math.sin(a0)*.5,sc[2]],[sc[0]+Math.cos(a1)*.5,sc[1]+Math.sin(a1)*.5,sc[2]]],k%2?'#ffe08a':'#ffd06a',`class="shim"`);}
+  const hills=[[-2.7,.12],[-2.1,.6],[-1.5,.35],[-.8,.8],[-.1,.45],[.6,.7],[1.4,.32],[2.1,.58],[2.7,.3],[2.7,.12]];
+  for(let k=0;k<hills.length-1;k++){const a=[hills[k][0],hills[k][1],WZ-.03],b=[hills[k+1][0],hills[k+1][1],WZ-.03];o+=poly([[a[0],.12,a[2]],a,b,[b[0],.12,b[2]]],k%2?'#4a2c5e':'#3c2552');}
+  // window frame: mullions
+  for(const x of [x0,-.9,.9,x1])o+=poly([[x-.08,y0,WZ-.04],[x+.08,y0,WZ-.04],[x+.08,y1,WZ-.04],[x-.08,y1,WZ-.04]],'#151837');
+  for(const y of [y0,1.3,y1])o+=poly([[x0-.08,y-.08,WZ-.04],[x1+.08,y-.08,WZ-.04],[x1+.08,y+.08,WZ-.04],[x0-.08,y+.08,WZ-.04]],'#151837');}
+// floor plinth around the lane
+o+=poly([[-4.5,-.3,-2],[4.5,-.3,-2],[4.5,-.3,WZ],[-4.5,-.3,WZ]],'#1c2046');
+// the lane slab: boards split into crisp triangles
+const LW=1.0,LZ0=-.8,LZ1=4.55,TH=.3,NB=8,NZ=12;
+for(let i=0;i<NB;i++)for(let j=0;j<NZ;j++){const xa=-LW+2*LW*i/NB,xb=-LW+2*LW*(i+1)/NB,za=LZ0+(LZ1-LZ0)*j/NZ,zb=LZ0+(LZ1-LZ0)*(j+1)/NZ;
+  const base=['#e2b47c','#d9a872','#e6bb84','#dcae76'][i%4],up=[0,1,0];
+  o+=poly([[xa,0,za],[xb,0,za],[xb,0,zb]],lit(base,up,.66,.42,(hsh(i,j)-.5)*.09))+poly([[xa,0,za],[xb,0,zb],[xa,0,zb]],lit(base,up,.66,.42,(hsh(j,i)-.5)*.09));}
+// gutters (sloped channels) and the slab's front and side faces
+for(const sd of [-1,1]){const a=sd*LW,b=sd*(LW+.28);
+  o+=poly([[a,0,LZ0],[a+sd*.14,-.16,LZ0],[a+sd*.14,-.16,LZ1],[a,0,LZ1]],lit('#4a4f7e',norm([-sd,1,0]),.5,.5));
+  o+=poly([[a+sd*.14,-.16,LZ0],[b,0,LZ0],[b,0,LZ1],[a+sd*.14,-.16,LZ1]],lit('#4a4f7e',norm([sd,1,0]),.5,.5));
+  o+=poly([[b,0,LZ0],[b+sd*.12,0,LZ0],[b+sd*.12,0,LZ1],[b,0,LZ1]],lit('#363b6a',[0,1,0],.6,.4));}
+o+=poly([[-LW-.4,0,LZ0],[LW+.4,0,LZ0],[LW+.4,-TH,LZ0],[-LW-.4,-TH,LZ0]],lit('#7b5032',[0,0,-1],.55,.5));
+o+=poly([[-LW-.4,0,LZ0],[-LW-.4,-TH,LZ0],[-LW-.4,-TH,LZ1],[-LW-.4,0,LZ1]],lit('#5e3c28',[-1,0,0],.55,.5));
+// pit at the end of the lane
+o+=poly([[-LW-.4,.001,LZ1-.25],[LW+.4,.001,LZ1-.25],[LW+.4,.001,LZ1],[-LW-.4,.001,LZ1]],'#141634');
+// approach dots and arrows: little flat triangles in the boards
+for(const x of [-.6,-.3,0,.3,.6]){const z=1.1;o+=poly([[x,.002,z+.22],[x-.07,.002,z],[x+.07,.002,z]],'#b07a48');}
+// the red line
+const RZ=1.72;o+=poly([[-LW,.003,RZ-.05],[LW,.003,RZ-.05],[LW,.003,RZ+.05],[-LW,.003,RZ+.05]],'#ff3b3b')+poly([[-LW,.004,RZ-.012],[LW,.004,RZ-.012],[LW,.004,RZ+.012],[-LW,.004,RZ+.012]],'#ffb0a0');
+// ---------- the board ----------
+const ROWZ=[2.3,2.78,3.26,3.74],SP=.5;
+const PINS=[{r:3,c:0,w:1,t:'white'},{r:3,c:1,w:2,t:'glass'},{r:3,c:2,w:1,t:'white'},{r:3,c:3,w:1,t:'white'},
+ {r:2,c:0,w:4,t:'runner'},{r:2,c:2,w:2,t:'white'},{r:1,c:0,w:8,t:'lantern'},{r:1,c:1,w:16,t:'white'},{r:0,c:0,w:32,t:'white'}];
+for(const p of PINS){const x=(p.c-p.r/2)*SP,z=ROWZ[p.r];
+  // shadow: a flat hexagon thrown back-right
+  const sh=[];for(let k=0;k<6;k++){const a=k/6*6.283;sh.push([x+.1+Math.cos(a)*.17,.005,z+.12+Math.sin(a)*.12]);}o+=poly(sh,'#000',`fill-opacity=".22" stroke="none"`);
+  objs.push(...pinFaces(p.t,v=>[v[0]+x,v[1],v[2]+z],p.r%2?.5:0));
+  const lp=prj([x,PH*.33,z-PR*1.25]),rr=p.w>9?14:12.5;
+  objs.push({d:cam([x,PH*.33,z])[2]-PR*1.05,s:tag(lp[0],lp[1],rr,p.w)});}
+function tag(x,y,r,w){let pts='';for(let k=0;k<6;k++){const a=k/6*6.283;pts+=`${(x+Math.cos(a)*r).toFixed(1)},${(y+Math.sin(a)*r*.9).toFixed(1)} `;}
+  return `<polygon points="${pts}" fill="#1b1d44" stroke="#fff" stroke-opacity=".9" stroke-width="1.4"/><text x="${x}" y="${y+r*.42}" font-size="${(w>9?r*1.05:r*1.25).toFixed(1)}" text-anchor="middle" fill="#fff">${w}</text>`;}
+// the pin just knocked down: lying across the boards, sliding right
+{const x=.86,z=2.03,a=1.45,yaw=.5,ca=Math.cos(a),sa=Math.sin(a),cy=Math.cos(yaw),sy=Math.sin(yaw);
+  const xf=v=>{let X=v[0]*ca-v[1]*sa,Y=v[0]*sa+v[1]*ca,Z=v[2];const X2=X*cy-Z*sy,Z2=X*sy+Z*cy;return [x+X2-.3,Y+PR*.95,z+Z2];};
+  const B=xf([0,0,0]),Tp=xf([0,PH,0]),nx=(Tp[2]-B[2]),nz=-(Tp[0]-B[0]),nl=Math.hypot(nx,nz)/.13,o2=[.06,0,.09];const sh=[[B[0]+nx/nl+o2[0],.005,B[2]+nz/nl+o2[2]],[B[0]-nx/nl+o2[0],.005,B[2]-nz/nl+o2[2]],[Tp[0]-nx/nl*.5+o2[0],.005,Tp[2]-nz/nl*.5+o2[2]],[Tp[0]+nx/nl*.5+o2[0],.005,Tp[2]+nz/nl*.5+o2[2]]];o+=poly(sh,'#000',`fill-opacity=".2" stroke="none"`);
+  objs.push(...pinFaces('white',xf,0).map(f=>({d:f.d,s:f.s})));
+  const pp=prj([x+.05,.75,z+.05]);
+  objs.push({d:-99,s:`<g class="pop"><polygon points="${pp[0]-30},${pp[1]} ${pp[0]-20},${pp[1]-15} ${pp[0]+20},${pp[1]-15} ${pp[0]+30},${pp[1]} ${pp[0]+20},${pp[1]+15} ${pp[0]-20},${pp[1]+15}" fill="#ffd23a"/><polygon points="${pp[0]-30},${pp[1]} ${pp[0]-20},${pp[1]-15} ${pp[0]+20},${pp[1]-15} ${pp[0]+30},${pp[1]}" fill="#ffe680"/><text x="${pp[0]}" y="${pp[1]+7}" font-size="21" text-anchor="middle" fill="#3a2008">+16</text></g>`});}
+// ---------- the ball, its ring and the aim chevrons ----------
+const BZ=-.05,BR=.3,BX=-.05;
+{const ring=[];for(let k=0;k<10;k++){const a0=k/10*6.283,a1=(k+1)/10*6.283;o+=poly([[BX+Math.cos(a0)*.58,.004,BZ+Math.sin(a0)*.58],[BX+Math.cos(a1)*.58,.004,BZ+Math.sin(a1)*.58],[BX+Math.cos(a1)*.48,.004,BZ+Math.sin(a1)*.48],[BX+Math.cos(a0)*.48,.004,BZ+Math.sin(a0)*.48]],k%2?'#3fd6b0':'#6ff0cc');}
+  for(let i=0;i<5;i++){const z=.58+i*.26,x=BX+(z-BZ)*(-.06),s=.1-i*.006;o+=poly([[x,.004,z+s*1.3],[x-s,.004,z],[x-s*.45,.004,z],[x,.004,z+s*.55],[x+s*.45,.004,z],[x+s,.004,z]],'#3fd6b0',`fill-opacity="${(1-i*.11).toFixed(2)}"`);}
+  const sh=[];for(let k=0;k<8;k++){const a=k/8*6.283;sh.push([BX+.08+Math.cos(a)*.3,.005,BZ+.07+Math.sin(a)*.24]);}o+=poly(sh,'#1a0c20',`fill-opacity=".35" stroke="none"`);
+  const NS=10,NR=6;for(let j=0;j<NR;j++)for(let k=0;k<NS;k++){const p0=-Math.PI/2+Math.PI*j/NR,p1=-Math.PI/2+Math.PI*(j+1)/NR,a0=k/NS*6.283+j*.3,a1=(k+1)/NS*6.283+j*.3;
+    const v=(p,a)=>[BX+Math.cos(p)*Math.cos(a)*BR,BR+Math.sin(p)*BR,BZ+Math.cos(p)*Math.sin(a)*BR];
+    let pts=[v(p0,a0),v(p0,a1),v(p1,a1),v(p1,a0)];if(j===0)pts=[v(p0,a0),v(p1,a1),v(p1,a0)];if(j===NR-1)pts=[v(p0,a0),v(p0,a1),v(p1,a1)];
+    let n=faceN(pts);const c=pts.reduce((a,p)=>add(a,p),[0,0,0]).map(q=>q/pts.length);if(dot(n,sub(c,[BX,BR,BZ]))<0){n=mul(n,-1);pts.reverse();}
+    if(!facing(pts,n))continue;objs.push({d:depth(pts),s:poly(pts,lit(hsh(j,k)>.82?'#9a3ab8':'#7a2aa0',n,.4,.75))});}
+  for(const [dx,dy] of [[-.09,.55],[.06,.57],[-.01,.4]]){const c=prj([BX+dx,dy,BZ-BR*.86]);objs.push({d:-50,s:`<polygon points="${c[0]-4},${c[1]} ${c[0]-2},${c[1]-4} ${c[0]+2},${c[1]-4} ${c[0]+4},${c[1]} ${c[0]+2},${c[1]+4} ${c[0]-2},${c[1]+4}" fill="#24083a"/>`});}}
+objs.sort((a,b)=>b.d-a.d);o+=objs.map(f=>f.s).join('');
+// ---------- the ball's total card ----------
+o+=`<g class="float"><g transform="translate(300 492)"><polygon points="-48,-30 40,-34 52,-4 44,28 -44,32 -54,2" fill="#000" opacity=".3" transform="translate(4 7)"/>
+<polygon points="-48,-30 40,-34 52,-4 -54,2" fill="#fff3d0"/><polygon points="-54,2 52,-4 44,28 -44,32" fill="#f2d79a"/><polygon points="40,-34 52,-4 44,28" fill="#e2c07a"/>
+<text x="-2" y="12" font-size="34" text-anchor="middle" fill="#2a1d4a">+52</text></g></g>`;
+// ---------- top bar ----------
+o+=`<polygon points="0,0 390,0 390,88 0,94" fill="#12132e"/><polygon points="0,88 390,82 390,88 0,94" fill="#2a2d62"/>`;
+// rack button: a faceted plate with a triangle of ten studs
+o+=`<polygon points="10,16 18,8 46,8 54,16 54,44 46,52 18,52 10,44" fill="#3a3f86"/><polygon points="10,16 18,8 46,8 54,16" fill="#5560b0"/><polygon points="10,44 54,44 46,52 18,52" fill="#262a5c"/>`;
+for(let r=0;r<4;r++)for(let c=0;c<=r;c++){const x=32+(c-r/2)*8.6,y=17+(3-r)*7.6;o+=`<polygon points="${x-3},${y} ${x},${y-3} ${x+3},${y} ${x},${y+3}" fill="${r===0?'#ffd23a':'#eef0ff'}"/>`;}
+// frames: angled chips
+for(let i=0;i<10;i++){const x=62+i*23.2,y=12,w=19,h=34,sk=4;
+  const cur=i===4,used=i<4,fill=cur?'#ffd23a':used?'#4a52a0':'#1e2150',top=cur?'#ffe680':used?'#6670c4':'#262a5e';
+  o+=`<polygon points="${x+sk},${y} ${x+w+sk},${y} ${x+w},${y+h} ${x},${y+h}" fill="${fill}"/><polygon points="${x+sk},${y} ${x+w+sk},${y} ${x+w+sk*.6},${y+7} ${x+sk*.6},${y+7}" fill="${top}"/>`;
+  if(used)o+=`<polygon points="${x+w/2+1},${y+17} ${x+w/2+5},${y+23} ${x+w/2+1},${y+29} ${x+w/2-3},${y+23}" fill="#9fe8ff"/>`;
+  if(cur)o+=`<text x="${x+w/2+2}" y="${y+28}" font-size="16" text-anchor="middle" fill="#2a1d4a">5</text>`;}
+// cash: a hex coin
+o+=`<polygon points="306,30 313,18 327,18 334,30 327,42 313,42" fill="#ffc83a"/><polygon points="306,30 313,18 327,18 334,30" fill="#ffe27a"/><text x="320" y="36" font-size="15" text-anchor="middle" fill="#6a3c08">$</text>
+<text x="340" y="41" font-size="26" fill="#fff">11</text>`;
+// four bosses: faceted gems with emblems (Frost, Iron, Crown, Eye)
+const BC=[['#4ab0ff','#9ad8ff'],['#7a7f9a','#aab0c8'],['#ff5a6a','#ff9aa4'],['#3fd6b0','#9ff0d8']];
+const EMB=['<path d="M0 -6V6M-5 -3L5 3M-5 3L5 -3" stroke="#0f1028" stroke-width="2.2" stroke-linecap="square"/>','<path d="M-6 3H6L4 -2H-2Z" fill="#0f1028"/><rect x="-1.5" y="-6" width="4" height="4" fill="#0f1028"/>','<path d="M-6 4V-4L-3 0L0 -6L3 0L6 -4V4Z" fill="#0f1028"/>','<path d="M-7 0L0 -5L7 0L0 5Z" fill="#0f1028"/><path d="M-2 0L0 -2L2 0L0 2Z" fill="#fff"/>'];
+BC.forEach((c,i)=>{const x=26+i*29,y=70;o+=`<polygon points="${x},${y-13} ${x+12},${y-6} ${x+12},${y+6} ${x},${y+13} ${x-12},${y+6} ${x-12},${y-6}" fill="${c[0]}"/><polygon points="${x},${y-13} ${x+12},${y-6} ${x},${y} ${x-12},${y-6}" fill="${c[1]}"/><g transform="translate(${x} ${y+1})">${EMB[i]}</g>`;});
+// score bar
+o+=`<polygon points="140,58 384,58 378,82 134,82" fill="#0a0b20"/><polygon points="143,61 ${143+232*52/75},61 ${137+232*52/75},79 137,79" fill="url(#bar)"/><polygon points="143,61 ${143+232*52/75},61 ${141+232*52/75},67 141,67" fill="#fff" opacity=".3"/>
+<text x="260" y="76" font-size="17" text-anchor="middle" fill="#fff" stroke="#0a0b20" stroke-width="3.5" paint-order="stroke">52 / 75</text>`;
+// ---------- READY: a cut-gem slab ----------
+o+=`<polygon points="0,606 390,600 390,700 0,700" fill="#12132e"/><polygon points="0,606 390,600 390,606 0,612" fill="#2a2d62"/>
+<polygon points="40,628 64,618 326,618 350,628 350,676 326,688 64,688 40,676" fill="#000" opacity=".35" transform="translate(0 6)"/>
+<polygon points="40,628 64,618 326,618 350,628 350,676 326,688 64,688 40,676" fill="#ff5a4a"/>
+<polygon points="40,628 64,618 326,618 350,628 326,640 64,640" fill="#ff8a72"/>
+<polygon points="40,676 64,666 326,666 350,676 326,688 64,688" fill="#d83a3a"/>
+<polygon points="350,628 350,676 326,666 326,640" fill="#e8463e"/><polygon points="40,628 40,676 64,666 64,640" fill="#ff7060"/>
+<text x="195" y="665" font-size="32" text-anchor="middle" fill="#fff" letter-spacing="6">READY</text>`;
+S.innerHTML=o;
+</script>
+</body></html>
