@@ -11,3 +11,7 @@
 - **Picks from the 11 Dec playtest** (12 Dec): level 1's cabinet offers two gear and you buy one. "Open to trying" the frames-left cap rising by level ($4, $5, $6, $7) "with a bot testing audience too".
 - **The cabinet glass** (12 December, 12:50): the swing open was "aggressive"; it slides up instead.
 - **Frames-left cap rises by level** ($4, $5, $6, $7), adopted 12 December, 13:23, after Mara's bot check.
+- **Prize counter** (12 December, 15:41): let prizes be read before Grab; show merge/replace badges from pick-up and say "two rules at most".
+- **New run** (12 December, 15:41): out of the shop, into the Menu.
+- **Win card** (12 December, 15:41): a tap during the count finishes the count; the next tap goes on.
+- **Pin drops** (12 December, 15:41): "pin dropping keeps going to the wrong spot. I always drop it lower than I think I will."

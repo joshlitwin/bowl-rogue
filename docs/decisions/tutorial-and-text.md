@@ -8,3 +8,4 @@
 - **Picks from the 11 Dec playtest** (12 Dec): fix all the tutorial findings (read cards during shop steps and see your cash; "minus its value" wording; teach bend, early/late, the 32 limit, swapping your own pins; no step that eats a READY), then re-test with the same five players.
 - **12 December, 12:50**: the guide must never lead you to drop a pin over your pair; "if we show that, we also need to show UNDO" (an Undo box follows the first guided buy).
 - **12 December, 13:23**: fix the tutorial leftovers (level 2 text before paying, Sell out of the lit spot, "Growth N" defined, hints that stay until a piece is lifted, "lose a game and the run is over" up front), then re-test with the same five.
+- **12 December, 15:41**: teach the bend on ball 1, before READY. The green zone growing with the bend: leave it to be found. Rewrite Re-spot, Target, Mirror and Kingpin in plain words.

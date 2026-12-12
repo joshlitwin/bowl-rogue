@@ -10,3 +10,4 @@
 - **Style round two** (12 Dec): three variations each of Vector arcade, Art deco and Cel-shaded comic, plus the shop and a second level's alley in each.
 - **Style round two** (12 December, 13:23): no Yes. Maybe: Machine Age Metropolis, Clear Line Album, Midnight Ink Noir, Spray Can Street. No: the three vector looks, Streamline Moderne, Lakeshore Travel Poster. 13:24: "Spray can street is the most interesting to me if we can make the dimensions work. It has a fun zaniness to it. I would look at a playable level mocked up in the style to judge."
 - **Spray Can Street** (12 December, 15:31): "Hold on spray can for now." The playable lab stays at `labs/spray-can/` (with `?cam=game` for the game's depth); no more work on it until Josh picks it up again.
+- **Style** (12 December, 15:41): "Stay pixel." Spray Can Street stays a lab only.
