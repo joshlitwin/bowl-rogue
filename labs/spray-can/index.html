@@ -44,7 +44,7 @@ body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-hig
 // Level 1 of Temperance Lanes in the Spray Can Street look: three games (60, 75, 90), the third a boss (Rising tentacle).
 // The ball and pins run on the game's own physics, copied from labs/grown-pins between SIM-START and SIM-END; the throw
 // (handles, READY then THROW, the needle and its green zone, ball speed) is the game's. Only the camera and the drawing are new.
-// ?tilt=0 draws the lane straight (the panels keep their slant).
+// ?tilt=0 draws the lane straight (the panels keep their slant). ?cam=game uses the game's depth and smaller pins.
 const K0='#141018',WH='#fffdf4',MAG='#ff2d8a',LIME='#b8ff2e',CYAN='#1fd6ff',YEL='#ffe600',RED='#ff3b3b';
 const FONT="'Bungee','Archivo Black','Arial Black',Impact,sans-serif";
 const QS=(()=>{try{return new URLSearchParams(location.search);}catch(e){return new URLSearchParams('');}})();
@@ -175,7 +175,8 @@ function fixBend(){const mid=(g.sx+g.ex)/2;g.bend=clamp(2*(g.bx-mid),-T.bend,T.b
 function startRange(){return[G.L+RB+2,G.R-RB-2];}
 
 // ---------- camera: lane units to the 390x700 stage. A flatter perspective than the game's, so the back rows stay big ----------
-const CF=1044.4,CD=1355.6,kOf=y=>CF/(CD-y),CYA=165,CYB=586,CB=(CYB-CYA)/(kOf(540)-kOf(30)),CA=CYA-CB*kOf(30);
+const CAMG=new URLSearchParams(location.search).get('cam')==='game';   // ?cam=game: the game's own depth (the far end narrows as much as in the game)
+const CD=CAMG?851:1355.6,CF=CAMG?1044.4*(851-540)/(1355.6-540):1044.4,kOf=y=>CF/(CD-y),CYA=165,CYB=586,CB=(CYB-CYA)/(kOf(540)-kOf(30)),CA=CYA-CB*kOf(30);
 const proj=(x,y)=>{const k=kOf(y);return{X:195+(x-180)*k,Y:CA+CB*k,k};};
 const invY=Y=>{const k=(Y-CA)/CB;return CD-CF/k;};
 const HY={ball:G.SY,aim:G.EY,bend:(G.SY+G.EY)/2};
@@ -313,7 +314,7 @@ function outline(h,w){const N=40,R=[],L=[];for(let k=0;k<=N;k++){const t=k/N;R.p
 function shadeP(h,w){const N=30,R=[],L=[];for(let k=0;k<=N;k++){const t=k/N;R.push([prof(t)*w*1.2,-t*h]);L.push([prof(t)*w*(.12+.3*Math.sin(t*Math.PI)),-t*h]);}return pl(R.concat(L.reverse()));}
 function bandP(h,w,t0,t1){const N=8,A=[];for(let k=0;k<=N;k++){const t=t0+(t1-t0)*k/N;A.push([prof(t)*w*1.2,-t*h]);}for(let k=N;k>=0;k--){const t=t0+(t1-t0)*k/N;A.push([-prof(t)*w*1.2,-t*h]);}return pl(A);}
 const PIN_O=new Path2D(outline(100,20.5)),PIN_B=new Path2D(bandP(100,20.5,.64,.73)),PIN_S=new Path2D(shadeP(100,20.5));
-const PINH=68;   // drawn height in lane units (the belly is the sim's 28)
+const PINH=new URLSearchParams(location.search).get('cam')==='game'?56:68;   // drawn height in lane units (the belly is the sim's 28)
 function drawPin(c,X,Y,H,o){o=o||{};const s=H/100;c.save();c.translate(X,Y);if(o.rot)c.rotate(o.rot);c.scale(s*(o.sx||1),s);if(o.a!==undefined)c.globalAlpha=o.a;
   c.fillStyle=WH;c.fill(PIN_O);c.save();c.clip(PIN_O);c.fillStyle=RED;c.fill(PIN_B);c.globalCompositeOperation='multiply';c.fillStyle='#c6bff0';c.fill(PIN_S);c.restore();
   c.lineWidth=(o.lw||2.6)/s;c.strokeStyle=K0;c.lineJoin='round';c.stroke(PIN_O);c.restore();}
