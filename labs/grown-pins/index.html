@@ -1211,6 +1211,20 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shop #scPvtop{position:absolute;left:0;top:0;z-index:81;display:none;pointer-events:none}
 #shopDeck{position:absolute;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--deck)}
 #scBg,#scLit{position:absolute;left:0;top:0;pointer-events:none}
+/* the gear cabinet (11 December, evening): a dark wood case on the counter front, lit inside from the top, a glass door hinged on its left that swings open on touch */
+#shop .gcab{position:absolute;z-index:8;box-sizing:border-box;border:2px solid var(--ink);border-radius:2px;background:linear-gradient(90deg,#3a1e0e 0 3px,#5c341a 3px calc(100% - 3px),#3a1e0e calc(100% - 3px));box-shadow:0 3px 0 rgba(0,0,0,.4)}
+#shop .gcab .gcr{position:absolute;left:-5px;right:-5px;top:-4px;height:6px;border:2px solid var(--ink);border-radius:2px;background:linear-gradient(180deg,#8a5a30 0 2px,#5c341a 2px)}
+#shop .gcab .gin{position:absolute;left:2px;right:2px;top:6px;bottom:6px;border:2px solid var(--ink);border-radius:1px;background:radial-gradient(ellipse 75% 60% at 50% 0,#fff0c8 0,#e8b86a 32%,#8a5428 70%,#3a2012 100%)}
+#shop .gcab.empty .gin{background:radial-gradient(ellipse 75% 60% at 50% 0,#c8a070 0,#7a4a24 55%,#2a160c 100%)}
+#shop .gcab .gin::before{content:'';position:absolute;left:28%;right:28%;top:0;height:2px;background:#fff8e0;box-shadow:0 0 6px 2px rgba(255,236,170,.8)}
+#shop .gcab .gfl{position:absolute;left:4px;right:4px;bottom:8px;height:4px;background:#2a160c;box-shadow:0 -2px 0 #6a3e1e}
+#shop .gcab .gft{position:absolute;bottom:-6px;width:6px;height:5px;background:#3a1e0e;border:2px solid var(--ink);border-top:0}
+#shop .gcab .gft.l{left:2px}#shop .gcab .gft.r{right:2px}
+#shop .gglass{position:absolute;z-index:11;pointer-events:none;box-sizing:border-box;border:2px solid #d9b25a;border-radius:2px;background:linear-gradient(115deg,rgba(220,240,255,.06) 0 24%,rgba(235,248,255,.42) 24% 31%,rgba(220,240,255,.08) 31% 46%,rgba(235,248,255,.26) 46% 50%,rgba(220,240,255,.06) 50%);
+  transform-origin:0 50%;transform:perspective(160px) rotateY(0deg);transition:transform 140ms steps(4,end),opacity 140ms steps(4,end)}
+#shop .gglass::after{content:'';position:absolute;right:3px;top:44%;width:3px;height:9px;border-radius:1px;background:#d9b25a;box-shadow:0 0 0 1px var(--ink)}
+#shop .gglass.open{transform:perspective(160px) rotateY(-72deg);opacity:.55}
+@media (prefers-reduced-motion:reduce){#shop .gglass{transition:none}}
 #shop .gshelf{position:absolute;z-index:11;border:2px solid var(--ink);border-radius:4px;height:8px;background:linear-gradient(180deg,var(--ctop-hi) 0 2px,var(--ctop) 2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 #shop .gmore{position:absolute;z-index:11;font:500 13px/16px var(--num);color:var(--deck-ink)}
 #shop .pc{position:absolute;touch-action:none;z-index:10}
@@ -4886,13 +4900,17 @@ function layout(){art0();org();const W=BX.clientWidth||innerWidth||390,H=BX.clie
   const x0=rx0+side;l.pinX=[0,1,2,3,4].map(k=>ev(x0+PC*k+PC/2));l.cr=l.pinX.map(x=>({x}));
   // row 2, on the counter front: the power dish (three rings), the rack (two balls, then the gear; no balls before balls open, no gear before gear
   // opens; with neither, no rack and the dish takes its room)
-  const BC=K.gear?(small?46:48):(small?54:56),GC=K.gear?(small?54:56):0,RK=K.balls||K.gear,BW=RK?(K.balls?2*BC:0)+GC+(small?6:8):0,dishW=rw0-2*side-(RK?gap+BW:0);
+  // (11 December, evening, Josh: the gear goes in its own glass cabinet at the counter's right end, not on the rail with the balls)
+  const BC=small?54:56,CW=small?60:66,RK=K.balls,BW=RK?2*BC+(small?6:8):0,dishW=rw0-2*side-(RK?gap+BW:0)-(K.gear?gap+CW:0);
   l.dish={x:x0,y:l.dishY,w:dishW,h:2+DIN+l.rh+4+2};
   const pcol=Math.floor((dishW-8)/3);l.pcol=pcol;
   l.powX=[0,1,2].map(k=>ev(x0+4+pcol*k+pcol/2));
   l.ringTop=l.dishY+2+DIN;l.pnameY=l.dish.y+l.dish.h+3;l.pnameB=l.pnameY+NAMEH;
-  const bx0=ev(x0+Math.max(0,(rw0-2*side-BW)/2));l.brack=RK?{x:bx0,y:l.dishY,w:BW,h:dishH}:null;l.gearX=K.gear?ev(bx0+(small?3:4)+(K.balls?2*BC:0)+GC/2):null;
+  const bx0=ev(x0+Math.max(0,(rw0-2*side-BW)/2));l.brack=RK?{x:bx0,y:l.dishY,w:BW,h:dishH}:null;
   l.ballX=[0,1].map(k=>ev(bx0+(small?3:4)+BC*k+BC/2));l.bnameY=l.pnameY;l.railY=l.bnameY-14;l.ballTop=l.railY-32;
+  // the gear cabinet: a glass-fronted case standing on the counter front's right end; the gear stands on its floor, lit from above
+  if(K.gear){const cx0=ev(x0+rw0-2*side-CW),floor=l.railY+(small?10:6),top=ev(l.dishY+(small?0:4));
+    l.gcab={x:cx0,y:top,w:CW,h:floor+8-top,floor};l.gearX=ev(cx0+CW/2);}else{l.gcab=null;l.gearX=null;}
   l.prizeX=ev(x0+Math.max(PW/2+6,Math.min((bx0-x0)/2,PW+10)));l.prizeTop=ev(l.railY+4-PHT*PZS);   // the prize platform (Josh, 11 December): a won claw pin waits here and is dragged like any shop pin
   // your rack: the deck fills what is left between the counter and the buttons
   const dy=l.scene.y+l.scene.h+G,dB=l.footY-G;l.deck={x:ix,y:dy,w:iw,h:dB-dy};
@@ -4958,7 +4976,7 @@ const pcH=(k,i,x,y,w,h,inner,extra,lab)=>`<div class="pc${extra||''}" data-k="${
 const plateH=(x,y,c,cls,src)=>{const w=String(c).length>1?38:32;return `<div class="plate${cls?' '+cls:''}" data-src="${src}" style="left:${Math.round(x-w/2)}px;top:${y}px;width:${w}px">$${c}</div>`;};
 const boxH=(cls,r,inner)=>`<div class="${cls}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px">${inner||''}</div>`;
 const tokArt=k=>L.small?[ringArt(k,24),24,20]:[ringArt(k,28),28,27];
-const gearBottom=k=>GEARFINEB[k]!=null?GEARFINEB[k]:25,gearTop=k=>L.railY+6-(gearBottom(k)+1)*2;   // the gear stands on the rail by its base row
+const gearBottom=k=>GEARFINEB[k]!=null?GEARFINEB[k]:25,gearTop=k=>(L.gcab?L.gcab.floor:L.railY+6)-(gearBottom(k)+1)*2;   // the gear stands on the rail by its base row
 const pinName=t=>short(PINS[t].name),ballName=k=>ballOf(k).name.replace(/ ball$/,'');
 function renderPieces(anim){const l=L,K=l.K;let c='',h='';
   (run.pinOffers||[]).slice(0,5).forEach((o,i)=>{const cx=l.pinX[i],fw=PW+6;
@@ -4983,15 +5001,18 @@ function renderPieces(anim){const l=L,K=l.K;let c='',h='';
     for(let i=0;i<(K.balls?2:0);i++){const o=run.ballOffers[i],cx=l.ballX[i];
       c+=`<i class="cup${!o||o.bought?' empty':''}" style="left:${cx-17}px;top:${l.railY-4}px;width:34px;height:10px"></i>`;if(!o||o.bought)continue;
       const poor=run.cash<o.cost;
-      c+=`<span class="nm${poor?' poor':''}${K.gear?' tight':''}" style="left:${cx-29}px;top:${l.bnameY}px;width:58px">${ballName(o.t)}</span>`;
+      c+=`<span class="nm${poor?' poor':''}" style="left:${cx-29}px;top:${l.bnameY}px;width:58px">${ballName(o.t)}</span>`;
       h+=pcH('ball',i,cx-21,l.ballTop,42,42,imgH(counterBall(o.t),21,21,2),(anim?' reroll-side':'')+(poor?' poor':''),`${o.name}, $${o.cost}`);
       h+=plateH(cx,l.dish.y-10,o.cost,poor?'poor':'','ball'+i);}
-    // the gear, third on the rail: its name under it, its price on the balls' line (Josh, 9 December: gear on the pin shelf looked like a pin)
-    if(K.gear){const o=run.gearOffer,cx=l.gearX;c+=`<i class="cup${!o||o.bought?' empty':''}" style="left:${cx-17}px;top:${l.railY-4}px;width:34px;height:10px"></i>`;
-      if(o&&!o.bought){const poor=run.cash<o.cost,nm=GEAR[o.t].name;
-        c+=`<span class="nm fit${poor?' poor':''}" style="left:${cx-32}px;top:${l.bnameY}px;width:64px">${nm.replace(' ','<br>')}</span>`;
-        h+=pcH('gear',0,cx-26,gearTop(o.t),52,52,imgH(gearFine(o.t),26,26,2),(anim?' reroll-side':'')+(poor?' poor':''),`${o.name}, $${o.cost}`);
-        h+=plateH(cx,l.dish.y-10,o.cost,poor?'poor':'','gear0');}}}
+  }
+  // the gear in its glass cabinet (Josh, 11 December, evening): the glass swings open when you touch the case and shuts again if you let go
+  if(l.gcab){const o=run.gearOffer,r=l.gcab,cx=l.gearX,has=o&&!o.bought;
+    c+=`<div class="gcab${has?'':' empty'}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><i class="gcr"></i><i class="gin"></i><i class="gfl"></i><i class="gft l"></i><i class="gft r"></i></div>`;
+    h+=`<i class="gglass" id="gGlass" style="left:${r.x+4}px;top:${r.y+8}px;width:${r.w-8}px;height:${r.floor-r.y-6}px"></i>`;
+    if(has){const poor=run.cash<o.cost,nm=GEAR[o.t].name;
+      c+=`<span class="nm fit${poor?' poor':''}" style="left:${cx-36}px;top:${r.y+r.h+3}px;width:72px">${nm.replace(' ','<br>')}</span>`;
+      h+=pcH('gear',0,cx-26,gearTop(o.t),52,52,imgH(gearFine(o.t),26,26,2),(anim?' reroll-side':'')+(poor?' poor':''),`${o.name}, $${o.cost}`);
+      h+=plateH(cx,r.y-10,o.cost,poor?'poor':'','gear0');}}
   // the rack, back row first so the front pins draw over
   [...l.spots.keys()].sort((a,b)=>l.spots[a].y-l.spots[b].y).forEach(i=>{const it=run.rack[i],s=l.spots[i];if(!it)return;
     h+=pcH('rack',i,s.x-PW/2,s.y-PHT,PW,PHT,imgH(rackPin(it),PN[0],PN[1],PSC),' rk',`${SLOTN[i]}: ${rulesOf(it).map(r=>PINS[r.k].name+(r.lv>1?' level '+r.lv:'')).join(' and ')||'Plain pin'}${pwOf(it).length?', '+pwOf(it).map(k=>POWERS[k].name).join(', '):''}`).replace('style="','style="z-index:'+(15-s.row)+';');});
@@ -5105,7 +5126,7 @@ function down(e){const el=e.target.closest('.pc');if(!el||!SH.contains(el))retur
   if(!CARD.hidden&&!el.closest('#shopInfo'))hideCard();
   DUPE=null;const k=el.dataset.k,i=+el.dataset.i;
   D={el,k,i,ringK:el.dataset.ring||null,ringJ:el.dataset.j!=null?+el.dataset.j:-1,x0:e.clientX-OX,y0:e.clientY-OY,px:e.clientX-OX,py:e.clientY-OY,pid:e.pointerId,on:false,tgt:null,changes:0,t0:performance.now()};
-  D.sc=2;el.style.setProperty('--rise',-(k==='ring'?2:2)+'px');el.classList.add('press');
+  D.sc=2;el.style.setProperty('--rise',-(k==='ring'?2:2)+'px');el.classList.add('press');if(k==='gear')glass(true);
   try{el.setPointerCapture(e.pointerId);}catch(_){}}
 function lift(){const d=D,el=d.el,im=el.querySelector('img');el.classList.remove('press');d.rest=rest(el);
   const nat=[im.naturalWidth||+im.getAttribute('width'),im.naturalHeight||+im.getAttribute('height')],sc=d.sc;d.w=nat[0]*sc;d.h=nat[1]*sc;
@@ -5223,7 +5244,9 @@ function ownEl(slot){if(slot==='ball')return run.hook?SH.querySelector('.own[dat
 function swapStep(sw,go){clearTimeout(sw.tm);const dx=sw.to.x-sw.from.x,dy=sw.to.y-sw.from.y,el=sw.el,goal=go?2:0;sw.k=sw.k||0;
   const tick=()=>{if(sw.k===goal)return;sw.k+=go?1:-1;el.style.transform=sw.k?`translate(${Math.round(dx*sw.k/2)}px,${Math.round(dy*sw.k/2)}px)`:'';if(sw.k!==goal)sw.tm=setTimeout(tick,50);};
   tick();}
-function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList.remove('press');
+// the cabinet's glass door: open while the gear is pressed or held; shut again once it is back in the case (a bought piece re-renders an empty case)
+function glass(on){const g0=SH.querySelector('#gGlass');if(!g0)return;clearTimeout(glass.tm);if(on)g0.classList.add('open');else glass.tm=setTimeout(()=>{const g1=SH.querySelector('#gGlass');if(g1&&!(D&&D.k==='gear'))g1.classList.remove('open');},320);}
+function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList.remove('press');if(d.k==='gear')glass(false);
   if(!d.on){if(d.k!=='ring')showCard(d);else ringRead(d);return;}
   const tEnd=performance.now();
   if(e.type==='pointercancel'){back(d,tEnd,true);return;}
