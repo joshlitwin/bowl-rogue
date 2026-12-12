@@ -80,3 +80,19 @@ side          0/6·-     6/6·8    4/6·10     6/6·8     5/6·9    6/6·10     
 | two rows + Warm start | 6 / 5 | 6 / 6 | 3 / 4 |
 
 Two rows: the bot stopped aiming misses (1-1.5 a game with one row, 0 with two); games were not slower (the orchard's game 5 faster). Warm start still takes a plain rack's game 5 from 8 to 5 under either rule.
+
+## Strike night, 12 December 16:35 (Josh: "Bot-check it first")
+`COND=strike` (every game under Strike night: after a strike, pins come back worth 4) against no condition, 8 seeds, the planning bot, levels 1-3, first and middle games (`PLANS=plain,orchard,seedbed,runners LEVELS=1,2,3 GAMES=first,mid node tools/grown-bot.js 8`). Median balls per won game (won of 8):
+
+| plan | L1 g1 (60) | L1 g2 (75) | L2 g4 (100) | L2 g5 (125) | L3 g7 (190) | L3 g8 (240) |
+|---|---|---|---|---|---|---|
+| plain, none | 5 | 6 | 7 | 8 (7/8) | 9 (5/8) | lost 8/8 |
+| plain, Strike night | 3 (7 in ≤3) | 5 | 5 | 6 | 6 (6/8) | 8 (5/8) |
+| seedbed, none | 3 | 4 | 5 | 5 | 5 | 5 |
+| seedbed, Strike night | 2 (biggest ball 72, 86% of the game) | 2 | 3 (7 in ≤3) | 4 | 4 | 5 |
+| orchard, none | 5 | 6 | 4 | 6 | 4 | 4 |
+| orchard, Strike night | 4 | 4 | 6 | 6 | 5 | 5 |
+| runners, none | 4 | 5 | 5 | 7 | 7 | 8 (7/8) |
+| runners, Strike night | 3 | 5 | 5 | 6 | 7 | 7 |
+
+Strike night roughly halves the balls a strike plan needs in levels 1-2 and turns plain's level-3 game 8 from 0 wins to 5. It barely touches the orchard (a growth plan that rarely strikes). Rio's 67 in one ball is the seedbed row.

@@ -44,6 +44,16 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
   // ---- the red line's number is the real cost (Priya: the box said −4, the preview −2 under Soft line) ----
   {const r=JSON.parse(e(`JSON.stringify((()=>{newRun(1);BOSS=null;run.cond='soft';g.mode='aim';g.frame=0;const q=mkPin(0,LK(),4,newItem('plain'));g.pins=[q];NCACHE=null;const a=redCost([q]);run.cond=null;NCACHE=null;g.pins=[mkPin(0,LK(),4,newItem('plain'))];const b=redCost(g.pins);return{soft:a,plain:b};})())`));
     ok('the red line\'s cost reads half under Soft line, whole without',r.soft===2&&r.plain===4,JSON.stringify(r));}
+  // ---- picks of 16:35 ----
+  ok('Snap is the default drop', e('DROPMODE')==='snap');
+  {const t=open('?tutorial=1&new=1');await wait(300);const r=JSON.parse(t(`JSON.stringify((()=>{if(!GD)return{noguide:1};const b=GS.find(x=>x.id==='buy');GD.cur='buy';const a={anyPin:guideLift('pin',3),rack:guideLift('rack',0)};
+      run.rack[2]=newItem('rent');const d=b.done();return Object.assign(a,{done:d,pin:GPIN,pair:GPAIR,saved:JSON.parse(LSX.getItem(GUIDE_KEY)||'{}').pin});})())`));
+    ok('tutorial: the first buy can be any shop pin, not your rack pins',r.anyPin===true&&r.rack===false,JSON.stringify(r));
+    ok('tutorial: the pin bought becomes the one the guide teaches with, and is saved with the guide',r.done&&r.pin==='rent'&&r.pair==='quick'&&r.saved==='rent',JSON.stringify(r));}
+  ok('the drift box comes before the ball\'s score in the guide',e("GS.findIndex(x=>x.id==='timing')<GS.findIndex(x=>x.id==='score')"));
+  {const r=JSON.parse(e(`JSON.stringify((()=>{newRun(1);const p=g.pins[0];p.v=16;p.down=true;g.pins.slice(1).forEach(q=>q.down=false);g.mode='settle';try{resolve();}catch(x){}return{mk:(g.fellMk||[]).map(m=>m.v)};})())`));
+    ok('a pin worth 16 that falls leaves a mark until the next throw (?fell=ghost)',r.mk.join()==='16',JSON.stringify(r));}
+  ok('the aim line goes on past the ring by default (?path=ring stops it)',e('PATHFULL')===true);
   ok('no page errors (jsdom)',true);
   // ---- the drop: where the held pin's foot meets a pin's foot ----
   const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');const {DRIVE}=require('./counter-lib.js');

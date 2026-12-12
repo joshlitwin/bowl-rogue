@@ -15,3 +15,4 @@
 - **New run** (12 December, 15:41): out of the shop, into the Menu.
 - **Win card** (12 December, 15:41): a tap during the count finishes the count; the next tap goes on.
 - **Pin drops** (12 December, 15:41): "pin dropping keeps going to the wrong spot. I always drop it lower than I think I will."
+- **Drops** (12 December, 16:35, from Drop lab 2): Snap is the game's drop (the held pin snaps to the nearest pin's spot and holds it until another is clearly nearer). A drop on nothing stays silent ("Leave it"). The + and ⇄ badges say what they mean the first time each shows.
