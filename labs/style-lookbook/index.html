@@ -18,9 +18,10 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--chalk);font-fam
 #frame{width:390px;height:700px;border:0;transform-origin:center center;border-radius:10px;box-shadow:0 0 0 2px #000,0 6px 18px rgba(0,0,0,.5);background:#000}
 #bar{flex:none;padding:8px 10px 10px;background:var(--panel);border-top:2px solid #000;display:grid;gap:6px}
 #top{display:flex;align-items:baseline;gap:8px;min-width:0}
-#name{font:400 18px/1.1 'Fugaz One',system-ui,sans-serif;white-space:nowrap}
+#name{font:400 18px/1.1 "Fugaz One",system-ui,sans-serif;min-width:0}
 #count{margin-left:auto;font-size:13px;color:var(--dim);white-space:nowrap}
 #pitch{font-size:13px;line-height:1.3;color:var(--dim);min-height:34px}
+body.r2 #pitch{display:none}body.r2 #bar.open #pitch{display:block}   /* round two: the pitch is under more, so the screen keeps its room (no text cut off) */
 #more{display:none;font-size:12px;line-height:1.35;color:var(--dim)}
 #more b{color:var(--chalk);font-weight:500}
 #bar.open #more{display:block}
@@ -33,6 +34,8 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--chalk);font-fam
 #info{background:none;border:0;color:var(--dim);font:500 13px Jost,system-ui,sans-serif;text-decoration:underline;padding:0 0 0 4px}
 #logb{background:none;border:0;color:var(--dim);font:500 13px Jost,system-ui,sans-serif;text-decoration:underline;padding:0}
 #back{color:var(--dim);font-size:13px}
+#views{display:flex;gap:6px}#views[hidden]{display:none}#views button{flex:1;height:32px;border-radius:6px;border:2px solid #000;background:#3a2418;color:var(--dim);font:500 13px Jost,system-ui,sans-serif}#views button.on{background:var(--chalk);color:var(--ink)}
+#fam{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:clip}
 #log{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 #log.on{display:flex}
 #log .box{background:var(--panel);border:2px solid #000;border-radius:10px;padding:12px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:8px}
@@ -47,6 +50,7 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--chalk);font-fam
   <div id="stage"><iframe id="frame" title="Style mockup" scrolling="no"></iframe><div id="miss">This style isn't ready yet.</div></div>
   <div id="bar">
     <div id="top"><span id="name"></span><button id="info" type="button">more</button><span id="count"></span></div>
+    <div id="views"><button type="button" data-v="lane" class="on">Lane</button><button type="button" data-v="shop">Shop</button><button type="button" data-v="alley">Level 2 alley</button></div>
     <div id="pitch"></div>
     <div id="more"></div>
     <div id="row"><button class="nav" id="prev" type="button" aria-label="Previous style">‹</button><button class="pk" data-p="yes" type="button">Yes</button><button class="pk" data-p="maybe" type="button">Maybe</button><button class="pk" data-p="no" type="button">No</button><button class="nav" id="next" type="button" aria-label="Next style">›</button></div>
@@ -55,23 +59,31 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--chalk);font-fam
 </div>
 <div id="log"><div class="box"><b>Results log</b><textarea id="logt" readonly></textarea><div class="btns"><button id="logx" type="button">Close</button><button class="main" id="copy" type="button">Copy</button></div></div></div>
 <script>
-const IDS=['riso','papercut','vector','deco','clay','lowpoly','ink','cel','chrome','tabletop','blueprint','swiss'];
-const KEY='style-lookbook-picks';let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+// Round two (12 December, Josh's maybes): three takes each on Vector arcade, Art deco and Cel-shaded comic, each with its shop and a second level's alley.
+// ?round=1 shows round one's twelve.
+const R1=/[?&]round=1/.test(location.search);if(!R1)document.body.classList.add('r2');
+const IDS=R1?['riso','papercut','vector','deco','clay','lowpoly','ink','cel','chrome','tabletop','blueprint','swiss']:['r2-vector-overlay','r2-vector-solid','r2-vector-scope','r2-deco-streamline','r2-deco-metropolis','r2-deco-poster','r2-cel-ligne','r2-cel-noir','r2-cel-tag'];
+const KEY=R1?'style-lookbook-picks':'style-lookbook-r2-picks';let VIEW='lane';
+const R2N={'r2-vector-overlay':['White beam under a gel overlay','Vector arcade cabinet'],'r2-vector-solid':['Solid-fill vector, raster underneath','Vector arcade cabinet'],'r2-vector-scope':['Overhead scope, pins as rings','Vector arcade cabinet'],'r2-deco-streamline':['Streamline Moderne','Temperance-era Art Deco'],'r2-deco-metropolis':['Machine Age Metropolis','Temperance-era Art Deco'],'r2-deco-poster':['Lakeshore Travel Poster','Temperance-era Art Deco'],'r2-cel-ligne':['Clear Line Album','Bold Cel-Shaded Comic'],'r2-cel-noir':['Midnight Ink Noir','Bold Cel-Shaded Comic'],'r2-cel-tag':['Spray Can Street','Bold Cel-Shaded Comic']};   // names for the log before a style has been opened
+let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
 const META={};let at=0;try{at=Math.max(0,Math.min(IDS.length-1,+localStorage.getItem(KEY+'-at')||0));}catch(e){}
 const $=id=>document.getElementById(id),fr=$('frame');
 function fit(){const st=$('stage'),w=st.clientWidth-12,h=st.clientHeight-12,k=Math.min(1,w/390,h/700);fr.style.transform=`scale(${k})`;}
 function meta(id){if(META[id])return META[id];try{const d=fr.contentDocument,m=d&&d.getElementById('meta');if(m){META[id]=JSON.parse(m.textContent);return META[id];}}catch(e){}return null;}
-function bar(){const id=IDS[at],m=META[id];$('name').textContent=m?m.name:id;$('pitch').textContent=m?m.pitch:'';
-  $('more').innerHTML=m?`<b>Draws on:</b> ${(m.refs||[]).join(', ')}<br><b>Risk:</b> ${m.risk||''}`:'';$('count').textContent=(at+1)+' / '+IDS.length;
+function bar(){const id=IDS[at],m=META[id];$('name').textContent=m?m.name:id;$('views').hidden=R1;document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));requestAnimationFrame(fit);$('pitch').textContent=m?m.pitch:'';
+  $('more').innerHTML=m?(m.family?`<b>Family:</b> ${m.family}<br>`:'')+`<b>Draws on:</b> ${(m.refs||[]).join(', ')}<br><b>Risk:</b> ${m.risk||''}`:'';$('count').textContent=(at+1)+' / '+IDS.length;
   document.querySelectorAll('.pk').forEach(b=>b.classList.toggle('on',picks[id]===b.dataset.p));}
 function show(i){at=(i+IDS.length)%IDS.length;try{localStorage.setItem(KEY+'-at',at);}catch(e){}const id=IDS[at];$('miss').style.display='none';fr.style.visibility='visible';
   fr.onload=()=>{let ok=true;try{ok=!!fr.contentDocument&&fr.contentDocument.body&&fr.contentDocument.body.childElementCount>0;}catch(e){}if(!ok){fr.style.visibility='hidden';$('miss').style.display='flex';}meta(id);bar();};
-  fr.onerror=()=>{fr.style.visibility='hidden';$('miss').style.display='flex';};fr.src='styles/'+id+'.html';bar();$('bar').classList.remove('open');}
+  fr.onerror=()=>{fr.style.visibility='hidden';$('miss').style.display='flex';};fr.src='styles/'+id+'.html'+(R1?'':'#'+VIEW);bar();$('bar').classList.remove('open');}
 document.querySelectorAll('.pk').forEach(b=>b.addEventListener('click',()=>{const id=IDS[at];picks[id]=picks[id]===b.dataset.p?undefined:b.dataset.p;try{localStorage.setItem(KEY,JSON.stringify(picks));}catch(e){}bar();}));
 $('prev').addEventListener('click',()=>show(at-1));$('next').addEventListener('click',()=>show(at+1));
 $('info').addEventListener('click',()=>$('bar').classList.toggle('open'));
+document.querySelectorAll('#views button').forEach(b=>b.addEventListener('click',()=>{VIEW=b.dataset.v;fr.src='styles/'+IDS[at]+'.html#'+VIEW;bar();}));
 let sx=null;$('stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});$('stage').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)show(at+(dx<0?1:-1));});
 function logText(){const name=id=>META[id]?META[id].name:id,g=p=>IDS.filter(id=>picks[id]===p).map(name).join('; ')||'none';
+  const name2=id=>R2N[id]?R2N[id][0]+' ('+R2N[id][1]+')':name(id);if(!R1){const g2=p=>IDS.filter(id=>picks[id]===p).map(name2).join('; ')||'none';
+    return 'Temperance Lanes style lookbook, round two (labs/style-lookbook/, 12 December 2026): three takes each on Vector arcade, Art deco and Cel-shaded comic, with the shop and a second level.\nYes: '+g2('yes')+'\nMaybe: '+g2('maybe')+'\nNo: '+g2('no')+'\nNot picked: '+(IDS.filter(id=>!picks[id]).map(name2).join('; ')||'none')+'\n';}
   return 'Temperance Lanes style lookbook (labs/style-lookbook/, 11 December 2026): the lane mid-game in twelve styles that aren\'t pixel art.\nYes: '+g('yes')+'\nMaybe: '+g('maybe')+'\nNo: '+g('no')+'\nNot picked: '+(IDS.filter(id=>!picks[id]).map(name).join('; ')||'none')+'\n';}
 $('logb').addEventListener('click',()=>{$('logt').value=logText();$('log').classList.add('on');});
 $('logx').addEventListener('click',()=>$('log').classList.remove('on'));

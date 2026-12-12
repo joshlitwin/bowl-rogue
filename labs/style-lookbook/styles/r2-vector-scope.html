@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="application/json" id="meta">{"id":"r2-vector-scope","family":"Vector arcade cabinet","name":"Overhead scope, pins as rings","pitch":"A colour vector screen looking straight down on the deck like a radar scope: each pin is a ring seen from above with its type drawn inside the ring and its worth big in the middle, so the board reads like a play diagram and nothing ever overlaps.","refs":["Tempest (1981)","Star Castle (1980)","Asteroids (1979)","Vectrex Mine Storm (1982)"],"risk":"From above a pin stops looking like a pin, so the shape of the game has to be taught once (the shop shows each pin standing beside its ring) and the throw itself loses the drama of pins toppling toward you."}</script>
+<title>Temperance Lanes · Overhead scope, pins as rings</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  svg{display:block;width:100vw;height:100vh}
+  .aim{animation:crawl 0.9s linear infinite}
+  @keyframes crawl{to{stroke-dashoffset:-14}}
+  .ready{animation:breathe 1.8s ease-in-out infinite alternate}
+  @keyframes breathe{from{opacity:.8}to{opacity:1}}
+  .pop{animation:rise 1.8s ease-out infinite}
+  @keyframes rise{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+  .rip{animation:ripple 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes ripple{from{transform:scale(.15);opacity:.9}to{transform:scale(1);opacity:0}}
+  .sweep{animation:spin 6s linear infinite;transform-origin:195px 552px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="-300" y="-100" width="990" height="900">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="b1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b2"/>
+      <feComponentTransfer in="b2" result="b2b"><feFuncA type="linear" slope="1.4"/></feComponentTransfer>
+      <feMerge><feMergeNode in="b2b"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="tube" cx="50%" cy="50%" r="70%">
+      <stop offset="0" stop-color="#060c16"/><stop offset="0.75" stop-color="#020306"/><stop offset="1" stop-color="#000"/>
+    </radialGradient>
+  </defs>
+  <rect x="-300" y="-100" width="990" height="900" fill="url(#tube)"/>
+  <g id="root" filter="url(#glow)"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(p,tag,a={},txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+const K={blue:'#3a78ff',dim:'#1a2f70',white:'#eef4ff',red:'#ff3348',yel:'#ffe24a',cyan:'#4af2ff',orange:'#ff8c2e',green:'#4dff86',mag:'#ff52d9',amber:'#ffb347',violet:'#a774ff'};
+
+const F={
+ '0':[[[0,0],[4,0],[4,6],[0,6],[0,0]],[[4,0],[0,6]]],'1':[[[1,1],[2,0],[2,6]],[[1,6],[3,6]]],'2':[[[0,0],[4,0],[4,3],[0,3],[0,6],[4,6]]],
+ '3':[[[0,0],[4,0],[4,6],[0,6]],[[1,3],[4,3]]],'4':[[[0,0],[0,3],[4,3]],[[4,0],[4,6]]],'5':[[[4,0],[0,0],[0,3],[4,3],[4,6],[0,6]]],
+ '6':[[[4,0],[0,0],[0,6],[4,6],[4,3],[0,3]]],'7':[[[0,0],[4,0],[4,6]]],'8':[[[0,0],[4,0],[4,6],[0,6],[0,0]],[[0,3],[4,3]]],
+ '9':[[[4,3],[0,3],[0,0],[4,0],[4,6],[0,6]]],'+':[[[2,1],[2,5]],[[0,3],[4,3]]],'/':[[[0,6],[4,0]]],
+ '$':[[[4,1],[0,1],[0,3],[4,3],[4,5],[0,5]],[[2,0],[2,6]]],'R':[[[0,6],[0,0],[4,0],[4,3],[0,3],[4,6]]],'E':[[[4,0],[0,0],[0,6],[4,6]],[[0,3],[3,3]]],
+ 'A':[[[0,6],[0,2],[2,0],[4,2],[4,6]],[[0,4],[4,4]]],'D':[[[0,0],[2.5,0],[4,1.5],[4,4.5],[2.5,6],[0,6],[0,0]]],'Y':[[[0,0],[2,2.5],[4,0]],[[2,2.5],[2,6]]],
+ 'S':[[[4,1],[3,0],[1,0],[0,1],[0,2],[1,3],[3,3],[4,4],[4,5],[3,6],[1,6],[0,5]]],'H':[[[0,0],[0,6]],[[4,0],[4,6]],[[0,3],[4,3]]],'O':[[[0,0],[4,0],[4,6],[0,6],[0,0]]],
+ 'P':[[[0,6],[0,0],[4,0],[4,3],[0,3]]],'T':[[[0,0],[4,0]],[[2,0],[2,6]]],'L':[[[0,0],[0,6],[4,6]]],'C':[[[4,0],[0,0],[0,6],[4,6]]],'K':[[[0,0],[0,6]],[[4,0],[0,3],[4,6]]],
+ 'N':[[[0,6],[0,0],[4,6],[4,0]]],'X':[[[0,0],[4,6]],[[4,0],[0,6]]],' ':[]};
+function vwidth(str,size,space=2){const u=size/6;let w=0;for(const ch of str)w+=(ch===' '?3:4+space)*u;return w-space*u;}
+function vtext(p,str,x,y,size,col,anchor='start',sw=1.5,space=2){
+  const u=size/6;let cx=x;const w=vwidth(str,size,space);if(anchor==='middle')cx=x-w/2;if(anchor==='end')cx=x-w;
+  let d='';for(const ch of str){for(const line of (F[ch]||[])){d+='M'+line.map(([a,b])=>`${(cx+a*u).toFixed(2)} ${(y-6*u+b*u).toFixed(2)}`).join('L');}cx+=(ch===' '?3:4+space)*u;}
+  return el(p,'path',{d,fill:'none',stroke:col,'stroke-width':sw,'stroke-linecap':'round','stroke-linejoin':'round'});
+}
+const L=(p,x1,y1,x2,y2,col,sw=1.2,extra={})=>el(p,'line',Object.assign({x1,y1,x2,y2,stroke:col,'stroke-width':sw,'stroke-linecap':'round'},extra));
+const P=(p,d,col,sw=1.2,extra={})=>el(p,'path',Object.assign({d,fill:'none',stroke:col,'stroke-width':sw,'stroke-linejoin':'round','stroke-linecap':'round'},extra));
+const C=(p,cx,cy,r,col,sw=1.2,extra={})=>el(p,'circle',Object.assign({cx,cy,r,fill:'none',stroke:col,'stroke-width':sw},extra));
+
+// ---------- a steep overhead camera: the far wall shows as a short band, then the deck from above ----------
+const CX=195,Y_WALL=176,Y_NEAR=606;
+const half=y=>100+(y-Y_WALL)*0.058; // lane half-width: 100 at the far end, ~125 at the bottom
+const X=(u,y)=>CX+u*half(y);
+
+// ---------- pins seen from above ----------
+const TYPE={plain:K.white,lantern:K.yel,glass:K.cyan,runner:K.orange};
+function ring(p,x,y,type,worth,dim=false){
+  const g=el(p,'g',dim?{opacity:.28}:{});const c=TYPE[type];
+  const R=worth?19+Math.log2(worth)*1.4:17,r=worth!=null?R*.62:R*.56; // grown pins sit a little wider
+  if(type!=='glass')el(g,'circle',{cx:x,cy:y,r:R,fill:'#000'});
+  if(type==='plain'){C(g,x,y,R,c,1.8);C(g,x,y,(R+r)/2+.5,K.red,R-r-4);}
+  if(type==='lantern'){C(g,x,y,R,c,1.8);
+    for(let k=0;k<12;k++){const a=k/12*Math.PI*2;L(g,x+Math.cos(a)*(r+3),y+Math.sin(a)*(r+3),x+Math.cos(a)*(R-2.5),y+Math.sin(a)*(R-2.5),c,1.4);}}
+  if(type==='glass'){C(g,x,y,R,c,1.6,{'stroke-dasharray':'3.2 2.6'});C(g,x,y,R-3.2,c,0.7,{opacity:.55});}
+  if(type==='runner'){C(g,x,y,R,c,1.8);
+    // a forward chevron under the number, motion arcs trailing behind (up the lane)
+    P(g,`M${x-R*.5} ${y+r*.95}L${x} ${y+R*.9}L${x+R*.5} ${y+r*.95}`,c,1.6);
+    for(const k of [1,2])P(g,`M${x-R*.8} ${y-R-k*4.5}A${R*1.05} ${R*.6} 0 0 1 ${x+R*.8} ${y-R-k*4.5}`,c,1,{opacity:k===1?.7:.4});}
+  if(worth!=null){
+    const s=String(worth),sz=s.length>1?Math.min(14,r*.95):Math.min(16,r*1.25);vtext(g,s,x+.3,y+sz/2,sz,c,'middle',1.8,1.4);}
+  else C(g,x,y,r,c,1.3,type==='glass'?{'stroke-dasharray':'2.4 2'}:{});
+  return g;
+}
+// side view, for the fallen pin and the shop counter
+const PROF=[[0,.13],[.05,.17],[.16,.2],[.3,.205],[.42,.185],[.52,.14],[.6,.095],[.655,.085],[.71,.095],[.79,.122],[.87,.122],[.94,.09],[.985,.04],[1,0]];
+function profAt(t){for(let i=0;i<PROF.length-1;i++){const [t0,w0]=PROF[i],[t1,w1]=PROF[i+1];if(t<=t1){const f=(t-t0)/(t1-t0),g=(1-Math.cos(f*Math.PI))/2;return w0+(w1-w0)*g;}}return 0;}
+function outline(x,by,h,n=22){const R=[],Lf=[];for(let i=0;i<=n;i++){const t=i/n;R.push([x+profAt(t)*h,by-t*h]);}for(let i=n;i>=0;i--){const t=i/n;Lf.push([x-profAt(t)*h,by-t*h]);}return 'M'+R.concat(Lf.slice(1)).map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z';}
+function sidePin(p,x,by,h,type,tf){
+  const g=el(p,'g',tf?{transform:tf}:{});const c=TYPE[type],d=outline(x,by,h);
+  const band=(t,col,sw)=>{const rx=profAt(t)*h;P(g,`M${x-rx} ${by-t*h}A${rx} ${rx*.26} 0 0 0 ${x+rx} ${by-t*h}`,col,sw);};
+  if(type!=='glass')el(g,'path',{d,fill:'#000'});
+  if(type==='plain'){band(.62,K.red,2.2);band(.69,K.red,2.2);}
+  if(type==='lantern')for(const t of [.06,.14,.22,.48,.56,.64,.72,.8,.88])band(t,c,1.2);
+  if(type==='glass')P(g,outline(x,by-h*.05,h*.82),c,.7,{opacity:.5});
+  if(type==='runner')for(const t of [.13,.24,.35])P(g,`M${x-profAt(t)*h*.75} ${by-t*h+h*.055}L${x} ${by-t*h-h*.035}L${x+profAt(t)*h*.75} ${by-t*h+h*.055}`,c,1.3);
+  P(g,d,c,1.5,type==='glass'?{'stroke-dasharray':'3 2.4'}:{});
+  return g;
+}
+
+const PINS=[
+  {r:3,u:-1.5,w:1,t:'plain'},{r:3,u:-0.5,w:1,t:'lantern'},{r:3,u:0.5,w:2,t:'plain'},{r:3,u:1.5,w:1,t:'plain'},
+  {r:2,u:-1,w:4,t:'glass'},{r:2,u:0,w:2,t:'plain'},{r:2,u:1,w:8,t:'plain'},
+  {r:1,u:-0.5,w:16,t:'runner'},{r:1,u:0.5,w:16,t:'plain',down:true},
+  {r:0,u:0,w:32,t:'plain'}];
+const ROWY=[372,316,262,210],PITCH=0.6; // pitch in lane half-widths
+
+function hud(g){
+  el(g,'rect',{x:8,y:8,width:36,height:34,fill:'none',stroke:K.white,'stroke-width':1.3});
+  // the rack button is the rack from above: ten rings
+  [4,3,2,1].forEach((n,i)=>{for(let k=0;k<n;k++)C(g,26+(k-(n-1)/2)*7.2,15+i*6.4,2.2,K.white,1);});
+  for(let i=0;i<10;i++){const x=52+i*20.6,y=10,w=18,h=30;
+    const col=i<4?K.blue:i===4?K.yel:K.dim;
+    el(g,'rect',{x,y,width:w,height:h,fill:'none',stroke:col,'stroke-width':i===4?1.9:1.1});
+    if(i<4)P(g,`M${x+4} ${y+h/2}l4 5l7 -11`,K.blue,1.3);
+    if(i===4)vtext(g,'5',x+w/2,y+h/2+6,12,K.yel,'middle',1.6);}
+  vtext(g,'$11',384,37,24,K.green,'end',2.2);
+  // bosses: hexagon plates, Star Castle style; this level's boss lit
+  const em=['M0 -6V6M-6 0H6','M-6 -6L6 6M6 -6L-6 6','M-6 -4H6M-6 0H6M-6 4H6','M0 -6L6 6H-6Z'];
+  em.forEach((d,i)=>{const cx=22+i*30,cy=66,col=i===0?K.red:'#5a1a26';let hx='';
+    for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.PI/6;hx+=(k?'L':'M')+(cx+Math.cos(a)*13).toFixed(1)+' '+(cy+Math.sin(a)*13).toFixed(1);}
+    P(g,hx+'Z',col,1.3);P(g,d,col,1.4,{transform:`translate(${cx} ${cy})`});});
+  const sx=142,sy=55,sw=240,sh=22,f=52/75;
+  el(g,'rect',{x:sx,y:sy,width:sw,height:sh,fill:'none',stroke:K.cyan,'stroke-width':1.3});
+  for(let x=sx+4;x<sx+sw*f;x+=4.2)L(g,x,sy+4,x,sy+sh-4,K.cyan,1.3);
+  el(g,'rect',{x:sx+sw-70,y:sy+3,width:66,height:sh-6,fill:'#000'});
+  vtext(g,'52/75',sx+sw-7,sy+sh/2+6,12,K.white,'end',1.6,1.8);
+}
+
+function wallDusk(g){
+  // far wall, foreshortened: the big window with early evening outside
+  L(g,-10,Y_WALL,400,Y_WALL,K.blue,1.3);
+  const x0=20,x1=370,y0=102,y1=166;
+  el(g,'rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:'none',stroke:K.amber,'stroke-width':1.3});
+  for(const x of [107,195,283])L(g,x,y0,x,y1,K.amber,1,{opacity:.7});
+  const roof=[[24,162],[24,146],[52,146],[52,140],[80,140],[80,150],[122,150],[122,132],[150,132],[150,146],[176,146],[176,140],[214,140],[214,152],[246,152],[246,136],[270,136],[270,128],[292,128],[292,146],[330,146],[330,138],[366,138],[366,162]];
+  P(g,'M'+roof.map(p=>p.join(' ')).join('L'),K.violet,1);
+  for(const [x,y] of [[60,150],[92,156],[132,140],[226,158],[256,144],[300,152],[342,146]])el(g,'rect',{x,y,width:2.6,height:2.6,fill:K.yel});
+  P(g,'M330 108A8 8 0 1 0 330 124A6 6 0 1 1 330 108Z',K.yel,1.1);
+  for(const [x,y] of [[44,112],[80,122],[160,110],[236,116],[270,108]])el(g,'circle',{cx:x,cy:y,r:.9,fill:K.white});
+  // the window's light raking across the deck from the left: long pale shapes
+  for(const [a,b] of [[30,82],[120,166],[214,252]])P(g,`M${a} ${Y_WALL}L${b} ${Y_WALL}L${b-110} 470L${a-110} 470Z`,K.amber,.9,{opacity:.32,'stroke-dasharray':'2 5'});
+}
+function wallNeon(g){
+  L(g,-10,Y_WALL,400,Y_WALL,K.violet,1.3);
+  // brick courses, a few
+  for(let i=0;i<4;i++){const y=106+i*17;L(g,-10,y,400,y,K.violet,.7,{opacity:.3});
+    for(let x=(i%2)*24;x<400;x+=48)L(g,x,y,x,y+17,K.violet,.7,{opacity:.3});}
+  // neon sign: a ring and BOWL arrow, double tubes
+  el(g,'rect',{x:110,y:104,width:170,height:58,fill:'#000',stroke:K.mag,'stroke-width':1.4});
+  C(g,150,133,16,K.cyan,1.8);C(g,150,133,9,K.cyan,1.2);C(g,150,133,16,K.cyan,.7,{opacity:.4,transform:'translate(1.8 1.8)'});
+  P(g,'M180 133H252m-8 -8l8 8l-8 8',K.yel,1.8);
+  // a door, a lamp
+  el(g,'rect',{x:318,y:120,width:30,height:56,fill:'none',stroke:K.violet,'stroke-width':1.1});
+  P(g,'M40 108H66L60 116H46Z',K.amber,1);L(g,53,96,53,108,K.amber,.8);
+}
+
+function laneBase(g,lv){
+  const edge=lv==='neon'?K.cyan:K.blue,dim=lv==='neon'?'#40237a':K.dim;
+  // neighbouring lanes, dim, each with its own rack seen from above
+  for(const s of [-1,1]){
+    const o1=u=>X(s*u,Y_WALL),o2=u=>X(s*u,Y_NEAR);
+    L(g,o1(1.18),Y_WALL,o2(1.18),Y_NEAR,dim,1);
+    for(const [r,y] of [[0,372],[1,316],[2,262],[3,210]])for(let k=0;k<=r;k++){const u=1.75+(k-r/2)*0.32;if(u<1.3)continue;C(g,X(s*u,y),y,8,dim,1);}
+  }
+  // the lane: edges, gutters (two lines each), boards faint
+  for(const s of [-1,1]){L(g,X(s,Y_WALL),Y_WALL,X(s,Y_NEAR),Y_NEAR,edge,1.7);
+    L(g,X(s*1.12,Y_WALL),Y_WALL,X(s*1.12,Y_NEAR),Y_NEAR,edge,1,{opacity:.6});}
+  for(const u of [-.66,-.33,0,.33,.66])L(g,X(u,Y_WALL),Y_WALL,X(u,Y_NEAR),Y_NEAR,dim,.8);
+  // pit edge and deck edge
+  L(g,X(-1.12,192),192,X(1.12,192),192,edge,1,{opacity:.7});
+  // arrows, pointing up the lane
+  for(let i=-3;i<=3;i++){const y=476+Math.abs(i)*9,x=X(i*.23,y);P(g,`M${x-5} ${y+7}L${x} ${y-7}L${x+5} ${y+7}`,edge,1.1);}
+  for(let i=-2;i<=2;i++){el(g,'circle',{cx:X(i*.3,592),cy:592,r:1.4,fill:edge});}
+  if(lv==='neon'){
+    // wet floor: the sign smeared down the deck, and rain landing as rings
+    for(let k=0;k<6;k++){const y=200+k*30;P(g,`M${150-14+k} ${y}h28`,K.cyan,1,{opacity:.12+.03*k});}
+    let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+    for(let i=0;i<9;i++){const x=40+rnd()*310,y=190+rnd()*400,r=8+rnd()*10;
+      const c=el(g,'circle',{cx:x,cy:y,r,fill:'none',stroke:K.violet,'stroke-width':1,class:'rip'});c.style.animationDelay=(-rnd()*2.4).toFixed(2)+'s';}
+  }
+}
+
+function pins(g){
+  for(const p of PINS){const y=ROWY[p.r],x=X(p.u*PITCH,y);
+    if(p.down){ // lying on its side, sliding away to the right
+      sidePin(g,x+18,y+6,52,p.t,`rotate(-62 ${x+18} ${y+6})`);continue;}
+    ring(g,x,y,p.t,p.w);}
+}
+
+function moment(g){
+  // red line
+  {const y=414,w=half(y)*1.14;L(g,CX-w,y,CX+w,y,K.red,2.4);L(g,CX-w,y-5,CX-w,y+5,K.red,2);L(g,CX+w,y-5,CX+w,y+5,K.red,2);}
+  // +16 over the fallen pin
+  {const pg=el(g,'g',{class:'pop'});const tx=318,ty=278;
+    for(let k=0;k<10;k++){const a=k/10*Math.PI*2;L(pg,tx+Math.cos(a)*30,ty-8+Math.sin(a)*20,tx+Math.cos(a)*37,ty-8+Math.sin(a)*25,K.yel,1.1);}
+    vtext(pg,'+16',tx,ty,20,K.yel,'middle',2.2);}
+  // ball from above: three holes, a sweep ring, aim line to a reticle
+  {const bx=CX,by=552,r=24,tx=CX-10,ty=394;
+    el(g,'line',{class:'aim',x1:bx,y1:by-r-14,x2:tx,y2:ty+12,stroke:K.green,'stroke-width':1.5,'stroke-dasharray':'6 8','stroke-linecap':'round'});
+    P(g,`M${tx-10} ${ty}h6M${tx+4} ${ty}h6M${tx} ${ty-10}v6M${tx} ${ty+4}v6`,K.green,1.3);C(g,tx,ty,6.5,K.green,1);
+    C(g,bx,by,r+11,K.mag,1,{opacity:.45});
+    const sw=el(g,'g',{class:'sweep'});P(sw,`M${bx} ${by-r-11}A${r+11} ${r+11} 0 0 1 ${bx+(r+11)*Math.sin(1.1)} ${by-(r+11)*Math.cos(1.1)}`,K.mag,2.2);
+    el(g,'circle',{cx:bx,cy:by,r,fill:'#000',stroke:K.mag,'stroke-width':1.8});
+    C(g,bx,by,r*.62,K.mag,.7,{opacity:.4});
+    for(const [dx,dy] of [[-6,-8],[6,-8],[0,4]])C(g,bx+dx,by+dy,3.4,K.white,1.2);}
+  // the ball's total
+  {const x=324,y=496,w=86,h=46;
+    el(g,'rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:'#000',stroke:K.yel,'stroke-width':1.5});
+    el(g,'rect',{x:x-w/2+4,y:y-h/2+4,width:w-8,height:h-8,fill:'none',stroke:K.yel,'stroke-width':.7,opacity:.6});
+    vtext(g,'+52',x,y+11,22,K.yel,'middle',2.4);}
+  bigButton(g,'READY');
+}
+function bigButton(g,label){
+  const b=el(g,'g',{class:'ready'});const x=36,y=618,w=318,h=64,c=13;
+  el(b,'path',{d:`M${x+c} ${y}H${x+w-c}L${x+w} ${y+c}V${y+h-c}L${x+w-c} ${y+h}H${x+c}L${x} ${y+h-c}V${y+c}Z`,fill:'#000',stroke:K.green,'stroke-width':1.9});
+  P(b,`M${x+c+5} ${y+5}H${x+w-c-5}M${x+c+5} ${y+h-5}H${x+w-c-5}`,K.green,.7,{opacity:.6});
+  vtext(b,label,x+w/2,y+h/2+13,26,K.green,'middle',2.7,3);
+}
+
+// ---------- the shop: each pin on the counter stands above the ring it becomes on the lane ----------
+function shop(g){
+  vtext(g,'SHOP',14,42,24,K.cyan,'start',2.4,3);
+  vtext(g,'$11',384,42,24,K.green,'end',2.2);
+  L(g,0,66,390,66,K.dim,1);
+  // glass cabinet
+  const gx=40,gy=82,gw=310,gh=100;
+  el(g,'rect',{x:gx,y:gy,width:gw,height:gh,fill:'none',stroke:K.cyan,'stroke-width':1.5});
+  P(g,`M${gx} ${gy}l8 -6h${gw}v${gh}l-8 6M${gx+gw} ${gy}l8 -6`,K.cyan,.8,{opacity:.5});
+  L(g,gx+gw/2,gy,gx+gw/2,gy+gh,K.cyan,.8,{opacity:.5});
+  for(const [a,b] of [[14,56],[26,80],[170,214]])L(g,gx+a,gy+gh-8,gx+b,gy+10,K.cyan,.7,{opacity:.4});
+  {const cx=gx+78,cy=gy+44,r=26;let d='';for(let k=0;k<8;k++){const a=(k+.5)/8*Math.PI*2;d+=(k?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1);}
+    P(g,d+'Z',K.red,1.8);L(g,cx-12,cy,cx+12,cy,K.white,2.4);tag(g,cx+50,gy+gh-16,'$6');}
+  {const cx=gx+228,cy=gy+42;P(g,`M${cx-30} ${cy-24}H${cx+30}`,K.cyan,1.8);
+    for(let i=0;i<=6;i++)L(g,cx-30+i*10,cy-24,cx-18+i*6,cy+22,K.cyan,.9);
+    for(let j=1;j<=4;j++){const t=j/4,y=cy-24+t*46,w=30-12*t;P(g,`M${cx-w} ${y}Q${cx} ${y+6} ${cx+w} ${y}`,K.cyan,.9);}
+    tag(g,cx+58,gy+gh-16,'$7');}
+  // counter: pins standing, each with its overhead ring on the counter's front
+  const ct=330;
+  P(g,`M0 ${ct}H390M14 ${ct-22}H376M0 ${ct}L14 ${ct-22}M390 ${ct}L376 ${ct-22}M0 ${ct+66}H390`,K.blue,1.3);
+  [['lantern','$4'],['glass','$5'],['runner','$6'],['plain','$3']].forEach(([t,p],i)=>{const x=52+i*95;
+    sidePin(g,x,ct-8,112,t);ring(g,x,ct+33,t,null);tag(g,x+30,ct-100,p);});
+  // your rack, from above, as it will stand on the lane
+  vtext(g,'RACK',14,428,12,K.white,'start',1.4,1.8);
+  const rk=['plain','lantern','plain','glass','plain','runner','plain','plain','glass','plain'];let n=0;
+  [[4,456],[3,500],[2,544],[1,588]].forEach(([c,y])=>{for(let k=0;k<c;k++){const x=CX+(k-(c-1)/2)*50;ring(g,x,y,rk[n++],null);}});
+  bigButton(g,'PLAY');
+}
+function tag(g,x,y,txt){const w=vwidth(txt,13,1.6)+12;
+  el(g,'rect',{x:x-w/2,y:y-11,width:w,height:22,fill:'#000',stroke:K.green,'stroke-width':1.1});
+  vtext(g,txt,x,y+6.5,13,K.green,'middle',1.5,1.6);}
+
+function render(){
+  const v=(location.hash||'#lane').slice(1);const root=document.getElementById('root');root.innerHTML='';
+  if(v==='shop'){shop(root);return;}
+  const lv=v==='alley'?'neon':'dusk';
+  if(lv==='neon')wallNeon(root);else wallDusk(root);
+  laneBase(root,lv);pins(root);moment(root);hud(root);
+}
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>

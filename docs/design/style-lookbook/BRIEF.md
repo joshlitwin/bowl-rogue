@@ -25,3 +25,20 @@ Check each mockup by screenshotting it in headless Chrome at 390x700 and 360x600
 - Yes: none.
 - Maybe: Vector arcade cabinet; Temperance-era Art Deco; Bold Cel-Shaded Comic.
 - No: Riso poster print; Cut paper diorama; Plasticine Stop-Motion; Faceted Low-Poly Diorama; Ink and Watercolour Sketchbook; Liquid Chrome Sunset; Kitchen Table Board Game; Engineering Blueprint; Swiss Modernist Poster.
+
+## Round two (12 December): three takes on each maybe
+Josh's pick: "three variations each of Vector arcade, Art deco and Cel-shaded comic, plus the shop and a second level's alley in each." Three style-artist agents (`.claude/agents/style-artist.md`), one per family. Each file has three views by hash: `#lane` (level 1's dusk alley, the brief's moment), `#shop` (counter, two gear in a glass cabinet, your ten), `#alley` (the same moment in the neon after-hours alley in the rain). The picker (`labs/style-lookbook/`) shows round two with Lane / Shop / Level 2 alley buttons; `?round=1` is round one.
+
+| File | Name | Aim | The artist would still fix |
+|---|---|---|---|
+| r2-vector-overlay | White beam under a gel overlay | A real 1979-81 cabinet: one white beam, colour from cellophane bands; the red line is a red band; each level its own gel; pin types by wire pattern | fallen pin reads as a blob; the neon alley's fire escape is muddled; faint rain |
+| r2-vector-solid | Solid-fill vector, raster underneath | The 1983 step past pure vector: solid three-tone fills, scanlines, glowing outline; worth in a black band round each pin's belly | A crowds R in the block font; Glass dim on dark; a glow filter per pin may be slow on a phone |
+| r2-vector-scope | Overhead scope, pins as rings | Straight-down vector screen, pins never overlap: each pin a ring with its worth in the centre, type in the band | the level change is the weakest of the three; faint window light |
+| r2-deco-streamline | Streamline Moderne | A 1938 seaside alley in cream, mint and coral; chrome, speed lines, rounded everything | white pins on blonde maple have the least contrast; chrome reads as grey plastic |
+| r2-deco-metropolis | Machine Age Metropolis | Riveted gunmetal and copper, a factory window of stepped towers and searchlights, dark walnut lane; hazard-striped Lantern, cog ring | sparse neon at night; the shop triangle hides the back row's lower half |
+| r2-deco-poster | Lakeshore Travel Poster | Flat inks after Cassandre and Purvis: banded sky, sunburst, lake steamer, hard shadows, luggage-label prices | the dusk window is short; the wide heading face may be too wide for READY |
+| r2-cel-ligne | Clear Line Album | Franco-Belgian ligne claire: one even line, flat colour, speech-balloon +16, caption-box +52 | unshaded pins flatten on the honey lane; the night lane could differ more |
+| r2-cel-noir | Midnight Ink Noir | Crime comic: solid blacks, one lamp, colour only where it means something | the night window is small and dark; blacks crowd the front three pins |
+| r2-cel-tag | Spray Can Street | Jet Set Radio: tilted camera, slanted panels, sticker numbers, lime READY | closest to effect clutter; the rim light is busy |
+
+Checked by the artists at 390x700 and 360x600 in headless Chrome, every view; animations seen as stills only; real web fonts on a phone not seen.

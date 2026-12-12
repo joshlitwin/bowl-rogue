@@ -3946,11 +3946,13 @@ $('clawCase').addEventListener('click',clawTap);
 $('clawShake').addEventListener('click',()=>{const C=run.claw;if(C&&C.took&&C.placed&&C.undo){clawUndo();return;}clawShakeIt();});   // after the drop the same button is Undo
 $('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took){clawGrab();return;}if(!C.placed){if(C.sel!=null)clawPut(C.sel);return;}clawDone();});
 
+// ?fcap=rise (12 December, Josh: "open to trying" with the bots first): the $1-a-frame-left bonus stops at $4, $5, $6, $7 by level (today $4 at every level)
+const FCAPRISE=(()=>{try{return new URLSearchParams(location.search).get('fcap')==='rise';}catch(e){return false;}})();
 function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target,final=run.game===TARGETS.length-1;sndEnd(won,final,t);
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
   if(won&&BOSS)progMark('beat',lvlBoss(run.game));
   if(won&&BOSS&&!final)run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};   // Grown pins: the prize claw is back, pins only
-  if(won&&!final){const extra=Math.min(4,g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=PAY[run.game%3]+extra+jar;   // Tip jar (gear): +$1 for every $5 you held, up to $4
+  if(won&&!final){const extra=Math.min(FCAPRISE?[4,5,6,7][Math.min(3,lvOfGame(run.game))]:4,g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=PAY[run.game%3]+extra+jar;   // Tip jar (gear): +$1 for every $5 you held, up to $4
     run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;topBar();tipsShopVisit();if(TOPT.rings)run.changed=[];rollOffers();
     run.pay={t,target:run.target,extra,jar,earn,base:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
   run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;const nx=won&&final&&!BOTPAGE?showChamp:showOver;if(won&&BOSS&&!still&&!BOTPAGE)bossDown(nx);else nx();}

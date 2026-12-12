@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script type="application/json" id="meta">{"id":"r2-deco-poster","family":"Temperance-era Art Deco","name":"Lakeshore Travel Poster","pitch":"Every screen a 1930s railway-and-steamer poster: flat ink colours, a banded sunset over the lake, hard-edged light and shadow on every pin, and lane boards that race to the vanishing point.","refs":["A. M. Cassandre","Tom Purvis","Roger Broders","Canadian Pacific travel posters"],"risk":"Flat colour with no gradients leans hard on palette: a level whose colours sit too close together goes muddy fast, and the bold shading can look crude if a pin is drawn small."}</script>
+<title>Temperance Lanes · Lakeshore Travel Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#f1e6cc}
+  body.night{background:#0f1530}
+  svg{display:block;width:100vw;height:100vh}
+  .d{font-family:'Syncopate','Archivo Black','Arial Black',sans-serif;font-weight:700}
+  .n{font-family:'Archivo Black','Arial Black','Helvetica Neue',sans-serif;font-weight:900}
+  .rain{animation:rain 1.4s linear infinite}
+  @keyframes rain{from{transform:translate(0,0)}to{transform:translate(-12px,36px)}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs></defs>
+  <g id="v-lane"></g>
+  <g id="v-alley" style="display:none"></g>
+  <g id="v-shop" style="display:none"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(p,tag,a={},txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+const defs=document.querySelector('defs');
+const PAPER='#f1e6cc',NAVY='#1c2a45',VERM='#d9432c',MUST='#eba93a',TEAL='#2c7a7b',PEACH='#f0b48a';
+const CX=195,D=66,sAt=y=>0.156+0.00211*y,hw=y=>1.75*D*sAt(y),Y_FAR=228,Y_NEAR=700;
+const at=(y,u)=>CX+u*D*sAt(y);
+
+// ---------- pins: flat colour, hard-edged light and shadow ----------
+const PROF=[[0,.13],[.05,.17],[.16,.2],[.3,.205],[.42,.185],[.52,.14],[.6,.095],[.655,.085],[.71,.095],[.79,.122],[.87,.122],[.94,.09],[.985,.04],[1,0]];
+function smooth(pts){let d=`M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(2)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(2)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(2)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;}return d;}
+function pinD(cx,by,h){const R=PROF.map(([t,w])=>[cx+w*h,by-t*h]);const L=PROF.slice(0,-1).reverse().map(([t,w])=>[cx-w*h,by-t*h]);return smooth(R.concat(L))+'Z';}
+const TONES={white:['#fbf4e2','#d6c7a6'],lantern:['#f4c53a','#c8922a'],runner:['#ec7a2e','#b5501c'],glass:['#bfe6ef','#7fbccc']};
+let cid=0;
+function pin(parent,x,by,h,type,worth,tf,night){
+  const g=el(parent,'g',tf?{transform:tf}:{});
+  const d=pinD(x,by,h),id='cp'+(cid++);el(el(defs,'clipPath',{id}),'path',{d});
+  if(!tf)el(g,'path',{d:`M${x-h*.18} ${by}L${x+h*.2} ${by}L${x+h*.62} ${by-h*.09}L${x+h*.3} ${by-h*.09}Z`,fill:NAVY,opacity:night?.6:.28});
+  const [lit,shade]=TONES[type];
+  el(g,'path',{d,fill:lit});
+  const cl=el(g,'g',{'clip-path':`url(#${id})`});
+  const band=(c,t0,t1)=>el(cl,'rect',{x:x-h*.3,y:by-t1*h,width:h*.6,height:(t1-t0)*h,fill:c});
+  if(type==='white')band(VERM,.6,.71);
+  if(type==='lantern'){for(const [a,b] of [[.1,.16],[.6,.71],[.8,.85]])band(NAVY,a,b);}
+  if(type==='runner'){band(NAVY,.6,.71);band(PAPER,.055,.085);band(PAPER,.11,.13);}
+  if(type==='glass'){band(TEAL,.6,.71);}
+  // the hard shadow: the right third of the pin, one flat tone; band shadows darker still
+  const sh=el(cl,'path',{d:`M${x+h*.045} ${by+2}C${x+h*.09} ${by-h*.35} ${x+h*.01} ${by-h*.62} ${x+h*.03} ${by-h-2}H${x+h*.4}V${by+2}Z`,fill:shade});
+  if(type==='white'||type==='lantern'||type==='runner'||type==='glass'){const bc={white:'#a8301f',lantern:'#111b30',runner:'#111b30',glass:'#1d5c5d'}[type];
+    el(cl,'rect',{x:x+h*.03,y:by-.71*h,width:h*.3,height:.11*h,fill:bc});
+    if(type==='lantern')for(const [a,b] of [[.1,.16],[.8,.85]])el(cl,'rect',{x:x+h*.035,y:by-b*h,width:h*.3,height:(b-a)*h,fill:'#111b30'});
+    if(type==='runner'){el(cl,'rect',{x:x+h*.045,y:by-.085*h,width:h*.3,height:.03*h,fill:'#d9c9a6'});el(cl,'rect',{x:x+h*.045,y:by-.13*h,width:h*.3,height:.02*h,fill:'#d9c9a6'});}}
+  // the hard highlight: one paper sliver on the lit side
+  el(cl,'path',{d:`M${x-h*.13} ${by-h*.06}C${x-h*.15} ${by-h*.25} ${x-h*.12} ${by-h*.45} ${x-h*.075} ${by-h*.54}L${x-h*.045} ${by-h*.52}C${x-h*.09} ${by-h*.42} ${x-h*.11} ${by-h*.25} ${x-h*.095} ${by-h*.06}Z`,fill:'#fffdf5',opacity:type==='glass'?1:.85});
+  if(night){el(cl,'rect',{x:x-h*.3,y:by-h,width:h*.11,height:h,fill:VERM,opacity:.55});el(cl,'rect',{x:x+h*.2,y:by-h,width:h*.12,height:h,fill:'#3fb7b0',opacity:.55});}
+  el(g,'path',{d,fill:'none',stroke:NAVY,'stroke-width':1.2});
+  if(worth!=null){const fs=Math.max(13,h*.22);
+    el(g,'text',{x,y:by-h*.3+fs*.37,'text-anchor':'middle','font-size':fs,class:'n',fill:type==='runner'?PAPER:NAVY},worth);}
+  return g;
+}
+const PINS=[
+  {r:3,u:-1.5,w:1,t:'white'},{r:3,u:-0.5,w:1,t:'lantern'},{r:3,u:0.5,w:2,t:'white'},{r:3,u:1.5,w:1,t:'white'},
+  {r:2,u:-1,w:4,t:'glass'},{r:2,u:0,w:2,t:'white'},{r:2,u:1,w:8,t:'white'},
+  {r:1,u:-0.5,w:16,t:'runner'},{r:1,u:0.5,w:16,t:'white',down:true},
+  {r:0,u:0,w:32,t:'white'}];
+const ROWY=[400,352,310,272];
+
+const LV={
+  dusk:{night:false,bar:PAPER,ink:NAVY,dim:'#b7a985',sky:['#2b335c','#4b4472','#8f5a7a','#c96e6e','#ec9a72','#f4c070'],city:NAVY,lake:TEAL,lakeLine:'#e9b467',floor:TEAL,shaft:'#3a8c8a',board:['#efcf8c','#e5bd72'],arrow:VERM,gutter:NAVY},
+  rain:{night:true,bar:'#141c3a',ink:PAPER,dim:'#3a4670',sky:['#080c1f','#0d1330','#131a3d','#1a2249','#222a58','#2b3366'],city:'#070a18',lake:'#0d1a2c',lakeLine:'#3a4a7a',floor:'#0f3438',shaft:'#164448',board:['#9a7448','#8c683f'],arrow:VERM,gutter:'#070a18'}
+};
+
+function topBar(g,P){
+  el(g,'rect',{x:-300,y:-100,width:990,height:188,fill:P.bar});
+  el(g,'rect',{x:-300,y:82,width:990,height:5,fill:NAVY});el(g,'rect',{x:-300,y:78,width:990,height:2.5,fill:VERM});
+  // rack button
+  el(g,'rect',{x:8,y:8,width:36,height:36,fill:P.night?NAVY:'#e6d7b5',stroke:P.ink,'stroke-width':2});
+  [4,3,2,1].forEach((n,i)=>{for(let k=0;k<n;k++)el(g,'circle',{cx:26+(k-(n-1)/2)*7,cy:15.5+i*6.3,r:2.4,fill:i===3?VERM:P.ink});});
+  // frames: squares
+  for(let i=0;i<10;i++){const x=52+i*20.6,y=10,w=17,h=30;
+    if(i<4){el(g,'rect',{x,y,width:w,height:h,fill:P.night?'#3a4a7a':NAVY});el(g,'rect',{x:x+w/2,y,width:w/2,height:h,fill:P.night?'#2b3863':'#121c30'});}
+    else if(i===4){el(g,'rect',{x:x-1.5,y:y-2,width:w+3,height:h+4,fill:VERM});el(g,'rect',{x:x+w/2,y:y-2,width:w/2+1.5,height:h+4,fill:'#b8341f'});el(g,'text',{x:x+w/2,y:y+h/2+7,'text-anchor':'middle','font-size':19,class:'n',fill:PAPER},'5');}
+    else el(g,'rect',{x:x+.8,y:y+.8,width:w-1.6,height:h-1.6,fill:'none',stroke:P.dim,'stroke-width':1.6});}
+  el(g,'text',{x:385,y:38,'text-anchor':'end','font-size':28,class:'n',fill:P.ink},'$11');
+  // bosses: flat roundels with a hard half-shadow
+  const em=[
+    {c:TEAL,d:'M0 -10V6M-7 2A7 7 0 0 0 7 2M-4 -6H4M0 -10A2 2 0 1 0 0 -6'},
+    {c:MUST,d:'M-10 4H10M-6.5 4A6.5 6.5 0 0 1 6.5 4M0 -9V-6M-7 -6L-5 -4M7 -6L5 -4',dk:1},
+    {c:VERM,d:'M-3 10L-2 -4H2L3 10ZM-4 -4H4M0 -4V-8M-6 -8H6',f:1},
+    {c:NAVY,d:'M0 -10L2.4 -2.4L10 0L2.4 2.4L0 10L-2.4 2.4L-10 0L-2.4 -2.4Z',f:1}];
+  em.forEach((e,i)=>{const cx=24+i*30,cy=63;el(g,'circle',{cx,cy,r:13.5,fill:e.c});el(g,'path',{d:`M${cx} ${cy-13.5}A13.5 13.5 0 0 1 ${cx} ${cy+13.5}Z`,fill:'#000',opacity:.18});
+    el(g,'circle',{cx,cy,r:13.5,fill:'none',stroke:P.night?PAPER:NAVY,'stroke-width':1.2});
+    el(g,'path',Object.assign({d:e.d,transform:`translate(${cx} ${cy}) scale(0.82)`},e.f?{fill:PAPER}:{fill:'none',stroke:e.dk?NAVY:PAPER,'stroke-width':2.2,'stroke-linecap':'round'}));});
+  // score bar
+  const sx=142,sy=51,sw=240,sh=24,f=52/75;
+  el(g,'rect',{x:sx,y:sy,width:sw,height:sh,fill:P.night?'#0a0f24':'#e6d7b5',stroke:P.ink,'stroke-width':2});
+  el(g,'rect',{x:sx+3,y:sy+3,width:(sw-6)*f,height:sh-6,fill:MUST});
+  el(g,'rect',{x:sx+3,y:sy+sh/2,width:(sw-6)*f,height:sh/2-3,fill:'#d18f25'});
+  el(g,'text',{x:sx+10,y:sy+18,'font-size':16,class:'n',fill:NAVY},'52 / 75');
+}
+
+function backWall(g,P,key){
+  const top=88,bot=Y_FAR-12;
+  // banded sky, edge to edge
+  const n=P.sky.length,bh=(bot-top)/n;
+  P.sky.forEach((c,i)=>el(g,'rect',{x:-300,y:top+i*bh*0.86,width:990,height:bh+30,fill:c}));
+  if(!P.night){
+    // a sunburst of flat wedges, then the sun
+    const ox=258,oy=182;let d='';for(let k=0;k<18;k++){const a0=Math.PI+k/18*Math.PI,a1=a0+Math.PI/36;d+=`M${ox} ${oy}L${ox+Math.cos(a0)*240} ${oy+Math.sin(a0)*240}L${ox+Math.cos(a1)*240} ${oy+Math.sin(a1)*240}Z`;}
+    const cp=el(defs,'clipPath',{id:'sky'+key});el(cp,'rect',{x:-10,y:top,width:410,height:bot-top});
+    el(el(g,'g',{'clip-path':`url(#sky${key})`}),'path',{d,fill:'#fff3d0',opacity:.16});
+    el(g,'circle',{cx:ox,cy:oy,r:30,fill:VERM});el(g,'path',{d:`M${ox} ${oy-30}A30 30 0 0 1 ${ox} ${oy+30}Z`,fill:'#b8341f'});
+  } else {
+    // stars? no: a low cloud deck, flat
+    el(g,'path',{d:'M-10 120H120Q140 110 160 120H400V128H-10Z',fill:'#141a3a'});
+  }
+  // skyline and a lake steamer
+  const sk='M-10 190V172H14V160H26V150H32V160H44V176H70V166H84V180H118V170H128V152H132V136H136V152H140V170H156V184H214V174H224V164H232V174H244V184H300V176H318V164H324V150H330V164H346V178H400V190Z';
+  el(g,'path',{d:sk,fill:P.city});
+  if(P.night){for(const [x,y] of [[20,166],[28,156],[76,172],[130,146],[134,160],[226,170],[320,158],[326,170],[336,172]])el(g,'rect',{x,y,width:2.5,height:4,fill:MUST});}
+  el(g,'rect',{x:-10,y:188,width:410,height:bot-188,fill:P.lake});
+  for(const [x,y,l] of (P.night?[[30,194,40],[140,200,60],[300,196,50],[220,206,40]]:[[226,192,64],[236,198,44],[246,204,24],[40,198,30],[110,205,40]]))el(g,'rect',{x,y,width:l,height:2.2,fill:P.lakeLine});
+  // the steamer
+  {const x=70,y=188,c=P.night?'#05070f':NAVY;el(g,'path',{d:`M${x} ${y}L${x+4} ${y+5}H${x+48}L${x+54} ${y}Z`,fill:c});el(g,'rect',{x:x+10,y:y-6,width:34,height:6,fill:c});
+    for(const fx of [x+18,x+30]){el(g,'rect',{x:fx,y:y-15,width:6,height:9,fill:P.night?'#05070f':VERM});el(g,'rect',{x:fx,y:y-15,width:6,height:2.5,fill:c});}
+    if(P.night)for(let k=0;k<5;k++)el(g,'rect',{x:x+13+k*6,y:y-4,width:2,height:2,fill:MUST});}
+  if(P.night){
+    // two neon signs across the street, glow drawn as flat rings
+    const sg=(x,y,c,draw)=>{for(const [w,o] of [[14,.12],[8,.22]])draw({stroke:c,'stroke-width':w,opacity:o,fill:'none','stroke-linejoin':'round'});draw({stroke:'#ffe9dd','stroke-width':2,fill:'none'});draw({stroke:c,'stroke-width':1,fill:'none',opacity:.6});};
+    sg(0,0,VERM,a=>el(g,'path',Object.assign({d:pinD(176,170,46)},a)));
+    sg(0,0,'#3fb7b0',a=>el(g,'path',Object.assign({d:'M262 112h56v30h-56zM270 152h40'},a)));
+    // rain: flat diagonal hatching over the window
+    const cp=el(defs,'clipPath',{id:'rn'+key});el(cp,'rect',{x:-10,y:top,width:410,height:bot-top});
+    const rg=el(el(g,'g',{'clip-path':`url(#rn${key})`}),'g',{class:'rain'});let rd='';
+    for(let i=0;i<54;i++){const x=-20+((i*61)%430),y=top-50+((i*23)%170);rd+=`M${x} ${y}l-4 12`;}
+    el(rg,'path',{d:rd,stroke:PAPER,'stroke-width':1.1,opacity:.45});
+  }
+  // the window: a thick navy frame in three panes, stepped head on the middle one
+  const F=P.night?'#05070f':NAVY;
+  el(g,'path',{d:`M-10 ${top}H400V${top+8}H286V${top+16}H272V${top+24}H118V${top+16}H104V${top+8}H-10Z`,fill:F});
+  for(const x of [104,282])el(g,'rect',{x,y:top,width:6,height:bot-top,fill:F});
+  el(g,'rect',{x:-10,y:bot-4,width:410,height:6,fill:F});
+}
+
+function laneFloor(g,P,key){
+  const trap=(w,y0=Y_FAR,y1=Y_NEAR)=>`M${CX-hw(y0)-w*sAt(y0)} ${y0} L${CX+hw(y0)+w*sAt(y0)} ${y0} L${CX+hw(y1)+w*sAt(y1)} ${y1} L${CX-hw(y1)-w*sAt(y1)} ${y1}Z`;
+  el(g,'rect',{x:-300,y:Y_FAR-10,width:990,height:800,fill:P.floor});
+  // flat shafts of window light across the floor
+  for(const [x0,x1,x2,x3] of [[-10,40,-10,-10],[330,380,400,400]])el(g,'path',{d:`M${x0} ${Y_FAR}L${x1} ${Y_FAR}L${x1+(x1<200?-80:120)} 700L${x0+(x0<200?-120:200)} 700Z`,fill:P.shaft});
+  el(g,'rect',{x:-300,y:Y_FAR-12,width:990,height:12,fill:NAVY});
+  el(g,'path',{d:trap(20),fill:P.gutter});
+  for(const sx of [-1,1])el(g,'line',{x1:CX+sx*(hw(Y_FAR)+10*sAt(Y_FAR)),y1:Y_FAR,x2:CX+sx*(hw(Y_NEAR)+10*sAt(Y_NEAR)),y2:Y_NEAR,stroke:P.night?'#26306a':'#3a4a72','stroke-width':2});
+  // boards: alternate flat stripes racing to the vanishing point
+  const N=10;for(let k=0;k<N;k++){const u0=-1.75+k*3.5/N,u1=u0+3.5/N;el(g,'path',{d:`M${at(Y_FAR,u0)} ${Y_FAR}L${at(Y_FAR,u1)} ${Y_FAR}L${at(Y_NEAR,u1)} ${Y_NEAR}L${at(Y_NEAR,u0)} ${Y_NEAR}Z`,fill:P.board[k%2]});}
+  if(P.night){const cp=el(defs,'clipPath',{id:'lc'+key});el(cp,'path',{d:trap(0)});const r=el(g,'g',{'clip-path':`url(#lc${key})`});
+    // reflections: hard flat stripes, as a poster would draw them
+    for(const [u,w,c,o] of [[-.34,.16,VERM,.5],[-.12,.05,VERM,.35],[1.06,.2,'#3fb7b0',.45],[1.32,.06,'#3fb7b0',.35]])el(r,'path',{d:`M${at(Y_FAR,u)} ${Y_FAR}L${at(Y_FAR,u+w)} ${Y_FAR}L${at(Y_NEAR,u+w)} ${Y_NEAR}L${at(Y_NEAR,u)} ${Y_NEAR}Z`,fill:c,opacity:o});}
+  el(g,'rect',{x:CX-hw(438),y:437,width:2*hw(438),height:2,fill:P.night?'#5e4528':'#c99a52'});
+  for(let i=-3;i<=3;i++){const y=522-Math.abs(i)*10,s=sAt(y),x=CX+i*0.45*D*s;
+    el(g,'path',{d:`M${x} ${y-8*s}L${x+6*s} ${y+7*s}L${x-6*s} ${y+7*s}Z`,fill:P.arrow});el(g,'path',{d:`M${x} ${y-8*s}L${x+6*s} ${y+7*s}L${x} ${y+7*s}Z`,fill:'#a8301f'});}
+}
+
+function laneScene(g,P,key){
+  backWall(g,P,key);laneFloor(g,P,key);
+  for(let r=3;r>=0;r--)PINS.filter(p=>p.r===r).forEach(p=>{const by=ROWY[p.r],s=sAt(by),x=CX+p.u*D*s,h=80*s;
+    if(p.down)pin(g,x,by,h,p.t,null,`rotate(78 ${x} ${by})`,P.night);else pin(g,x,by,h,p.t,p.w,null,P.night);});
+  {const y=432,w=hw(y)+14;el(g,'rect',{x:CX-w,y:y-4,width:2*w,height:8,fill:VERM});el(g,'rect',{x:CX-w,y,width:2*w,height:4,fill:'#a8301f'});}
+  // +16, with a flat offset shadow
+  {const tx=330,ty=330;el(g,'text',{x:tx+3,y:ty+3,'text-anchor':'middle','font-size':30,class:'n',fill:NAVY},'+16');
+    el(g,'text',{x:tx,y:ty,'text-anchor':'middle','font-size':30,class:'n',fill:MUST},'+16');}
+  // the ball: flat navy, a hard crescent of light; a compass ring
+  {const bx=CX,by=562,r=26,tx=CX-8,ty=420,ink=P.night?PAPER:NAVY;
+    for(let i=1;i<=9;i++){const f=i/10,x=bx+(tx-bx)*f,y=by-r-18+(ty-(by-r-18))*f,s=1-f*.4;el(g,'rect',{x:x-2*s,y:y-4.5*s,width:4*s,height:9*s,fill:ink,transform:`rotate(${-3} ${x} ${y})`});}
+    el(g,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:ink,'stroke-width':2.2});
+    el(g,'path',{d:`M${bx-r*.9} ${by+r-2}L${bx+r*1.6} ${by+r-6}L${bx+r*1.2} ${by+r+4}L${bx-r*.7} ${by+r+4}Z`,fill:NAVY,opacity:.35});
+    el(g,'circle',{cx:bx,cy:by,r:r+12,fill:'none',stroke:VERM,'stroke-width':2.4});
+    for(let k=0;k<4;k++){const a=k*Math.PI/2;el(g,'path',{d:`M${bx+Math.cos(a)*(r+8)} ${by+Math.sin(a)*(r+8)}L${bx+Math.cos(a+.12)*(r+17)} ${by+Math.sin(a+.12)*(r+17)}L${bx+Math.cos(a-.12)*(r+17)} ${by+Math.sin(a-.12)*(r+17)}Z`,fill:VERM});}
+    el(g,'circle',{cx:bx,cy:by,r,fill:NAVY});
+    el(g,'path',{d:`M${bx-r*.82} ${by-r*.2}A${r*.86} ${r*.86} 0 0 1 ${bx+r*.2} ${by-r*.84}A${r} ${r} 0 0 0 ${bx-r*.82} ${by-r*.2}Z`,fill:'#4a5f8a'});
+    el(g,'path',{d:`M${bx} ${by-r}A${r} ${r} 0 0 1 ${bx} ${by+r}A${r*.55} ${r} 0 0 0 ${bx} ${by-r}Z`,fill:'#111b30'});
+    for(const [dx,dy] of [[-6,-8],[4,-11],[-1,1]])el(g,'circle',{cx:bx+dx,cy:by+dy,r:3.3,fill:'#0a0f1c'});}
+  // +52: a paper card with a corner flash
+  {const x=306,y=486,w=88,h=50;el(g,'rect',{x:x-w/2+4,y:y-h/2+4,width:w,height:h,fill:NAVY});
+    el(g,'rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:PAPER,stroke:NAVY,'stroke-width':2});
+    el(g,'path',{d:`M${x-w/2+1} ${y-h/2+1}h22l-22 22z`,fill:VERM});
+    el(g,'text',{x:x+4,y:y+11,'text-anchor':'middle','font-size':29,class:'n',fill:NAVY},'+52');}
+  bigButton(g,'READY');
+}
+function bigButton(g,label){
+  const x=30,y=612,w=330,h=66,c=18;
+  const d=(x,y)=>`M${x+c} ${y}H${x+w-c}L${x+w} ${y+h/2}L${x+w-c} ${y+h}H${x+c}L${x} ${y+h/2}Z`;
+  el(g,'path',{d:d(x+5,y+5),fill:NAVY});el(g,'path',{d:d(x,y),fill:VERM,stroke:NAVY,'stroke-width':2});
+  el(g,'path',{d:`M${x+c} ${y+h/2}H${x+w-c}L${x+w} ${y+h/2}L${x+w-c} ${y+h}H${x+c}L${x} ${y+h/2}Z`,fill:'#c23a24'});
+  el(g,'text',{x:CX+3,y:y+h/2+11,'text-anchor':'middle','font-size':30,class:'d',fill:PAPER,'letter-spacing':7},label);
+}
+
+const V={lane:document.getElementById('v-lane'),alley:document.getElementById('v-alley'),shop:document.getElementById('v-shop')};
+laneScene(V.lane,LV.dusk,'a');topBar(V.lane,LV.dusk);
+laneScene(V.alley,LV.rain,'b');topBar(V.alley,LV.rain);
+
+// ---------- the shop ----------
+{
+  const g=V.shop;
+  el(g,'rect',{x:-300,y:-100,width:990,height:900,fill:PAPER});
+  // a flat sunburst behind the counter
+  {let d='';const ox=CX,oy=300;for(let k=0;k<16;k++){const a0=Math.PI+k/16*Math.PI,a1=a0+Math.PI/32;d+=`M${ox} ${oy}L${ox+Math.cos(a0)*420} ${oy+Math.sin(a0)*420}L${ox+Math.cos(a1)*420} ${oy+Math.sin(a1)*420}Z`;}el(g,'path',{d,fill:'#e6d7b5'});}
+  el(g,'rect',{x:-300,y:-100,width:990,height:168,fill:NAVY});el(g,'rect',{x:-300,y:68,width:990,height:3,fill:VERM});
+  el(g,'text',{x:16,y:44,'font-size':24,class:'d',fill:PAPER,'letter-spacing':3},'PRO SHOP');
+  el(g,'text',{x:376,y:46,'text-anchor':'end','font-size':30,class:'n',fill:MUST},'$11');
+  const ct=300;
+  el(g,'rect',{x:-10,y:ct,width:262,height:12,fill:MUST});el(g,'rect',{x:-10,y:ct+6,width:262,height:6,fill:'#c8922a'});
+  el(g,'rect',{x:-10,y:ct+12,width:262,height:62,fill:NAVY});
+  for(const [y,c] of [[ct+28,VERM],[ct+38,MUST],[ct+48,TEAL]])el(g,'rect',{x:-10,y,width:262,height:5,fill:c});
+  // tags: luggage labels on a string
+  const tag=(x,y,txt,w=46)=>{el(g,'rect',{x:x-w/2+3,y:y+3,width:w,height:26,fill:NAVY});el(g,'path',{d:`M${x-w/2} ${y}H${x+w/2-8}L${x+w/2} ${y+8}V${y+26}H${x-w/2}Z`,fill:PAPER,stroke:NAVY,'stroke-width':1.6});el(g,'circle',{cx:x+w/2-7,cy:y+8,r:2,fill:NAVY});el(g,'text',{x:x-3,y:y+20,'text-anchor':'middle','font-size':17,class:'n',fill:NAVY},txt);};
+  [['lantern',4],['glass',5],['runner',6]].forEach(([t,p],i)=>{const x=46+i*76;pin(g,x,ct+1,112,t,null);
+    el(g,'line',{x1:x+16,y1:ct-150,x2:x+10,y2:ct-122,stroke:NAVY,'stroke-width':1.2});tag(x,ct-162,'$'+p);});
+  // the gear case: flat glass panes, navy frame
+  const gx=262,gy=88,gw=116,gh=228;
+  el(g,'rect',{x:gx+5,y:gy+5,width:gw,height:gh,fill:NAVY,opacity:.25});
+  el(g,'path',{d:`M${gx} ${gy+gh}V${gy+22}L${gx+22} ${gy}H${gx+gw-22}L${gx+gw} ${gy+22}V${gy+gh}Z`,fill:'#cfe3df',stroke:NAVY,'stroke-width':4});
+  el(g,'path',{d:`M${gx+gw-30} ${gy+4}L${gx+gw-4} ${gy+26}V${gy+80}L${gx+gw-60} ${gy+4}Z`,fill:'#e7f2ef'});
+  for(const y of [gy+118,gy+210])el(g,'rect',{x:gx,y,width:gw,height:6,fill:NAVY});
+  {const x=gx+40,y=gy+118;el(g,'path',{d:`M${x-24} ${y}Q${x-21} ${y-8} ${x-17} ${y-12}C${x-16} ${y-36} ${x-13} ${y-46} ${x} ${y-46}C${x+13} ${y-46} ${x+16} ${y-36} ${x+17} ${y-12}Q${x+21} ${y-8} ${x+24} ${y}Z`,fill:MUST,stroke:NAVY,'stroke-width':1.4});
+    el(g,'path',{d:`M${x+2} ${y-46}C${x+13} ${y-46} ${x+16} ${y-36} ${x+17} ${y-12}Q${x+21} ${y-8} ${x+24} ${y}H${x+4}Z`,fill:'#c8922a'});
+    el(g,'rect',{x:x-3,y:y-56,width:6,height:11,fill:NAVY});el(g,'circle',{cx:x,cy:y-58,r:4.5,fill:NAVY});
+    el(g,'path',{d:`M${x-11} ${y-38}Q${x-13} ${y-24} ${x-14} ${y-14}`,stroke:'#fffdf5','stroke-width':3,fill:'none'});}
+  {const x=gx+40,y=gy+182;el(g,'rect',{x:x-4,y:y-32,width:8,height:8,fill:NAVY});el(g,'circle',{cx:x,cy:y,r:25,fill:NAVY});el(g,'circle',{cx:x,cy:y,r:19,fill:PAPER});
+    el(g,'path',{d:`M${x} ${y-19}A19 19 0 0 1 ${x} ${y+19}A10 19 0 0 0 ${x} ${y-19}Z`,fill:'#e0d2b0'});
+    for(let k=0;k<4;k++){const a=k*Math.PI/2;el(g,'line',{x1:x+Math.cos(a)*13,y1:y+Math.sin(a)*13,x2:x+Math.cos(a)*17,y2:y+Math.sin(a)*17,stroke:NAVY,'stroke-width':2.4});}
+    el(g,'line',{x1:x,y1:y,x2:x+8,y2:y-9,stroke:VERM,'stroke-width':3});el(g,'circle',{cx:x,cy:y,r:2.6,fill:NAVY});}
+  tag(gx+gw-26,gy+84,'$8',40);tag(gx+gw-26,gy+150,'$7',40);
+  // your rack: a frieze of ten on one shelf
+  el(g,'rect',{x:-300,y:ct+74,width:990,height:240,fill:'#e6d7b5'});
+  el(g,'text',{x:CX,y:ct+128,'text-anchor':'middle','font-size':14,class:'d',fill:NAVY,'letter-spacing':4},'YOUR RACK');
+  const rack=['white','lantern','white','glass','white','runner','white','white','glass','white'];
+  el(g,'rect',{x:-10,y:ct+250,width:410,height:8,fill:NAVY});el(g,'rect',{x:-10,y:ct+258,width:410,height:4,fill:VERM});
+  rack.forEach((t,i)=>pin(g,30+i*36.7,ct+250,92,t,null));
+  bigButton(g,'NEXT');
+}
+
+function show(){let v=location.hash.replace('#','');if(!V[v])v='lane';for(const k in V)V[k].style.display=k===v?'':'none';document.body.classList.toggle('night',v==='alley');}
+addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>
