@@ -163,7 +163,7 @@ body:not([data-stage="rec"]) .cell.done{border-color:var(--panel)}
 .goal b{font-weight:500;font-size:18px;line-height:18px;color:var(--chalk);min-width:26px}
 .goal b+div+b{color:var(--accent);text-align:right}
 .bar{flex:1;height:14px;position:relative;background:var(--panel);border:2px solid var(--dim);border-radius:2px;overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);transition:width .45s steps(8)}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);transition:width .16s steps(3)}   /* 11 December, 21:40: the bar fills pin by pin as they fall, so each step is short */
 .goal.made .bar{border-color:var(--made)}
 .goal.made .bar i{background:var(--made)}
 .goal.made b+div+b{color:var(--made)}
@@ -710,6 +710,14 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 #claw #clawMsg.drag{touch-action:none}
 @keyframes przBob{50%{transform:translateY(-3px)}}
 img.przghost{position:fixed;z-index:60;pointer-events:none;image-rendering:pixelated;opacity:.9;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+img.przghost.ok{opacity:1;filter:drop-shadow(0 0 3px #ffd866) drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+/* the pedestal (11 December, 21:41): the won pin stands on a brass plinth in the deck's near left corner, and is dragged from there */
+#clawPed{position:absolute;left:10px;bottom:8px;width:64px;display:flex;flex-direction:column;align-items:center;touch-action:none;cursor:grab;z-index:5}
+#clawPed img{display:block;height:88px;width:auto;image-rendering:pixelated;animation:przBob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 3px #ffd866)}
+#clawPed .plinth{display:block;width:60px;height:14px;margin-top:-3px;border:2px solid var(--ink);border-radius:3px;background:linear-gradient(#fff0b0 0 2px,#e0a83c 2px 6px,#b47a1e 6px 10px,#6e4410 10px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#clawPed.lifted img{visibility:hidden}
+#claw #clawMsg.onped img.pinpic{display:none}
+@media (prefers-reduced-motion:reduce){#clawPed img{animation:none}}
 @media (prefers-reduced-motion:reduce){#claw #clawMsg.drag img.pinpic{animation:none}}
 #claw #clawMsg h3 small{font-family:var(--body);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-left:3px}
 .strip img.pinpic{width:auto;height:42px}
@@ -3313,14 +3321,14 @@ function needleHz(){return T.speed*(1+T.risk*Math.abs(g.bend)/T.bend)*POW[g.powe
 // Josh, 11 December (18:25, "fix up the points counter"): the score counted twice. It climbed live as pins fell, then the ball's card counted the same
 // points 0 → N and a +N flew into a counter that had already moved. Now the counter and the back wall's score hold the old total through the roll and the
 // card's count, and move once, when the +N lands (?live=on for the old live count). The pops over the falling pins still show at once.
-const LIVEQ=(()=>{try{return new URLSearchParams(location.search).get('live')==='on';}catch(e){return false;}})();
-function liveTot(){if(LIVEQ)return total()+(g&&(g.mode==='roll'||g.mode==='settle')?g.live||0:0);return barTot();}
+const LIVEQ=(()=>{try{return new URLSearchParams(location.search).get('live')!=='off';}catch(e){return true;}})();   // Josh, 11 December, 21:40: each pin's worth goes straight into the score bar as it falls, filling it in real time; the ball's total flashes up after (?live=off: the ball's card counts live instead, the bar moves once)
+function liveTot(){if(LIVEQ&&g&&(g.mode==='roll'||g.mode==='settle'))return total()+(g.live||0);return barTot();}
 // Josh, 11 December 19:01: "I like where the number is but it should update in realtime as the points fall". The ball's card comes up in its slot at the
 // first pin down and counts each pin's worth as it falls; once the ball settles it adds what the pins' rules pay (if any), lands, and its +N flies to the score
 function liveCard(v){if(LIVEQ||!TALLY||!g)return;const el=toastEl0();let tp=g.liveCard?el.querySelector('b.one .tp'):null;
   if(!tp){tallyDone();g.liveCard=true;g.tally=null;g.toast='x';el.className='toast ball';el.innerHTML='<b class="one"><span class="tp">0</span></b>';tp=el.querySelector('.tp');}
   g.toastT=60;g.toastHold=false;tp.textContent=g.live;tp.style.minWidth=String(g.live).length+'ch';bumpSoft(tp,v>=16?1.3:1.15);try{SND.tick((g.liveN=(g.liveN||0)+1)-1);}catch(e){}}
-function liveScore(){if(!LIVEQ)return;const t=liveTot();$('tot').textContent=t;$('fill').style.width=Math.min(100,t/run.target*100)+'%';}
+function liveScore(v){if(!LIVEQ)return;goalBar(liveTot());bumpSoft($('tot'),v>=16?1.3:1.15);try{SND.tick((g.liveN=(g.liveN||0)+1)-1);}catch(e){}}
 function total(){let t=0;g.frames.forEach(f=>f.balls.forEach(v=>t+=v));return t;}
 function board(){let h='';
   for(let i=0;i<ballsLeftMax();i++){const f=g.frames[i];let m='';for(let k=0;k<ballsIn(i);k++){const mk=f.marks[k]||'';m+=`<span${/^\d+$/.test(mk)?' class="pn"':''}>${mk}</span>`;}
@@ -3467,7 +3475,8 @@ function tallyPlan(r,fell,hold,live){const fl=[],pts=r.pts;let at=.1;
   for(const n of r.notes.slice(0,r.nScore===undefined?r.notes.length:r.nScore)){const k=TPTS.exec(n);if(!k)continue;const nm=k[1].replace(/^Doubles: /,''),sp=tallySpot(nm,fell)||{x:180,y:200};
     fl.push({at:at+.16,v:+k[2],x:sp.x,y:sp.y,col:tallyCol(nm),pop:{x:sp.x,y:sp.y,v:+k[2],t:0,col:tallyCol(nm)},popAt:at});at+=.36;}
   const land=(fl.length?fl[fl.length-1].at+TFLY:.1)+.05;
-  return{t:0,fl,fi:0,arr:live?fell.length:0,cum:live||0,pts,score:r.score,land,bar:land+.32,end:land+.35,hold:hold==null?null:hold,shown:false,landed:hold==null};}
+  const wait=LIVEQ&&hold!=null;   // live bar: the pins are already in the bar; the rules' adds tick it up, then the ball's card flashes up with its total
+  return{t:0,fl,fi:0,arr:live?fell.length:0,cum:live||0,pts,score:r.score,land,bar:land+(wait?.1:.32),end:land+.35,hold:hold==null?null:hold,barNow:wait?hold:null,wait,shown:false,landed:hold==null};}
 // a number in flight: a DOM span over the page, from a lane spot (lane units) to an element's centre
 function flyNum(text,from,to,o){const el=document.createElement('span');el.className='flyn';el.textContent=text;el.style.fontSize=(o.size||14)+'px';el.style.color=o.col||'#fff8e8';
   el.style.left=from.x+'px';el.style.top=from.y+'px';document.body.appendChild(el);const dx=to.x-from.x,dy=to.y-from.y;
@@ -3479,7 +3488,7 @@ const flySize=v=>Math.round(Math.min(34,12+4*Math.log2(Math.max(1,v))));
 // the score bar: the number, the fill, made and the bonus pips (board() and the tally's count)
 function goalBar(t){$('tot').textContent=t;$('fill').style.width=Math.min(100,t/run.target*100)+'%';const won=t>=run.target,extra=Math.min(6,Math.floor((t/run.target-1)*10));
   $('goal').className='goal'+(won?' made':'');[...$('bonus').children].forEach((e,i)=>e.className=i<extra?'on':'');}
-const barTot=()=>g&&g.tally&&!g.tally.landed&&g.tally.hold!=null?(g.tally.counting&&g.tally.at!=null?g.tally.at:g.tally.hold):total();
+const barTot=()=>{const T=g&&g.tally;if(T&&!T.landed&&T.hold!=null)return T.counting&&T.at!=null?T.at:T.barNow!=null?T.barNow:T.hold;return total();};   // barNow: the bar as the rules' adds count into it (live bar)
 const bumpSoft=(e,k)=>e&&e.animate&&e.animate([{transform:'scale(1)'},{transform:`scale(${k||1.22})`,offset:.28},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.7,.3,1)'});
 function tallyTick(dt){const T0=g.tally;if(!T0)return;
   const el=toastEl0(),b=el.querySelector('b.one');
@@ -3487,20 +3496,22 @@ function tallyTick(dt){const T0=g.tally;if(!T0)return;
   T0.t+=dt;const tp=b.querySelector('.tp');
   for(const f of T0.fl){if(f.pop&&!f.popped&&T0.t>=f.popAt){f.popped=true;g.pops.push(f.pop);}
     if(!f.gone&&T0.t>=f.at){f.gone=true;if(FLYQ)try{f.el=flyNum(String(f.v),laneScreen(f.x,f.y),centreOf(tp),{size:flySize(f.v),col:f.col||(f.v>=16?'#ffd866':'#fff8e8')});}catch(e){}}
-    if(!f.in&&T0.t>=f.at+TFLY){f.in=true;T0.cum+=f.v;tp.textContent=T0.pts>=0?Math.min(T0.cum,T0.pts):T0.cum;SND.tick(T0.arr++);bumpSoft(tp,f.v>=16?1.3:1.15);}}
-  if(!T0.shown&&T0.t>=T0.land){T0.shown=true;tp.textContent=T0.score;b.classList.add('done');if(T0.snd)try{SND.slam(Object.assign({lead:.05},T0.snd));}catch(e){}
+    if(!f.in&&T0.t>=f.at+TFLY){f.in=true;T0.cum+=f.v;tp.textContent=T0.pts>=0?Math.min(T0.cum,T0.pts):T0.cum;SND.tick(T0.arr++);bumpSoft(tp,f.v>=16?1.3:1.15);
+      if(T0.wait){T0.barNow+=f.v;goalBar(T0.barNow);bumpSoft($('tot'),f.v>=16?1.3:1.15);}}}
+  if(!T0.shown&&T0.t>=T0.land){T0.shown=true;tp.textContent=T0.score;b.classList.add('done');
+    if(T0.wait){T0.hold=T0.barNow;if(b.animate)b.animate([{transform:'scale(.5)',filter:'brightness(2.4)'},{transform:'scale(1.18)',filter:'brightness(1.5)',offset:.45},{transform:'scale(1)',filter:'brightness(1)'}],{duration:360,easing:'cubic-bezier(.2,.8,.3,1)'});}   // the ball's total flashes upif(T0.snd)try{SND.slam(Object.assign({lead:.05},T0.snd));}catch(e){}
     if(tp.animate){tp.animate([{transform:'scale(1.35)',color:'#fff'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'});
       const bc=getComputedStyle(el).borderColor;el.animate([{borderColor:'#ffffff'},{borderColor:bc}],{duration:300});}
-    if(T0.hold!=null&&T0.score>0)try{flyNum('+'+T0.score,centreOf(tp),centreOf($('tot')),{size:16,col:'#ffd866',dur:.3});}catch(e){}}
+    if(T0.hold!=null&&T0.score>0&&!T0.wait)try{flyNum('+'+T0.score,centreOf(tp),centreOf($('tot')),{size:16,col:'#ffd866',dur:.3});}catch(e){}}
   if(!T0.landed&&T0.t>=T0.bar){const u=Math.min(1,(T0.t-T0.bar)/.4),a=T0.hold,z=total();
-    if(!T0.counting){T0.counting=true;SND.bar({down:z<a});const e=$('tot');if(e.animate)e.animate([{transform:'scale(1)'},{transform:'scale(1.18)',color:'#fff',offset:.3},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});}
+    if(!T0.counting){T0.counting=true;if(!T0.wait||z!==a)SND.bar({down:z<a});const e=$('tot');if(e.animate)e.animate([{transform:'scale(1)'},{transform:'scale(1.18)',color:'#fff',offset:.3},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});}
     T0.at=Math.round(a+(z-a)*(1-Math.pow(1-u,2)));goalBar(T0.at);if(u>=1)T0.landed=true;}}
 // a tally cut short (a touch, the next ball, the end of the game): the card shows its end state and the score bar its total at once
 function tallyDone(){const T0=g&&g.tally;if(!T0)return;const b=toastEl0().querySelector('b.one');document.querySelectorAll('.flyn').forEach(e=>e.remove());
   if(b){const tp=b.querySelector('.tp');if(tp)tp.textContent=T0.score;b.classList.add('done');}
   for(const f of T0.fl){f.gone=f.in=f.popped=true;}T0.shown=true;if(!T0.landed){T0.landed=true;goalBar(total());}}
 function cardHtml(o,lb){return (o.strike?'<em>X</em>':'')+`<strong>${o.score<0?'−'+(-o.score):'+'+o.score}</strong>`+(o.pv&&o.pv.length?`<b class="eq">${o.pv.map(v=>`<span class="pt">${v}</span>`).join('')}</b>`:'')+((o.notes||[]).length?`<p class="nt">${o.notes.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');}
-function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard?g.live||0:0;g.live=0;g.liveCard=false;g.liveN=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),gut0=!!(g.sim&&g.sim.ball&&g.sim.ball.gutter),r=scoreAdv(fell,left,run.gear,{gutter:gut0,chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips,saveLeft:saveCap()-(g.saved||0),gutLeft:TUNE.gutterN-(g.gutN||0)});
+function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIVEQ?g.live||0:0;g.live=0;g.liveCard=false;g.liveN=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),gut0=!!(g.sim&&g.sim.ball&&g.sim.ball.gutter),r=scoreAdv(fell,left,run.gear,{gutter:gut0,chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips,saveLeft:saveCap()-(g.saved||0),gutLeft:TUNE.gutterN-(g.gutN||0)});
   if(gut0&&!fell.length)g.gutN=(g.gutN||0)+1;g.open=r.strike?0:(g.open||0)+1;const burnt0=new Set(g.burnt||[]);   // Grown pins: the Gutter pin pays on a game's first two gutter balls; a Burner's first fall in a game
   r.nScore=r.notes.length;   // notes up to here came from scoring; the tally flies their points in
   g.chain=r.strike?(g.chain||0)+1:0;g.heldN=run.gear.held&&!fell.length?Math.min(3,(g.heldN||0)+1):0;if(run.gear.called)g.call=TUNE.callLo+Math.floor(rng()*(TUNE.callHi-TUNE.callLo+1));
@@ -3719,19 +3730,22 @@ function showClaw(){const C=run.claw;if(C&&!C.took)C.prizes=trimPrizes(C.prizes)
 function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake');sh.hidden=!!C.took;sh.disabled=C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
     b.innerHTML=!place?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':'Pick a pin';b.disabled=place&&!(v&&!v.bad);   // Josh, 11 December: the button says the prize is free
-    m.innerHTML=prizeInfo(o);m.classList.toggle('drag',place&&C.took.kind==='pin');clawDragInit();if(place&&!v&&C.took.kind==='pin')m.querySelector('div').insertAdjacentHTML('beforeend','<p class="rd">Drag it onto a pin.</p>');if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);return;}
-  m.classList.remove('drag');b.textContent='Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'';}
-// the won pin's picture drags onto your pins: over a pin it picks it (chips and the readout show what it would do), let go to place it; a tap still picks, as before
-function clawDragInit(){const m=$('clawMsg');if(m._dg)return;m._dg=1;let D=null;
-  const over=e=>{const el=$('clawMap'),r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top+18;let best=null,bd=1.5;for(const h of el._hit||[]){const d=Math.hypot((x-h.x)/h.rx,(y-h.y)/h.ry);if(d<bd){bd=d;best=h.i;}}return best;};
-  m.addEventListener('pointerdown',e=>{const C=run.claw;if(!C||!C.took||C.placed||C.took.kind!=='pin'||e.button>0)return;const im=e.target.closest('img.pinpic');if(!im)return;e.preventDefault();
-    const gh=new Image();gh.src=im.src;gh.className='przghost';const w=im.getBoundingClientRect().width*2.2;gh.style.width=w+'px';document.body.appendChild(gh);
-    D={id:e.pointerId,gh,w,at:null};try{m.setPointerCapture(e.pointerId);}catch(_){}move(e);});
-  const move=e=>{if(!D||e.pointerId!==D.id)return;const h=D.gh.getBoundingClientRect().height||D.w*2.5;D.gh.style.left=(e.clientX-D.w/2)+'px';D.gh.style.top=(e.clientY-h*.85)+'px';
-    const i=over(e),C=run.claw;if(i!==D.at){D.at=i;if(i!==null&&run.rack[i]){C.sel=i;clawMap();clawUI();}}};
-  m.addEventListener('pointermove',move);
-  const up=e=>{if(!D||e.pointerId!==D.id)return;const i=D.at,C=run.claw;D.gh.remove();D=null;if(i!==null&&run.rack[i]&&!C.placed&&!clawVerdict(C.took,run.rack[i]).bad)clawPut(i);};
-  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',e=>{if(D&&e.pointerId===D.id){D.gh.remove();D=null;}});}
+    m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);return;}
+  m.classList.remove('drag','onped');b.textContent='Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'';}
+// the won pin stands on a pedestal in the deck's near corner (Josh, 11 December, 21:41: "it lands on a pedestal and then you drag it where it needs to go").
+// Drag it from there onto your pins: it lands under your finger (the shop's rule), over a pin the chips and the strip say what it does; let go to place it.
+// A tap on a rack pin still picks it, a second tap places it, as before.
+function clawDragInit(){const dk=$('clawDeck');if(dk._dg)return;dk._dg=1;let D=null;
+  const over=e=>{const el=$('clawMap'),r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1.8;for(const h of el._hit||[]){const d=Math.hypot((x-h.x)/h.rx,(y-h.y)/h.ry);if(d<bd){bd=d;best=h.i;}}return best;};
+  dk.addEventListener('pointerdown',e=>{const C=run.claw;if(!C||!C.took||C.placed||C.took.kind!=='pin'||e.button>0)return;const im=e.target.closest('#clawPed');if(!im)return;e.preventDefault();e.stopPropagation();
+    const src=im.querySelector('img').src,gh=new Image();gh.src=src;gh.className='przghost';const w=im.querySelector('img').getBoundingClientRect().width;gh.style.width=w+'px';document.body.appendChild(gh);
+    D={id:e.pointerId,gh,w,at:null};im.classList.add('lifted');try{SND.pickUp();}catch(_){}try{dk.setPointerCapture(e.pointerId);}catch(_){}move(e);},true);
+  const move=e=>{if(!D||e.pointerId!==D.id)return;const h=D.gh.getBoundingClientRect().height||D.w*2.5;D.gh.style.left=(e.clientX-D.w/2)+'px';D.gh.style.top=(e.clientY-16-h)+'px';
+    const i=over(e),C=run.claw,ok=i!==null&&run.rack[i]&&!clawVerdict(C.took,run.rack[i]).bad;if(i!==D.at){D.at=i;C.sel=i!==null&&run.rack[i]?i:null;clawMap(true);clawUI();}D.gh.classList.toggle('ok',!!ok);};
+  dk.addEventListener('pointermove',move);
+  const end=(e,drop)=>{if(!D||e.pointerId!==D.id)return;const i=D.at,C=run.claw;D.gh.remove();D=null;const ped=$('clawPed');if(ped)ped.classList.remove('lifted');
+    if(drop&&i!==null&&run.rack[i]&&!C.placed&&!clawVerdict(C.took,run.rack[i]).bad)clawPut(i);else{C.sel=null;clawMap();clawUI();}};
+  dk.addEventListener('pointerup',e=>end(e,true));dk.addEventListener('pointercancel',e=>end(e,false));}
 // what a prize does dropped on a rack pin, as the shop's drop readouts say it (free here): Buy, Level up (adding its levels, up to 3), Pair, Replace pair
 function clawVerdict(p,it){const R=rulesOf(it),k=p.t,lv=p.lv||1,nm=short(PINS[k].name);
   if(!R.length)return{verb:'Buy',line:`${nm}${lv>1?' L'+lv:''} takes this spot.`};
@@ -3760,9 +3774,14 @@ function clawCommit(){const C=run.claw,p=C.took,o=prizeOf(p.kind,p.t);pstat(pkey
 function clawGot(again){const C=run.claw;CL.mode='got';if(!again)clawCommit();
   if(!C.placed){$('clawCase').hidden=true;$('clawDeck').hidden=false;clawMap();}
   clawUI();topBar();}
-function clawMap(){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.took.t,C.took.lv),el=$('clawMap');drawMap(el,C.placed?null:i=>clawPlace(i),C.placed?C.placedAt:C.sel,o);
+function clawMap(held){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.took.t,C.took.lv),el=$('clawMap');clawPed(held);drawMap(el,C.placed?null:i=>clawPlace(i),C.placed?C.placedAt:C.sel,o);
   if(!C.placed)for(const h of el._hit||[]){const v=clawVerdict(C.took,run.rack[h.i]);if(!v.chip)continue;const ch=document.createElement('i');ch.className='hchip '+v.chip+(h.i===C.sel?' on':'');ch.textContent=v.tx;ch.setAttribute('aria-hidden','true');ch.style.left=Math.round(h.x)+'px';ch.style.top=Math.round(h.y-h.ry*1.6)+'px';el.appendChild(ch);}}
 // a tap picks a rack pin and shows what the prize would do there; a second tap on it, or the button, places it
+// the pedestal: a brass plinth in the deck's near left corner with the won pin standing on it, bobbing a little, until it is placed
+function clawPed(held){const dk=$('clawDeck'),C=run.claw;let ped=$('clawPed');const on=!!(C&&C.took&&!C.placed&&C.took.kind==='pin');
+  if(!on){if(ped)ped.remove();return;}
+  if(!ped){ped=document.createElement('div');ped.id='clawPed';ped.setAttribute('role','button');ped.innerHTML=`<img alt="" src="${prizeArt(C.took).toDataURL()}"><i class="plinth"></i>`;dk.appendChild(ped);}
+  ped.setAttribute('aria-label',prizeOf('pin',C.took.t,C.took.lv).name+', drag it onto one of your pins');if(!held)ped.classList.remove('lifted');}
 function clawPlace(i){const C=run.claw;if(C.placed||!run.rack[i])return;if(C.sel===i&&!clawVerdict(C.took,run.rack[i]).bad){clawPut(i);return;}C.sel=i;clawMap();clawUI();}
 function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it),lv=p.lv||1,nm=short(PINS[p.t].name);if(C.placed||v.bad)return;
   if(v.verb==='Level up'){if(it.t2===p.t&&it.t!==p.t)it.lv2=v.to;else it.lv=v.to;if(p.t==='fading')delete it.xp;run.seen.push('won '+nm+' L'+lv+' at the prize counter: levelled to L'+v.to+' at '+(i+1));}
@@ -7054,7 +7073,7 @@ let lastT=0,acc=0;
 function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
   if(g.mode==='aim'&&g.ready)g.phase+=needleHz()*dt;
   if(g.mode==='roll'){acc+=dt;while(acc>1/240){tick(g.sim);acc-=1/240;}
-    for(const p of g.sim.pins)if(p.down&&!p.popped){p.popped=true;sndPin(p);g.live=(g.live||0)+p.v;g.pops.push({x:p.x,y:p.y,v:p.v,t:0,col:p.sparked?FXC.spark:null});liveScore();liveCard(p.v);}   // a live Spark's value pops in Spark orange
+    for(const p of g.sim.pins)if(p.down&&!p.popped){p.popped=true;sndPin(p);g.live=(g.live||0)+p.v;g.pops.push({x:p.x,y:p.y,v:p.v,t:0,col:p.sparked?FXC.spark:null});liveScore(p.v);liveCard(p.v);}   // a live Spark's value pops in Spark orange
     fxRoll(g.sim);if(g.sim.ball.gutter)sndGutter();
     const b=g.sim.ball;if(!b.out)g.trail.push({x:b.x,y:b.y});
     if(g.sim.done){g.mode='settle';g.wait=.55;sndRollStop();}}
@@ -7068,7 +7087,7 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
   if(g.fx&&g.fx.length){for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.t<f.dur);}
   if(g.toast==='x'&&coachOn()&&(CO.shown==='card'||CO.shown==='card2')&&g.toastT<1)g.toastT=1;   // the walkthrough's card step holds the card up until it is tapped
   tallyTick(dt);
-  toastEl.style.opacity=g.toast&&g.toastT>0?Math.min(1,g.toastT*2):0;toastEl.classList.toggle('tap',cardUp());{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
+  toastEl.style.opacity=g.toast&&g.toastT>0&&!(g.tally&&g.tally.wait&&!g.tally.shown)?Math.min(1,g.toastT*2):0;toastEl.classList.toggle('tap',cardUp());{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
   if(fx){fx.t+=dt;if(!fx.flip&&fx.t>=.9){fx.flip=true;setChrome(fx.to);}
     if(fx.t>=(still?1.9:2.7)){stage=fx.to;fx=null;}}
   if(SHOPEL.hidden||fx){draw();tagsDraw();}   // the lane is not drawn under the shop (it covers it whole): the counter's drag gets the frame
