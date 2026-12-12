@@ -1,0 +1,10 @@
+# Shop and economy
+
+- **The counter**: the Pro shop counter is the shop: "This will do, let's build it in" (7 Dec). Shops are places with furniture, not card trays or menus ("not our game"); no shopkeeper (7 Dec). Pins sold on the counter are fully random (11 Dec).
+- **Buying and moving**: moving pins is a drag, not a tap (3 Dec). A drop lands under the finger; no confirms: a drop buys and one Undo takes it back (8-9 Dec). Sell is on the pin's card (9 Dec). Section labels off (9 Dec). The shop pin that levels yours is not called a "copy" (5 Dec).
+- **Reroll** dims when you can't afford it; no need to tell players its price rises: learning by doing is fine "as long as it isn't too frustrating or opaque" (8 Dec).
+- **Balls**: none in the shop; the house ball only (11 Dec, 21:03, his idea).
+- **Gear**: one piece per three-game set; once bought it's sold out until the next set (11 Dec, 21:03, his idea). It stands in its own cabinet, behind glass that opens on touch (11 Dec, his idea). Owned gear sits on a small shelf by the rack (8 Dec).
+- **Prize counter** after each boss: a claw machine "with a little fun and personality" (28 Nov); three prizes, all pins, one reshuffle (29 Nov, 11 Dec). The won pin lands on a pedestal on that screen and is dragged from there onto your pins (11 Dec, 21:41), with an Undo for a wrong drop (11 Dec, 21:54).
+- **Rarity look**: display stands and price plates (10 Dec).
+- **Progression across runs**: a small starter shop that opens up over runs; pieces open on first boss met, first boss beaten, new level reached, full-run win, plus lifetime totals; records shown on run-over and cover; a visible "unlock everything" setting (24 Nov). Balls and gear stay out of the shop until they open for a new player (8 Dec).

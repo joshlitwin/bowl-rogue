@@ -1,0 +1,7 @@
+# Tutorial and text
+
+- **Minimal text; show, don't tell** (20 Nov). No text explaining misses. Nothing cut off with ellipses (26 Nov). No AI taglines; less text is better (22 Nov).
+- **Every description reads clearly for a new player** (22 Nov, 5 Dec). Audit for stiff, jargony, AI-sounding language (8 Dec).
+- **The guided first run** starts automatically for first-time players, with Skip (29 Nov); it is locked (each step waits until you do it) and inside the real run, the first game of the run, not a separate practice lane (11 Dec, 17:41). It should teach merging, levelling and pairing (11 Dec).
+- **Wording picks** (9 Dec): games are "Game N"; red-line lines say "lose points equal to its value". (Grown pins had drifted to "lose its worth"; restored 12 Dec.)
+- **Names**: no opaque labels like "Option 2"; use names that carry their meaning.

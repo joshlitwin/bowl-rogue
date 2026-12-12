@@ -8,7 +8,7 @@ First read /home/claude/bowl-rogue/docs/playtests/2026-12-11-grown/HARNESS.md (h
 3. If the run ends before game 4, use `newrun` and play one more run until it ends or you finish game 3.
 4. `stop` your browser.
 
-Then write /tmp/grownplay/{NAME}/report.md (about 600-900 words), in {NAME}'s own voice, plain and specific, citing screenshot numbers:
+Then return your report as your final message, as text (subagents cannot write report files; the main session saves it). Write it (about 600-900 words), in {NAME}'s own voice, plain and specific, citing screenshot numbers:
 - What you learned and when: the aim, the throw, how scoring works, what the pins do as frames go by, the red line, strikes, the shop (buying, placing, merging and pairing pins, levels, the gear cabinet, reroll), the prize counter.
 - Every moment you were confused, misled or stuck, and what cleared it up (or didn't).
 - The tutorial: which steps helped, which were unclear, too fast, in the way or missing.

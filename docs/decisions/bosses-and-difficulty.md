@@ -1,0 +1,7 @@
+# Bosses and difficulty
+
+- **Run shape**: Balatro-style levels of three games (two games, then a boss) (21 Nov). Six bosses (18 games) as the default run (6 Dec). *The current Grown pins build runs four.*
+- **Bosses should threaten plans**: "a well-built plan can carry a run but should hit a hard moment; no plan should win all the time"; which bosses show up should make any plan a risk, so bosses need variety (23 Nov). "If only strong builds win then that's fine" (24 Nov). A pool of about 15 so runs don't repeat (3 Dec).
+- **Bosses are visible**: all of a run's bosses show from the start, so you can build against them (29 Nov), each with a "hard on" label (29 Nov). The in-lane boss name band fades rather than persists (3 Dec).
+- **Early game**: progress possible and relatively easy in the early rounds (22 Nov). The tutorial's first game stays losable (8 Dec).
+- **Scaling**: he was "cruising" and wants difficulty scaling, Balatro-like limits or steeper targets, balanced carefully (9 Dec); games "were never close" (9 Dec). Expects difficulty levels later where targets scale harder, so a tamer base game is fine (4 Dec).

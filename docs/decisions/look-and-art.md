@@ -1,0 +1,9 @@
+# Look and art
+
+- **Pixel art**, drawn in code with a render-and-critique loop; a generator only for a few key pieces (28 Nov). No cute or chibi art; no effect clutter.
+- **Non-pixel lookbook** (11 Dec, 22:49): no yes; maybe Vector arcade cabinet, Temperance-era Art Deco, Bold Cel-Shaded Comic; no to the other nine.
+- **Fonts**: Fugaz One headings, Jost numbers and rules: "Fonts look good!" (29 Nov).
+- **Levels and backdrops**: each three-game level has its own look (28 Nov), all in the big-window backdrop style (29 Nov). The twelve: The Rec Room, Sunset Windows, League Night; After Close, Neon Rain, The Machine Room; The Computer, The Deep Tank, The Pin Field; Arrival, The Eclipse, The View From Orbit (29 Nov). Four more levels picked: The Weather Beacon, The Palm House, The Sinkhole, The Lake Goes Out (9 Dec). The hall changes subtly every game (20 Nov).
+- **Pins**: "Its own material", one build for all pins (3 Dec). A pin's look is how players read what it does before a throw (28 Nov).
+- **Gear art**: Bold objects (3 Dec). **Boss crests**: Varsity felt patch (3 Dec).
+- **Cover**: a high-fidelity pixel-art cover (22 Nov) with only Tutorial, New run and Labs (Labs behind a numpad passcode) (29 Nov).

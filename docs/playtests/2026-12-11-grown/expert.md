@@ -4,7 +4,7 @@ You may read the game's source (/home/claude/bowl-rogue/labs/grown-pins/index.ht
 
 First play it the way a player meets it. Read /home/claude/bowl-rogue/docs/playtests/2026-12-11-grown/HARNESS.md, `start` the Tutorial and play through at least game 3 of that run (longer if useful). Then, if your focus needs it, `newrun all` (every piece in the shop) and play on as far as is useful, at least through game 6 or until the run ends. `stop` your browser when done. Back what you find with the source and the bot where you can.
 
-Then write /tmp/grownplay/{NAME}/report.md (about 800-1200 words), specific and evidenced (screenshot numbers, code lines, bot numbers). Mark each claim as **seen in play**, **read in code**, **measured in the bot**, or **reasoned**. Cover:
+Then return your report as your final message, as text (subagents cannot write report files; the main session saves it). Write it (about 800-1200 words), specific and evidenced (screenshot numbers, code lines, bot numbers). Mark each claim as **seen in play**, **read in code**, **measured in the bot**, or **reasoned**. Cover:
 - Your focus area in depth: what is strong, what is broken, what is dull, with numbers.
 - Clarity problems you noticed in play, even outside your focus.
 - Bugs (anything that looks wrong), with how to reproduce.

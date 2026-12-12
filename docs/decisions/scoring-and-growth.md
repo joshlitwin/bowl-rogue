@@ -1,0 +1,13 @@
+# Scoring and growth
+
+- **Growth is the game.** "Growth is the game, not Mult" (10 Dec, 22:08). Mult is gone; Grown pins is the version to refine: "paying way more attention and planning my throws" rather than "hucking balls" (11 Dec).
+- **The drama** is the tension between letting pins build up and deciding when to knock them down (10 Dec).
+- **The board**: pins left standing advance a row toward the bowler each frame and grow; knocked pins come back at the back. Pins **advance**, never "step", in every text (22 Nov). Pins coming back in random spots is how it should be (5 Dec). Count turns as frames, not balls (5 Dec).
+- **The red line**: a pin past it costs you; "can't wait too long" (22 Nov).
+- **Strikes**: a strike brings pins back at twice their base worth (11 Dec). First-ball strikes get no bonus: "the easiest and most reliable strike" (10 Dec).
+- **Caps**: keep only the return cap of 8 (11 Dec). One of each pin counts per ball: "the non double makes sense" (9 Dec).
+- **Pin rules picked 11 Dec**: Channel holds two misses at most (L3 gets a different job); Lanterns don't stack; Kingpin returns at the back; Foul line keeps triple crossing cost.
+- **Merging**: two of your own pins merge free; the same type levels up, different types pair (11 Dec).
+- **Scoring display**: pins score the instant they fall, the value shown above each, more exciting as values climb, "more arcade like and dopamine inducing" (22 Nov). Points go straight into the score bar, filling it in real time as pins fall, then the ball's total flashes up after: "I think it will feel better to fill the bar in real time" (11 Dec, 21:40). The ball's score card sits by the back windows (11 Dec).
+- **The throw**: "The throw is fine as it is" (8 Dec). Don't make the throw or lane harder: finding and keeping the line is hard enough (20 Nov). Don't change its feel unless Josh asks.
+- **How close a game was** is judged by throws left, not score margin (9 Dec).
