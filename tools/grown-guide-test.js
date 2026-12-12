@@ -76,7 +76,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,p=await br.newPage();await p.setView
   const fin=await e(()=>({over:GD.over,done:GD.done,rack:run.rack.filter(it=>!isT(it,'plain')).map(it=>it.t+' L'+(it.lv||1)+(it.t2?'+'+it.t2+' L'+(it.lv2||1):'')),game:run.game}));
   console.log(tag,'steps seen:',seen.join(' '));console.log(tag,'done:',fin.done.join(' '));for(const k in info)if(/-/.test(k))console.log(' ',k,info[k]);
   ok(`${tag} the guide finished`,fin.over&&!fin.done.includes('skipped'));
-  ok(`${tag} it met the throw, a ball's score or a strike, the advance, the bend and start, the win card and the three shop drops`,['goal','aim','ready','throw','advance','bend','start','buy','level','pair','swap','peek','hold'].every(k=>seen.includes(k)&&fin.done.includes(k))&&(seen.includes('score')||seen.includes('strike')));
+  ok(`${tag} it met the throw, a ball's score or a strike, the advance, the bend and start, the win card and the three shop drops`,['goal','aim','ready','throw','advance','bend','start','buy','level','pair','swap','hold'].every(k=>seen.includes(k)&&fin.done.includes(k))&&(seen.includes('score')||seen.includes('strike')));
   ok(`${tag} the first shop held two Slow pins`,/(^| )slow( |\*|$).*slow/.test(info['buy-counter']||''));
   ok(`${tag} after the shop drops: a Slow pin levelled, then paired (${info['level-rack']} | ${info['pair-rack']})`,/slow L2/.test(info['level-rack']||'')&&/slow L2\+\w+|\w+\+slow/.test(info['pair-rack']||''));
   ok(`${tag} touches outside the lit spot were blocked, inside it reached the game (${blockedOK}/${blockedN})`,blockedN>0&&blockedOK===blockedN);
