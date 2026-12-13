@@ -6,11 +6,11 @@
 // The drag is mouse events through puppeteer, not real touch input.
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),lab=path.join(root,'labs/grown-pins/index.html');
+const root=path.join(__dirname,'..'),lab=process.env.PAGE?path.resolve(root,process.env.PAGE):path.join(root,'labs/grown-pins/index.html');   // PAGE=labs/spray-can-run/index.html shoots the Spray Can Street copy
 const out=path.resolve(root,process.env.OUT||'/tmp/grown-lab/shots');fs.mkdirSync(out,{recursive:true});
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;
-  return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('');}
+  return f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join('')+(fs.existsSync(path.join(FONTS,'bungee'))?f('bungee','bungee-latin-400-normal.woff2','Bungee',400):'');}
 // a rack with pairs, rares and starters, and a shop whose pins can pair, level and replace
 const RACK=`run.rack[0]={t:'runner',lv:2,gain:0,pw:[],t2:'fuse',lv2:1};run.rack[4]={t:'huddle',lv:1,gain:0,pw:[],t2:'bomb',lv2:2};run.rack[7]={t:'tall',lv:1,gain:0,pw:[],t2:'lantern',lv2:1};
   run.rack[2]=newItem('glass');run.rack[5]=newItem('quick');run.rack[9]=newItem('breakaway');run.rack[3]=newItem('bench');run.cash=24;run.game=1;applyKit();rollOffers();
@@ -49,6 +49,8 @@ const S={
   'score-landed':{js:GROWN+`run.target=9999;`+ROLL,wait:1500},
   'grow-rollup':{js:GROWN+`run.target=9999;`+ROLL+`g.toastT=0;g.toast=null;`,freeze:`g.step&&(g.step.t=.42,stepAnim(0));`},
   'win':{js:GROWN+`run.target=10;`+ROLL+`g.endWait=0;endGame();`,wait:3500},
+  'over':{js:GROWN+`run.target=9999;g.frame=ballsLeftMax()-1;`+ROLL+`g.endWait=0;endGame();`,wait:3500},   // run over (added for the Spray Can Street copy)
+  'champ':{js:GROWN+`run.game=11;showChamp();`,wait:2500},
 };
 const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);
 (async()=>{const css=fontCss();if(!css)console.log('note: no local fonts at '+FONTS+', fallback fonts in use');
