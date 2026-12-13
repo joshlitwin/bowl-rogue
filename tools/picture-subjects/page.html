@@ -36,6 +36,7 @@ button{cursor:pointer}
 #pic .say{display:block;font:400 19px/1.2 var(--display);margin:2px 0 3px}
 #pic .say.none{font:italic 500 16px/1.2 var(--body);color:var(--dim)}
 #pic .why{display:block;font-size:13px;line-height:1.25;color:var(--dim)}
+#pic .ask{display:block;font:500 14px/1.25 var(--body);color:var(--chalk);margin-top:6px}
 #pic .mine{display:block;font:500 15px/1.25 var(--body);color:var(--coin);margin-top:4px}
 #acts{flex:none;display:flex;gap:6px}
 #acts button{flex:1;height:46px;border-radius:9px;border:2px solid var(--panel);background:none;font-size:16px;font-weight:500}
@@ -62,8 +63,8 @@ button{cursor:pointer}
   <div id="art"></div>
   <div id="rule"></div>
   <div id="pic"></div>
-  <div id="acts"><button id="right">Right</button><button id="change">Change</button></div>
-  <div id="edit"><input id="inp" placeholder="What it should show" enterkeyhint="done"><button id="save">Save</button><button id="cancel">✕</button></div>
+  <div id="acts"><button id="right">Yes, fits</button><button id="change">No, change it</button></div>
+  <div id="edit"><input id="inp" placeholder="What should the picture show?" enterkeyhint="done"><button id="save">Save</button><button id="cancel">✕</button></div>
   <div id="foot"><button id="openlog">Log</button></div>
 </div>
 <div id="log"><h2>Your answers</h2><div id="logtx"></div><div class="row"><button id="copy">Copy</button><button id="closelog">Close</button></div></div>
@@ -91,12 +92,12 @@ function show(){const s=SETS[si],it=s.items[ii[si]];tabs();editOff();
   $('nm').textContent=it.name;$('cnt').textContent=`${ii[si]+1} of ${s.items.length}`;
   $('rule').innerHTML=it.rule;
   const a=$('art');a.innerHTML='';const h=fit();
-  if(s.k==='gear'){const n=Math.floor(h/26)*26||52;a.appendChild(img(it.today,n,'Today'));if(it.pl)a.appendChild(img(it.pl,n,'Your PixelLab '+it.plv));}
-  else if(s.k==='bosses'){const n=Math.floor(h/36)*36||72;a.appendChild(img(it.today,n,'Today'));}
+  if(s.k==='gear'){const n=Math.floor(h/26)*26||52;a.appendChild(img(it.today,n,'Today, for reference'));if(it.pl)a.appendChild(img(it.pl,n,'Your PixelLab '+it.plv));}
+  else if(s.k==='bosses'){const n=Math.floor(h/36)*36||72;a.appendChild(img(it.today,n,'Today, for reference'));}
   else{const f=document.createElement('figure');if(it.spr){const sc=Math.max(1,Math.floor((h)/it.spr.h));f.appendChild(sprite(it.spr,sc));}
-    const c=document.createElement('figcaption');c.textContent='Today';f.appendChild(c);a.appendChild(f);}
+    const c=document.createElement('figcaption');c.textContent='Today, for reference';f.appendChild(c);a.appendChild(f);}
   const u=ans(s,it);
-  $('pic').innerHTML=`<span class="lab">${s.k==='bosses'?'Crest mascot':s.k==='gear'?'Icon':'Card and shop picture'}</span>`+(it.pic?`<span class="say">${it.pic}</span>`:`<span class="say none">No picture proposed</span>`)+`<span class="why">${it.why}</span>`+
+  $('pic').innerHTML=`<span class="lab">${s.k==='bosses'?'New crest mascot idea':s.k==='gear'?'New icon idea':'New picture idea (card and shop)'}</span>`+(it.pic?`<span class="say">${it.pic}</span>`:`<span class="say none">No picture proposed</span>`)+`<span class="why">${it.why}</span><span class="ask">Would this picture tell you what it does?</span>`+
     (u&&u.v==='change'?`<span class="mine">Yours: ${esc(u.t)}</span>`:'');
   $('right').classList.toggle('on',!!(u&&u.v==='right'));$('change').classList.toggle('on',!!(u&&u.v==='change'));
   $('right').disabled=!it.pic;$('right').style.opacity=it.pic?1:.35;}
@@ -114,9 +115,9 @@ $('save').onclick=saveEdit;$('inp').addEventListener('keydown',e=>{if(e.key==='E
 function logText(){const L=['What each picture shows (picture-subjects, '+new Date().toISOString().slice(0,10)+')'];
   for(const s of SETS){const ch=[],ok=[],no=[];for(const it of s.items){const u=ans(s,it);
       if(!u)no.push(it.name);else if(u.v==='right')ok.push(it.name);else ch.push(`${it.name}: ${u.t}${it.pic?' (was: '+it.pic+')':''}`);}
-    L.push('',`${s.name}: ${ok.length} right, ${ch.length} changed, ${no.length} not answered`);
+    L.push('',`${s.name}: ${ok.length} fit, ${ch.length} changed, ${no.length} not answered`);
     for(const c of ch)L.push('- '+c);
-    if(ok.length)L.push('Right: '+ok.join(', '));
+    if(ok.length)L.push('Fits: '+ok.join(', '));
     if(no.length)L.push('Not answered: '+no.join(', '));}
   return L.join('\n');}
 $('openlog').onclick=()=>{$('logtx').textContent=logText();$('log').classList.add('on');};
