@@ -3,7 +3,8 @@
 // usage: node tools/pixellab-picks-build.js <set>     e.g. node tools/pixellab-picks-build.js style-test
 //
 // set.json: {title, key, intro, takes:[{t,label}], question?:{q,options:[...]},
-//   items:[{k,name,text,today?:{file,n},takes:{<t>:{file,prompt,colours}}}]}
+//   items:[{k,name,text,today?:{file,n,shop?},takes:{<t>:{file,prompt,colours,n?,shop?}}}]}
+// shop?: the px size the game shows it at in the shop (default: today 52, new n*2).
 // Files are paths relative to the repo root; every picture is inlined as a data: URL so the page stands alone.
 // Each picture is shown big (3 screen px per art px; today's art the same size) and at shop size
 // (the shop cabinet's 66 px spot: today's art as the game draws it, 52 px; a new 32 px frame at 2x, 64 px).
@@ -15,8 +16,8 @@ const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/pixellab', set, 'se
 const uri = f => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, f)).toString('base64');
 const ITEMS = S.items.map(it => ({
   k: it.k, name: it.name, text: it.text,
-  today: it.today ? { src: uri(it.today.file), n: it.today.n } : null,
-  takes: S.takes.filter(t => it.takes[t.t]).map(t => ({ t: t.t, src: uri(it.takes[t.t].file), n: it.takes[t.t].n || 32, prompt: it.takes[t.t].prompt, colours: it.takes[t.t].colours })),
+  today: it.today ? { src: uri(it.today.file), n: it.today.n, shop: it.today.shop } : null,
+  takes: S.takes.filter(t => it.takes[t.t]).map(t => ({ t: t.t, src: uri(it.takes[t.t].file), n: it.takes[t.t].n || 32, shop: it.takes[t.t].shop, prompt: it.takes[t.t].prompt, colours: it.takes[t.t].colours })),
 }));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const html = `<!DOCTYPE html>
@@ -98,12 +99,12 @@ const label=t=>TAKES.find(x=>x.t===t).label;
 const img=(src,w)=>'<img src="'+src+'" style="width:'+w+'px;height:'+w+'px" alt="">';
 const small=()=>innerHeight<640;
 // big: 3 screen px per art px (today's 13 px art at 6, its 26 px art at 3); shop: today's art at 52 px as the cabinet draws it, a 32 px frame at 2x
-function col(title,src,n,isToday){const big=n===13?78:n*3;const shop=isToday?52:n*2;
+function col(title,src,n,isToday,sh){const big=n===13?78:n*3;const shop=sh||(isToday?52:n*2);
   return '<div class="col"><h4>'+title+'</h4><div class="big">'+img(src,big)+'</div><div class="shop">'+img(src,shop)+'</div><span class="cap">shop size</span></div>';}
 function show(){const g=ITEMS[at];
   $('count').textContent=(at+1)+' / '+ITEMS.length;$('bar').firstElementChild.style.width=((at+1)/ITEMS.length*100)+'%';
   $('name').textContent=g.name;$('rule').textContent=g.text;
-  const cols=(g.today?col('Today',g.today.src,g.today.n,true):'<div class="col"><h4>Today</h4><div class="big"><span class="none">none yet</span></div></div>')+g.takes.map(t=>col(label(t.t),t.src,t.n,false)).join('');
+  const cols=(g.today?col('Today',g.today.src,g.today.n,true,g.today.shop):'<div class="col"><h4>Today</h4><div class="big"><span class="none">none yet</span></div></div>')+g.takes.map(t=>col(label(t.t),t.src,t.n,false,t.shop)).join('');
   $('cols').style.setProperty('--n',1+g.takes.length);$('cols').innerHTML=cols;
   $('picks').innerHTML=g.takes.map(t=>{const v=(P[g.k+'-'+t.t]||'');
     return '<div class="pk" data-t="'+t.t+'"><span class="lbl">'+label(t.t)+'</span>'+VALS.map(([w,c])=>'<button class="'+c+(v===w?' on':'')+'" data-v="'+w+'">'+w+'</button>').join('')+'</div>';}).join('');

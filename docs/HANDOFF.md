@@ -24,7 +24,11 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 
 ## 13 December, evening: lane zoom round 2
 - Josh, 15:15 and 15:52 (screenshots): round 1 doesn't work: he didn't know how to call it up, his thumb covered it, and the flat grid moved the pins; "need a different way to zoom". Round 2 replaces all three ways with one **Look closer** button (tap, not hold): the pins big in the lane's perspective, in two sizes (whole lane, top half with the ball in view). `node tools/lane-zoom/check.js` passes at both sizes. Not yet tried on a phone.
-## 13 December, evening: PixelLab stage 2, the gear (waiting on Josh's picks)
+## 13 December, night: PixelLab stage 3, the boss crests (waiting on Josh's picks)
+- Josh's gear log: 15 Yes (both Overtime takes too), Punch card Redo. `labs/pixellab-mascots/`: all 16 mascots from one `create_1_direction_object` call, reduced to 8 colours, with the game's felt edge added in each boss's rim colour (`tools/pixellab-crest.py`), beside today's crest; plus four one-hole Punch card takes on two cards. 20 generations; 1,940 left. Files: `assets/pixellab/mascots/` (punch redo in `assets/pixellab/gear-set/redo/`). New crests are 34 px against today's 18 px; at 1x in the 36 px spots.
+- Next: his log; redo only what he marks Redo; then stage 4, the 47 pin icons.
+
+## 13 December, evening: PixelLab stage 2, the gear (picked: 15 Yes, Punch card Redo)
 - Josh picked the Object sheet recipe (decisions, look-and-art). `labs/pixellab-gear-set/`: all 15 gear from one `create_1_direction_object` call (10 generations; 1,960 left), reduced to 8 colours, today's icon beside the new one, Yes / No / Redo, log with Copy. Overtime also shows the style test's Pro Flash stopwatch as a stand-in. Files: `assets/pixellab/gear-set/`. The style test is off the labs page. Punch card came out with several holes, not one; his call.
 - Next: his log; redo only the pieces he marks Redo; then stage 3, the 16 boss crest mascots.
 
