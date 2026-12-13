@@ -12,3 +12,4 @@
 - **Spray Can Street** (12 December, 15:31): "Hold on spray can for now." The playable lab stays at `labs/spray-can/` (with `?cam=game` for the game's depth); no more work on it until Josh picks it up again.
 - **Style** (12 December, 15:41): "Stay pixel." Spray Can Street stays a lab only.
 - **Spray Can Street, longer test** (12 December, 19:23): "Might as well try to give spray can a bit more for Longer test." Picked: the real game (Grown pins) drawn in Spray Can Street, a full run, at its own lab URL, the main game untouched; restyle the lane and top bar, the shop counter, the win card and run over, and the prize counter.
+- **Spray Can Street dropped** (13 December, 00:01): "K we can drop spray can - it ain't it." The style question is closed: the game stays pixel. Both Spray Can labs are off the labs page and stay at their URLs.
