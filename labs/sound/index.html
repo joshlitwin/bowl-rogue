@@ -71,6 +71,14 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--pan
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:3px;background:var(--chalk);border:0}
 input[type=range]::-moz-range-track{height:6px;background:var(--panel);border-radius:3px}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:3px;background:var(--chalk);border:0}
+.cand span{flex:1;min-width:0}
+.cand em{flex:none;font:500 11px/1 var(--num);font-style:normal;letter-spacing:.05em;text-transform:uppercase;color:var(--coin);border:1.5px solid var(--coin);border-radius:3px;padding:3px 5px}
+.cand[aria-pressed="true"] em{color:var(--ink);border-color:var(--ink)}
+.cands.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.cands.two .cand{font-size:15px;line-height:1;padding:0 8px;gap:6px;max-height:none}
+.cands.two .cand i{display:none}
+.cands.two .cand em{font-size:9.5px;padding:2px 3px}
+.sub{margin:0;font:400 13px/1.25 var(--num);color:var(--dim);flex:none}
 </style>
 </head>
 <body>
@@ -81,12 +89,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:3px;bac
   <div class="mix">
     <label>All<input id="vMaster" type="range" min="0" max="100" value="80"></label>
     <label>Effects<input id="vFx" type="range" min="0" max="100" value="100"></label>
-    <label>Music<input id="vMusic" type="range" min="0" max="100" value="60"></label>
+    <label>Music<input id="vMusic" type="range" min="0" max="100" value="42"></label>
   </div>
   <div id="hint">Phone silent switch off, volume up.</div>
 </footer>
 <script>
 //SND-START
+// The Sound Lab's block (labs/sound/index.html, 29 November) with the game's additions at the end ("IN THE GAME", 9 December).
 // Temperance Lanes sound: everything is synthesized with the Web Audio API. No files, no libraries.
 // One object. Call SND.unlock() from the first touch, then one function per game event.
 // Every event has several candidates ("variants"). SND.use(picks) sets which one each event plays; any call can also name one: SND.buy({variant:'coin'}).
@@ -394,6 +403,7 @@ function makeSND(){
     till(t){nz(t,{ft:'lowpass',f:520,d:.05,g:.35});thump(t,140,.07,.4);[.07,.13,.18,.24].forEach((dt,k)=>clink(t+dt,2700+((k*811)%1500),.09-.012*k,wet,.07));return .35;},        // the drawer, coins counted out
     coin(t){tone(t,{type:'square',f:1319,d:.07,g:.16,lp:5200});tone(t+.075,{type:'square',f:988,hold:.06,d:.2,g:.16,lp:5200});return .3;},
     mallet(t){[67,64,60].forEach((m,k)=>mallet(t+k*.07,mtof(m),k===2?.5:.25,.2,wet));return .6;}});
+  def('last',{bell(t){[76,71,76,71].forEach((m,k)=>tone(t+k*.16,{type:'triangle',f:mtof(m),a:.002,d:.22,g:.16}));return .7;}});   // the last frame: a level-crossing bell, four strokes
   def('deny',{
     buzz(t){[0,.13].forEach(dt=>{tone(t+dt,{type:'square',f:112,d:.075,g:.22,lp:1200});nz(t+dt,{ft:'lowpass',f:400,d:.03,g:.15});});return .22;},
     knock(t){[0,.12].forEach((dt,k)=>{tone(t+dt,{f:290-30*k,a:.001,d:.06,g:.3});tone(t+dt,{f:700,a:.001,d:.03,g:.12});nz(t+dt,{f:600,q:1,d:.025,g:.25});});return .2;},      // knuckles on the counter
@@ -465,7 +475,7 @@ function makeSND(){
   // cool: 8 bars at 76, straight. One long bass note a bar, electric-piano chords left to ring, a high bell now and then, a rim tick.   Cmaj9 Am7 Fmaj7 G6 | Cmaj9 Em7 Fmaj7 G
   {const keys=[[55,59,62,64],[55,57,60,64],[53,57,60,64],[55,57,60,62],[55,59,62,64],[52,55,59,62],[53,57,60,64],[50,55,59,62]],root=[36,45,41,43,36,40,41,43],
     lead=[[[1,79],[2.5,76]],[[1.5,72,1]],[[1,81],[3,79]],[[2,74,1]],[[1,79],[2.5,83]],[[1.5,79,1]],[[1,76],[3,72]],[[2,74,1]]];
-   M.loops.cool={bpm:76,swing:.5,bars:8,bar(b,t,dest,P,B,pos){
+   M.loops.cool={bpm:76,swing:.5,bars:8,roots:root,bar(b,t,dest,P,B,pos){
     if(P.bass){const m=root[b];tone(t,{type:'triangle',f:mtof(m),a:.02,hold:B*1.2,d:B*1.6,g:.16,lp:700,dest});tone(t,{f:mtof(m+12),a:.02,hold:B*.8,d:B*1.4,g:.06,dest});
       tone(t+pos(3.5),{type:'triangle',f:mtof(m+7),a:.012,d:B*.45,g:.09,lp:800,dest});tone(t+pos(3.5),{f:mtof(m+19),a:.012,d:B*.4,g:.03,dest});}
     if(P.keys)keys[b].forEach((m,k)=>{bell(t+k*.018,{f:mtof(m),ratio:1,idx:.7,a:.006,d:B*3.4,g:.04,dest});tone(t+k*.018,{f:mtof(m+12),a:.006,d:B*1.2,g:.008,dest});});
@@ -475,7 +485,7 @@ function makeSND(){
   {const root=[36,36,41,36,41,41,36,45,38,43,36,43],minor=[0,0,0,0,0,0,0,1,1,0,0,0],
     riff=[[[0,79],[.5,76],[1.5,79],[3,84]],[[0,81],[1,79],[2.5,76]],[[0,81],[.5,77],[1.5,81],[3,84]],[[0,79],[2,76],[3.5,74]],[[0,77],[.5,81],[1.5,84],[3,81]],[[0,84],[1,81],[2.5,77]],
       [[0,79],[.5,76],[1.5,72],[3,76]],[[0,76],[1,72],[2.5,69]],[[0,74],[.5,77],[1.5,81],[3,77]],[[0,79],[1,74],[2.5,71]],[[0,76],[.5,79],[1.5,84],[3,88]],[[0,86],[2.5,79],[3.5,83]]];
-   M.loops.bright={bpm:112,swing:.64,bars:12,bar(b,t,dest,P,B,pos){const r=root[b],mi=minor[b],third=mi?3:4;
+   M.loops.bright={bpm:112,swing:.64,bars:12,roots:root,bar(b,t,dest,P,B,pos){const r=root[b],mi=minor[b],third=mi?3:4;
     if(P.bass)[0,third,7,mi?10:9].forEach((iv,k)=>{const tt=t+k*B,m=r+iv;tone(tt,{type:'triangle',f:mtof(m),a:.008,d:B*.7,g:.15,lp:1000,dest});tone(tt,{f:mtof(m+12),a:.008,d:B*.5,g:.06,dest});
       if(k%2===0)tone(t+pos(k+.5),{type:'triangle',f:mtof(m+12),a:.006,d:B*.25,g:.06,lp:1200,dest});});
     if(P.keys)[1.5,3.5].forEach(p=>[r+24+third,r+31,r+36].forEach(m=>tone(t+pos(p),{type:'square',f:mtof(m),a:.006,hold:.05,d:.12,g:.014,lp:1900,dest})));
@@ -483,6 +493,61 @@ function makeSND(){
     if(P.drums){[0,2].forEach(p=>{tone(t+pos(p),{f:150,f2:62,slide:.06,a:.002,d:.1,g:.16,dest});nz(t+pos(p),{f:900,q:1,d:.01,g:.03,off:.1,dest});});
       [1,3].forEach((p,k)=>{nz(t+pos(p),{f:1700,q:1.2,a:.002,d:.08,g:.07,off:.5+k*.2,dest});nz(t+pos(p)+.012,{f:2100,q:1.5,d:.05,g:.04,off:.9,dest});});
       for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:7500,a:.002,d:k%2?.02:.035,g:k%2?.02:.012,off:(k*.211)%1.5,dest});}}};}
+  // ---- one song per level look (sound round 2, 9 December). Every one keeps to the notes of C major (a mode of it), so the pins' ladder
+  // (C pentatonic) is always in tune with the band. roots: the bass note of each bar (the boss layer rides on them). flavor: the voice the
+  // game-won notes take in that level.
+  // beacon (The Weather Beacon): 8 bars at 100, straight, D dorian. A rolling arpeggio like a swell, bass rocking root to octave, a horn
+  // that holds every other bar and a high blink of a bell (the beacon), a low tom and a shaker.   Dm Am C G | Dm Am F G
+  {const ch=[[62,65,69],[60,64,69],[60,64,67],[59,62,67],[62,65,69],[60,64,69],[60,65,69],[59,62,67]],root=[38,45,36,43,38,45,41,43];
+   M.loops.beacon={bpm:100,swing:.5,bars:8,roots:root,flavor:'mallet',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass){tone(t,{type:'triangle',f:mtof(r),a:.015,hold:B*.6,d:B*1.1,g:.15,lp:800,dest});tone(t,{f:mtof(r+12),a:.015,d:B*.8,g:.05,dest});
+      tone(t+pos(2.5),{type:'triangle',f:mtof(r+12),a:.01,d:B*.5,g:.08,lp:900,dest});tone(t+pos(3.5),{type:'triangle',f:mtof(r+7),a:.01,d:B*.5,g:.08,lp:900,dest});}
+    if(P.keys){const arp=[c[0],c[1],c[2],c[0]+12,c[2],c[1],c[0],c[1]];arp.forEach((m,k)=>tone(t+pos(k/2),{type:'triangle',f:mtof(m),a:.01,d:B*.9,g:.026+.006*(k===0),lp:1500,dest}));}
+    if(P.lead){if(b%2===0)tone(t,{type:'square',f:mtof(c[2]-12),a:.25,hold:B*2.2,d:B*1.2,g:.022,lp:900,dest});bell(t+pos(3),{f:mtof(c[0]+24),ratio:2.76,idx:.5,a:.003,d:.9,g:.035,dest});}
+    if(P.drums){tone(t,{f:95,f2:70,slide:.12,a:.003,d:.22,g:.12,dest});nz(t+pos(2),{f:1900,q:3,d:.03,g:.05,dest});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:6000,a:.01,d:.05,g:k%2?.016:.01,off:(k*.37)%1.5,dest});}}};}
+  // chip (The Computer, The Deep Tank, The Pin Field): 8 bars at 104, straight, A minor. A pulsing eighth-note bass, a square arpeggio two
+  // octaves up, a short square tune, kick, snare and hat.   Am F C G | Am F G Em
+  {const ch=[[57,60,64],[57,60,65],[55,60,64],[55,59,62],[57,60,64],[57,60,65],[55,59,62],[55,59,64]],root=[45,41,36,43,45,41,43,40],
+    tune=[[[0,76],[1,79],[2,81]],[[0,77],[1.5,76]],[[0,79],[1,76],[2,72]],[[0,74],[1.5,71]],[[0,76],[.5,79],[1,81],[2,84]],[[0,81],[1,77],[2,76]],[[0,74],[1,76],[2,79]],[[0,76,1]]];
+   M.loops.chip={bpm:104,swing:.5,bars:8,roots:root,flavor:'square',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass)for(let k=0;k<8;k++)tone(t+pos(k/2),{type:'triangle',f:mtof(r+(k%2?12:0)),a:.004,d:B*.42,g:k%2?.08:.14,lp:1100,dest});
+    if(P.keys)for(let k=0;k<8;k++)tone(t+pos(k/2),{type:'square',f:mtof(c[k%3]+12),a:.003,hold:.03,d:B*.3,g:.011,lp:2400,dest});
+    if(P.lead)tune[b].forEach(([p,m,long])=>tone(t+pos(p),{type:'square',f:mtof(m),a:.004,hold:long?B*1.5:B*.35,d:B*.4,g:.026,lp:3200,dest}));
+    if(P.drums){[0,2].forEach(p=>tone(t+pos(p),{f:150,f2:52,slide:.07,a:.002,d:.14,g:.16,dest}));[1,3].forEach(p=>nz(t+pos(p),{f:1800,q:.9,a:.002,d:.09,g:.07,dest}));
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:8000,a:.002,d:.025,g:k%2?.014:.02,dest});}}};}
+  // palm (The Palm House): 8 bars at 96, straight, a bossa in F lydian. Root and fifth in the bass, soft electric-piano chords off the beat,
+  // a vibraphone line, a rim on the clave and a shaker; no kick.   Fmaj7 Em7 Dm7 Cmaj7 | Fmaj7 Em7 Dm7 G6
+  {const ch=[[57,60,64,65],[55,59,62,64],[53,57,60,64],[55,59,62,64],[57,60,64,65],[55,59,62,64],[53,57,60,64],[55,59,62,64]],root=[41,40,38,36,41,40,38,43],
+    line=[[[0,81,1]],[[1.5,79],[3,76]],[[0,77,1]],[[1.5,76],[3,72]],[[0,81],[1.5,84],[3,83]],[[0,79,1]],[[1.5,77],[3,74]],[[0,74],[2,79,1]]];
+   M.loops.palm={bpm:96,swing:.5,bars:8,roots:root,flavor:'vibes',bar(b,t,dest,P,B,pos){const r=root[b];
+    if(P.bass)[[0,0,.8],[1.5,7,.45],[2,0,.8],[3.5,7,.45]].forEach(([p,iv,l])=>{tone(t+pos(p),{type:'triangle',f:mtof(r+iv),a:.01,d:B*l,g:.14,lp:850,dest});tone(t+pos(p),{f:mtof(r+iv+12),a:.01,d:B*l*.7,g:.045,dest});});
+    if(P.keys)[.5,1.5,3].forEach((p,k)=>ch[b].forEach(m=>bell(t+pos(p),{f:mtof(m),ratio:1,idx:.6,a:.005,d:k===2?B*1.4:B*.7,g:.022,dest})));
+    if(P.lead)line[b].forEach(([p,m,long])=>bell(t+pos(p),{f:mtof(m),ratio:4,idx:.45,a:.004,d:long?1.6:.8,g:.065,dest}));
+    if(P.drums){(b%2?[1,2]:[0,1.5,3]).forEach(p=>{tone(t+pos(p),{f:1650,a:.001,d:.02,g:.05,dest});nz(t+pos(p),{f:2300,q:2,d:.02,g:.05,dest});});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:6500,a:.012,d:.06,g:k%2?.018:.011,off:(k*.29)%1.5,dest});}}};}
+  // deep (The Sinkhole): 8 bars at 84, straight, E phrygian. A low held bass that leans on the F above it, a dark held chord, slow drips of
+  // a mallet, a heartbeat on the low drum.   Em Em F Em | Am Am F G
+  {const ch=[[52,55,59],[52,55,59],[53,57,60],[52,55,59],[57,60,64],[57,60,64],[53,57,60],[55,59,62]],root=[40,40,41,40,45,45,41,43],
+    drip=[[[1.5,71]],[[2.5,76]],[[1.5,72]],[[3,71]],[[1.5,76]],[[2.5,79]],[[1.5,77]],[[2,74],[3,71]]];
+   M.loops.deep={bpm:84,swing:.5,bars:8,roots:root,flavor:'mallet',bar(b,t,dest,P,B,pos){const r=root[b];
+    if(P.bass){tone(t,{f:mtof(r-12),a:.05,hold:B*2.4,d:B*1.4,g:.07,dest});tone(t,{type:'triangle',f:mtof(r),a:.04,hold:B*2.2,d:B*1.2,g:.1,lp:700,dest});tone(t,{f:mtof(r+12),a:.04,hold:B*1.6,d:B*1,g:.04,dest});
+      if(b%4===3)tone(t+pos(3.5),{type:'triangle',f:mtof(r+1),a:.01,d:B*.5,g:.07,lp:700,dest});}
+    if(P.keys)ch[b].forEach(m=>tone(t,{type:'sawtooth',f:mtof(m-12),a:.4,hold:B*2.6,d:B*1,g:.02,lp:700,dest}));
+    if(P.lead)drip[b].forEach(([p,m])=>{mallet(t+pos(p),mtof(m),1.2,.08,dest);mallet(t+pos(p)+B*.75,mtof(m),.8,.03,dest);});
+    if(P.drums){[0,.5].forEach((p,k)=>tone(t+pos(p),{f:78,f2:52,slide:.1,a:.004,d:.2,g:k?.08:.13,dest}));nz(t+pos(3),{ft:'highpass',f:5000,d:.015,g:.02,dest});}}};}
+  // orbit (Arrival, The Eclipse, The View From Orbit): 8 bars at 80, straight, F lydian. A soft sine bass, bells turning in eighths high up
+  // and ringing long, a slow chorused pad, a hat that barely ticks.   Fmaj7#11 Fmaj7#11 Em7 Am7 | Fmaj7#11 Fmaj7#11 Dm7 G
+  {const ch=[[65,69,71,76],[65,69,71,76],[64,67,71,74],[64,67,69,72],[65,69,71,76],[65,69,71,76],[62,65,69,72],[62,67,71,74]],root=[41,41,40,45,41,41,38,43];
+   M.loops.orbit={bpm:80,swing:.5,bars:8,roots:root,flavor:'glass',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass){tone(t,{f:mtof(r),a:.08,hold:B*2.6,d:B*1.2,g:.08,dest});tone(t,{type:'triangle',f:mtof(r+12),a:.08,hold:B*1.6,d:B*1,g:.06,lp:900,dest});}
+    if(P.keys)[0,1,2,3,2,1,3,0].forEach((i,k)=>bell(t+pos(k/2),{f:mtof(c[i]+12),ratio:2,idx:.3,a:.004,d:1.6,g:.026,dest}));
+    if(P.lead)if(b%2===0)[c[1]+12,c[3]+12].forEach(m=>[-7,7].forEach(det=>tone(t,{type:'triangle',f:mtof(m),det,a:B*1.2,hold:B*4,d:B*2,g:.018,lp:2600,dest})));
+    if(P.drums){tone(t,{f:70,f2:48,slide:.15,a:.01,d:.3,g:.08,dest});[1.5,3.5].forEach(p=>nz(t+pos(p),{ft:'highpass',f:9000,a:.004,d:.04,g:.01,dest}));}}};}
+  M.loops.hall.flavor='vibes';M.loops.cool.flavor='glass';M.loops.bright.flavor='mallet';
+  // each song's level, matched to the hall's (13.4 dB under a ball's loudest moment, measured with tools/sound-game-render.js)
+  Object.assign(M.loops.cool,{gain:.8});Object.assign(M.loops.chip,{gain:2.3});Object.assign(M.loops.orbit,{gain:.9});Object.assign(M.loops.beacon,{gain:1.27});
+  Object.assign(M.loops.palm,{gain:2.2});Object.assign(M.loops.deep,{gain:.74});Object.assign(M.loops.bright,{gain:1.9});
   let mRun=null,mTimer=null,mBar=0,mT0=0;
   M.loop=v=>M.loops[v||M.pick]||null;
   const mq=L=>{const B=60/L.bpm;return {B,bar:4*B,pos:p=>{const w=Math.floor(p);return (w+(p-w>=.5?L.swing:0))*B;}};};
@@ -496,183 +561,431 @@ function makeSND(){
   M.stop=function(){if(!M.on)return;M.on=false;clearInterval(mTimer);const r=mRun;mRun=null;r.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>r.disconnect(),700);};
   M.at=()=>{const L=M.loop();return M.on&&ac&&L?Math.floor(Math.max(0,ac.currentTime-mT0)/mq(L).bar)%L.bars:-1;};        // the bar now playing
   M.render=function(t,bars,v){const L=M.loop(v);if(!ac||!L)return;const bl=mq(L).bar;for(let b=0;b<bars;b++)M.bar(b,t+b*bl,musBus,v);};       // for offline renders
+
+  // ================= IN THE GAME (9 December) =================
+  // Everything above is the Sound Lab's block (labs/sound/index.html) as it was. What the game adds, from docs/design/sound/RESEARCH.md: the ball's
+  // ladder; new candidates where none of the lab's fitted the research (each listed after the lab's own, so the lab's defaults stand); the score
+  // card's sounds (Points tick, Mult bump, the slam, the score bar); the shop's small sounds; run won; a Sound off switch; and the band (the hall
+  // loop, arranged for the lane, the shop and bosses). Picks and reasons: docs/design/sound/PICKS.md. Nobody has heard any of it yet.
+  // A sound that repeats without meaning gets a small random pitch from its own generator, so the game's Math.random is never touched.
+  let jr=0x6D2B79F5;const jit=k=>{jr^=jr<<13;jr^=jr>>>17;jr^=jr<<5;return 1+k*(((jr>>>0)/4294967296)*2-1);};
+  // the ball's ladder: C major pentatonic from C5, capped at C7 (two octaves). Pin falls, Points ticks and Mult bumps all stand on it.
+  const TOP=10,lad=d=>pent(Math.min(TOP,Math.max(0,Math.round(d)))),lmidi=d=>{d=Math.max(0,Math.round(d));return 72+PENT[d%5]+12*Math.floor(d/5);};
+  S.ladder={n:0};S.newBall=function(){S.ladder.n=0;};
+  // the music dips under a sting; a later dip replaces an earlier one instead of being cut short by its return
+  S.duck=function(t,depth,len){if(!ac)return;const p=musDuck.gain;if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t);p.setTargetAtTime(depth,t,.03);p.setTargetAtTime(1,t+len,.3);};
+  // more candidates for one of the lab's events: the lab's own are kept (called through as they were), the new ones follow them
+  function extend(name,nv,hasArg){const old=S[name],vars={};
+    for(const k of S.variants[name])vars[k]=(t,a,o)=>{const q=Object.assign({},o,{at:t,variant:k});return hasArg?old(a,q):old(q);};
+    Object.assign(vars,nv);def(name,vars,hasArg);}
+  // a coin: two notes, the second a fourth up (B5 to E6, the Mario coin), struck metal (FM 1.41), with a short register shimmer
+  function ching(t,f1,f2,g){clink(t,f1,g,wet,.06);clink(t+.06,f2,g,wet,.35);nz(t+.06,{ft:'highpass',f:5000,d:.02,g:g*.6});return t+.45;}
+  // a Hammond-like organ chord: drawbar partials (0.5 1 1.5 2 3 4 times each note), a swell, a 6.5 Hz tremolo
+  function organ(t,notes,hold,g,dest){const v=ac.createGain(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),a=.22,rel=.55,end=t+a+hold+rel;
+    lfo.frequency.value=6.5;lg.gain.value=.15;am.gain.value=.85;lfo.connect(lg);lg.connect(am.gain);
+    v.gain.value=0;v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.setValueAtTime(g,t+a+hold);v.gain.exponentialRampToValueAtTime(.0001,end);
+    const DB=[[.5,.6],[1,1],[1.5,.5],[2,.6],[3,.3],[4,.2]],k=1/(notes.length*3.2);
+    for(const m of notes){const f=mtof(m);for(const [r,w] of DB){if(f*r>5000)continue;const os=ac.createOscillator(),og=ac.createGain();os.frequency.value=f*r;og.gain.value=w*k;os.connect(og);og.connect(v);os.start(t);os.stop(end+.02);}}
+    v.connect(am);am.connect(dest||wet);lfo.start(t);lfo.stop(end+.02);return end;}
+
+  // ---- the lane ----
+  // A pin falls, on the ladder: pin n of the ball plays step n from C5 (C D E G A, two octaves); its value adds layers, not pitch:
+  //   1 a wooden knock and a mallet note   2 + the octave   4 + a bar a fifth up   8 + a bell under it   16 + a three-note run   32 + a five-note run and a shimmer
+  // The knock alone gets a small random pitch; the note never does. Past the cap (an eleventh pin) the note holds at C7 and gets brighter.
+  extend('pin',{ladder(t,value,o){const i=step(value),n=o.n!=null?o.n:S.ladder.n++,f=lad(n),over=n>TOP,L=[.18,.24,.32,.5,.75,1.05][i],nn=Math.min(n,TOP);
+    const vc=pinVoice(t,L,i),d=vc.dest;t=vc.t;
+    crack(t,.055+.008*i,d,jit(.05));
+    tone(t+.003,{type:'triangle',f,a:.002,d:.14+.03*i,g:.085,dest:d});tone(t+.003,{f:f*4,a:.001,d:.04,g:.022,dest:d});             // the mallet: the note and its fourth harmonic
+    if(i>=1||over)tone(t+.003,{f:f*2,a:.002,d:.08+.03*i,g:over?.045:.03,dest:d});
+    if(i>=2)bell(t+.025,{f:pent(nn+3),ratio:4,idx:.6,d:.2+.05*i,g:.045,dest:d});
+    if(i>=3)bell(t,{f,ratio:3.5,idx:1,d:.5,g:.05,dest:d});
+    if(i>=4){const run=i===4?[1,2,3]:[1,2,3,4,5];run.forEach((s,k)=>bell(t+.05*(k+1),{f:pent(nn+s),ratio:4,idx:.8,d:k===run.length-1?.55:.18,g:.05+.006*k,dest:d}));}
+    if(i===5){nz(t+.25,{ft:'highpass',f:6000,a:.03,d:.5,g:.03,dest:d});tone(t,{type:'triangle',f:f/2,d:.25,g:.08,dest:d});}
+    return L;}},true);
+  // Standing pins advance: the lab's pinsetter shuffle; o.near (a pin now stands in the front row, one advance from the red line) adds one quiet low tick
+  {const old=S.advance;extend('advance',{setter(t,count,o){old(count,{at:t,variant:'shuffle'});
+    if(o.near){tone(t+.42,{type:'triangle',f:196,a:.002,d:.09,g:.09,lp:900});tone(t+.42,{f:392,a:.001,d:.04,g:.04});return .55;}return .4;}},true);}
+
+  // ---- the score card: Two counters, then the slam ----
+  // Points box tick: one per step of the count, a small dry chip on the ball's ladder. Tick j replays the step pin j had, so the count is the
+  // cascade again, quick and small. Past the cap: the top note, brighter.
+  def('tick',{chip(t,j){j=Math.max(0,j|0);const f=lad(j),over=j>TOP;
+    nz(t,{f:3600,q:1.4,d:.008,g:.07});tone(t,{type:'triangle',f,a:.001,d:.032,g:.07});tone(t,{f:f*2,a:.001,d:.02,g:over?.05:.025});return .04;}},true);
+  // Mult bump: rounder and lower, an octave under the ladder (it carries on above the ticks): a wooden thock and a small bell (FM 3.5).
+  // o.x2 (a ×2 Mult): a brighter bell, at 0.7 of the level (Balatro sets its xMult at 0.7).
+  def('mult',{thock(t,j,o){j=Math.max(0,j|0);const f=pent(Math.min(j,TOP+5))/2,k=o.x2?.7:1;
+    tone(t,{f,a:.002,d:.16,g:.16*k,dest:wet});tone(t,{type:'triangle',f:f*2,a:.001,d:.05,g:.06*k});nz(t,{f:Math.min(2400,f*3),q:1.5,d:.014,g:.12*k});
+    bell(t+.004,{f:o.x2?f*4:f*2,ratio:3.5,idx:o.x2?2:1.5,d:o.x2?.3:.17,g:.075*k,dest:wet});return .2;}},true);
+  // Strike: in the game it plays on the score card's Strike Mult bump, so a strike is heard as the biggest bump of the card. The rack going
+  // over, then one chord stab per Mult step, each a ladder step higher, in voicings that stay inside C pentatonic (sixth and fourth chords),
+  // the last held. o.deg: the ladder step it stands on.
+  extend('strike',{stab(t,mult,o){const n=steps(mult),d0=o.deg!=null?Math.min(o.deg,TOP):5;let te=rack(t,n)-.07;
+    for(let j=0;j<n;j++){const last=j===n-1,d=d0+j,ch=[lmidi(d)-24,lmidi(d+2)-24,lmidi(d+4)-24,lmidi(d)-12];
+      stab(te,ch,last?.6:.12,last?.08:.065,wet,last?4200:3200);thump(te,100+5*j,.09,.3);tone(te,{type:'triangle',f:mtof(ch[0]),a:.002,d:.12,g:.08});
+      if(last){bell(te,{f:pent(Math.min(d+5,TOP+5)),ratio:3.5,idx:1,d:.7,g:.05,dest:wet});te+=.6;}else te+=.09;}
+    return te-t;}},true);
+  // The slam: the Points and Mult boxes slide together and the total lands. o.score: what the ball made (after any crossing cost); o.need: what
+  // the game still needed before it; o.lead: how long the boxes slide before they meet (the whoosh). Bigger balls add layers and length, not level:
+  //   under a quarter of the need: the thump   a quarter up: + a chord stab (C G C)   the need or more: + a coin ching and a longer tail
+  //   twice the need: + an organ swell   five times: + a second, higher ching.   Zero or less: the thump only, lower and shorter.
+  def('slam',{land(t,_,o){const sc=+o.score||0,need=Math.max(1,+o.need||1),r=sc/need,lead=o.lead==null?.17:Math.max(0,o.lead),tc=t+lead,neg=sc<=0;
+    if(lead>.03)nz(t,{f:300,f2:2600,q:1.2,a:lead*.85,d:.03,g:neg?.05:.11});
+    if(!neg)S.duck(tc,.45,.45);
+    nz(tc,{ft:'lowpass',f:4000,d:.008,g:neg?.14:.25});
+    tone(tc,{f:neg?100:122,f2:neg?38:46,slide:.13,a:.002,d:neg?.24:.34,g:neg?.38:.5});
+    tone(tc,{type:'triangle',f:neg?170:240,f2:neg?110:150,slide:.12,a:.002,d:neg?.12:.16,g:neg?.14:.2});tone(tc,{f:neg?330:480,a:.001,d:.05,g:neg?.05:.08});   // the thump's body, where a phone speaker plays
+    if(neg||r<.25)return lead+(neg?.26:.36);
+    let end=lead+.62;stab(tc,[60,67,72],.45+.1*Math.min(3,Math.log2(1+r)),.075,wet,3000);
+    if(r>=1){ching(tc+.05,988,1319,.08);end=lead+.95;}
+    if(r>=2){organ(tc+.05,[48,60,64,67],r>=5?1.25:.9,.12,wet);end=lead+(r>=5?2.1:1.75);}
+    if(r>=5){ching(tc+.42,1319,1760,.07);end=Math.max(end,lead+1.85);}
+    return end;}});
+  // The score bar counts up to the new total: one soft register "ka-chunk" as it starts, then quiet. o.down (a crossing cost took more than the
+  // ball made): two low notes falling instead
+  def('bar',{chunk(t,_,o){if(o.down){tone(t,{type:'triangle',f:392,d:.12,g:.1,lp:1400});tone(t+.11,{type:'triangle',f:330,hold:.04,d:.2,g:.1,lp:1100});tone(t,{f:196,d:.2,g:.07});return .35;}
+    nz(t,{f:2600,q:3,d:.012,g:.09});tone(t,{f:900,a:.001,d:.02,g:.045});
+    nz(t+.05,{ft:'lowpass',f:700,d:.05,g:.2});tone(t+.05,{f:150,f2:110,d:.09,g:.18});tone(t+.05,{type:'triangle',f:330,d:.06,g:.075});return .2;}});
+  // Target reached: four vibraphone notes up the ladder (C E G C) onto a held organ chord and a bell. o.over (the total over the target) of 2 or more:
+  // the organ holds longer and a ching rings
+  // Sound round 2: four shapes up the ladder taken in turn (C E G C, E G C E, G A C E, C G C E), in the voice of the level's song
+  const WINSH=[[0,2,3,5],[2,3,5,7],[3,4,5,7],[0,3,5,7]];let winN=0;
+  const winV=(t,f,fl)=>fl==='mallet'?mallet(t,f,.4,.12,wet):fl==='square'?sq(t,f,.13,.075,wet):fl==='glass'?bell(t,{f,ratio:2.76,idx:.6,d:.7,g:.09,dest:wet}):bell(t,{f,ratio:4,idx:.9,d:.5,g:.1,dest:wet});
+  extend('win',{vibes(t,_,o){const over=+o.over||1,sh=WINSH[winN++%WINSH.length],fl=S.flavor();S.duck(t,.4,over>=2?1.8:1.3);
+    sh.forEach((d,k)=>{const f=pent(d);winV(t+k*.085,f,fl);tone(t+k*.085,{type:'triangle',f:f/2,d:.18,g:.07,dest:wet});});
+    const tc=t+.34;organ(tc,[48,60,64,67,72],over>=2?.9:.45,.15,wet);bell(tc,{f:pent(7),ratio:3.5,idx:1.1,d:.9,g:.06,dest:wet});tone(tc,{type:'triangle',f:262,d:.3,g:.08,dest:wet});
+    if(over>=2)ching(tc+.28,1319,1760,.07);return over>=2?1.95:1.45;}});
+  // Sound round 2: a boss appears (Josh: the tolling bell "does not work for me at all"). The bosses are rival teams with crests, so:
+  // rivals: the rival team walks in. A snare roll that builds, then two brass hits, the second bigger, over a low drum and a cymbal.
+  // lights: the arena lights coming on, bank by bank: three heavy relay clunks, each with a lower brass swell, then the hit.
+  extend('bossAppear',{
+    rivals(t){S.duck(t,.2,2.6);const R=1.05;for(let k=0;k<26;k++){const x=k/26,tt=t+R*(1-Math.pow(1-x,1.35));nz(tt,{f:1900,q:.9,a:.002,d:.045,g:.015+.09*x*x,dest:wet});}
+      stab(t+R,[45,52,57,60,64],.32,.085,wet,2600);thump(t+R,80,.25,.4);
+      const t2=t+R+.42;stab(t2,[41,48,53,57,60,65],1.1,.11,wet,3200);thump(t2,62,.5,.6);tone(t2,{type:'sawtooth',f:mtof(29),a:.01,hold:.5,d:.6,g:.09,lp:300,dest:wet});
+      nz(t2,{ft:'highpass',f:5200,a:.004,d:1.1,g:.09,dest:wet});nz(t2,{f:2600,q:.7,d:.2,g:.08,dest:wet});return 2.6;},
+    lights(t){S.duck(t,.2,2.6);[0,.42,.84].forEach((dt,k)=>{thump(t+dt,74-6*k,.22,.5);nz(t+dt,{ft:'lowpass',f:420,d:.12,g:.35,dest:wet});nz(t+dt+.01,{f:3200,q:3,d:.02,g:.12,dest:wet});
+        tone(t+dt+.03,{type:'sawtooth',f:mtof(45-5*k),a:.06,hold:.2,d:.25,g:.05,lp:700,dest:wet});});
+      const th=t+1.3;stab(th,[41,48,53,57,60],1,.1,wet,3000);thump(th,58,.6,.6);nz(th,{ft:'highpass',f:5200,a:.004,d:.9,g:.07,dest:wet});return 2.4;}});
+  // Sound round 2: pins hit, in turn three ways (the crack a little deeper or brighter each time), so ball after ball isn't the same knock
+  let impN=0;const IMP=[[.85,115,1400],[.78,108,1250],[.93,122,1600]];
+  extend('impact',{cracks(t,power){const p=.85*(power==null?1:Math.max(.2,power)),[dk,th,hp]=IMP[impN++%IMP.length];
+      nz(t,{ft:'highpass',f:hp,d:.035,g:.36*p,dest:wet});nz(t,{f:820*dk/.85,q:1.6,d:.09,g:.5*p,dest:wet});crack(t+.006,.2*p,wet,dk);thump(t,th,.13,.48*p);return .5;}},true);
+  // The run is won: the whole band. The rack, a run up the whole ladder, the organ chord held long, a C6/9 stab, bells, a ching; the music dips under it
+  def('runWon',{band(t){rack(t,3);S.duck(t,.22,3.6);
+    for(let k=0;k<=TOP;k++)bell(t+.15+k*.05,{f:pent(k),ratio:4,idx:.9,d:k===TOP?1.2:.3,g:.06+.004*k,dest:wet});
+    const tc=t+.75;organ(tc,[36,48,55,60,64,67,72],2.2,.18,wet);stab(tc,[60,64,69,74,79],.9,.07,wet,5000);
+    [84,88,91,96].forEach((m,k)=>bell(tc+.3+k*.12,{f:mtof(m),ratio:3.5,idx:1,d:1.6,g:.05,dest:wet}));
+    ching(tc+.85,1319,1760,.09);thump(tc,90,.35,.45);tone(tc,{type:'triangle',f:262,d:.4,g:.12,dest:wet});return 3.8;}});
+  // Run over: no fanfare. One low, soft electric-piano chord (Fmaj7 over a low F), dry. The music sinks with it (SND.band.fall)
+  extend('runOver',{dusk(t){S.duck(t,.3,2.4);[53,57,60,64].forEach((m,k)=>bell(t+k*.035,{f:mtof(m),ratio:1,idx:1.1,d:2.2,g:.065}));bell(t,{f:mtof(41),ratio:1,idx:1.4,d:2.4,g:.09});return 2.4;}});
+
+  // ---- the shop (the Pro shop counter) ----
+  // a piece lifted off the counter: a light tick, about a third of a pin
+  def('pickUp',{lift(t){const r=jit(.08);nz(t,{f:2600*r,q:2,d:.012,g:.06});tone(t,{type:'triangle',f:900*r,f2:1300*r,a:.002,d:.035,g:.045});return .05;}});
+  // Purchase: the piece set down on the rack (a wooden clack), the register key, then a coin on its rising fourth (B5 to E6) in a metal voice
+  extend('buy',{register(t){crack(t,.06,dry,.8*jit(.03));thump(t,150,.05,.18);tone(t,{type:'triangle',f:300,a:.001,d:.04,g:.06});
+    nz(t+.04,{f:2400,q:3,d:.01,g:.06});ching(t+.07,988,1319,.08);return .5;}});
+  // the coin alone, for paying while placing a power (a fit or a move)
+  def('coin',{ching(t){ching(t,988,1319,.07);return .42;}});
+  // A piece is sold: two to five coins into the till (more for a dearer piece), each a little apart in pitch, then the drawer's chunk. o.value: the sale
+  extend('sell',{coins(t,_,o){const n=Math.max(2,Math.min(5,1+Math.ceil((+o.value||2)/2)));
+    for(let k=0;k<n;k++)clink(t+k*.06,(2400+((k*613)%900))*jit(.1),.07,wet,.08);
+    const td=t+n*.06+.02;nz(td,{ft:'lowpass',f:600,d:.05,g:.25});thump(td,140,.07,.25);tone(td,{type:'triangle',f:280,d:.06,g:.08});return td-t+.15;}});
+  // Can't afford it: two short low notes falling a semitone, muffled. No buzzer
+  extend('deny',{flat(t){tone(t,{type:'square',f:330,d:.06,g:.07,lp:1200});tone(t+.075,{type:'square',f:311,hold:.02,d:.09,g:.07,lp:1200});return .2;}});
+  // Level up a pin: two notes converge on its bell (one from above, one from below), then a higher bell. The bell's step rises with the new
+  // level (level 2 G5, level 3 A5); level 3 adds a shimmer
+  def('levelUp',{converge(t,lv){lv=Math.max(2,lv|0);const d=lv+1,f=lad(d);
+    tone(t,{type:'triangle',f:f*1.5,f2:f,slide:.12,a:.005,hold:.07,d:.06,g:.06});tone(t,{type:'triangle',f:f/1.5,f2:f,slide:.12,a:.005,hold:.07,d:.06,g:.06});
+    bell(t+.13,{f,ratio:4,idx:1,d:.45,g:.11,dest:wet});bell(t+.26,{f:lad(d+2),ratio:3.5,idx:1,d:.5,g:.09,dest:wet});
+    if(lv>=3)for(let k=0;k<6;k++)bell(t+.3+k*.035,{f:pent(Math.min(15,d+5+k%3)),ratio:2.76,idx:.6,d:.15,g:.025,dest:wet});
+    return .8;}},true);
+  // Reroll: a wheel's ratchet, seven ticks slowing down, then a coin
+  def('reroll',{wheel(t){let tt=t,gap=.026;for(let k=0;k<7;k++){nz(tt,{f:2200,q:4,d:.01,g:.12-.008*k});tone(tt,{f:1050-30*k,a:.001,d:.012,g:.04});tt+=gap;gap*=1.15;}
+    clink(tt+.02,1319,.07,wet,.22);return tt+.25-t;}});
+  // Undo: the lift turned round, a short falling tick and swish
+  def('undo',{back(t){nz(t,{f:3000,f2:900,q:1.5,a:.01,d:.07,g:.07});tone(t,{type:'triangle',f:1500,f2:700,slide:.08,a:.002,d:.07,g:.05});return .09;}});
+  // Button tap: a very short dry click, a little apart in pitch each time, low
+  extend('tap',{click(t){const r=jit(.05);tone(t,{f:1250*r,f2:950*r,a:.001,d:.018,g:.06});nz(t,{ft:'highpass',f:3200*r,d:.006,g:.04});return .02;}});
+
+  // ---- levels and Sound off ----
+  // S.trim: a gain per event, so the picks (whose levels were never matched in the lab) sit in one mix: pins and the score card forward, the
+  // lane's texture and the shop's small sounds back (set from tools/sound-game-render.js's measurements; docs/design/sound/PICKS.md).
+  // An event's sound is built in one synchronous call, so its buses are swapped for trimmed ones while it is built.
+  S.trim={};const trimBus={};
+  function trimmed(k,fn){const tv=S.trim[k];if(!ac||tv==null||tv===1)return fn();let tb=trimBus[k];
+    if(!tb||tb.fx!==fxBus||tb.wet!==wet){const d=ac.createGain(),w=ac.createGain();d.connect(fxBus);w.connect(wet);tb=trimBus[k]={fx:fxBus,wet,d,w};}
+    tb.d.gain.value=tv;tb.w.gain.value=tv;const D=dry,W=wet;dry=tb.d;wet=tb.w;try{return fn();}finally{dry=D;wet=W;}}
+  // Sound off: every effect a no-op (the music has its own switch)
+  S.fxOff=false;
+  for(const k of Object.keys(S.variants)){const f=S[k];S[k]=function(a,o){if(S.fxOff)return LOOPED[k]?{stop(){},dur:0}:0;return trimmed(k,()=>f(a,o));};}
+  S.setFx=function(on){S.fxOff=!on;if(!on)S.cut();return !S.fxOff;};
+
+  // ---- the band: the lab's hall loop (12 bars at 92, swung: walking bass, keys, vibes, brushes), arranged by screen ----
+  // One piece that never restarts between screens (Balatro's way): each part has its own level, and a change of screen moves the levels in about
+  // 0.3 s. Lane: the whole combo. Shop (and the win card, the prize counter, Run complete): bass, keys and brushes, no vibes, quieter. Boss: a held
+  // organ in open fifths under the bass, drums and half the vibes; the keys nearly out. Against fatigue the vibes play every other pass, and
+  // every fourth pass the first eight bars are bass and drums alone. A pass is about 31 s; the cycle about two minutes.
+  // Sound round 2 (9 December): the song follows the level's look (SONGS, set by the game with setSong), changing at the next bar; and a boss
+  // game adds the drive: a kick on every beat, the bass in driving eighths, a snare on two and four, a stab every other bar, a riser into each
+  // fourth bar. Josh: boss music "a bit more intense".
+  const ROOT=[36,45,38,43,36,45,41,43,40,45,38,43],PARTS=['bass','keys','lead','drums','organ','drive'],
+    ARR={lane:{bass:1,keys:1,lead:1,drums:1,organ:0,drive:0},shop:{bass:.75,keys:.8,lead:0,drums:.4,organ:0,drive:0},boss:{bass:.9,keys:.25,lead:.5,drums:1,organ:.8,drive:1}};
+  M.loops.hall.roots=ROOT;
+  const SONGS={rec:'hall',night:'cool',computer:'chip',arrival:'orbit',beacon:'beacon',palm:'palm',sinkhole:'deep',lake:'bright'};
+  const BD=S.band={on:false,mode:'lane',arr:ARR,song:'hall',songs:SONGS};let bRun=null,bLP=null,bP=null,bTimer=null,bT0=0,bN=0,bQ=null,bSG=null;
+  const songL=k=>M.loops[k||BD.song]||M.loops.hall;
+  S.flavor=()=>songL().flavor||'vibes';
+  function drive(b,t,dest,L,q){const r=(L.roots||ROOT)[b%(L.roots||ROOT).length],lo=36+(r%12),B=q.B;
+    for(let k=0;k<4;k++)tone(t+k*B,{f:140,f2:48,slide:.08,a:.002,d:.16,g:k%2?.15:.2,dest});
+    for(let k=0;k<8;k++)tone(t+k*B/2,{type:'sawtooth',f:mtof(lo),a:.004,hold:B*.12,d:B*.3,g:k%2?.035:.05,lp:420,dest});
+    [1,3].forEach(k=>{nz(t+k*B,{f:1700,q:.8,a:.002,d:.14,g:.09,dest});nz(t+k*B,{ft:'highpass',f:4500,d:.08,g:.03,dest});});
+    if(b%2===0)stab(t,[lo+12,lo+19,lo+24],.3,.05,dest,2400);
+    if(b%4===3)nz(t+B*2,{f:700,f2:5000,q:1.2,a:B*1.8,d:.05,g:.035,dest});}
+  BD.barAt=function(n,t,P,mode,song){const L=songL(song),q=mq(L),b=n%L.bars,pass=Math.floor(n/L.bars),sparse=pass%4===3&&b<Math.min(8,L.bars-2),R=L.roots||ROOT;
+    L.bar(b,t,P.bass,{bass:true},q.B,q.pos);L.bar(b,t,P.drums,{drums:true},q.B,q.pos);
+    if(!sparse)L.bar(b,t,P.keys,{keys:true},q.B,q.pos);
+    if(!sparse&&pass%2===0)L.bar(b,t,P.lead,{lead:true},q.B,q.pos);
+    if((mode||BD.mode)==='boss'){const r=48+(R[b]%12);organ(t,[r,r+7,r+12],q.bar-.3,.05,P.organ);if(P.drive)drive(b,t,P.drive,L,q);}};
+  // the next level's song comes in at the next bar (no restart of the band, no gap)
+  BD.setSong=function(k){if(!M.loops[k]||k===BD.song)return;if(!BD.on||!bQ){BD.song=k;return;}const nt=bT0+bN*bQ.bar;BD.song=k;bQ=mq(songL());bT0=nt;bN=0;if(bSG)bSG.gain.setTargetAtTime(songL().gain||1,Math.max(ac.currentTime,nt-.05),.03);};
+  BD.start=function(mode){if(mode&&ARR[mode])BD.mode=mode;if(!ac||BD.on)return false;const L=songL(),q=mq(L),t0=ac.currentTime;BD.on=true;bQ=q;
+    bRun=ac.createGain();bSG=ac.createGain();bSG.gain.value=L.gain||1;bLP=ac.createBiquadFilter();bLP.type='lowpass';bLP.frequency.value=16000;bRun.connect(bSG);bSG.connect(bLP);bLP.connect(musBus);
+    bRun.gain.value=0;bRun.gain.setValueAtTime(.0001,t0);bRun.gain.exponentialRampToValueAtTime(1,t0+1.2);      // it comes in softly
+    bP={};for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[BD.mode][k];g.connect(bRun);bP[k]=g;}
+    bN=0;bT0=t0+.1;const P=bP;
+    const tick=()=>{if(!BD.on||bP!==P)return;if(bT0+bN*bQ.bar<ac.currentTime-.05){bN=0;bT0=ac.currentTime+.1;}   // the tab was asleep: from bar 1 again
+      while(bT0+bN*bQ.bar<ac.currentTime+.45){BD.barAt(bN,bT0+bN*bQ.bar,P);bN++;}};
+    tick();bTimer=setInterval(tick,120);return true;};
+  BD.setMode=function(m){if(!ARR[m]||m===BD.mode)return;BD.mode=m;if(!bP)return;const t=ac.currentTime;for(const k of PARTS)bP[k].gain.setTargetAtTime(ARR[m][k],t,.1);};
+  BD.stop=function(tc){if(!BD.on)return;BD.on=false;clearInterval(bTimer);const r=bRun,l=bLP,sg=bSG;bRun=bLP=bP=bSG=null;tc=tc||.08;fade(r.gain,ac.currentTime,tc);
+    setTimeout(()=>{try{r.disconnect();sg.disconnect();l.disconnect();}catch(e){}},tc*9000+300);};
+  // Run over: the music sinks. Balatro drops its music an octave and half the speed; a synthesized band can't bend the notes it has already
+  // queued, so here its top closes down to 250 Hz over 1.6 s as it fades out
+  BD.fall=function(){if(!BD.on)return;const t=ac.currentTime;bLP.frequency.setValueAtTime(bLP.frequency.value,t);bLP.frequency.exponentialRampToValueAtTime(250,t+1.6);BD.stop(.55);};
+  // for offline renders: bars of the band in one arrangement
+  BD.render=function(t,bars,mode,from,song){if(!ac)return;const L=songL(song),q=mq(L),P={},sg=ac.createGain();sg.gain.value=L.gain||1;sg.connect(musBus);for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[mode||'lane'][k];g.connect(sg);P[k]=g;}
+    for(let b=0;b<bars;b++)BD.barAt((from||0)+b,t+b*q.bar,P,mode||'lane',song);};
   return S;
 }
 const SND=makeSND();
 //SND-END
-
-// ---------------- the lab: a picker, one sound at a time ----------------
+// ---------------- the lab: a picker, one sound at a time, starting from the game's sounds ----------------
+// Refreshed 13 December 2026 (Josh: "Pls refresh sound lab based on the sounds in the game today"): the sound block above is the game's own
+// (labs/grown-pins/index.html, between //SND-START and //SND-END), with the game's picks, levels and band. Every event the game plays is here,
+// its sound in the game marked "in the game" and played first; the other candidates are the ones the block still has. Built by
+// tools/sound-lab/refresh.py: re-run it after the game's sounds change.
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// the game's picks, levels and trims (copied from labs/grown-pins/index.html by tools/sound-lab/refresh.py)
+SND.use({"release":"thud","roll":"away","impact":"cracks","gutter":"clunk","advance":"setter","breakThrough":"bell","ballReturn":"rumble","power":"clack","pin":"ladder","strike":"stab","win":"vibes","bossAppear":"rivals","bossBeaten":"chords","runOver":"dusk","buy":"register","sell":"coins","deny":"flat","place":"clamp","clawMove":"motor","clawGrab":"servo","clawShake":"rattle","prize":"bells","tap":"click","climb":true,"music":"hall"});
+SND.setVolume({master:.8,fx:1,music:.42});
+Object.assign(SND.trim,{release:.65,roll:.22,impact:1.8,gutter:.56,advance:.37,breakThrough:.8,ballReturn:.5,power:.7,pin:2.8,tick:1.9,mult:2.4,strike:.8,win:1.6,runOver:.6,
+  pickUp:2.7,buy:2,coin:2,place:.8,sell:1.6,deny:.85,levelUp:1.4,reroll:2,undo:2.5,tap:1.6,clawMove:.45,clawGrab:.8,clawShake:.7,bossAppear:.6});
 
-// Sequences: a sound heard inside a realistic moment. Each takes an SND and a start time and returns its length.
-const SEVEN=[2,1,4,2,8,1,16];   // seven pins of mixed values
+const GAMEPICK=Object.assign({},SND.pick);   // what the game plays, set just above by the game's own SND.use
+
+// Moments: a sound heard where the game plays it. Each takes an SND and a start time and returns its length.
 const TEN=[1,2,1,4,2,8,4,16,2,32],TEN_AT=[0,30,55,90,140,180,240,300,370,450];
+const card=(s,t,n,score,need)=>{for(let j=0;j<n;j++)s.tick(j,{at:t+j*.09});const ts=t+n*.09+.12;s.slam({at:ts,score,need});s.bar({at:ts+.55,down:score<0});return ts+.9-t;};
 const SEQ={
-  throwHit(s,t){s.release({at:t});s.roll(1.2,{at:t+.06});s.impact(1,{at:t+1.26});[2,1,4].forEach((v,k)=>s.pin(v,{n:k,at:t+1.28+k*.07}));return 2.4;},
+  throwHit(s,t){s.newBall();s.release({at:t});s.roll(1.2,{at:t+.06});s.impact(.85,{at:t+1.26});[2,1,4].forEach((v,k)=>s.pin(v,{n:k,at:t+1.28+k*.07}));return 2.4;},
   gutter(s,t){s.release({at:t});s.roll(1.0,{at:t+.06});s.gutter({at:t+1.08});return 2.1;},
-  cascade(s,t){s.impact(1,{at:t});s.cascade(SEVEN,400,{at:t+.03});return 1.6;},
-  advance(s,t){s.impact(1,{at:t});[2,4,1].forEach((v,k)=>s.pin(v,{n:k,at:t+.03+k*.08}));s.advance(6,{at:t+1.0});return 1.7;},
+  cascade(s,t){s.impact(.85,{at:t});[2,1,4,2,8,1,16].forEach((v,k)=>s.pin(v,{n:k,at:t+.03+k*.06}));return 1.6;},
+  power(s,t){s.release({at:t});s.roll(1.0,{at:t+.06});s.impact(.85,{at:t+1.06});s.pin(4,{n:0,at:t+1.08});s.power({at:t+1.2});s.pin(8,{n:1,at:t+1.32});s.pin(8,{n:2,at:t+1.4});return 2.3;},
+  advance(s,t){s.impact(.85,{at:t});[2,4,1].forEach((v,k)=>s.pin(v,{n:k,at:t+.03+k*.08}));s.advance(6,{at:t+1.0,near:true});return 1.8;},
   breach(s,t){s.advance(6,{at:t});s.breakThrough(4,{at:t+.32});return 1.2;},
   comeBack(s,t){s.ballReturn({at:t});s.release({at:t+1.6});s.roll(.8,{at:t+1.66});return 2.6;},
-  power(s,t){s.release({at:t});s.roll(1.0,{at:t+.06});s.impact(1,{at:t+1.06});s.pin(4,{n:0,at:t+1.08});s.power({at:t+1.2});s.pin(8,{n:1,at:t+1.32});s.pin(8,{n:2,at:t+1.4});return 2.3;},
-  // release, roll, impact, ten pins falling, then the strike (in the game the strike is known when the ball settles)
-  strike(s,t){s.release({at:t});s.roll(1.3,{at:t+.06});s.impact(1,{at:t+1.36});TEN.forEach((v,k)=>s.pin(v,{n:k,at:t+1.38+TEN_AT[k]/1000}));return 2.38+s.strike(3,{at:t+2.38});},
-  win(s,t){s.impact(1,{at:t});[4,2,8,16].forEach((v,k)=>s.pin(v,{n:k,at:t+.03+k*.09}));s.win({at:t+1.1});return 2.5;},
-  boss(s,t){s.tap({at:t});s.bossAppear({at:t+.2});return 2.4;},
-  bossBeaten(s,t){s.impact(1,{at:t});TEN.forEach((v,k)=>s.pin(v,{n:k,at:t+.03+TEN_AT[k]/1000}));const L=s.strike(2,{at:t+1.0});s.bossBeaten({at:t+1.0+L+.1});return 4.5;},
-  runOver(s,t){s.advance(6,{at:t});s.breakThrough(8,{at:t+.32});s.runOver({at:t+1.1});return 3;},
-  buy(s,t){s.tap({at:t});s.buy({at:t+.28});return 1;},
-  sell(s,t){s.tap({at:t});s.sell({at:t+.28});return 1;},
-  deny(s,t){s.tap({at:t});s.deny({at:t+.22});s.tap({at:t+.95});s.buy({at:t+1.2});return 2;},
-  place(s,t){s.tap({at:t});s.buy({at:t+.25});s.tap({at:t+1.0});s.place({at:t+1.25});return 2;},
-  taps(s,t){s.tap({at:t});s.tap({at:t+.3});s.tap({at:t+.75});s.buy({at:t+1.0});return 1.8;},
+  lastFrame(s,t){s.ballReturn({at:t});s.last({at:t+1.2});return 2.2;},
+  strike(s,t){s.newBall();s.release({at:t});s.roll(1.3,{at:t+.06});s.impact(.85,{at:t+1.36});TEN.forEach((v,k)=>s.pin(v,{n:k,at:t+1.38+TEN_AT[k]/1000}));return 2.38+s.strike(2,{at:t+2.38});},
+  card(s,t){s.impact(.85,{at:t});[2,1,4,8].forEach((v,k)=>s.pin(v,{n:k,at:t+.03+k*.08}));return .9+card(s,t+.9,4,15,40);},
+  bigCard(s,t){s.impact(.85,{at:t});TEN.forEach((v,k)=>s.pin(v,{n:k,at:t+.03+TEN_AT[k]/1000}));return 1.1+card(s,t+1.1,10,72,40);},
+  win(s,t){s.impact(.85,{at:t});[4,2,8,16].forEach((v,k)=>s.pin(v,{n:k,at:t+.03+k*.09}));const L=card(s,t+.8,4,30,20);s.win({at:t+.8+L,over:1.5});return .8+L+1.8;},
+  boss(s,t){s.tap({at:t});s.bossAppear({at:t+.2});return 2.6;},
+  bossBeaten(s,t){s.impact(.85,{at:t});TEN.forEach((v,k)=>s.pin(v,{n:k,at:t+.03+TEN_AT[k]/1000}));const L=s.strike(2,{at:t+1.0});s.bossBeaten({at:t+1.0+L+.1});return 4.5;},
+  runWon(s,t){s.impact(.85,{at:t});TEN.forEach((v,k)=>s.pin(v,{n:k,at:t+.03+TEN_AT[k]/1000}));s.runWon({at:t+1.0});return 4.9;},
+  runOver(s,t){s.advance(6,{at:t});s.breakThrough(8,{at:t+.32});s.runOver({at:t+1.1});return 3.6;},
+  taps(s,t){s.tap({at:t});s.tap({at:t+.3});s.tap({at:t+.75});return 1;},
+  buy(s,t){s.pickUp({at:t});s.buy({at:t+.45});return 1.1;},
+  pair(s,t){s.pickUp({at:t});s.place({at:t+.45});s.coin({at:t+.57});return 1.3;},
+  level(s,t){s.pickUp({at:t});s.levelUp(2,{at:t+.45});s.pickUp({at:t+1.5});s.levelUp(3,{at:t+1.95});return 2.9;},
+  sell(s,t){s.tap({at:t});s.sell({at:t+.28,value:6});return 1;},
+  deny(s,t){s.pickUp({at:t});s.deny({at:t+.4});s.pickUp({at:t+1.1});s.buy({at:t+1.5});return 2.2;},
+  reroll(s,t){s.reroll({at:t});s.reroll({at:t+.9});return 1.6;},
+  undo(s,t){s.pickUp({at:t});s.buy({at:t+.45});s.undo({at:t+1.3});return 1.6;},
   claw(s,t){s.clawMove(.9,{at:t});s.clawMove(.5,{at:t+1.0});s.clawGrab({at:t+1.55});s.clawMove(1.0,{at:t+2.0});s.prize({at:t+3.1});return 5;},
-  shake(s,t){s.tap({at:t});s.clawShake({at:t+.2});s.clawMove(.8,{at:t+1.2});s.clawGrab({at:t+2.05});return 2.6;},
-  // "Play a whole ball with my picks" and "Play a whole shop and claw turn with my picks"
-  ball(s,t){s.ballReturn({at:t});const L=SEQ.strike(s,t+1.5);s.win({at:t+1.5+L+.2});return 1.5+L+1.6;},
-  shop(s,t){s.tap({at:t});s.deny({at:t+.2});s.tap({at:t+.9});s.buy({at:t+1.1});s.tap({at:t+1.9});s.place({at:t+2.1});s.tap({at:t+2.9});s.sell({at:t+3.1});
-    s.tap({at:t+3.8});s.clawShake({at:t+4.0});return 5.0+SEQ.claw(s,t+5.0);}
+  shake(s,t){s.clawShake({at:t});s.clawMove(.8,{at:t+1.0});s.clawGrab({at:t+1.85});return 2.4;},
+  // "Play a whole ball" and "Play a whole shop and claw turn", with the picks
+  ball(s,t){s.ballReturn({at:t});const L=SEQ.strike(s,t+1.5),L2=card(s,t+1.5+L+.1,10,90,60);s.win({at:t+1.5+L+.1+L2,over:1.5});return 1.5+L+L2+2;},
+  shop(s,t){let x=t;for(const k of ['buy','deny','pair','level','reroll','undo','sell'])x+=SEQ[k](s,x)+.2;return x-t+SEQ.claw(s,x);}
 };
 function wholeBall(s){s=s||SND;return SEQ.strike(s,s.now()+.05);}   // used by tools/sound-test.js
 
-// The events. c: candidates, variant name -> what it sounds like. ctx: the moment it is heard in. fam: a family, played as a ladder.
-const GROUPS=['Lane','Scoring','Shop and claw'];
+// The events, in the order a run meets them. c: candidates, variant -> what it sounds like (the game's is put first and marked).
+// ctx: the moment it is heard in. fam: a family, played as a ladder; arg(step) is what the game passes for that step.
+const GROUPS=['Lane','Score','Games','Shop','Claw'];
 const EVENTS=[
  {id:'release',g:0,name:'Ball lands on the lane',c:{thud:'Lane thud',whoosh:'Launch whoosh',mallet:'Low mallet note'},ctx:['In a throw','throwHit']},
  {id:'roll',g:0,name:'Ball rolls down the lane',c:{build:'Rumble that builds',away:'Rumble that fades',riser:'Rising synth tone',boards:'Ticking over the boards'},ctx:['In a throw','throwHit']},
- {id:'impact',g:0,name:'Ball hits the pins',c:{crack:'Wooden crack',punch:'Arcade punch',drum:'Kettle drum and rim'},ctx:['In a throw','throwHit']},
+ {id:'impact',g:0,name:'Ball hits the pins',c:{cracks:'Wood crack, three ways',crack:'Wooden crack',punch:'Arcade punch',drum:'Kettle drum and rim'},ctx:['In a throw','throwHit']},
+ {id:'pin',g:0,name:'A pin falls',c:{ladder:'Climbing mallet',wood:'Wood and chime',arcade:'Arcade blips',till:'Till bells',pins:'Bare pins, no notes'},ctx:['In a seven-pin cascade','cascade'],
+   fam:{steps:[1,2,4,8,16,32],label:v=>'+'+v,gap:.28,head:'By worth'}},
  {id:'gutter',g:0,name:'Gutter ball',c:{clunk:'Hollow clunk',blips:'Two falling blips',mallet:'Two low mallet notes'},ctx:['After a roll','gutter']},
- {id:'advance',g:0,name:'Standing pins advance',c:{shuffle:'Pinsetter shuffle',synth:'Two quick blips',mallet:'Mallet step up'},ctx:['After three pins fall','advance']},
- {id:'breakThrough',g:0,name:'A pin breaks through',c:{thud:'Low thud and buzz',alarm:'Alarm blips',bell:'Cracked bell'},ctx:['As the pins advance','breach'],
+ {id:'power',g:0,name:'A pin’s rule fires',c:{clack:'Relay clack',zap:'Spark zap',chime:'Struck chime'},ctx:['Among falling pins','power']},
+ {id:'advance',g:0,name:'Standing pins advance',c:{setter:'Shuffle, a tick near the line',shuffle:'Pinsetter shuffle',synth:'Two quick blips',mallet:'Mallet step up'},ctx:['After three pins fall','advance']},
+ {id:'breakThrough',g:0,name:'A pin crosses the red line',c:{bell:'Cracked bell',thud:'Low thud and buzz',alarm:'Alarm blips'},ctx:['As the pins advance','breach'],
    fam:{steps:[1,2,4,8,16,32],label:v=>'−'+v,gap:.3,head:'By cost'}},
  {id:'ballReturn',g:0,name:'Ball comes back',c:{rumble:'Rumble and knock',synth:'Synth sweep and ping',bells:'Three bells and a mallet'},ctx:['Before the next throw','comeBack']},
- {id:'power',g:0,name:'A power fires',c:{zap:'Spark zap',chime:'Struck chime',clack:'Relay clack'},ctx:['Among falling pins','power']},
- {id:'pin',g:1,name:'A pin falls',c:{wood:'Wood and chime',arcade:'Arcade blips',till:'Till bells',pins:'Bare pins, no notes'},ctx:['In a seven-pin cascade','cascade'],
-   fam:{steps:[1,2,4,8,16,32],label:v=>'+'+v,gap:.28,head:'By value'},climb:true},
- {id:'strike',g:1,name:'Strike',c:{crash:'Crash and chord',arcade:'Arcade jackpot',rattle:'Crash and pinsetter',peal:'Crash and bell peal'},ctx:['After the roll and the hit','strike'],
-   fam:{steps:[2,3,4,6],label:v=>'×'+v,gap:.3,head:'By multiplier'}},
- {id:'win',g:1,name:'Target reached',c:{bells:'Rising bells and chord',arcade:'Arcade fanfare',alley:'Pins and counter bell'},ctx:['After the last pins','win']},
- {id:'bossAppear',g:1,name:'Boss appears',c:{grind:'Low hit and grind',siren:'Arcade warning',toll:'Tolling bell'},ctx:['After a tap','boss']},
- {id:'bossBeaten',g:1,name:'Boss beaten',c:{chords:'Crash and three chords',arcade:'Arcade victory run',peal:'Bells in turn, then all'},ctx:['After the winning strike','bossBeaten']},
- {id:'runOver',g:1,name:'Run over',c:{lights:'Four falling notes',powerdown:'Arcade power-down',breakers:'Breakers off, hum dies'},ctx:['After a break-through','runOver']},
- {id:'buy',g:2,name:'Purchase',c:{till:'Till drawer and bell',coin:'Coin blip',mallet:'Mallet chord',slot:'Coin in the slot'},ctx:['After a tap','buy']},
- {id:'sell',g:2,name:'A piece is sold',c:{till:'Drawer and coins',coin:'Falling coin blip',mallet:'Mallet notes down'},ctx:['After a tap','sell']},
- {id:'deny',g:2,name:'Can’t afford it',c:{buzz:'Two low buzzes',knock:'Knock on the counter',mallet:'One damped note'},ctx:['Then a purchase','deny']},
- {id:'place',g:2,name:'Power placed on a pin',c:{snap:'Snap, rise and bell',arcade:'Arcade power-up',clamp:'Ratchet and clamp'},ctx:['After a purchase','place']},
- {id:'clawMove',g:2,name:'Claw moving',c:{motor:'Geared motor',blips:'Stepping blips',pulse:'Two soft notes in turn'},ctx:['In a claw turn','claw']},
- {id:'clawGrab',g:2,name:'Claw grabs',c:{servo:'Servo and two clicks',pinch:'Arcade pinch',clang:'Metal jaws ring'},ctx:['In a claw turn','claw']},
- {id:'clawShake',g:2,name:'Shake',c:{rattle:'Prizes rattle',jiggle:'Arcade jiggle',bells:'Bell-tree shake'},ctx:['Then the claw goes','shake']},
- {id:'prize',g:2,name:'Prize drops into the tray',c:{bells:'Bell trill and coins',arcade:'Rising payout run',coins:'Thunk and coin pour'},ctx:['In a claw turn','claw']},
- {id:'tap',g:2,name:'Button tap',c:{tick:'Soft tick',knock:'Wood knock',bell:'Small bell'},ctx:['Three taps, then a purchase','taps']}
+ {id:'last',g:0,name:'Last frame',c:{bell:'Crossing bell, four strokes'},ctx:['As the ball comes back','lastFrame']},
+ {id:'strike',g:1,name:'Strike',c:{stab:'Rack crash, rising stabs',crash:'Crash and chord',arcade:'Arcade jackpot',rattle:'Crash and pinsetter',peal:'Crash and bell peal'},ctx:['After the roll and the hit','strike']},
+ {id:'tick',g:1,name:'Points count up',c:{chip:'Small chips up the ladder'},ctx:['After four pins','card'],
+   fam:{steps:[0,1,2,3,4,5,6,7,8,9],label:v=>String(v+1),gap:.06,head:'Pin by pin'}},
+ {id:'slam',g:1,name:'The ball’s total lands',c:{land:'Thump, more for a bigger ball'},ctx:['After a ten-pin ball','bigCard'],
+   fam:{steps:[-1,.1,.3,1,2,5],label:v=>v<0?'lost':v<1?Math.round(v*100)+'%':'×'+v,gap:.5,head:'Against what the game needed',arg:v=>({score:Math.round(v*40),need:40})}},
+ {id:'bar',g:1,name:'Score bar fills',c:{chunk:'Register ka-chunk'},ctx:['After four pins','card'],
+   fam:{steps:[1,-1],label:v=>v>0?'up':'down',gap:.4,arg:v=>({down:v<0})}},
+ {id:'win',g:2,name:'Target reached',c:{vibes:'Four notes up, organ chord',bells:'Rising bells and chord',arcade:'Arcade fanfare',alley:'Pins and counter bell'},ctx:['After the last ball','win'],
+   fam:{steps:[1,2],label:v=>v<2?'just made':'twice the target',gap:.6,arg:v=>({over:v})}},
+ {id:'bossAppear',g:2,name:'Boss appears',c:{rivals:'Snare roll and two brass hits',lights:'Arena lights, bank by bank',grind:'Low hit and grind',siren:'Arcade warning',toll:'Tolling bell'},ctx:['After a tap','boss']},
+ {id:'bossBeaten',g:2,name:'Boss beaten',c:{chords:'Crash and three chords',arcade:'Arcade victory run',peal:'Bells in turn, then all'},ctx:['After the winning strike','bossBeaten']},
+ {id:'runWon',g:2,name:'Run won',c:{band:'The whole band'},ctx:['After the last pins','runWon']},
+ {id:'runOver',g:2,name:'Run over',c:{dusk:'One soft low chord',lights:'Four falling notes',powerdown:'Arcade power-down',breakers:'Breakers off, hum dies'},ctx:['After a crossing','runOver']},
+ {id:'tap',g:3,name:'Button tap',c:{click:'Short dry click',tick:'Soft tick',knock:'Wood knock',bell:'Small bell'},ctx:['Three taps','taps']},
+ {id:'pickUp',g:3,name:'Lift a piece',c:{lift:'Light lift tick'},ctx:['Then it is bought','buy']},
+ {id:'buy',g:3,name:'Purchase',c:{register:'Clack, register key, coin',till:'Till drawer and bell',coin:'Coin blip',mallet:'Mallet chord',slot:'Coin in the slot'},ctx:['After a lift','buy']},
+ {id:'place',g:3,name:'Two pins paired',c:{clamp:'Ratchet and clamp',snap:'Snap, rise and bell',arcade:'Arcade power-up'},ctx:['After a lift, with the coin','pair']},
+ {id:'coin',g:3,name:'Coin as a pair is paid',c:{ching:'Coin, two notes'},ctx:['After a lift and the pair','pair']},
+ {id:'levelUp',g:3,name:'A pin levels up',c:{converge:'Two notes meet on a bell'},ctx:['Level 2, then level 3','level'],
+   fam:{steps:[2,3],label:v=>'L'+v,gap:.4}},
+ {id:'sell',g:3,name:'A pin is sold',c:{coins:'Coins in the till, drawer',till:'Drawer and coins',coin:'Falling coin blip',mallet:'Mallet notes down'},ctx:['After a tap','sell'],
+   fam:{steps:[2,6,10],label:v=>'$'+v,gap:.4,arg:v=>({value:v})}},
+ {id:'deny',g:3,name:'Can’t afford it',c:{flat:'Two low muffled notes',buzz:'Two low buzzes',knock:'Knock on the counter',mallet:'One damped note'},ctx:['Then a purchase','deny']},
+ {id:'reroll',g:3,name:'Reroll',c:{wheel:'Ratchet wheel and coin'},ctx:['Twice','reroll']},
+ {id:'undo',g:3,name:'Undo',c:{back:'Quick sweep back'},ctx:['After a purchase','undo']},
+ {id:'clawMove',g:4,name:'Claw moving',c:{motor:'Geared motor',blips:'Stepping blips',pulse:'Two soft notes in turn'},ctx:['In a claw turn','claw']},
+ {id:'clawGrab',g:4,name:'Claw grabs',c:{servo:'Servo and two clicks',pinch:'Arcade pinch',clang:'Metal jaws ring'},ctx:['In a claw turn','claw']},
+ {id:'clawShake',g:4,name:'Reshuffle',c:{rattle:'Prizes rattle',jiggle:'Arcade jiggle',bells:'Bell-tree shake'},ctx:['Then the claw goes','shake']},
+ {id:'prize',g:4,name:'Prize drops into the tray',c:{bells:'Bell trill and coins',arcade:'Rising payout run',coins:'Thunk and coin pour'},ctx:['In a claw turn','claw']}
 ];
+// the game's candidate first; any candidate the block doesn't have is dropped, any it has and the list doesn't name is added by its key
+for(const e of EVENTS){const g=GAMEPICK[e.id],have=SND.variants[e.id]||[],c={};e.game=g;if(have.includes(g))c[g]=e.c[g]||g;for(const k of Object.keys(e.c))if(have.includes(k))c[k]=e.c[k];for(const k of have)if(!c[k])c[k]=k;e.c=c;}
 const EV={};EVENTS.forEach((e,i)=>{e.i=i;EV[e.id]=e;});
-const MUSIC={hall:'Walking bass and vibes',cool:'Sparse and cool',bright:'Upbeat shuffle'};
-const PARTS={bass:'Bass',keys:'Keys',lead:'Lead',drums:'Drums'};
+// music: one song per level look, in the arrangement for the lane, the shop (and the cards around it) or a boss game
+const LOOKS={rec:['The Rec Room','Walking bass and vibes, swung, 92'],night:['After Close','Sparse and cool: long bass, electric piano, 76'],computer:['The Computer','Square arpeggio and a short tune, 104'],
+  arrival:['Arrival','Bells turning high, a slow pad, 80'],beacon:['The Weather Beacon','Rolling arpeggio, a horn, a blinking bell, 100'],palm:['The Palm House','Bossa: electric piano, vibraphone, rim, 96'],
+  sinkhole:['The Sinkhole','Low held bass, slow drips, a heartbeat, 84'],lake:['The Lake Goes Out','Upbeat shuffle: organ stabs, mallet riff, 112']};
+const MODES={lane:'Lane',shop:'Shop',boss:'Boss game'};
 const WHY=['too harsh','too soft','too long','too cute','too plain','not bowling','other'];
-const ARG={roll:1.4,impact:1,advance:6,breakThrough:4,pin:8,strike:2,clawMove:1.0};   // what a single audition plays
+const ARG={roll:1.4,impact:.85,advance:6,breakThrough:4,pin:8,strike:2,clawMove:1.0,tick:3,levelUp:2};   // what a single audition plays
 
-// ---- what he has chosen. One key of its own; nothing here touches the game's keys ----
-// picks[event] = {c:'variant'} | {none:'reason'} (none of these) | {off:1} (no sound here). music is the same shape.
-let ST=Object.assign({picks:{},climb:true,music:null,parts:{},at:0,view:'pick',page:0},LS.get('soundlab-picker',{}));
-let HIST=LS.get('soundlab-history',[]);
-Object.assign(SND.vol,LS.get('soundlab-levels',{}));
-Object.assign(SND.music.parts,ST.parts||{});
-let aud={},why=null,timer=null;     // aud: the candidate last played on each screen; why: which reasons panel is open
-function save(){ST.parts=SND.music.parts;LS.set('soundlab-picker',ST);LS.set('soundlab-levels',SND.vol);LS.set('soundlab-history',HIST.slice(-300));}
-// the picks in the shape SND.use() takes: {event:'variant' or 'off', climb, music}
-function usable(){const u={};for(const e of EVENTS){const p=ST.picks[e.id];if(p&&p.off)u[e.id]='off';else if(p&&p.c)u[e.id]=p.c;}
-  u.climb=!!ST.climb;if(ST.music&&ST.music.off)u.music='off';else if(ST.music&&ST.music.c)u.music=ST.music.c;return u;}
+// ---- what he has chosen (its own keys, from 13 December; nothing here touches the game's) ----
+// picks[event] = {c:'variant'} | {none:'reason'} | {off:1}; songs[look] = {keep:1} | {none:'reason'} | {off:1}
+let ST=Object.assign({picks:{},songs:{},climb:true,at:0,view:'pick',page:0,song:'rec',mode:'lane'},LS.get('soundlab2-picker',{}));
+let HIST=LS.get('soundlab2-history',[]);
+Object.assign(SND.vol,LS.get('soundlab2-levels',{}));
+let aud={},why=null,timer=null;
+function save(){LS.set('soundlab2-picker',ST);LS.set('soundlab2-levels',SND.vol);LS.set('soundlab2-history',HIST.slice(-300));}
+function usable(){const u=Object.assign({},GAMEPICK);for(const e of EVENTS){const p=ST.picks[e.id];if(p&&p.off)u[e.id]='off';else if(p&&p.c)u[e.id]=p.c;}u.climb=!!ST.climb;return u;}
 function apply(){SND.use(usable());}
-const state=p=>!p?'todo':p.off?'off':p.c?'picked':'none';
-function label(p,names,silent){const s=state(p);return s==='todo'?'not chosen':s==='off'?silent:s==='picked'?names[p.c]:'none of these'+(p.none?' ('+p.none+')':'');}
-function counts(){let chosen=0,none=0;for(const e of EVENTS){const s=state(ST.picks[e.id]);if(s==='picked'||s==='off')chosen++;else if(s==='none')none++;}return {chosen,none,todo:EVENTS.length-chosen-none};}
+const state=(p,e)=>!p?'todo':p.off?'off':p.c?(e&&p.c===e.game?'kept':'picked'):'none';
+function label(e){const p=ST.picks[e.id],s=state(p,e);
+  return s==='todo'?'as in the game ('+e.c[e.game]+')':s==='kept'?'keep, as in the game ('+e.c[e.game]+')':s==='picked'?'change to '+e.c[p.c]:s==='off'?'no sound':'none of these'+(p.none?' ('+p.none+')':'');}
+function songLabel(k){const p=ST.songs[k];return !p?'not heard yet':p.keep?'keep':p.off?'no music':'none of these'+(p.none?' ('+p.none+')':'');}
+function counts(){let chosen=0,none=0;for(const e of EVENTS){const s=state(ST.picks[e.id],e);if(s==='picked'||s==='kept'||s==='off')chosen++;else if(s==='none')none++;}return {chosen,none,todo:EVENTS.length-chosen-none};}
 function note(s){HIST.push({t:new Date().toTimeString().slice(0,8),s});}
 function hint(s){$('hint').textContent=s;clearTimeout(timer);timer=setTimeout(()=>{$('hint').textContent='Phone silent switch off, volume up.';},2500);}
 
 // ---- playing ----
-function fire(id,v,arg,at){const o={variant:v,at};return ARG[id]!=null?SND[id](arg==null?ARG[id]:arg,o):SND[id](o);}
-function fresh(){SND.unlock();SND.cut();return SND.now()+.04;}
-// one candidate: a family plays its whole ladder in order, anything else plays once
-function audition(e,v){let t=fresh();if(e.fam)for(const st of e.fam.steps){const L=fire(e.id,v,st,t);t+=(L||.3)+e.fam.gap;}else fire(e.id,v,null,t);}
-// the candidate inside a moment; every other event in the moment plays his pick for it
-function inContext(e,v){const t=fresh(),keep=SND.pick[e.id];SND.pick[e.id]=v;SEQ[e.ctx[1]](SND,t);SND.pick[e.id]=keep;}
+function fire(e,v,step,at){const o={variant:v,at};let a=step;if(e.fam&&e.fam.arg&&step!=null){Object.assign(o,e.fam.arg(step));a=undefined;}
+  if(a==null&&ARG[e.id]!=null&&!(e.fam&&e.fam.arg))a=ARG[e.id];return a!=null?SND[e.id](a,o):SND[e.id](o);}
+function fresh(){SND.unlock();SND.cut();SND.newBall();return SND.now()+.04;}
+function audition(e,v){let t=fresh();if(e.fam)for(const st of e.fam.steps){const L=fire(e,v,st,t);t+=(L||.3)+e.fam.gap;}else fire(e,v,null,t);}
+function inContext(e,v){const t=fresh(),keep=SND.pick[e.id];apply();SND.pick[e.id]=v;SEQ[e.ctx[1]](SND,t);SND.pick[e.id]=keep;}
 function sequence(name){const t=fresh();apply();return SEQ[name](SND,t);}
-const current=e=>aud[e.id]||(ST.picks[e.id]&&ST.picks[e.id].c)||Object.keys(e.c)[0];
+const current=e=>aud[e.id]||(ST.picks[e.id]&&ST.picks[e.id].c)||e.game;
+const BD=SND.band;
+function playSong(k,m){SND.unlock();if(!SND.ctx)return;if(BD.on)BD.stop(.05);BD.song=SND.band.songs[k]||'hall';BD.mode=m||ST.mode;setTimeout(()=>{BD.start(m||ST.mode);paint();},BD.on?0:60);}
 
 // ---- screens ----
 const VIEWS=[['pick','Pick'],['all','All sounds'],['music','Music'],['log','Log']];
 function navBar(){$('tabs').innerHTML=VIEWS.map(([id,n])=>`<button role="tab" data-view="${id}" aria-selected="${ST.view===id}">${n}</button>`).join('');}
-const noRow=(p,silent)=>`<div class="row"><button class="no" data-none aria-pressed="${state(p)==='none'}">${state(p)==='none'&&p.none?'None of these: '+esc(p.none):'None of these'}</button><button data-off aria-pressed="${state(p)==='off'}">${silent}</button></div>`;
+const noRow=(p,silent,a,b)=>`<div class="row"><button class="no" data-${a||'none'} aria-pressed="${!!(p&&'none' in p)}">${p&&p.none?'None of these: '+esc(p.none):'None of these'}</button><button data-${b||'off'} aria-pressed="${!!(p&&p.off)}">${silent}</button></div>`;
 const whyPanel=()=>`<div id="why">${WHY.map(w=>`<button data-why="${w}">${w}</button>`).join('')}<button class="back" data-why="">no reason</button></div>`;
-function viewPick(){const e=EVENTS[ST.at],p=ST.picks[e.id],cur=current(e);
+function viewPick(){const e=EVENTS[ST.at],p=ST.picks[e.id];
   return `<div class="pos"><span>${GROUPS[e.g]}</span><b>${e.i+1} of ${EVENTS.length}</b></div><h2>${esc(e.name)}</h2>
-   <div class="cands">${Object.keys(e.c).map(k=>`<button class="cand" data-c="${k}" aria-pressed="${!!(p&&p.c===k)}"><i></i>${esc(e.c[k])}</button>`).join('')}</div>
+   <div class="cands">${Object.keys(e.c).map(k=>`<button class="cand" data-c="${k}" aria-pressed="${!!(p&&p.c===k)}"><i></i><span>${esc(e.c[k])}</span>${k===e.game?'<em>in the game</em>':''}</button>`).join('')}</div>
    ${why?whyPanel():`${e.fam?`<div class="row steps">${e.fam.steps.map(s=>`<button data-step="${s}">${e.fam.label(s)}</button>`).join('')}</div>`:''}
-   <div class="row"><button class="play" data-ctx>${esc(e.ctx[0])}</button>${e.climb?`<button class="tog" data-climb aria-pressed="${!!ST.climb}">Climb with each pin</button>`:''}</div>
+   <div class="row"><button class="play" data-ctx>${esc(e.ctx[0])}</button>${e.id==='pin'&&e.game!=='ladder'?`<button class="tog" data-climb aria-pressed="${!!ST.climb}">Climb with each pin</button>`:''}</div>
    ${noRow(p,'No sound here')}
    <div class="row go"><button data-go="-1"${ST.at===0?' disabled':''}>&lsaquo; Previous</button><button data-go="1"${ST.at===EVENTS.length-1?' disabled':''}>Next &rsaquo;</button></div>`}`;}
 function viewAll(){const c=counts(),g=ST.page||0;
   return `<div class="pos"><span>${c.chosen} of ${EVENTS.length} decided</span><b>${c.none?c.none+' none of these · ':''}${c.todo} to go</b></div>
    <div class="seg">${GROUPS.map((n,i)=>`<button data-page="${i}" aria-pressed="${g===i}">${n}</button>`).join('')}</div>
-   <div class="list">${EVENTS.filter(e=>e.g===g).map(e=>{const p=ST.picks[e.id];return `<button class="ov ${state(p)}" data-jump="${e.i}"><span>${esc(e.name)}</span><span>${esc(label(p,e.c,'no sound'))}</span></button>`;}).join('')}</div>
-   <div class="row"><button class="play" data-seq="ball">Play a whole ball with my picks</button><button class="play" data-seq="shop">Play a whole shop and claw turn with my picks</button></div>`;}
-function viewMusic(){const p=ST.music,L=SND.music.loop(SND.music.on?null:(p&&p.c)||'hall')||SND.music.loops.hall;
-  return `<div class="pos"><span>Music · early evening level</span><b>${SND.music.on?esc(MUSIC[SND.music.pick]):'stopped'}</b></div>
-   <div class="cands">${Object.keys(MUSIC).map(k=>`<button class="cand" data-m="${k}" aria-pressed="${!!(p&&p.c===k)}"><i></i>${MUSIC[k]}</button>`).join('')}</div>
-   <div class="bars" id="bars">${'<i></i>'.repeat(L.bars)}</div>
-   ${why?whyPanel():`<div class="row">${Object.keys(PARTS).map(k=>`<button class="tog" data-part="${k}" aria-pressed="${!!SND.music.parts[k]}">${PARTS[k]}</button>`).join('')}</div>
-   <div class="row"><button data-stop>Stop music</button><button class="play" data-seq="ball">Play a ball over it</button></div>
-   ${noRow(p,'No music')}`}`;}
-function viewLog(){return `<pre id="logBox">${esc(summary().filter((l,i)=>i>0&&!/^(LANE|SCORING|SHOP AND CLAW|MUSIC|SND\.use)/.test(l)).join('\n'))}</pre><div class="row"><button class="play" data-copy>Copy</button><button data-clear>Clear picks and history</button></div>`;}
+   <div class="list">${EVENTS.filter(e=>e.g===g).map(e=>{const p=ST.picks[e.id],s=state(p,e);return `<button class="ov ${s}" data-jump="${e.i}"><span>${esc(e.name)}</span><span>${s==='todo'?'as in the game':s==='kept'?'keep':esc(s==='picked'?e.c[p.c]:s==='off'?'no sound':'none of these')}</span></button>`;}).join('')}</div>
+   <div class="row"><button class="play" data-seq="ball">Play a whole ball with my picks</button><button class="play" data-seq="shop">Play a whole shop and claw turn</button></div>`;}
+function viewMusic(){const k=ST.song,p=ST.songs[k];
+  return `<div class="pos"><span>Music · a song per level look</span><b>${BD.on?esc(LOOKS[Object.keys(LOOKS).find(s=>SND.band.songs[s]===BD.song)||k][0])+' · '+MODES[BD.mode]:'stopped'}</b></div>
+   <div class="cands two">${Object.keys(LOOKS).map(s=>`<button class="cand" data-song="${s}" aria-pressed="${s===k}"><i></i><span>${esc(LOOKS[s][0])}</span>${ST.songs[s]?`<em>${ST.songs[s].keep?'keep':ST.songs[s].off?'off':'no'}</em>`:''}</button>`).join('')}</div>
+   <p class="sub">${esc(LOOKS[k][1])}</p>
+   ${why?whyPanel():`<div class="seg">${Object.keys(MODES).map(m=>`<button data-mode="${m}" aria-pressed="${ST.mode===m}">${MODES[m]}</button>`).join('')}</div>
+   <div class="row"><button class="tog" data-keep aria-pressed="${!!(p&&p.keep)}">Keep this song</button><button data-stop>Stop music</button><button class="play" data-seq="ball">Play a ball over it</button></div>
+   ${noRow(p,'No music here','snone','soff')}`}`;}
+// the box shows only what he decided, grouped (every line is in the Copy)
+function viewLog(){const c=counts(),by={keep:[],picked:[],off:[],none:[]};
+  for(const e of EVENTS){const p=ST.picks[e.id],s=state(p,e);if(s==='kept')by.keep.push(e.name);else if(s==='picked')by.picked.push(e.name+' → '+e.c[p.c]);else if(s==='off')by.off.push(e.name);else if(s==='none')by.none.push(e.name+(p.none?' ('+p.none+')':''));}
+  const sg={keep:[],none:[],off:[]};for(const k of Object.keys(LOOKS)){const p=ST.songs[k];if(!p)continue;(p.keep?sg.keep:p.off?sg.off:sg.none).push(LOOKS[k][0]+(p.none?' ('+p.none+')':''));}
+  const L=[c.chosen+' of '+EVENTS.length+' decided, '+c.none+' none of these; the rest stay as in the game.'];
+  if(by.keep.length)L.push('Keep: '+by.keep.join(', ')+'.');if(by.picked.length)L.push('Change: '+by.picked.join('; ')+'.');if(by.off.length)L.push('No sound: '+by.off.join(', ')+'.');if(by.none.length)L.push('None of these: '+by.none.join(', ')+'.');
+  if(sg.keep.length||sg.none.length||sg.off.length)L.push('Music: '+[sg.keep.length?'keep '+sg.keep.join(', '):'',sg.none.length?'none of these '+sg.none.join(', '):'',sg.off.length?'no music '+sg.off.join(', '):''].filter(Boolean).join('; ')+'.');
+  return `<pre id="logBox">${esc(L.join('\n\n'))}</pre><div class="row"><button class="play" data-copy>Copy</button><button data-clear>Clear picks and history</button></div>`;}
 function paint(){navBar();$('main').innerHTML=({pick:viewPick,all:viewAll,music:viewMusic,log:viewLog})[ST.view]();
   $('mute').setAttribute('aria-pressed',SND.muted);$('mute').textContent=SND.muted?'Muted':'Mute';save();}
 
-// ---- the log: the summary first (one line per event, then the music), the tap-by-tap history after ----
-function summary(){const c=counts(),out=['Temperance Lanes sound picks, '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',c.chosen+' of '+EVENTS.length+' decided, '+c.none+' none of these, '+c.todo+' not chosen'];
-  GROUPS.forEach((gn,g)=>{out.push(gn.toUpperCase());for(const e of EVENTS)if(e.g===g){const p=ST.picks[e.id];out.push(e.name+': '+label(p,e.c,'no sound')+(e.climb&&p&&p.c?(ST.climb?', climbing with each pin':', no climb'):''));}});
-  const off=Object.keys(PARTS).filter(k=>!SND.music.parts[k]).map(k=>PARTS[k].toLowerCase());
-  out.push('MUSIC','Early evening level: '+label(ST.music,MUSIC,'no music')+(off.length?' (parts off: '+off.join(', ')+')':''));
+// ---- the log: the summary first (one line per event, then each song), the tap-by-tap history after ----
+function summary(){const c=counts(),out=['Temperance Lanes sound picks (Sound Lab, refreshed from the game 13 December), '+new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',c.chosen+' of '+EVENTS.length+' decided, '+c.none+' none of these, '+c.todo+' not chosen (the game keeps its sound)'];
+  GROUPS.forEach((gn,g)=>{out.push(gn.toUpperCase());for(const e of EVENTS)if(e.g===g)out.push(e.name+': '+label(e));});
+  out.push('MUSIC');for(const k of Object.keys(LOOKS))out.push(LOOKS[k][0]+': '+songLabel(k));
   out.push('Levels: all '+SND.vol.master.toFixed(2)+', effects '+SND.vol.fx.toFixed(2)+', music '+SND.vol.music.toFixed(2));
-  out.push('SND.use('+JSON.stringify(usable())+')');return out;}
+  const ch={};for(const e of EVENTS){const p=ST.picks[e.id];if(p&&p.off)ch[e.id]='off';else if(p&&p.c&&p.c!==e.game)ch[e.id]=p.c;}if(Object.keys(ch).length)out.push('Changes for the game: SND.use('+JSON.stringify(ch)+')');
+  return out;}
 function logText(){return summary().concat(['','HISTORY ('+HIST.length+' taps)'],HIST.map(h=>h.t+' '+h.s)).join('\n');}
 function copyLog(){const s=logText(),done=()=>hint('Copied.');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(done,()=>fallbackCopy(s,done));else fallbackCopy(s,done);}
 function fallbackCopy(s,done){const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}
 
 // ---- taps ----
-function startMusic(k){SND.unlock();if(SND.music.on)SND.music.stop();SND.music.start(0,k);}
-function setPick(key,p,what){if(key==='music')ST.music=p;else ST.picks[key]=p;apply();note(what);}
-$('main').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,e=EVENTS[ST.at],mus=ST.view==='music',key=mus?'music':e.id,title=mus?'Music':e.name;
-  if('why' in d){const p=mus?ST.music:ST.picks[e.id];if(p&&'none' in p){p.none=d.why;note(title+': none of these ('+(d.why||'no reason')+')');}why=null;}
-  else if(d.c){aud[e.id]=d.c;why=null;setPick(e.id,{c:d.c},e.name+': chose and played '+e.c[d.c]);audition(e,d.c);}
-  else if(d.step){const v=current(e);note(e.name+': played '+e.c[v]+' '+e.fam.label(+d.step));fire(e.id,v,+d.step,fresh());}
-  else if('ctx' in d){const v=current(e);note(e.name+': played '+e.c[v]+' '+e.ctx[0].toLowerCase());inContext(e,v);}
+function setPick(key,p,what){ST.picks[key]=p;apply();note(what);}
+function setSong(p,what){ST.songs[ST.song]=p;note(what);}
+$('main').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,e=EVENTS[ST.at],mus=ST.view==='music',sk=ST.song,sname=LOOKS[sk][0]+' song';
+  if('why' in d){const p=mus?ST.songs[sk]:ST.picks[e.id];if(p&&'none' in p){p.none=d.why;note((mus?sname:e.name)+': none of these ('+(d.why||'no reason')+')');}why=null;}
+  else if(d.c){aud[e.id]=d.c;why=null;setPick(e.id,{c:d.c},e.name+': chose and played '+e.c[d.c]+(d.c===e.game?' (in the game)':''));audition(e,d.c);}
+  else if(d.step){const v=current(e);note(e.name+': played '+e.c[v]+' '+e.fam.label(+d.step));fire(e,v,+d.step,fresh());}
+  else if('ctx' in d){const v=current(e);note(e.name+': played '+e.c[v]+', '+e.ctx[0].toLowerCase());inContext(e,v);}
   else if('climb' in d){ST.climb=!ST.climb;apply();note('Climb with each pin: '+(ST.climb?'on':'off'));inContext(e,current(e));}
-  else if('none' in d){const p=mus?ST.music:ST.picks[e.id];if(state(p)==='none'){why=key;}else{SND.cut();if(mus&&SND.music.on)SND.music.stop();setPick(key,{none:''},title+': none of these');why=key;}}
-  else if('off' in d){why=null;const p=mus?ST.music:ST.picks[e.id];if(state(p)==='off')setPick(key,null,title+': cleared');else{SND.cut();if(mus)SND.music.stop();setPick(key,{off:1},title+(mus?': no music':': no sound here'));}}
+  else if('none' in d){const p=ST.picks[e.id];if(p&&'none' in p){why=e.id;}else{SND.cut();setPick(e.id,{none:''},e.name+': none of these');why=e.id;}}
+  else if('off' in d){why=null;const p=ST.picks[e.id];if(p&&p.off)setPick(e.id,null,e.name+': cleared');else{SND.cut();setPick(e.id,{off:1},e.name+': no sound here');}}
   else if(d.go){why=null;SND.cut();ST.at=Math.max(0,Math.min(EVENTS.length-1,ST.at+ +d.go));}
   else if(d.page){ST.page=+d.page;}
   else if(d.jump){ST.at=+d.jump;ST.view='pick';}
   else if(d.seq){note('Played '+(d.seq==='ball'?'a whole ball':'a whole shop and claw turn')+' with my picks');sequence(d.seq);}
-  else if(d.m){why=null;setPick('music',{c:d.m},'Music: chose and played '+MUSIC[d.m]);startMusic(d.m);}
-  else if(d.part){SND.music.parts[d.part]=!SND.music.parts[d.part];note('Music part '+PARTS[d.part]+': '+(SND.music.parts[d.part]?'on':'off'));}
-  else if('stop' in d){SND.music.stop();}
+  else if(d.song){why=null;ST.song=d.song;note(LOOKS[d.song][0]+' song: played, '+MODES[ST.mode].toLowerCase());playSong(d.song);}
+  else if(d.mode){ST.mode=d.mode;note(sname+': '+MODES[d.mode].toLowerCase());if(BD.on)BD.setMode(d.mode);else playSong(sk,d.mode);}
+  else if('keep' in d){const p=ST.songs[sk];if(p&&p.keep){delete ST.songs[sk];note(sname+': cleared');}else setSong({keep:1},sname+': keep');}
+  else if('snone' in d){const p=ST.songs[sk];if(p&&'none' in p){why=sk;}else{setSong({none:''},sname+': none of these');why=sk;}}
+  else if('soff' in d){why=null;const p=ST.songs[sk];if(p&&p.off){delete ST.songs[sk];note(sname+': cleared');}else setSong({off:1},sname+': no music here');}
+  else if('stop' in d){if(BD.on)BD.stop(.2);}
   else if('copy' in d){copyLog();return;}
-  else if('clear' in d){if(b.dataset.sure){ST.picks={};ST.music=null;ST.climb=true;HIST=[];aud={};apply();hint('Cleared.');}else{b.dataset.sure=1;b.textContent='Tap again to clear';return;}}
+  else if('clear' in d){if(b.dataset.sure){ST.picks={};ST.songs={};ST.climb=true;HIST=[];aud={};apply();hint('Cleared.');}else{b.dataset.sure=1;b.textContent='Tap again to clear';return;}}
   paint();};
 $('tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;SND.unlock();SND.cut();SND.tap();why=null;ST.view=b.dataset.view;paint();};
 for(const [id,k] of [['vMaster','master'],['vFx','fx'],['vMusic','music']]){$(id).value=Math.round(SND.vol[k]*100);$(id).oninput=ev=>{SND.unlock();SND.setVolume({[k]:ev.target.value/100});save();};}
 $('mute').onclick=()=>{SND.unlock();SND.mute();paint();};
-if(!VIEWS.some(v=>v[0]===ST.view))ST.view='pick';ST.at=Math.max(0,Math.min(EVENTS.length-1,ST.at|0));
+if(!VIEWS.some(v=>v[0]===ST.view))ST.view='pick';ST.at=Math.max(0,Math.min(EVENTS.length-1,ST.at|0));if(!LOOKS[ST.song])ST.song='rec';if(!MODES[ST.mode])ST.mode='lane';
 apply();paint();
 // iPhone: the context only runs after a touch; and ask for the "playback" session so the lab is heard even with the silent switch on (lab only)
 const wake=()=>{SND.unlock();try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}};
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SND.ctx&&SND.ctx.state!=='running')SND.ctx.resume();});
-setInterval(()=>{const el=$('bars');if(!el)return;const at=SND.music.at();[...el.children].forEach((c,i)=>c.classList.toggle('on',i===at));
-  const b=document.querySelector('.pos b');if(ST.view==='music'&&b)b.textContent=SND.music.on?MUSIC[SND.music.pick]:'stopped';},150);
+document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;if(document.hidden){if(BD.on)BD.stop(.1);}else if(SND.ctx.state!=='running')SND.ctx.resume();});
 </script>
 </body>
 </html>

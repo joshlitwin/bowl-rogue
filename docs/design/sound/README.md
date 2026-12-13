@@ -1,5 +1,7 @@
 # Sound
 
+Status, 13 December 2026: **the Sound Lab is refreshed from the game.** `labs/sound/` plays the game's own sound block, picks, trims and band (built by `python3 tools/sound-lab/refresh.py` from `labs/grown-pins/index.html`): 33 events, the game's sound first and marked, the other candidates beside it, the eight level songs in three arrangements. Josh's picks there are the next change to the game's `SND.use(...)` line. Checks: `node tools/sound-lab/test.js`.
+
 Status, 9 December 2026: **in the game, picked by Claude from the research, not yet heard by anyone.** Josh asked for educated choices instead of listening through the lab; the picks, the reasons, the new sounds (the score card's ticks, bumps and slam, the shop's small sounds, run won), the music's arrangements and the levels are in [`PICKS.md`](PICKS.md), built from [`RESEARCH.md`](RESEARCH.md). The game's copy of the block (`labs/advancing-ten-pin/index.html`, between `//SND-START` and `//SND-END`) is this lab's block with an "IN THE GAME" section added at its end; the lab itself is unchanged and still plays only its own 73 candidates. Sound and Music switches are in the game's Menu (Your rack).
 
 Status, 29 November 2026: **nobody has heard any of this yet.** The sounds were written and measured in a sandbox with no speakers. Everything below about how a sound "reads" is intent; the numbers are what could be checked. The page to listen on is [`labs/sound/`](../../../labs/sound/index.html) (the Sound Lab).
