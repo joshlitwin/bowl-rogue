@@ -9,7 +9,7 @@ const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};src:
 const css=fs.existsSync(FONTS)?f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join(''):'';
 
 const SETUP=`run.rack[0]={t:'runner',lv:2,gain:0,pw:[],t2:'fuse',lv2:1};run.rack[4]={t:'huddle',lv:1,gain:0,pw:[],t2:'bomb',lv2:2};run.rack[7]={t:'tall',lv:1,gain:0,pw:[],t2:'lantern',lv2:1};
-  run.rack[2]=newItem('glass');run.rack[5]=newItem('quick');run.rack[9]=newItem('breakaway');run.rack[3]=newItem('bench');run.cash=24;run.game=1;applyKit();rollOffers();composeOffers();
+  run.rack[2]=newItem('glass');run.rack[5]=newItem('quick');run.rack[9]=newItem('breakaway');run.rack[3]=newItem('bench');run.rack[6]=newItem('slow');run.cash=24;run.game=1;applyKit();rollOffers();composeOffers();
   $('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();g.toastT=0;g.toast=null;BOSS=null;run.cond=null;
   [[0,4],[1,8],[2,32],[3,4],[4,16],[5,8],[6,2],[7,32],[8,4],[9,1]].forEach(([i,v])=>{const p=g.pins.find(q=>q.item===run.rack[i]);if(p)p.v=v;});`;
 const STEPS={
@@ -25,7 +25,7 @@ const STEPS={
     await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}});await p.goto('file://'+lab);await p.evaluate(()=>document.fonts.ready);await new Promise(r=>setTimeout(r,500));
     await p.evaluate('try{'+SETUP+';g.ex=172;fixBend&&fixBend();null}catch(e){String(e.stack)}');await p.evaluate(code);await new Promise(r=>setTimeout(r,700));
     const chk=await p.evaluate(n=>{const o=[];if(n==='card'){const el=document.getElementById('laneInfo'),r=el.getBoundingClientRect(),l=document.getElementById('lane').getBoundingClientRect();if(el.hidden)o.push('no card');if(r.bottom>innerHeight||r.left<0||r.right>innerWidth)o.push('card off screen');if(!el.querySelector('.icp'))o.push('no picture on the card');}
-      if(n==='next'||n==='zoom'){if(!TAGPIC())o.push('tags not on');}if(n==='plain'&&TAGPIC())o.push('tags on without a tap');if(document.documentElement.scrollHeight>innerHeight+1)o.push('page scrolls');return o;},name);
+      if(n==='next'||n==='zoom'){if(!TAGPIC())o.push('tags not on');if(!READ.drawn)o.push('no pictures drawn in the tags');}if(n==='plain'&&TAGPIC())o.push('tags on without a tap');if(document.documentElement.scrollHeight>innerHeight+1)o.push('page scrolls');return o;},name);
     if(chk.length||err.length){bad++;console.log(`FAIL ${w}x${h} ${name}: ${chk.concat(err).join('; ')}`);}
     await p.screenshot({path:`${OUT}/${w}-${name}.png`});await p.close();}
   await b.close();console.log(bad?bad+' failing':'all clear; screenshots in '+OUT);process.exit(bad?1:0);})();
