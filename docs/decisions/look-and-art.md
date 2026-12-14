@@ -32,3 +32,4 @@
 - **PixelLab gear picks** (13 December, evening log): all 15 Yes, Overtime's Pro Flash stand-in too; Punch card Redo.
 - **PixelLab boss crest picks** (13 December, night log): 15 of 16 mascots Yes (with the game's felt edge added); Mop bucket Redo; all four one-hole punch cards Redo.
 - **PixelLab pin icon picks** (13 December, night log): 29 of 47 Yes, 19 Redo (`assets/pixellab/redo/README.md` lists them). Punch card: "Wrong object for it"; the hole punch tool Yes, the other seven No. Mop bucket: the three monster takes No; wringer bucket, red bucket and wet floor sign Redo.
+- **PixelLab redo picks** (13 December, late log): Take A for Glass, Twin, Echo, Landslide, Relay, Open frame, Rake, Head start, Bomb; Take B for Encore, Charity, Runaway, Lucky, Piggy bank, Shield, Fare. Pennant and Doubles both takes No; Re-spot Take A Redo. Mop bucket: "Wringer, face" and "Bucket and sign" Yes, the other four No.
