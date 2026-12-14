@@ -34,7 +34,13 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## 13 December, late night: preview of the next main game
 - Josh, 22:29 asked whether both belong in the main game; advised a preview first (the pins were judged only from enlarged stills, the zoom round 3 not yet tried). 22:34: "Yes and place it at the top of the labs page". `labs/preview/` = Grown pins + pins from their icons + lane zoom round 3, keys `advten-preview-…`, top of the labs page under "Try before it ships". Both checks pass on it. When he says ship it: apply the same two builds to `labs/grown-pins/index.html` itself (keys stay `advten-grown-…`, so his run carries over), run the game's tests, and take the preview off the labs page.
 
-## 14 December: prize counter mock (waiting on Josh's picks)
+## 14 December: boss intros (waiting on Josh's picks)
+- `labs/boss-intro-mock/` (replaces the prize counter mock link): Grown pins copied by `tools/boss-intro/build.js`, opening the real boss card with the 64 px mascot over the card's picture; 16 bosses, three takes each (Mop bucket: two Wringer and two Bucket and sign, since that crest was never chosen). Art, prompts and README in `assets/pixellab/boss-intros/`. 170 generations; 1,190 left.
+- Checked with `tools/boss-intro/shots.js` at 390x700 and 360x600: no scroll, the card fits between the bars, Results log and Copy, no page errors. Real touch not tested.
+- Next: stage 5 (the cover) is done and picked; after these picks the five stages are through. Nothing goes into the game until Josh asks.
+
+## 14 December: prize counter mock (picked: Bulbs and bunting)
+- Josh's log: Bulbs and bunting Yes; the other two not picked. Not in the game until he asks. Next: boss intros.
 - Whole-machine picks: Boardwalk booth batch 1 A, C, D Yes; all else No. Josh: "let's mock up the game, prize counter look, and then we can work on the boss intro after that."
 - `labs/prize-counter-mock/` (replaces the whole-machine link): Grown pins copied by `tools/machine-mocks/counter-build.js`, opening on the prize counter with the three booths (String of bulbs, Bulbs and bunting, Lanterns); `counter-mock.js` redraws the counter on the booth's own pixel grid (claw, stands, prizes at about 18 booth pixels, pick arrow, hatch), the game's claw logic untouched. Own saves. Pick, grab, hatch, New prizes and the Results log checked headless at 390x700 and 360x600; real touch not tested. No generations spent (1,360 left). Next: boss intros (stage 4).
 
