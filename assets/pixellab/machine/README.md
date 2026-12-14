@@ -16,3 +16,6 @@ PixelLab draws the static parts in the bell style (Pro Flash with the style stri
 
 ## Picked (13 December, night)
 Deco jackpot Yes (parts in `deco/`, picks page `labs/pixellab-machine-deco/`), Pin-deck cabinet Redo (`mocks/pindeck2-*`, `pindeck2` in `tools/machine-mocks/mocks.js`, on the same page), Carnival chrome No.
+
+## Deco parts and Pin-deck redo: all No (14 December)
+Josh: "start a bit fresh with the machine". Fresh looks in `fresh/`.

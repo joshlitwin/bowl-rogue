@@ -22,7 +22,12 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## 13 December, late night: preview of the next main game
 - Josh, 22:29 asked whether both belong in the main game; advised a preview first (the pins were judged only from enlarged stills, the zoom round 3 not yet tried). 22:34: "Yes and place it at the top of the labs page". `labs/preview/` = Grown pins + pins from their icons + lane zoom round 3, keys `advten-preview-…`, top of the labs page under "Try before it ships". Both checks pass on it. When he says ship it: apply the same two builds to `labs/grown-pins/index.html` itself (keys stay `advten-grown-…`, so his run carries over), run the game's tests, and take the preview off the labs page.
 
-## 13 December, night: prize machine, Deco parts (waiting on Josh's picks)
+## 14 December: prize machine, fresh looks (waiting on Josh's picks)
+- Picks recorded: Pin Field and Sinkhole backdrops Pro Flash ("whatever the normal winner is"); so every level now has its backdrop pick. Deco take A, take B and the Pin-deck redo all No: "start a bit fresh with the machine".
+- Three fresh directions, no spend: Neon night, Penny arcade, Trophy case (`assets/pixellab/machine/fresh/README.md`). These recolour the game's own clawDraw inside and out (colour-literal swaps) and add a new sign, so they change more than the shell; the machine still works (a grab run in each). `labs/pixellab-machine-fresh/` replaces the Deco link; the backdrop redo link is off the labs page (settled). Checked at 390x700 and 360x600; real touch not tested.
+- Balance 1,554 generations.
+
+## 13 December, night: prize machine, Deco parts (all No)
 - Picks recorded (decisions, look-and-art): backdrop redos Rec Room A, League Night B, Weather Beacon A; machine Deco jackpot Yes, Pin-deck Redo, Carnival No; PixelLab to draw marquee, cabinet, claw, chute.
 - Deco parts: PixelLab repainted bases cut from the game's own machine (edit keeps the shapes in place), two takes each, 44 generations, 1,598 → 1,554. Put together over the working machine by `tools/machine-mocks/deco-shots.js`: only the claw's head becomes a picture; cable, carriage, prongs, prizes, bulbs, words, controls and tray light stay the game's code. A grab was run in each take and the claw carried the prize. `assets/pixellab/machine/deco/README.md`.
 - Pin-deck mock redone in code (red pinsetter hood, ten-pin triangles of bulbs, walnut boards with aiming arrows). Picks page `labs/pixellab-machine-deco/` (replaces the three-looks link). Checked at 390x700 and 360x600; real touch not tested. Still open: Pin Field and Sinkhole, Pro Flash or Pro.
