@@ -41,3 +41,5 @@
 - **Prize machine look** (13 December, night log): Deco jackpot Yes; Pin-deck cabinet Redo; Carnival chrome No. PixelLab to draw the marquee, cabinet, claw and chute.
 - **Pin Field and Sinkhole backdrops** (14 December): "whatever the normal winner is go with that": Pro Flash for both (Pro Flash won 13 of 16 levels).
 - **Prize machine, Deco parts** (14 December log): take A No, take B No, Pin-deck redo No. "I think we need to start a bit fresh with the machine": new directions, mocked before any spend.
+- **Cover picks** (14 December log): Roadside at dusk Yes ("Roadside is pretty amazing"), The roll Yes ("I also like the other one - maybe as a loading screen?"), The hall after close No. Nothing on the real cover until asked.
+- **Prize machine, next** (14 December): "get a bit more divergent and maybe lose some of the text which is a little clunky - let's start by drawing a few arcades or a claw machines that would fit the aesthetic of our game and then we can increase the size to fit with what we need for the claw machine." The fresh-looks page got no log.
