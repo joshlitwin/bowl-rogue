@@ -2,7 +2,7 @@
 // Builds a PixelLab picks lab (labs/pixellab-<set>/index.html) from assets/pixellab/<set>/set.json.
 // usage: node tools/pixellab-picks-build.js <set>     e.g. node tools/pixellab-picks-build.js style-test
 //
-// set.json: {title, key, intro, takes:[{t,label}], question?:{q,options:[...]},
+// set.json: {title, key, intro, layout?:'wide', takes:[{t,label}], question?:{q,options:[...]},
 //   items:[{k,name,text,today?:{file,n,shop?,big?,label?},takes:{<t>:{file,prompt,colours,n?,shop?}}}]}
 // big?: today's px size in the big view (default n*3). shop?: the px size the game shows it at in the shop (default: today 52, new n*2).
 // Files are paths relative to the repo root; every picture is inlined as a data: URL so the page stands alone.
@@ -14,11 +14,14 @@ const set = process.argv[2];
 if (!set) { console.error('usage: node tools/pixellab-picks-build.js <set>'); process.exit(1); }
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/pixellab', set, 'set.json'), 'utf8'));
 const uri = f => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, f)).toString('base64');
-const ITEMS = S.items.map(it => ({
+const WIDE = S.layout === 'wide';
+let ITEMS = S.items.map(it => ({
   k: it.k, name: it.name, text: it.text,
   today: it.today ? { src: uri(it.today.file), n: it.today.n, shop: it.today.shop, big: it.today.big, label: it.today.label } : null,
   takes: S.takes.filter(t => it.takes[t.t]).map(t => ({ t: t.t, src: uri(it.takes[t.t].file), n: it.takes[t.t].n || 32, shop: it.takes[t.t].shop, prompt: it.takes[t.t].prompt, colours: it.takes[t.t].colours })),
 }));
+// layout "wide" (backdrops, scenes): one card per take, today's picture above the new one, each as wide as the card
+if (WIDE) ITEMS = ITEMS.flatMap(g => g.takes.map(t => ({ ...g, text: (S.items.find(i => i.k === g.k).takes[t.t].note) || g.text, takes: [t] })));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -66,6 +69,10 @@ button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line
 #list .y{color:var(--yes)}#list .r{color:var(--redo)}#list .n{color:var(--no)}#list .u{color:var(--dim)}
 #list .p{grid-column:1/-1;display:flex;gap:6px;justify-content:center;align-items:center}
 #list .p button{flex:none;font-size:13px;padding:5px 12px}
+.rows{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.row{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:3px}
+.row h4{flex:none;font:500 12px/1.15 "Jost",sans-serif;color:var(--dim)}
+.row img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:left top}
 @media (max-height:640px){.col h4{min-height:26px}.name{font-size:19px}.rule{font-size:12px}button{padding:9px 0}.card{gap:6px;padding:8px}}
 </style></head><body>
 <div id="app">
@@ -88,6 +95,7 @@ button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line
 const ITEMS=${JSON.stringify(ITEMS)};
 const TAKES=${JSON.stringify(S.takes)};
 const QUESTION=${JSON.stringify(S.question || null)};
+const WIDE=${WIDE};
 const INTRO=${JSON.stringify(S.intro)};
 const KEY=${JSON.stringify(S.key)};
 const VALS=[['Yes','y'],['No','n'],['Redo','r']];
@@ -105,7 +113,9 @@ function show(){const g=ITEMS[at];
   $('count').textContent=(at+1)+' / '+ITEMS.length;$('bar').firstElementChild.style.width=((at+1)/ITEMS.length*100)+'%';
   $('name').textContent=g.name;$('rule').textContent=g.text;
   const cols=(g.today?col(g.today.label||'Today',g.today.src,g.today.n,true,g.today.shop,g.today.big):'<div class="col"><h4>Today</h4><div class="big"><span class="none">none yet</span></div></div>')+g.takes.map(t=>col(label(t.t),t.src,t.n,false,t.shop)).join('');
-  $('cols').style.setProperty('--n',1+g.takes.length);$('cols').innerHTML=cols;
+  if(WIDE){const r=(h,src)=>'<div class="row"><h4>'+h+'</h4><img src="'+src+'" alt=""></div>',t=g.takes[0];$('cols').className='rows';
+    $('cols').innerHTML=r(g.today?g.today.label||'Today':'Today',g.today?g.today.src:'')+r(label(t.t),t.src);}
+  else{$('cols').className='cols';$('cols').style.setProperty('--n',1+g.takes.length);$('cols').innerHTML=cols;}
   $('picks').innerHTML=g.takes.map(t=>{const v=(P[g.k+'-'+t.t]||'');
     return '<div class="pk" data-t="'+t.t+'"><span class="lbl">'+label(t.t)+'</span>'+VALS.map(([w,c])=>'<button class="'+c+(v===w?' on':'')+'" data-v="'+w+'">'+w+'</button>').join('')+'</div>';}).join('');
   $('back').style.opacity=at===0?.4:1;$('next').textContent=at===ITEMS.length-1?'Done':'Next';
@@ -123,7 +133,7 @@ function results(){$('card').hidden=$('nav').hidden=true;$('sum').hidden=false;
     $('q').onclick=e=>{const b=e.target.closest('button');if(!b)return;P._q=P._q===b.dataset.o?'':b.dataset.o;save();results();};}
   const per=PER(),pages=Math.ceil(ITEMS.length/per);page=Math.min(page,pages-1);
   const cls=v=>v==='Yes'?'y':v==='Redo'?'r':v==='No'?'n':'u';
-  $('list').innerHTML=ITEMS.slice(page*per,page*per+per).map(g=>'<div><b>'+g.name+'</b>'+g.takes.map(t=>{const l=line(g,t);return '<br><span class="'+cls(l)+'">'+(g.takes.length>1?label(t.t)+': ':'')+l+'</span>';}).join('')+'</div>').join('')+
+  $('list').innerHTML=ITEMS.slice(page*per,page*per+per).map(g=>'<div><b>'+g.name+'</b>'+g.takes.map(t=>{const l=line(g,t);return '<br><span class="'+cls(l)+'">'+(g.takes.length>1||WIDE?label(t.t)+': ':'')+l+'</span>';}).join('')+'</div>').join('')+
     (pages>1?'<div class="p"><button class="ghost" id="pp">‹</button><span>'+(page+1)+' / '+pages+'</span><button class="ghost" id="pn">›</button></div>':'');
   const pp=$('pp'),pn=$('pn');if(pp)pp.onclick=()=>{page=(page+pages-1)%pages;results();};if(pn)pn.onclick=()=>{page=(page+1)%pages;results();};}
 function logText(){const L=[INTRO,''];
