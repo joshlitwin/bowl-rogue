@@ -28,7 +28,12 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## 13 December, late night: preview of the next main game
 - Josh, 22:29 asked whether both belong in the main game; advised a preview first (the pins were judged only from enlarged stills, the zoom round 3 not yet tried). 22:34: "Yes and place it at the top of the labs page". `labs/preview/` = Grown pins + pins from their icons + lane zoom round 3, keys `advten-preview-…`, top of the labs page under "Try before it ships". Both checks pass on it. When he says ship it: apply the same two builds to `labs/grown-pins/index.html` itself (keys stay `advten-grown-…`, so his run carries over), run the game's tests, and take the preview off the labs page.
 
-## 14 December: prize machine, five directions (waiting on Josh's picks)
+## 14 December: prize machine, sized up (waiting on Josh's picks)
+- Picks (decisions): Diner dome A and B, Boardwalk booth A Yes; all else No; the name tags go.
+- Each taken up to the counter on the working machine, three takes, 54 generations, 1,474 → 1,420: code-painted bases at the counter's layout (`tools/machine-mocks/sized.js`, `sized-base.js`), PixelLab edits with the picked candidate as reference, holes where the game draws (glass, ledge, tray mouth), put together by `sized-shots.js` with the look's colour swaps and the name tags taken out of clawDraw. No marquee, bulbs or card any more. A grab run for each take. `assets/pixellab/machine/sized/README.md`, `labs/pixellab-machine-sized/` (replaces the five-directions link). Checked at 390x700 and 360x600; real touch not tested.
+- Still not started: boss intros (stage 4). Cover: Roadside picked; The roll maybe a loading screen.
+
+## 14 December: prize machine, five directions (picked)
 - Cover picks (decisions): Roadside at dusk Yes, The roll Yes (Josh: maybe as a loading screen), The hall after close No. Nothing on the real cover yet; cover link off the labs page.
 - Machine: the fresh looks got no log; Josh wants it "more divergent" with less of the clunky text, starting from drawn machines and sizing up after. Five PixelLab Pro directions (Diner dome, Giant pin, Boardwalk booth, Jukebox, Brass cabinet), four candidates each, no lettering, 50 generations, 1,524 → 1,474. `assets/pixellab/machine/concepts/README.md`, `labs/pixellab-machine-concepts/` (also asks whether the prize name tags stay). Checked at 390x700 and 360x600; real touch not tested.
 - Next for the machine: take the picked one up to the counter's size with the working parts where the game needs them. Boss intros (stage 4) not started.
