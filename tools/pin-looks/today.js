@@ -8,7 +8,8 @@
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..','..'),here=__dirname;
-const game=path.join(root,'labs/grown-pins/index.html');
+const game=path.join(root,process.env.GAME||'labs/grown-pins/index.html');   // GAME: another game page to export from (e.g. labs/pin-from-icon/index.html)
+const DIR=process.env.DIRID||'today',DNAME=process.env.DIRNAME||'Today\u2019s materials',DPITCH=process.env.DIRPITCH||'The game as it is: a white pin shape in each type\u2019s own material. Pairs are always split top and bottom, so its pair pick is about today\u2019s split.';
 const pins=JSON.parse(fs.readFileSync(path.join(here,'pins.json'),'utf8'));
 const sets=JSON.parse(fs.readFileSync(path.join(here,'sets.json'),'utf8'));
 const kinds=new Set(pins.map(p=>p.id));
@@ -49,8 +50,8 @@ var D=${JSON.stringify(data)};
 var A='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&()*,-/:;<=>?@[]^_{|}~',C={};
 function cv(e){if(e.cv)return e.cv;var k=document.createElement('canvas');k.width=e.w;k.height=e.h;var q=k.getContext('2d');
   for(var i=0;i<e.s.length;i++){var ch=e.s[i];if(ch==='.')continue;q.fillStyle=e.p[A.indexOf(ch)];q.fillRect(i%e.w,Math.floor(i/e.w),1,1);}return e.cv=k;}
-(window.PINLOOKS=window.PINLOOKS||[]).push({id:'today',name:'Today\\u2019s materials',by:'today',
-  pitch:'The game as it is: a white pin shape in each type\\u2019s own material. Pairs are always split top and bottom, so its pair pick is about today\\u2019s split.',
+(window.PINLOOKS=window.PINLOOKS||[]).push({id:${JSON.stringify(DIR)},name:${JSON.stringify(DNAME)},by:${JSON.stringify(DIR)},
+  pitch:${JSON.stringify(DPITCH)},
   draw:function(q,X,Y,kind,o){
     if(o.size==='big'){var b=D.big[kind];if(!b)throw new Error('none: not drawn in the game');var s=cv(b);q.imageSmoothingEnabled=false;
       q.drawImage(s,X-b.w,Y-b.base*2,b.w*2,b.h*2);return;}   // the shop's sprite (40 art px tall) at the shop's 2x: about 80 px
@@ -61,8 +62,8 @@ function cv(e){if(e.cv)return e.cv;var k=document.createElement('canvas');k.widt
 });})();
 `;
   fs.mkdirSync(path.join(here,'dirs'),{recursive:true});
-  fs.writeFileSync(path.join(here,'dirs','today.js'),js);
-  fs.writeFileSync(path.join(here,'lane-bg.json'),JSON.stringify({note:'The game’s Rec Room lane background, lane camera, from tools/pin-looks/today.js',w:res.bgSize[0],h:res.bgSize[1],src:res.bg}));
+  fs.writeFileSync(path.join(here,'dirs',(DIR==='today'?'today':DIR)+'.js'),js);
+  if(DIR==='today')fs.writeFileSync(path.join(here,'lane-bg.json'),JSON.stringify({note:'The game’s Rec Room lane background, lane camera, from tools/pin-looks/today.js',w:res.bgSize[0],h:res.bgSize[1],src:res.bg}));
   console.log(`wrote dirs/today.js (${Object.keys(res.lane).length} lane, ${Object.keys(res.big).length} big sprites, ${(js.length/1024).toFixed(0)} KB) and lane-bg.json`);
   process.exit(errs.length||res.miss.some(m=>!/^tap:/.test(m))?1:0);   // tap (Untouched) is a Mult-era power, not a pin: the game has no sprite for it
 })();

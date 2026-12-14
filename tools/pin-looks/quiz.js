@@ -6,7 +6,7 @@
 const fs=require('fs'),path=require('path');
 let puppeteer;try{puppeteer=require('puppeteer');}catch(e){puppeteer=require('/opt/npm-tools/node_modules/puppeteer');}
 const root=path.resolve(__dirname,'../..'),PAGE='file://'+path.join(root,'labs/pin-looks/index.html'),OUT=process.env.OUT||'/tmp/pin-looks/quiz';
-const PINS=JSON.parse(fs.readFileSync(path.join(__dirname,'pins.json'),'utf8')).filter(p=>p.id!=='tap');
+const PINS=JSON.parse(fs.readFileSync(path.join(__dirname,'pins.json'),'utf8')).filter(p=>p.id!=='tap'&&!(process.env.NORENT&&p.id==='rent'));   // NORENT: leave out Rent (cut 13 December)
 let seed=0;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;},pick=a=>a[Math.floor(rnd()*a.length)];
 function quizFor(i){seed=9001+i*7919;const ids=PINS.filter(p=>p.id!=='plain').map(p=>p.id),used=new Set(),take=()=>{let k;do k=pick(ids);while(used.has(k));used.add(k);return k;};
   const W=[1,1,2,2,4,8,16,32];const slots=[];for(let n=0;n<10;n++)slots.push(n===3||n===7?take()+'+'+take():rnd()<.12?'plain':take());
