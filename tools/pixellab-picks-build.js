@@ -14,14 +14,16 @@ const set = process.argv[2];
 if (!set) { console.error('usage: node tools/pixellab-picks-build.js <set>'); process.exit(1); }
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/pixellab', set, 'set.json'), 'utf8'));
 const uri = f => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, f)).toString('base64');
-const WIDE = S.layout === 'wide' || S.layout === 'single', SINGLE = S.layout === 'single';
+const FULL = S.layout === 'full', WIDE = S.layout === 'wide' || S.layout === 'single' || FULL, SINGLE = S.layout === 'single' || FULL;
 let ITEMS = S.items.map(it => ({
   k: it.k, name: it.name, text: it.text,
-  today: it.today ? { src: uri(it.today.file), n: it.today.n, shop: it.today.shop, big: it.today.big, label: it.today.label } : null,
-  takes: S.takes.filter(t => it.takes[t.t]).map(t => ({ t: t.t, src: uri(it.takes[t.t].file), n: it.takes[t.t].n || 32, shop: it.takes[t.t].shop, prompt: it.takes[t.t].prompt, colours: it.takes[t.t].colours })),
+  today: it.today ? { src: uri(it.today.file), src360: it.today.file360 ? uri(it.today.file360) : null, n: it.today.n, shop: it.today.shop, big: it.today.big, label: it.today.label } : null,
+  takes: S.takes.filter(t => it.takes[t.t]).map(t => ({ t: t.t, src: uri(it.takes[t.t].file), src360: it.takes[t.t].file360 ? uri(it.takes[t.t].file360) : null, n: it.takes[t.t].n || 32, shop: it.takes[t.t].shop, prompt: it.takes[t.t].prompt, colours: it.takes[t.t].colours })),
 }));
 // layout "wide" (backdrops, scenes): one card per take, today's picture above the new one, each as wide as the card;
-// layout "single" (a tall picture, the prize machine): one card per take, one picture with a Today / New switch
+// layout "single" (a tall picture, the prize machine): one card per take, one picture with a Today / New switch;
+// layout "full" (a whole screen, the cover): as single, but the picture fills the phone behind the controls, from file360 on
+// short screens; Look hides the controls until the next tap
 if (WIDE) ITEMS = ITEMS.flatMap(g => g.takes.map(t => ({ ...g, text: (S.items.find(i => i.k === g.k).takes[t.t].note) || g.text, takes: [t] })));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const html = `<!DOCTYPE html>
@@ -75,6 +77,11 @@ button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line
 .row h4{flex:none;font:500 12px/1.15 "Jost",sans-serif;color:var(--dim)}
 .row img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:left top}
 .row.one img{object-position:center top}
+body.full #app{gap:6px}body.full header,body.full #bar{background:rgba(29,16,10,.86)}body.full header{padding:6px 8px;border-radius:8px}
+body.full .card{flex:none;background:rgba(58,32,22,.9)}body.full .rows{flex:none}body.full .picks{margin-top:0}
+body.full .row{flex:none}body.full .row.one img{display:none}body.full{background-position:center top;background-size:cover;background-repeat:no-repeat}
+body.full .nav{background:rgba(29,16,10,.86);border-radius:8px}body.full #sum .nav{background:none}
+body.peek #app>*{visibility:hidden}
 .tg{flex:none;display:flex;gap:6px}.tg button{flex:1;font-size:13px;padding:7px 0;opacity:.55}.tg button.on{opacity:1;outline:3px solid #fff;outline-offset:-3px}
 @media (max-height:640px){.col h4{min-height:26px}.name{font-size:19px}.rule{font-size:12px}button{padding:9px 0}.card{gap:6px;padding:8px}}
 </style></head><body>
@@ -87,7 +94,7 @@ button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line
     <div class="cols" id="cols"></div>
     <div class="picks" id="picks"></div>
   </div>
-  <div class="nav" id="nav"><button class="ghost" id="back">Back</button><button class="ghost" id="next">Next</button><button class="ghost" id="res">Results</button></div>
+  <div class="nav" id="nav"><button class="ghost" id="back">Back</button>${FULL ? '<button class="ghost" id="look">Look</button>' : ''}<button class="ghost" id="next">Next</button><button class="ghost" id="res">Results</button></div>
   <div id="sum" hidden>
     <div class="q" id="q" hidden></div>
     <div id="list"></div>
@@ -98,7 +105,7 @@ button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line
 const ITEMS=${JSON.stringify(ITEMS)};
 const TAKES=${JSON.stringify(S.takes)};
 const QUESTION=${JSON.stringify(S.question || null)};
-const WIDE=${WIDE},SINGLE=${SINGLE};
+const WIDE=${WIDE},SINGLE=${SINGLE},FULL=${FULL};if(FULL)document.body.classList.add('full');
 const INTRO=${JSON.stringify(S.intro)};
 const KEY=${JSON.stringify(S.key)};
 const VALS=[['Yes','y'],['No','n'],['Redo','r']];
@@ -118,6 +125,7 @@ function show(){const g=ITEMS[at];
   const cols=(g.today?col(g.today.label||'Today',g.today.src,g.today.n,true,g.today.shop,g.today.big):'<div class="col"><h4>Today</h4><div class="big"><span class="none">none yet</span></div></div>')+g.takes.map(t=>col(label(t.t),t.src,t.n,false,t.shop)).join('');
   if(SINGLE){const t=g.takes[0],s0=SHOWNEW?1:0;$('cols').className='rows';
     $('cols').innerHTML='<div class="row one"><div class="tg"><button class="'+(s0?'':'on')+'" data-s="0">'+(g.today&&g.today.label||'Today')+'</button><button class="'+(s0?'on':'')+'" data-s="1">'+label(t.t)+'</button></div><img src="'+(s0?t.src:g.today.src)+'" alt=""></div>';
+    if(FULL)document.body.style.backgroundImage='url('+pick(s0?t:g.today)+')';
     $('cols').querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{SHOWNEW=b.dataset.s==='1';show();});}
   else if(WIDE){const r=(h,src)=>'<div class="row"><h4>'+h+'</h4><img src="'+src+'" alt=""></div>',t=g.takes[0];$('cols').className='rows';
     $('cols').innerHTML=r(g.today?g.today.label||'Today':'Today',g.today?g.today.src:'')+r(label(t.t),t.src);}
@@ -129,13 +137,16 @@ function show(){const g=ITEMS[at];
 $('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=ITEMS[at].k+'-'+b.closest('.pk').dataset.t;
   P[id]=P[id]===b.dataset.v?'':b.dataset.v;save();show();});
 let SHOWNEW=true;
+function pick(o){return FULL&&o.src360&&innerHeight<650?o.src360:o.src;}
+if(FULL){$('look').onclick=e=>{e.stopPropagation();document.body.classList.add('peek');};
+  addEventListener('click',()=>{if(document.body.classList.contains('peek'))setTimeout(()=>document.body.classList.remove('peek'),0);},true);}
 $('back').onclick=()=>{if(at>0){at--;SHOWNEW=true;show();}};
 $('next').onclick=()=>{if(at<ITEMS.length-1){at++;SHOWNEW=true;show();}else results();};
 $('res').onclick=results;
 $('again').onclick=()=>{$('sum').hidden=true;$('card').hidden=$('nav').hidden=false;show();};
 let page=0;const PER=()=>QUESTION?(small()?8:12):(small()?12:16);
 const line=(g,t)=>P[g.k+'-'+t.t]||'not picked';
-function results(){$('card').hidden=$('nav').hidden=true;$('sum').hidden=false;
+function results(){document.body.style.backgroundImage='';$('card').hidden=$('nav').hidden=true;$('sum').hidden=false;
   if(QUESTION){$('q').hidden=false;$('q').innerHTML='<p>'+QUESTION.q+'</p><div>'+QUESTION.options.map(o=>'<button class="'+(P._q===o?'on':'')+'" data-o="'+o+'">'+o+'</button>').join('')+'</div>';
     $('q').onclick=e=>{const b=e.target.closest('button');if(!b)return;P._q=P._q===b.dataset.o?'':b.dataset.o;save();results();};}
   const per=PER(),pages=Math.ceil(ITEMS.length/per);page=Math.min(page,pages-1);
