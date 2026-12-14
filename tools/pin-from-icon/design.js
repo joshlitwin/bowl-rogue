@@ -5,9 +5,9 @@
 module.exports={
  runner:   {n:'red canvas, white laces, a cream sole',r:['#ffd8c8','#e24030','#c02024','#7a1e1e'],tx:'laces'},
  anchor:   {n:'dark ship iron',               r:['#b9c4c3','#95a5a5','#59686f','#2a3036'],tx:'speck'},
- glass:    {n:'crystal glass',                r:['#ffffff','#b3e0f5','#85b5e6','#31638c'],tx:'gloss'},
+ glass:    {n:'clear cyan crystal',           r:['#ffffff','#7ad8f4','#3aa8d8','#1a5a8a'],tx:'gloss'},
  huddle:   {n:'candle wax, a flame at the top',r:['#fff6dc','#f4dfac','#e4c490','#a8845a'],tx:'flame'},
- crown:    {n:'gold, red jewels',             r:['#fee494','#f2ba4d','#c98a2e','#6d3a10'],tx:'flecks',fl:['#bb2831','#e8384a'],fd:.84},
+ crown:    {n:'gold, a band of red jewels',   r:['#fee494','#f2ba4d','#c98a2e','#6d3a10'],tx:'jewels'},
  king:     {n:'turned walnut, a chess piece',r:['#c88a5e','#a0623a','#67381e','#2b0d04'],tx:'rings'},
  mirror:   {n:'silver glass in a gilt rim',   r:['#ffffff','#cedbdf','#9eb0b4','#52514d'],tx:'mirror'},
  twin:     {n:'cherry red, a green stem',     r:['#ff8a8a','#e9362c','#c2141e','#820e22'],tx:'stem'},
@@ -24,17 +24,17 @@ module.exports={
  gutter:   {n:'drain-grate grey',             r:['#a8b4b6','#879496','#748384','#374349'],tx:'slats'},
  target:   {n:'archery rings, blue and cream',r:['#fdf3d4','#50a2c5','#31467f','#1a2448'],tx:'target'},
  landslide:{n:'tumbled stone',                r:['#c8c2b8','#a39b8d','#7d726d','#36322c'],tx:'spangle'},
- fading:   {n:'ghost white, fading',          r:['#ffffff','#eaf4f5','#acc3cc','#6a8a96'],tx:'dust'},
+ fading:   {n:'a ghost: pale blue-grey, two dark eyes',r:['#eaf4f5','#c4d8e0','#9ab8c8','#5a7a8a'],tx:'ghost'},
  furnace:  {n:'fire brick, glowing',          r:['#e0906a','#c06c4a','#793c2a','#431f11'],tx:'brick'},
- breakaway:{n:'parachute silk, red and cream panels',r:['#fdf3d4','#c95a4e','#9f4037','#5a1c14'],tx:'canopy'},
+ breakaway:{n:'parachute silk, red and cream panels',r:['#f07a6a','#d04a3e','#9f4037','#5a1c14'],tx:'canopy'},
  prize:    {n:'banknote green, a paper band', r:['#c3d394','#7aa86a','#557c49','#26492e'],tx:'plate'},
- forfeit:  {n:'white flag cloth',             r:['#ffffff','#f5f2e3','#bcb4a1','#7a705e'],tx:'wave'},
+ forfeit:  {n:'white flag cloth on a wooden pole',r:['#ffffff','#f5f2e3','#bcb4a1','#7a705e'],tx:'flagpole'},
  doubles:  {n:'ivory dice, red pips',         r:['#fffaf0','#f3e5c4','#e1bd88','#a8845a'],tx:'pipsred'},
  channel:  {n:'horseshoe steel, a green clover',r:['#ffffff','#cbd6d7','#737579','#3a3c40'],tx:'flecks',fl:['#5f9a34','#3b7331'],fd:.82},
  dwood:    {n:'piggy-bank pink china',        r:['#ffd0d6','#fe99a5','#da708b','#8a2a44'],tx:'gloss'},
  respot:   {n:'gold wood, coloured balls',    r:['#f3c661','#d8a040','#b17620','#5a3a10'],tx:'flecks',fl:['#1a773f','#501a4d','#d83a2a','#fbebc3'],fd:.74},
  legacy:   {n:'relay baton, red and white',   r:['#ff6a6a','#d8283a','#b71629','#5a0c10'],tx:'candy'},
- messenger:{n:'pizza: cheese and pepperoni',  r:['#fff0b0','#feda81','#e8b072','#b17645'],tx:'dots',dc:['#b44223','#7a2410']},
+ messenger:{n:'pizza: golden cheese, big pepperoni',r:['#ffe08a','#f6c050','#e09a30','#9a5a1a'],tx:'pepperoni'},
  foul:     {n:'whistle chrome, a red foul line',r:['#ffffff','#dae4e4','#adbab9','#6b7a7c'],tx:'foul'},
  openf:    {n:'sky in a wooden window frame', r:['#d8f4fc','#9ee1f5','#57afeb','#2a6a9a'],tx:'pane'},
  rake:     {n:'rake handle wood, steel tines',r:['#e0a878','#b17549','#86563a','#3e2414'],tx:'tines'},
@@ -43,7 +43,7 @@ module.exports={
  edge:     {n:'pool blue, a white board edge',r:['#c8ecfc','#94d4f8','#508c95','#264a52'],tx:'edgeline'},
  quick:    {n:'beanstalk green',              r:['#b6ee94','#60a74a','#357e3d','#16301a'],tx:'nodes'},
  head:     {n:'lightning yellow',             r:['#fff6a0','#ffea6a','#fddb09','#99550c'],tx:'chev'},
- lantern:  {n:'lantern glow behind dark bars',r:['#feedab','#f6be34','#e16a12','#694230'],tx:'bars'},
+ lantern:  {n:'orange glow behind dark iron bars, a dark cap',r:['#ffd27a','#f6a034','#e16a12','#8a3a0a'],tx:'bars'},
  slow:     {n:'snail-shell spiral',           r:['#f1cd8e','#dba35f','#ac6c3b','#5a3018'],tx:'spiral'},
  shield:   {n:'shield steel, a red cross',    r:['#eeeeea','#d2d2ce','#95989b','#534447'],tx:'cross'},
  bomb:     {n:'black iron bomb, shining',     r:['#5a5e6c','#2c303c','#13151c','#060608'],tx:'gloss'},
@@ -60,12 +60,16 @@ module.exports.NEWTX=`
   case 'stem':return y<=3?(c==='w'||c==='l'?'#5f9a34':'#3b7331'):R[c];
   case 'heart':return (y===9&&(x===3||x===5))||(y===10&&x>=3&&x<=5)||(y===11&&x===4)?'#cc1223':R[(x+((y*3)>>2))%3===0&&h>.4?pdarker(c):c];
   case 'star':return (y===10&&x>=3&&x<=5)||((y===9||y===11)&&x===4)||(y===12&&(x===3||x===5))?'#e4b85b':R[c];
-  case 'canopy':return y>=3&&(x>>1)%2?(c==='w'||c==='l'?'#fdf3d4':'#ccc5b2'):R[c];
+  case 'canopy':return y>=3&&(x>>1)%2?(c==='w'||c==='l'?'#fdf3d4':'#d8cfba'):R[c];
+  case 'ghost':return y===2&&(x===3||x===5)?'#1e2a30':y===3&&x===4&&false?R.d:R[c];
+  case 'pepperoni':return y>4&&((x+(y>>2))%4<2)&&(y%4<2)?(c==='w'||c==='l'?'#c84a2a':'#8a2410'):R[c];
+  case 'jewels':return y===7?(x%2?'#bb2831':'#fee494'):y===8?'#8a1a20':R[c];
+  case 'flagpole':return p<.2&&y>=2?(c==='w'||c==='l'?'#c08659':'#7a4a2a'):y>=8&&y<=10&&(y-8)===Math.round(1+Math.sin(x*1.6))?'#bcb4a1':R[c];
   case 'pipsred':return (y===7||y===13)&&(x===3||x===5)||y===10&&x===4?'#c8332c':R[c];
   case 'candy':return ((x+y)%4+4)%4<2&&y>3?(c==='w'||c==='l'?'#fdeedd':'#e0c8c0'):R[c];
   case 'pane':return x===4||y===11||y===5?(c==='w'||c==='l'?'#c08659':'#683a25'):R[c];
   case 'pencil':return y<=3?(c==='w'||c==='l'?'#f0909a':'#d86870'):y===4?'#acc3cc':R[x%2&&y>5?pdarker(c):c];
-  case 'bars':return (x===2||x===6)&&y>3||y===4||y===15?'#3a2418':R[c];
+  case 'bars':return y<=3?(c==='w'||c==='l'?'#5a3a28':'#2a160e'):(x===2||x===6)&&y>3||y===4||y===15?'#2a160e':R[c];
   case 'spiral':return R[((Math.round(Math.hypot(x-4,(y-10)*.8)*1.2+Math.atan2(y-10,x-4)*0.6)%2+2)%2)<1&&y>4?pdarker(c):c];
   case 'ripple2':return y%3===0?M.rc[c==='w'||c==='l'?0:1]:R[c];
   case 'cross':return y>4&&(x===4||y===10)?(c==='w'||c==='l'?'#cc1223':'#9b1c25'):R[c];

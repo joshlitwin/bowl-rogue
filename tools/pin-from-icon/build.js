@@ -19,8 +19,9 @@ s=s.slice(0,j)+`\n// pin-from-icon lab: every type's material from its icon (too
 // 2 the new textures
 rep("function ptex(mat,c,x,y,p){const M=PMAT[mat],R=M.r,h=phash(x,y);\n  switch(M.tx){","function ptex(mat,c,x,y,p){const M=PMAT[mat],R=M.r,h=phash(x,y);\n  switch(M.tx){"+NEWTX);
 // 3 pairs split left and right (Josh, 13 December): the head rule on the left
-rep('half2((y+.5)/rows.length)','((x1>x0?(x-x0)/(x1-x0):.5)>=.5)');
-rep('half2(tc)','(u>0)');
+// and a dark seam down the middle of every pair (quiz, 13 December: a left/right pair looked like a single two-tone pin)
+rep('col=ptex(mat2&&half2((y+.5)/rows.length)?mat2:mat,ch,x,y,x1>x0?(x-x0)/(x1-x0):.5);','{const pp=x1>x0?(x-x0)/(x1-x0):.5;col=mat2&&y>1&&Math.abs(pp-.5)<.09?PAIRSEAM:ptex(mat2&&pp>=.5?mat2:mat,ch,x,y,pp);}');
+rep('col=ptex(mat2&&half2(tc)?mat2:mat,','col=mat2&&Math.abs(u)<.08&&tc>.1?PAIRSEAM:ptex(mat2&&u>0?mat2:mat,');
 // 4 the icon on the tap card
 rep('return `${pinPic(it,H)}<div>','return `${pinPic(it,H)}${iconPic(it)}<div>',2);
 const css=fs.readFileSync(path.join(__dirname,'lab.css'),'utf8'),js=fs.readFileSync(path.join(__dirname,'lab.js'),'utf8').replace('/*ICONS*/',JSON.stringify(ICONS));
