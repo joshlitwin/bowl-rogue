@@ -14,13 +14,14 @@ const set = process.argv[2];
 if (!set) { console.error('usage: node tools/pixellab-picks-build.js <set>'); process.exit(1); }
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/pixellab', set, 'set.json'), 'utf8'));
 const uri = f => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, f)).toString('base64');
-const WIDE = S.layout === 'wide';
+const WIDE = S.layout === 'wide' || S.layout === 'single', SINGLE = S.layout === 'single';
 let ITEMS = S.items.map(it => ({
   k: it.k, name: it.name, text: it.text,
   today: it.today ? { src: uri(it.today.file), n: it.today.n, shop: it.today.shop, big: it.today.big, label: it.today.label } : null,
   takes: S.takes.filter(t => it.takes[t.t]).map(t => ({ t: t.t, src: uri(it.takes[t.t].file), n: it.takes[t.t].n || 32, shop: it.takes[t.t].shop, prompt: it.takes[t.t].prompt, colours: it.takes[t.t].colours })),
 }));
-// layout "wide" (backdrops, scenes): one card per take, today's picture above the new one, each as wide as the card
+// layout "wide" (backdrops, scenes): one card per take, today's picture above the new one, each as wide as the card;
+// layout "single" (a tall picture, the prize machine): one card per take, one picture with a Today / New switch
 if (WIDE) ITEMS = ITEMS.flatMap(g => g.takes.map(t => ({ ...g, text: (S.items.find(i => i.k === g.k).takes[t.t].note) || g.text, takes: [t] })));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const html = `<!DOCTYPE html>
@@ -73,6 +74,8 @@ button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line
 .row{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:3px}
 .row h4{flex:none;font:500 12px/1.15 "Jost",sans-serif;color:var(--dim)}
 .row img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:left top}
+.row.one img{object-position:center top}
+.tg{flex:none;display:flex;gap:6px}.tg button{flex:1;font-size:13px;padding:7px 0;opacity:.55}.tg button.on{opacity:1;outline:3px solid #fff;outline-offset:-3px}
 @media (max-height:640px){.col h4{min-height:26px}.name{font-size:19px}.rule{font-size:12px}button{padding:9px 0}.card{gap:6px;padding:8px}}
 </style></head><body>
 <div id="app">
@@ -95,7 +98,7 @@ button.ghost{background:transparent;color:var(--dim);border:2px solid var(--line
 const ITEMS=${JSON.stringify(ITEMS)};
 const TAKES=${JSON.stringify(S.takes)};
 const QUESTION=${JSON.stringify(S.question || null)};
-const WIDE=${WIDE};
+const WIDE=${WIDE},SINGLE=${SINGLE};
 const INTRO=${JSON.stringify(S.intro)};
 const KEY=${JSON.stringify(S.key)};
 const VALS=[['Yes','y'],['No','n'],['Redo','r']];
@@ -113,7 +116,10 @@ function show(){const g=ITEMS[at];
   $('count').textContent=(at+1)+' / '+ITEMS.length;$('bar').firstElementChild.style.width=((at+1)/ITEMS.length*100)+'%';
   $('name').textContent=g.name;$('rule').textContent=g.text;
   const cols=(g.today?col(g.today.label||'Today',g.today.src,g.today.n,true,g.today.shop,g.today.big):'<div class="col"><h4>Today</h4><div class="big"><span class="none">none yet</span></div></div>')+g.takes.map(t=>col(label(t.t),t.src,t.n,false,t.shop)).join('');
-  if(WIDE){const r=(h,src)=>'<div class="row"><h4>'+h+'</h4><img src="'+src+'" alt=""></div>',t=g.takes[0];$('cols').className='rows';
+  if(SINGLE){const t=g.takes[0],s0=SHOWNEW?1:0;$('cols').className='rows';
+    $('cols').innerHTML='<div class="row one"><div class="tg"><button class="'+(s0?'':'on')+'" data-s="0">'+(g.today&&g.today.label||'Today')+'</button><button class="'+(s0?'on':'')+'" data-s="1">'+label(t.t)+'</button></div><img src="'+(s0?t.src:g.today.src)+'" alt=""></div>';
+    $('cols').querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{SHOWNEW=b.dataset.s==='1';show();});}
+  else if(WIDE){const r=(h,src)=>'<div class="row"><h4>'+h+'</h4><img src="'+src+'" alt=""></div>',t=g.takes[0];$('cols').className='rows';
     $('cols').innerHTML=r(g.today?g.today.label||'Today':'Today',g.today?g.today.src:'')+r(label(t.t),t.src);}
   else{$('cols').className='cols';$('cols').style.setProperty('--n',1+g.takes.length);$('cols').innerHTML=cols;}
   $('picks').innerHTML=g.takes.map(t=>{const v=(P[g.k+'-'+t.t]||'');
@@ -122,8 +128,9 @@ function show(){const g=ITEMS[at];
   try{localStorage.setItem(KEY+'-at',at);}catch(e){}}
 $('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=ITEMS[at].k+'-'+b.closest('.pk').dataset.t;
   P[id]=P[id]===b.dataset.v?'':b.dataset.v;save();show();});
-$('back').onclick=()=>{if(at>0){at--;show();}};
-$('next').onclick=()=>{if(at<ITEMS.length-1){at++;show();}else results();};
+let SHOWNEW=true;
+$('back').onclick=()=>{if(at>0){at--;SHOWNEW=true;show();}};
+$('next').onclick=()=>{if(at<ITEMS.length-1){at++;SHOWNEW=true;show();}else results();};
 $('res').onclick=results;
 $('again').onclick=()=>{$('sum').hidden=true;$('card').hidden=$('nav').hidden=false;show();};
 let page=0;const PER=()=>QUESTION?(small()?8:12):(small()?12:16);
@@ -138,7 +145,7 @@ function results(){$('card').hidden=$('nav').hidden=true;$('sum').hidden=false;
   const pp=$('pp'),pn=$('pn');if(pp)pp.onclick=()=>{page=(page+pages-1)%pages;results();};if(pn)pn.onclick=()=>{page=(page+1)%pages;results();};}
 function logText(){const L=[INTRO,''];
   if(QUESTION)L.push(QUESTION.q+' '+(P._q||'not picked'),'');
-  for(const g of ITEMS)for(const t of g.takes)L.push(g.name+' · '+label(t.t)+' ('+t.colours+' colours): '+line(g,t));
+  for(const g of ITEMS)for(const t of g.takes)L.push(g.name+' · '+label(t.t)+(typeof t.colours==='number'?' ('+t.colours+' colours)':'')+': '+line(g,t));
   const all=ITEMS.flatMap(g=>g.takes.map(t=>P[g.k+'-'+t.t]));
   L.push('','Yes '+all.filter(v=>v==='Yes').length+' · No '+all.filter(v=>v==='No').length+' · Redo '+all.filter(v=>v==='Redo').length+' · not picked '+all.filter(v=>!v).length);
   return L.join('\\n');}
