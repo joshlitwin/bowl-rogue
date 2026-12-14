@@ -25,7 +25,12 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## 13 December, late night: preview of the next main game
 - Josh, 22:29 asked whether both belong in the main game; advised a preview first (the pins were judged only from enlarged stills, the zoom round 3 not yet tried). 22:34: "Yes and place it at the top of the labs page". `labs/preview/` = Grown pins + pins from their icons + lane zoom round 3, keys `advten-preview-…`, top of the labs page under "Try before it ships". Both checks pass on it. When he says ship it: apply the same two builds to `labs/grown-pins/index.html` itself (keys stay `advten-grown-…`, so his run carries over), run the game's tests, and take the preview off the labs page.
 
-## 14 December: cover, three takes (waiting on Josh's picks)
+## 14 December: prize machine, five directions (waiting on Josh's picks)
+- Cover picks (decisions): Roadside at dusk Yes, The roll Yes (Josh: maybe as a loading screen), The hall after close No. Nothing on the real cover yet; cover link off the labs page.
+- Machine: the fresh looks got no log; Josh wants it "more divergent" with less of the clunky text, starting from drawn machines and sizing up after. Five PixelLab Pro directions (Diner dome, Giant pin, Boardwalk booth, Jukebox, Brass cabinet), four candidates each, no lettering, 50 generations, 1,524 → 1,474. `assets/pixellab/machine/concepts/README.md`, `labs/pixellab-machine-concepts/` (also asks whether the prize name tags stay). Checked at 390x700 and 360x600; real touch not tested.
+- Next for the machine: take the picked one up to the counter's size with the working parts where the game needs them. Boss intros (stage 4) not started.
+
+## 14 December: cover, three takes (picked)
 - Stage 5: three PixelLab Pro covers at 192x344 (The hall after close, Roadside at dusk, The roll), 30 generations, 1,554 → 1,524. Shown on the real `index.html` behind Play by `tools/pixellab-cover-shots.js`, with the page's own neon title (neonWord, textMask) drawn over each, so PixelLab draws no lettering. `assets/pixellab/cover/README.md`.
 - Picks builder: new `layout: "full"` (the picture is the page's background, from `file360` on short screens; Look hides the controls). `labs/pixellab-cover/`. Checked at 390x700 and 360x600, Look checked; real touch not tested.
 - Stage 4 (boss intros) not started.
