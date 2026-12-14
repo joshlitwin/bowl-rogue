@@ -29,3 +29,10 @@ Josh, 21:25: "Yes" to marks for the weakest pins and a dark seam down every pair
 **All: 267 of 300 right (89%), up from 84%.** Every pin fixed read right: Fading 5/5 (was 2/10), Share 5/5 (1/5), Parachute 5/5 (3/10), Crown 5/5 (2/5), Lantern 10/10 (2/5); Glass 3/5 (3/10). The seam made pairs easy to find on the rack.
 
 New weakest, all as the half of a pair: Lucky 5/15 (its green sits on the right, so a left half is blank white: taken for Glass 9 times), Anchor 4/10 (Gutter, Mirror, Landslide: the greys), Shield 4/10 (half a cross reads as Plain's band, 6 times), Bomb 6/10 (its white glint is on the left: taken for Glass), Mirror 3/5. The players' point: a left/right split cuts away any mark that sits off-centre, and the greys need a second colour.
+
+## Round 3, squeezed halves and the greys (13 December, night)
+Josh, 21:55: "Yes" to drawing each half of a pair as the whole pin squeezed into half the width, and a second colour for the greys (Anchor blue iron with a rope band, Landslide warm brown stone, Gutter charcoal, Mirror a gilt rim); Lucky also got a green clover band. Four quizzes: three random (SEED 6 to 8) and one aimed at round 2's weakest (`tools/pin-looks/targeted-greys-whites.json`: Lucky, Shield, Bomb, Glass, Forfeit and the greys, as pairs and side by side), so the overall figure (340 of 400, 85%) is not comparable with rounds 1 and 2.
+
+Round 2's weakest all read now: Lucky 10/10 (was 5/15), Shield 15/15 (4/10), Bomb 15/15 (6/10), Anchor 10/10 (4/10), Mirror 15/15 (3/5), Gutter 20/20, Forfeit 9/10; Glass 10/15 (3/5), Landslide 11/15.
+
+New weakest, mostly pins that hadn't come up as pair halves before: Doubles 0/10 (its red pips read as Foul line's red band every time), Runner 0/5 (as a right half: Relay or Survivor), Fading 0/5 (as a right half the squeezed eyes are lost: Edge), Kingpin 2/10 and Bench 6/15 (the browns: Tall, Bench, Kingpin, Landslide), Lantern 6/10 (Head start), Target 10/15 (Huddle). Squeezing also turns Relay's diagonals into squares like Runaway's checks. Every player enlarged the pictures 3 to 8 times to answer; at the size the game draws them they say the back row can't be read.
