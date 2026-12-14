@@ -34,7 +34,11 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## 13 December, late night: preview of the next main game
 - Josh, 22:29 asked whether both belong in the main game; advised a preview first (the pins were judged only from enlarged stills, the zoom round 3 not yet tried). 22:34: "Yes and place it at the top of the labs page". `labs/preview/` = Grown pins + pins from their icons + lane zoom round 3, keys `advten-preview-…`, top of the labs page under "Try before it ships". Both checks pass on it. When he says ship it: apply the same two builds to `labs/grown-pins/index.html` itself (keys stay `advten-grown-…`, so his run carries over), run the game's tests, and take the preview off the labs page.
 
-## 14 December: prize machine, whole (waiting on Josh's picks)
+## 14 December: prize counter mock (waiting on Josh's picks)
+- Whole-machine picks: Boardwalk booth batch 1 A, C, D Yes; all else No. Josh: "let's mock up the game, prize counter look, and then we can work on the boss intro after that."
+- `labs/prize-counter-mock/` (replaces the whole-machine link): Grown pins copied by `tools/machine-mocks/counter-build.js`, opening on the prize counter with the three booths (String of bulbs, Bulbs and bunting, Lanterns); `counter-mock.js` redraws the counter on the booth's own pixel grid (claw, stands, prizes at about 18 booth pixels, pick arrow, hatch), the game's claw logic untouched. Own saves. Pick, grab, hatch, New prizes and the Results log checked headless at 390x700 and 360x600; real touch not tested. No generations spent (1,360 left). Next: boss intros (stage 4).
+
+## 14 December: prize machine, whole (picked: Boardwalk A, C, D)
 - Sized-up picks: all No, Boardwalk take 1 Redo. Josh: "should we zoom out?" Three reviewers (pixel craft, framing, method) agreed: mixed pixel sizes and a code-painted shell made it look wrong; zoom out, draw the machine whole, later draw only the claw, prizes and button press on the machine's own grid.
 - Each look drawn whole (PixelLab Pro 128x128, two batches of four, glass empty, no lettering), 60 generations, 1,420 → 1,360. Shown standing on a counter, one pixel grid (`tools/machine-mocks/whole-inplace.py`). `assets/pixellab/machine/whole/README.md`, `labs/pixellab-machine-whole/` (replaces the sized-up link). Checked at 390x700 and 360x600; real touch not tested. Not wired to the game: next, for the pick, measure its glass and redraw claw and prizes on its grid (about half a day of code, ~25 generations).
 
