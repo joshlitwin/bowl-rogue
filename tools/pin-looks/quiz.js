@@ -14,7 +14,7 @@ function quizFor(i){seed=9001+i*7919;const ids=PINS.filter(p=>p.id!=='plain').ma
   const pairs=[0,1,2,3].map(()=>take()+'+'+take());return{rows,pairs};}
 // --prep: write every pair the quizzes use into sets.json "extra", so today.js exports Today's sprites for them (then run today.js and build.js)
 if(process.argv.includes('--prep')){const SP=path.join(__dirname,'sets.json'),sets=JSON.parse(fs.readFileSync(SP,'utf8')),ex=new Set();
-  for(let i=0;i<12;i++){const q=quizFor(i);for(const row of q.rows)for(const [k] of row)if(k.includes('+'))ex.add(k);for(const k of q.pairs)ex.add(k);}
+  for(let i=0;i<16;i++){const q=quizFor(i);for(const row of q.rows)for(const [k] of row)if(k.includes('+'))ex.add(k);for(const k of q.pairs)ex.add(k);}
   sets.extra=[...ex];fs.writeFileSync(SP,JSON.stringify(sets,null,1));console.log('sets.json extra:',ex.size,'pairs');process.exit(0);}
 (async()=>{fs.mkdirSync(OUT,{recursive:true});
   const b=await puppeteer.launch({headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});const p=await b.newPage();
