@@ -24,7 +24,11 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 
 ## 13 December, evening: lane zoom round 2
 - Josh, 15:15 and 15:52 (screenshots): round 1 doesn't work: he didn't know how to call it up, his thumb covered it, and the flat grid moved the pins; "need a different way to zoom". Round 2 replaces all three ways with one **Look closer** button (tap, not hold): the pins big in the lane's perspective, in two sizes (whole lane, top half with the ball in view). `node tools/lane-zoom/check.js` passes at both sizes. Not yet tried on a phone.
-## 13 December, night: PixelLab stage 4, the pin icons (waiting on Josh's picks)
+## 13 December, night: PixelLab redos (waiting on Josh's picks)
+- Josh's pin log: 29 Yes, 19 Redo; Punch card settled on the hole punch tool ("Wrong object for it" for the cards); Mop bucket monsters No, the wringer bucket, red bucket and wet floor sign Redo. Picks so far are in decisions, look-and-art. `labs/pixellab-redo/`: two takes on each of the 19 pins and on each kept Mop bucket direction, beside the last take. 20 generations; 1,900 left. Files: `assets/pixellab/redo/`.
+- Next: his log; redo only what he marks Redo. The art goes into the game only when he asks.
+
+## 13 December, night: PixelLab stage 4, the pin icons (picked: 29 Yes, 19 Redo)
 - Josh's crest log: 15 Yes, Mop bucket Redo, all four Punch card takes Redo (no reasons). `labs/pixellab-pins/`: all 47 pin icons from one `create_1_direction_object` call, reduced to 8 colours, beside today's pin sprite; the same sheet's spare slots hold eight wider Punch card ideas, and a second call six Mop bucket crest ideas. The page asks what was wrong with the last punch cards. 20 generations; 1,920 left. Files: `assets/pixellab/pins/` (README lists where the redos live).
 - Next: his log; redo only what he marks Redo. All four stages are then done; putting the picked art into the game is a separate step he hasn't asked for yet.
 
