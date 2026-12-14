@@ -11,3 +11,4 @@
 - **12 December, 15:41**: teach the bend on ball 1, before READY. The green zone growing with the bend: leave it to be found. Rewrite Re-spot, Target, Mirror and Kingpin in plain words.
 - **12 December, 16:35**: the first tutorial buy is any shop pin, and the guide teaches with that pin; Undo always works under a tutorial box; the drift box comes right after the first off-green throw. A built-up pin that falls: "Let's test this. I want to see how we can do it without everything being very spelled out and overly obvious."
 - **12 December, 17:22**: a fallen built-up pin: "A moment as it falls: its number drops and fades". The ring on a pin that isn't gold: "Leave it: the gold is honest".
+- **No gold pin in the guide** (14 December, 07:40): "For the tutorial, we need to take out the gold pin hit first thing because that doesn't show up for me at all." The aim step now says only "Drag the ring to aim."; the "No gold pin" step is gone.
