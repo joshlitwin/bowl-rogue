@@ -8,7 +8,7 @@ module.exports={
  glass:    {n:'clear cyan crystal',           r:['#ffffff','#7ad8f4','#3aa8d8','#1a5a8a'],tx:'gloss'},
  huddle:   {n:'candle wax, a flame at the top',r:['#fff6dc','#f4dfac','#e4c490','#a8845a'],tx:'flame'},
  crown:    {n:'gold, a band of red jewels',   r:['#fee494','#f2ba4d','#c98a2e','#6d3a10'],tx:'jewels'},
- king:     {n:'turned walnut, a chess piece',r:['#c88a5e','#a0623a','#67381e','#2b0d04'],tx:'rings'},
+ king:     {n:'turned walnut, a cream cross on its head',r:['#c88a5e','#a0623a','#67381e','#2b0d04'],tx:'kingcross'},
  mirror:   {n:'silver glass in a gilt rim',   r:['#ffffff','#cedbdf','#9eb0b4','#52514d'],tx:'gilt'},
  twin:     {n:'cherry red, a green stem',     r:['#ff8a8a','#e9362c','#c2141e','#820e22'],tx:'stem'},
  echo:     {n:'tuning-fork steel, blue rings',r:['#dbdfdc','#b2b9c0','#7e8c99','#3a4652'],tx:'ripple2',rc:['#6fb9e2','#399bc2']},
@@ -29,7 +29,7 @@ module.exports={
  breakaway:{n:'parachute silk, red and cream panels',r:['#f07a6a','#d04a3e','#9f4037','#5a1c14'],tx:'canopy'},
  prize:    {n:'banknote green, a paper band', r:['#c3d394','#7aa86a','#557c49','#26492e'],tx:'plate'},
  forfeit:  {n:'white flag cloth on a wooden pole',r:['#ffffff','#f5f2e3','#bcb4a1','#7a705e'],tx:'flagpole'},
- doubles:  {n:'ivory dice, red pips',         r:['#fffaf0','#f3e5c4','#e1bd88','#a8845a'],tx:'pipsred'},
+ doubles:  {n:'ivory dice, black pips',         r:['#fffaf0','#f3e5c4','#e1bd88','#a8845a'],tx:'pips'},
  channel:  {n:'horseshoe steel, a green clover',r:['#ffffff','#cbd6d7','#737579','#3a3c40'],tx:'clover',fl:['#5f9a34','#3b7331'],fd:.7},
  dwood:    {n:'piggy-bank pink china',        r:['#ffd0d6','#fe99a5','#da708b','#8a2a44'],tx:'gloss'},
  respot:   {n:'gold wood, coloured balls',    r:['#f3c661','#d8a040','#b17620','#5a3a10'],tx:'flecks',fl:['#1a773f','#501a4d','#d83a2a','#fbebc3'],fd:.74},
@@ -38,12 +38,12 @@ module.exports={
  foul:     {n:'whistle chrome, a red foul line',r:['#ffffff','#dae4e4','#adbab9','#6b7a7c'],tx:'foul'},
  openf:    {n:'sky in a wooden window frame', r:['#d8f4fc','#9ee1f5','#57afeb','#2a6a9a'],tx:'pane'},
  rake:     {n:'rake handle wood, steel tines',r:['#e0a878','#b17549','#86563a','#3e2414'],tx:'tines'},
- bench:    {n:'dark park-bench slats',        r:['#c88a5e','#8b543b','#6a3c28','#2e180e'],tx:'grain'},
+ bench:    {n:'park-bench slats on iron legs',r:['#c88a5e','#8b543b','#6a3c28','#2e180e'],tx:'benchiron'},
  rookie:   {n:'pencil yellow, a pink eraser', r:['#ffe07a','#f3b634','#cd6f11','#6a3a08'],tx:'pencil'},
  edge:     {n:'pool blue, a white board edge',r:['#c8ecfc','#94d4f8','#508c95','#264a52'],tx:'edgeline'},
  quick:    {n:'beanstalk green',              r:['#b6ee94','#60a74a','#357e3d','#16301a'],tx:'nodes'},
  head:     {n:'lightning yellow',             r:['#fff6a0','#ffea6a','#fddb09','#99550c'],tx:'chev'},
- lantern:  {n:'orange glow behind dark iron bars, a dark cap',r:['#ffd27a','#f6a034','#e16a12','#8a3a0a'],tx:'bars'},
+ lantern:  {n:'deep orange glow behind dark iron bars, a dark cap',r:['#ffb060','#f07a24','#d04a0a','#7a2a06'],tx:'bars'},
  slow:     {n:'snail-shell spiral',           r:['#f1cd8e','#dba35f','#ac6c3b','#5a3018'],tx:'spiral'},
  shield:   {n:'shield steel, a red cross',    r:['#eeeeea','#d2d2ce','#95989b','#534447'],tx:'cross'},
  bomb:     {n:'black iron bomb, shining',     r:['#5a5e6c','#2c303c','#13151c','#060608'],tx:'gloss'},
@@ -53,7 +53,7 @@ module.exports={
 };
 // textures added for these pins (x y lane pixels, y 0 the head; p 0..1 across the row; c the tone the shape gives; R the ramp)
 module.exports.NEWTX=`
-  case 'laces':return y>=14?(c==='w'||c==='l'?'#fceabd':'#e4c490'):y>=8&&y<=12&&(x+y)%3===0&&p>.3&&p<.7?'#fceabd':R[c];
+  case 'laces':return y>=12?(c==='w'||c==='l'?'#ffffff':'#e8dcc0'):y>=8&&y<=12&&(x+y)%3===0&&p>.3&&p<.7?'#fceabd':R[c];
   case 'medal':return y<=9&&y>3?((x>>1)%2?'#3d6b8e':'#2a4c6a'):R[c];
   case 'sling':return y>=7&&y<=9?(c==='w'||c==='l'?'#bf4d3f':'#9f4037'):R[c];
   case 'flame':return y<=2?(y===0?'#ffd866':'#e69c43'):y===3?R.d:R[(y>6&&x===2&&h>.5)?'w':c];
@@ -61,7 +61,7 @@ module.exports.NEWTX=`
   case 'heart':return (y===9&&(x===3||x===5))||(y===10&&x>=3&&x<=5)||(y===11&&x===4)?'#cc1223':R[(x+((y*3)>>2))%3===0&&h>.4?pdarker(c):c];
   case 'star':return (y===10&&x>=3&&x<=5)||((y===9||y===11)&&x===4)||(y===12&&(x===3||x===5))?'#e4b85b':R[c];
   case 'canopy':return y>=3&&(x>>1)%2?(c==='w'||c==='l'?'#fdf3d4':'#d8cfba'):R[c];
-  case 'ghost':return y===2&&(x===3||x===5)?'#1e2a30':y===3&&x===4&&false?R.d:R[c];
+  case 'ghost':return (y===2||y===3)&&x!==4?'#1e2a30':R[c];
   case 'pepperoni':return y>4&&((x+(y>>2))%4<2)&&(y%4<2)?(c==='w'||c==='l'?'#c84a2a':'#8a2410'):R[c];
   case 'jewels':return y===7?(x%2?'#bb2831':'#fee494'):y===8?'#8a1a20':R[c];
   case 'flagpole':return p<.2&&y>=2?(c==='w'||c==='l'?'#c08659':'#7a4a2a'):y>=8&&y<=10&&(y-8)===Math.round(1+Math.sin(x*1.6))?'#bcb4a1':R[c];
@@ -75,5 +75,7 @@ module.exports.NEWTX=`
   case 'ropeband':return y===8||y===9?(c==='w'||c==='l'?'#e4c490':'#a8845a'):R[h>.82?plighter(c):h<.2?pdarker(c):c];
   case 'gilt':return y===4||y===5||y===16?(c==='w'||c==='l'?'#f1cd8e':'#b08a4a'):y<11&&y>5?R[p<.62?'w':'l']:R[p<.2||p>.85?'l':p<.55?'m':'d'];
   case 'clover':return y===9||y===10?(c==='w'||c==='l'?'#6fba3a':'#3b7331'):h>M.fd&&c!=='w'?M.fl[Math.floor(phash(y,x)*M.fl.length)]:R[c];
+  case 'kingcross':return y<=3?((y===1||y===3)&&x===4||y===2&&x>=3&&x<=5?'#fdf3d4':R.d):R[y%3===2?pdarker(c):y%3===0?plighter(c):c];
+  case 'benchiron':return y>=13?(c==='w'||c==='l'?'#7a7a80':'#3c3e45'):y%3===2?R.d:R[c];
   case 'cross':return y>4&&(x===4||y===10)?(c==='w'||c==='l'?'#cc1223':'#9b1c25'):R[c];
 `;
