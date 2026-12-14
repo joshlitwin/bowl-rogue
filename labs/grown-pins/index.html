@@ -7028,8 +7028,8 @@ function drawBall(o,cm,b){const q=cm.proj(b.x,b.y),X=Math.round(q.X),Y=Math.roun
   disc(c,X+1,Y+2,r,o.shadow);c.drawImage(S,X-r,Y-r);return{X,Y,r};}
 // Aim line (Josh's pick, 12 December: "draw the ball's real path and width through the pins"; display only, the throw doesn't change). From the ring on,
 // the ball's own width is drawn as a band along the path it really takes, up to the first pin it would touch (a ring where it meets it) or the gutter.
-// ?aim=old keeps the 11 December dotted line (saved in advten-aim).
-let AIMV=null;const AIMOLD=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('aim');if(v==='old'||v==='band'||v==='ring')LSX.setItem('advten-aim',v);else v=LSX.getItem('advten-aim');}catch(e){}AIMV=v;return v==='old';})();   // 12 December, 11:35 (Josh: "too much information, esp with the white circle and red circle in different spots"): the band alone is the default; ?aim=ring brings back the touch ring
+// ?aim=old keeps the 11 December dotted line (saved in advten-aim). Since 14 December the band is off unless ?aim=band: one dotted line along the real path.
+let AIMV=null;const AIMOLD=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('aim');if(v==='old'||v==='band'||v==='ring'||v==='line')LSX.setItem('advten-aim',v);else v=LSX.getItem('advten-aim');}catch(e){}AIMV=v;return v==='old';})();   // 12 December, 11:35 (Josh: "too much information, esp with the white circle and red circle in different spots"): the band alone is the default; ?aim=ring brings back the touch ring
 function aimReach(p){const up=g.pins.filter(q=>!q.down&&!q.gone&&!q.broke),posts=BOSS&&BOSS.posts?BOSS.posts.map(postNow).filter(Boolean):[];let pts=[];
   let prev=null;for(let i=0;i<p.pts.length;i++){const q=p.pts[i];   // the touch is looked for along the whole path; the band is kept from the ring on
     if(q.y<G.BACK)break;
@@ -7045,8 +7045,10 @@ function aimReach(p){const up=g.pins.filter(q=>!q.down&&!q.gone&&!q.broke),posts
 function drawAimBand(o,cm,p){const A=aimReach(p),P=A.pts;AIMHIT=A.at||null;AIMPIN=A.hit&&A.hit.item?A.hit:null;if(P.length<2)return;
   const edge=(sg)=>P.map((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/l,ny=(b.x-a.x)/l;return cm.proj(q.x+nx*RB*sg,q.y+ny*RB*sg);});
   const L=edge(-1),R=edge(1);
+  // 14 December (Josh): "go back to the original aim line that doesn't have the width": the band is off; ?aim=band brings it back
+  if(AIMV==='band'){
   c.save();c.globalAlpha=.16;c.fillStyle=o.dot;c.beginPath();c.moveTo(L[0].X,L[0].Y);for(const q of L)c.lineTo(q.X,q.Y);for(let i=R.length-1;i>=0;i--)c.lineTo(R[i].X,R[i].Y);c.closePath();c.fill();c.restore();
-  for(const E of [L,R])for(let i=1;i<E.length;i++){if(i%2)continue;const a=E[i-1],b=E[i];plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,o.dotSh);plotLine(c,Math.round(a.X),Math.round(a.Y),Math.round(b.X),Math.round(b.Y),o.dot);}
+  for(const E of [L,R])for(let i=1;i<E.length;i++){if(i%2)continue;const a=E[i-1],b=E[i];plotLine(c,Math.round(a.X),Math.round(a.Y)+1,Math.round(b.X),Math.round(b.Y)+1,o.dotSh);plotLine(c,Math.round(a.X),Math.round(a.Y),Math.round(b.X),Math.round(b.Y),o.dot);}}
   // 12 December, 16:35 (Josh, from Rio: no gold on an edge pin because the bend curls the path away): the ball's dotted line goes on past the ring to where it
   // ends, the first pin it touches, the gutter (a small cross), or the back of the deck (?path=ring stops it at the ring, as before)
   if(PATHFULL){let acc=0,last=null;const sp=[];for(const q of P){if(last){acc+=Math.hypot(q.x-last.x,q.y-last.y);}if(!last||acc>=7){sp.push(q);acc=0;}last=q;}dots(o,cm,{pts:sp},false);

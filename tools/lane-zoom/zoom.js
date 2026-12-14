@@ -1,7 +1,7 @@
 // Lane zoom lab, round 3 (13 December, 16:07; Josh: "I would rather the Zoom be more of a zoom in as if a camera was on the lane and moved towards
 // the pins rather than a top down view, which is a bit disorienting"). Injected into labs/lane-zoom/index.html by build.js.
 // Look closer: one tap on the magnifier and the camera glides in on the pins: the lane itself, as it is drawn, framed on the standing pins and the
-// red line and scaled up (live, so nothing moves or changes look). Tap a pin to read it; tap the ✕, tap off the pins or throw and it glides back.
+// red line and scaled up (live, so nothing moves or changes look). Drag to aim while in; tap a pin to read it; the ✕ or the throw glide it back.
 // Rounds 1 (hold, pinch, peek button: a flat grid) and 2 (big pins drawn over a stretched lane) are in git history and docs/HANDOFF.md.
 (function(){
 let LOG=[];try{LOG=JSON.parse(LSX.getItem('advten-zoomlog3')||'[]')||[];}catch(e){LOG=[];}
@@ -38,12 +38,22 @@ function open(){if(Z||!aiming())return;if(typeof peekOff==='function')peekOff();
   Z={t0:performance.now(),taps:0,game:run.game+1,frame:g.frame+1,dir:1,a:0,at:performance.now(),tg:target()};ov.hidden=false;draw();bimg.src=ICON[1];btn.setAttribute('aria-label','Back to the lane');}
 function close(why,now){if(!Z||(Z.dir<0&&!now))return;ov.querySelector('.zinfo').hidden=true;Z.why=Z.why||why;
   if(now){done();return;}Z.dir=-1;Z.at=performance.now()-(1-Z.a)*DUR;}
-function done(){LOG.push({game:Z.game,frame:Z.frame,ms:Math.round(performance.now()-Z.t0),taps:Z.taps,why:Z.why,at:new Date().toISOString()});saveLog();
+function done(){LOG.push({game:Z.game,frame:Z.frame,ms:Math.round(performance.now()-Z.t0),taps:Z.taps,aimed:!!Z.aimed,why:Z.why,at:new Date().toISOString()});saveLog();
   Z=null;ov.hidden=true;bimg.src=ICON[0];btn.setAttribute('aria-label','Look closer at the pins');}
 btn.addEventListener('click',e=>{e.stopPropagation();if(Z&&Z.dir>0)close('button');else if(!Z)open();});
-ov.addEventListener('click',e=>{if(!Z||Z.dir<0)return;const inf=ov.querySelector('.zinfo');if(e.target.closest('.zinfo')){inf.hidden=true;return;}
-  const r=zc.getBoundingClientRect(),v=view(),p={x:v.x+(e.clientX-r.left)/r.width*v.w,y:v.y+(e.clientY-r.top)/r.height*v.h},pin=pinAt(p);
-  if(pin){Z.taps++;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;}else close('tapped off');});
+// aim while zoomed in (Josh, 14 December: "it would be nice to be able to move the aim once I'm zoomed in"): a drag on the view moves the
+// ring or handle under the finger exactly as on the lane, only finer, since the view is bigger; a tap on a pin reads it, a tap elsewhere puts
+// the card away. The view stays until the ✕ or the throw.
+let ZD=null;const lanePt=e=>{const r=zc.getBoundingClientRect(),v=view();return{x:v.x+(e.clientX-r.left)/r.width*v.w,y:v.y+(e.clientY-r.top)/r.height*v.h};};
+ov.addEventListener('pointerdown',e=>{if(!Z||Z.dir<0||e.target.closest('.zinfo'))return;if(g.mode!=='aim')return;const p=lanePt(e),cm=CAM[T.cam],which=cm.band(p.y);
+  if(g.ready){g.ready=false;setBtn();}g.keep=null;tap0=null;
+  ZD={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,which,x0:p.x,v0:which==='ball'?g.sx:which==='aim'?g.ex:g.bx,k:cm.proj(180,HY[which]).k};
+  try{ov.setPointerCapture(e.pointerId);}catch(_){ }e.preventDefault();});
+ov.addEventListener('pointermove',e=>{if(!ZD||e.pointerId!==ZD.id||g.mode!=='aim')return;if(Math.hypot(e.clientX-ZD.x,e.clientY-ZD.y)>6)ZD.moved=true;if(!ZD.moved)return;
+  const dx=(lanePt(e).x-ZD.x0)/ZD.k;if(ZD.which==='ball'){const sr=startRange();g.sx=clamp(ZD.v0+dx,sr[0],sr[1]);}else if(ZD.which==='aim')g.ex=clamp(ZD.v0+dx,G.L+8,G.R-8);else g.bx=ZD.v0+dx;fixBend();if(Z)Z.aimed=1;});
+['pointerup','pointercancel'].forEach(n=>ov.addEventListener(n,e=>{if(!ZD||e.pointerId!==ZD.id)return;const d=ZD;ZD=null;if(n!=='pointerup'||d.moved||performance.now()-d.t>600||!Z)return;
+  const inf=ov.querySelector('.zinfo'),pin=pinAt(lanePt(e));if(pin){Z.taps++;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;}else inf.hidden=true;}));
+ov.addEventListener('click',e=>{if(e.target.closest('.zinfo'))ov.querySelector('.zinfo').hidden=true;});
 // every frame: the glide, the live picture, and the camera following the pins if they change; the button shows only while aiming
 (function tick(){try{const a=aiming();btn.hidden=!a&&!Z;if(a||Z)place();
   if(Z&&!a&&Z.dir>0)close(g&&g.mode!=='aim'?'threw':'other screen',true);
@@ -62,7 +72,7 @@ $('zoomCopy').addEventListener('click',()=>{const t=logText(),b=$('zoomCopy'),ok
 function logText(){const L=['Lane zoom lab, round 3: the camera glides in ('+new Date().toISOString().slice(0,10)+')'];
   if(!LOG.length)L.push('Not used yet.');else{const ms=LOG.map(o=>o.ms).sort((a,b)=>a-b),games=new Set(LOG.map(o=>o.game)).size;
     L.push(`Opened ${LOG.length} times over ${games} game${games>1?'s':''}, median ${(ms[Math.floor(ms.length/2)]/1000).toFixed(1)} s, pins read ${LOG.reduce((a,o)=>a+o.taps,0)}`);}
-  L.push('','Each look (game, frame, how long, pins read, how it ended):');for(const o of LOG.slice(-60))L.push(`g${o.game} f${o.frame}: ${(o.ms/1000).toFixed(1)} s, read ${o.taps}, ${o.why}`);
+  L.push('','Each look (game, frame, how long, pins read, how it ended):');for(const o of LOG.slice(-60))L.push(`g${o.game} f${o.frame}: ${(o.ms/1000).toFixed(1)} s, read ${o.taps}${o.aimed?', aimed while zoomed':''}, ${o.why}`);
   return L.join('\n');}
 window.ZOOM={open,close,logText,get on(){return !!Z;},get settled(){return !!Z&&Z.dir>0&&Z.a>=1;},view:()=>Z?view():null,LOG};
 })();

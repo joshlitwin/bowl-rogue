@@ -45,13 +45,20 @@ const LAYOUT=()=>{const o=[],W=innerWidth,H=innerHeight,de=document.documentElem
     else{const o=await p.evaluate(()=>{const a=document.querySelector('#zoomView .zinfo').getBoundingClientRect(),b=document.getElementById('zoomView').getBoundingClientRect();return a.bottom>b.bottom+1||a.top<b.top-1;});if(o)fail(tag,'card cut');}
     await p.screenshot({path:`${OUT}/${tag}-card.png`});
     await p.click('#zoomBtn');await wait(500);if(await p.evaluate(()=>ZOOM.on))fail(tag,'the ✕ did not take it back');
-    await p.click('#zoomBtn');await wait(450);const off=await p.evaluate(()=>{const r=document.querySelector('#zoomView canvas').getBoundingClientRect();return{x:r.left+5,y:r.top+r.height-6};});await p.mouse.click(off.x,off.y);await wait(500);
-    if(await p.evaluate(()=>ZOOM.on))fail(tag,'a tap off the pins did not take it back');
-    if(await p.evaluate(()=>[g.sx,g.ex,g.bx].join())!==aim0)fail(tag,'the aim moved');
+    if(await p.evaluate(()=>[g.sx,g.ex,g.bx].join())!==aim0)fail(tag,'the aim moved without a drag');
+    // aim while zoomed: drag the ring in the view
+    await p.click('#zoomBtn');await wait(450);const ring=await p.evaluate(()=>{const v=ZOOM.view(),s=CAM[T.cam].proj(g.ex,HY.aim),r=document.querySelector('#zoomView canvas').getBoundingClientRect();return{x:r.left+(s.X-v.x)/v.w*r.width,y:r.top+(s.Y-v.y)/v.h*r.height,in:s.Y>v.y&&s.Y<v.y+v.h};});
+    if(!ring.in)fail(tag,'the aim ring is out of the zoomed view');
+    const ex0=await p.evaluate(()=>g.ex);await p.mouse.move(ring.x,ring.y);await p.mouse.down();for(let i=1;i<=10;i++){await p.mouse.move(ring.x+i*4,ring.y);await wait(16);}await p.mouse.up();await wait(80);
+    const ex1=await p.evaluate(()=>g.ex);if(!(ex1>ex0+2))fail(tag,`dragging in the view did not move the aim (${ex0} to ${ex1})`);
+    if(!await p.evaluate(()=>ZOOM.on))fail(tag,'the drag closed the view');await p.screenshot({path:`${OUT}/${tag}-aimed.png`});
+    const off=await p.evaluate(()=>{const r=document.querySelector('#zoomView canvas').getBoundingClientRect();return{x:r.left+5,y:r.top+r.height-6};});await p.mouse.click(off.x,off.y);await wait(200);
+    if(!await p.evaluate(()=>ZOOM.on))fail(tag,'a tap off the pins closed the view (it should stay)');
+    await p.click('#zoomBtn');await wait(500);
     await p.click('#zoomBtn');await wait(450);await p.evaluate(()=>{throwBall();throwBall();});await wait(250);
     if(await p.evaluate(()=>ZOOM.on))fail(tag,'throwing did not close it');if(await p.evaluate(()=>!document.getElementById('zoomBtn').hidden))fail(tag,'the button stays up while the ball rolls');
     await p.evaluate(()=>openMenu());await wait(150);const mo=await p.evaluate(()=>{const b=document.querySelector('#menuSheet .box').getBoundingClientRect();return b.top<0||b.bottom>innerHeight+1||document.documentElement.scrollHeight>innerHeight+1;});if(mo)fail(tag,'menu off screen');
     await p.click('#zoomLogBtn');await wait(150);await p.screenshot({path:`${OUT}/${tag}-log.png`});
-    const lt=await p.evaluate(()=>ZOOM.logText());if(!/Opened 3 times/.test(lt)||!/threw/.test(lt)||!/tapped off/.test(lt)||!/button/.test(lt)||!/read 1/.test(lt))fail(tag,'log text:\n'+lt);
+    const lt=await p.evaluate(()=>ZOOM.logText());if(!/Opened 3 times/.test(lt)||!/threw/.test(lt)||!/aimed while zoomed/.test(lt)||!/button/.test(lt)||!/read 1/.test(lt))fail(tag,'log text:\n'+lt);
     if(err.length)fail(tag,'page errors: '+err.join(' | '));await p.close();}
   await b.close();console.log(bad?bad+' failing':'all clear; screenshots in '+OUT);process.exit(bad?1:0);})();
