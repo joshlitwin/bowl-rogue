@@ -8,10 +8,12 @@ const D=require('./design.js'),NEWTX=D.NEWTX;
 const A='glass twin echo landslide legacy openf rake head bomb'.split(' '),B='encore ringer runaway channel dwood shield toll'.split(' '),R2={pennant:'pennant-3',doubles:'doubles-3',respot:'respot-4'};
 const ICONSRC=k=>A.includes(k)?`assets/pixellab/redo/pins/reduced/${k}-a.png`:B.includes(k)?`assets/pixellab/redo/pins/reduced/${k}-b.png`:R2[k]?`assets/pixellab/redo2/reduced/${R2[k]}.png`:`assets/pixellab/pins/reduced/${k}.png`;
 const ICONS={};for(const k of Object.keys(D).filter(k=>k!=='NEWTX')){const f=path.join(root,ICONSRC(k));if(!fs.existsSync(f))throw new Error('no icon '+f);ICONS[k]='data:image/png;base64,'+fs.readFileSync(f).toString('base64');}
-let s=fs.readFileSync(path.join(root,'labs/grown-pins/index.html'),'utf8');
+// SRC, OUT, KEYS, TITLE: build from another page or to another place (tools/preview/build.js uses them)
+const SRC=process.env.SRC||path.join(root,'labs/grown-pins/index.html'),OUT=process.env.OUT||path.join(root,'labs/pin-from-icon/index.html');
+let s=fs.readFileSync(SRC,'utf8');
 const rep=(a,b,n=1)=>{const c=s.split(a).length-1;if(c!==n)throw new Error(`expected ${n} of ${a.slice(0,60)}, found ${c}`);s=s.split(a).join(b);};
-s=s.split('advten-grown-').join('advten-icon-');
-s=s.replace(/<title>[^<]*<\/title>/,'<title>Pins from their icons: Temperance Lanes</title>');
+s=s.split('advten-grown-').join(process.env.KEYS||'advten-icon-');
+s=s.replace(/<title>[^<]*<\/title>/,'<title>'+(process.env.TITLE||'Pins from their icons: Temperance Lanes')+'</title>');
 // 1 the materials
 const mats={};for(const [k,v] of Object.entries(D))if(k!=='NEWTX'){const o={n:v.n,why:'its PixelLab icon',r:{w:v.r[0],l:v.r[1],m:v.r[2],d:v.r[3]},tx:v.tx};for(const x of ['fl','fd','dc','rc'])if(v[x]!==undefined)o[x]=v[x];mats[k]=o;}
 const i=s.indexOf('const POWN=');const j=s.indexOf('};',i)+2;
@@ -29,5 +31,5 @@ rep('return `${pinPic(it,H)}<div>','return `${pinPic(it,H)}${iconPic(it)}<div>',
 const css=fs.readFileSync(path.join(__dirname,'lab.css'),'utf8'),js=fs.readFileSync(path.join(__dirname,'lab.js'),'utf8').replace('/*ICONS*/',JSON.stringify(ICONS));
 s=s.replace('</style>',css+'\n</style>');
 const k=s.indexOf('<script>');s=s.slice(0,k)+'<script>\n'+js+'\n</script>\n'+s.slice(k);   // iconPic and ICONS exist before the game's script runs
-fs.mkdirSync(path.join(root,'labs/pin-from-icon'),{recursive:true});fs.writeFileSync(path.join(root,'labs/pin-from-icon/index.html'),s);
-console.log('wrote labs/pin-from-icon/index.html',(s.length/1024).toFixed(0)+' KB,',Object.keys(ICONS).length,'icons');
+fs.mkdirSync(path.dirname(OUT),{recursive:true});fs.writeFileSync(OUT,s);
+console.log('wrote '+path.relative(root,OUT),(s.length/1024).toFixed(0)+' KB,',Object.keys(ICONS).length,'icons');
