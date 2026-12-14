@@ -22,6 +22,11 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## 13 December, late night: preview of the next main game
 - Josh, 22:29 asked whether both belong in the main game; advised a preview first (the pins were judged only from enlarged stills, the zoom round 3 not yet tried). 22:34: "Yes and place it at the top of the labs page". `labs/preview/` = Grown pins + pins from their icons + lane zoom round 3, keys `advten-preview-…`, top of the labs page under "Try before it ships". Both checks pass on it. When he says ship it: apply the same two builds to `labs/grown-pins/index.html` itself (keys stay `advten-grown-…`, so his run carries over), run the game's tests, and take the preview off the labs page.
 
+## 14 December: cover, three takes (waiting on Josh's picks)
+- Stage 5: three PixelLab Pro covers at 192x344 (The hall after close, Roadside at dusk, The roll), 30 generations, 1,554 → 1,524. Shown on the real `index.html` behind Play by `tools/pixellab-cover-shots.js`, with the page's own neon title (neonWord, textMask) drawn over each, so PixelLab draws no lettering. `assets/pixellab/cover/README.md`.
+- Picks builder: new `layout: "full"` (the picture is the page's background, from `file360` on short screens; Look hides the controls). `labs/pixellab-cover/`. Checked at 390x700 and 360x600, Look checked; real touch not tested.
+- Stage 4 (boss intros) not started.
+
 ## 14 December: prize machine, fresh looks (waiting on Josh's picks)
 - Picks recorded: Pin Field and Sinkhole backdrops Pro Flash ("whatever the normal winner is"); so every level now has its backdrop pick. Deco take A, take B and the Pin-deck redo all No: "start a bit fresh with the machine".
 - Three fresh directions, no spend: Neon night, Penny arcade, Trophy case (`assets/pixellab/machine/fresh/README.md`). These recolour the game's own clawDraw inside and out (colour-literal swaps) and add a new sign, so they change more than the shell; the machine still works (a grab run in each). `labs/pixellab-machine-fresh/` replaces the Deco link; the backdrop redo link is off the labs page (settled). Checked at 390x700 and 360x600; real touch not tested.
