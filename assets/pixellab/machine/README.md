@@ -13,3 +13,6 @@ Stage 3 of the PixelLab round, before any spend: how the prize counter's claw ma
 
 ## If one is picked
 PixelLab draws the static parts in the bell style (Pro Flash with the style strip, the recipe that won the backdrops), the game keeps drawing everything that moves or changes (claw position and prongs, prizes, bulbs lit in turn, the marquee words, the joystick, the NEW digit, the tray light, the glass) on top. Rough cost a take: marquee 6, cabinet shell 6, claw head 5, chute 5, about 22; two takes about 44. The cabinet's grid is twice the lane's pixel density; the parts would be drawn at the lane's size (half the grid) so their pixels match the rest of the game.
+
+## Picked (13 December, night)
+Deco jackpot Yes (parts in `deco/`, picks page `labs/pixellab-machine-deco/`), Pin-deck cabinet Redo (`mocks/pindeck2-*`, `pindeck2` in `tools/machine-mocks/mocks.js`, on the same page), Carnival chrome No.
