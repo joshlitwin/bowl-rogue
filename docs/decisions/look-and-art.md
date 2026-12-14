@@ -29,3 +29,6 @@
 - **Lane zoom as a camera** (13 December, 16:07): "I would rather the Zoom be more of a zoom in as if a camera was on the lane and moved towards the pins rather than a top down view, which is a bit disorienting."
 - **PixelLab style test picks** (13 December, 16:36): Object sheet: Hothouse, Tip jar, Seed bag Yes; Overtime No. Pro Flash: Overtime, Seed bag Yes; Hothouse, Tip jar No. Recipe for the 15 gear not picked yet.
 - **PixelLab recipe for the gear** (13 December, evening, after the style test): all 15 gear "in the Object sheet recipe": one create-object call, the brass bell as style image. Overtime described as "a chunky silver stopwatch with a thick rim and its hand past twelve"; "keep my Pro Flash Overtime from the style test as a stand-in."
+- **PixelLab gear picks** (13 December, evening log): all 15 Yes, Overtime's Pro Flash stand-in too; Punch card Redo.
+- **PixelLab boss crest picks** (13 December, night log): 15 of 16 mascots Yes (with the game's felt edge added); Mop bucket Redo; all four one-hole punch cards Redo.
+- **PixelLab pin icon picks** (13 December, night log): 29 of 47 Yes, 19 Redo (`assets/pixellab/redo/README.md` lists them). Punch card: "Wrong object for it"; the hole punch tool Yes, the other seven No. Mop bucket: the three monster takes No; wringer bucket, red bucket and wet floor sign Redo.
