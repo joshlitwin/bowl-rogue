@@ -16,6 +16,7 @@ const STEPS={
   card:`const q=g.pins.find(q=>q.item===run.rack[4]);peek(q);`,
   next:`NHOLD=true;nextBtn();`,
   zoom:`ZOOM.open();`,
+  zoomnext:`ZOOM.open();setTimeout(()=>{NHOLD=true;nextBtn();},450);`,
   plain:``,
 };
 (async()=>{const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files','--hide-scrollbars']});let bad=0;
@@ -23,9 +24,9 @@ const STEPS={
     await p.setRequestInterception(true);p.on('request',r=>{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();});
     const err=[];p.on('pageerror',e=>err.push(e.message));
     await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}});await p.goto('file://'+lab);await p.evaluate(()=>document.fonts.ready);await new Promise(r=>setTimeout(r,500));
-    await p.evaluate('try{'+SETUP+';g.ex=172;fixBend&&fixBend();null}catch(e){String(e.stack)}');await p.evaluate(code);await new Promise(r=>setTimeout(r,700));
+    await p.evaluate('try{'+SETUP+';g.ex=172;fixBend&&fixBend();null}catch(e){String(e.stack)}');await p.evaluate(code);await new Promise(r=>setTimeout(r,900));
     const chk=await p.evaluate(n=>{const o=[];if(n==='card'){const el=document.getElementById('laneInfo'),r=el.getBoundingClientRect(),l=document.getElementById('lane').getBoundingClientRect();if(el.hidden)o.push('no card');if(r.bottom>innerHeight||r.left<0||r.right>innerWidth)o.push('card off screen');if(!el.querySelector('.icp'))o.push('no picture on the card');}
-      if(n==='next'||n==='zoom'){if(!TAGPIC())o.push('tags not on');if(!READ.drawn)o.push('no pictures drawn in the tags');}if(n==='plain'&&TAGPIC())o.push('tags on without a tap');if(document.documentElement.scrollHeight>innerHeight+1)o.push('page scrolls');return o;},name);
+      if(n==='zoom'||n==='zoomnext'){if(!READ.hd)o.push('high-definition view not on');if(!READ.drawn)o.push('no pictures drawn in the tags');}if((n==='plain'||n==='next')&&READ.hd)o.push('high-definition view on without the zoom');if(n==='plain'&&!g.pins.some(p=>READ.markOf(p.item)))o.push('no marked pins to check');if(document.documentElement.scrollHeight>innerHeight+1)o.push('page scrolls');return o;},name);
     if(chk.length||err.length){bad++;console.log(`FAIL ${w}x${h} ${name}: ${chk.concat(err).join('; ')}`);}
     await p.screenshot({path:`${OUT}/${w}-${name}.png`});await p.close();}
   await b.close();console.log(bad?bad+' failing':'all clear; screenshots in '+OUT);process.exit(bad?1:0);})();
