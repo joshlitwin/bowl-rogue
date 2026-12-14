@@ -16,7 +16,9 @@ window.MOCKS = (() => {
   };
   const bulbs = (k, pts, t, took, on, off) => pts.forEach(([x, y], i) => { const lit = took ? i % 2 === 0 : (Math.floor(t * 4) + i) % 3 === 0; k.R(lit ? on : off, x - 1.5, y - 1.5, 3, 3); if (lit) k.R('rgba(255,230,140,.35)', x - 2.5, y - 2.5, 5, 5); });
   const words = (k, took, x, y, size, col, shadow) => { const s = took ? 'PRIZE WON' : '1 FREE PRIZE'; k.T(s, x + 1, y + 1, size, shadow); k.T(s, x, y, size, col); };
+  const DECO_BULBS = (() => { const cx = (L + Rt) / 2; return [[L + 4, 31], [L + 16, 31], [L + 28, 31], [L + 36, 20], [cx - 32, 20], [cx - 34, 8], [cx - 17, 8], [cx, 8], [cx + 17, 8], [cx + 34, 8], [cx + 32, 20], [Rt - 36, 20], [Rt - 28, 31], [Rt - 16, 31], [Rt - 4, 31]]; })();
   return {
+    bulbs, words, kit, DECO_BULBS, G: { L, Rt, SD, SK, BOT, CTOP, FYF, LY, TR },
     // A. Carnival chrome: today's red cabinet, dressed up: an arched chrome marquee with a sunburst and a ring of bulbs, chrome trim, a starburst on the side
     carnival(q, K, t, took) {
       const k = kit(q, K); k.clear(0, 0, 264, CTOP - 3);
@@ -59,8 +61,30 @@ window.MOCKS = (() => {
       k.R('#2a160e', 180, 237, 34, 40); k.R('#c98f52', 182, 239, 30, 36); k.R('#2a160e', 190, 245, 14, 18); k.R('#ffd866', 196, 248, 2, 12);
       k.R('rgba(0,0,0,.3)', 116, 242, 56, 40); k.R('#fff2c8', 114, 240, 56, 40); k.T('EVERY', 142, 250, 9, '#2f6a4a'); k.T('GRAB', 142, 260, 9, '#2f6a4a'); k.T('WINS', 142, 270, 9, '#2f6a4a');
     },
+    // B2. Pin-deck cabinet, redone: the pinsetter's masking hood as the marquee (red with a cream band and the ten-pin
+    // triangle lit as bulbs), dark walnut lane boards with the lane's aiming arrows, a pin-shaped side panel, a ball-return hood over the tray
+    pindeck2(q, K, t, took) {
+      const k = kit(q, K); k.clear(0, 0, 264, CTOP - 3); const cx = (L + Rt) / 2;
+      k.poly('#5a3418', [[Rt, 0], [Rt + SD, -SK], [Rt + SD, BOT - SK], [Rt, BOT]]); for (let x = Rt + 3; x < Rt + SD; x += 4) k.R('#4a2a12', x, 0, 1, BOT - 8);
+      k.ell('#f3e2b8', Rt + 14, 128, 7, 18); k.ell('#f3e2b8', Rt + 14, 104, 4, 7); k.R('#d83a2a', Rt + 9, 110, 10, 2); k.R('#d83a2a', Rt + 9, 114, 10, 2);
+      // the hood: a red curved mask with a cream band, edged in dark wood
+      k.poly('#2a160e', [[L - 4, CTOP - 2], [L - 4, 16], [L + 10, 4], [cx, 0], [Rt - 10, 4], [Rt + 4, 16], [Rt + 4, CTOP - 2]]);
+      k.poly('#c42f22', [[L - 2, CTOP - 4], [L - 2, 17], [L + 11, 6], [cx, 2], [Rt - 11, 6], [Rt + 2, 17], [Rt + 2, CTOP - 4]]);
+      k.R('#f3e2b8', L - 2, 18, Rt - L + 4, 4); k.R('#e85a38', L + 12, 7, Rt - L - 24, 2);
+      // ten bulbs in the pin triangle at each end
+      const P = []; [[L + 6, 1], [Rt - 24, 1]].forEach(([x0]) => [[0, 0], [1, 0], [2, 0], [3, 0], [.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, 2], [1.5, 3]].forEach(([a, b]) => P.push([x0 + a * 6, 26 + b * 4 - 6])));
+      bulbs(k, P, t, took, '#fff2a8', '#6a1a10');
+      words(k, took, cx, 31, 13, '#fff8e8', '#5a1208');
+      // dark walnut frame with lane boards and three aiming arrows under the glass
+      k.R('#5a3418', L, CTOP - 3, Rt - L, 3); k.R('#8a5a2a', L, CTOP - 3, Rt - L, 1); k.R('#5a3418', L, CTOP - 3, 4, FYF - CTOP + 6); k.R('#5a3418', Rt - 4, CTOP - 3, 4, FYF - CTOP + 6); k.R('#3a2010', L, FYF, Rt - L, 3);
+      k.lower('#7a4a22'); for (let x = L + 4; x < Rt; x += 7) { if (x > TR[0] - 4 && x < TR[0] + TR[2] + 3) k.R('#6a3e1c', x, TR[1] + TR[3] + 3, 1, BOT - TR[1] - TR[3] - 3); else k.R('#6a3e1c', x, LY + 24, 1, BOT - LY - 24); }
+      [[130, 286], [146, 286], [162, 286]].forEach(([x, y]) => k.poly('#2a160e', [[x, y - 8], [x + 4, y], [x - 4, y]]));
+      k.poly('#2a160e', [[TR[0] - 6, TR[1] - 1], [TR[0] + 8, TR[1] - 14], [TR[0] + TR[2] - 8, TR[1] - 14], [TR[0] + TR[2] + 6, TR[1] - 1]]); k.poly('#c42f22', [[TR[0] - 3, TR[1] - 2], [TR[0] + 9, TR[1] - 12], [TR[0] + TR[2] - 9, TR[1] - 12], [TR[0] + TR[2] + 3, TR[1] - 2]]); k.R('#f3e2b8', TR[0] + 4, TR[1] - 8, TR[2] - 8, 2);
+      k.R('#2a160e', 180, 237, 34, 40); k.R('#c98f52', 182, 239, 30, 36); k.R('#2a160e', 190, 245, 14, 18); k.R('#ffd866', 196, 248, 2, 12);
+      k.R('rgba(0,0,0,.3)', 116, 242, 56, 36); k.R('#fff2c8', 114, 240, 56, 36); k.T('EVERY', 142, 249, 9, '#c42f22'); k.T('GRAB', 142, 259, 9, '#c42f22'); k.T('WINS', 142, 269, 9, '#c42f22');
+    },
     // C. Deco jackpot: black lacquer and gold, a stepped crown with a fan of rays and bulbs up its steps, thin double gold lines, chevrons on the side
-    deco(q, K, t, took) {
+    deco(q, K, t, took, bare) {   // bare: no bulbs and no words (the base PixelLab repaints)
       const k = kit(q, K); k.clear(0, 0, 264, CTOP - 3);
       k.poly('#1a1418', [[Rt, 0], [Rt + SD, -SK], [Rt + SD, BOT - SK], [Rt, BOT]]); for (let y = 40; y < 260; y += 18) k.poly('#c98f52', [[Rt + 4, y], [Rt + 14, y - 6], [Rt + 24, y - 12], [Rt + 24, y - 9], [Rt + 14, y - 3], [Rt + 4, y + 3]]);
       // the crown: three steps, a fan of gold rays in the middle
@@ -68,8 +92,7 @@ window.MOCKS = (() => {
       k.poly('#1a1418', [[L, CTOP - 3], [L, 28], [L + 32, 28], [L + 32, 16], [cx - 38, 16], [cx - 38, 4], [cx + 38, 4], [cx + 38, 16], [Rt - 32, 16], [Rt - 32, 28], [Rt, 28], [Rt, CTOP - 3]]);
       for (let i = 0; i < 9; i++) { const a = Math.PI + (i + 1) * Math.PI / 10; k.poly(i % 2 ? '#2a2026' : '#8a6a3a', [[cx, 40], [cx + Math.cos(a - .07) * 60, 40 + Math.sin(a - .07) * 36], [cx + Math.cos(a + .07) * 60, 40 + Math.sin(a + .07) * 36]]); }
       const P = [[L + 4, 31], [L + 16, 31], [L + 28, 31], [L + 36, 20], [cx - 32, 20], [cx - 34, 8], [cx - 17, 8], [cx, 8], [cx + 17, 8], [cx + 34, 8], [cx + 32, 20], [Rt - 36, 20], [Rt - 28, 31], [Rt - 16, 31], [Rt - 4, 31]];
-      bulbs(k, P, t, took, '#fff2a8', '#5a4a3a');
-      words(k, took, cx, 31, 13, '#ffd866', '#000000');
+      if (!bare) { bulbs(k, P, t, took, '#fff2a8', '#5a4a3a'); words(k, took, cx, 31, 13, '#ffd866', '#000000'); }
       // two thin gold lines round the glass, black lower panel with gold lines and a fan-topped coin door
       k.R('#1a1418', L, CTOP - 3, Rt - L, 3); k.R('#1a1418', L, CTOP - 3, 4, FYF - CTOP + 6); k.R('#1a1418', Rt - 4, CTOP - 3, 4, FYF - CTOP + 6); k.R('#1a1418', L, FYF, Rt - L, 3);
       k.R('#ffd866', L + 1, CTOP - 2, Rt - L - 2, 1); k.R('#ffd866', L + 1, CTOP - 2, 1, FYF - CTOP + 4); k.R('#ffd866', Rt - 2, CTOP - 2, 1, FYF - CTOP + 4);

@@ -6,7 +6,7 @@ let pp, exe; try { pp = require('puppeteer'); } catch (_) { pp = require(path.jo
 const out = process.argv[2], root = path.resolve(__dirname, '../..'), src = fs.readFileSync(path.join(__dirname, 'mocks.js'), 'utf8');
 (async () => {
   fs.mkdirSync(out, { recursive: true }); const b = await pp.launch({ args: ['--no-sandbox'], executablePath: exe, headless: true });
-  for (const look of ['today', 'carnival', 'pindeck', 'deco']) for (const [w, h] of [[390, 700], [360, 600]]) {
+  for (const look of (process.argv[3] || 'today,carnival,pindeck,deco').split(',')) for (const [w, h] of [[390, 700], [360, 600]]) {
     const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', look, e.message));
     await p.setViewport({ width: w, height: h, deviceScaleFactor: 2 });
     await p.goto('file://' + root + '/labs/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
