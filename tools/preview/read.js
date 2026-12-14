@@ -60,8 +60,46 @@ function drawHD(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,device
     const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)';rr(q,x,y,w,h,4*dpr);q.fill();
     let xx=x+pad;for(const k of ks){q.drawImage(IM[k],xx,y+(h-isz)/2,isz,isz);xx+=isz;READ.drawn++;}if(ks.length)xx+=pad;
     q.fillStyle=tn?FXE:(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8';q.fillText(str,xx,y+h/2+dpr);}}
-(function tick(){try{const on=!!(window.ZOOM&&ZOOM.on&&ZOOM.settled&&g&&g.mode==='aim');
-  if(on){drawHD();hz.hidden=false;READ.hd=true;}else if(READ.hd||!hz.hidden){hz.hidden=true;READ.hd=false;}}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
+
+// 3b. the middle ground (14 December, 18:48; Josh: "Icons more readable - pins look super inconsistent with our look and the experience is rough. Is
+// there a middle ground?"): the default since then. The lane stays as it is drawn (crisp, a little dimmed, no blur); the pins and their tags are
+// pixel art at the size of the lane's own pixels, so they look like the game, only with more of them; the numbers are the game's digits; and the
+// pins are drawn this way through the whole glide, in and out, so nothing swaps. ?zoomhd=smooth gives the 18:22 view back to compare.
+const SMOOTH=/[?&]zoomhd=smooth/.test(location.search);READ.mode=SMOOTH?'smooth':'pixel';
+const RI={};
+function icon(k,N){const id=k+N;if(RI[id])return RI[id];const im=IM[k];if(!im)return null;
+  const a=document.createElement('canvas');a.width=im.width;a.height=im.height;const qa=a.getContext('2d');qa.drawImage(im,0,0);const src=qa.getImageData(0,0,a.width,a.height).data,W=a.width,sc=W/N;
+  const pal=[];for(let i=0;i<src.length;i+=4)if(src[i+3]>128){const c=[src[i],src[i+1],src[i+2]];if(!pal.some(p=>p[0]===c[0]&&p[1]===c[1]&&p[2]===c[2]))pal.push(c);}
+  const o=document.createElement('canvas');o.width=o.height=N;const qo=o.getContext('2d'),img=qo.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let A=0,r=0,gg=0,b=0,n=0;for(let sy=Math.floor(y*sc);sy<Math.ceil((y+1)*sc);sy++)for(let sx=Math.floor(x*sc);sx<Math.ceil((x+1)*sc);sx++){
+      const wt=(Math.min((x+1)*sc,sx+1)-Math.max(x*sc,sx))*(Math.min((y+1)*sc,sy+1)-Math.max(y*sc,sy));if(wt<=0)continue;n+=wt;const i=(sy*W+sx)*4;if(src[i+3]<=128)continue;A+=wt;r+=src[i]*wt;gg+=src[i+1]*wt;b+=src[i+2]*wt;}
+    if(A<n*.45)continue;r/=A;gg/=A;b/=A;let best=pal[0],bd=1e9;for(const p of pal){const d=(p[0]-r)**2+(p[1]-gg)**2+(p[2]-b)**2;if(d<bd){bd=d;best=p;}}
+    const j=(y*N+x)*4;img.data[j]=best[0];img.data[j+1]=best[1];img.data[j+2]=best[2];img.data[j+3]=255;}
+  qo.putImageData(img,0,0);return RI[id]=o;}
+const TG={};
+function tag(ks,str,col,N){const id=ks.join('+')+'|'+str+'|'+col+'|'+N;if(TG[id])return TG[id];const m=Math.max(1,Math.round(N/8)),tw=str.length*4*m-m,pad=2,
+    n=ks.length>1?Math.round(N*.8):N,w=pad+ks.length*(n+1)+tw+pad,h=Math.max(n,5*m)+2*pad,o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');
+  q.fillStyle='rgba(20,10,6,.88)';q.fillRect(1,0,w-2,h);q.fillRect(0,1,w,h-2);let x=pad;for(const k of ks){const ic=icon(k,n);if(ic)q.drawImage(ic,x,Math.round((h-n)/2));x+=n+1;}
+  txt(q,str,x,Math.round((h-5*m)/2),col,m);return TG[id]=o;}
+function drawPix(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+  if(hz.width!==pw||hz.height!==ph){hz.width=pw;hz.height=ph;}
+  const q=hz.getContext('2d'),v=ZOOM.view(),s=pw/v.w,cm=CAM[T.cam],z=ZOOM.target?ZOOM.target():null;q.clearRect(0,0,pw,ph);q.imageSmoothingEnabled=false;
+  q.fillStyle='rgba(20,10,6,.22)';q.fillRect(0,0,pw,ph);
+  // the art's size: the pin as tall as it will be once the glide ends, in pixels the size of the lane's own
+  const lanePx=dpr*W/LW,sEnd=pw/(z?z.w:v.w),Ha=Math.max(17,Math.round(17*sEnd/lanePx)),P=17*s/Ha,N=Math.max(10,Math.min(22,Math.round(Ha*.42)));
+  const ps=list().map(p=>{const a=cm.proj(p.x,p.y);return{p,X:Math.round(a.X),Y:Math.round(a.Y)};}).sort((a,b)=>a.Y-b.Y);
+  for(const e of ps){const p=e.p,it=p.item||{t:'plain'},pw2=it.pw||[],bp=bigPin(Ha,p.kind||'p5',pw2,{slots:pw2.length>0}),sx=(e.X+.5-v.x)*s,sy=(e.Y+1-v.y)*s,x=Math.round(sx-bp.w*P/2),y=Math.round(sy-bp.base*P);
+    q.fillStyle='rgba(10,5,2,.45)';q.fillRect(Math.round(sx-bp.baseHW*P*1.3),Math.round(sy),Math.round(bp.baseHW*P*2.6),Math.round(2*P));
+    const m=p===AIMPIN?'#ffd866':MK[markOf(p.item)];if(m){const ol=outline(bp.cv,m);q.drawImage(ol,x-P,y-P,ol.width*P,ol.height*P);}
+    q.drawImage(bp.cv,x,y,bp.w*P,bp.h*P);
+    if(p.shield>0){q.fillStyle='#e8eef8';for(let i=0;i<Math.min(3,p.shield);i++){const r=bp.w/2+2+i*2;for(let dx=-r;dx<=r;dx++){const dy=Math.round(Math.sqrt(Math.max(0,1-(dx/r)**2))*(2+i*1.5));q.fillRect(Math.round(sx+dx*P),Math.round(y+(1-dy)*P),Math.ceil(P),Math.ceil(P));}}}
+    e.top=y;e.sx=sx;}
+  READ.drawn=0;
+  for(const e of ps){const p=e.p,it=p.item||{},ks=[it.t,it.t2].filter(k=>k&&IM[k]),pv=p.show!==undefined?p.show:p.v,tn=fxTint(p),
+      col=tn?FXE:(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',t=tag(ks,String(pv),col,N),_c=(READ.drawn+=ks.length),x=Math.round(e.sx-t.width*P/2),y=Math.round(e.top-(t.height-Math.round(Ha*.12))*P);
+    if(tn){q.fillStyle=tn;q.fillRect(x-P,y-P,(t.width+2)*P,(t.height+2)*P);}q.drawImage(t,x,y,t.width*P,t.height*P);}}
+(function tick(){try{const on=!!(window.ZOOM&&ZOOM.on&&(SMOOTH?ZOOM.settled:true)&&g&&(g.mode==='aim'||!SMOOTH&&ZOOM.on));
+  if(on){if(SMOOTH)drawHD();else drawPix();hz.hidden=false;READ.hd=true;}else if(READ.hd||!hz.hidden){hz.hidden=true;READ.hd=false;}}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
 // a tap on a pin in the view: its card wears the pin's mark too
 zv.addEventListener('pointerup',e=>{const cx=e.clientX,cy=e.clientY;setTimeout(()=>{const inf=zv.querySelector('.zinfo');if(!inf||inf.hidden||!ZOOM.on)return;
   const r=zc.getBoundingClientRect(),v=ZOOM.view(),pin=pinAt({x:v.x+(cx-r.left)/r.width*v.w,y:v.y+(cy-r.top)/r.height*v.h}),m=pin&&markOf(pin.item);inf.style.borderColor=m?MK[m]:'';},0);});
