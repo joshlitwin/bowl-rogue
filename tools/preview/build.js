@@ -11,3 +11,5 @@ run('tools/lane-zoom/build.js',{SRC:tmp,OUT:path.join(root,'labs/preview/index.h
 const fs=require('fs'),out=path.join(root,'labs/preview/index.html');let h=fs.readFileSync(out,'utf8');
 const art=fs.readFileSync(path.join(__dirname,'art.js'),'utf8').replace('/*ART*/',fs.readFileSync(path.join(__dirname,'art.json'),'utf8'));
 const i=h.lastIndexOf('</body>');h=h.slice(0,i)+'<script>\n'+art+'\n</script>\n'+h.slice(i);fs.writeFileSync(out,h);console.log('added the PixelLab gear and boss art');
+// and reading the pins while aiming (14 December, 14:15): the pin card in a fixed place on tap, pictures in the worth tags while Next is held or zoomed
+{let h=fs.readFileSync(out,'utf8');const rd=fs.readFileSync(path.join(__dirname,'read.js'),'utf8');const i=h.lastIndexOf('</body>');h=h.slice(0,i)+'<script>\n'+rd+'\n</script>\n'+h.slice(i);fs.writeFileSync(out,h);console.log('added the pin card and the picture tags');}
