@@ -4,12 +4,12 @@
 // n: what the pin is made of, in words (the game shows it as the material). Read by tools/pin-from-icon/build.js.
 module.exports={
  runner:   {n:'red canvas, white laces, a cream sole',r:['#ffd8c8','#e24030','#c02024','#7a1e1e'],tx:'laces'},
- anchor:   {n:'dark ship iron',               r:['#b9c4c3','#95a5a5','#59686f','#2a3036'],tx:'speck'},
+ anchor:   {n:'blue ship iron, a rope band',  r:['#9ab4d0','#6a88aa','#3e5878','#1a2638'],tx:'ropeband'},
  glass:    {n:'clear cyan crystal',           r:['#ffffff','#7ad8f4','#3aa8d8','#1a5a8a'],tx:'gloss'},
  huddle:   {n:'candle wax, a flame at the top',r:['#fff6dc','#f4dfac','#e4c490','#a8845a'],tx:'flame'},
  crown:    {n:'gold, a band of red jewels',   r:['#fee494','#f2ba4d','#c98a2e','#6d3a10'],tx:'jewels'},
  king:     {n:'turned walnut, a chess piece',r:['#c88a5e','#a0623a','#67381e','#2b0d04'],tx:'rings'},
- mirror:   {n:'silver glass in a gilt rim',   r:['#ffffff','#cedbdf','#9eb0b4','#52514d'],tx:'mirror'},
+ mirror:   {n:'silver glass in a gilt rim',   r:['#ffffff','#cedbdf','#9eb0b4','#52514d'],tx:'gilt'},
  twin:     {n:'cherry red, a green stem',     r:['#ff8a8a','#e9362c','#c2141e','#820e22'],tx:'stem'},
  echo:     {n:'tuning-fork steel, blue rings',r:['#dbdfdc','#b2b9c0','#7e8c99','#3a4652'],tx:'ripple2',rc:['#6fb9e2','#399bc2']},
  encore:   {n:'red stage velvet',             r:['#e0505a','#b71629','#88081b','#3a0610'],tx:'vlines'},
@@ -21,16 +21,16 @@ module.exports={
  pennant:  {n:'blue felt, a gold star',       r:['#5a9ac8','#22638c','#124565','#0a2638'],tx:'star'},
  fuse:     {n:'dynamite paper, wrapped',      r:['#ff9a7a','#ea5436','#c02024','#6a1010'],tx:'wrap'},
  burner:   {n:'charcoal, glowing',            r:['#7a7b80','#555659','#373435','#18171a'],tx:'embers'},
- gutter:   {n:'drain-grate grey',             r:['#a8b4b6','#879496','#748384','#374349'],tx:'slats'},
+ gutter:   {n:'charcoal drain grate',         r:['#8a9496','#5e686a','#3e4648','#1a1e20'],tx:'slats'},
  target:   {n:'archery rings, blue and cream',r:['#fdf3d4','#50a2c5','#31467f','#1a2448'],tx:'target'},
- landslide:{n:'tumbled stone',                r:['#c8c2b8','#a39b8d','#7d726d','#36322c'],tx:'spangle'},
+ landslide:{n:'warm brown tumbled stone',     r:['#d8b890','#b08a62','#7d5a3e','#3a2618'],tx:'spangle'},
  fading:   {n:'a ghost: pale blue-grey, two dark eyes',r:['#eaf4f5','#c4d8e0','#9ab8c8','#5a7a8a'],tx:'ghost'},
  furnace:  {n:'fire brick, glowing',          r:['#e0906a','#c06c4a','#793c2a','#431f11'],tx:'brick'},
  breakaway:{n:'parachute silk, red and cream panels',r:['#f07a6a','#d04a3e','#9f4037','#5a1c14'],tx:'canopy'},
  prize:    {n:'banknote green, a paper band', r:['#c3d394','#7aa86a','#557c49','#26492e'],tx:'plate'},
  forfeit:  {n:'white flag cloth on a wooden pole',r:['#ffffff','#f5f2e3','#bcb4a1','#7a705e'],tx:'flagpole'},
  doubles:  {n:'ivory dice, red pips',         r:['#fffaf0','#f3e5c4','#e1bd88','#a8845a'],tx:'pipsred'},
- channel:  {n:'horseshoe steel, a green clover',r:['#ffffff','#cbd6d7','#737579','#3a3c40'],tx:'flecks',fl:['#5f9a34','#3b7331'],fd:.82},
+ channel:  {n:'horseshoe steel, a green clover',r:['#ffffff','#cbd6d7','#737579','#3a3c40'],tx:'clover',fl:['#5f9a34','#3b7331'],fd:.7},
  dwood:    {n:'piggy-bank pink china',        r:['#ffd0d6','#fe99a5','#da708b','#8a2a44'],tx:'gloss'},
  respot:   {n:'gold wood, coloured balls',    r:['#f3c661','#d8a040','#b17620','#5a3a10'],tx:'flecks',fl:['#1a773f','#501a4d','#d83a2a','#fbebc3'],fd:.74},
  legacy:   {n:'relay baton, red and white',   r:['#ff6a6a','#d8283a','#b71629','#5a0c10'],tx:'candy'},
@@ -72,5 +72,8 @@ module.exports.NEWTX=`
   case 'bars':return y<=3?(c==='w'||c==='l'?'#5a3a28':'#2a160e'):(x===2||x===6)&&y>3||y===4||y===15?'#2a160e':R[c];
   case 'spiral':return R[((Math.round(Math.hypot(x-4,(y-10)*.8)*1.2+Math.atan2(y-10,x-4)*0.6)%2+2)%2)<1&&y>4?pdarker(c):c];
   case 'ripple2':return y%3===0?M.rc[c==='w'||c==='l'?0:1]:R[c];
+  case 'ropeband':return y===8||y===9?(c==='w'||c==='l'?'#e4c490':'#a8845a'):R[h>.82?plighter(c):h<.2?pdarker(c):c];
+  case 'gilt':return y===4||y===5||y===16?(c==='w'||c==='l'?'#f1cd8e':'#b08a4a'):y<11&&y>5?R[p<.62?'w':'l']:R[p<.2||p>.85?'l':p<.55?'m':'d'];
+  case 'clover':return y===9||y===10?(c==='w'||c==='l'?'#6fba3a':'#3b7331'):h>M.fd&&c!=='w'?M.fl[Math.floor(phash(y,x)*M.fl.length)]:R[c];
   case 'cross':return y>4&&(x===4||y===10)?(c==='w'||c==='l'?'#cc1223':'#9b1c25'):R[c];
 `;

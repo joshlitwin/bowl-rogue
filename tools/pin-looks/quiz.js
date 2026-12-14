@@ -22,7 +22,7 @@ if(process.argv.includes('--prep')){const SP=path.join(__dirname,'sets.json'),se
   await p.setViewport({width:390,height:700,deviceScaleFactor:1});await p.goto(PAGE,{waitUntil:'load'});await new Promise(r=>setTimeout(r,400));
   const looks=await p.evaluate(()=>PL.DIRS.map((d,i)=>({i,id:d.id,name:d.name})));const answers={};
   const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
-  for(const L of looks){if(ONLY.length&&!ONLY.includes(L.id))continue;const q=quizFor(L.i+(process.env.SEED?+process.env.SEED:0)),dir=path.join(OUT,L.id);fs.mkdirSync(dir,{recursive:true});
+  for(const L of looks){if(ONLY.length&&!ONLY.includes(L.id))continue;const q=process.env.FORCE?JSON.parse(fs.readFileSync(process.env.FORCE,'utf8')):quizFor(L.i+(process.env.SEED?+process.env.SEED:0))/* FORCE: a JSON file {rows,pairs} for a targeted quiz */,dir=path.join(OUT,L.id);fs.mkdirSync(dir,{recursive:true});
     const img=await p.evaluate((L,q,PINS)=>{const {SETS,DIRS,U,render,laneCell,$}=PL,d=DIRS[L.i],S4=4,out={};
       const up=(cv)=>{const c=document.createElement('canvas');c.width=cv.width*S4;c.height=cv.height*S4;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,c.width,c.height);return c;};
       // the rack on the lane, split as the look prefers (left/right if it says so in its name or pitch, otherwise top/bottom)

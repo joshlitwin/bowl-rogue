@@ -20,8 +20,10 @@ s=s.slice(0,j)+`\n// pin-from-icon lab: every type's material from its icon (too
 rep("function ptex(mat,c,x,y,p){const M=PMAT[mat],R=M.r,h=phash(x,y);\n  switch(M.tx){","function ptex(mat,c,x,y,p){const M=PMAT[mat],R=M.r,h=phash(x,y);\n  switch(M.tx){"+NEWTX);
 // 3 pairs split left and right (Josh, 13 December): the head rule on the left
 // and a dark seam down the middle of every pair (quiz, 13 December: a left/right pair looked like a single two-tone pin)
-rep('col=ptex(mat2&&half2((y+.5)/rows.length)?mat2:mat,ch,x,y,x1>x0?(x-x0)/(x1-x0):.5);','{const pp=x1>x0?(x-x0)/(x1-x0):.5;col=mat2&&y>1&&Math.abs(pp-.5)<.09?PAIRSEAM:ptex(mat2&&pp>=.5?mat2:mat,ch,x,y,pp);}');
-rep('col=ptex(mat2&&half2(tc)?mat2:mat,','col=mat2&&Math.abs(u)<.08&&tc>.1?PAIRSEAM:ptex(mat2&&u>0?mat2:mat,');
+// each half of a pair is the whole pin's pattern squeezed into half the width, so a mark that sits off-centre (Lucky's green, Shield's cross,
+// Bomb's glint) shows on its half too (quiz round 2, 13 December)
+rep('col=ptex(mat2&&half2((y+.5)/rows.length)?mat2:mat,ch,x,y,x1>x0?(x-x0)/(x1-x0):.5);','{const pp=x1>x0?(x-x0)/(x1-x0):.5,rt=pp>=.5,sp=rt?(pp-.5)*2:pp*2;col=mat2&&y>1&&Math.abs(pp-.5)<.09?PAIRSEAM:mat2?ptex(rt?mat2:mat,ch,Math.round(x0+sp*(x1-x0)),y,sp):ptex(mat,ch,x,y,pp);}');
+rep("col=ptex(mat2&&half2(tc)?mat2:mat,I>.6?'w':I>.38?'l':I>.15?'m':'d',Math.floor((x+.5-cx)/(H/16)+4.5),Math.floor((y+.5-pad)/(H/16)+1),(u+1)/2);","{const dx=(x+.5-cx)/(H/16),uh=u>0?u*2-1:u*2+1,sq=mat2&&Math.abs(u)>1e-3;col=mat2&&Math.abs(u)<.08&&tc>.1?PAIRSEAM:ptex(mat2&&u>0?mat2:mat,I>.6?'w':I>.38?'l':I>.15?'m':'d',Math.floor((sq?uh*dx/u:dx)+4.5),Math.floor((y+.5-pad)/(H/16)+1),sq?(uh+1)/2:(u+1)/2);}");
 // 4 the icon on the tap card
 rep('return `${pinPic(it,H)}<div>','return `${pinPic(it,H)}${iconPic(it)}<div>',2);
 const css=fs.readFileSync(path.join(__dirname,'lab.css'),'utf8'),js=fs.readFileSync(path.join(__dirname,'lab.js'),'utf8').replace('/*ICONS*/',JSON.stringify(ICONS));
