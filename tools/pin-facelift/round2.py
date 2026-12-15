@@ -32,6 +32,12 @@ PICK = {
 # 17:32: Open frame redone as clouds on a dusty mauve sky (sheet d-.., Josh: "avoid holes in pins")
 # 16:39: Tall, Open frame, Fare and Kickback redone again (sheet c-.., four ideas each)
 ALTS = {'anchor-blue': 'round2/s3-07', 'anchor-grey': 'material/anchor-a'}
+# round 4 (15 December, evening; Josh: redraw the look-alikes; the bots' quiz again named Re-spot and Pull back too): sheet e, one bold colour
+# and one big mark each; Josh picks on labs/pin-facelift-4/
+CANDS = {'echo': ['e-00', 'e-01'], 'burner': ['e-02', 'e-03', 'e-04'], 'fading': ['e-05', 'e-06'], 'head': ['e-07', 'e-08', 'e-09'],
+         'doubles': ['e-10', 'e-11'], 'respot': ['e-12', 'e-13'], 'pull': ['e-14', 'e-15']}
+for _t, _cs in CANDS.items():
+    for _c in _cs: ALTS[_t + '~' + _c] = 'round2/' + _c
 OUTLINE = {'glass': S.GLASS_OUT, 'fading': (60, 84, 104)}   # pale see-through pins get a blue-grey outline instead of the pale one they came with
 OUT = (42, 22, 14)   # one outline colour for every other pin (pixel craft and style artist, round 2: it drifted from near-black to green)
 NB = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -118,7 +124,7 @@ def r3(im, key):
             r, g, b, a = px[x, y]
             if a < 128: continue
             L = S.lum((r, g, b))
-            if key in REDRAWN and L < 40 and key != 'openf': px[x, y] = OUT + (a,); continue
+            if (key in REDRAWN or '~' in key) and L < 40 and key != 'openf': px[x, y] = OUT + (a,); continue
             if key in ('forfeit', 'doubles') and L > 200: r, g, b = int(r * .97), int(g * .93), int(b * .82)
             elif key == 'dwood' and r > g + 50 and b > g: r, g, b = int(r * .76), int(g * .8 + 12), int(b * .66 + 10)
             elif key == 'quick' and g > r and g >= b: r, g, b = int(r * .82 + 14), int(g * .84), int(b * .7)
