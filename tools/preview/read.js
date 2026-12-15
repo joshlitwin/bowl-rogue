@@ -11,7 +11,8 @@
 const HIT=new Set(['crown','king','twin','echo','encore','ringer','veteran','burner','target','landslide','forfeit','doubles','respot','legacy','messenger','rake','rookie','shield','bomb','kick','pull','toll']);
 const LEAVE=new Set(['sleeper','runaway','tall','pennant','fuse','breakaway','prize','channel','dwood','foul','openf','lantern','mirror']);
 const MK={hit:'#ff8a3d',leave:'#5cc8ff'};
-function markOf(it){if(!it)return null;const ts=[it.t,it.t2].filter(Boolean);if(ts.some(t=>HIT.has(t)))return 'hit';if(ts.some(t=>LEAVE.has(t)))return 'leave';return null;}
+function markOf(it){return null;   // 14 December, 21:44 (Josh): "let’s lose the outlines on the pins (orange and blue) they are just visual clutter"; the classing below is kept
+  if(!it)return null;const ts=[it.t,it.t2].filter(Boolean);if(ts.some(t=>HIT.has(t)))return 'hit';if(ts.some(t=>LEAVE.has(t)))return 'leave';return null;}
 window.READ={markOf,HIT,LEAVE,MK,hd:false,drawn:0};
 
 // 1. the card in a fixed place, its border in the pin's mark
