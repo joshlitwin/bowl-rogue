@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Backdrop lights: Temperance Lanes</title>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 15 December (Josh: "Light effects seem like a good first choice"): each backdrop in the game with its lights moving, one at a time,
+   Lights on or off to compare, and three verdict buttons that go to the Results log */
+:root{--ink:#1c0f09;--chalk:#f4ead8;--dim:#b8a58c;--accent:#e06a2c;--gold:#ffd866}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--chalk);font:500 14px/1.2 Jost,system-ui,sans-serif}
+#bar{height:52px;display:flex;align-items:center;gap:6px;padding:6px 8px}
+#bar button{height:40px;min-width:40px;padding:0 10px;border-radius:8px;border:2px solid #5a3a28;background:#2a160e;color:var(--chalk);font:500 14px Jost,sans-serif}
+#name{flex:1;min-width:0;text-align:center;font:400 17px/1.05 'Fugaz One',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#name small{display:block;font:500 11px Jost,sans-serif;color:var(--dim)}
+#fx.on{background:var(--gold);border-color:var(--gold);color:#2a160e}
+#vote{height:44px;display:flex;gap:6px;padding:0 8px 6px}
+#vote button{flex:1;border-radius:8px;border:2px solid #5a3a28;background:#2a160e;color:var(--chalk);font:500 14px Jost,sans-serif}
+#vote button.on{border-color:var(--gold);color:var(--gold)}
+#game{display:block;width:100%;height:calc(100% - 96px);border:0}
+#log{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;gap:8px;padding:16px}
+#log[hidden]{display:none}
+#log textarea{flex:1;width:100%;background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:8px;font:400 12px/1.3 Jost,sans-serif}
+#log div{display:flex;gap:8px}#log button{flex:1;height:44px;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:var(--ink);font:500 15px Jost,sans-serif}
+#log button.x{background:transparent;color:var(--chalk);border-color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="bar"><button id="prev" type="button" aria-label="Previous backdrop">◀</button><div id="name"></div><button id="next" type="button" aria-label="Next backdrop">▶</button><button id="fx" type="button" class="on">Lights</button><button id="logBtn" type="button">Log</button></div>
+<div id="vote"><button type="button" data-v="too little">Too little</button><button type="button" data-v="right">Right</button><button type="button" data-v="too much">Too much</button></div>
+<iframe id="game" title="The game at this backdrop"></iframe>
+<div id="log" hidden><textarea id="logText" readonly aria-label="Results log"></textarea><div><button id="copy" type="button">Copy</button><button id="close" class="x" type="button">Close</button></div></div>
+<script>
+const B=[['lounge','The Rec Room','rec','lights breathe'],['sunset','Sunset Windows','rec','windows breathe'],['league','League Night','rec','lamps breathe'],
+  ['lot','After Close','night','lamps, a sign flickers'],['rain','Neon Rain','night','rain, signs'],['machine','The Machine Room','night','lamps'],
+  ['crt','The Computer','computer','scan line'],['tank','The Deep Tank','computer','bubbles'],['field','The Pin Field','computer','heat shimmer'],
+  ['town','Arrival','arrival','windows'],['eclipse','The Eclipse','arrival','stars twinkle'],['orbit','The View From Orbit','arrival','stars'],
+  ['beacon','The Weather Beacon','beacon','windows, the beacon'],['palm','The Palm House','palm','glasshouse glow'],['sinkhole','The Sinkhole','sinkhole','embers'],['lake','The Lake Goes Out','lake','water shimmer']];
+const $=id=>document.getElementById(id),K='advten-bdlights-';let i=0,on=true,LOG=[];
+try{i=+localStorage.getItem(K+'i')||0;LOG=JSON.parse(localStorage.getItem(K+'log')||'[]');}catch(e){}
+function show(){const b=B[i];$('name').innerHTML=`${b[1]}<small>${i+1} of ${B.length} · ${b[3]}</small>`;$('fx').textContent='Lights';$('fx').style.textDecoration=on?'':'line-through';$('fx').classList.toggle('on',on);
+  const v=LOG.filter(l=>l.k===b[0]).pop();document.querySelectorAll('#vote button').forEach(x=>x.classList.toggle('on',!!v&&v.v===x.dataset.v));
+  $('game').src=`../grown-pins/?new=1&guide=off&tips=off&stage=${b[2]}&looks=${b[0]}${on?'':'&bdfx=off'}`;try{localStorage.setItem(K+'i',i);}catch(e){}}
+$('prev').onclick=()=>{i=(i+B.length-1)%B.length;show();};$('next').onclick=()=>{i=(i+1)%B.length;show();};$('fx').onclick=()=>{on=!on;show();};
+document.querySelectorAll('#vote button').forEach(x=>x.onclick=()=>{LOG.push({k:B[i][0],v:x.dataset.v,t:new Date().toISOString().slice(0,16)});try{localStorage.setItem(K+'log',JSON.stringify(LOG));}catch(e){}show();});
+const text=()=>['Backdrop lights, results ('+LOG.length+' verdicts)'].concat(B.map(b=>{const v=LOG.filter(l=>l.k===b[0]).pop();return `${b[1]} (${b[0]}): ${v?v.v:'—'}`;})).join('\n');
+$('logBtn').onclick=()=>{$('logText').value=text();$('log').hidden=false;};$('close').onclick=()=>$('log').hidden=true;
+$('copy').onclick=async()=>{const t=$('logText');try{await navigator.clipboard.writeText(t.value);$('copy').textContent='Copied';}catch(e){t.select();document.execCommand('copy');$('copy').textContent='Copied';}setTimeout(()=>$('copy').textContent='Copy',1200);};
+show();
+</script>
+</body>
+</html>
