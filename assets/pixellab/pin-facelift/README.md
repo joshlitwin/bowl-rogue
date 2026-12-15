@@ -45,3 +45,17 @@ The picks page's sprites: `tools/pin-facelift/sprites.py` writes `sprites/<look>
 (`icon`, `blank-a` with a band in the picture's colour and the pin's own picture shrunk to 10 px), **Made of it, take A / take B** (`matA`, `matB`).
 Lane sprites at 9x18 (today's size) and 12x24 (to compare) are a reduction plus touch-up in code. The page: `labs/pin-facelift/`
 (`tools/pin-facelift/build.js`); its quiz: `tools/pin-facelift/quiz.js` and `quiz-sheets.py`; the round's reports: `docs/playtests/2026-12-14-pin-facelift/`.
+
+## Round 2 (15 December): every type, made of its thing, take A
+Josh picked take A for all seven pins compared in `labs/pin-ab/`. Same recipe as round 1's material sheet (`create_1_direction_object`, 48 px,
+`view: sidescroller`, the padded bell as style image), each slot "a bowling pin made of <its thing>". Raw frames in `round2/raw/`, reduced to 16 colours in `round2/reduced/`.
+
+| Sheet | Object id | Slots | Generations |
+|---|---|---|---|
+| s1 | `e0c59ac8-fb92-4ce6-9e56-4e2aa40214c8` | Huddle, Kingpin, Mirror, Twin, Echo, Encore, Charity, Survivor, Runaway, Tall, Veteran, Pennant, Fuse, Burner, Gutter, Target | 10 |
+| s2 | `b742b162-9e60-4013-8365-acc2e3c73ba3` | Landslide, Fading, Furnace, Parachute, Prize fund, Forfeit, Doubles, Piggy bank, Re-spot, Relay, Share, Foul line, Open frame, Rake, Bench, Student | 10 |
+| s3 | `33237ee3-bb44-4961-b21d-eb3592ce5cae` | Edge, Quick growth, Head start, Slow, Fare, Kickback, Pull back, two more Anchors (royal blue, pale steel), second tries at Runner, Fading, Share, Relay, Landslide, Mirror, Gutter | 10 |
+| r (redo) | `9d62505a-e98a-4a72-bf2e-4fec9534263a` | three tries each where the object replaced the pin: Fuse, Fading, Open frame, Kickback, Pull back; a Piggy bank without legs | 10 |
+| v (after the reviews) | `484177fd-1621-4518-bd72-eb240c5c7592` | pins that read as bottles, sacks or piles, redrawn "never a bottle, no cork": Rake, Quick growth, Landslide, Fare, Prize fund, Forfeit, Piggy bank, Charity, Twin, Fading (blue), Survivor, Runaway, Encore, Bench, Kingpin, Fading (smoke) | 10 |
+
+50 generations in all. Which frame each type uses: `tools/pin-facelift/round2.py` (`PICK`). Sprites: `sprites/r2/`, `round2.json`.

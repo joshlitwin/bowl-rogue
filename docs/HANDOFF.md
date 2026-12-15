@@ -2,6 +2,12 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
+## 15 December: pin facelift, round 2 (waiting on Josh's picks)
+Josh picked take A ("made of its thing") for every pin. All 47 types plus Plain are drawn (PixelLab, 50 generations), reviewed by the style artist and three
+reviewers, fixed, and quizzed by the five bots (99% named, but look-alikes flagged). Picks page: `labs/pin-facelift-2/` (redo per pin, Anchor, lane size,
+name tags; Results with Copy). Write-up: `docs/playtests/2026-12-15-pin-facelift-2/README.md`. Nothing in the game until Josh says; then on a branch with the
+tests listed in `assets/pixellab/pin-facelift/TEAM-PROMPT.md`.
+
 ## How Josh wants the work run
 - He plays on an iPhone from the live site, https://joshlitwin.github.io/bowl-rogue/ (GitHub Pages from `main`; a merge is live a minute or two later). The cover's Play button is the game (`labs/advancing-ten-pin/index.html`); the Labs link lists the study pages and build attempts.
 - **Merging:** on 29 November he said "merge as ready". Each finished piece goes to `main` once its tests pass and the screens have been looked at, and he is told what went in. Before that the rule was to ask each time; if in doubt, ask.
