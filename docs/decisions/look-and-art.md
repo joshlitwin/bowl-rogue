@@ -66,3 +66,4 @@
 - **Pin card under the pins** (14 December, 21:34): "pin info on click should show up below the pins not above covering them." A counter pin's card now opens under the pins and their names (over the gear case); gear, rack and boss cards open where they did.
 - **Tier names to iterate** (14 December, 21:34): "we can still iterate on how to show the names so they clearly read as premium and ultra premium when uncommon or rare."
 - **No outlines on the pins** (14 December, 21:44): "let’s lose the outlines on the pins (orange and blue) they are just visual clutter." Off on the lane and in the zoom, and the card's border no longer takes a colour from them (`markOf` returns nothing; the classing stays in the code).
+- **No ball and score boards on the back wall** (14 December, 21:50): "the current ball and score is shown on all backdrops (2 15/190) but it’s duplicated above. Can we remove that?" Off on every backdrop (`WALLBOARDS=false`).
