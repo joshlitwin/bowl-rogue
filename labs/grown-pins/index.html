@@ -577,8 +577,8 @@ img.gl.boss.big{width:36px;height:36px}
 #lenOpts u.bs{background:#ff6a3c;margin-right:4px}
 .bosspic{position:relative;flex:none;height:210px;border-radius:6px;border:2px solid var(--ink);background:#1d100a;overflow:hidden}
 .bosspic canvas{position:absolute;left:0;top:0;border-radius:0}
-#introRule{height:auto;min-height:58px}
-#introRule p{font-size:14px;color:var(--chalk)}
+#introRule{height:auto;min-height:58px;white-space:normal;padding:9px 11px}
+#introRule p{font-size:19px;line-height:1.25;color:var(--chalk);margin-top:3px}
 #introRule h3{font-size:13px;color:var(--dim);font-family:var(--num);font-weight:500}
 @media (min-height:660px){.bosspic{height:270px}}
 /* your build: the ten as a flat triangle (back row on top, headpin nearest), each pin with its three slots beside it */
@@ -1502,8 +1502,8 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=functi
 </div></div>
 <div class="sheet" id="intro" hidden><div class="box">
   <div class="shead"><h2 id="introName"></h2><b class="chip" id="introCash"></b></div>
-  <div class="bosspic" id="introPicBox"><canvas id="introPic" aria-hidden="true"></canvas></div>
   <div class="strip" id="introRule"></div>
+  <div class="bosspic" id="introPicBox"><canvas id="introPic" aria-hidden="true"></canvas></div>
   <div class="row"><button class="main" id="introGo" type="button">Bowl<i class="tri r"></i></button></div>
 </div></div>
 <div id="coach" hidden><div class="cdim" hidden></div><div class="cblock" hidden></div><div class="chole"></div><div class="crings"></div><div class="chand" hidden></div><div class="ccap" role="dialog" aria-live="polite"><button class="cskip" type="button" aria-label="Skip tour">Skip</button><p></p> <button class="cnext main" type="button">Next</button></div></div>
@@ -3370,11 +3370,14 @@ function startGame(){run.target=tgtOf(run.game);if(!TIPHOLD)run.rack.forEach(it=
   else if(BOSSES.tentacle.posts)delete BOSSES.tentacle.posts;
   toastEl.className='toast';
   if(!BOSS&&run.cond){const C=CONDS[run.cond];ruleToast(`${condImg(run.cond)}${C.name}`,`${kindName(run.game)} · reach ${run.target}. ${C.rule}`);}
-  else if(!BOSS){g.toast='boss';$('toast').innerHTML=`<strong class="nm">${kindName(run.game)}</strong><b>reach ${run.target} · game ${bossGame(run.game)+1} boss ${bossImg(lvlBoss(run.game))} ${BOSSES[lvlBoss(run.game)].name}</b>`;g.toastT=2.6;}topBar();strip();board();hint();setBtn();
+  else if(!BOSS){g.toast='boss';const al=run.game%3===0&&alleyOf(run.game),tk=TEAM[lvlBoss(run.game)];$('toast').innerHTML=al?`<strong class="nm">${al}</strong><b>${kindName(run.game)} · reach ${run.target} · champions here: ${bossImg(lvlBoss(run.game))} ${tk}, game ${bossGame(run.game)+1}</b>`:`<strong class="nm">${kindName(run.game)}</strong><b>reach ${run.target} · game ${bossGame(run.game)+1}: ${bossImg(lvlBoss(run.game))} ${tk}</b>`;g.toastT=al?3.4:2.6;}   // 14 December: a level is an alley; its boss, the team that are champions theretopBar();strip();board();hint();setBtn();
   if(BOSS){g.toast='boss';$('toast').innerHTML=`<strong class="nm">${BOSS.name}</strong><b>${kindName(run.game)} · reach ${run.target}</b>`;g.toastT=2.6;}if(!BOSS)SND.ballReturn();saveRun('aim');tipsGame();}
 // the boss intro: shown as the boss game opens (from the shop, or reopening the page before its first ball)
-function showIntro(){const k=lvlBoss(run.game);g.toastT=0;SND.bossAppear();$('introName').innerHTML=`${BOSSES[k].name}<small class="team">${TEAM[k]}</small>`;$('introCash').textContent='$'+run.cash;
-  $('introRule').innerHTML=`${bossImg(k,'big')}<div><h3>${kindName(run.game)} · reach ${run.target}</h3><p>${bossRule(k)}</p></div>`;$('intro').hidden=false;
+// 14 December, 21:47 (Josh): "the most important thing (the rule) is the smallest least noticeable thing", and the rival teams "not explained at all":
+// each level is an alley, and its boss is the team that are champions there. The card names the team and the alley, then the rule, large.
+function alleyOf(gi){const L=Math.min(LVS.length-1,Math.floor(gi/3)),lk=lookOf(THEME[STAGES[LVS[L]]]);return lk&&lk.name||'';}
+function showIntro(){const k=lvlBoss(run.game),al=alleyOf(run.game);g.toastT=0;SND.bossAppear();$('introName').innerHTML=`${TEAM[k]}<small class="team">${al?'Champions of '+al:BOSSES[k].name}</small>`;$('introCash').textContent='$'+run.cash;
+  $('introRule').innerHTML=`<div><h3>${BOSSES[k].name} · ${kindName(run.game)} · reach ${run.target}</h3><p>${bossRule(k)}</p></div>`;$('intro').hidden=false;
   const cv=$('introPic'),t0=performance.now(),f=now=>{if($('intro').hidden)return;drawBossPic(cv,k,still?BOSSPIC[k].still:((now-t0)/1000)%BOSSPIC[k].T);if(!still)requestAnimationFrame(f);};f(t0);}
 function closeIntro(){SND.ballReturn();$('intro').hidden=true;if(!tipsBossGo())tipsOnLane();}
 $('introGo').addEventListener('click',closeIntro);
