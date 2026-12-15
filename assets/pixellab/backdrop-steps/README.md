@@ -28,3 +28,10 @@ Put the edits at `assets/pixellab/backdrop-steps/<id>-g2.png` and `-g3.png`, the
 | palm | The Palm House | its panes burst, leaves flat against our glass | our window all leaves, one huge bloom pressed to it |
 | sinkhole | The Sinkhole | the road fallen in, a lamp leaning over the edge, shopfronts lit from below | the hole the width of the street, light straight up into the cloud, the lamp gone |
 | lake | The Lake Goes Out | the water dropped, boats on shining mud, the breakwater standing out | the lakebed to the horizon under the moon, the last water pouring into a round black hole far out |
+
+## Drawn (14 December)
+All 32 made with `edit_image_pro_flash` (text edit, the picture's own size, 6 generations each), every description starting "Keep the picture exactly as it is: same framing… Change only this:" then the table's change. Game 2 is an edit of game 1 (the picked picture as in `picks.json`); game 3 is an edit of game 2 after its reduction to 16 colours, so the changes build up. All reduced with `python3 tools/pixellab-reduce.py raw . 16` (`counts.json`). `steps.png` shows all three games of every level side by side.
+- Five first tries were too faint and were redone with stronger words and seed 7: Arrival g2 (no ship), The Rec Room g2 (lamps barely changed), The Weather Beacon g2 (beacon not red), The Palm House g2 (no leaves on the glass), The Lake Goes Out g3 (no hole). The first tries are in `alt/` (`*-first.png`).
+- Two lines in the table name text the pictures don't have (the pictures are drawn without letters): The Rec Room g3's MATCH PLAY is a red neon sign with no letters above the menu board; After Close g3's sign "lost its L" is the pink neon half dark.
+- `raw/` holds the edits as PixelLab returned them; `jobs.txt` every job id (`-g2b`/`-g3b` are the redos used).
+- 37 edits, 222 generations; balance 1,170 before, 948 after.
