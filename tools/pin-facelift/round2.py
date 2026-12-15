@@ -21,7 +21,7 @@ PICK = {
     'veteran': 'round2/s1-10', 'pennant': 'round2/s1-11', 'fuse': 'round2/r-02', 'burner': 'round2/s1-13', 'gutter': 'round2/a-03',
     'target': 'round2/s1-15', 'landslide': 'round2/v-02', 'fading': 'round2/v-15', 'furnace': 'round2/b-04', 'breakaway': 'round2/s2-03',
     'prize': 'round2/v-04', 'forfeit': 'round2/a-05', 'doubles': 'round2/b-06', 'dwood': 'round2/a-07', 'respot': 'round2/s2-08',
-    'legacy': 'round2/s2-09', 'messenger': 'round2/s2-10', 'foul': 'round2/s2-11', 'openf': 'round2/c-04', 'rake': 'round2/b-09',
+    'legacy': 'round2/s2-09', 'messenger': 'round2/s2-10', 'foul': 'round2/s2-11', 'openf': 'round2/d-12', 'rake': 'round2/b-09',
     'bench': 'round2/v-13', 'rookie': 'round2/s2-15', 'edge': 'round2/b-10', 'quick': 'round2/a-11', 'head': 'round2/b-12',
     'slow': 'round2/s3-03', 'toll': 'round2/c-08', 'kick': 'round2/c-12', 'pull': 'round2/r-13',
 }
@@ -29,6 +29,7 @@ PICK = {
 # Piggy bank, Charity, Twin, Survivor, Runaway, Encore, Bench, Kingpin, Fading; the first takes stay in round2/raw (s1-.., s2-.., s3-.., r-..)
 # Josh's round 2 picks (15 December, 14:13): fifteen redone on sheets a-.. and b-.. (one bold colour, one big mark, made to read at 9x18);
 # Anchor is the pale steel one (s3-08); the round 1 grey-blue and the royal blue stay as alternatives
+# 17:32: Open frame redone as clouds on a dusty mauve sky (sheet d-.., Josh: "avoid holes in pins")
 # 16:39: Tall, Open frame, Fare and Kickback redone again (sheet c-.., four ideas each)
 ALTS = {'anchor-blue': 'round2/s3-07', 'anchor-grey': 'material/anchor-a'}
 OUTLINE = {'glass': S.GLASS_OUT, 'fading': (60, 84, 104)}   # pale see-through pins get a blue-grey outline instead of the pale one they came with
@@ -108,8 +109,7 @@ def r3(im, key):
     marks on the redrawn pins in the outline brown, not pure black (style artist, fit); the cool and hot redraws warmed toward the hall
     (Piggy bank dusty raspberry, Quick growth sage, whites ivory: fit, style artist); Head start a deeper blue, off Glass and Anchor
     (readability, craft, style artist, all five bots); Kingpin a darker teal, off Fare (fit, readability, craft); Pull back browner, off
-    Kickback (style artist, readability, bots); Doubles mirrored so its light half is on the lit side (craft); Open frame's window filled
-    cream so it stops reading as a dark slot (style artist, readability)"""
+    Kickback (style artist, readability, bots); Doubles mirrored so its light half is on the lit side (craft). Open frame is clouds since 17:32 (Josh: no holes in pins)"""
     if key == 'doubles': im = im.transpose(0)
     px = im.load(); w, h = im.size
     for y in range(h):
@@ -125,10 +125,6 @@ def r3(im, key):
             elif key == 'king' and g > r + 15 and b > r + 10: r, g, b = int(r * .86), int(g * .86), int(b * .8)
             elif key == 'pull' and r > g + 30 and g > b: r, g, b = int(r * .84), int(g * .74), int(b * .7)
             px[x, y] = (r, g, b, a)
-    if key == 'openf':   # the window: its near-black inside, away from the edge, filled cream so it reads as an open frame, not a dark slot
-        for y in range(h):
-            for x in range(w):
-                if px[x, y][3] >= 128 and S.lum(px[x, y][:3]) < 32 and all(0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] >= 128 for dx, dy in NB): px[x, y] = (236, 214, 170, 255)
     return im
 
 def ember(im):

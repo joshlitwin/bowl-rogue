@@ -43,3 +43,9 @@ Not re-quizzed after these.
 - Echo and Mirror; Re-spot's mark; Slow's spiral lost on the lane (bots).
 - Kingpin's decanter shape (style artist).
 Nothing is in the game. Nothing here tested real touch.
+
+## Josh's picks (17:32)
+14 of the 15 redrawn kept. Open frame again: "Try to avoid holes in pins maybe just make this one some clouds." Sheet d (16 skies with clouds,
+10 generations, `clouds-sheet.png`, the last five columns are Pennant, Glass, Anchor, Head start and Edge for comparison); picked d-12, white
+clouds on a dusty mauve sky, a colour no other pin has (`open-frame-clouds.png`, next to its nearest colours). Noticed since: Head start's deeper
+blue (a round 3 fix) now sits near Pennant.
