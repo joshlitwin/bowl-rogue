@@ -1,12 +1,12 @@
-// Pin facelift, round 2 picks (15 December): every pin type made of its thing (take A) in a copy of Grown pins (tools/pin-facelift/build2.js).
+// Pin facelift, round 2 picks (15 December; since 14:13 the redos: Josh's fifteen redrawn, shown first, the lane at 9x18): every pin type made of its thing (take A) in a copy of Grown pins (tools/pin-facelift/build2.js).
 // Top bar: All pins (a sheet over the game: tap a pin to ask for a redo) / Counter / Lane, then Today or New, then the lane size.
 // Bottom bar: step through pages or sets; Results with Copy. Pairs are made here from the two halves, as the game splits them.
 (function () {
   const D = window.PF2, T = D.types, ALT = D.alts, TYPES = Object.keys(T);
-  const S = { view: 'all', art: 'new', lane: 12, page: 0, set: 0 };
-  try { Object.assign(S, JSON.parse(localStorage.getItem('pf2-at') || '{}')); } catch (e) {}
-  const P = { redo: {}, anchor: '', lane: '', tags: '' }; try { Object.assign(P, JSON.parse(localStorage.getItem('pf2-picks') || '{}')); } catch (e) {}
-  const keep = () => { try { localStorage.setItem('pf2-at', JSON.stringify(S)); localStorage.setItem('pf2-picks', JSON.stringify(P)); } catch (e) {} };
+  const S = { view: 'all', art: 'new', lane: 9, page: 0, set: 0 };
+  try { Object.assign(S, JSON.parse(localStorage.getItem('pf2b-at') || '{}')); } catch (e) {}
+  const P = { redo: {}, anchor: '', lane: '', tags: '' }; try { Object.assign(P, JSON.parse(localStorage.getItem('pf2b-picks') || '{}')); } catch (e) {}
+  const keep = () => { try { localStorage.setItem('pf2b-at', JSON.stringify(S)); localStorage.setItem('pf2b-picks', JSON.stringify(P)); } catch (e) {} };
   const IMG = {}, all = Object.assign({}, T, ALT);
   const ready = Promise.all(Object.keys(all).flatMap(t => ['shop', 'l9', 'l12'].map(z => new Promise(r => { const im = new Image(); im.onload = r; im.onerror = r; im.src = all[t][z]; IMG[t + '/' + z] = im; }))));
   const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -84,12 +84,15 @@
   // sets for the counter and the lane: every type once, five on the counter, ten on the lane; the last sets are pairs
   const NONPLAIN = TYPES.filter(t => t !== 'plain');
   const PAIRS = ['runner+fuse', 'huddle+bomb', 'glass+crown', 'lantern+anchor', 'target+twin', 'pennant+doubles', 'kick+fading', 'mirror+furnace', 'echo+prize', 'quick+slow'];
-  const LANE_SETS = []; for (let i = 0; i < NONPLAIN.length; i += 10) LANE_SETS.push(NONPLAIN.slice(i, i + 10)); LANE_SETS.push(PAIRS.slice());
+  // Josh's redos (15 December, 14:13), redrawn: first in the grid, and on the first two lane racks (the second with five kept pins they sat close to)
+  const REDONE = ['king', 'runaway', 'tall', 'gutter', 'furnace', 'forfeit', 'doubles', 'dwood', 'openf', 'rake', 'edge', 'quick', 'head', 'toll', 'kick'];
+  const GRID = REDONE.concat(TYPES.filter(t => !REDONE.includes(t)));
+  const LANE_SETS = [REDONE.slice(0, 10), REDONE.slice(10).concat(['bomb', 'burner', 'landslide', 'slow', 'pull'])]; for (let i = 0; i < NONPLAIN.length; i += 10) LANE_SETS.push(NONPLAIN.slice(i, i + 10)); LANE_SETS.push(PAIRS.slice());
   while (LANE_SETS[LANE_SETS.length - 2].length < 10) LANE_SETS[LANE_SETS.length - 2].push('plain');
   const COUNTER_SETS = []; for (let i = 0; i < NONPLAIN.length; i += 5) COUNTER_SETS.push(NONPLAIN.slice(i, i + 5));
   const pname = t => t.includes('+') ? t.split('+').map(pname).join(' + ') : t === 'plain' ? 'Plain' : (PINS[t] ? PINS[t].name.replace(/ pin$/, '') : t);
   const ANCH = [['anchor', 'Grey-blue iron (round 1)'], ['anchor-blue', 'Royal blue, white rivets'], ['anchor-steel', 'Pale steel, gold anchor']];
-  const PAGES = Math.ceil(TYPES.length / 12) + 1;
+  const PAGES = Math.ceil(GRID.length / 12);   // the last questions (Anchor, lane size, tags) were answered at 14:13
 
   const st = document.createElement('style');
   st.textContent = `#pfTop,#pfBot{position:fixed;left:0;right:0;z-index:90;padding:3px 4px;background:rgba(26,17,12,.97)}
@@ -105,7 +108,7 @@
 .pc .ct{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#3b2a20,#2c1f18);border-bottom:3px solid #5a3e2a;padding-bottom:2px}
 .pc .ln{display:flex;gap:5px;justify-content:center;align-items:flex-end;padding:4px 0 3px;background:repeating-linear-gradient(90deg,#c89a5f 0 9px,#bd8f55 9px 10px)}
 .pc .nm{padding:2px 2px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc.redo{border-color:#f0c050}.pc.redo .nm{background:#f0c050;color:#2a160e}.pc.redo .nm::before{content:'Redo · '}
+.pc.nw{border-color:#5a7a9a}.pc.redo{border-color:#f0c050}.pc.redo .nm{background:#f0c050;color:#2a160e}.pc.redo .nm::before{content:'Redo · '}
 .pc img,.qa img{image-rendering:pixelated;display:block}
 .q{background:#2a1c14;border-radius:8px;padding:6px;color:#f3e2b8;font:600 13px Jost,sans-serif}.q h3{margin:0 0 5px;font:600 13px Jost,sans-serif}
 .q .opts{display:flex;gap:5px}.q .opts button{flex:1;min-width:0;border-radius:7px;border:2px solid #4a3020;background:#1a110c;color:#f3e2b8;font:600 11px Jost,sans-serif;padding:4px 2px}
@@ -124,7 +127,7 @@
   const img = (t, z, sc) => { const im = sprite(t, z), src = im.toDataURL ? im.toDataURL() : im.src; return `<img src="${src}" style="width:${im.width * sc}px;height:${im.height * sc}px" alt="">`; };
   function gridPage() {
     grid.className = ''; grid.hidden = false;
-    if (S.page >= PAGES - 1) {
+    if (S.page >= PAGES) {
       grid.className = 'last';
       const an = ANCH.map(([k, n]) => `<button type="button" class="${P.anchor === k ? 'on' : ''}" data-an="${k}"><div class="qa">${img(k, 'shop', 2)}<div class="ln">${img('bomb', 'l12', 2)}${img(k, 'l12', 2)}${img('bomb', 'l9', 2)}${img(k, 'l9', 2)}</div>${n}</div></button>`).join('');
       const ch = (k, v, n) => `<button type="button" class="${P[k] === v ? 'on' : ''}" data-${k}="${v}">${n}</button>`;
@@ -133,15 +136,15 @@
 <div class="q"><h3>Uncommon and rare name tags</h3><div class="opts">${ch('tags', 'foil', 'Steel and gold foil')}${ch('tags', 'plate', 'Coloured plate')}${ch('tags', 'later', 'Not yet')}</div></div>`;
       return;
     }
-    grid.innerHTML = TYPES.slice(S.page * 12, S.page * 12 + 12).map(t => `<button type="button" class="pc${P.redo[t] ? ' redo' : ''}" data-t="${t}"><span class="ct">${img(t, 'shop', 2)}</span><span class="ln">${img(t, 'l12', 2)}${img(t, 'l9', 2)}</span><span class="nm">${pname(t)}</span></button>`).join('');
+    grid.innerHTML = GRID.slice(S.page * 12, S.page * 12 + 12).map(t => `<button type="button" class="pc${P.redo[t] ? ' redo' : ''}${REDONE.includes(t) ? ' nw' : ''}" data-t="${t}"><span class="ct">${img(t, 'shop', 2)}</span><span class="ln">${img(t, 'l12', 2)}${img(t, 'l9', 2)}</span><span class="nm">${pname(t)}</span></button>`).join('');
   }
   function bars() {
     const seg = (k, v, n, dis) => `<button type="button" data-${k}="${v}" class="${S[k] == v ? 'on' : ''}"${dis ? ' disabled' : ''}>${n}</button>`, g = S.view === 'all';
     top.innerHTML = `<div class="pfRow"><span class="seg">${seg('view', 'all', 'All pins')}${seg('view', 'counter', 'Counter')}${seg('view', 'lane', 'Lane')}</span><span class="seg s2">${seg('art', 'today', 'Today', g)}${seg('art', 'new', 'New', g)}</span><span class="seg s2">${seg('lane', 9, '9x18', S.view === 'counter')}${seg('lane', 12, '12x24', S.view === 'counter')}</span></div>`;
     let label;
-    if (g) label = S.page >= PAGES - 1 ? 'Last questions' : `Pins ${S.page * 12 + 1}–${Math.min(TYPES.length, S.page * 12 + 12)} · tap to ask for a redo`;
+    if (g) label = S.page === 0 ? 'Redrawn 1–12 · tap to redo again' : S.page === 1 ? 'Redrawn 13–15, then kept pins' : `Kept pins · tap to redo`;
     else if (S.view === 'counter') label = `Counter ${S.set % COUNTER_SETS.length + 1} of ${COUNTER_SETS.length}`;
-    else { const i = S.set % LANE_SETS.length; label = i === LANE_SETS.length - 1 ? 'Lane: pairs' : `Lane ${i + 1} of ${LANE_SETS.length - 1}`; }
+    else { const i = S.set % LANE_SETS.length; label = i === LANE_SETS.length - 1 ? 'Lane: pairs' : i < 2 ? `Lane: redrawn ${i + 1} of 2` : `Lane ${i + 1} of ${LANE_SETS.length - 1}`; }
     bot.innerHTML = `<div class="pfRow"><button type="button" class="ar" data-b="-1" aria-label="Previous">‹</button><span class="nm">${label}</span><button type="button" class="ar" data-b="1" aria-label="Next">›</button><button type="button" class="rs" data-r="1">Results</button></div>`;
   }
   const mk = t => ({ kind: 'pin', t, name: PINS[t].name, text: PINS[t].text(1), cost: PINS[t].cost || 3, bought: false });
@@ -158,11 +161,9 @@
     else showShop();
   }
   function log() {
-    const L = ['Pin facelift round 2 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ')];
-    const r = TYPES.filter(t => P.redo[t]).map(pname); L.push('Redo: ' + (r.length ? r.join(', ') : 'none') + ` (${TYPES.length - r.length} of ${TYPES.length} kept)`);
-    L.push('Anchor: ' + (P.anchor ? ANCH.find(a => a[0] === P.anchor)[1] : 'not picked'));
-    L.push('Lane pin size: ' + (P.lane || 'not picked'));
-    L.push('Name tags: ' + ({ foil: 'Steel and gold foil', plate: 'Coloured plate', later: 'not yet' }[P.tags] || 'not picked'));
+    const L = ['Pin facelift round 2, redrawn pins · ' + new Date().toISOString().slice(0, 16).replace('T', ' ')];
+    const r = REDONE.filter(t => P.redo[t]).map(pname); L.push('Redo again: ' + (r.length ? r.join(', ') : 'none') + ` (${REDONE.length - r.length} of ${REDONE.length} redrawn kept)`);
+    const o = TYPES.filter(t => !REDONE.includes(t) && P.redo[t]).map(pname); if (o.length) L.push('Also redo: ' + o.join(', '));
     return L.join('\n');
   }
   top.addEventListener('click', e => {

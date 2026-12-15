@@ -14,20 +14,22 @@ import sprites as S
 
 PICK = {
     'plain': 'material/plain-a', 'bomb': 'material/bomb-a', 'lantern': 'material/lantern-a', 'glass': 'material/glass-b',
-    'anchor': 'material/anchor-a', 'runner': 'material/runner-a', 'shield': 'material/shield-a', 'crown': 'material/crown-a',
+    'anchor': 'round2/s3-08', 'runner': 'material/runner-a', 'shield': 'material/shield-a', 'crown': 'material/crown-a',
     'channel': 'material/lucky-a',
-    'huddle': 'round2/s1-00', 'king': 'round2/v-14', 'mirror': 'round2/s3-14', 'twin': 'round2/v-08', 'echo': 'round2/s1-04',
-    'encore': 'round2/v-12', 'ringer': 'round2/v-07', 'sleeper': 'round2/v-10', 'runaway': 'round2/v-11', 'tall': 'round2/s1-09',
-    'veteran': 'round2/s1-10', 'pennant': 'round2/s1-11', 'fuse': 'round2/r-02', 'burner': 'round2/s1-13', 'gutter': 'round2/s1-14',
-    'target': 'round2/s1-15', 'landslide': 'round2/v-02', 'fading': 'round2/v-15', 'furnace': 'round2/s2-02', 'breakaway': 'round2/s2-03',
-    'prize': 'round2/v-04', 'forfeit': 'round2/v-05', 'doubles': 'round2/s2-06', 'dwood': 'round2/v-06', 'respot': 'round2/s2-08',
-    'legacy': 'round2/s2-09', 'messenger': 'round2/s2-10', 'foul': 'round2/s2-11', 'openf': 'round2/r-06', 'rake': 'round2/v-00',
-    'bench': 'round2/v-13', 'rookie': 'round2/s2-15', 'edge': 'round2/s3-00', 'quick': 'round2/v-01', 'head': 'round2/s3-02',
-    'slow': 'round2/s3-03', 'toll': 'round2/v-03', 'kick': 'round2/r-09', 'pull': 'round2/r-13',
+    'huddle': 'round2/s1-00', 'king': 'round2/b-00', 'mirror': 'round2/s3-14', 'twin': 'round2/v-08', 'echo': 'round2/s1-04',
+    'encore': 'round2/v-12', 'ringer': 'round2/v-07', 'sleeper': 'round2/v-10', 'runaway': 'round2/a-01', 'tall': 'round2/b-02',
+    'veteran': 'round2/s1-10', 'pennant': 'round2/s1-11', 'fuse': 'round2/r-02', 'burner': 'round2/s1-13', 'gutter': 'round2/a-03',
+    'target': 'round2/s1-15', 'landslide': 'round2/v-02', 'fading': 'round2/v-15', 'furnace': 'round2/b-04', 'breakaway': 'round2/s2-03',
+    'prize': 'round2/v-04', 'forfeit': 'round2/a-05', 'doubles': 'round2/b-06', 'dwood': 'round2/a-07', 'respot': 'round2/s2-08',
+    'legacy': 'round2/s2-09', 'messenger': 'round2/s2-10', 'foul': 'round2/s2-11', 'openf': 'round2/b-08', 'rake': 'round2/b-09',
+    'bench': 'round2/v-13', 'rookie': 'round2/s2-15', 'edge': 'round2/b-10', 'quick': 'round2/a-11', 'head': 'round2/b-12',
+    'slow': 'round2/s3-03', 'toll': 'round2/b-13', 'kick': 'round2/a-14', 'pull': 'round2/r-13',
 }
 # after the round 2 reviews (15 December) fifteen were redrawn as pins (sheet v-..): Rake, Quick growth, Landslide, Fare, Prize fund, Forfeit,
 # Piggy bank, Charity, Twin, Survivor, Runaway, Encore, Bench, Kingpin, Fading; the first takes stay in round2/raw (s1-.., s2-.., s3-.., r-..)
-ALTS = {'anchor-blue': 'round2/s3-07', 'anchor-steel': 'round2/s3-08'}
+# Josh's round 2 picks (15 December, 14:13): fifteen redone on sheets a-.. and b-.. (one bold colour, one big mark, made to read at 9x18);
+# Anchor is the pale steel one (s3-08); the round 1 grey-blue and the royal blue stay as alternatives
+ALTS = {'anchor-blue': 'round2/s3-07', 'anchor-grey': 'material/anchor-a'}
 OUTLINE = {'glass': S.GLASS_OUT, 'fading': (60, 84, 104)}   # pale see-through pins get a blue-grey outline instead of the pale one they came with
 OUT = (42, 22, 14)   # one outline colour for every other pin (pixel craft and style artist, round 2: it drifted from near-black to green)
 NB = ((1, 0), (-1, 0), (0, 1), (0, -1))

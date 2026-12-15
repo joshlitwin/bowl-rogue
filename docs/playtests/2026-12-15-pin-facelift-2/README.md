@@ -47,3 +47,13 @@ The quiz shows each type once per rack, with a key to hand; a real rack is harde
 - Pairs: halves on the lane read as two colours at best. Worth a rethink (a whole pin with a small second mark, say) before they ship.
 - Name tags: steel and gold foil or coloured plate (round 1).
 Nothing is in the game. Nothing here tested real touch.
+
+## Josh's picks (14:13) and the redraws
+33 of 48 kept; Anchor pale steel; lane 9x18; tags steel and gold foil (recorded in `docs/decisions/look-and-art.md`). The fifteen redos were redrawn
+twice each (sheets a and b, 20 generations), each one bold colour and one big mark so it reads at 9x18, away from the kept pins' colours:
+Kingpin teal with a gold crown, Runaway yellow with black hazard stripes, Tall birch with black pinstripes, Gutter navy iron with drain slots,
+Furnace brick with a fire door, Forfeit white with a black X, Doubles half black half white with dots, Piggy bank hot pink with a coin slot,
+Open frame white with an empty red box, Rake copper with tine stripes, Edge violet with a white slash, Quick growth mint with an up arrow,
+Head start sky blue with a checkered neck, Fare lilac with a punched hole, Kickback lime with a spring band. `redos-sheet.png` has both takes
+(each over its 9x18 sprite), `redos-picked.png` the ones picked. The picks page now opens on them, the lane at 9x18, its first two racks the
+redrawn pins. No team review or bot quiz on these yet.
