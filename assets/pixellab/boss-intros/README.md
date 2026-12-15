@@ -17,3 +17,9 @@ Stage 4 of the PixelLab round: each boss mascot drawn at 64 px for the boss card
 
 ## The picks page
 `node tools/boss-intro/build.js` copies Grown pins to `labs/boss-intro-mock/` (saves under `advten-bim-`), opening the real boss card. The mascot sits over the card's picture, which keeps playing dimmed behind it, at a whole-number scale (4x, 256 px, at 390x700; 3x, 192 px, at 360x600) with a short step-in. Top bar: the 16 bosses; bottom: Today or a take, then Yes/No/Redo. Bowl only keeps the card open. `tools/boss-intro/shots.js` checks both phone sizes.
+
+## Round 2 (14 December)
+Josh's log: a pick for 14 bosses (in decisions, look-and-art), Pickpocket and Low ceiling Redo, and "Let's lose the illustration underneath though?". Round 1's takes are kept in `takes-round1.json`; `takes.json` now holds each pick (shown as Picked) and three takes for each redo:
+- Pickpocket (`pick2-*`): round 1 put the raccoon in jackets and turned it; the redo asks for just the animal, snarling, as the 32 px one is.
+- Low ceiling (`ceil2-*`): round 1 came out red-brown; the redo asks for the reference's dusky purple and copies only the outline from the bell, so the colour comes from the mascot. It is purple now.
+The page no longer draws the card's picture under a take: the mascot stands alone on the card's dark box with a faint warm glow. Today still shows the card as the game draws it. 2 calls, 20 generations; 1,170 left.
