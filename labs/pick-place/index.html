@@ -1260,7 +1260,7 @@ body.coaching #shop .rsell{display:none}   /* 12 December (Priya, Rio): no Sell 
 #scHeld{position:absolute;left:0;top:0;z-index:80;pointer-events:none;opacity:.7;will-change:transform}
 #scHsh{position:absolute;left:0;top:0;z-index:79;pointer-events:none;will-change:transform}
 #scHeld.snapdim{opacity:.22!important}
-#shop .pc.tapsel img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}#shop .pc.tapsel{transform:translateY(-4px)}#tapAgain{font:500 13px/1 var(--body);color:var(--dim);margin-left:8px}#shopInfo:has(.tapgo){flex-wrap:wrap}#shopInfo:has(.tapgo) .psell{display:none}#shopInfo .tapgo{display:block;flex-basis:100%;margin-top:2px;min-height:40px;padding:0 14px;font:400 16px var(--display);border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:var(--ink)}#tapAgain[hidden]{display:none}
+#shop .pc.tapsel img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}#shop .pc.tapsel{transform:translateY(-4px)}#tapAgain{font:500 13px/1 var(--body);color:var(--dim);margin-left:8px}#shopNext.tapgo{background:#ffd866;border-color:#ffd866;color:#2a160e}#shopInfo .tapgo{display:block;flex-basis:100%;margin-top:2px;min-height:40px;padding:0 14px;font:400 16px var(--display);border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:var(--ink)}#tapAgain[hidden]{display:none}
 #scGhost{position:absolute;left:0;top:0;z-index:82;pointer-events:none;opacity:0;will-change:transform}
 /* the buttons: New run, Undo, Reroll, Next game (the game's .row buttons) */
 #scFoot{position:absolute;display:flex;gap:8px;z-index:5}
@@ -3963,7 +3963,7 @@ function clawGot(again){const C=run.claw;CL.mode='got';if(!again)clawCommit();
   if(!C.placed){$('clawCase').hidden=true;$('clawDeck').hidden=false;clawMap();}
   clawUI();topBar();}
 function clawMap(held){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.took.t,C.took.lv),el=$('clawMap');clawPed(held);drawMap(el,C.placed?null:i=>clawPlace(i),C.placed?C.placedAt:C.sel,o);
-  const said=new Set();if(!C.placed)for(const h of el._hit||[]){const v0=clawVerdict(C.took,run.rack[h.i]),v=!v0.chip&&!v0.bad&&WORDCHIPS()?Object.assign({},v0,{chip:'pl',tx:'Place'}):v0;if(!v.chip)continue;const ch=document.createElement('i');ch.className='hchip '+v.chip+(h.i===C.sel?' on':'');ch.textContent=v.tx;
+  const said=new Set();if(!C.placed)for(const h of el._hit||[]){const v=clawVerdict(C.took,run.rack[h.i]);if(!v.chip)continue;const ch=document.createElement('i');ch.className='hchip '+v.chip+(h.i===C.sel?' on':'');ch.textContent=v.tx;
     if(!WORDCHIPS()){const K=C.saidK||(C.saidK={});if(!said.has(v.chip)&&(K[v.chip]===h.i||K[v.chip]==null&&h.i===C.sel&&!tipSeen('chipw:'+v.chip))){said.add(v.chip);K[v.chip]=h.i;tipMark('chipw:'+v.chip);ch.textContent+=' '+CHIPW[v.chip];}}/* the first time a badge shows, it says what it means (kept on that pin for this visit) */
     ch.setAttribute('aria-hidden','true');ch.style.left=Math.round(h.x)+'px';ch.style.top=Math.round(h.y-h.ry*(WORDCHIPS()?1.05:1.6))+'px';el.appendChild(ch);
     if(WORDCHIPS()){const w=ch.offsetWidth,W=el.clientWidth;ch.style.left=Math.round(Math.max(w/2+2,Math.min(W-w/2-2,h.x)))+'px';}}}   // the lab's words: on the pin's head, never past the edge (14 December round)
@@ -5470,10 +5470,10 @@ const rackEl=i=>SH.querySelector(`.pc[data-k="rack"][data-i="${i}"]`);
 // Josh, 10 December: what a drop will do, before the drop. While a shop pin is held, every rack pin it can change wears a chip: gold ↑L2 (level up, to that level),
 // teal + (pair), orange ⇄ (replace the pair); a plain pin wears none (the new pin simply takes its spot). The chip under the finger grows, and a card shows the result:
 // the levelled rule with old → new, the pair's two rules, or the new pin and the pair it replaces.
-function holdChips(d){clearChips();if(d.k==='rack'&&RACKPAIR){run.rack.forEach((it,i)=>{const m=i!==d.i&&rackMerge(d.i,i);if(!m){if(WORDCHIPS()&&i!==d.i&&it)chipAt(i,'sw','Swap');return;}chipAt(i,m.verb==='Pair'?'pr':'lv',WORDCHIPS()?(m.verb==='Pair'?'Pair':'Level up L'+m.to):m.verb==='Pair'?'+':'↑L'+m.to);});return;}
+function holdChips(d){clearChips();if(d.k==='rack'&&RACKPAIR){run.rack.forEach((it,i)=>{const m=i!==d.i&&rackMerge(d.i,i);if(!m)return;chipAt(i,m.verb==='Pair'?'pr':'lv',WORDCHIPS()?(m.verb==='Pair'?'Pair':'Level up L'+m.to):m.verb==='Pair'?'+':'↑L'+m.to);});return;}
   if(d.k!=='pin')return;const o=run.pinOffers[d.i];if(!o)return;
   run.rack.forEach((it,i)=>{const v=pairVerdict(o.t,it);let c,tx;
-    if(v.gold){c='lv';tx='↑L'+Math.min(3,lvOf(it,o.t)+(o.lv||1));}else if(v.teal){c='pr';tx='+';}else if(v.verb==='Replace pair'){c='rp';tx='⇄';}else if(WORDCHIPS()&&!v.bad){c='pl';tx='Place';}else return;
+    if(v.gold){c='lv';tx='↑L'+Math.min(3,lvOf(it,o.t)+(o.lv||1));}else if(v.teal){c='pr';tx='+';}else if(v.verb==='Replace pair'){c='rp';tx='⇄';}else return;
     if(WORDCHIPS()&&c!=='pl')tx=CHIPV[c]+(c==='lv'?' L'+Math.min(3,lvOf(it,o.t)+(o.lv||1)):'');   // the pick-and-place lab: words, not signs (11 to 12 December rounds: nobody read + and ⇄)
     const el=rackEl(i);if(!el)return;const ch=document.createElement('i');ch.className='hchip '+c;ch.dataset.i=i;ch.textContent=tx;ch.setAttribute('aria-hidden','true');
     ch.style.left=Math.round(parseFloat(el.style.left)+parseFloat(el.style.width)/2)+'px';ch.style.top=Math.round(parseFloat(el.style.top)+2)+'px';el.parentNode.appendChild(ch);});}
@@ -5577,7 +5577,7 @@ function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList
 // card shows the result); a second tap on that pin does it. Gear and a ball: the first tap picks it and shows the buy, a second tap on it buys.
 // A tap on the picked piece, or anywhere in the shop that isn't a piece, puts it down.
 let TAPS2=null;
-function tapClear(){tapAgain(null);if(!TAPS2)return;if(TAPS2.el)TAPS2.el.classList.remove('tapsel');clearChips();tapPvOff();pvOff();OV.t=null;OV.noPips=[];TAPS2=null;if(L)drawOv();readout(null);}
+function tapClear(){tapAgain(null);tapGoOff();if(!TAPS2)return;if(TAPS2.el)TAPS2.el.classList.remove('tapsel');clearChips();tapPvOff();pvOff();OV.t=null;OV.noPips=[];TAPS2=null;if(L)drawOv();readout(null);}
 function tapPvOff(){if(PV.fade)PV.fade.style.opacity='';if(PV.src)PV.src.style.opacity='';if(PV.swap2)swapStep(PV.swap2,false);if(PV.swap)swapStep(PV.swap,false);if(PV.fit)PV.fit.el.src=PV.fit.src;PVG.style.display='none';PVTOP.style.display='none';PV={};}
 function judgeFor(sel,at){const was=D;D=Object.assign({noPips:[],hot:'base'},sel);cacheSpots();const sp=at==='slot'?SP.find(x=>x.kind==='slot'):SP.find(x=>x.kind==='spot'&&x.i===at);const t=sp?judge(sp):null;D=was;return t;}
 function tapDeny(t){if(t&&t.bad==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);}}
@@ -5588,10 +5588,12 @@ function tapShow(sel,t){tapPvOff();const dd=Object.assign({noPips:[]},sel);if(!t
     if(sel.k==='rack'&&!t.teal&&!t.gold){PV.swap={el,from:L.spots[t.i],to:L.spots[sel.i]};swapStep(PV.swap,true);const se=rackEl(sel.i);if(se){PV.swap2={el:se,from:L.spots[sel.i],to:L.spots[t.i]};swapStep(PV.swap2,true);}}   // both pins shown where they'd go (14 December round: the moved pin vanished)
     if(sel.k==='rack'&&(t.teal||t.gold)){const se=rackEl(sel.i);if(se){se.style.opacity='.35';PV.src=se;}}}
   if(t.kind==='slot'&&!t.bad){const o=ownEl(t.slot);if(o){o.style.opacity='.5';PV.fade=o;}}
-  chipOn(t.kind==='spot'?t.i:-1);OV.t=t;OV.noPips=[];drawOv();pvCard(dd,t);if(!PVC&&sel.k!=='gear'&&sel.k!=='ball')showCard({k:sel.k,i:sel.i},true);readout(t,heldName(dd));tapAgain(t);tapDeny(t);tapGo(sel,t);if(t.kind==='spot'&&!CARD.hidden)cardSpot('result');}   // a result over your pins opens at the top, clear of them
-function tapGo(sel,t){const o=CARD.querySelector('.tapgo');if(o)o.remove();if(!t||t.bad||CARD.hidden)return;const b=document.createElement('button');b.type='button';b.className='tapgo main';b.textContent=t.label;b.addEventListener('click',e=>{e.stopPropagation();if(TAPS2)tapDo(TAPS2.sel,t);});CARD.appendChild(b);}
+  chipOn(t.kind==='spot'?t.i:-1);SH.querySelectorAll('.hchip').forEach(e=>e.style.visibility=t.kind==='spot'&&+e.dataset.i!==t.i?'hidden':'');OV.t=t;OV.noPips=[];drawOv();pvCard(dd,t);if(!PVC&&sel.k!=='gear'&&sel.k!=='ball')showCard({k:sel.k,i:sel.i},true);if(t.bad)readout(t,heldName(dd));else readout(null,heldName(dd)+' · '+(t.verb==='Buy'?'new pin':t.verb.toLowerCase()));tapDeny(t);tapGo(sel,t);if(!CARD.hidden)cardSpot(sel.k==='pin'?'pin':'result');}   // 15 December, 07:40 (Josh): one call to action, the card under the shop's pins   // a result over your pins opens at the top, clear of them
+let GO=null;   // the shop's main button while a move is shown: it does the move (and goes back to 'Game 2 · reach 75' when nothing is picked)
+function tapGo(sel,t){const n=$('shopNext');if(!GO)GO={html:n.innerHTML};GO.t=t&&!t.bad?t:null;if(GO.t){n.innerHTML=`<span class="nx">${t.label}</span>`;n.classList.add('tapgo');}else tapGoOff();}
+function tapGoOff(){if(!GO)return;const n=$('shopNext');n.innerHTML=GO.html;n.classList.remove('tapgo');GO=null;}
 // under the verb, while a tap would do it: "Tap again"
-function tapAgain(t){const ok=t&&!t.bad;let e=$('tapAgain');if(!e){e=document.createElement('small');e.id='tapAgain';LBL.appendChild(e);}e.textContent=ok?'tap again':'';e.hidden=!ok;}
+function tapAgain(t){const ok=false&&t&&!t.bad;let e=$('tapAgain');if(!e){e=document.createElement('small');e.id='tapAgain';LBL.appendChild(e);}e.textContent=ok?'tap again':'';e.hidden=!ok;}
 function tapDo(sel,t){const dd=Object.assign({noPips:[]},sel),o=offerOf(dd),dupe=o&&(dd.k==='pin'||dd.k==='pow')&&dupeOf(o)?o:null,why=commit(dd,t);
   if(why){readout(t,heldName(dd));tapDeny(t);return;}window.PPLOG&&PPLOG('tap',dd.k,t.verb);sndDrop(dd,t,dd.k==='pin'&&t.kind==='spot'&&!!t.gold);DUPE=dupe;$('shopUndo').disabled=false;TAPS2.el=null;tapClear();tapAgain(null);hideCard();render();
   OV.t=Object.assign({},t,{done:true});drawOv();setTimeout(()=>{OV.t=null;if(L)drawOv();},200);tipsShop();}
@@ -5712,7 +5714,7 @@ addEventListener('pointermove',move,{passive:true});addEventListener('pointerup'
 SH.addEventListener('contextmenu',e=>e.preventDefault());
 $('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;window.PPLOG&&PPLOG('undo','shop','');SND.undo();DUPE=null;hideCard();render();tipsShop();});
 $('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();const why=shopReroll();if(why==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;SND.reroll();hideCard();DUPE=null;render(true);tipsShop();});
-$('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
+$('shopNext').addEventListener('click',e=>{if(GO&&GO.t&&TAPS2){const t=GO.t;tapDo(TAPS2.sel,t);return;}if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
   if(OPT.layout)run.seen.push('chose rack: '+LAYOUTS[run.nextLayout].name);if(!run.bought)run.seen.push('bought nothing');
   const nb=[TAPS.shop&&TAPS.shop+' card tap'+(TAPS.shop>1?'s':''),NOTE.back&&NOTE.back+' drag'+(NOTE.back>1?'s':'')+' back',NOTE.poor&&NOTE.poor+' not enough cash',NOTE.undo&&NOTE.undo+' undo'+(NOTE.undo>1?'s':'')].filter(Boolean);if(nb.length)run.seen.push('shop: '+nb.join(', '));   // one short line a shop (Josh, 8 December)
   TAPS.shop=0;pending=null;pick=null;sel=null;gsel=null;bsel=false;SHOPUNDO=null;run.game++;brkTick();startGame();if(run.game%3===0&&run.game>0)startFx(stageOf(run.game));if(BOSS)showIntro();});
@@ -5772,7 +5774,7 @@ function rackMerge(a,b){const A=run.rack[a],B=run.rack[b];if(!A||!B||a===b)retur
   if(rb.length!==1||XPK.includes(k)&&XPK.includes(rb[0].k))return null;return{verb:'Pair',k,lv:ra[0].lv};}
 function rackPairOk(a,b){return !!rackMerge(a,b);}   // a rack pin the picked (or dragged) shop pin would level up
 // round 5 (Josh: "This says 'copy of your Target'… but it is not a copy"): the shop pin levels yours up; the line names the levels
-const lvLine=t=>`Drop it on your ${short(PINS[t].name)} to level it up, or use it as a new pin.`;   // tour lines, 9 December (Josh's pick; was “Place it, or level up your Runner (L1 → L2).”)   // 6 December (Josh): "Levels up your Target" read as if it had to; it can also go on another spot
+const lvLine=t=>`${TAPM()?'Tap':'Drop it on'} your ${short(PINS[t].name)} to level it up${TAPM()?', or another pin to make it a new pin':', or use it as a new pin'}.`;   // tour lines, 9 December (Josh's pick; was “Place it, or level up your Runner (L1 → L2).”)   // 6 December (Josh): "Levels up your Target" read as if it had to; it can also go on another spot
 const copyFor=i=>{const it=run.rack[i];return it?run.offers.find(o=>o.kind==='pin'&&!o.bought&&hasR(it,o.t)&&lvOf(it,o.t)<3)||null:null;};   // the shop's copy of this pin, if it has one: Level up on the pin's card   // Level up lab: this pin would level one on the rack   // the spot a bought pin would replace, waiting on Replace
 // ---------- the shop's rules as plain verbs (the Pro shop counter, 8 December; docs/design/shop-final/PORT.md step 2) ----------
 // Each does one thing: it checks it can, takes the one-step Undo snapshot, changes the run and keeps the stats, the Results log's line (run.seen),

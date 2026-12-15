@@ -8,6 +8,7 @@ const STEPS={
   picked:`run.pinOffers[0]=Object.assign({},run.pinOffers[0],{t:'bomb',cost:4,bought:false});run.pinOffers[1]=Object.assign({},run.pinOffers[1],{t:'shield',cost:5,bought:false});showShop();await new Promise(r=>setTimeout(r,500));await __tap(document.querySelector('#shop .pc[data-k="pin"][data-i="1"]'));`,
   shown:`run.pinOffers[1]=Object.assign({},run.pinOffers[1],{t:'shield',cost:5,bought:false});showShop();await new Promise(r=>setTimeout(r,500));await __tap(document.querySelector('#shop .pc[data-k="pin"][data-i="1"]'));await __tap(document.querySelector('#shop .pc[data-k="rack"][data-i="7"]'));`,
   swap:`showShop();await new Promise(r=>setTimeout(r,500));await __tap(document.querySelector('#shop .pc[data-k="rack"][data-i="3"]'));await __tap(document.querySelector('#shop .pc[data-k="rack"][data-i="0"]'));`,
+  lantern:`run.pinOffers[0]=Object.assign({},run.pinOffers[0],{t:'lantern',cost:5,bought:false});showShop();await new Promise(r=>setTimeout(r,500));await __tap(document.querySelector('#shop .pc[data-k="pin"][data-i="0"]'));await __tap(document.querySelector('#shop .pc[data-k="rack"][data-i="7"]'));`,
   prize:`run.claw={prizes:[{kind:'pin',t:'tall',lv:1},{kind:'pin',t:'bomb',lv:1},{kind:'pin',t:'glass',lv:1}],shook:false,took:{kind:'pin',t:'tall',lv:1},placed:false,done:false};showClaw();`,
 };
 (async()=>{const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files','--hide-scrollbars']});let bad=0;
@@ -17,7 +18,7 @@ const STEPS={
     await p.goto('file://'+lab+'?new=1');await new Promise(r=>setTimeout(r,1200));
     const x=await p.evaluate(`(async()=>{try{${tapJS}${SETUP}${code}}catch(e){return String(e)}return ''})()`);await new Promise(r=>setTimeout(r,700));
     const o=await p.evaluate(n=>{const o=[];if(document.documentElement.scrollHeight>innerHeight+1)o.push('page scrolls');const ch=[...document.querySelectorAll('.hchip')].map(e=>e.textContent);
-      if(n==='picked'&&!ch.some(t=>/Pair|Level up|Replace/.test(t)))o.push('no word chips: '+ch.join('|'));if(n==='prize'&&!ch.length)o.push('no chips on the prize counter');return o;},name);
+      if(n==='picked'&&!ch.some(t=>/Pair|Level up|Replace/.test(t)))o.push('no word chips: '+ch.join('|'));if(n==='lantern'){const vis=[...document.querySelectorAll('.hchip')].filter(e=>e.style.visibility!=='hidden');if(vis.length!==1)o.push(vis.length+' words showing, want 1');if(!/Level up/.test($('shopNext').textContent))o.push('main button is not the move: '+$('shopNext').textContent);const c=$('shopInfo').getBoundingClientRect(),p=document.querySelector('#shop .pc[data-k="pin"][data-i="0"]').getBoundingClientRect();if(!$('shopInfo').hidden&&c.top<p.bottom-2)o.push('card covers the picked pin');}if(n==='prize'&&!ch.length)o.push('no chips on the prize counter');return o;},name);
     if(x)o.push(x);if(o.length||err.length){bad++;console.log(`FAIL ${w}x${h} ${name}: ${o.concat(err).join('; ')}`);}
     await p.screenshot({path:`${OUT}/${w}-${name}.png`});await p.close();}
   await b.close();console.log(bad?bad+' failing':'all clear; screenshots in '+OUT);process.exit(bad?1:0);})();
