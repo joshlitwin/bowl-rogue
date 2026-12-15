@@ -111,6 +111,7 @@ def r3(im, key):
     (readability, craft, style artist, all five bots); Kingpin a darker teal, off Fare (fit, readability, craft); Pull back browner, off
     Kickback (style artist, readability, bots); Doubles mirrored so its light half is on the lit side (craft). Open frame is clouds since 17:32 (Josh: no holes in pins)"""
     if key == 'doubles': im = im.transpose(0)
+    if key == 'openf': im = shade(im)
     px = im.load(); w, h = im.size
     for y in range(h):
         for x in range(w):
@@ -125,6 +126,21 @@ def r3(im, key):
             elif key == 'king' and g > r + 15 and b > r + 10: r, g, b = int(r * .86), int(g * .86), int(b * .8)
             elif key == 'pull' and r > g + 30 and g > b: r, g, b = int(r * .84), int(g * .74), int(b * .7)
             px[x, y] = (r, g, b, a)
+    return im
+
+def shade(im):
+    """a round form for a flat-painted pin (Josh, 17:32 on the cloud pin: "the pin looks too flat"): across each row, light on the left
+    (top-left light), a falling ramp to a shadow band on the right, and a soft highlight down the left of the belly"""
+    px = im.load(); w, h = im.size
+    for y in range(h):
+        xs = [x for x in range(w) if px[x, y][3] >= 128 and px[x, y][:3] != OUT and S.lum(px[x, y][:3]) > 30]
+        if len(xs) < 3: continue
+        x0, x1 = min(xs), max(xs)
+        for x in xs:
+            u = (x - x0) / max(1, x1 - x0); r, g, b, a = px[x, y]
+            k = 1.12 if u < .22 else 1.0 if u < .55 else .86 if u < .8 else .7
+            if .12 < u < .24 and .25 < y / h < .85: k = 1.22
+            px[x, y] = (min(255, int(r * k)), min(255, int(g * k)), min(255, int(b * k)), a)
     return im
 
 def ember(im):

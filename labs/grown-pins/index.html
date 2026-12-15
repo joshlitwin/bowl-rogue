@@ -1821,7 +1821,10 @@ const retW=(item,w)=>Math.min(TUNE.retMax,Math.max(startV0(item),w)+(item&&item.
 // Where fallen pins come back (Josh's pick, 12 December: "I would try this but I'm not convinced yet"): a special pin (any type or rule but a plain pin)
 // comes back to its own spot, where it starts each game, if that spot is free; otherwise, and every plain pin, as before (a random free spot, back row
 // first). ?return=random keeps 11 December's rule for every pin (saved in advten-return; ?return=home goes back).
-let RETV='back';const RETHOME=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('return');if(v==='random'||v==='home'||v==='back')LSX.setItem('advten-return',v);else v=LSX.getItem('advten-return');}catch(e){}RETV=v==='home'?'home':'back';return v!=='random';})();
+// 15 December (Josh, 14 December 21:42: "pins keep bunching up and I think going back to randomizing on placement is maybe better"): every pin comes back
+// to a random free spot again, back row first and spaced like the rest. The back-row rule packed special pins 30 apart, under the usual 68, so they crowded
+// the back two rows. ?return=back and ?return=home stay as switches; the sticky key is new so an old ?return=back or home saved on a phone doesn't hold the old rule.
+let RETV='back';const RETHOME=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('return');if(v==='random'||v==='home'||v==='back')LSX.setItem('advten-return2',v);else v=LSX.getItem('advten-return2');}catch(e){}RETV=v==='home'?'home':'back';return v==='back'||v==='home';})();
 // 12 December, 12:49 (Josh: "they need to reset so they can build up again from the back"): a special pin comes back on the back row, in its own column if
 // that spot is free (so where you place it still matters), else a free back spot as before. ?return=home is the morning's try (its starting spot).
 const special=it=>!!it&&(it.t!=='plain'||!!it.t2||!!(it.pw&&it.pw.length));
@@ -7552,7 +7555,12 @@ function tipsGame(){if(TIPS.off||TIPHOLD)return;tipEnd();tipKey='';if(BOSS)retur
   if(run.rack.some(it=>rulesOf(it).length))tipsOnLane();}   // at a game's start once there are pins with rules to look at; otherwise it comes on a later ball (tipsAim)
 function tipsOnLane(){if(!g.pins.some(p=>!p.down&&rulesOf(p.item).length))return false;return moment('onlane',{dur:0,line:TIPW.onlane,draw:drawTipOnLane});}
 function drawTipOnLane(o,cm,t){const lane=cm.id==='lane';if(Math.floor(t*4)%2)return;   // the pins with a rule, each ringed in the handles' colour
-  for(const p of g.pins){if(p.down||!rulesOf(p.item).length)continue;const q=cm.proj(p.x,p.y);ringPx(c,Math.round(q.X),Math.round(q.Y)+(lane?1:3),lane?8:7,lane?3:6,o.handle);}}
+  // 15 December (Josh: "the red circles on the lane often show up over the pins instead of properly hiding the back part behind them"): each ring's
+  // back arc is drawn first, then, inside the arc's strip only, its pin and every pin in front of it are drawn again over it; then the front arc
+  const up=g.pins.filter(p=>!p.down&&!p.gone),half=(X,Y,rx,ry,back)=>{c.fillStyle=o.handle;const n=Math.ceil((rx+ry)*5);for(let i=0;i<n;i++){const a=i/n*6.28319,s=Math.sin(a);if(back?s>0:s<=0)continue;c.fillRect(Math.round(X+Math.cos(a)*rx),Math.round(Y+s*ry),1,1);}};
+  for(const p of up){if(!rulesOf(p.item).length)continue;const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y)+(lane?1:3),rx=lane?8:7,ry=lane?3:6;
+    half(X,Y,rx,ry,true);c.save();c.beginPath();c.rect(X-rx-1,Y-ry-1,2*rx+3,ry+1);c.clip();for(const r of up.filter(r=>r.y>=p.y).sort((m,n)=>m.y-n.y))drawPin(o,cm,r);c.restore();
+    half(X,Y,rx,ry,false);}}
 // --- the boss game's first ball, the first time each boss is met: its effect played on the real lane ---
 const BOSSGO={
   short:{draw(o,cm,t){const gy=ADV.BACKY+ADV.LASTK*ADV.STEP+30,ly=LINEY(),y=gy+(ly-gy)*ease(t>=2.2?1:(t%1.1)/.6);   // twice, then it rests on the line (Josh, 11 December: tips settle)
