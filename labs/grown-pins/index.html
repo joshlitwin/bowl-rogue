@@ -5311,7 +5311,7 @@ function renderPieces(anim){const l=L,K=l.K;let c='',h='';
   // the gear in its glass cabinet (Josh, 11 December, evening): the glass swings open when you touch the case and shuts again if you let go
   if(l.gcab){const os=gearOffers(),r=l.gcab,hasAny=os.some(o=>!o.bought);
     c+=`<div class="gcab${hasAny?'':' empty'}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><i class="gcr"></i><i class="gin"></i><i class="gfl"></i><i class="gft l"></i><i class="gft r"></i></div>`;
-    h+=`<i class="gglass" id="gGlass" style="left:${r.x+4}px;top:${r.y+8}px;width:${r.w-8}px;height:${r.floor-r.y-6}px"></i>`;
+    h+=`<i class="gglass${CARDK&&CARDK.k==='gear'?' open':''}" id="gGlass" style="left:${r.x+4}px;top:${r.y+8}px;width:${r.w-8}px;height:${r.floor-r.y-6}px"></i>`;
     if(os.length>1&&os.every(o=>!o.bought))h+=`<span class="gor" style="left:${l.gearX-10}px;top:${Math.round((r.y+8+r.floor)/2)-7}px">or</span>`;   // 12 December (Kai): two in the cabinet, one to take
     if(os.length&&!hasAny)c+=`<span class="nm gsold" style="left:${l.gearX-36}px;top:${r.y+r.h+3}px;width:72px">Sold out</span>`;
     os.forEach((o,j)=>{const cx=l.gearXs[j]!=null?l.gearXs[j]:l.gearX;if(o.bought)return;const poor=run.cash<o.cost,nm=GEAR[o.t].name,nw=os.length>1?Math.min(72,Math.round(r.w/2)+6):72;
@@ -5558,8 +5558,9 @@ function ownEl(slot){if(slot==='ball')return run.hook?SH.querySelector('.own[dat
 function swapStep(sw,go){clearTimeout(sw.tm);const dx=sw.to.x-sw.from.x,dy=sw.to.y-sw.from.y,el=sw.el,goal=go?2:0;sw.k=sw.k||0;
   const tick=()=>{if(sw.k===goal)return;sw.k+=go?1:-1;el.style.transform=sw.k?`translate(${Math.round(dx*sw.k/2)}px,${Math.round(dy*sw.k/2)}px)`:'';if(sw.k!==goal)sw.tm=setTimeout(tick,50);};
   tick();}
-// the cabinet's glass door: open while the gear is pressed or held; shut again once it is back in the case (a bought piece re-renders an empty case)
-function glass(on){const g0=SH.querySelector('#gGlass');if(!g0)return;clearTimeout(glass.tm);if(on)g0.classList.add('open');else glass.tm=setTimeout(()=>{const g1=SH.querySelector('#gGlass');if(g1&&!(D&&D.k==='gear'))g1.classList.remove('open');},320);}
+// the cabinet's glass door: open while the gear is pressed or held, and while a piece in the case has its card open (Josh, 14 December: "the glass
+// cover should stay open as long as the item in the case is selected"); shut again once it is back in the case and its card is closed
+function glass(on){const g0=SH.querySelector('#gGlass');if(!g0)return;clearTimeout(glass.tm);if(on)g0.classList.add('open');else glass.tm=setTimeout(()=>{const g1=SH.querySelector('#gGlass');if(g1&&!(D&&D.k==='gear')&&!(CARDK&&CARDK.k==='gear'))g1.classList.remove('open');},320);}
 function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList.remove('press');if(d.k==='gear')glass(false);
   if(!d.on){if(DROPMODE==='tap'&&tapTap(d))return;if(d.k!=='ring')showCard(d);else ringRead(d);return;}
   const tEnd=performance.now();
@@ -5629,7 +5630,7 @@ function showCard(d,quiet){let h='';const it=d.k==='rack'?run.rack[d.i]:null;
   else if(d.k==='gear'){const o=offerOf(d),rp=gearRepl(o.t);h=`${imgH(gearFine(o.t),26,26,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(GEAR[o.t].text)}</p>${rp?`<p class="up">Replaces ${GEAR[rp].name}</p>`:''}${!o.bought&&!gearOwned().length?'<p class="up">Drag it down by your pins to buy it.</p>':''}</div>`;   /* 12 December (Walt): how gear is bought, until you own some */}
   else if(d.k==='boss'){const gi=d.i*3+2;bsel=d.i+1;h=bossInfo(run.bosses[d.i],gi);header();}
   else if(d.k==='cond'){const ck=condFor(n1());if(!ck)return;h=condInfo(ck);}
-  CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};
+  CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};glass(d.k==='gear');
   CARD.querySelector('.x').addEventListener('click',hideCard);
   {const b=CARD.querySelector('.psell');if(b)b.addEventListener('click',()=>{const i=d.i,v=pinSellVal(run.rack[i]);if(shopSellPin(i))return;SND.sell({value:v});DUPE=null;hideCard();render();});}
   if(d.k==='rack'&&RSEL&&RSEL.i===d.i)ringReopen(RSEL.i,RSEL.j);else RSEL=null;}
@@ -5644,7 +5645,7 @@ function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p
   RSEL={i:d.i,j:d.ringJ};rings(true);p.innerHTML=`<b>${POWERS[k].name}</b> ${rich(POWERS[k].text(n))}`;
   const b=old||box.appendChild(document.createElement('button'));b.type='button';b.className='rsell';b.innerHTML=`Sell <b>+$${sellVal(k)}</b>`;
   b.onclick=()=>{const i=d.i,sv=sellVal(k);if(shopSellPow(i,d.ringJ))return;SND.sell({value:sv});DUPE=null;RSEL=null;render();showCard({k:'rack',i},true);};}
-function hideCard(){RSEL=null;if(CARD.hidden&&!CARDK)return;CARD.hidden=true;CARDK=null;if(bsel){bsel=false;if(!SH.hidden)header();}}
+function hideCard(){RSEL=null;if(CARD.hidden&&!CARDK)return;CARD.hidden=true;const wasG=CARDK&&CARDK.k==='gear';CARDK=null;if(wasG)glass(false);if(bsel){bsel=false;if(!SH.hidden)header();}}
 // ---------- first-time tips (Grown pins, 11 December): the line in the top bar, and a ghost pin dragged twice from where it stands onto the pin it teaches,
 // that pin wearing the chip a real drag would show, pulsing. t: {k, line, from:['pin',j] (j 5: the prize platform) or ['rack',i], to: a rack spot, chip:[class,text]} ----------
 let TIPT=[],TIPON=null;
