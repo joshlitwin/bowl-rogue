@@ -3,7 +3,7 @@
 The same five new players try a new way of moving pieces (`labs/pick-place/`): tap a piece, tap where it goes, tap again to do it; words on your
 pins say what a drop would do (Pair, Level up, Replace); dragging still works and drops under the thumb. Josh, 21:40–21:41: the prize counter "is
 still very confusing … humans will be lost and the plus symbols etc are not clear"; "The whole pin drag and drop could use another refresh."
-Harness: `docs/playtests/2026-12-11-grown/HARNESS.md`, except: **do not use `start`**. Use `newrun` once to begin: the run opens straight at the
+Harness: `docs/playtests/2026-12-11-grown/HARNESS.md`, except: **do not use `start`** (your browser is already open for you). Use `newrun` once to begin: the run opens straight at the
 prize counter, right after you beat the first boss, with $22 and three special pins already on your rack (`node tools/pick-place/round.js` set this up).
 
 ## What to do

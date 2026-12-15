@@ -7,6 +7,7 @@ const tapJS=`window.__tap=async el=>{const w=ms=>new Promise(r=>setTimeout(r,ms)
 const STEPS={
   picked:`run.pinOffers[0]=Object.assign({},run.pinOffers[0],{t:'bomb',cost:4,bought:false});run.pinOffers[1]=Object.assign({},run.pinOffers[1],{t:'shield',cost:5,bought:false});showShop();await new Promise(r=>setTimeout(r,500));await __tap(document.querySelector('#shop .pc[data-k="pin"][data-i="1"]'));`,
   shown:`run.pinOffers[1]=Object.assign({},run.pinOffers[1],{t:'shield',cost:5,bought:false});showShop();await new Promise(r=>setTimeout(r,500));await __tap(document.querySelector('#shop .pc[data-k="pin"][data-i="1"]'));await __tap(document.querySelector('#shop .pc[data-k="rack"][data-i="7"]'));`,
+  swap:`showShop();await new Promise(r=>setTimeout(r,500));await __tap(document.querySelector('#shop .pc[data-k="rack"][data-i="3"]'));await __tap(document.querySelector('#shop .pc[data-k="rack"][data-i="0"]'));`,
   prize:`run.claw={prizes:[{kind:'pin',t:'tall',lv:1},{kind:'pin',t:'bomb',lv:1},{kind:'pin',t:'glass',lv:1}],shook:false,took:{kind:'pin',t:'tall',lv:1},placed:false,done:false};showClaw();`,
 };
 (async()=>{const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files','--hide-scrollbars']});let bad=0;
