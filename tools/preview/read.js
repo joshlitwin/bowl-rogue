@@ -187,24 +187,7 @@ chip.addEventListener('click',e=>{e.stopPropagation();if(SMOOTH)return;MODE=LOOK
 zv.addEventListener('pointerup',e=>{const cx=e.clientX,cy=e.clientY;setTimeout(()=>{const inf=zv.querySelector('.zinfo');if(!inf||inf.hidden||!ZOOM.on)return;
   const r=zc.getBoundingClientRect(),v=ZOOM.view(),pin=pinAt({x:v.x+(cx-r.left)/r.width*v.w,y:v.y+(cy-r.top)/r.height*v.h}),m=pin&&markOf(pin.item);inf.style.borderColor=m?MK[m]:'';},0);});
 
-// 4. soft pixels on the normal lane too (14 December, 19:53; Josh chose "Soft lane in preview only"): every frame the lane is run through Scale2x
-// twice into a canvas laid exactly over it (taps go through to the lane), which the browser shows smoothly. ?lane=pixel or the menu turns it off.
-const SL=(()=>{let on=!/[?&]lane=pixel/.test(location.search);try{const v=LSX.getItem('advten-lanesoft');if(v==='0')on=false;if(v==='1')on=true;}catch(e){}return{on};})();READ.laneSoft=SL;
-const sk=document.createElement('canvas');sk.id='laneSoft';sk.setAttribute('aria-hidden','true');cv.parentNode.insertBefore(sk,cv.nextSibling);
-let BUF=null;
-function s2x(src,dst,w,h){const W2=w*2;for(let y=0;y<h;y++){const r=y*w,up=y?r-w:r,dn=y<h-1?r+w:r,o0=y*2*W2;for(let x=0;x<w;x++){const P=src[r+x],A=src[up+x],B=x<w-1?src[r+x+1]:P,C=x?src[r+x-1]:P,D=src[dn+x];
-  const o=o0+x*2;if(C===A&&C!==D&&A!==B)dst[o]=A;else dst[o]=P;if(A===B&&A!==C&&B!==D)dst[o+1]=B;else dst[o+1]=P;if(D===C&&D!==B&&C!==A)dst[o+W2]=C;else dst[o+W2]=P;if(B===D&&B!==A&&D!==C)dst[o+W2+1]=D;else dst[o+W2+1]=P;}}}
-function laneSoft(){const w=cv.width,h=cv.height;if(!BUF||BUF.w!==w||BUF.h!==h){sk.width=w*4;sk.height=h*4;const im=sk.getContext('2d').createImageData(w*4,h*4);BUF={w,h,a:new Uint32Array(w*h*4),im,b:new Uint32Array(im.data.buffer)};}
-  const src=new Uint32Array(cv.getContext('2d').getImageData(0,0,w,h).data.buffer);s2x(src,BUF.a,w,h);s2x(BUF.a,BUF.b,w*2,h*2);sk.getContext('2d').putImageData(BUF.im,0,0);}
-let SLms=0;
-(function soft(){try{const show=SL.on&&!(window.ZOOM&&ZOOM.on&&ZOOM.settled)&&cv.offsetParent!==null;sk.hidden=!show;
-  if(show){const r=cv.getBoundingClientRect(),pr=sk.offsetParent?sk.offsetParent.getBoundingClientRect():{left:0,top:0},st2=getComputedStyle(cv);
-    Object.assign(sk.style,{left:(r.left-pr.left+cv.clientLeft)+'px',top:(r.top-pr.top+cv.clientTop)+'px',width:cv.clientWidth+'px',height:cv.clientHeight+'px'});
-    const t0=performance.now();laneSoft();SLms=SLms*.9+(performance.now()-t0)*.1;READ.laneSoftMs=SLms;}}catch(e){sk.hidden=true;console.error(e);}requestAnimationFrame(soft);})();
-// the menu: Lane look
-{const mb=$('menuSheet')&&$('menuSheet').querySelector('.box');if(mb){const row=document.createElement('div');row.className='zmodes';const b=document.createElement('button');b.type='button';b.id='laneSoftBtn';
-  const lab=()=>{b.textContent='Lane look: '+(SL.on?'Soft pixels':'Pixels');};lab();row.appendChild(b);mb.insertBefore(row,mb.querySelector('.row'));
-  b.addEventListener('click',()=>{SL.on=!SL.on;try{LSX.setItem('advten-lanesoft',SL.on?'1':'0');}catch(e){}lab();});}}
+// 4. (14 December, 19:53 to 20:00) Soft pixels on the normal lane was tried and taken off (Josh: "Don’t put it on the lane, but keep soft pixels for the zoom"); in git history.
 const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-width:none;box-sizing:border-box;border:2px solid #ffd866}#laneInfo.dcard .icp img{width:44px;height:44px}#laneInfo.dcard .icp.two img{width:36px;height:36px}
-#zoomHD{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#zoomLook{position:absolute;left:6px;top:6px;z-index:3;font:500 12px/1 "Jost",sans-serif;color:#f3e2b8;background:rgba(29,16,10,.85);border:1px solid #d86a28;border-radius:5px;padding:6px 8px}#zoomLook[hidden]{display:none}#laneSoft{position:absolute;pointer-events:none;image-rendering:auto;z-index:1}#laneSoft[hidden]{display:none}#zoomView .zinfo{z-index:2}`;document.head.appendChild(st);
+#zoomHD{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#zoomLook{position:absolute;left:6px;top:6px;z-index:3;font:500 12px/1 "Jost",sans-serif;color:#f3e2b8;background:rgba(29,16,10,.85);border:1px solid #d86a28;border-radius:5px;padding:6px 8px}#zoomLook[hidden]{display:none}#zoomView .zinfo{z-index:2}`;document.head.appendChild(st);
 })();
