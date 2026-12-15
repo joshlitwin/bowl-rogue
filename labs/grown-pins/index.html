@@ -1260,7 +1260,7 @@ body.coaching #shop .rsell{display:none}   /* 12 December (Priya, Rio): no Sell 
 #scHeld{position:absolute;left:0;top:0;z-index:80;pointer-events:none;opacity:.7;will-change:transform}
 #scHsh{position:absolute;left:0;top:0;z-index:79;pointer-events:none;will-change:transform}
 #scHeld.snapdim{opacity:.22!important}
-#shop .pc.tapsel img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}#shop .pc.tapsel{transform:translateY(-4px)}#tapAgain{display:block;font:500 11px/1 var(--body);color:var(--dim);margin-top:2px;text-align:center}#tapAgain[hidden]{display:none}
+#shop .pc.tapsel img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}#shop .pc.tapsel{transform:translateY(-4px)}#tapAgain{font:500 13px/1 var(--body);color:var(--dim);margin-left:8px}#tapAgain[hidden]{display:none}
 #scGhost{position:absolute;left:0;top:0;z-index:82;pointer-events:none;opacity:0;will-change:transform}
 /* the buttons: New run, Undo, Reroll, Next game (the game's .row buttons) */
 #scFoot{position:absolute;display:flex;gap:8px;z-index:5}
@@ -3975,9 +3975,9 @@ function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it)
   if(v.verb==='Level up'){if(it.t2===p.t&&it.t!==p.t)it.lv2=v.to;else it.lv=v.to;if(p.t==='fading')delete it.xp;run.seen.push('won '+nm+' L'+lv+' at the prize counter: levelled to L'+v.to+' at '+(i+1));}
   else if(v.verb==='Pair'){it.t2=p.t;it.lv2=lv;run.seen.push('won '+nm+' L'+lv+' at the prize counter: paired '+ruleTag(it)+' at '+(i+1));}
   else{const was=ruleTag(it);run.rack[i]=Object.assign(newItem(p.t),{lv});run.seen.push('won '+nm+' L'+lv+' at the prize counter'+(v.verb==='Replace pair'?': replaced pair '+was:'')+' at '+(i+1));}
-  C.placed=true;C.placedAt=i;C.sel=null;if(v.verb==='Level up')SND.levelUp(v.to);else if(v.verb==='Pair'){SND.place();}else SND.tap({variant:'knock'});tipsChanged(i);saveRun('claw');clawMap();clawUI();strip();}
+  C.placed=true;C.placedAt=i;C.sel=null;window.PPLOG&&PPLOG('prize',C.took&&C.took.kind,v.verb);if(v.verb==='Level up')SND.levelUp(v.to);else if(v.verb==='Pair'){SND.place();}else SND.tap({variant:'knock'});tipsChanged(i);saveRun('claw');clawMap();clawUI();strip();}
 // Undo the prize's drop: the pin it went on comes back as it was, and the prize stands on its pedestal again
-function clawUndo(){const C=run.claw,u=C&&C.undo;if(!u||!C.placed)return;run.rack[u.i]=u.item;run.seen.length=Math.min(run.seen.length,u.seen);run.seen.push('undid the prize counter drop');
+function clawUndo(){const C=run.claw,u=C&&C.undo;if(!u||!C.placed)return;window.PPLOG&&PPLOG('undo','prize','');run.rack[u.i]=u.item;run.seen.length=Math.min(run.seen.length,u.seen);run.seen.push('undid the prize counter drop');
   C.undo=null;C.placed=false;C.placedAt=null;C.sel=null;try{SND.undo();}catch(e){}tipsChanged(u.i);saveRun('claw');clawMap();clawUI();strip();}
 function clawSell(){const C=run.claw,v=sellVal(C.took.t);run.cash+=v;famSold();C.placed=true;run.seen.push('sold '+prizeOf('pow',C.took.t).name+' from the prize counter for $'+v);saveRun('claw');topBar();}
 function clawDone(){const C=run.claw;C.done=true;$('claw').hidden=true;CL=null;prizeOn();composeOffers();showShop();tipsShop();}
@@ -5585,9 +5585,9 @@ function tapShow(sel,t){tapPvOff();const dd=Object.assign({noPips:[]},sel);if(!t
   if(t.kind==='slot'&&!t.bad){const o=ownEl(t.slot);if(o){o.style.opacity='.5';PV.fade=o;}}
   chipOn(t.kind==='spot'?t.i:-1);OV.t=t;OV.noPips=[];drawOv();pvCard(dd,t);readout(t,heldName(dd));tapAgain(t);tapDeny(t);}
 // under the verb, while a tap would do it: "Tap again"
-function tapAgain(t){const ok=t&&!t.bad;let e=$('tapAgain');if(!e){e=document.createElement('small');e.id='tapAgain';HEAD.appendChild(e);}e.textContent=ok?'Tap again':'';e.hidden=!ok;}
+function tapAgain(t){const ok=t&&!t.bad;let e=$('tapAgain');if(!e){e=document.createElement('small');e.id='tapAgain';LBL.appendChild(e);}e.textContent=ok?'tap again':'';e.hidden=!ok;}
 function tapDo(sel,t){const dd=Object.assign({noPips:[]},sel),o=offerOf(dd),dupe=o&&(dd.k==='pin'||dd.k==='pow')&&dupeOf(o)?o:null,why=commit(dd,t);
-  if(why){readout(t,heldName(dd));tapDeny(t);return;}sndDrop(dd,t,dd.k==='pin'&&t.kind==='spot'&&!!t.gold);DUPE=dupe;$('shopUndo').disabled=false;TAPS2.el=null;tapClear();tapAgain(null);hideCard();render();
+  if(why){readout(t,heldName(dd));tapDeny(t);return;}window.PPLOG&&PPLOG('tap',dd.k,t.verb);sndDrop(dd,t,dd.k==='pin'&&t.kind==='spot'&&!!t.gold);DUPE=dupe;$('shopUndo').disabled=false;TAPS2.el=null;tapClear();tapAgain(null);hideCard();render();
   OV.t=Object.assign({},t,{done:true});drawOv();setTimeout(()=>{OV.t=null;if(L)drawOv();},200);tipsShop();}
 function tapTap(d){
   if(d.k==='ring')return false;const S=TAPS2;tapAgain(null);
@@ -5612,7 +5612,7 @@ function tween(d,x1,y1,ms,done){const x0=d.hx,y0=d.hy,t0=performance.now();let f
 function clearHeld(){if(HELD)HELD.remove();if(HSH)HSH.remove();HELD=null;HSH=null;PVTOP.style.display='none';OV.noPips=[];}
 // a valid drop: it buys at once (the shop's verbs); the piece settles onto its place in 80-100 ms, then IS the rack sprite
 function drop(d,tEnd){const sndUp=d.k==='pin'&&!!d.tgt&&d.tgt.kind==='spot'&&!!d.tgt.gold,t=d.tgt,o=offerOf(d),dupe=o&&(d.k==='pin'||d.k==='pow')&&dupeOf(o)?o:null,why=commit(d,t);
-  if(why){back(d,tEnd,false);return;}sndDrop(d,t,sndUp);
+  if(why){back(d,tEnd,false);return;}window.PPLOG&&PPLOG('drag',d.k,t.verb);sndDrop(d,t,sndUp);
   DUPE=dupe;$('shopUndo').disabled=false;T.kind='settle';T.start=tEnd;T.end=0;
   let x1,y1;
   if(t.kind==='spot'){const s=L.spots[t.i];if(d.k==='pin'||d.k==='rack'){x1=s.x-PW/2;y1=s.y-PHT;}else{x1=Math.round(s.x-d.w/2);y1=Math.round(s.y-48-d.h/2);}}
@@ -5625,7 +5625,7 @@ function drop(d,tEnd){const sndUp=d.k==='pin'&&!!d.tgt&&d.tgt.kind==='spot'&&!!d
     setTimeout(()=>{OV.t=null;if(L)drawOv();},200);
     readout(null);tipsShop();});}
 // back home: no target, one that can't take it, too little cash, or a cancelled touch
-function back(d,tEnd,cancel){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;NOTE.back++;
+function back(d,tEnd,cancel){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;NOTE.back++;window.PPLOG&&PPLOG('miss',d.k,t?t.label||t.bad:'nothing under it');
   const dist=Math.hypot(d.rx-d.hx,d.ry-d.hy),ms=Math.max(120,Math.min(196,100+.3*dist));
   if(PV.swap)swapStep(PV.swap,false);
   tween(d,d.rx,d.ry,ms,()=>{clearHeld();pvOff();clearChips();if(PV.fade)PV.fade.style.opacity='';if(PV.fit)PV.fit.el.src=PV.fit.src;PVG.style.display='none';holdOff();PV={};
@@ -5703,7 +5703,7 @@ document.addEventListener('pointerdown',e=>{if(SH.hidden||above())return;const e
   if(!el||!SH.contains(el)){if(!CARD.hidden&&!e.target.closest('#shopInfo')&&!e.target.closest('#shopResult button'))hideCard();if(TAPS2&&!e.target.closest('#shopInfo')&&!e.target.closest('button'))tapClear();return;}down(e);});
 addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
 SH.addEventListener('contextmenu',e=>e.preventDefault());
-$('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;SND.undo();DUPE=null;hideCard();render();tipsShop();});
+$('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;window.PPLOG&&PPLOG('undo','shop','');SND.undo();DUPE=null;hideCard();render();tipsShop();});
 $('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();const why=shopReroll();if(why==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;SND.reroll();hideCard();DUPE=null;render(true);tipsShop();});
 $('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
   if(OPT.layout)run.seen.push('chose rack: '+LAYOUTS[run.nextLayout].name);if(!run.bought)run.seen.push('bought nothing');
