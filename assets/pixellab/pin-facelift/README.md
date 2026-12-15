@@ -30,3 +30,18 @@ Keep it to one or two object sheets per direction; Josh's balance was 1,170 befo
 A picks page from a copy of Grown pins with the samples in the real shop, rack, card and lane at 390x700 and 360x600; the style artist's placement
 pass; three reviewers (pixel craft, reading at phone size, fit with the gear and boss art); a bot quiz naming the samples from the lane and the shop;
 then Josh's picks, then the full set (47 types) in the picked direction.
+
+## Drawn (14 December)
+Both sheets: `create_1_direction_object`, 48 px canvas, `view: sidescroller`, 16 slots for 10 generations each (20 in all), styled from the
+48x48 padded bell (the gear set's 32 px bell centred). Every frame kept (`raw/`), reduced to 16 colours (`reduced/`, `tools/pixellab-reduce.py`).
+
+| Sheet | Object id | Slots | Generations |
+|---|---|---|---|
+| Classic + emblem | `f6a3731d-e8d1-4539-83a4-283578f5f88c` | 0-3 plain white pin with red neck stripes (`plain-a..d`); 4-7 empty neck band, blank belly (`blank-a..d`); 8-15 band and emblem: bomb, lantern, anchor, shield, clover (`emb-lucky`), heart, goblet (`emb-glass`), crown | 10 |
+| Material pins | `1b7f967a-c3f2-4927-9171-4640e7177657` | 0-1 maple; 2-3 bomb (`bomb-a` pin-shaped, `bomb-b` round); 4-5 lantern; 6-7 glass; 8-9 anchor; 10-11 runner; 12-13 shield; 14 gold with a jewel (`crown-a`); 15 maple with a clover band (`lucky-a`) | 10 |
+
+The picks page's sprites: `tools/pin-facelift/sprites.py` writes `sprites/<look>/<type>-<shop|l9|l12>.png` and `sprites.json` for four looks:
+**White pin, drawn badge** (`drawn`, the classic sheet's emblems; Runner had none, so it wears the picture badge), **White pin, picture badge**
+(`icon`, `blank-a` with a band in the picture's colour and the pin's own picture shrunk to 10 px), **Made of it, take A / take B** (`matA`, `matB`).
+Lane sprites at 9x18 (today's size) and 12x24 (to compare) are a reduction plus touch-up in code. The page: `labs/pin-facelift/`
+(`tools/pin-facelift/build.js`); its quiz: `tools/pin-facelift/quiz.js` and `quiz-sheets.py`; the round's reports: `docs/playtests/2026-12-14-pin-facelift/`.
