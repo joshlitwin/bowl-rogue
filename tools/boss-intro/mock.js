@@ -1,5 +1,5 @@
 // Boss intro mock (14 December): the game's boss card (the intro sheet before a boss game) with the boss's 64 px PixelLab mascot drawn over
-// the card's own picture, which keeps playing dimmed behind it. Injected into a copy of Grown pins by tools/boss-intro/build.js.
+// the card's dark box; the card's own picture is not drawn behind it (Josh, 14 December: "lose the illustration underneath"). Injected into a copy of Grown pins by tools/boss-intro/build.js.
 // Top bar: step through the 16 bosses, Results. Bottom: Today (the card as the game draws it) or one of the takes, and Yes/No/Redo for the take shown.
 (function () {
   const D = window.BIM; let BI = 0, TI = 1;
@@ -15,7 +15,7 @@
 #bimTop .ar{flex:.7;font-size:18px}#bimTop .rs{flex:1.4;background:#3a2414}
 .bimRow .v.on[data-v=Yes]{background:#9fd36a;border-color:#9fd36a}.bimRow .v.on[data-v=No]{background:#e0705a;border-color:#e0705a}.bimRow .v.on[data-v=Redo]{background:#f0c050;border-color:#f0c050}
 body.bim #intro{padding-top:56px;padding-bottom:96px}
-#bimDim{position:absolute;inset:0;background:radial-gradient(circle at 50% 52%,rgba(255,160,90,.20),rgba(16,9,5,.86) 72%);pointer-events:none}
+#bimDim{position:absolute;inset:0;background:radial-gradient(circle at 50% 52%,rgba(255,160,90,.16),rgba(16,9,5,0) 70%);pointer-events:none}
 #bimArt{position:absolute;image-rendering:pixelated;pointer-events:none}
 #bimArt.in{animation:bimIn .36s steps(6) both}@keyframes bimIn{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 #bimSheet{position:fixed;inset:0;z-index:95;background:rgba(18,10,6,.97);color:#f3e2b8;font:15px Jost,sans-serif;display:flex;flex-direction:column;gap:10px;padding:16px;box-sizing:border-box}
@@ -33,19 +33,20 @@ body.bim #intro{padding-top:56px;padding-bottom:96px}
   const place = () => { const bw = box.clientWidth, bh = box.clientHeight, m = Math.max(2, Math.floor((bh - 8) / 64)), w = 64 * m;
     Object.assign(art.style, { width: w + 'px', height: w + 'px', left: Math.floor((bw - w) / 2) + 'px', top: Math.floor((bh - w) / 2) + 'px' }); };
   const ORIG = drawBossPic;
-  window.drawBossPic = drawBossPic = function (cv, k, t) { ORIG(cv, k, t); if (TI > 0) place(); };
+  // 14 December (Josh): "lose the illustration underneath": with a take shown the card's picture is not drawn, only the mascot on the dark box
+  window.drawBossPic = drawBossPic = function (cv, k, t) { cv.style.visibility = TI > 0 ? 'hidden' : ''; if (TI > 0) { place(); return; } ORIG(cv, k, t); };
   const name = k => BOSSES[k].name;
   const take = () => TI > 0 ? D[BI].takes[TI - 1] : null;
   const vk = (k, f) => k + ':' + f;
-  const log = () => ['Boss intro mock (14 Dec): 64 px PixelLab mascots on the boss card, over the card\'s own picture'].concat(D.map(b => {
-    const v = b.takes.map(t => VERD[vk(b.k, t.f)] ? `${t.label} ${VERD[vk(b.k, t.f)]}` : '').filter(Boolean);
-    return `${name(b.k)}: ${v.length ? v.join(', ') : 'not picked'}`; })).join('\n');
+  const log = () => ['Boss intro mock, round 2 (14 Dec): the mascots alone on the boss card; picks from round 1, redos for Pickpocket and Low ceiling'].concat(D.map(b => {
+    const v = b.takes.map(t => VERD[vk(b.k, t.f)] ? `${t.label === "Picked" && b.note ? b.note : t.label} ${VERD[vk(b.k, t.f)]}` : '').filter(Boolean);
+    return `${name(b.k)}: ${v.length ? v.join(', ') : (b.note || 'not picked')}`; })).join('\n');
   const paint = () => {
     const b = D[BI], t = take();
     top.innerHTML = `<div class="bimRow"><button type="button" class="ar" data-a="-1" aria-label="Previous boss">‹</button><span class="nm">${name(b.k)} · ${BI + 1}/${D.length}</span><button type="button" class="ar" data-a="1" aria-label="Next boss">›</button><button type="button" class="rs" data-a="res">Results</button></div>`;
     bot.innerHTML = `<div class="bimRow">${['Today'].concat(b.takes.map(x => x.label)).map((l, i) => `<button type="button" data-t="${i}" class="${i === TI ? 'on' : ''}">${l}</button>`).join('')}</div>`
       + `<div class="bimRow">${['Yes', 'No', 'Redo'].map(v => `<button type="button" class="v ${t && VERD[vk(b.k, t.f)] === v ? 'on' : ''}" data-v="${v}" ${t ? '' : 'disabled'}>${v}</button>`).join('')}</div>`;
-    dim.hidden = art.hidden = !t;
+    dim.hidden = art.hidden = !t; $('introPic').style.visibility = t ? 'hidden' : '';
     if (t) { if (art.dataset.f !== t.f) { art.src = t.src; art.dataset.f = t.f; art.classList.remove('in'); void art.offsetWidth; art.classList.add('in'); } place(); }
   };
   const open = () => {

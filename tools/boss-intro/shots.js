@@ -10,7 +10,7 @@ const out = process.argv[2] || '/tmp/bimshots';
   for (const [w, h] of [[390, 700], [360, 600]]) {
     const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.setViewport({ width: w, height: h, deviceScaleFactor: 2 }); await p.goto(page0); await new Promise(r => setTimeout(r, 1500));
-    const shots = [[0, 0], [0, 1], [3, 1], [3, 3], [6, 2], [10, 1], [15, 1]];
+    const shots = [[0, 0], [0, 1], [3, 1], [8, 1], [8, 2], [10, 1], [10, 3], [15, 1]];
     for (const [bi, ti] of shots) {
       await p.evaluate((bi, ti) => BIM_API.go(bi, ti), bi, ti); await new Promise(r => setTimeout(r, 900));
       const m = await p.evaluate(() => { const bx = document.querySelector('#intro .box'), a = document.getElementById('bimArt'), r = a.getBoundingClientRect(), pb = document.getElementById('introPicBox').getBoundingClientRect(), bt = document.getElementById('bimBot').getBoundingClientRect(), tp = document.getElementById('bimTop').getBoundingClientRect(), br = bx.getBoundingClientRect();
