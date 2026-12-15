@@ -1227,7 +1227,7 @@ body.coaching #shop .rsell{display:none}   /* 12 December (Priya, Rio): no Sell 
 @media (prefers-reduced-motion:reduce){#shop .lvup{animation:none}}
 #shop .lvmk{position:absolute;width:12px;height:13px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M11 2 L20 12 L15 12 L15 22 L7 22 L7 12 L2 12 Z' fill='%23ffd866' stroke='%232a160e' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 #shop .tnew{position:absolute;z-index:13;width:8px;height:8px;background:var(--coin);box-shadow:0 0 0 2px var(--ink);pointer-events:none}
-#shop #scPvg{position:absolute;left:0;top:0;opacity:.62;display:none;pointer-events:none}
+#shop #scPvg{position:absolute;left:0;top:0;opacity:.62;display:none;pointer-events:none}#shop #scPvg.hl{opacity:1}#shop #scPvg.hl,#shop .pc.pvhl img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)!important}#shop .pc.pvdim{opacity:.4}
 #shop #scPvtop{position:absolute;left:0;top:0;z-index:81;display:none;pointer-events:none}
 #shopDeck{position:absolute;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--deck)}
 #scBg,#scLit{position:absolute;left:0;top:0;pointer-events:none}
@@ -5571,7 +5571,7 @@ function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList
   if(!d.on){if(TAPM()&&tapTap(d))return;if(d.k!=='ring')showCard(d);else ringRead(d);return;}
   const tEnd=performance.now();
   if(e.type==='pointercancel'){back(d,tEnd,true);return;}
-  if(WORDCHIPS()&&d.tgt&&!d.tgt.bad&&['pin','pow','rack','gear','ball'].includes(d.k)){const t=d.tgt,at=t.kind==='slot'?'slot':t.i;window.PPLOG&&PPLOG('dropped',d.k,t.verb);d.tgt=null;back(d,tEnd,false,()=>tapPick(d,at));return;}   // Josh, 15 December, 07:54: a drop waits for the confirm too
+  if(WORDCHIPS()&&d.tgt&&!d.tgt.bad&&['pin','pow','rack','gear','ball'].includes(d.k)){const t=d.tgt,at=t.kind==='slot'?'slot':t.i;window.PPLOG&&PPLOG('dropped',d.k,t.verb);d.tgt=null;back(d,tEnd,false,()=>tapPick(d,at),true);return;}   // Josh, 15 December, 07:54: a drop waits for the confirm too
   if(d.tgt&&!d.tgt.bad)drop(d,tEnd);else back(d,tEnd,false);}
 function tapPick(d,at){tapClear();const sel={k:d.k,i:d.i};TAPS2={sel,el:d.el,at};d.el.classList.add('tapsel');showCard(d);if(d.k==='pin'||d.k==='rack')holdChips(Object.assign({noPips:[]},sel));tapShow(sel,judgeFor(sel,at));}
 // Drop lab 2, tap (12 December), widened for the pick-and-place lab (14 December, 21:43): a tap on a piece picks it (lit, its card up, on your pins the
@@ -5580,7 +5580,7 @@ function tapPick(d,at){tapClear();const sel={k:d.k,i:d.i};TAPS2={sel,el:d.el,at}
 // A tap on the picked piece, or anywhere in the shop that isn't a piece, puts it down.
 let TAPS2=null;
 function tapClear(){tapAgain(null);tapGoOff();if(!TAPS2)return;if(TAPS2.el)TAPS2.el.classList.remove('tapsel');clearChips();tapPvOff();pvOff();OV.t=null;OV.noPips=[];TAPS2=null;if(L)drawOv();readout(null);}
-function tapPvOff(){if(PV.fade)PV.fade.style.opacity='';if(PV.src)PV.src.style.opacity='';if(PV.swap2)swapStep(PV.swap2,false);if(PV.swap)swapStep(PV.swap,false);if(PV.fit)PV.fit.el.src=PV.fit.src;PVG.style.display='none';PVTOP.style.display='none';PV={};}
+function tapPvOff(){if(PV.hl)PVG.classList.remove('hl');if(PV.dim)PV.dim.forEach(e=>e.classList.remove('pvdim'));SH.querySelectorAll('.pc.pvhl').forEach(e=>e.classList.remove('pvhl'));if(PV.hid)PV.hid.style.visibility='';if(PV.fade)PV.fade.style.opacity='';if(PV.src)PV.src.style.opacity='';if(PV.swap2)swapStep(PV.swap2,false);if(PV.swap)swapStep(PV.swap,false);if(PV.fit)PV.fit.el.src=PV.fit.src;PVG.style.display='none';PVTOP.style.display='none';PV={};}
 function judgeFor(sel,at){const was=D;D=Object.assign({noPips:[],hot:'base'},sel);cacheSpots();const sp=at==='slot'?SP.find(x=>x.kind==='slot'):SP.find(x=>x.kind==='spot'&&x.i===at);const t=sp?judge(sp):null;D=was;return t;}
 function tapDeny(t){if(t&&t.bad==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);}}
 function tapShow(sel,t){tapPvOff();const dd=Object.assign({noPips:[]},sel);if(!t){readout(null,'');return;}
@@ -5590,6 +5590,12 @@ function tapShow(sel,t){tapPvOff();const dd=Object.assign({noPips:[]},sel);if(!t
     if(sel.k==='rack'&&!t.teal&&!t.gold){PV.swap={el,from:L.spots[t.i],to:L.spots[sel.i]};swapStep(PV.swap,true);const se=rackEl(sel.i);if(se){PV.swap2={el:se,from:L.spots[sel.i],to:L.spots[t.i]};swapStep(PV.swap2,true);}}   // both pins shown where they'd go (14 December round: the moved pin vanished)
     if(sel.k==='rack'&&(t.teal||t.gold)){const se=rackEl(sel.i);if(se){se.style.opacity='.35';PV.src=se;}}}
   if(t.kind==='slot'&&!t.bad){const o=ownEl(t.slot);if(o){o.style.opacity='.5';PV.fade=o;}}
+  if(WORDCHIPS()&&t.kind==='spot'&&!t.bad){   // Josh, 15 December, 08:08: the pin you are placing stays where you put it, lit, its shelf spot empty, and your other pins lighter
+    const keep=new Set();if(PV.fade)keep.add(PV.fade);
+    if(sel.k==='pin'&&!t.gold){PVG.classList.add('hl');PV.hl=true;}else{const e=rackEl(t.i);if(e){e.classList.add('pvhl');keep.add(e);}}
+    if(sel.k==='rack'){const e=rackEl(sel.i);if(e){keep.add(e);if(!t.teal&&!t.gold)e.classList.add('pvhl');}}
+    PV.dim=[...SH.querySelectorAll('.pc[data-k="rack"]')].filter(e=>!keep.has(e));PV.dim.forEach(e=>e.classList.add('pvdim'));
+    const src=(sel.k==='pin'||sel.k==='pow')&&TAPS2&&TAPS2.el;if(src){src.style.visibility='hidden';PV.hid=src;}}
   chipOn(t.kind==='spot'?t.i:-1);SH.querySelectorAll('.hchip').forEach(e=>e.style.visibility=t.kind==='spot'&&+e.dataset.i!==t.i?'hidden':'');OV.t=t;OV.noPips=[];drawOv();pvCard(dd,t);if(!PVC&&sel.k!=='gear'&&sel.k!=='ball')showCard({k:sel.k,i:sel.i},true);if(t.bad)readout(t,heldName(dd));else readout(null,heldName(dd)+' · '+(t.verb==='Buy'?'new pin':t.verb.toLowerCase()));tapDeny(t);tapGo(sel,t);if(!CARD.hidden)cardSpot(sel.k==='pin'?'pin':'result');}   // 15 December, 07:40 (Josh): one call to action, the card under the shop's pins   // a result over your pins opens at the top, clear of them
 // 15 December, 07:54 (Josh): every move waits for a confirm, and the confirm sits on the card, next to where the player is acting:
 // Place, Replace, Pair or Level up, with the price
@@ -5639,10 +5645,10 @@ function drop(d,tEnd){const sndUp=d.k==='pin'&&!!d.tgt&&d.tgt.kind==='spot'&&!!d
     setTimeout(()=>{OV.t=null;if(L)drawOv();},200);
     readout(null);tipsShop();});}
 // back home: no target, one that can't take it, too little cash, or a cancelled touch
-function back(d,tEnd,cancel,then){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;if(!then){NOTE.back++;window.PPLOG&&PPLOG('miss',d.k,t?t.label||t.bad:'nothing under it');}
+function back(d,tEnd,cancel,then,stay){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;if(!then){NOTE.back++;window.PPLOG&&PPLOG('miss',d.k,t?t.label||t.bad:'nothing under it');}
   const dist=Math.hypot(d.rx-d.hx,d.ry-d.hy),ms=Math.max(120,Math.min(196,100+.3*dist));
   if(PV.swap)swapStep(PV.swap,false);
-  tween(d,d.rx,d.ry,ms,()=>{clearHeld();pvOff();clearChips();if(PV.fade)PV.fade.style.opacity='';if(PV.fit)PV.fit.el.src=PV.fit.src;PVG.style.display='none';holdOff();PV={};
+  tween(d,d.rx,d.ry,stay?0:ms,()=>{clearHeld();pvOff();clearChips();if(PV.fade)PV.fade.style.opacity='';if(PV.fit)PV.fit.el.src=PV.fit.src;PVG.style.display='none';holdOff();PV={};
     d.el.classList.remove('gone');if(d.pl)d.pl.classList.remove('dimmed');if(d.arw)d.arw.style.visibility='';if(d.srcEl)d.srcEl.querySelector('img').src=d.srcSrc;
     OV.t=null;OV.home=null;drawOv();readout(null);T.end=performance.now();
     if(d.k==='ring')showCard({k:'rack',i:d.i},true);if(then)then();});
