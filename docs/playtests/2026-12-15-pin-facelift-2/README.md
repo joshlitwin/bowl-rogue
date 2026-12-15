@@ -30,7 +30,7 @@ s12-s13 the counter with names hidden; keys with all 48 names at each size. Scor
 
 | | 12x24 lane | 9x18 lane | Pairs 12x24 / 9x18 | Counter |
 |---|---|---|---|---|
-| Ease (1-5, mean of five) | 3.6 | 3.2 | 1.6 / 1.4 | 5 |
+| Ease (1-5, mean of five) | 3.7 | 3.4 | 1.6 / 1.4 | 5 |
 
 795 of 800 named right (99%); the misses were pair halves (Slow taken for Tall, Kickback for Kingpin). Right is not easy, though: every bot marked guesses and
 said it read the look-alikes by squinting for a pixel. All five prefer 12x24. Look-alikes they all named: Twin and Encore (the same wine red), the brown wood
