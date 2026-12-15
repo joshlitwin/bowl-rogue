@@ -41,7 +41,7 @@ tests listed in `assets/pixellab/pin-facelift/TEAM-PROMPT.md`.
 ## 14 December, 21:45: open items from tonight
 - Pin facelift and tier names: handed to the PixelLab session (`assets/pixellab/pin-facelift/TEAM-PROMPT.md`).
 - Pin drag and drop (shop and prize counter): research summary given (decisions, shop-and-economy); proposed lab with "tap only" / "tap or drag"; waiting on Josh's go.
-- For later: pins bunch up in the back rows; Josh leans to random spots on return again (decisions, scoring-and-growth).
+- Pins bunching: done 15 December, fallen pins come back to random free spots again (decisions, scoring-and-growth).
 
 ## 14 December, 21:20: shipped
 - The PixelLab session pushed games 2 and 3 of the 16 backdrops (`assets/pixellab/backdrop-steps/`, picks.json filled; `alt/` keeps first tries). `node tools/ship/build.js` refreshed the pictures in the game; every look's three walls render (checked one by one), grown-lab and guide tests pass, `tools/ship/shots.js` clear at both sizes. `ship-pixellab` merged to main: the main game (cover's Play) now has everything listed below, and the cover is Roadside at dusk. Preview off the labs page (URL kept).

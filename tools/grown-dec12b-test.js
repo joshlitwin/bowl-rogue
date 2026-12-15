@@ -35,10 +35,14 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
   // ---- the bend on ball 1, before READY ----
   {const r=JSON.parse(e(`JSON.stringify((()=>{const ids=GS.map(s=>s.id),b=GS.find(s=>s.id==='bend'),rd=GS.find(s=>s.id==='ready');return{order:ids.indexOf('aim')<ids.indexOf('bend')&&ids.indexOf('bend')<ids.indexOf('ready'),breq:b.req,rreq:rd.req,src:String(b.at)};})())`));
     ok('the guide teaches the bend after aim and before READY, on ball 1',r.order&&r.breq.join()==='aim'&&r.rreq.join()==='bend'&&/ballNo\(\)===1/.test(r.src),JSON.stringify(r));}
-  // ---- returns: two special pins from one column both come back on the back row (audit of Josh's run 3) ----
-  {const r=JSON.parse(e(`JSON.stringify((()=>{run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));run.rack[0]=newItem('tall');run.rack[4]=newItem('lantern');run.rack[8]=newItem('foul');run.rack[2]=newItem('fading');
+  // ---- returns: two special pins from one column both come back on the back row (audit of Josh's run 3); ?return=back since 15 December ----
+  {const e=open('?return=back&guide=off');await wait(250);const r=JSON.parse(e(`JSON.stringify((()=>{run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));run.rack[0]=newItem('tall');run.rack[4]=newItem('lantern');run.rack[8]=newItem('foul');run.rack[2]=newItem('fading');
       const its=run.rack.slice();const out=refill([],its,rng);return out.filter(p=>special(p.item)).map(p=>p.item.t+':'+p.k);})())`));
     ok('specials that share a back spot all come back on the back row, ahead of the plain pins',r.length===4&&r.every(x=>/:0$/.test(x)),JSON.stringify(r));}
+  // ---- returns by default (15 December): random free spots, spaced like plain pins, so specials no longer crowd the back rows ----
+  {const r=JSON.parse(e(`JSON.stringify((()=>{let min=1e9,back=0;for(let s=0;s<40;s++){run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));run.rack[0]=newItem('tall');run.rack[4]=newItem('lantern');run.rack[8]=newItem('foul');run.rack[2]=newItem('fading');
+      const out=refill([],run.rack.slice(),rng);for(let i=0;i<out.length;i++)for(let j=i+1;j<out.length;j++)min=Math.min(min,Math.hypot(out[i].x-out[j].x,out[i].y-out[j].y));back+=out.filter(p=>special(p.item)&&p.k===0).length;}return{RETHOME,min,back};})())`));
+    ok('by default every returning pin takes a random free spot, at least 40 apart',r.RETHOME===false&&r.min>=40&&r.back<160,JSON.stringify(r));}
   // ---- the ball's card is centred (no empty grid columns beside a lone number) ----
   ok('the ball\'s card lays out as a wrapping row',/\.toast\.ball\{display:flex;flex-wrap:wrap;justify-content:center/.test(e("document.documentElement.innerHTML")));
   // ---- the red line's number is the real cost (Priya: the box said −4, the preview −2 under Soft line) ----
