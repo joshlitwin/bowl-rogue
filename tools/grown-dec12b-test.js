@@ -45,7 +45,7 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
   {const r=JSON.parse(e(`JSON.stringify((()=>{newRun(1);BOSS=null;run.cond='soft';g.mode='aim';g.frame=0;const q=mkPin(0,LK(),4,newItem('plain'));g.pins=[q];NCACHE=null;const a=redCost([q]);run.cond=null;NCACHE=null;g.pins=[mkPin(0,LK(),4,newItem('plain'))];const b=redCost(g.pins);return{soft:a,plain:b};})())`));
     ok('the red line\'s cost reads half under Soft line, whole without',r.soft===2&&r.plain===4,JSON.stringify(r));}
   // ---- picks of 16:35 ----
-  ok('Snap is the default drop', e('DROPMODE')==='snap');
+  ok('Tap or drag, with a confirm, is the default (15 December)', e('DROPMODE')==='pick');
   {const t=open('?tutorial=1&new=1');await wait(300);const r=JSON.parse(t(`JSON.stringify((()=>{if(!GD)return{noguide:1};const b=GS.find(x=>x.id==='buy');GD.cur='buy';const a={anyPin:guideLift('pin',3),rack:guideLift('rack',0)};
       run.rack[2]=newItem('rent');const d=b.done();return Object.assign(a,{done:d,pin:GPIN,pair:GPAIR,saved:JSON.parse(LSX.getItem(GUIDE_KEY)||'{}').pin});})())`));
     ok('tutorial: the first buy can be any shop pin, not your rack pins',r.anyPin===true&&r.rack===false,JSON.stringify(r));

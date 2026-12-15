@@ -714,7 +714,7 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 #claw .clawcase{display:block;width:auto;height:min(390px,52vh);max-width:100%;margin:0 auto;aspect-ratio:264/300;border-radius:6px;touch-action:manipulation}
 #claw .clawcase[hidden],#claw .deck[hidden]{display:none}
 #claw.sheet .deck{height:min(390px,52vh)}   /* as tall as the cabinet, so the button below stays put */
-#claw #clawMsg{height:auto;min-height:54px;flex:none}
+#claw #clawMsg{height:auto;min-height:54px;flex:none}#clawMsg .tapgo{flex:0 0 auto;align-self:center;margin-left:auto;min-height:48px;padding:0 12px;font:400 17px/1.1 var(--display);border-radius:8px;border:2px solid #ffd866;background:#ffd866;color:#2a160e;box-shadow:0 3px 0 #a8742a;cursor:pointer;white-space:nowrap}
 /* Josh, 11 December 17:04: the won pin is dragged from its card onto your pins, on the prize counter's own screen (it read as free there) */
 #claw #clawMsg.drag img.pinpic{cursor:grab;touch-action:none;animation:przBob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}
 #claw #clawMsg.drag{touch-action:none}
@@ -3621,7 +3621,7 @@ const TALLY=!/[?&]card=list/.test(location.search);
 // thumb. tap: tap a shop pin, tap one of yours to see what it does, tap it again to place (dragging works as foot).
 const DROPMODES=['foot','finger','snap','snapf','high','tap','pick','picktap'];   // pick, picktap (14 December, 21:43; Josh: "Yes" to a pick-and-place lab): tap a piece, tap where it goes (a second tap does it); pick also drags, dropping under the finger; picktap never drags   // snapf (12 December, evening; four of the five new players aim with the finger): Snap, measured from the finger, not the held pin's foot
 const CHIPW={lv:'level up',pr:'pair',rp:'replaces both'},CHIPV={lv:'Level up',pr:'Pair',rp:'Replace'};
-let DROPMODE=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('drop');if(DROPMODES.includes(v))LSX.setItem('advten-drop',v);else v=LSX.getItem('advten-drop');}catch(e){}return DROPMODES.includes(v)?v:'pick';})();   // 12 December, 16:35 (Josh, from Drop lab 2): Snap
+let DROPMODE=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('drop');if(DROPMODES.includes(v))LSX.setItem('advten-drop2',v);else v=LSX.getItem('advten-drop2');}catch(e){}return DROPMODES.includes(v)?v:'pick';})();   // 15 December, 08:16 (Josh: "Yes" to the pick-and-place shop in the game): Tap or drag, with a confirm on the card; a new key, so an older lab pick doesn't carry over   // 12 December, 16:35 (Josh, from Drop lab 2): Snap
 let DROPFINGER=DROPMODE==='finger'||DROPMODE==='pick';
 const TAPM=()=>DROPMODE==='tap'||DROPMODE==='pick'||DROPMODE==='picktap',WORDCHIPS=()=>DROPMODE==='pick'||DROPMODE==='picktap';
 function setDropMode(m){if(!DROPMODES.includes(m))return;DROPMODE=m;DROPFINGER=m==='finger'||m==='pick';if(typeof COUNTER!=='undefined'&&COUNTER.tapClear)COUNTER.tapClear();}
@@ -3917,8 +3917,9 @@ function showClaw(){const C=run.claw;if(C&&!C.took)C.prizes=trimPrizes(C.prizes)
   if(C.took)clawGot(true);else clawUI();saveRun('claw');if(!clawRAF)clawRAF=requestAnimationFrame(clawLoop);}
 function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'),un=!!(C.took&&C.placed&&C.undo);sh.hidden=!!C.took&&!un;sh.textContent=un?'Undo':'New prizes';sh.disabled=un?false:C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
-    b.innerHTML=!place?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':WORDCHIPS()?'Tap a pin to place it':'Drag it onto a pin';b.disabled=place&&!(v&&!v.bad);   // Josh, 11 December: the button says the prize is free
-    m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);return;}
+    const go=WORDCHIPS()&&place&&v&&!v.bad;b.innerHTML=!place||go?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':WORDCHIPS()?'Tap a pin to place it':'Drag it onto a pin';b.disabled=place&&(go||!(v&&!v.bad));   // the pick modes (Josh, 15 December, 07:54): the confirm is on the card, the main button waits   // Josh, 11 December: the button says the prize is free
+    m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);
+    if(go){const k=document.createElement('button');k.type='button';k.className='tapgo';k.textContent=(v.verb==='Buy'?'Place':v.verb==='Replace pair'?'Replace':v.verb)+' · free';k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});m.appendChild(k);}return;}
   m.classList.remove('drag','onped');b.textContent=WORDCHIPS()&&CL.sel===null?'Tap a prize':'Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.sel===null?null:CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'<p class="cue">Tap a prize to read it.</p>';}   // 12 December, 15:41 (Dana grabbed before she had read): no prize is picked until you tap one
 // the won pin stands on a pedestal in the deck's near corner (Josh, 11 December, 21:41: "it lands on a pedestal and then you drag it where it needs to go").
 // Drag it from there onto your pins: it lands under your finger (the shop's rule), over a pin the chips and the strip say what it does; let go to place it.
@@ -3932,7 +3933,7 @@ function clawDragInit(){const dk=$('clawDeck');if(dk._dg)return;dk._dg=1;let D=n
     const i=over(e),C=run.claw,ok=i!==null&&run.rack[i]&&!clawVerdict(C.took,run.rack[i]).bad;if(i!==D.at){D.at=i;C.sel=i!==null&&run.rack[i]?i:null;clawMap(true);clawUI();}D.gh.classList.toggle('ok',!!ok);};
   dk.addEventListener('pointermove',move);
   const end=(e,drop)=>{if(!D||e.pointerId!==D.id)return;const i=D.at,C=run.claw;D.gh.remove();D=null;const ped=$('clawPed');if(ped)ped.classList.remove('lifted');
-    if(drop&&i!==null&&run.rack[i]&&!C.placed&&!clawVerdict(C.took,run.rack[i]).bad)clawPut(i);else{C.sel=null;clawMap();clawUI();}};
+    if(drop&&i!==null&&run.rack[i]&&!C.placed&&!clawVerdict(C.took,run.rack[i]).bad){if(WORDCHIPS()){C.sel=i;clawMap();clawUI();}else clawPut(i);}else{C.sel=null;clawMap();clawUI();}};
   dk.addEventListener('pointerup',e=>end(e,true));dk.addEventListener('pointercancel',e=>end(e,false));}
 // what a prize does dropped on a rack pin, as the shop's drop readouts say it (free here): Buy, Level up (adding its levels, up to 3), Pair, Replace pair
 function clawVerdict(p,it){const R=rulesOf(it),k=p.t,lv=p.lv||1,nm=short(PINS[k].name);
@@ -3962,8 +3963,10 @@ function clawCommit(){const C=run.claw,p=C.took,o=prizeOf(p.kind,p.t);pstat(pkey
 function clawGot(again){const C=run.claw;CL.mode='got';if(!again)clawCommit();
   if(!C.placed){$('clawCase').hidden=true;$('clawDeck').hidden=false;clawMap();}
   clawUI();topBar();}
-function clawMap(held){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.took.t,C.took.lv),el=$('clawMap');clawPed(held);drawMap(el,C.placed?null:i=>clawPlace(i),C.placed?C.placedAt:C.sel,o);
-  const said=new Set();if(!C.placed)for(const h of el._hit||[]){const v=clawVerdict(C.took,run.rack[h.i]);if(!v.chip)continue;const ch=document.createElement('i');ch.className='hchip '+v.chip+(h.i===C.sel?' on':'');ch.textContent=v.tx;
+function clawMap(held){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.took.t,C.took.lv),el=$('clawMap');clawPed(held);
+  {const it=!C.placed&&C.sel!=null&&run.rack[C.sel],v=it&&clawVerdict(C.took,it);el._pv=WORDCHIPS()&&v&&!v.bad?{i:C.sel,kind:v.verb==='Level up'?null:v.verb==='Pair'?it.t+'+'+C.took.t:C.took.t,keep:v.verb==='Pair'}:null;const pi=$('clawPed')&&$('clawPed').querySelector('img');if(pi)pi.style.visibility=el._pv?'hidden':'';}/* Josh, 15 December, 08:08 */
+  drawMap(el,C.placed?null:i=>clawPlace(i),C.placed?C.placedAt:C.sel,o);
+  const said=new Set();if(!C.placed)for(const h of el._hit||[]){const v=clawVerdict(C.took,run.rack[h.i]);if(!v.chip||WORDCHIPS()&&(v.chip!=='lv'||el._pv&&h.i!==el._pv.i))continue;const ch=document.createElement('i');ch.className='hchip '+v.chip+(h.i===C.sel?' on':'');ch.textContent=v.tx;
     if(!WORDCHIPS()){const K=C.saidK||(C.saidK={});if(!said.has(v.chip)&&(K[v.chip]===h.i||K[v.chip]==null&&h.i===C.sel&&!tipSeen('chipw:'+v.chip))){said.add(v.chip);K[v.chip]=h.i;tipMark('chipw:'+v.chip);ch.textContent+=' '+CHIPW[v.chip];}}/* the first time a badge shows, it says what it means (kept on that pin for this visit) */
     ch.setAttribute('aria-hidden','true');ch.style.left=Math.round(h.x)+'px';ch.style.top=Math.round(h.y-h.ry*(WORDCHIPS()?1.05:1.6))+'px';el.appendChild(ch);
     if(WORDCHIPS()){const w=ch.offsetWidth,W=el.clientWidth;ch.style.left=Math.round(Math.max(w/2+2,Math.min(W-w/2-2,h.x)))+'px';}}}   // the lab's words: on the pin's head, never past the edge (14 December round)
@@ -3973,7 +3976,7 @@ function clawPed(held){const dk=$('clawDeck'),C=run.claw;let ped=$('clawPed');co
   if(!on){if(ped)ped.remove();return;}
   if(!ped){ped=document.createElement('div');ped.id='clawPed';ped.setAttribute('role','button');ped.innerHTML=`<img alt="" src="${prizeArt(C.took).toDataURL()}"><i class="plinth"></i>`;dk.appendChild(ped);}
   ped.setAttribute('aria-label',prizeOf('pin',C.took.t,C.took.lv).name+', drag it onto one of your pins');if(!held)ped.classList.remove('lifted');}
-function clawPlace(i){const C=run.claw;if(C.placed||!run.rack[i])return;if(C.sel===i&&!clawVerdict(C.took,run.rack[i]).bad){clawPut(i);return;}C.sel=i;clawMap();clawUI();}
+function clawPlace(i){const C=run.claw;if(C.placed||!run.rack[i])return;if(!WORDCHIPS()&&C.sel===i&&!clawVerdict(C.took,run.rack[i]).bad){clawPut(i);return;}C.sel=i;clawMap();clawUI();}
 function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it),lv=p.lv||1,nm=short(PINS[p.t].name);if(C.placed||v.bad)return;
   C.undo={i,item:JSON.parse(JSON.stringify(it)),seen:run.seen.length};   // one Undo until you leave for the shop (Josh, 11 December, 21:54: he dropped it on the wrong pin)
   if(v.verb==='Level up'){if(it.t2===p.t&&it.t!==p.t)it.lv2=v.to;else it.lv=v.to;if(p.t==='fading')delete it.xp;run.seen.push('won '+nm+' L'+lv+' at the prize counter: levelled to L'+v.to+' at '+(i+1));}
@@ -5051,7 +5054,7 @@ function paintMap(el){const [,selI,o,lay]=el._map,cv=el.querySelector('canvas'),
   for(const g of order){const sp=spr(g),x=Math.round(g.x);floorShadow(q,x,g.y,sp,wd);   // shadows and rings under every pin, then the pins back to front
     if(o&&o.kind==='pin'&&lvTarget(o,run.rack[g.i])){const R0=d=>Object.assign({},sp,{baseHW:sp.baseHW+d});floorRing(q,x,g.y,R0(.45),'#3b261c',false,0);floorRing(q,x,g.y,R0(-.45),'#3b261c',false,0);floorRing(q,x,g.y,sp,mapPhase?'#ffe9a0':'#ffd866',false,0);}   // round 5 (Josh: the pink circle could be a different colour when a pin would level up): a solid gold ring with a dark edge, against the dashed rings for Replace
     else if(o&&!((o.kind==='pow'||o.kind==='move')&&pwOf(run.rack[g.i]).length>=3)&&!(o.kind==='move'&&o.from===g.i))floorRing(q,x,g.y,sp,wd.ring,true,mapPhase);else if(selI===g.i)floorRing(q,x,g.y,sp,wd.sel,false,0);}
-  for(const g of order){const sp=spr(g);q.drawImage(sp.cv,Math.round(g.x-sp.w/2),g.y-sp.base);}
+  const pv=el._pv;for(const g of order){let sp=spr(g);if(pv&&g.i===pv.i&&pv.kind)sp=bigPin(g.ph,pv.kind,pv.keep?pwOf(run.rack[g.i]):[]);q.globalAlpha=pv&&g.i!==pv.i?.4:1;if(pv&&g.i===pv.i){q.shadowColor='#ffd866';q.shadowBlur=3;}q.drawImage(sp.cv,Math.round(g.x-sp.w/2),g.y-sp.base);q.shadowBlur=0;}q.globalAlpha=1;   // a move shown (the pick modes): that pin lit, the others lighter
   el._arw=[];for(const g of order){const it=run.rack[g.i],l=LVL(it),x=Math.round(g.x);   // level pips (gold squares) under the pin; the up-arrow over it
     if(l>1)for(let n=0;n<l;n++){const px0=x-l*2+n*4;q.fillStyle='#3b261c';q.fillRect(px0-1,g.y+1,4,4);q.fillStyle='#ffd866';q.fillRect(px0,g.y+2,2,2);}
     if(o&&o.kind==='pin'&&lvTarget(o,it)){const sp=spr(g),y=Math.max(3,g.y-Math.round(sp.base*.62)-5)-(mapPhase?1:0);el._arw.push({i:g.i,x,y:y+5});   // on the pin's own body, so it can't read as the pin behind   // round 5: a bigger arrow, 11 art pixels wide with a dark outline, bobbing with the rings
@@ -7485,12 +7488,12 @@ const TIPW={
   cap:'Pins stop growing at '+ADV.CAP+'.',
   onlane:'Tap a pin to see what it does.',
   // the shop: each when its verb first applies (shopTipPick); the next comes after the drop that clears one
-  'sh:buy':'Drag a pin onto yours to buy it.',
+  'sh:buy':WORDCHIPS()?'Drag a pin onto yours, tap Place.':'Drag a pin onto yours to buy it.',
   'sh:level':'Same type on yours: it levels up.',
   'sh:pair':'A new type on yours makes a pair.',
   'sh:replace':'Two rules at most: it replaces both.',
   'sh:merge':'Merge two of your own pins, free.',
-  'sh:prize':'Your prize: drag it onto a pin.'};
+  'sh:prize':WORDCHIPS()?'Drop your prize on a pin, tap Place.':'Your prize: drag it onto a pin.'};
 function tipsResolve(fell,left,st,r){if(TIPS.off)return;
   const now=p=>st.kept.find(q=>q.item===p.item),was=p=>left.find(q=>q.item===p.item);
   // the first strike, shown as it happens: the pins coming back wear ×2 (?strike=twice: the line only, the ball's score shows the doubling)
@@ -7993,13 +7996,13 @@ const GUIDEW={
   bend:'Drag the diamond: the ball bends through it on its way to the ring.',
   timing:'Off the green, the ball drifts: needle left, ball left; needle right, ball right.',
   cap:'Pins stop growing at 32.',
-  swap:'Drag your NAME onto another pin: they swap spots.',
+  swap:WORDCHIPS()?'Drag your NAME onto another pin, then tap Trade places.':'Drag your NAME onto another pin: they swap spots.',
   start:'Drag the ball to start from another spot.',
   track:COACHV.track,
   winnext:'Spend your winnings in the shop.',
-  buy:'Drag a pin onto one of yours to buy it.',
-  level:'Drop the same pin on it: it levels up. L2: TEXT',
-  pair:'Drop a different pin on it: it keeps both rules.',
+  buy:WORDCHIPS()?'Drag a pin onto one of yours, then tap Place.':'Drag a pin onto one of yours to buy it.',
+  level:WORDCHIPS()?'Drop the same pin on it, then tap Level up. L2: TEXT':'Drop the same pin on it: it levels up. L2: TEXT',
+  pair:WORDCHIPS()?'Drop a different pin on it, then tap Pair: it keeps both rules.':'Drop a different pin on it: it keeps both rules.',
   peek:'Tap your NAME to see what it does.',
   read:'Tap any pin to read it.',
   undo:'Changed your mind? Undo takes back your last drop.',
