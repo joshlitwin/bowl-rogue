@@ -5630,7 +5630,7 @@ function showCard(d,quiet){let h='';const it=d.k==='rack'?run.rack[d.i]:null;
   else if(d.k==='gear'){const o=offerOf(d),rp=gearRepl(o.t);h=`${imgH(gearFine(o.t),26,26,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(GEAR[o.t].text)}</p>${rp?`<p class="up">Replaces ${GEAR[rp].name}</p>`:''}${!o.bought&&!gearOwned().length?'<p class="up">Drag it down by your pins to buy it.</p>':''}</div>`;   /* 12 December (Walt): how gear is bought, until you own some */}
   else if(d.k==='boss'){const gi=d.i*3+2;bsel=d.i+1;h=bossInfo(run.bosses[d.i],gi);header();}
   else if(d.k==='cond'){const ck=condFor(n1());if(!ck)return;h=condInfo(ck);}
-  CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};glass(d.k==='gear');
+  CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};glass(d.k==='gear');cardSpot(d.k);
   CARD.querySelector('.x').addEventListener('click',hideCard);
   {const b=CARD.querySelector('.psell');if(b)b.addEventListener('click',()=>{const i=d.i,v=pinSellVal(run.rack[i]);if(shopSellPin(i))return;SND.sell({value:v});DUPE=null;hideCard();render();});}
   if(d.k==='rack'&&RSEL&&RSEL.i===d.i)ringReopen(RSEL.i,RSEL.j);else RSEL=null;}
@@ -5645,6 +5645,12 @@ function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p
   RSEL={i:d.i,j:d.ringJ};rings(true);p.innerHTML=`<b>${POWERS[k].name}</b> ${rich(POWERS[k].text(n))}`;
   const b=old||box.appendChild(document.createElement('button'));b.type='button';b.className='rsell';b.innerHTML=`Sell <b>+$${sellVal(k)}</b>`;
   b.onclick=()=>{const i=d.i,sv=sellVal(k);if(shopSellPow(i,d.ringJ))return;SND.sell({value:sv});DUPE=null;RSEL=null;render();showCard({k:'rack',i},true);};}
+// where the card opens (Josh, 14 December, 21:34: "pin info on click should show up below the pins not above covering them"): a pin on the counter
+// opens its card under the counter's pins and their names; anything else where it always has (the top of the counter)
+function cardSpot(k){CARD.style.top=L.card.y+'px';if(k!=='pin')return;const P=CARD.offsetParent||SH,pr=P.getBoundingClientRect();let pb=0,b=0;
+  SH.querySelectorAll('.pc[data-k="pin"]').forEach(e=>{pb=Math.max(pb,e.getBoundingClientRect().bottom);});if(!pb)return;b=pb;
+  SH.querySelectorAll('.ntag').forEach(e=>{const r=e.getBoundingClientRect();if(r.top>=pb-6&&r.top<=pb+40)b=Math.max(b,r.bottom);});   // the pins' names under them
+  const top=Math.round(b-pr.top+4),h=CARD.offsetHeight;if(top+h<=P.clientHeight-4)CARD.style.top=top+'px';}
 function hideCard(){RSEL=null;if(CARD.hidden&&!CARDK)return;CARD.hidden=true;const wasG=CARDK&&CARDK.k==='gear';CARDK=null;if(wasG)glass(false);if(bsel){bsel=false;if(!SH.hidden)header();}}
 // ---------- first-time tips (Grown pins, 11 December): the line in the top bar, and a ghost pin dragged twice from where it stands onto the pin it teaches,
 // that pin wearing the chip a real drag would show, pulsing. t: {k, line, from:['pin',j] (j 5: the prize platform) or ['rack',i], to: a rack spot, chip:[class,text]} ----------

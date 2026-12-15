@@ -63,3 +63,5 @@
 - **Shipped** (14 December, 21:12: "It should be pushed", the backdrops' games 2 and 3 being in): the preview and every PixelLab pick are in the main game and on the cover.
 - **Gear case glass stays open while its piece is selected** (14 December, 21:30): "the glass cover should stay open as long as the item in the case is selected." Done in the main game; it shuts when the card closes or another piece is picked.
 - **Pins need a facelift** (14 December, 21:30–21:31): "pins do need a facelift - they are the weak spot in the visual right now"; "We can put a team on it and work with PixelLab but the current pins are terrible unfortunately".
+- **Pin card under the pins** (14 December, 21:34): "pin info on click should show up below the pins not above covering them." A counter pin's card now opens under the pins and their names (over the gear case); gear, rack and boss cards open where they did.
+- **Tier names to iterate** (14 December, 21:34): "we can still iterate on how to show the names so they clearly read as premium and ultra premium when uncommon or rare."
