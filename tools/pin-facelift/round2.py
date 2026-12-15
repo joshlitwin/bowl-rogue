@@ -17,18 +17,19 @@ PICK = {
     'anchor': 'round2/s3-08', 'runner': 'material/runner-a', 'shield': 'material/shield-a', 'crown': 'material/crown-a',
     'channel': 'material/lucky-a',
     'huddle': 'round2/s1-00', 'king': 'round2/b-00', 'mirror': 'round2/s3-14', 'twin': 'round2/v-08', 'echo': 'round2/s1-04',
-    'encore': 'round2/v-12', 'ringer': 'round2/v-07', 'sleeper': 'round2/v-10', 'runaway': 'round2/a-01', 'tall': 'round2/b-02',
+    'encore': 'round2/v-12', 'ringer': 'round2/v-07', 'sleeper': 'round2/v-10', 'runaway': 'round2/a-01', 'tall': 'round2/c-02',
     'veteran': 'round2/s1-10', 'pennant': 'round2/s1-11', 'fuse': 'round2/r-02', 'burner': 'round2/s1-13', 'gutter': 'round2/a-03',
     'target': 'round2/s1-15', 'landslide': 'round2/v-02', 'fading': 'round2/v-15', 'furnace': 'round2/b-04', 'breakaway': 'round2/s2-03',
     'prize': 'round2/v-04', 'forfeit': 'round2/a-05', 'doubles': 'round2/b-06', 'dwood': 'round2/a-07', 'respot': 'round2/s2-08',
-    'legacy': 'round2/s2-09', 'messenger': 'round2/s2-10', 'foul': 'round2/s2-11', 'openf': 'round2/b-08', 'rake': 'round2/b-09',
+    'legacy': 'round2/s2-09', 'messenger': 'round2/s2-10', 'foul': 'round2/s2-11', 'openf': 'round2/c-04', 'rake': 'round2/b-09',
     'bench': 'round2/v-13', 'rookie': 'round2/s2-15', 'edge': 'round2/b-10', 'quick': 'round2/a-11', 'head': 'round2/b-12',
-    'slow': 'round2/s3-03', 'toll': 'round2/b-13', 'kick': 'round2/a-14', 'pull': 'round2/r-13',
+    'slow': 'round2/s3-03', 'toll': 'round2/c-08', 'kick': 'round2/c-12', 'pull': 'round2/r-13',
 }
 # after the round 2 reviews (15 December) fifteen were redrawn as pins (sheet v-..): Rake, Quick growth, Landslide, Fare, Prize fund, Forfeit,
 # Piggy bank, Charity, Twin, Survivor, Runaway, Encore, Bench, Kingpin, Fading; the first takes stay in round2/raw (s1-.., s2-.., s3-.., r-..)
 # Josh's round 2 picks (15 December, 14:13): fifteen redone on sheets a-.. and b-.. (one bold colour, one big mark, made to read at 9x18);
 # Anchor is the pale steel one (s3-08); the round 1 grey-blue and the royal blue stay as alternatives
+# 16:39: Tall, Open frame, Fare and Kickback redone again (sheet c-.., four ideas each)
 ALTS = {'anchor-blue': 'round2/s3-07', 'anchor-grey': 'material/anchor-a'}
 OUTLINE = {'glass': S.GLASS_OUT, 'fading': (60, 84, 104)}   # pale see-through pins get a blue-grey outline instead of the pale one they came with
 OUT = (42, 22, 14)   # one outline colour for every other pin (pixel craft and style artist, round 2: it drifted from near-black to green)
@@ -88,7 +89,7 @@ def ghost(im):
     for y in range(h):
         for x in range(w):
             c = px[x, y]
-            if c[3] >= 128 and c[:3] != OUTLINE['fading']: px[x, y] = c[:3] + (150 if y > h * .55 else 200,)
+            if c[3] >= 128 and c[:3] != OUTLINE['fading']: px[x, y] = c[:3] + (115 if y > h * .55 else 175,)   # thinner since round 3: still read with Landslide (five bots)
     return im
 
 def plum(im):
@@ -100,10 +101,50 @@ def plum(im):
             if a >= 128 and (r, g, b) != OUT and r > g + 30 and r > b + 20 and g < r * .5: px[x, y] = (int(r * .62), int(g * .7), min(255, int(r * .85 + b * .3)), a)
     return im
 
+REDRAWN = ('king', 'runaway', 'tall', 'gutter', 'furnace', 'forfeit', 'doubles', 'dwood', 'openf', 'rake', 'edge', 'quick', 'head', 'toll', 'kick')
+
+def r3(im, key):
+    """round 3 review fixes (15 December, after the 16:39 picks), only where two or more of the nine agreed:
+    marks on the redrawn pins in the outline brown, not pure black (style artist, fit); the cool and hot redraws warmed toward the hall
+    (Piggy bank dusty raspberry, Quick growth sage, whites ivory: fit, style artist); Head start a deeper blue, off Glass and Anchor
+    (readability, craft, style artist, all five bots); Kingpin a darker teal, off Fare (fit, readability, craft); Pull back browner, off
+    Kickback (style artist, readability, bots); Doubles mirrored so its light half is on the lit side (craft); Open frame's window filled
+    cream so it stops reading as a dark slot (style artist, readability)"""
+    if key == 'doubles': im = im.transpose(0)
+    px = im.load(); w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a < 128: continue
+            L = S.lum((r, g, b))
+            if key in REDRAWN and L < 40 and key != 'openf': px[x, y] = OUT + (a,); continue
+            if key in ('forfeit', 'doubles') and L > 200: r, g, b = int(r * .97), int(g * .93), int(b * .82)
+            elif key == 'dwood' and r > g + 50 and b > g: r, g, b = int(r * .76), int(g * .8 + 12), int(b * .66 + 10)
+            elif key == 'quick' and g > r and g >= b: r, g, b = int(r * .82 + 14), int(g * .84), int(b * .7)
+            elif key == 'head' and b > r + 25: r, g, b = int(r * .55), int(g * .62), int(b * .78)
+            elif key == 'king' and g > r + 15 and b > r + 10: r, g, b = int(r * .86), int(g * .86), int(b * .8)
+            elif key == 'pull' and r > g + 30 and g > b: r, g, b = int(r * .84), int(g * .74), int(b * .7)
+            px[x, y] = (r, g, b, a)
+    if key == 'openf':   # the window: its near-black inside, away from the edge, filled cream so it reads as an open frame, not a dark slot
+        for y in range(h):
+            for x in range(w):
+                if px[x, y][3] >= 128 and S.lum(px[x, y][:3]) < 32 and all(0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] >= 128 for dx, dy in NB): px[x, y] = (236, 214, 170, 255)
+    return im
+
+def ember(im):
+    """Burner: each ember a pixel wider at lane size, so it isn't Bomb with one orange speck (readability, all five bots)"""
+    px = im.load(); w, h = im.size
+    hot = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] >= 128 and px[x, y][:3] == (255, min(255, px[x, y][1]), 40) and px[x, y][0] == 255]
+    for x, y in hot:
+        for dx, dy in ((1, 0), (0, 1)):
+            q = (x + dx, y + dy)
+            if q[0] < w and q[1] < h and px[q][3] >= 128 and px[q][:3] != OUT: px[q] = px[x, y]
+    return im
+
 def make(src_name, key):
     global MASK12
     if MASK12 is None: MASK12 = plain_mask()
-    shop = S.crop(S.load(src_name)); oc = OUTLINE.get(key) or OUT
+    shop = r3(S.crop(S.load(src_name)), key); oc = OUTLINE.get(key) or OUT
     l9 = S.lane(shop, 9, None, None, oc); l12 = S.lane(shop, 12, None, None, oc)
     p12 = l12.load()
     for y in range(l12.height):
@@ -114,6 +155,7 @@ def make(src_name, key):
     l9 = S.rim(lift(l9, key)); l12 = S.rim(lift(l12, key))
     shop = edges(lift(S.outline(shop, oc), key) if key in ('gutter', 'burner') else S.outline(shop, oc), oc)
     shop = S.stretch(shop, 42)
+    if key == 'burner': l9, l12 = ember(l9), ember(l12)
     if key == 'fading': l9, l12, shop = ghost(l9), ghost(l12), ghost(shop)
     if key == 'encore': l9, l12, shop = plum(l9), plum(l12), plum(shop)
     a = shop.getchannel('A'); ent = {'src': src_name}

@@ -57,6 +57,7 @@ Josh picked take A for all seven pins compared in `labs/pin-ab/`. Same recipe as
 | s3 | `33237ee3-bb44-4961-b21d-eb3592ce5cae` | Edge, Quick growth, Head start, Slow, Fare, Kickback, Pull back, two more Anchors (royal blue, pale steel), second tries at Runner, Fading, Share, Relay, Landslide, Mirror, Gutter | 10 |
 | r (redo) | `9d62505a-e98a-4a72-bf2e-4fec9534263a` | three tries each where the object replaced the pin: Fuse, Fading, Open frame, Kickback, Pull back; a Piggy bank without legs | 10 |
 | a, b (Josh's redos) | `beaf44c8-cb43-4450-9e55-9ea4bd9f0141`, `669d37d9-a3ec-4b10-92ed-73040391804d` | two takes each of the fifteen Josh sent back (15 December, 14:13), one bold colour and one big mark to read at 9x18 | 20 |
+| c (redos again) | `f0a00b09-e637-4bd7-b813-9f2c5ca57f90` | four ideas each for Tall, Open frame, Fare, Kickback (Josh, 16:39) | 10 |
 | v (after the reviews) | `484177fd-1621-4518-bd72-eb240c5c7592` | pins that read as bottles, sacks or piles, redrawn "never a bottle, no cork": Rake, Quick growth, Landslide, Fare, Prize fund, Forfeit, Piggy bank, Charity, Twin, Fading (blue), Survivor, Runaway, Encore, Bench, Kingpin, Fading (smoke) | 10 |
 
 50 generations in all. Which frame each type uses: `tools/pin-facelift/round2.py` (`PICK`). Sprites: `sprites/r2/`, `round2.json`.

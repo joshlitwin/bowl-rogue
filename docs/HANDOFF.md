@@ -2,6 +2,10 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
+## 15 December: pin facelift, round 3 (waiting on Josh)
+Picks 14:13 and 16:39 recorded; the fifteen redos redrawn, four of them twice; team review and five-bot quiz at 9x18; agreed fixes in code. Picks page
+`labs/pin-facelift-2/`. Write-up: `docs/playtests/2026-12-15-pin-facelift-3/README.md`. Nothing in the game until Josh says.
+
 ## 15 December: pin facelift, round 2 (waiting on Josh's picks)
 Josh picked take A ("made of its thing") for every pin. All 47 types plus Plain are drawn (PixelLab, 50 generations), reviewed by the style artist and three
 reviewers, fixed, and quizzed by the five bots (99% named, but look-alikes flagged). Picks page: `labs/pin-facelift-2/` (redo per pin, Anchor, lane size,

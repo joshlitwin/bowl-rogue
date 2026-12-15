@@ -14,10 +14,12 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
   const info = await p.evaluate(() => ({ sets: PF2API.LANE_SETS, types: Object.keys(PF2.types), names: Object.fromEntries(Object.keys(PF2.types).map(t => [t, t === 'plain' ? 'Plain' : PINS[t].name.replace(/ pin$/, '')])) }));
   const name = k => k.split('+').map(t => info.names[t]).join(' + ');
   const Q = [];
-  info.sets.forEach((s, i) => Q.push({ id: 's' + i, view: 'lane', lane: 12, set: s }));
-  info.sets.forEach((s, i) => Q.push({ id: 's' + (info.sets.length + i), view: 'lane', lane: 9, set: s }));
+  // since Josh's 14:13 picks the lane is 9x18 only (LANE=12 adds the bigger size back); the page's first two lane racks repeat the redrawn pins, so they're skipped here
+  info.sets = info.sets.slice(info.sets.length - 6);
+  const sizes = process.env.LANE === '12' ? [12, 9] : [9];
+  sizes.forEach((z, k) => info.sets.forEach((s, i) => Q.push({ id: 's' + (k * info.sets.length + i), view: 'lane', lane: z, set: s })));
   seed = 777; const pool = shuffle(info.types.filter(t => t !== 'plain'));
-  const n = 2 * info.sets.length; Q.push({ id: 's' + n, view: 'shop', set: pool.slice(0, 10) }, { id: 's' + (n + 1), view: 'shop', set: pool.slice(10, 20) });
+  const n = sizes.length * info.sets.length; Q.push({ id: 's' + n, view: 'shop', set: pool.slice(0, 10) }, { id: 's' + (n + 1), view: 'shop', set: pool.slice(10, 20) });
   for (const q of Q) {
     seed = 9191 + +q.id.slice(1) * 7919; const order = shuffle(q.set);
     const dir = path.join(OUT, q.id); fs.mkdirSync(dir, { recursive: true });
