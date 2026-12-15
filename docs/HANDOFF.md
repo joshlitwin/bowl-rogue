@@ -52,7 +52,7 @@ tests listed in `assets/pixellab/pin-facelift/TEAM-PROMPT.md`.
 
 ## 14 December, 21:45: open items from tonight
 - Pin facelift and tier names: handed to the PixelLab session (`assets/pixellab/pin-facelift/TEAM-PROMPT.md`).
-- Pin drag and drop (shop and prize counter): research summary given (decisions, shop-and-economy); proposed lab with "tap only" / "tap or drag"; waiting on Josh's go.
+- Pin drag and drop (shop and prize counter): done 15 December, 08:17: pick and place is the game's shop and prize counter (tap or drag, then confirm on the card; decisions, shop-and-economy).
 - Pins bunching: done 15 December, fallen pins come back to random free spots again (decisions, scoring-and-growth).
 
 ## 14 December, 21:20: shipped
