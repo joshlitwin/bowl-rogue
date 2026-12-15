@@ -1260,7 +1260,7 @@ body.coaching #shop .rsell{display:none}   /* 12 December (Priya, Rio): no Sell 
 #scHeld{position:absolute;left:0;top:0;z-index:80;pointer-events:none;opacity:.7;will-change:transform}
 #scHsh{position:absolute;left:0;top:0;z-index:79;pointer-events:none;will-change:transform}
 #scHeld.snapdim{opacity:.22!important}
-#shop .pc.tapsel img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}
+#shop .pc.tapsel img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}#shop .pc.tapsel{transform:translateY(-4px)}#tapAgain{font:500 13px/1 var(--body);color:var(--dim);margin-left:8px}#tapAgain[hidden]{display:none}
 #scGhost{position:absolute;left:0;top:0;z-index:82;pointer-events:none;opacity:0;will-change:transform}
 /* the buttons: New run, Undo, Reroll, Next game (the game's .row buttons) */
 #scFoot{position:absolute;display:flex;gap:8px;z-index:5}
@@ -1708,7 +1708,7 @@ const ptOf=p=>ptItem(p.item);
 const LVQ_=()=>true;   // Pair lab: levels in build attempts too   // 8 December: on in the walkthrough too (a same-kind pin dropped there was a full-price swap for the same pin)
 const PINSQ=true;   // Pair lab: a Pin families run (its own save, no records, the whole shop, no length question)   // the Pin families lab: its own save, no records, the whole shop
 // the longer run (2 December, Pin families lab only): ?pins=new&len=6 or &len=8 plays six or eight levels (bosses) instead of four
-const LENQ=(()=>{try{const n=+new URLSearchParams(location.search).get('len');return n===6||n===8?n:4;}catch(e){return 4;}})();
+const LENQ=(()=>{try{const n=+new URLSearchParams(location.search).get('len');return n===4||n===8?n:6;}catch(e){return 6;}})();   // six unless ?len= says otherwise (14 December, 21:47: Josh saw four again; six has been the default since 6 December)
 const MEMO=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('memo');if(v===null)v=LSX.getItem('advten-memo');}catch(e){}return new Set(String(v||'').split(',').filter(k=>['hold','start','always','back'].includes(k)));})();
 let TAGT=0,TAGP=false,THOLD=false;
 const ANCHORQ=(()=>{try{const a=new URLSearchParams(location.search).get('anchor');return['slip','slow','limit'].includes(a)?a:null;}catch(e){return null;}})();
@@ -3356,7 +3356,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   if(cleared&&!strike)run.rack.forEach(it=>{if(isT(it,'sweep')){m+=it.lv;notes.push('Sweeper +'+it.lv);}});
   if(strike)run.rack.forEach(it=>{if(isT(it,'crown')){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
-function newRun(n){const L=setRunLen(PINSQ||TUT||typeof KIT!=='undefined'&&KIT?LENQ:n||LENQ);if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+function newRun(n){const L=setRunLen(PINSQ||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,n:runNo,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
 function tgtOf(i){return TARGETS[i];}
 function startGame(){run.target=tgtOf(run.game);if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
@@ -3616,11 +3616,12 @@ const TALLY=!/[?&]card=list/.test(location.search);
 // foot: the rack pin whose foot is nearest the held pin's foot. finger: the pin under the finger (9 December). snap: foot, but the target only changes when the held
 // pin is clearly nearer another, and the held pin fades so the new pin standing in the spot is what you see. high: foot, with the held pin carried well above the
 // thumb. tap: tap a shop pin, tap one of yours to see what it does, tap it again to place (dragging works as foot).
-const DROPMODES=['foot','finger','snap','snapf','high','tap'];   // snapf (12 December, evening; four of the five new players aim with the finger): Snap, measured from the finger, not the held pin's foot
-const CHIPW={lv:'level up',pr:'pair',rp:'replaces both'};
+const DROPMODES=['foot','finger','snap','snapf','high','tap','pick','picktap'];   // pick, picktap (14 December, 21:43; Josh: "Yes" to a pick-and-place lab): tap a piece, tap where it goes (a second tap does it); pick also drags, dropping under the finger; picktap never drags   // snapf (12 December, evening; four of the five new players aim with the finger): Snap, measured from the finger, not the held pin's foot
+const CHIPW={lv:'level up',pr:'pair',rp:'replaces both'},CHIPV={lv:'Level up',pr:'Pair',rp:'Replace'};
 let DROPMODE=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('drop');if(DROPMODES.includes(v))LSX.setItem('advten-drop',v);else v=LSX.getItem('advten-drop');}catch(e){}return DROPMODES.includes(v)?v:'snap';})();   // 12 December, 16:35 (Josh, from Drop lab 2): Snap
-let DROPFINGER=DROPMODE==='finger';
-function setDropMode(m){if(!DROPMODES.includes(m))return;DROPMODE=m;DROPFINGER=m==='finger';if(typeof COUNTER!=='undefined'&&COUNTER.tapClear)COUNTER.tapClear();}
+let DROPFINGER=DROPMODE==='finger'||DROPMODE==='pick';
+const TAPM=()=>DROPMODE==='tap'||DROPMODE==='pick'||DROPMODE==='picktap',WORDCHIPS=()=>DROPMODE==='pick'||DROPMODE==='picktap';
+function setDropMode(m){if(!DROPMODES.includes(m))return;DROPMODE=m;DROPFINGER=m==='finger'||m==='pick';if(typeof COUNTER!=='undefined'&&COUNTER.tapClear)COUNTER.tapClear();}
 const TALLYOLD=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('tally');if(v==='old'||v==='new')LSX.setItem('advten-tally',v);else v=LSX.getItem('advten-tally');}catch(e){}return v==='old';})();
 function ballBreak(o){const P=[];if(o.nPins){P.push(`<span>${o.nPins===1?'1 pin':o.nPins+' pins'} <b>${o.pinSum}</b></span>`);}
   for(const n of (o.notes||[]).slice(0,o.nScore==null?99:o.nScore)){const q=/^(.+?) ([+−-])(\$?)(\d+)$/.exec(n);if(!q||q[3])continue;P.push(`<span>${q[1]} <b${q[2]==='+'?'':' class="neg"'}>${q[2]==='+'?'+':'−'}${q[4]}</b></span>`);}
@@ -3913,7 +3914,7 @@ function showClaw(){const C=run.claw;if(C&&!C.took)C.prizes=trimPrizes(C.prizes)
   if(C.took)clawGot(true);else clawUI();saveRun('claw');if(!clawRAF)clawRAF=requestAnimationFrame(clawLoop);}
 function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'),un=!!(C.took&&C.placed&&C.undo);sh.hidden=!!C.took&&!un;sh.textContent=un?'Undo':'New prizes';sh.disabled=un?false:C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
-    b.innerHTML=!place?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':'Drag it onto a pin';b.disabled=place&&!(v&&!v.bad);   // Josh, 11 December: the button says the prize is free
+    b.innerHTML=!place?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':WORDCHIPS()?'Tap a pin to place it':'Drag it onto a pin';b.disabled=place&&!(v&&!v.bad);   // Josh, 11 December: the button says the prize is free
     m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);return;}
   m.classList.remove('drag','onped');b.textContent='Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.sel===null?null:CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'<p class="cue">Tap a prize to read it.</p>';}   // 12 December, 15:41 (Dana grabbed before she had read): no prize is picked until you tap one
 // the won pin stands on a pedestal in the deck's near corner (Josh, 11 December, 21:41: "it lands on a pedestal and then you drag it where it needs to go").
@@ -3933,9 +3934,9 @@ function clawDragInit(){const dk=$('clawDeck');if(dk._dg)return;dk._dg=1;let D=n
 // what a prize does dropped on a rack pin, as the shop's drop readouts say it (free here): Buy, Level up (adding its levels, up to 3), Pair, Replace pair
 function clawVerdict(p,it){const R=rulesOf(it),k=p.t,lv=p.lv||1,nm=short(PINS[k].name);
   if(!R.length)return{verb:'Buy',line:`${nm}${lv>1?' L'+lv:''} takes this spot.`};
-  if(hasR(it,k)){const a=lvOf(it,k);return a<3?{verb:'Level up',chip:'lv',tx:'↑L'+Math.min(3,a+lv),to:Math.min(3,a+lv),line:`${nm} L${a} → L${Math.min(3,a+lv)}`}:{verb:'Already top level',bad:'top',line:'Already top level.'};}
-  if(R.length===1){if(XPK.includes(k)&&XPK.includes(R[0].k))return{verb:'These two don’t pair',bad:'xp',line:'These two don’t pair.'};return{verb:'Pair',chip:'pr',tx:'+',line:`${short(PINS[R[0].k].name)} + ${nm}`};}
-  return{verb:'Replace pair',chip:'rp',tx:'⇄',line:`Two rules at most: replaces ${ruleTag(it)}.`};}
+  if(hasR(it,k)){const a=lvOf(it,k);return a<3?{verb:'Level up',chip:'lv',tx:WORDCHIPS()?'Level up L'+Math.min(3,a+lv):'↑L'+Math.min(3,a+lv),to:Math.min(3,a+lv),line:`${nm} L${a} → L${Math.min(3,a+lv)}`}:{verb:'Already top level',bad:'top',line:'Already top level.'};}
+  if(R.length===1){if(XPK.includes(k)&&XPK.includes(R[0].k))return{verb:'These two don’t pair',bad:'xp',line:'These two don’t pair.'};return{verb:'Pair',chip:'pr',tx:WORDCHIPS()?'Pair':'+',line:`${short(PINS[R[0].k].name)} + ${nm}`};}
+  return{verb:'Replace pair',chip:'rp',tx:WORDCHIPS()?'Replace':'⇄',line:`Two rules at most: replaces ${ruleTag(it)}.`};}
 function prizeInfo(o){const pic=o.kind==='pin'?`<img class="pinpic" src="${prizeArt(o).toDataURL()}" alt="">`:o.kind==='pow'?`<img class="bd" src="${bandSrc(o.t)}" alt="">`:`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
   return `${pic}<div><h3>${o.name}${o.kind==='pin'&&o.lv>1?' '+lvPips(o.lv):''} <small>${o.kind==='pin'?(TIERS[PINS[o.t].tier||'c']||{name:''}).name:PRIZEKIND[o.kind]}</small></h3><p>${rich(o.text)}</p>${o.kind==='ball'?replLine(o.t):''}</div>`;}
 function clawCanPlace(){return true;}
@@ -3974,9 +3975,9 @@ function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it)
   if(v.verb==='Level up'){if(it.t2===p.t&&it.t!==p.t)it.lv2=v.to;else it.lv=v.to;if(p.t==='fading')delete it.xp;run.seen.push('won '+nm+' L'+lv+' at the prize counter: levelled to L'+v.to+' at '+(i+1));}
   else if(v.verb==='Pair'){it.t2=p.t;it.lv2=lv;run.seen.push('won '+nm+' L'+lv+' at the prize counter: paired '+ruleTag(it)+' at '+(i+1));}
   else{const was=ruleTag(it);run.rack[i]=Object.assign(newItem(p.t),{lv});run.seen.push('won '+nm+' L'+lv+' at the prize counter'+(v.verb==='Replace pair'?': replaced pair '+was:'')+' at '+(i+1));}
-  C.placed=true;C.placedAt=i;C.sel=null;if(v.verb==='Level up')SND.levelUp(v.to);else if(v.verb==='Pair'){SND.place();}else SND.tap({variant:'knock'});tipsChanged(i);saveRun('claw');clawMap();clawUI();strip();}
+  C.placed=true;C.placedAt=i;C.sel=null;window.PPLOG&&PPLOG('prize',C.took&&C.took.kind,v.verb);if(v.verb==='Level up')SND.levelUp(v.to);else if(v.verb==='Pair'){SND.place();}else SND.tap({variant:'knock'});tipsChanged(i);saveRun('claw');clawMap();clawUI();strip();}
 // Undo the prize's drop: the pin it went on comes back as it was, and the prize stands on its pedestal again
-function clawUndo(){const C=run.claw,u=C&&C.undo;if(!u||!C.placed)return;run.rack[u.i]=u.item;run.seen.length=Math.min(run.seen.length,u.seen);run.seen.push('undid the prize counter drop');
+function clawUndo(){const C=run.claw,u=C&&C.undo;if(!u||!C.placed)return;window.PPLOG&&PPLOG('undo','prize','');run.rack[u.i]=u.item;run.seen.length=Math.min(run.seen.length,u.seen);run.seen.push('undid the prize counter drop');
   C.undo=null;C.placed=false;C.placedAt=null;C.sel=null;try{SND.undo();}catch(e){}tipsChanged(u.i);saveRun('claw');clawMap();clawUI();strip();}
 function clawSell(){const C=run.claw,v=sellVal(C.took.t);run.cash+=v;famSold();C.placed=true;run.seen.push('sold '+prizeOf('pow',C.took.t).name+' from the prize counter for $'+v);saveRun('claw');topBar();}
 function clawDone(){const C=run.claw;C.done=true;$('claw').hidden=true;CL=null;prizeOn();composeOffers();showShop();tipsShop();}
@@ -5465,10 +5466,11 @@ const rackEl=i=>SH.querySelector(`.pc[data-k="rack"][data-i="${i}"]`);
 // Josh, 10 December: what a drop will do, before the drop. While a shop pin is held, every rack pin it can change wears a chip: gold ↑L2 (level up, to that level),
 // teal + (pair), orange ⇄ (replace the pair); a plain pin wears none (the new pin simply takes its spot). The chip under the finger grows, and a card shows the result:
 // the levelled rule with old → new, the pair's two rules, or the new pin and the pair it replaces.
-function holdChips(d){clearChips();if(d.k==='rack'&&RACKPAIR){run.rack.forEach((it,i)=>{const m=i!==d.i&&rackMerge(d.i,i);if(!m)return;chipAt(i,m.verb==='Pair'?'pr':'lv',m.verb==='Pair'?'+':'↑L'+m.to);});return;}
+function holdChips(d){clearChips();if(d.k==='rack'&&RACKPAIR){run.rack.forEach((it,i)=>{const m=i!==d.i&&rackMerge(d.i,i);if(!m)return;chipAt(i,m.verb==='Pair'?'pr':'lv',WORDCHIPS()?(m.verb==='Pair'?'Pair':'Level up L'+m.to):m.verb==='Pair'?'+':'↑L'+m.to);});return;}
   if(d.k!=='pin')return;const o=run.pinOffers[d.i];if(!o)return;
   run.rack.forEach((it,i)=>{const v=pairVerdict(o.t,it);let c,tx;
     if(v.gold){c='lv';tx='↑L'+Math.min(3,lvOf(it,o.t)+(o.lv||1));}else if(v.teal){c='pr';tx='+';}else if(v.verb==='Replace pair'){c='rp';tx='⇄';}else return;
+    if(WORDCHIPS())tx=CHIPV[c]+(c==='lv'?' L'+Math.min(3,lvOf(it,o.t)+(o.lv||1)):'');   // the pick-and-place lab: words, not signs (11 to 12 December rounds: nobody read + and ⇄)
     const el=rackEl(i);if(!el)return;const ch=document.createElement('i');ch.className='hchip '+c;ch.dataset.i=i;ch.textContent=tx;ch.setAttribute('aria-hidden','true');
     ch.style.left=Math.round(parseFloat(el.style.left)+parseFloat(el.style.width)/2)+'px';ch.style.top=Math.round(parseFloat(el.style.top)+2)+'px';el.parentNode.appendChild(ch);});}
 function chipAt(i,c,tx){const el=rackEl(i);if(!el)return;const ch=document.createElement('i');ch.className='hchip '+c;ch.dataset.i=i;ch.textContent=tx;ch.setAttribute('aria-hidden','true');
@@ -5476,7 +5478,7 @@ function chipAt(i,c,tx){const el=rackEl(i);if(!el)return;const ch=document.creat
 function clearChips(){SH.querySelectorAll('.hchip').forEach(e=>e.remove());}
 function chipOn(i){SH.querySelectorAll('.hchip').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
   // the first time the held pin is over each kind of badge, that badge says what it means (Dana: a word on another pin's badge read as pointing there)
-  const e=SH.querySelector(`.hchip[data-i="${i}"]:not(.tipg)`),c=e&&['lv','pr','rp'].find(k=>e.classList.contains(k));if(c&&!e.classList.contains('said')&&!tipSeen('chipw:'+c)){e.textContent+=' '+CHIPW[c];e.classList.add('said');tipMark('chipw:'+c);}}
+  const e=!WORDCHIPS()&&SH.querySelector(`.hchip[data-i="${i}"]:not(.tipg)`),c=e&&['lv','pr','rp'].find(k=>e.classList.contains(k));if(c&&!e.classList.contains('said')&&!tipSeen('chipw:'+c)){e.textContent+=' '+CHIPW[c];e.classList.add('said');tipMark('chipw:'+c);}}
 let PVC=false;
 function pvOff(){if(PVC){PVC=false;CARD.hidden=true;CARDK=null;}}
 function pvCard(d,t){pvOff();if(d.k==='rack'&&t&&t.kind==='spot'&&t.merge){const A=run.rack[d.i],B=run.rack[t.i],m=rackMerge(d.i,t.i);if(!m)return;let h;
@@ -5531,7 +5533,7 @@ function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
   if(!t.bad&&t.c>0&&run.cash<t.c)t.bad='cash';
   t.label=t.full?'No room':t.bad==='top'?'Already top level':t.bad==='xp'?'These two don’t pair':t.price==null?t.verb:t.verb+' · '+t.price;return t;}
 function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performance.now();d.px=e.clientX-OX;d.py=e.clientY-OY;
-  if(!d.on){if(Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;if(typeof guideLift==='function'&&!guideLift(d.k,d.i)){if(!d.nudged){d.nudged=1;guideNudge();}return;}lift();}   // the guide's shop steps: only the lit piece lifts; the others can still be tapped and read
+  if(!d.on){if(Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;if(DROPMODE==='picktap')return;if(TAPS2&&TAPM())tapClear();if(typeof guideLift==='function'&&!guideLift(d.k,d.i)){if(!d.nudged){d.nudged=1;guideNudge();}return;}lift();}   // the guide's shop steps: only the lit piece lifts; the others can still be tapped and read
   else if(d.lifted){const f=follow(d.px,d.py);put(f.x,f.y);}
   const s=pickSpot();if((s||null)!==(d.tgt?d.tgt.s:null)){d.tgt=judge(s);d.changes++;preview(d.tgt);}
   if(HELD)HELD.classList.toggle('snapdim',(DROPMODE==='snap'||DROPMODE==='snapf')&&!!d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad);
@@ -5562,24 +5564,45 @@ function swapStep(sw,go){clearTimeout(sw.tm);const dx=sw.to.x-sw.from.x,dy=sw.to
 // cover should stay open as long as the item in the case is selected"); shut again once it is back in the case and its card is closed
 function glass(on){const g0=SH.querySelector('#gGlass');if(!g0)return;clearTimeout(glass.tm);if(on)g0.classList.add('open');else glass.tm=setTimeout(()=>{const g1=SH.querySelector('#gGlass');if(g1&&!(D&&D.k==='gear')&&!(CARDK&&CARDK.k==='gear'))g1.classList.remove('open');},320);}
 function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList.remove('press');if(d.k==='gear')glass(false);
-  if(!d.on){if(DROPMODE==='tap'&&tapTap(d))return;if(d.k!=='ring')showCard(d);else ringRead(d);return;}
+  if(!d.on){if(TAPM()&&tapTap(d))return;if(d.k!=='ring')showCard(d);else ringRead(d);return;}
   const tEnd=performance.now();
   if(e.type==='pointercancel'){back(d,tEnd,true);return;}
   if(d.tgt&&!d.tgt.bad)drop(d,tEnd);else back(d,tEnd,false);}
-// Drop lab 2, tap: a tap on a shop pin picks it (lit, its card up, chips on your pins); a tap on one of yours shows what it would do there (the new pin
-// stands ghosted in the spot, the top bar says the verb); a second tap on that pin places it. A tap anywhere else in the shop lets it go.
+// Drop lab 2, tap (12 December), widened for the pick-and-place lab (14 December, 21:43): a tap on a piece picks it (lit, its card up, on your pins the
+// words for what it would do there); a tap on one of your pins shows what it would do there (the result in the spot, the top bar says the verb, the
+// card shows the result); a second tap on that pin does it. Gear and a ball: the first tap picks it and shows the buy, a second tap on it buys.
+// A tap on the picked piece, or anywhere in the shop that isn't a piece, puts it down.
 let TAPS2=null;
-function tapClear(){if(!TAPS2)return;const el=SH.querySelector(`.pc[data-k="pin"][data-i="${TAPS2.i}"]`);if(el)el.classList.remove('tapsel');clearChips();if(PV.fade)PV.fade.style.opacity='';PVG.style.display='none';PV={};OV.t=null;TAPS2=null;if(L)drawOv();readout(null);}
+function tapClear(){if(!TAPS2)return;if(TAPS2.el)TAPS2.el.classList.remove('tapsel');clearChips();tapPvOff();pvOff();OV.t=null;OV.noPips=[];TAPS2=null;if(L)drawOv();readout(null);}
+function tapPvOff(){if(PV.fade)PV.fade.style.opacity='';if(PV.swap)swapStep(PV.swap,false);if(PV.fit)PV.fit.el.src=PV.fit.src;PVG.style.display='none';PVTOP.style.display='none';PV={};}
+function judgeFor(sel,at){const was=D;D=Object.assign({noPips:[],hot:'base'},sel);cacheSpots();const sp=at==='slot'?SP.find(x=>x.kind==='slot'):SP.find(x=>x.kind==='spot'&&x.i===at);const t=sp?judge(sp):null;D=was;return t;}
+function tapDeny(t){if(t&&t.bad==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);}}
+function tapShow(sel,t){tapPvOff();const dd=Object.assign({noPips:[]},sel);if(!t){readout(null,'');return;}
+  if(t.kind==='spot'&&!t.bad){const el=rackEl(t.i),sp=L.spots[t.i];
+    if(sel.k==='pin'&&!t.gold||sel.k==='rack'&&t.teal){el.style.opacity='0';PV.fade=el;PVG.src=counterPin(sel.k==='rack'?run.rack[t.i].t+'+'+run.rack[sel.i].t:t.into,[]);PVG.style.transform=`translate(${sp.x-PW/2}px,${sp.y-PHT}px)`;PVG.style.zIndex=15-sp.row;PVG.style.display='block';}
+    if(sel.k==='pow'){const it=run.rack[t.i],im=el.querySelector('img'),src=counterPin(it.t,pwOf(it).concat(run.powOffers[sel.i].t));PV.fit={el:im,src:im.src};im.src=src;}
+    if(sel.k==='rack'&&!t.teal&&!t.gold){PV.swap={el,from:L.spots[t.i],to:L.spots[sel.i]};swapStep(PV.swap,true);}}
+  if(t.kind==='slot'&&!t.bad){const o=ownEl(t.slot);if(o){o.style.opacity='.5';PV.fade=o;}}
+  chipOn(t.kind==='spot'?t.i:-1);OV.t=t;OV.noPips=[];drawOv();pvCard(dd,t);readout(t,heldName(dd));tapAgain(t);tapDeny(t);}
+// under the verb, while a tap would do it: "Tap again"
+function tapAgain(t){const ok=t&&!t.bad;let e=$('tapAgain');if(!e){e=document.createElement('small');e.id='tapAgain';LBL.appendChild(e);}e.textContent=ok?'tap again':'';e.hidden=!ok;}
+function tapDo(sel,t){const dd=Object.assign({noPips:[]},sel),o=offerOf(dd),dupe=o&&(dd.k==='pin'||dd.k==='pow')&&dupeOf(o)?o:null,why=commit(dd,t);
+  if(why){readout(t,heldName(dd));tapDeny(t);return;}window.PPLOG&&PPLOG('tap',dd.k,t.verb);sndDrop(dd,t,dd.k==='pin'&&t.kind==='spot'&&!!t.gold);DUPE=dupe;$('shopUndo').disabled=false;TAPS2.el=null;tapClear();tapAgain(null);hideCard();render();
+  OV.t=Object.assign({},t,{done:true});drawOv();setTimeout(()=>{OV.t=null;if(L)drawOv();},200);tipsShop();}
 function tapTap(d){
-  if(d.k==='pin'){const o=run.pinOffers[d.i];if(!o||o.bought)return false;tapClear();TAPS2={i:d.i,at:null};d.el.classList.add('tapsel');holdChips({k:'pin',i:d.i});showCard(d);readout(null,'Tap one of your pins');return true;}
-  if(d.k==='rack'&&TAPS2){const dd={k:'pin',i:TAPS2.i,noPips:[]};const was=D;D=dd;cacheSpots();const s=SP.find(x=>x.kind==='spot'&&x.i===d.i),t=judge(s);D=was;
-    if(!t){return true;}
-    if(TAPS2.at===d.i&&!t.bad){const why=commit(dd,t);if(why){readout(t,heldName(dd));return true;}sndDrop(dd,t,!!t.gold);$('shopUndo').disabled=false;tapClear();hideCard();render();
-      OV.t=Object.assign({},t,{done:true});drawOv();setTimeout(()=>{OV.t=null;if(L)drawOv();},200);tipsShop();return true;}
-    TAPS2.at=d.i;if(PV.fade)PV.fade.style.opacity='';PVG.style.display='none';PV={};
-    if(!t.bad&&!t.gold){const el=rackEl(d.i),sp=L.spots[d.i];el.style.opacity='0';PV.fade=el;PVG.src=counterPin(t.into,[]);PVG.style.transform=`translate(${sp.x-PW/2}px,${sp.y-PHT}px)`;PVG.style.zIndex=15-sp.row;PVG.style.display='block';}
-    chipOn(d.i);OV.t=t;OV.noPips=[];drawOv();readout(t,heldName(dd));return true;}
-  if(TAPS2){tapClear();}return false;}
+  if(d.k==='ring')return false;const S=TAPS2;tapAgain(null);
+  if(S&&S.sel.k===d.k&&S.sel.i===d.i){   // the picked piece again: a gear or ball buys; anything else is put down
+    if((d.k==='gear'||d.k==='ball')&&S.at==='slot'){const t=judgeFor(S.sel,'slot');if(t&&!t.bad){tapDo(S.sel,t);return true;}tapShow(S.sel,t);return true;}
+    tapClear();hideCard();return true;}
+  if(S&&d.k==='rack'&&['pin','pow','rack'].includes(S.sel.k)){const t=judgeFor(S.sel,d.i);if(!t)return true;
+    if(S.at===d.i&&!t.bad){tapDo(S.sel,t);return true;}S.at=d.i;tapShow(S.sel,t);return true;}
+  if(!['pin','pow','rack','gear','ball'].includes(d.k))return false;
+  const o=d.k==='rack'?null:offerOf(d);if(d.k!=='rack'&&(!o||o.bought))return false;
+  tapClear();const sel={k:d.k,i:d.i};TAPS2={sel,el:d.el,at:null};d.el.classList.add('tapsel');showCard(d);
+  if(d.k==='pin'||d.k==='rack')holdChips(Object.assign({noPips:[]},sel));
+  if(d.k==='gear'||d.k==='ball'){TAPS2.at='slot';tapShow(sel,judgeFor(sel,'slot'));showCard(d);}
+  else readout(null,d.k==='rack'?'Tap where it goes':'Tap one of your pins');
+  return true;}
 function tween(d,x1,y1,ms,done){const x0=d.hx,y0=d.hy,t0=performance.now();let fin=false;
   const end=()=>{if(fin)return;fin=true;ANIM=null;done();};
   if(still||ms<=0){D=d;put(x1,y1);D=null;end();return;}
@@ -5589,7 +5612,7 @@ function tween(d,x1,y1,ms,done){const x0=d.hx,y0=d.hy,t0=performance.now();let f
 function clearHeld(){if(HELD)HELD.remove();if(HSH)HSH.remove();HELD=null;HSH=null;PVTOP.style.display='none';OV.noPips=[];}
 // a valid drop: it buys at once (the shop's verbs); the piece settles onto its place in 80-100 ms, then IS the rack sprite
 function drop(d,tEnd){const sndUp=d.k==='pin'&&!!d.tgt&&d.tgt.kind==='spot'&&!!d.tgt.gold,t=d.tgt,o=offerOf(d),dupe=o&&(d.k==='pin'||d.k==='pow')&&dupeOf(o)?o:null,why=commit(d,t);
-  if(why){back(d,tEnd,false);return;}sndDrop(d,t,sndUp);
+  if(why){back(d,tEnd,false);return;}window.PPLOG&&PPLOG('drag',d.k,t.verb);sndDrop(d,t,sndUp);
   DUPE=dupe;$('shopUndo').disabled=false;T.kind='settle';T.start=tEnd;T.end=0;
   let x1,y1;
   if(t.kind==='spot'){const s=L.spots[t.i];if(d.k==='pin'||d.k==='rack'){x1=s.x-PW/2;y1=s.y-PHT;}else{x1=Math.round(s.x-d.w/2);y1=Math.round(s.y-48-d.h/2);}}
@@ -5602,7 +5625,7 @@ function drop(d,tEnd){const sndUp=d.k==='pin'&&!!d.tgt&&d.tgt.kind==='spot'&&!!d
     setTimeout(()=>{OV.t=null;if(L)drawOv();},200);
     readout(null);tipsShop();});}
 // back home: no target, one that can't take it, too little cash, or a cancelled touch
-function back(d,tEnd,cancel){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;NOTE.back++;
+function back(d,tEnd,cancel){const t=d.tgt;T.kind='return';T.start=tEnd;T.end=0;NOTE.back++;window.PPLOG&&PPLOG('miss',d.k,t?t.label||t.bad:'nothing under it');
   const dist=Math.hypot(d.rx-d.hx,d.ry-d.hy),ms=Math.max(120,Math.min(196,100+.3*dist));
   if(PV.swap)swapStep(PV.swap,false);
   tween(d,d.rx,d.ry,ms,()=>{clearHeld();pvOff();clearChips();if(PV.fade)PV.fade.style.opacity='';if(PV.fit)PV.fit.el.src=PV.fit.src;PVG.style.display='none';holdOff();PV={};
@@ -5627,7 +5650,7 @@ function showCard(d,quiet){let h='';const it=d.k==='rack'?run.rack[d.i]:null;
   else if(d.k==='pow'){const o=run.powOffers[d.i],k=o.t;tipMark('pw:'+k);
     h=`<span class="well">${imgH(ringArt(k,24),24,20,2)}</span><div style="flex:1"><h3>${POWERS[k].name}<small>$${o.cost}</small></h3><p>${rich(POWERS[k].text(1))} <small class="ag">${POWERS[k].more||''}</small></p>${dupeNote(o,true)?`<p class="up">${dupeNote(o,true)}</p>`:''}</div>`;}
   else if(d.k==='ball'){const o=run.ballOffers[d.i];h=`${imgH(counterBall(o.t),21,21,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(offerText(o))}</p>${run.hook&&run.hook!==o.t?`<p class="up">Replaces ${ballOf(run.hook).name} <b>+$${ballBack(run.hook)}</b></p>`:''}</div>`;}
-  else if(d.k==='gear'){const o=offerOf(d),rp=gearRepl(o.t);h=`${imgH(gearFine(o.t),26,26,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(GEAR[o.t].text)}</p>${rp?`<p class="up">Replaces ${GEAR[rp].name}</p>`:''}${!o.bought&&!gearOwned().length?'<p class="up">Drag it down by your pins to buy it.</p>':''}</div>`;   /* 12 December (Walt): how gear is bought, until you own some */}
+  else if(d.k==='gear'){const o=offerOf(d),rp=gearRepl(o.t);h=`${imgH(gearFine(o.t),26,26,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(GEAR[o.t].text)}</p>${rp?`<p class="up">Replaces ${GEAR[rp].name}</p>`:''}${!o.bought&&!gearOwned().length?(TAPM()?'<p class="up">Tap it again to buy it.</p>':'<p class="up">Drag it down by your pins to buy it.</p>'):''}</div>`;   /* 12 December (Walt): how gear is bought, until you own some */}
   else if(d.k==='boss'){const gi=d.i*3+2;bsel=d.i+1;h=bossInfo(run.bosses[d.i],gi);header();}
   else if(d.k==='cond'){const ck=condFor(n1());if(!ck)return;h=condInfo(ck);}
   CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};glass(d.k==='gear');cardSpot(d.k);
@@ -5677,10 +5700,10 @@ function chipNew(){for(const c of ['lv','pr','rp']){const es=SH.querySelectorAll
 // ---------- wiring ----------
 const above=()=>['log','rackSheet','labSheet','lenSheet','elsewhere'].some(id=>$(id)&&!$(id).hidden);
 document.addEventListener('pointerdown',e=>{if(SH.hidden||above())return;const el=e.target.closest('.pc');
-  if(!el||!SH.contains(el)){if(!CARD.hidden&&!e.target.closest('#shopInfo')&&!e.target.closest('#shopResult button'))hideCard();return;}down(e);});
+  if(!el||!SH.contains(el)){if(!CARD.hidden&&!e.target.closest('#shopInfo')&&!e.target.closest('#shopResult button'))hideCard();if(TAPS2&&!e.target.closest('#shopInfo')&&!e.target.closest('button'))tapClear();return;}down(e);});
 addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
 SH.addEventListener('contextmenu',e=>e.preventDefault());
-$('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;SND.undo();DUPE=null;hideCard();render();tipsShop();});
+$('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;window.PPLOG&&PPLOG('undo','shop','');SND.undo();DUPE=null;hideCard();render();tipsShop();});
 $('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();const why=shopReroll();if(why==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;SND.reroll();hideCard();DUPE=null;render(true);tipsShop();});
 $('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
   if(OPT.layout)run.seen.push('chose rack: '+LAYOUTS[run.nextLayout].name);if(!run.bought)run.seen.push('bought nothing');
@@ -5700,7 +5723,7 @@ function show(){const was=SH.hidden;SH.hidden=false;document.body.classList.add(
 if(SFQ)window.__sf={get S(){return{cash:run.cash,rerolls:run.rerolls,moves:run.moves||0,ball:run.hook||null,gear:gearOwned().join(',')||null,
     rack:run.rack.map(it=>({t:it.t,pw:pwOf(it).slice(),lv:LVL(it)})),pins:(run.pinOffers||[]).map(o=>({t:o.t,sold:!!o.bought})),pows:(run.powOffers||[]).map(o=>({t:o.t,sold:!!o.bought})),
     balls:(run.ballOffers||[]).map(o=>({t:o.t,sold:!!o.bought})),gearO:run.gearOffer?{t:run.gearOffer.t,sold:!!run.gearOffer.bought}:null};},
-  render:()=>render(),tapClear:()=>tapClear(),tapSel:()=>TAPS2&&{i:TAPS2.i,at:TAPS2.at},held:()=>HELD,spots:()=>SP,target:()=>D&&D.tgt?{kind:D.tgt.kind,i:D.tgt.i,slot:D.tgt.slot,label:D.tgt.label,bad:D.tgt.bad||null,el:LBL}:null,t:T,get L(){return L},lift:LIFT,pm:PM,label:LBL,U,GRID:2,
+  render:()=>render(),tapClear:()=>tapClear(),tapSel:()=>TAPS2&&{k:TAPS2.sel.k,i:TAPS2.sel.i,at:TAPS2.at},held:()=>HELD,spots:()=>SP,target:()=>D&&D.tgt?{kind:D.tgt.kind,i:D.tgt.i,slot:D.tgt.slot,label:D.tgt.label,bad:D.tgt.bad||null,el:LBL}:null,t:T,get L(){return L},lift:LIFT,pm:PM,label:LBL,U,GRID:2,
   hold:()=>HOLD?{k:HOLD.k,lv:HOLD.lv.slice(),ok:HOLD.ok.slice(),top:HOLD.top.slice()}:null,ghost:()=>PVG.style.display==='block'?{src:PVG.src,tf:PVG.style.transform}:null,
   ART:{pin:new Proxy({},{get:(o,key)=>{if(typeof key!=='string'||!key.includes('|'))return undefined;const [t,p]=key.split('|');return PINS[t]?[counterPin(t,p?p.split(','):[])]:undefined;}}),
     metaAll:()=>{const m={};for(const k in PINS)m['pin:'+k]={cost:PINS[k].cost,name:PINS[k].name};for(const k in POWERS)m['pw:'+k]={cost:POWERS[k].cost,name:POWERS[k].name};
@@ -7195,7 +7218,8 @@ function draw(){
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;
   const hg=hallStep(o);
   if(fx)drawFx(cm);else c.drawImage(hallBg(o,cm,hg).cv,0,0);
-  if(lane){const D=lookOf(o)||o,L=D.dispL,R=D.dispR,s=liveTot()+'/'+run.target;
+  // 14 December, 21:50 (Josh): the ball and score boards on the back wall are off: "it's duplicated above" (the top bar has both)
+  if(lane&&WALLBOARDS){const D=lookOf(o)||o,L=D.dispL,R=D.dispR,s=liveTot()+'/'+run.target;
     px(c,L[0],L[1],L[2],L[3],L[4]);{const el=endLeft(),fl=el===1&&Math.floor(performance.now()/450)%2===0;px(c,L[0],L[1],L[2],L[3],fl?'#c8281c':L[4]);txt(c,String(Math.min(ballsLeftMax(),g.frame+1)),L[0]+Math.floor((L[2]-7)/2),L[1]+Math.floor((L[3]-5)/2),el===1?(fl?'#fff3e8':'#ff5a40'):el===2?'#ff8a3a':el===3?'#ffc04a':L[5]);}
     px(c,R[0],R[1],R[2],R[3],R[4]);txt(c,s,R[0]+Math.floor((R[2]-(s.length*4-1))/2),R[1]+Math.floor((R[3]-5)/2),R[5]);}
   if(!fx)hallLive(o,cm,hg,(lastT-HALL.t0)/1000);
@@ -7423,6 +7447,7 @@ function tipTick(dt){if(!TIP)return;if(g.mode==='roll'||g.mode==='settle'){tipEn
 function tipTxt(s,X,Y,col,edge,m){m=m||1;const w=s.length*4*m-m,x=Math.round(X-w/2);for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1]])txt(c,s,x+dx,Math.round(Y)+dy,edge,m);txt(c,s,x,Math.round(Y),col,m);}
 const ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 // where a cost flies to: the score panel on the back wall (the top view has none: the top right corner)
+const WALLBOARDS=false;
 function scoreSpot(o,cm){const R=(lookOf(o)||o).dispR;return cm.id==='lane'&&R?{X:R[0]+R[2]/2,Y:R[1]+R[3]/2}:{X:LW-24,Y:10};}
 
 // --- moments after a ball: the first strike, the first advance, the first break-through, each piece's first effect ---
@@ -8296,7 +8321,8 @@ window.PVART={PLG,PLB,plCanvas};})();
 const HIT=new Set(['crown','king','twin','echo','encore','ringer','veteran','burner','target','landslide','forfeit','doubles','respot','legacy','messenger','rake','rookie','shield','bomb','kick','pull','toll']);
 const LEAVE=new Set(['sleeper','runaway','tall','pennant','fuse','breakaway','prize','channel','dwood','foul','openf','lantern','mirror']);
 const MK={hit:'#ff8a3d',leave:'#5cc8ff'};
-function markOf(it){if(!it)return null;const ts=[it.t,it.t2].filter(Boolean);if(ts.some(t=>HIT.has(t)))return 'hit';if(ts.some(t=>LEAVE.has(t)))return 'leave';return null;}
+function markOf(it){return null;   // 14 December, 21:44 (Josh): "let’s lose the outlines on the pins (orange and blue) they are just visual clutter"; the classing below is kept
+  if(!it)return null;const ts=[it.t,it.t2].filter(Boolean);if(ts.some(t=>HIT.has(t)))return 'hit';if(ts.some(t=>LEAVE.has(t)))return 'leave';return null;}
 window.READ={markOf,HIT,LEAVE,MK,hd:false,drawn:0};
 
 // 1. the card in a fixed place, its border in the pin's mark
