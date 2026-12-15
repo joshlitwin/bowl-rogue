@@ -56,7 +56,8 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## 13 December, late night: preview of the next main game
 - Josh, 22:29 asked whether both belong in the main game; advised a preview first (the pins were judged only from enlarged stills, the zoom round 3 not yet tried). 22:34: "Yes and place it at the top of the labs page". `labs/preview/` = Grown pins + pins from their icons + lane zoom round 3, keys `advten-preview-…`, top of the labs page under "Try before it ships". Both checks pass on it. When he says ship it: apply the same two builds to `labs/grown-pins/index.html` itself (keys stay `advten-grown-…`, so his run carries over), run the game's tests, and take the preview off the labs page.
 
-## 14 December: boss intros, round 2 (waiting on Josh's picks)
+## 14 December: boss intros, round 2 (picked: all 16)
+- Josh: Pickpocket new Take A, Low ceiling new Take C (his log came from the cached round 1 page; he chose from a side-by-side). All 16 picks in `assets/pixellab/boss-intros/picks.json`. The mock's link is off the labs page; it stays at its URL. All five PixelLab stages now have picks; nothing is in the game until Josh asks.
 - Josh's log: picks for 14 bosses (decisions, look-and-art; Mop bucket "Wringer A" also settles the Mop bucket crest), Pickpocket and Low ceiling Redo, and lose the picture under the mascot. Redone (raccoon with no clothes, bat in its own purple), 20 generations, 1,170 left. `labs/boss-intro-mock/` now shows each pick alone on the card (Picked) and three takes for each redo; the card's picture is no longer drawn under a take. Checked at both sizes, no errors; real touch not tested.
 
 ## 14 December: boss intros, round 1 (picked: 14, two Redo)
