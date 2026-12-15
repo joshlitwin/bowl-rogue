@@ -23,3 +23,6 @@ Josh's log: a pick for 14 bosses (in decisions, look-and-art), Pickpocket and Lo
 - Pickpocket (`pick2-*`): round 1 put the raccoon in jackets and turned it; the redo asks for just the animal, snarling, as the 32 px one is.
 - Low ceiling (`ceil2-*`): round 1 came out red-brown; the redo asks for the reference's dusky purple and copies only the outline from the bell, so the colour comes from the mascot. It is purple now.
 The page no longer draws the card's picture under a take: the mascot stands alone on the card's dark box with a faint warm glow. Today still shows the card as the game draws it. 2 calls, 20 generations; 1,170 left.
+
+## Picked (14 December)
+Every boss has a pick: `picks.json` maps each boss key to its 64 px frame in `reduced/` (Pickpocket `pick2-1`, Low ceiling `ceil2-12` from round 2). Nothing is in the game.
