@@ -182,7 +182,7 @@ chip.addEventListener('click',e=>{e.stopPropagation();if(SMOOTH)return;MODE=LOOK
     else if(MODE==='pixel'){on=true;hd=true;drawPix();}
     else if(MODE==='sharp'){on=true;const v=ZOOM.view(),z=ZOOM.target();op=z&&LW>z.w?Math.max(0,Math.min(1,(LW-v.w)/(LW-z.w))):1;hd=ZOOM.settled;drawSharp();}
     else if(MODE==='soft'){on=true;hd=false;READ.tags=true;drawSoft();}}
-  READ.tagsOff=Zon&&MODE==='soft';hz.hidden=!on;hz.style.opacity=on?op:'';READ.hd=hd;chip.hidden=!(Zon&&ZOOM.settled);}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
+  READ.tagsOff=Zon&&MODE==='soft';hz.hidden=!on;hz.style.opacity=on?op:'';READ.hd=hd;chip.hidden=!(Zon&&ZOOM.settled)||!!window.NO_LOOK_CHIP;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
 // a tap on a pin in the view: its card wears the pin's mark too
 zv.addEventListener('pointerup',e=>{const cx=e.clientX,cy=e.clientY;setTimeout(()=>{const inf=zv.querySelector('.zinfo');if(!inf||inf.hidden||!ZOOM.on)return;
   const r=zc.getBoundingClientRect(),v=ZOOM.view(),pin=pinAt({x:v.x+(cx-r.left)/r.width*v.w,y:v.y+(cy-r.top)/r.height*v.h}),m=pin&&markOf(pin.item);inf.style.borderColor=m?MK[m]:'';},0);});
