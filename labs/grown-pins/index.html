@@ -1708,7 +1708,7 @@ const ptOf=p=>ptItem(p.item);
 const LVQ_=()=>true;   // Pair lab: levels in build attempts too   // 8 December: on in the walkthrough too (a same-kind pin dropped there was a full-price swap for the same pin)
 const PINSQ=true;   // Pair lab: a Pin families run (its own save, no records, the whole shop, no length question)   // the Pin families lab: its own save, no records, the whole shop
 // the longer run (2 December, Pin families lab only): ?pins=new&len=6 or &len=8 plays six or eight levels (bosses) instead of four
-const LENQ=(()=>{try{const n=+new URLSearchParams(location.search).get('len');return n===6||n===8?n:4;}catch(e){return 4;}})();
+const LENQ=(()=>{try{const n=+new URLSearchParams(location.search).get('len');return n===4||n===8?n:6;}catch(e){return 6;}})();   // six unless ?len= says otherwise (14 December, 21:47: Josh saw four again; six has been the default since 6 December)
 const MEMO=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('memo');if(v===null)v=LSX.getItem('advten-memo');}catch(e){}return new Set(String(v||'').split(',').filter(k=>['hold','start','always','back'].includes(k)));})();
 let TAGT=0,TAGP=false,THOLD=false;
 const ANCHORQ=(()=>{try{const a=new URLSearchParams(location.search).get('anchor');return['slip','slow','limit'].includes(a)?a:null;}catch(e){return null;}})();
@@ -3356,7 +3356,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   if(cleared&&!strike)run.rack.forEach(it=>{if(isT(it,'sweep')){m+=it.lv;notes.push('Sweeper +'+it.lv);}});
   if(strike)run.rack.forEach(it=>{if(isT(it,'crown')){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
-function newRun(n){const L=setRunLen(PINSQ||TUT||typeof KIT!=='undefined'&&KIT?LENQ:n||LENQ);if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+function newRun(n){const L=setRunLen(PINSQ||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,n:runNo,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
 function tgtOf(i){return TARGETS[i];}
 function startGame(){run.target=tgtOf(run.game);if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
@@ -7218,7 +7218,8 @@ function draw(){
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;
   const hg=hallStep(o);
   if(fx)drawFx(cm);else c.drawImage(hallBg(o,cm,hg).cv,0,0);
-  if(lane){const D=lookOf(o)||o,L=D.dispL,R=D.dispR,s=liveTot()+'/'+run.target;
+  // 14 December, 21:50 (Josh): the ball and score boards on the back wall are off: "it's duplicated above" (the top bar has both)
+  if(lane&&WALLBOARDS){const D=lookOf(o)||o,L=D.dispL,R=D.dispR,s=liveTot()+'/'+run.target;
     px(c,L[0],L[1],L[2],L[3],L[4]);{const el=endLeft(),fl=el===1&&Math.floor(performance.now()/450)%2===0;px(c,L[0],L[1],L[2],L[3],fl?'#c8281c':L[4]);txt(c,String(Math.min(ballsLeftMax(),g.frame+1)),L[0]+Math.floor((L[2]-7)/2),L[1]+Math.floor((L[3]-5)/2),el===1?(fl?'#fff3e8':'#ff5a40'):el===2?'#ff8a3a':el===3?'#ffc04a':L[5]);}
     px(c,R[0],R[1],R[2],R[3],R[4]);txt(c,s,R[0]+Math.floor((R[2]-(s.length*4-1))/2),R[1]+Math.floor((R[3]-5)/2),R[5]);}
   if(!fx)hallLive(o,cm,hg,(lastT-HALL.t0)/1000);
@@ -7446,6 +7447,7 @@ function tipTick(dt){if(!TIP)return;if(g.mode==='roll'||g.mode==='settle'){tipEn
 function tipTxt(s,X,Y,col,edge,m){m=m||1;const w=s.length*4*m-m,x=Math.round(X-w/2);for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1]])txt(c,s,x+dx,Math.round(Y)+dy,edge,m);txt(c,s,x,Math.round(Y),col,m);}
 const ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 // where a cost flies to: the score panel on the back wall (the top view has none: the top right corner)
+const WALLBOARDS=false;
 function scoreSpot(o,cm){const R=(lookOf(o)||o).dispR;return cm.id==='lane'&&R?{X:R[0]+R[2]/2,Y:R[1]+R[3]/2}:{X:LW-24,Y:10};}
 
 // --- moments after a ball: the first strike, the first advance, the first break-through, each piece's first effect ---
