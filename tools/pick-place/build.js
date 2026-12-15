@@ -6,6 +6,7 @@ let s=fs.readFileSync(path.join(root,'labs/grown-pins/index.html'),'utf8');
 const n=s.split('advten-grown-').length-1;s=s.split('advten-grown-').join('advten-pp-');
 s=s.replace(/<title>[^<]*<\/title>/,'<title>Pick and place: Temperance Lanes</title>');
 const a="return DROPMODES.includes(v)?v:'snap';})();";if(!s.includes(a))throw new Error('drop mode default not found');s=s.replace(a,"return DROPMODES.includes(v)?v:'pick';})();");
+const g="function guideLoad(){if(GQ==='off'||";if(!s.includes(g))throw new Error('guideLoad not found');s=s.replace(g,"function guideLoad(){if(true||GQ==='off'||");   // no guided first run in the lab: it opens in the shop
 const i=s.lastIndexOf('</body>');s=s.slice(0,i)+'<script>\n'+fs.readFileSync(path.join(__dirname,'lab.js'),'utf8')+'\n</script>\n'+s.slice(i);
 fs.mkdirSync(path.join(root,'labs/pick-place'),{recursive:true});fs.writeFileSync(path.join(root,'labs/pick-place/index.html'),s);
 console.log('wrote labs/pick-place/index.html,',Math.round(s.length/1024),'KB;',n,'keys moved to advten-pp-');

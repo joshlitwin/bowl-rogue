@@ -7997,7 +7997,7 @@ for(const k in GUIDEW)GUIDEW[k]=GUIDEW[k].replace(/(ball|frame) (?=[\dN])/g,'$1Â
 const gDone=id=>!!GD&&GD.done.includes(id)||!!GD&&GD.done.includes(id+':late');
 function guideOn(){return!!GD&&!GD.over;}
 function guideSave(){if(!GD)return;try{LSX.setItem(GUIDE_KEY,JSON.stringify({done:GD.done,over:GD.over,pin:GPIN}));}catch(e){}}
-function guideLoad(){if(GQ==='off'||KIT||(TIPS.off&&GQ!=='on'))return;let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(GUIDE_KEY)||'null');}catch(e){}
+function guideLoad(){if(true||GQ==='off'||KIT||(TIPS.off&&GQ!=='on'))return;let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(GUIDE_KEY)||'null');}catch(e){}
   if(!d){let fresh=GQ==='on'||TUT;try{fresh=fresh||TQ.get('tips')===null&&!LSX.getItem('advten-progress')&&!LSX.getItem(SAVE)&&!Object.keys(TIPS.seen).length;}catch(e){}if(!fresh)return;}
   GD={done:d&&Array.isArray(d.done)?d.done:[],over:!!(d&&d.over),cur:null,away:0,txt:''};if(d&&d.pin&&PINS[d.pin])gSetPin(d.pin);
   if(!CO)CO={over:true,i:0,log:[],placedId:null,handAt:null};   // the walkthrough's box placement (coachPlace) keeps its last spot and hand here; the walkthrough itself stays off
@@ -8637,15 +8637,23 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 // pieces (Tap or drag, Tap only, Drag as today) and the Results log (every buy, move, miss and Undo, with how it was done).
 (function(){
   const MODES=[['pick','Tap or drag'],['picktap','Tap only'],['snap','Drag (today)']];
+  // 15 December, 07:16 (Josh: "build the lab so that it starts me in the shop instead of making me play through the first round"): every time the
+  // page opens, a fresh run starts in the shop after game 1 (run.game is the game just played) with $20 and three special pins (a Bomb, a Slow + Tall pair, a Lantern), so there is
+  // something to pair, level up, replace and swap. The menu can start again in the shop or at the prize counter (after the first boss).
+  function scene(where){['intro','lenSheet','over','win','claw','shop','menuSheet','log','rackSheet'].forEach(id=>{const e=$(id);if(e)e.hidden=true;});
+    newRun(6);const A=where==='prize';run.game=A?2:0;run.cash=A?22:20;run.rack[2]=newItem('bomb');run.rack[5]=Object.assign(newItem('slow'),{t2:'tall',lv2:1});run.rack[7]=newItem('lantern');
+    rollOffers();composeOffers();if(A){run.claw={prizes:[{kind:'pin',t:'bomb',lv:1},{kind:'pin',t:'glass',lv:1},{kind:'pin',t:'echo',lv:1}],shook:false,took:null,placed:false,done:false};}
+    try{saveRun(A?'claw':'shop');}catch(e){}topBar();if(A)showClaw();else showShop();}
+  window.PPSCENE=scene;setTimeout(()=>{try{scene('shop');}catch(e){console.error(e);}},300);
   let LOG=[];try{LOG=JSON.parse(LSX.getItem('advten-pplog')||'[]')||[];}catch(e){LOG=[];}
   const save=()=>{try{LSX.setItem('advten-pplog',JSON.stringify(LOG.slice(-500)));}catch(e){}};
   window.PPLOG=(how,kind,verb)=>{LOG.push({how,kind,verb:verb||'',mode:DROPMODE,game:run?run.game+1:0,at:new Date().toISOString()});save();};
   const name=m=>(MODES.find(x=>x[0]===m)||[m,m])[1];
   const box=$('menuSheet').querySelector('.box'),row=document.createElement('div');row.className='zmodes ppmodes';
-  row.innerHTML='<div class="pphd">Moving pieces</div>'+MODES.map(([m,n])=>`<button type="button" data-m="${m}">${n}</button>`).join('')+'<button type="button" id="ppLogBtn">Moving log</button>';
+  row.innerHTML='<div class="pphd">Moving pieces</div>'+MODES.map(([m,n])=>`<button type="button" data-m="${m}">${n}</button>`).join('')+'<button type="button" data-s="shop">Start in the shop</button><button type="button" data-s="prize">Start at the prize counter</button><button type="button" id="ppLogBtn">Moving log</button>';
   box.insertBefore(row,box.querySelector('.row'));
   const paint=()=>row.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===DROPMODE));paint();
-  row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){setDropMode(b.dataset.m);try{LSX.setItem('advten-drop',b.dataset.m);}catch(x){}paint();if(!$('shop').hidden&&typeof COUNTER!=='undefined')COUNTER.render();return;}
+  row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s){$('menuSheet').hidden=true;scene(b.dataset.s);return;}if(b.dataset.m){setDropMode(b.dataset.m);try{LSX.setItem('advten-drop',b.dataset.m);}catch(x){}paint();if(!$('shop').hidden&&typeof COUNTER!=='undefined')COUNTER.render();return;}
     if(b.id==='ppLogBtn'){$('menuSheet').hidden=true;$('ppLogTx').textContent=text();sh.hidden=false;}});
   const sh=document.createElement('div');sh.className='sheet';sh.id='ppLog';sh.hidden=true;
   sh.innerHTML='<div class="box"><div class="shead"><h2>Moving log</h2></div><pre id="ppLogTx"></pre><div class="row"><button type="button" id="ppCopy">Copy</button><button class="main" type="button" id="ppDone">Done</button></div></div>';document.body.appendChild(sh);
