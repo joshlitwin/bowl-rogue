@@ -1525,7 +1525,7 @@ const LANEW=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('lan
 if(LANEW!==1){G.L=180-120*LANEW;G.R=180+120*LANEW;G.WL=G.L-22;G.WR=G.R+22;}
 // spots: headpin, left 3, right 3, left corner, right corner, then the two you can buy: back centre (between the corners), left flank (headpin row, in line with the left corner)
 // pins 1-10 as numbered in ten-pin: 1 headpin; 2,3; 4,5,6; 7,8,9,10. 12 in apart (69 units across), rows 10.4 in deep (60 units)
-const PS=69,PR=60,SPOTS=[[0,0],[-1,1],[1,1],[-2,2],[0,2],[2,2],[-3,3],[-1,3],[1,3],[3,3]].map(([c,r],i)=>({x:180+c*PS/2,y:230-r*PR,v:1}));   // every pin worth 1, as in real ten-pin; upgrades change that
+const PS=69,PR=60,SPOTS=[[0,0],[-1,1],[1,1],[-2,2],[0,2],[2,2],[-3,3],[-1,3],[1,3],[3,3]].map(([c,r],i)=>({x:180+c*PS/2*LANEW,y:230-r*PR,v:1}));   // every pin worth 1, as in real ten-pin; upgrades change that
 // a layout moves spots, never closer together than the standard rack (61 px, headpin to a 3-pin)
 // a layout moves the headpin only (the rack already spans the lane), never closer to its neighbours than the standard rack
 const LAYOUTS={
@@ -1534,7 +1534,7 @@ const LAYOUTS={
   headleft:{name:'Headpin left',move:i=>i===0?[-22,20]:[0,0]},
   headright:{name:'Headpin right',move:i=>i===0?[22,20]:[0,0]}
 };
-function layoutSpots(id,n){return SPOTS.slice(0,n).map((p,i)=>{const m=LAYOUTS[id].move(i);return{x:p.x+m[0],y:p.y+m[1],v:p.v};});}
+function layoutSpots(id,n){return SPOTS.slice(0,n).map((p,i)=>{const m=LAYOUTS[id].move(i);return{x:p.x+m[0]*LANEW,y:p.y+m[1],v:p.v};});}
 let RACK=layoutSpots('standard',10);
 // boss rules. posts stop the ball (pins bounce off them); bolted pins fall to the ball, but only to a very hard hit from another pin (boltK, against KNOCK for a plain pin); a start side limits where the ball can start
 // bosses: each one works against one way of playing. Ripen killers: Short line, Sweep bar. Strike killers: Bolted rack, Rising tentacle
@@ -1746,12 +1746,12 @@ const startV=item=>{const n=famP(item).head||0;let v=n?2+2*n:1;   // Grown pins:
 function famP(item){const o={};for(const r of rulesOf(item))if(PWK.has(r.k))o[r.k]=r.lv;return o;}   // (until 4 December a Mirror also had the 1 pin's powers; it now matches a neighbour's value in advance())
 const FAMNEAR=75;   // "next to it": one pin spacing, as Bomb's first reach
 // next to it, measured between the spots two pins stood on this ball (a fallen pin has slid off its spot): Huddle hub, Pull back, Landslide's neighbours
-const spotNear=(a,b,r)=>a!==b&&Math.hypot(colX(a.c)-colX(b.c),pinY(a)-pinY(b))<=(r||FAMNEAR);
-const famNear=(a,b)=>a!==b&&Math.hypot(a.x-b.x,a.y-b.y)<=FAMNEAR;
+const spotNear=(a,b,r)=>a!==b&&RD(colX(a.c)-colX(b.c),pinY(a)-pinY(b))<=(r||FAMNEAR);
+const famNear=(a,b)=>a!==b&&RD(a.x-b.x,a.y-b.y)<=FAMNEAR;
 // Level up lab (?lv=on, 3 December, docs/design/full-rack/): a copy dropped on a pin of its type levels it, to level 3. PLV is 1 everywhere else
 const LVL=it=>it&&it.lv>1?Math.min(3,it.lv):1;
 const REACHU=n=>FAMNEAR*(1+.5*(Math.min(3,n)-1));   // one reach table: 1 space, 1½ at level 2 (or two copies), 2 at level 3 (three copies)
-const famReach=(a,b,k)=>a!==b&&Math.hypot(a.x-b.x,a.y-b.y)<=REACHU(k?lvOf(a.item,k):LVL(a.item));   // Echo, Ringer, Tall, Mirror, Gutter: 1½ spaces at level 2, 2 at level 3
+const famReach=(a,b,k)=>a!==b&&RD(a.x-b.x,a.y-b.y)<=REACHU(k?lvOf(a.item,k):LVL(a.item));   // Echo, Ringer, Tall, Mirror, Gutter: 1½ spaces at level 2, 2 at level 3
 const LVGROW={runner:1,anchor:1,glass:1,fading:1};   // (the Pegged pin grew faster a level until it became the Bumper pin, 4 December)   // these grow one step faster a level
 // Tall: the standing pins next to a standing Tall pin may grow to 128
 function famTall(left){const T=left.filter(p=>isT(p.item,'tall'));if(!T.length)return null;return new Set(left.filter(p=>T.some(t=>famReach(t,p,'tall'))));}
@@ -1798,7 +1798,7 @@ const ceilOf=()=>BOSS&&BOSS.ceil?(typeof run!=='undefined'&&run&&lvOfGame(run.ga
 const RBQ=(()=>{try{return new URLSearchParams(location.search).get('rb')==='on';}catch(e){return false;}})();
 const KSPOT=(()=>{try{return new URLSearchParams(location.search).get('kingpin')==='spot';}catch(e){return false;}})();
 const LSTACK=(()=>{try{return new URLSearchParams(location.search).get('lantern')==='stack';}catch(e){return false;}})();   // Josh, 11 December: Lanterns don't stack; a pin gets +1 however many reach it (?lantern=stack for the old rule)
-const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern'),on=n&&q!==p&&Math.hypot(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0;return LSTACK?a+on:Math.max(a,on);},0);
+const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern'),on=n&&q!==p&&RD(q.x-p.x,q.y-p.y)<=LANTR[Math.min(3,n)]?1:0;return LSTACK?a+on:Math.max(a,on);},0);
 // Pennant: while it stands, pins next to it (1½, 2 spaces) get Growth +1 for each boss beaten this run, up to +3; one Pennant counts
 const penN=()=>typeof run!=='undefined'&&run?Math.min(3,Math.floor(run.game/3)):0;
 const pennant=(p,pins)=>{const n=penN();return n&&pins.some(q=>!q.down&&isT(q.item,'pennant')&&famReach(q,p,'pennant'))?n:0;};
@@ -1812,7 +1812,10 @@ const gv=(p,k,gear,ctx,lx,stand)=>{let v=grow(p,k,gear,lx,ctx);const v1=v,rushed
   if(G2&&v>v1&&v1>p.v)G2.add(p.item);
   if(RBQ&&p.rb&&v>p.v*2)v=Math.max(p.v,p.v*2);return v;};   // Josh, 11 December: the ×2 limit on a returned pin's first growth is off (?rb=on); the cap of 8 on return worth stays
 const LINEY=()=>ADV.BACKY+LK()*ADV.STEP+30;
-const colX=c=>180+c*34.5,rowY=k=>ADV.BACKY+k*ADV.STEP;
+const colX=c=>180+c*34.5*LANEW,rowY=k=>ADV.BACKY+k*ADV.STEP;
+// 16 December, 08:53 (Josh: "with the wider lane the pin spacing should be proportional to the size of the lane"): on ?lane= the columns spread with the lane.
+// The rules measure in rack spaces, as before: RD takes the spread back out across the lane, so "next to", reach and spacing read the same at any width.
+const RD=(dx,dy)=>Math.hypot(dx/LANEW,dy);
 function mkPin(c,k,v,item,stand,ex){item=item||{t:'plain',lv:1};const t=ptItem(item),P=famP(item);return{P,shield:ex&&'shield' in ex?ex.shield:(P.shield||0)+(isT(item,'shield')?1:0),w:ex&&ex.w||0,b:ex&&ex.b||0,wk:ex&&ex.wk||0,stand:!!stand,x:colX(c),y:rowY(k)+(stand?30:0),c,k,v,vx:0,vy:0,down:false,gone:false,age:0,ang:0,bolt:!!(BOSS&&BOSS.boltAll),knock:t.knock||0,mass:t.mass||0,fric:t.fric||0,slot:0,item,kind:kindOf(item)};}
 const START=[[0,3],[-1,2],[1,2],[-2,1],[0,1],[2,1],[-3,0],[-1,0],[1,0],[3,0]];
 function boardStart(items){return START.slice(0,items?items.length:10).map(([c,k],i)=>{const p=mkPin(c,k,startV(items?items[i]:null),items?items[i]:null);p.rb=p.v>1;return p;});}
@@ -1836,7 +1839,7 @@ let RETV='back';const RETHOME=(()=>{let v=null;try{v=new URLSearchParams(locatio
 const special=it=>!!it&&(it.t!=='plain'||!!it.t2||!!(it.pw&&it.pw.length));
 function homeBack(pins,items){const out=[],rest=[];const R=typeof run!=='undefined'&&run&&run.rack||[];
   for(const it of items){const i=R.indexOf(it),sp0=i>=0&&special(it)&&!isT(it,'king')?START[i]:null,sp=sp0&&(RETV==='back'?[sp0[0],0]:sp0);   // Kingpin keeps coming back at the back (Josh, 11 December)
-    if(sp&&sp[1]<=LK()){const free=(c,k)=>{const x=colX(c),y=rowY(k);return blockers(pins.concat(out)).every(b=>Math.hypot(b.x-x,b.y-y)>=(b.post?40:30));};
+    if(sp&&sp[1]<=LK()){const free=(c,k)=>{const x=colX(c),y=rowY(k);return blockers(pins.concat(out)).every(b=>RD(b.x-x,b.y-y)>=(b.post?40:30));};
       // 12 December, 15:59 (audit of Josh's run 3): its own spot taken (two specials from one column, or a pin held there), it takes the nearest free spot on the
       // same row before the plain pins come back, so a special pin is never pushed forward behind them (his Foul line pin came back on row 3 behind plain returns)
       const cs=RETV==='back'?[-3,-2,-1,0,1,2,3].sort((a,b)=>Math.abs(a-sp[0])-Math.abs(b-sp[0])||a-b):[sp[0]],c=cs.find(c=>free(c,sp[1]));
@@ -1853,10 +1856,10 @@ function refill(pins,items,rnd){rnd=rnd||rng;const out=[];
     const gapOn=pins.some(q=>q.item&&isT(q.item,'gap')),mark=gearOn('mark')&&typeof g!=='undefined'?(g.mark||0):null;
     for(const h of pins.concat(out)){if(put)break;if(!h.item||!isT(h.item,'huddle')||h.stand)continue;const sw=[0,1,2].map(()=>rnd()<.5);
       for(let i=0;i<8&&!put;i++){const j=i<6&&sw[i>>1]?i^1:i,c=h.c+HUD[j][0],k=h.k+HUD[j][1];if(c<-3||c>3||k<0||k>LK())continue;const x=colX(c),y=rowY(k);
-        if(blockers(pins.concat(out)).every(b=>Math.hypot(b.x-x,b.y-y)>=40)){put=mkPin(c,k,retW(item,1+lvOf(h.item,'huddle')),item);put.hud=1;}}}
+        if(blockers(pins.concat(out)).every(b=>RD(b.x-x,b.y-y)>=40)){put=mkPin(c,k,retW(item,1+lvOf(h.item,'huddle')),item);put.hud=1;}}}
     for(const loose of [0,1]){if(put)break;for(let k=0;k<=LK()&&!put;k++){const cols=shuffle([-3,-2,-1,0,1,2,3],rnd);if(mark!==null)cols.sort((a,b)=>Math.abs(a-mark)-Math.abs(b-mark));for(const c of cols){const x=colX(c),y=rowY(k);
-        const ok=blockers(pins.concat(out)).every(b=>{const d=Math.hypot(b.x-x,b.y-y);if(b.post)return d>=40;if(loose)return d>=40;
-          const near=pins.concat(out).some(h=>h.item&&isT(h.item,'huddle')&&Math.hypot(h.x-x,h.y-y)<=90);return d>=(near?40:gapOn?100:ADV.GAP);});
+        const ok=blockers(pins.concat(out)).every(b=>{const d=RD(b.x-x,b.y-y);if(b.post)return d>=40;if(loose)return d>=40;
+          const near=pins.concat(out).some(h=>h.item&&isT(h.item,'huddle')&&RD(h.x-x,h.y-y)<=90);return d>=(near?40:gapOn?100:ADV.GAP);});
         if(ok){put=mkPin(c,k,startV(item),item);break;}}}}
     if(put)out.push(put);}
   return out;}
@@ -1880,14 +1883,14 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   const chanL=Math.max(0,...left.filter(p=>isT(p.item,'channel')).map(p=>lvOf(p.item,'channel'))),noGrow=MISSFIRST&&!hit&&(ctx.misses||0)>=1+chanL,chanHold=!MISSFIRST&&!hit&&chanL>0&&!ctx.brake&&(ctx.held===undefined?ctx.misses||0:ctx.held)<Math.min(chanL,2);   // 12 December (Theo): a miss Brake held counts as one of Channel's two   // Josh, 11 December: Channel holds two misses a game at most (the bots' L3 gutter loop). L3 is open: extra growth on held misses made the loop worse (bots: plain rack 12 of 12 at level 3 in 6 balls)
   const pulled=new Set();for(const f of fell){const n=pc(f,'pull');if(n&&!f.gfall)for(const q of left)if(spotNear(f,q,REACHU(n)))pulled.add(q);}   // Pull back: standing pins near a pin with it that fell go back two rows (placed after the rest)
   const raked=fell.some(p=>isT(p.item,'rake')&&!p.gfall);   // Rake: every standing pin goes back to the back row, as far back as it fits in its own column, keeping its value (twice, three times at levels); it doesn't grow this ball
-  if(raked){const rx=Math.max(...fell.filter(p=>isT(p.item,'rake')).map(p=>lvOf(p.item,'rake')));for(const p of left.slice().sort((a,b)=>a.k-b.k)){let put=p.k;for(let k=0;k<=LK();k++)if(!kept.some(q=>Math.hypot(colX(p.c)-q.x,rowY(k)-q.y)<30)){put=k;break;}
+  if(raked){const rx=Math.max(...fell.filter(p=>isT(p.item,'rake')).map(p=>lvOf(p.item,'rake')));for(const p of left.slice().sort((a,b)=>a.k-b.k)){let put=p.k;for(let k=0;k<=LK();k++)if(!kept.some(q=>RD(colX(p.c)-q.x,rowY(k)-q.y)<30)){put=k;break;}
       const q=mkPin(p.c,put,rx>1&&p.v<famCap(p,ptOf(p),ctx)?Math.min(famCap(p,ptOf(p),ctx),p.v*rx):p.v,p.item,false,{shield:p.shield,w:(p.w||0)+1,b:(p.b||0)+1,wk:(p.wk||0)+(hit?1:0)});q.pulled=1;kept.push(q);}left=[];pulled.clear();}
   for(const p of left.slice().sort((a,b)=>b.k-a.k).filter(p=>!pulled.has(p)).concat([...pulled].sort((a,b)=>a.k-b.k))){const t=ptOf(p),slip=isT(p.item,'anchor')&&amode()==='slip',base=slip?1:t.step===undefined?1:t.step,sl=pc(p,'slow')+(t.slow?1:0)+(slip?2:0),w=p.w||0;   // a slipping Anchor is a pin with two Slows built in
-    const cb=chanHold&&chanL>=3&&p.k===LK()&&p.k>0&&!kept.concat(left).some(q=>q!==p&&Math.hypot(colX(p.c)-q.x,rowY(p.k-1)-q.y)<30);   // Channel L3 (11 December): on a held miss, a pin on the red-line row goes back a row if the spot is free
+    const cb=chanHold&&chanL>=3&&p.k===LK()&&p.k>0&&!kept.concat(left).some(q=>q!==p&&RD(colX(p.c)-q.x,rowY(p.k-1)-q.y)<30);   // Channel L3 (11 December): on a held miss, a pin on the red-line row goes back a row if the spot is free
     const st0=sl>=3?0:sl?((w+1)%(sl+1)===0?base:0):base,st=cb?-1:ctx.brake||chanHold||p.hold||isT(p.item,'bench')&&ballNo<=2+lvOf(p.item,'bench')?0:st0*(ctx.rush?2:1)*(MISS2&&!hit?2:1);let k=p.k+st;const ex={shield:p.shield,w:w+1,b:(p.b||0)+1,wk:(p.wk||0)+(hit?1:0)},lx=lit.get(p);   // Bench: doesn't advance in a game's first three frames (four, five)
-    if(pulled.has(p)){let put=null;const bk=TUNE.pullRows;for(const k of [p.k-bk,p.k-bk+1,p.k,p.k-bk-1,p.k+1])if(k>=0&&k<=LK()&&!kept.some(q=>Math.hypot(colX(p.c)-q.x,rowY(k)-q.y)<30)){put=k;break;}if(put===null)put=Math.max(0,p.k-bk);const q=mkPin(p.c,put,noGrow?p.v:gv(p,put,gear,ctx,lx,true),p.item,false,ex);q.pulled=1;kept.push(q);continue;}
+    if(pulled.has(p)){let put=null;const bk=TUNE.pullRows;for(const k of [p.k-bk,p.k-bk+1,p.k,p.k-bk-1,p.k+1])if(k>=0&&k<=LK()&&!kept.some(q=>RD(colX(p.c)-q.x,rowY(k)-q.y)<30)){put=k;break;}if(put===null)put=Math.max(0,p.k-bk);const q=mkPin(p.c,put,noGrow?p.v:gv(p,put,gear,ctx,lx,true),p.item,false,ex);q.pulled=1;kept.push(q);continue;}
     if(k>LK()){if(gear.stand&&!p.stand){kept.push(mkPin(p.c,LK(),gv(p,LK(),gear,ctx,lx,true),p.item,true,ex));continue;}broke.push(p);continue;}
-    while(k>p.k&&kept.some(q=>Math.hypot(colX(p.c)-q.x,rowY(k)-q.y)<30))k--;
+    while(k>p.k&&kept.some(q=>RD(colX(p.c)-q.x,rowY(k)-q.y)<30))k--;
     kept.push(mkPin(p.c,k,noGrow||isT(p.item,'anchor')&&amode()==='slow'&&(w+1)%2?p.v:gv(p,k,gear,ctx,lx),p.item,false,ex));}
   if(BOSS&&BOSS.tent){const T=BOSS.tent;T.k++;if(T.k>LK())T.k=0;BOSS.posts=[{x:colX(T.c),y:rowY(T.k),r:13}];}
   let fused=false;{const fz=broke.filter(p=>isT(p.item,'fuse'));if(fz.length&&hit){fused=true;const x=1+Math.max(...fz.map(p=>lvOf(p.item,'fuse')));for(const p of kept){const c=famCap(p,ptOf(p),ctx);if(p.v<c&&!(G2&&G2.has(p.item)))p.v=Math.min(c,p.v*x);}}}G2=null;   // Fuse: crossing the line after a hit, it doubles (triples, quadruples) every standing pin, up to its limit
@@ -1899,12 +1902,12 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   // Re-spot: once a game (twice at L3), after a strike it falls in, pins come back where they stood, worth half what they fell at (what they fell at, from L2)
   const RS=fell.filter(p=>isT(p.item,'respot')&&!p.gfall),rsL=RS.length?Math.max(...RS.map(p=>lvOf(p.item,'respot'))):0,rsp=strike&&rsL>0&&(ctx.respotUsed||0)<(rsL>=3?2:1);
   // Kingpin: knocked down alone, it comes back on its spot (?kingpin=spot only; Josh, 11 December: it comes back at the back like other pins)
-  const pre=[];if(KSPOT){const K=fell.length===1&&!fell[0].gfall&&isT(fell[0].item,'king')?fell[0]:null;if(K&&!rsp&&back.includes(K.item)&&!kept.some(q=>Math.hypot(q.x-colX(K.c),q.y-pinY(K))<30)){const q=mkPin(K.c,K.k,startV(K.item),K.item);q.kspot=1;pre.push(q);}}
+  const pre=[];if(KSPOT){const K=fell.length===1&&!fell[0].gfall&&isT(fell[0].item,'king')?fell[0]:null;if(K&&!rsp&&back.includes(K.item)&&!kept.some(q=>RD(q.x-colX(K.c),q.y-pinY(K))<30)){const q=mkPin(K.c,K.k,startV(K.item),K.item);q.kspot=1;pre.push(q);}}
   const back2=back.filter(it=>!pre.some(q=>q.item===it));
   let fresh;
   const home=!!(strike&&gear.home&&!ctx.homeUsed&&!rsp);   // Home rack: once a game
-  if(rsp){fresh=[];const rest=[];for(const it of back){const p=fell.find(q=>q.item===it);if(p&&!kept.concat(fresh).some(q=>Math.hypot(q.x-colX(p.c),q.y-rowY(p.k)-(p.stand?30:0))<30)){const q=mkPin(p.c,p.k,rsL>1?p.v:Math.max(1,p.v>>1),it,p.stand);q.rsp=1;fresh.push(q);}else rest.push(it);}if(rest.length)fresh=fresh.concat(refill(kept.concat(fresh),rest,rnd));}
-  else if(home){fresh=START.map(([c,k])=>[c,k]).filter(([c,k])=>!kept.some(q=>Math.hypot(q.x-colX(c),q.y-rowY(k))<40)).slice(0,back2.length).map(([c,k],i)=>mkPin(c,k,startV(back2[i]),back2[i]));if(fresh.length<back2.length)fresh=fresh.concat(refill(kept.concat(fresh),back2.slice(fresh.length),rnd));}
+  if(rsp){fresh=[];const rest=[];for(const it of back){const p=fell.find(q=>q.item===it);if(p&&!kept.concat(fresh).some(q=>RD(q.x-colX(p.c),q.y-rowY(p.k)-(p.stand?30:0))<30)){const q=mkPin(p.c,p.k,rsL>1?p.v:Math.max(1,p.v>>1),it,p.stand);q.rsp=1;fresh.push(q);}else rest.push(it);}if(rest.length)fresh=fresh.concat(refill(kept.concat(fresh),rest,rnd));}
+  else if(home){fresh=START.map(([c,k])=>[c,k]).filter(([c,k])=>!kept.some(q=>RD(q.x-colX(c),q.y-rowY(k))<40)).slice(0,back2.length).map(([c,k],i)=>mkPin(c,k,startV(back2[i]),back2[i]));if(fresh.length<back2.length)fresh=fresh.concat(refill(kept.concat(fresh),back2.slice(fresh.length),rnd));}
   else fresh=refill(kept.concat(pre),back2,rnd);
   fresh=pre.concat(fresh);
   // what a returning pin is worth (pins.md): a rule that sets it stops at 8; Twin, Breakaway and Rebound pass on worth a pin really grew, up to 16
@@ -3346,7 +3349,7 @@ function tick(s){stepSim(s,1/240);for(const p of s.pins){
     {const n=pc(p,'toll')+(isT(p.item,'toll')?1:0);if(n&&p.k===LK()){const a=Math.max(0,Math.min(n,3-(run&&run.tips||0)-(s.fare||0)));s.fare=(s.fare||0)+a;if(a)simEv(s,'fare',p,{n:a});}}   // the coin shows what is left of the game's $3
     if(isT(p.item,'glass')&&p.by==='pin'&&!p.blast)simEv(s,'glass',p);
     const bn=pc(p,'bomb')+(isT(p.item,'bomb')?1:0);if(bn){const reach=REACHU(bn),hit=[],id=s.bombs=(s.bombs||0)+1;   // reach 1, 1½, 2 spaces by copies, as every pin (5 December: was 1, 1⅓, 1⅔); id: which Bomb, so one Bomb's blast counts on the score
-      for(const q of s.pins){if(!q.down&&!q.bolt&&q.guard!==s&&!(q.item&&isT(q.item,'peg'))&&Math.hypot(q.x-ox,q.y-oy)<=reach){p.boom=(p.boom||0)+1;q.by='pin';q.blast=id;q.ord=s.ord=(s.ord||0)+1;q.down=true;const dx=q.x-ox,dy=q.y-oy,d=Math.hypot(dx,dy)||1;q.vx=dx/d*160;q.vy=dy/d*160;hit.push(q);}}
+      for(const q of s.pins){if(!q.down&&!q.bolt&&q.guard!==s&&!(q.item&&isT(q.item,'peg'))&&RD(q.x-ox,q.y-oy)<=reach){p.boom=(p.boom||0)+1;q.by='pin';q.blast=id;q.ord=s.ord=(s.ord||0)+1;q.down=true;const dx=q.x-ox,dy=q.y-oy,d=Math.hypot(dx,dy)||1;q.vx=dx/d*160;q.vy=dy/d*160;hit.push(q);}}
       simEv(s,'bomb',p,{x:ox,y:oy,reach,hit});}}}}
 // what one ball is worth: points from the pins that fell, times Mult
 function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0,strike=cleared&&fresh,notes=[];let pts=0,m=1;
@@ -5056,7 +5059,7 @@ function drawBossPic(cv,k,t){const box=cv.parentElement,bw=box.clientWidth,bh=bo
 function layoutRack(W,H,L){const D=7,el=.85,se=Math.sin(el),ce=Math.cos(el),DEPTH=.693,SPC=1.02,f=z=>D/(D+z*DEPTH);
   const top=3,bot=7,kH=(H-top-bot-2)/(3*DEPTH*se*f(3)+ce*f(3)*1.02),kW=(W-12)/(3*SPC*f(3)+.34*f(3)),k=Math.max(6,Math.min(kH,kW));   // art pixels per pin height; the largest that fits
   const yb0=H-bot-Math.max(0,((H-top-bot-2)-k*(3*DEPTH*se*f(3)+ce*f(3)*1.02))*.45);
-  return SPOTS.map((p,i)=>{const m=L.move(i),X=(p.x+m[0]-180)/PS,Z=(230-p.y-m[1])/PR,s=f(Z);   // X in pin spacings, Z in rows back from the headpin
+  return SPOTS.map((p,i)=>{const m=L.move(i),X=(p.x+m[0]*LANEW-180)/PS/LANEW,Z=(230-p.y-m[1])/PR,s=f(Z);   // X in pin spacings, Z in rows back from the headpin
     return{i,x:W/2+X*SPC*k*s,y:Math.round(yb0-Z*DEPTH*se*k*s),ph:Math.max(10,Math.round(k*ce*s)),w:SPC*k*s};}).filter(g=>run.rack[g.i]).sort((a,b)=>a.y-b.y);}
 // el._map holds drawMap's arguments, so the canvas can be repainted (dashes marching, resize) without rebuilding the buttons
 let mapPhase=0;
