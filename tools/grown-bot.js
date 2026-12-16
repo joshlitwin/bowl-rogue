@@ -45,6 +45,13 @@ const PLANS={
   seedbed:{early:[[4,it('huddle',1)],[0,it('landslide',1)]],
     mid:[[4,it('huddle',2,'landslide',1)],[7,it('veteran',1)],[1,it('legacy',1)],[0,it('crown',1)]],
     full:[[4,it('huddle',3,'landslide',2)],[7,it('veteran',2)],[1,it('legacy',2)],[0,it('crown',2)],[8,it('veteran',1)]]},
+  // pin batch 1 (16 December; run with Q='?newpins=1')
+  spare:{early:[[4,it('spare',1)]],mid:[[4,it('spare',2)],[7,it('landslide',1)],[1,it('head',1)]],full:[[4,it('spare',3,'head',2)],[7,it('landslide',2)],[1,it('head',2)],[8,it('spare',1)]]},
+  wreath:{early:[[7,it('wreath',1)]],mid:[[7,it('wreath',2,'anchor',1)],[4,it('lantern',1)]],full:[[7,it('wreath',3,'anchor',2)],[4,it('lantern',2)],[0,it('quick',2)]]},
+  arrow:{early:[[4,it('arrow',1)]],mid:[[4,it('arrow',2)],[0,it('quick',1)],[7,it('quick',1)]],full:[[4,it('arrow',3,'lantern',1)],[0,it('quick',2)],[7,it('tall',1)],[8,it('quick',1)]]},
+  split:{early:[[0,it('split',1)]],mid:[[0,it('split',2)],[9,it('split',1)],[6,it('quick',1)]],full:[[0,it('split',3,'quick',2)],[9,it('split',2)],[6,it('split',1)],[4,it('tall',1)]]},
+  plate:{early:[[4,it('plate',1)]],mid:[[4,it('plate',2)],[0,it('lantern',1)],[7,it('quick',1)]],full:[[4,it('plate',3,'anchor',1)],[0,it('lantern',2)],[7,it('quick',2)],[8,it('quick',1)]]},
+  duck:{early:[[4,it('duckpin',1)]],mid:[[4,it('duckpin',2)],[7,it('landslide',1)],[0,it('king',1)]],full:[[4,it('duckpin',3)],[7,it('landslide',2)],[0,it('king',2)],[8,it('duckpin',1)]]},
   // the loop checks (economy.md §3.1): the Pair lab's rich build, three pairs at L3/L3
   glasshead:{full:[[4,it('glass',3,'head',3)],[1,it('glass',3,'head',3)],[2,it('glass',3,'head',3)]]},
   quickhead:{full:[[4,it('quick',3,'head',3)],[1,it('quick',3,'head',3)],[2,it('quick',3,'head',3)]]},

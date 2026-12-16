@@ -23,6 +23,9 @@ const ROLL=`g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBa
 const CLAW=RACK+`$('shop').hidden=true;run.game=2;run.claw={prizes:[{kind:'pin',t:'prize',lv:1},{kind:'pin',t:'lantern',lv:2},{kind:'pin',t:'huddle',lv:1}],shook:false,took:null,placed:false,done:false};showClaw();`;
 const S={
   'shop':{js:SHOP},
+  // 16 December: the first eight picked pins in a shop and on the rack (stand-in looks)
+  'shop-newpins':{qs:'?newpins=1',js:RACK+`run.rack[1]={t:'wreath',lv:1,gain:0,pw:[]};run.rack[6]={t:'turkey',lv:1,gain:0,pw:[],tk:3};run.rack[8]={t:'arrow',lv:2,gain:0,pw:[],t2:'spare',lv2:1};run.pinOffers=[['holdover',5],['spare',4],['split',5],['plate',8],['duckpin',5]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();$('shop').hidden=true;showShop();`},
+  'card-plate':{qs:'?newpins=1',js:RACK+`run.pinOffers=[['plate',8],['duckpin',5],['split',5],['holdover',5],['spare',4]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();$('shop').hidden=true;showShop();`,press:['pin',0],tap:1},
   'drag-pair':{js:SHOP,drag:['pin',0,'rack',2]},
   'shop-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`},   // 11 December: a won claw pin on its platform
   'drag-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`,drag:['pin',5,'rack',7]},   // held over the Tall+Lantern pair: Level up L1 → L3

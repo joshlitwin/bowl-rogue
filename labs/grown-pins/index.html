@@ -1605,7 +1605,10 @@ let LABOFF=new Set();try{LABOFF=new Set(JSON.parse(LSX.getItem('advten-lab-off')
 const goneOf=(kind,k)=>{const T={pin:PINS,pow:POWERS,ball:BALLOFFERS,gear:GEAR}[kind];return!!(T&&T[k]&&T[k].gone);};   // a cut piece is never offered; one already owned still loads
 const labOn=(kind,k)=>!goneOf(kind,k)&&(!LAB[kind].includes(k)||!LABOFF.has(kind+':'+k));
 // the shop leans to lab pieces: the first pin and power offer and most gear are lab pieces when any are on (the ball shelf does not lean: both slots draw from every open ball)
-const LABLEAN=false;   // until 29 November evening the first pin and power slot were always lab pieces and gear leaned 60% to them; the playtests found it crowded the shop
+const LABLEAN=false;
+// Pin batch 1 (16 December, 15:12; Josh's yes picks of labs/pin-ideas): the new pins are offered only with ?newpins=1 (sticky; ?newpins=0 turns it off),
+// and then two of each shop's five pins are new ones, so they show up while they are tried.
+const NEWPINS=(()=>{try{const v=new URLSearchParams(location.search).get('newpins');if(v==='1'||v==='0')LSX.setItem('advten-newpins',v);return(v||LSX.getItem('advten-newpins'))==='1';}catch(e){return false;}})();   // until 29 November evening the first pin and power slot were always lab pieces and gear leaned 60% to them; the playtests found it crowded the shop
 function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!LABLEAN||!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
 // a scaling pin's cap at its level (+2 a level)
 function lvCap(it){const k=XPK.find(k=>isT(it,k))||it.t;if(k==='trophy')return 4*(4+lvOf(it,k));   // Trophy counts strikes up to 4 for each × it can pay
@@ -1740,6 +1743,7 @@ function pwc(item){const o={};for(const k of (item&&item.pw)||[])o[k]=(o[k]||0)+
 const pc=(p,k)=>p.P&&p.P[k]||0;
 const startV=item=>{const n=famP(item).head||0;let v=n?2+2*n:1;   // Grown pins: Head start comes back worth 4, 6, 8
   if(item&&isT(item,'veteran'))v=Math.max(v,Math.min(lvCap(item),1+(item.xp||0)));if(item&&isT(item,'furnace'))v=Math.max(v,Math.min(lvCap(item),1+2*(item.xp||0)));if(item&&item.rk&&isT(item,'rookie'))v=Math.max(v,item.rk);
+  if(item&&isT(item,'turkey'))v=Math.max(v,1+(item.tk||0));   // Turkey: each strike this run adds its level to the worth it starts and comes back at
   if(item&&item.leg)v+=item.leg;return Math.min(TUNE.retMax,v);};   // Legacy's +1s add on top; return worth stops at 8 (pins.md)
 // ---------- Pin families lab: the pieces' rules (each only acts when that pin is on the rack) ----------
 // Mirror: a pin's own powers plus the 1 pin's (rack spot 0)
@@ -1876,6 +1880,9 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   for(const b of fell)if(isT(b.item,'burner')&&!b.gfall&&!(ctx.burnt0&&ctx.burnt0.has(b.item))){const l=lvOf(b.item,'burner');for(const q of left)if(l>=3||spotNear(b,q,REACHU(l+1)))xg.add(q);}
   if(hit)for(const q of left)if(isT(q.item,'sleeper'))xg.add(q);
   if(!strike0)for(const o of left.concat(fell))if(isT(o.item,'openf'))for(const q of left)if(spotNear(o,q,REACHU(lvOf(o.item,'openf'))))xg.add(q);
+  for(const a of left)if(isT(a.item,'arrow')){const r=lvOf(a.item,'arrow')-1;for(const q of left)if(q!==a&&Math.abs(q.c-a.c)<=r)xg.add(q);}   // Arrow: pins in its column (and the next one or two) grow once more
+  for(const q of left)if(isT(q.item,'split')&&left.filter(o=>o!==q&&spotNear(q,o)).length<=lvOf(q.item,'split')-1)xg.add(q);   // Split: with no pin next to it (one, two at levels) it grows once more
+  const plateAdd=new Map();for(const P of left)if(isT(P.item,'plate')){const a=fell.filter(q=>!q.gfall&&spotNear(P,q)).reduce((x,q)=>x+q.v,0);if(a)plateAdd.set(P.item,a);}   // Collection plate: what fell next to it, added after it grows
   ctx.xg=xg;
   // a miss: only a game's first ball that knocks nothing down grows the board (a standing Channel: the second too; third, fourth at levels)
   // 11 December (Josh, game 8: "pins just stopped growing" — the first-miss rule read as a glitch): every miss grows the board again; ?miss=first brings back the 10 December rule.
@@ -1895,10 +1902,11 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   if(BOSS&&BOSS.tent){const T=BOSS.tent;T.k++;if(T.k>LK())T.k=0;BOSS.posts=[{x:colX(T.c),y:rowY(T.k),r:13}];}
   let fused=false;{const fz=broke.filter(p=>isT(p.item,'fuse'));if(fz.length&&hit){fused=true;const x=1+Math.max(...fz.map(p=>lvOf(p.item,'fuse')));for(const p of kept){const c=famCap(p,ptOf(p),ctx);if(p.v<c&&!(G2&&G2.has(p.item)))p.v=Math.min(c,p.v*x);}}}G2=null;   // Fuse: crossing the line after a hit, it doubles (triples, quadruples) every standing pin, up to its limit
   let fed=0;{const D=kept.filter(p=>isT(p.item,'dwood'));if(D.length&&broke.length){const d=D.reduce((a,p)=>p.v>a.v?p:a),nv=Math.min(128,d.v+broke.reduce((x,p)=>x+p.v,0)*lvOf(d.item,'dwood'));if(nv>d.v){fed=nv-d.v;d.v=nv;}}}   // Deadwood: standing, it takes the value of each pin that crosses (twice, three times at levels), up to 128; one counts
+  for(const P of kept){const a=plateAdd.get(P.item);if(a){const cap=[0,64,96,128][lvOf(P.item,'plate')];if(P.v<cap)P.v=Math.min(cap,P.v+a);}}
   let picked=null;if(BOSS&&BOSS.pick&&kept.length){const top=kept.reduce((a,p)=>p.v>a.v||p.v===a.v&&p.k>a.k?p:a);if(top.v>1){const to=Math.max(1,top.v>>1);picked={item:top.item,v:top.v,to,c:top.c,k:top.k};top.v=to;}}   // Pickpocket: the dearest standing pin halves (the frontmost of a tie)
   let shuffled=false;if(BOSS&&BOSS.shuffle&&kept.length>1){const sp=kept.map(p=>[p.c,p.k,p.y-rowY(p.k)]);for(let i=sp.length-1;i>0;i--){const j=Math.floor((rnd||rng)()*(i+1));[sp[i],sp[j]]=[sp[j],sp[i]];}
     kept.forEach((p,i)=>{if(p.c!==sp[i][0]||p.k!==sp[i][1])shuffled=true;p.c=sp[i][0];p.k=sp[i][1];p.x=colX(p.c);p.y=rowY(p.k)+sp[i][2];});}   // Shuffle: the standing pins trade spots; each keeps its value
-  const back=fell.concat(broke,swept).map(p=>p.item).filter(it=>!(OUTK.some(k=>isT(it,k))&&fell.some(p=>p.item===it&&!p.gfall))),strike=strike0&&!swept.length;
+  const back=fell.concat(broke,swept).map(p=>p.item).filter(it=>!(it&&it.duck)&&!(OUTK.some(k=>isT(it,k))&&fell.some(p=>p.item===it&&!p.gfall))),strike=strike0&&!swept.length;
   // Re-spot: once a game (twice at L3), after a strike it falls in, pins come back where they stood, worth half what they fell at (what they fell at, from L2)
   const RS=fell.filter(p=>isT(p.item,'respot')&&!p.gfall),rsL=RS.length?Math.max(...RS.map(p=>lvOf(p.item,'respot'))):0,rsp=strike&&rsL>0&&(ctx.respotUsed||0)<(rsL>=3?2:1);
   // Kingpin: knocked down alone, it comes back on its spot (?kingpin=spot only; Josh, 11 December: it comes back at the back like other pins)
@@ -1940,6 +1948,9 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   {let tl=ctx.toll===true?Infinity:(ctx.toll|0);while(tl>0){const i=costs.indexOf(Math.max(0,...costs));if(i<0||!(costs[i]>0))break;costs[i]=0;tl--;tollUsed++;}}   // Deep net: three a game, the dearest first
   if(gear.net&&!ctx.netUsed&&broke.length){const i=costs.indexOf(Math.max(...costs));if(costs[i]>0){costs[i]=0;netUsed=true;}}
   const bcut=BCUT?BCUT.size:0;BCUT=null;
+  {const DK=fell.filter(p=>isT(p.item,'duckpin')&&!p.gfall);if(DK.length){const on=kept.concat(fresh);let room=Math.max(0,6-on.filter(p=>p.item&&p.item.duck).length);   // Duckpin: little pins worth 1 pop up beside it (six at most on the lane)
+    for(const d of DK){let n=Math.min(room,1+lvOf(d.item,'duckpin'));for(const [dc,dk] of shuffle([[-2,0],[2,0],[-1,-1],[1,-1],[-1,1],[1,1]],rnd||rng)){if(n<=0)break;const c=d.c+dc,k=d.k+dk;if(c<-3||c>3||k<0||k>LK())continue;const x=colX(c),y=rowY(k);
+      if(!blockers(kept.concat(fresh)).every(b=>RD(b.x-x,b.y-y)>=40))continue;const q=mkPin(c,k,1,{t:'plain',duck:1,lv:1,pw:[]});q.duck=1;kept.push(q);n--;room--;}}}}
   return{pins:kept.concat(fresh),kept,fresh,broke,swept,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
 // what one ball is worth (Grown pins: no Mult): the worth of the pins it knocks down, plus what pins add. One of each pin counts on a ball (bestOf)
 const MISSFIRST=(()=>{try{return new URLSearchParams(location.search).get('miss')==='first';}catch(e){return false;}})();
@@ -1948,7 +1959,7 @@ const MISSFIRST=(()=>{try{return new URLSearchParams(location.search).get('miss'
 const MISS2=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('miss');if(v==='grow'||v==='two')LSX.setItem('advten-miss',v);else if(v!=='first')v=LSX.getItem('advten-miss');}catch(e){}return v==='two';})();   // Josh, 12 December, 13:23: back to one row (?miss=two keeps the two-row try)
 const STRKD=(()=>{try{const v=new URLSearchParams(location.search).get('strike');return v!=='seed'&&v!=='twice';}catch(e){return true;}})();   // default since 11 December 08:20 (Josh: "maybe the compromise is worth twice their base value"); ?strike=seed brings back plain worth 2   // ?strike=double (Josh, 11 December: "should a strike actually double all pins, not just come back at 2?"): after a strike every returning pin comes back at twice what it would (a plain pin 2, Head start 8, Huddle 4), up to 16
 const STRK2=(()=>{try{return new URLSearchParams(location.search).get('strike')==='twice';}catch(e){return false;}})();   // ?strike=twice: a strike counts every pin twice and pins come back worth 1 (the default: a strike seeds the board)
-const DBLN={'Echo':'echo','Charity':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield'};   // Doubles: the notes it can repeat, by the pin they name
+const DBLN={'Spare change':'spare','Echo':'echo','Charity':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield'};   // Doubles: the notes it can repeat, by the pin they name
 function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);
   const strike=fell.length>0&&(left.length===0||!!(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0)||!!TUNE.shieldStrike&&left.every(p=>p.saved));let cash=0,gutPaid=false;
   // paid: what each pin added on this ball ({k,p,n} or {k,pins,n}); the lane draws from it, so the lane and the score cannot disagree
@@ -1966,6 +1977,8 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
     {const by=new Map();for(const p of fell)if(p.blast)by.set(p.blast,(by.get(p.blast)||[]).concat(p));let B=null,bv=0;for(const L of by.values()){const v=L.reduce((x,p)=>x+p.v,0);if(v>bv){bv=v;B=L;}}
       if(B){const a=Math.floor(bv*TUNE.bombX);if(a){pts+=a;notes.push('Bomb +'+a);paid.push({k:'bomb2',pins:B,n:a});}}}   // Bomb: the pins its blast fells count 1½ times; one Bomb's blast counts
     if(fell.length===1&&isT(fell[0].item,'king')&&!fell[0].gfall){const v=Math.min([0,60,120,200][lvOf(fell[0].item,'king')],left.reduce((a,p)=>a+p.v,0));if(v){pts+=v;notes.push('Kingpin +'+v);paid.push({k:'king',p:fell[0],n:v,pins:left.slice()});}}
+    {const b=bestOf(left.filter(p=>isT(p.item,'spare')).map(q=>{const L=fell.filter(p=>p.v===2||p.v===4);return{src:q,pins:L,n:L.reduce((a,p)=>a+p.v,0)*[0,3,4,5][lvOf(q.item,'spare')]};}));if(b&&b.n){pts+=b.n;notes.push('Spare change +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins});}}   // Spare change: standing, fallen 2s and 4s score 4 times (5, 6); one counts
+    if(left.length===1&&isT(left[0].item,'wreath')){const a=fell.reduce((x,p)=>x+p.v,0)*lvOf(left[0].item,'wreath');if(a){pts+=a;notes.push('Wreath +'+a);paid.push({k:'crowd',p:left[0],n:a,pins:fell.slice()});}}   // Wreath: the only pin left standing, every pin that fell scores twice (3, 4 times)
     if(gear.headline){const b=bestOf(fell.filter(p=>!p.gfall).map(p=>({src:p,n:p.v})));if(b&&b.n){pts+=b.n;notes.push('Headliner +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[]});}}}   // Headliner (gear, 11 December, evening): the best pin a ball knocks down counts twice   // Kingpin: knocked down alone, standing pins add their value, up to +60 (120, 200)
   if(strike){
     {const b=bestOf(fell.filter(p=>isT(p.item,'crown')&&p.v>=16).map(p=>({src:p,n:p.v*(1+lvOf(p.item,'crown'))})));if(b){pts+=b.n;notes.push('Crown +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[]});}}   // Crown: on a strike, worth 16 or more, it scores 3 times its value (4, 5); one counts
@@ -2810,6 +2823,15 @@ const PINS={
   gutter:{fam:1,tier:'u',name:'Gutter pin',cost:5,text:(l=1)=>`On a game’s first two gutter balls, it falls and standing pins ${(l>1?'within '+REACH(l):'next to it')} add their value.`},
   target:{fam:1,tier:'c',name:'Target pin',cost:5,text:(l=1)=>`If the ball hits it first, the pins left standing ${(l>1?'within '+REACH(l)+' of it':'next to it')} grow an extra time.`},
   landslide:{fam:1,tier:'u',name:'Landslide pin',cost:5,text:(l=1)=>`When it falls with 5 or more other pins, they all come back worth ${1+l}.`},
+  // pin batch 1 (16 December): nb = a new pin on trial, offered only with ?newpins=1
+  holdover:{nb:1,fam:1,tier:'u',name:'Holdover pin',cost:5,text:(l=1)=>`If it’s standing when a game ends, it starts the next game at the value it had, up to ${[0,32,48,64][l]}.`},
+  spare:{nb:1,fam:1,tier:'c',name:'Spare change pin',cost:4,text:(l=1)=>`While it stands, pins worth 2 or 4 that fall score ${[0,4,5,6][l]} times.`},
+  wreath:{nb:1,fam:1,tier:'r',name:'Wreath pin',cost:8,text:(l=1)=>`If it’s the only pin left standing after a ball, every pin that fell scores ${['','twice','3 times','4 times'][l]}.`},
+  arrow:{nb:1,fam:1,tier:'u',name:'Arrow pin',cost:6,text:(l=1)=>`While it stands, pins ${['','in its column','in its column and the columns next to it','within two columns of it'][l]} grow one extra time each frame.`},
+  split:{nb:1,fam:1,tier:'u',name:'Split pin',cost:5,text:(l=1)=>`With ${['','no pin','at most one pin','at most two pins'][l]} next to it, it grows one extra time each frame.`},
+  plate:{nb:1,fam:1,tier:'r',name:'Collection plate pin',cost:8,text:(l=1)=>`While it stands, each pin next to it that falls adds its value to this pin, up to ${[0,64,96,128][l]}.`},
+  duckpin:{nb:1,fam:1,tier:'u',name:'Duckpin',cost:5,text:(l=1)=>`When it falls, ${['','two','three','four'][l]} little pins worth 1 pop up next to it. They grow and advance, but are gone once knocked down.`},
+  turkey:{nb:1,fam:1,tier:'u',name:'Turkey pin',cost:5,text:(l=1)=>`Each strike this run adds ${l} to the worth it starts and comes back at, up to 8.`},
   fading:{fam:1,tier:'c',name:'Fading pin',cost:4,text:(l=1)=>`Growth ${3+l}, up to 32. After ${TUNE.fadeUses} falls it’s a plain pin.`},
   savings:{gone:1,fam:1,tier:'c',name:'Savings pin',cost:4,text:()=>'Cut.'},
   furnace:{fam:1,tier:'r',name:'Furnace pin',cost:8,text:(l=1)=>`Starts each game and comes back worth 1. Each pin you sell while you own it adds 2, up to ${5+l}.`},
@@ -3216,6 +3238,7 @@ Object.assign(PAL,{peg:PAL.wall,iron:PAL.bomb,gap:PAL.sweep,king:PAL.gold,carry:
   const S={mirror:['copy','white'],twin:['copy','black'],echo:['twice','black'],encore:['twice','gold'],ringer:['twice','red'],gutter:['twice','white'],sleeper:['rule','white'],runaway:['rule','red'],tall:['rule','gold'],
     veteran:['run','black'],trophy:['run','gold'],grudge:['run','red'],pennant:['run','white'],fuse:['sac','gold'],burner:['sac','black'],furnace:['sac','white']};
   for(const k in S)PAL[k]=Object.assign({},F[S[k][0]],{R:Bd[S[k][1]][0],r:Bd[S[k][1]][1]});
+  Object.assign(PAL,{holdover:PAL.gold,spare:PAL.tip,wreath:PAL.leader,arrow:PAL.sweep,split:PAL.gap,plate:PAL.carry,duckpin:PAL.buddy,turkey:PAL.trophy});   // pin batch 1: stand-in looks until they're drawn
   Object.assign(PAL,{target:PAL.gold,landslide:PAL.bomb,fading:PAL.wing,savings:PAL.picket});}   // the refresh's pins (4 December) are drawn in their materials; these palettes only back them up
 const GEAR={
   bell:{gone:1,name:'Lane bell',cost:6,b:'strike',text:'Each strike: +1 Mult.'},
@@ -3379,6 +3402,7 @@ function startGame(){run.target=tgtOf(run.game);if(!TIPHOLD)run.rack.forEach(it=
   const sr=startRange(),sx0=clamp(180,sr[0],sr[1]);
   g={bx:180,zoneAt:.2,ready:false,t0:performance.now(),pend:null,frame:0,pops:[],live:0,frames:Array.from({length:12},()=>({balls:[],marks:[]})),chain:0,netUsed:false,homeUsed:false,tollUsed:0,seedUsed:0,pins:boardStart(run.rack),lastLine:null,breaks:0,rackBalls:0,sx:sx0,ex:180,bend:0,power:1,phase:.5,mode:'aim',sim:null,trail:[],intended:null,err:0,toast:null,toastT:0,wait:0,stopped:0,holds:3,respots:2,mark:0,heldN:0,call:run.gear.called?1+Math.floor(rng()*4):0};
   ['over','win','shop','rackSheet','log','intro'].forEach(id=>$(id).hidden=true);  if(BOSS&&BOSS.tent){BOSS.tent={c:[-1,0,1][Math.floor(rng()*3)],k:0};BOSS.posts=[{x:colX(BOSS.tent.c),y:rowY(0),r:13}];g.pins=boardStart(run.rack).filter(p=>Math.hypot(p.x-BOSS.posts[0].x,p.y-BOSS.posts[0].y)>=40);g.pins=g.pins.concat(refill(g.pins,run.rack.filter(it=>!g.pins.some(p=>p.item===it))));}   // the displaced pins come back as themselves
+  for(const p of g.pins)if(p.item&&p.item.hld){p.v=Math.max(p.v,p.item.hld);p.rb=true;p.item.hld=0;}   // Holdover: it starts the game at the value it had
   else if(BOSSES.tentacle.posts)delete BOSSES.tentacle.posts;
   toastEl.className='toast';
   if(!BOSS&&run.cond){const C=CONDS[run.cond];ruleToast(`${condImg(run.cond)}${C.name}`,`${kindName(run.game)} · reach ${run.target}. ${C.rule}`);}
@@ -3710,6 +3734,7 @@ function cardHtml(o,lb){if(!TALLYOLD&&o.nPins!=null)return (o.strike?'<em>X</em>
 function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIVEQ?g.live||0:0;g.live=0;g.liveCard=false;g.liveN=0;const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down);g.fellMk=FELLV==='off'||FELLV==='drop'?null:fell.filter(p=>!p.gfall&&(p.v>=8||special(p.item)&&p.v>=4)).map(p=>({x:colX(p.c),y:rowY(p.k),v:p.v,kind:p.kind,item:p.item}));const gut0=!!(g.sim&&g.sim.ball&&g.sim.ball.gutter),r=scoreAdv(fell,left,run.gear,{gutter:gut0,chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips,saveLeft:saveCap()-(g.saved||0),gutLeft:TUNE.gutterN-(g.gutN||0)});
   if(gut0&&!fell.length)g.gutN=(g.gutN||0)+1;g.open=r.strike?0:(g.open||0)+1;const burnt0=new Set(g.burnt||[]);   // Grown pins: the Gutter pin pays on a game's first two gutter balls; a Burner's first fall in a game
   r.nScore=r.notes.length;   // notes up to here came from scoring; the tally flies their points in
+  if(r.strike)for(const it of run.rack)if(isT(it,'turkey'))it.tk=Math.min(7,(it.tk||0)+lvOf(it,'turkey'));   // Turkey counts the strike before the pins come back
   g.chain=r.strike?(g.chain||0)+1:0;g.heldN=run.gear.held&&!fell.length?Math.min(3,(g.heldN||0)+1):0;if(run.gear.called)g.call=TUNE.callLo+Math.floor(rng()*(TUNE.callHi-TUNE.callLo+1));
   if(r.cash){const c=Math.min(r.cash,3-run.tips);if(c>0){run.tips+=c;run.cash+=c;runTot().cash+=c;topBar();}}
   if(r.saved){g.saved=(g.saved||0)+r.saved;run.cash+=r.saved;runTot().cash+=r.saved;topBar();}
@@ -4118,6 +4143,7 @@ const FCAPRISE=(()=>{try{return new URLSearchParams(location.search).get('fcap')
 function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target,final=run.game===TARGETS.length-1;sndEnd(won,final,t);
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
   if(won&&BOSS)progMark('beat',lvlBoss(run.game));
+  for(const it of run.rack)if(isT(it,'holdover')){const p=won&&g.pins.find(q=>q.item===it&&!q.down&&!q.gone&&!q.broke);it.hld=p?Math.min([0,32,48,64][lvOf(it,'holdover')],p.v):0;}   // Holdover: its value if it stands when the game is won
   if(won&&BOSS&&!final)run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};   // Grown pins: the prize claw is back, pins only
   if(won&&!final){const extra=Math.min(FCAPRISE?[4,5,6,7][Math.min(3,lvOfGame(run.game))]:4,g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=PAY[run.game%3]+extra+jar;   // Tip jar (gear): +$1 for every $5 you held, up to $4
     run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;topBar();tipsShopVisit();if(TOPT.rings)run.changed=[];rollOffers();
@@ -4824,7 +4850,7 @@ function randLayout(not){const ids=Object.keys(LAYOUTS).filter(k=>k!==run.layout
 const pickOut=a=>a.splice(Math.floor(rng()*a.length),1)[0];
 // Pin families lab (?pins=new): its run carries run.fam; only then are the new pins sold, and each pin offer draws a tier first (common 60%, uncommon 30%, rare 10%)
 const famRun=()=>typeof run!=='undefined'&&run&&!!run.fam;
-const pinSold=k=>k!=='plain'&&!PINS[k].gone&&(!PINS[k].fam||famRun());
+const pinSold=k=>k!=='plain'&&!PINS[k].gone&&(!PINS[k].fam||famRun())&&(!PINS[k].nb||NEWPINS);
 const TIERS={c:{name:'Common',p:.6},u:{name:'Uncommon',p:.3},r:{name:'Rare',p:.1}};
 function tierPick(pool){if(!famRun()||!pool.length)return pickOut(pool);let r=rng(),t='c';for(const k of ['r','u','c']){if(r<TIERS[k].p){t=k;break;}r-=TIERS[k].p;}
   const a=pool.filter(k=>(PINS[k].tier||'c')===t);if(!a.length)return pickOut(pool);const k=a[Math.floor(rng()*a.length)];pool.splice(pool.indexOf(k),1);return k;}
@@ -4838,6 +4864,7 @@ function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pi
   const own=[...new Set(run.rack.flatMap(it=>rulesOf(it).map(r=>r.k)))].filter(k=>pool.includes(k)),out=[];
   if(OWNEDQ&&own.length){const k=pickW(own);out.push(k);pool.splice(pool.indexOf(k),1);}
   while(out.length<5&&pool.length){const k=pickW(pool);out.push(k);pool.splice(pool.indexOf(k),1);}
+  if(NEWPINS){const nbp=Object.keys(PINS).filter(k=>PINS[k].nb&&pinSold(k)&&!out.includes(k));let have=out.filter(k=>PINS[k].nb).length;for(let i=out.length-1;i>=0&&have<2&&nbp.length;i--)if(!PINS[out[i]].nb){out[i]=pickOut(nbp);have++;}}   // pin batch 1: two of the five are new pins
   {const nd=typeof guideNeed==='function'?guideNeed().filter(k=>PINS[k]):[];if(nd.length)out.splice(0,out.length,...nd.concat(out.filter(k=>!nd.includes(k))).slice(0,5));}   // the guided first run's counter (guideNeed)
   shuffle(out,rng);run.pinOffers=out.map(mk);run.powOffers=[];
   for(const o of run.pinOffers)pstat(pkey(o.kind,o.t),'o');progSave();run.seen.push('pins: '+run.pinOffers.map(o=>o.name+' $'+o.cost).join('; '));prizeOn();composeOffers();}
@@ -4875,7 +4902,7 @@ function prof(t){t=Math.max(0,Math.min(1,t));let i=0;while(i<PROF.length-2&&PROF
 const PLV=(()=>{const v=[-.46,-.5,.73],n=Math.hypot(...v);return v.map(x=>x/n);})();
 const SIN_EL=.42,BAND=[.28,.365],BAND_EL=.22,PIN_OUT='#3b261c',PCACHE={};   // SIN_EL: how far above the pins we look, which curves the band and the base
 // colours: PAL for each pin type; a plain pin is the Rec Room pin with the red neck band
-const bigPal=k=>k==='plain'||k==='p5'?Object.assign({},THEME.rec.pin,{R:THEME.rec.band[5][0],r:THEME.rec.band[5][1]}):PAL[k];
+const bigPal=k=>(k=k.split('+')[0])==='plain'||k==='p5'?Object.assign({},THEME.rec.pin,{R:THEME.rec.band[5][0],r:THEME.rec.band[5][1]}):PAL[k];
 // a pin with powers wears three bands in fixed places down its neck, slot 1 on top; an empty slot is a faint groove.
 // opt.slots: grooves even with no powers (the close-up); opt.zone: one wide band there (the power cards, a close-up of the neck)
 const SLOTZ=[[.25,.345],[.355,.45],[.46,.555]];
@@ -7640,7 +7667,9 @@ const TRACK=[['pow','lantern'],['pin','glass'],['ball','big'],['shop','reroll'],
   // the pin and power refresh (4 December): new pieces go last, so a player's opened pieces don't shift
   ['pow','pull'],
   // the growth-era gear (11 December, evening)
-  ['gear','headline'],['gear','night'],['gear','jar'],['gear','punch'],['gear','seedb']];   // Open roof came off the end in round 5 (retired with the Mult stop)
+  ['gear','headline'],['gear','night'],['gear','jar'],['gear','punch'],['gear','seedb'],
+  // pin batch 1 (16 December), last while on trial
+  ['pin','holdover'],['pin','spare'],['pin','wreath'],['pin','arrow'],['pin','split'],['pin','plate'],['pin','duckpin'],['pin','turkey']];   // Open roof came off the end in round 5 (retired with the Mult stop)
 const tcost=i=>2,spent=n=>{let a=0;for(let i=0;i<n;i++)a+=tcost(i);return a;};
 const PSTEP={pts:200,pins:80,strikes:3,cash:15};
 const psteps=(v,b)=>{let k=0;while(b*(k+1)*(k+2)/2<=v)k++;return k;};
