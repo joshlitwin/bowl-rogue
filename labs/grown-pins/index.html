@@ -723,7 +723,7 @@ img.przghost{position:fixed;z-index:60;pointer-events:none;image-rendering:pixel
 img.przghost.ok{opacity:1;filter:drop-shadow(0 0 3px #ffd866) drop-shadow(0 6px 4px rgba(0,0,0,.45))}
 /* the pedestal (11 December, 21:41): the won pin stands on a brass plinth in the deck's near left corner, and is dragged from there */
 #clawPed{position:absolute;left:10px;bottom:8px;width:64px;display:flex;flex-direction:column;align-items:center;touch-action:none;cursor:grab;z-index:5}
-#clawPed img{display:block;height:88px;width:auto;image-rendering:pixelated;animation:przBob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 3px #ffd866)}
+#clawPed img{display:block;height:92px;width:auto;image-rendering:pixelated;animation:przBob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 3px #ffd866)}
 #clawPed .plinth{display:block;width:60px;height:14px;margin-top:-3px;border:2px solid var(--ink);border-radius:3px;background:linear-gradient(#fff0b0 0 2px,#e0a83c 2px 6px,#b47a1e 6px 10px,#6e4410 10px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #clawPed.lifted img{visibility:hidden}
 #claw #clawMsg.onped img.pinpic{display:none}
@@ -1518,6 +1518,11 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=functi
 //SIM-START
 // ten-pin: the rack sits further forward so its back row stays on the deck; the line ends at the headpin
 const G={L:60,R:300,BACK:30,FOUL:540,SY:520,EY:230,WL:38,WR:322};
+// 15 December, 20:54 (Josh: "Try a wider lane at different widths"): ?lane=1.15, 1.3 or 1.5 widens the lane (and its gutters) about the middle; the rack,
+// its spacing, the pins, the ball and the camera stay as they are, so every rule that measures "next to" is unchanged. At the bowler's end a wide lane runs
+// past the screen's edges, so the ball's start is kept where you can see it. Sticky (advten-lane); ?lane=1 goes back.
+const LANEW=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('lane');if(v)LSX.setItem('advten-lane',v);else v=LSX.getItem('advten-lane');}catch(e){}const n=parseFloat(v);return n>=1&&n<=2?n:1;})();
+if(LANEW!==1){G.L=180-120*LANEW;G.R=180+120*LANEW;G.WL=G.L-22;G.WR=G.R+22;}
 // spots: headpin, left 3, right 3, left corner, right corner, then the two you can buy: back centre (between the corners), left flank (headpin row, in line with the left corner)
 // pins 1-10 as numbered in ten-pin: 1 headpin; 2,3; 4,5,6; 7,8,9,10. 12 in apart (69 units across), rows 10.4 in deep (60 units)
 const PS=69,PR=60,SPOTS=[[0,0],[-1,1],[1,1],[-2,2],[0,2],[2,2],[-3,3],[-1,3],[1,3],[3,3]].map(([c,r],i)=>({x:180+c*PS/2,y:230-r*PR,v:1}));   // every pin worth 1, as in real ten-pin; upgrades change that
@@ -1569,7 +1574,8 @@ const condImg=(k,cls)=>`<img class="gl cond${cls?' '+cls:''}" src="${condIcon(k)
 function condFor(n){if(!run||n<=0||n%3===2||n>=TARGETS.length)return null;run.conds=run.conds||{};if(!(n in run.conds)){const prev=run.conds[n-1],pool=CONDK.filter(k=>k!==prev);run.conds[n]=pool[Math.floor(rng()*pool.length)];}return run.conds[n];}
 const cond=()=>!BOSS&&run&&run.cond||null;
 let BOSS=null;
-function startRange(){const a=G.L+RB+2,b=G.R-RB-2;return !BOSS||!BOSS.side?[a,b]:BOSS.side<0?[a,170]:[190,b];}
+function startRange(){const vis=86*(851-G.SY)/212.5,a=Math.max(G.L+RB+2,180-vis+RB),b=Math.min(G.R-RB-2,180+vis-RB);   // on screen at the bowler's end (a wide lane runs past it)
+  return !BOSS||!BOSS.side?[a,b]:BOSS.side<0?[a,170]:[190,b];}
 // a full-size ball (8.5 in) and pins (4.8 in) at the same scale
 let RB=16,MB=2.2,FRIC=1.5;const BALLS={house:{rb:16,mb:2.2},big:{rb:20,mb:2.2},small:{rb:13,mb:2.2},plastic:{rb:16,mb:1},reactive:{rb:16,mb:2.2},drop:{rb:16,mb:2.2},seedb:{rb:16,mb:2.2}};/* a ball only changes how it hits: its size, its weight, or what a pin it touches does */const RP=14,MP=1,REST=.78;var RT=18,KNOCK=62;   // ten-pin: fallen pins sweep less and need a firmer hit to fall, so about one line in nine strikes, as in five-pin
 let CARRY=1.5,KICK=-.9,DRIVE=0,MESS=.8;
@@ -3944,7 +3950,10 @@ function clawVerdict(p,it){const R=rulesOf(it),k=p.t,lv=p.lv||1,nm=short(PINS[k]
   if(hasR(it,k)){const a=lvOf(it,k);return a<3?{verb:'Level up',chip:'lv',tx:WORDCHIPS()?'Level up L'+Math.min(3,a+lv):'↑L'+Math.min(3,a+lv),to:Math.min(3,a+lv),line:`${nm} L${a} → L${Math.min(3,a+lv)}`}:{verb:'Already top level',bad:'top',line:'Already top level.'};}
   if(R.length===1){if(XPK.includes(k)&&XPK.includes(R[0].k))return{verb:'These two don’t pair',bad:'xp',line:'These two don’t pair.'};return{verb:'Pair',chip:'pr',tx:WORDCHIPS()?'Pair':'+',line:`${short(PINS[R[0].k].name)} + ${nm}`};}
   return{verb:'Replace pair',chip:'rp',tx:WORDCHIPS()?'Replace':'⇄',line:`Two rules at most: replaces ${ruleTag(it)}.`};}
-function prizeInfo(o){const pic=o.kind==='pin'?`<img class="pinpic" src="${prizeArt(o).toDataURL()}" alt="">`:o.kind==='pow'?`<img class="bd" src="${bandSrc(o.t)}" alt="">`:`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
+// a won pin's picture on its card and pedestal (Josh, 15 December, 20:56: the Runaway on the pedestal was an old drawing, cached in ICON before the new
+// pin art loaded, and it changed when placed): the shop sprite 1:1, drawn fresh from bigPin's own cache, which the pin art clears when it changes
+const prizePic=p=>bigPin(40,p.t,[]).cv.toDataURL();
+function prizeInfo(o){const pic=o.kind==='pin'?`<img class="pinpic" src="${prizePic(o)}" alt="">`:o.kind==='pow'?`<img class="bd" src="${bandSrc(o.t)}" alt="">`:`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
   return `${pic}<div><h3>${o.name}${o.kind==='pin'&&o.lv>1?' '+lvPips(o.lv):''} <small>${o.kind==='pin'?(TIERS[PINS[o.t].tier||'c']||{name:''}).name:PRIZEKIND[o.kind]}</small></h3><p>${rich(o.text)}</p>${o.kind==='ball'?replLine(o.t):''}</div>`;}
 function clawCanPlace(){return true;}
 // a tap picks the prize whose stand is nearest across the case (its tag, the prize or the air above it all count)
@@ -3977,7 +3986,7 @@ function clawMap(held){const C=run.claw,o=C.placed?null:prizeOf(C.took.kind,C.to
 // the pedestal: a brass plinth in the deck's near left corner with the won pin standing on it, bobbing a little, until it is placed
 function clawPed(held){const dk=$('clawDeck'),C=run.claw;let ped=$('clawPed');const on=!!(C&&C.took&&!C.placed&&C.took.kind==='pin');
   if(!on){if(ped)ped.remove();return;}
-  if(!ped){ped=document.createElement('div');ped.id='clawPed';ped.setAttribute('role','button');ped.innerHTML=`<img alt="" src="${prizeArt(C.took).toDataURL()}"><i class="plinth"></i>`;dk.appendChild(ped);}
+  if(!ped){ped=document.createElement('div');ped.id='clawPed';ped.setAttribute('role','button');ped.innerHTML=`<img alt="" src="${prizePic(C.took)}"><i class="plinth"></i>`;dk.appendChild(ped);}
   ped.setAttribute('aria-label',prizeOf('pin',C.took.t,C.took.lv).name+', drag it onto one of your pins');if(!held)ped.classList.remove('lifted');}
 function clawPlace(i){const C=run.claw;if(C.placed||!run.rack[i])return;if(!WORDCHIPS()&&C.sel===i&&!clawVerdict(C.took,run.rack[i]).bad){clawPut(i);return;}C.sel=i;clawMap();clawUI();}
 function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it),lv=p.lv||1,nm=short(PINS[p.t].name);if(C.placed||v.bad)return;
@@ -5933,7 +5942,7 @@ function rulesFired(r,fell,left,st){const all=fell.concat(left,st?st.broke:[]),o
   for(const n of r.notes){const m=/^(Gutter pin|Pull back|Foul line|Re-spot|[A-Z][a-z]+)( L3)?(?:: [^+]+)?(?: \+(\$?)(\d+)( Mult)?)?$/.exec(n);if(!m)continue;const k=NOTEK[m[1]];if(!k)continue;
     const p=srcOf(k);out.push(short(PINS[k].name)+(m[2]||'')+(m[4]?' +'+(m[3]||'')+m[4]+(m[5]?' Mult':''):'')+' ['+(p?p._fadedTag||ruleTag(p.item):'?')+']');}
   all.forEach(p=>{delete p._fadedTag;});return out.join(' ; ');}
-function logText(){const sg=v=>(v>0?'+':'')+v;let t='Temperance Lanes Grown pins lab log (labs/grown-pins/, 10 December, night; docs/design/grown/). A ball scores the worth of the pins it knocks down, plus what pins add (score = points). '+(STRK2?'Strike: every pin counts twice (?strike=twice); pins come back worth 1. ':STRKD?'Strike: every pin comes back worth twice what it would (?strike=double; 3 times on Strike night; up to 16). ':'Strike: seeds the board, its pins come back worth 2 (3 on Strike night). ')+'Pins double each frame they stand (Growth 2), up to 32; Quick growth 64, Glass 81, Tall 128, Sleeper 32/64/128; a pin that never advances (Anchor, Slow L3, Bench while it holds) stays at 32. '+(MISSFIRST?'Only a game\'s first miss grows the board (?miss=first).':'Every miss grows the board (11 December; ?miss=first: only the first).')+' A returning pin\'s worth stops at 8 (Twin, Parachute, Rebound: 16), and a pin that came back worth more than 1 only doubles on its first frame back. A pin grows at most twice a frame. Runaway gains up to 32/48/64. The Gutter pin pays on a game\'s first two gutter balls. Crossing the red line costs a pin\'s worth. Counter: five pins by weight (common 3, uncommon 1, rare 0.5), one a type on your rack. Prize claw after each boss but the last: three pins, one rare and one at L2, one shake, take one free. Pair look: '+(PAIRLOOK==='band'?'Body and band':'Split body')+(RACKPAIR?'; rackpair on':'')+'. Column rules_fired: each rule that paid on the ball, what it paid, and [the rules of the pin it came from] (a pair reads Huddle+Bomb). card_taps: pin cards opened on the lane before that ball. After the balls: the pairs each run owned and the best pair by points.\n';
+function logText(){const sg=v=>(v>0?'+':'')+v;let t='Temperance Lanes Grown pins lab log (labs/grown-pins/, 10 December, night; docs/design/grown/).'+(LANEW!==1?' Lane width ×'+LANEW+' (?lane=).':'')+' A ball scores the worth of the pins it knocks down, plus what pins add (score = points). '+(STRK2?'Strike: every pin counts twice (?strike=twice); pins come back worth 1. ':STRKD?'Strike: every pin comes back worth twice what it would (?strike=double; 3 times on Strike night; up to 16). ':'Strike: seeds the board, its pins come back worth 2 (3 on Strike night). ')+'Pins double each frame they stand (Growth 2), up to 32; Quick growth 64, Glass 81, Tall 128, Sleeper 32/64/128; a pin that never advances (Anchor, Slow L3, Bench while it holds) stays at 32. '+(MISSFIRST?'Only a game\'s first miss grows the board (?miss=first).':'Every miss grows the board (11 December; ?miss=first: only the first).')+' A returning pin\'s worth stops at 8 (Twin, Parachute, Rebound: 16), and a pin that came back worth more than 1 only doubles on its first frame back. A pin grows at most twice a frame. Runaway gains up to 32/48/64. The Gutter pin pays on a game\'s first two gutter balls. Crossing the red line costs a pin\'s worth. Counter: five pins by weight (common 3, uncommon 1, rare 0.5), one a type on your rack. Prize claw after each boss but the last: three pins, one rare and one at L2, one shake, take one free. Pair look: '+(PAIRLOOK==='band'?'Body and band':'Split body')+(RACKPAIR?'; rackpair on':'')+'. Column rules_fired: each rule that paid on the ball, what it paid, and [the rules of the pin it came from] (a pair reads Huddle+Bomb). card_taps: pin cards opened on the lane before that ball. After the balls: the pairs each run owned and the best pair by points.\n';
   t+='run,game,target,ball,ball_used,start,aim,bend,moved,timing_ms,drift_px,setup_seconds,board_value,hot,pins_down,value_down,clean_pins,score,triggers,broke_through,cost,swept,net,result,board_before,board_after,boss,cash,your_ten,gear,shop_before_game,open,tips,next,condition,kit,rules_fired,card_taps\n';
   // newest run first (balls in order within a run), so a paste cut short keeps the latest runs
   const runs=[];LOG.forEach(r=>{const l=runs.length&&runs[runs.length-1];if(l&&l[0].run===r.run)l.push(r);else runs.push([r]);});
@@ -6283,11 +6292,11 @@ const BOARD=240/13;
 // what colour the floor is at a point on the lane (flat lane units), dithered at the screen pixel it lands on
 function shade(o,x,y,sx,sy,k){
   if(y<30)return o._pit;
-  const ax=Math.abs(x-180);let u=ax,s=x-180,nb=false;
-  if(ax>=154){s=ax-296;u=Math.abs(s);nb=true;}
-  if(u>=142)return o._cap;
-  if(u>=120)return ramp(o._gut,(nb?.1:.2)+(u-120)/22*.6,sx,sy);
-  const bf=(s+120)/BOARD,bi=Math.floor(bf),fr=bf-bi;
+  const HL=120*LANEW,ax=Math.abs(x-180);let u=ax,s=x-180,nb=false,H=HL;   // ?lane=: the lane you bowl on is HL wide each side; the neighbours keep 120
+  if(ax>=HL+34){s=ax-(HL+176);u=Math.abs(s);nb=true;H=120;}
+  if(u>=H+22)return o._cap;
+  if(u>=H)return ramp(o._gut,(nb?.1:.2)+(u-H)/22*.6,sx,sy);
+  const bf=(s+H)/BOARD,bi=Math.floor(bf),fr=bf-bi;
   let L=.52+((bi*37)%5-2)*.04+(hash(bi+(nb?40:0),Math.floor(y/(26+(bi%3)*9)))-.5)*.1;
   if(!nb){L+=Math.max(0,1-ax/75)*.13;if(y<190)L+=.07;if(y>545)L+=.1;}
   if(fr<Math.max(.12,1/(k*BOARD)))L-=.14;
@@ -6321,7 +6330,7 @@ function hallStep(o){const now=lastT;if(HALL.game!==run.game){HALL.game=run.game
 // the neighbouring lanes and the dividers beside them (side -1 left, 1 right, 0 both) drop one step down the floor's own colours, so the boards keep their grain
 function hallNb(d,cm,o,side){const G=o.gutter,W=o.wood,to={},key=v=>v[0]<<16|v[1]<<8|v[2],set=(a,b)=>to[key(hex(a))]=hex(b);
   set(o.cap,G[2]);set(G[2],G[1]);set(G[1],G[0]);set(W[0],G[1]);for(let i=1;i<W.length;i++)set(W[i],W[i-1]);
-  for(let sy=cm.horizon;sy<LH;sy++)for(let sx=0;sx<LW;sx++){const p=cm.inv(sx,sy),s=p.x-180;if(p.y<30||Math.abs(s)<142||(side&&s*side<0))continue;
+  for(let sy=cm.horizon;sy<LH;sy++)for(let sx=0;sx<LW;sx++){const p=cm.inv(sx,sy),s=p.x-180;if(p.y<30||Math.abs(s)<120*LANEW+22||(side&&s*side<0))continue;
     const i=(sy*LW+sx)*4,v=to[d[i]<<16|d[i+1]<<8|d[i+2]];if(v){d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];}}}
 function hallLampOff(k,x){px(k,x-4,5,9,3,'#6b3f2a');px(k,x-4,7,9,1,'#3a2016');px(k,x-3,8,7,1,'#1d100a');
   for(let i=0;i<10;i++)for(let j=-i-2;j<=i+2;j++){const X=x+j,Y=10+i;px(k,X,Y,1,1,X>=35&&X<145&&Y>=13?(Y===13?'#96623a':'#7a4a2c'):(X-4)%9===0?'#3a2016':'#4c2a1a');}}
@@ -8586,12 +8595,14 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
   const small = (p, H) => { const key = p.kind + p.t + H; if (PCACHE[key]) return PCACHE[key];
     let cv; if (p.kind === 'pin') cv = bigPin(H, p.t, []).cv; else { const a = prizeArt(p), s = H / a.height; cv = mk(Math.max(1, Math.round(a.width * s)), H); const q = cv.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(a, 0, 0, cv.width, cv.height); }
     return PCACHE[key] = cv; };
-  // a prize at its own pixels: the shop's pin sprite, trimmed to what it draws (else the prize art), for drawing at a whole scale on the screen
+  // a prize at the booth's own density (Josh, 20:55: "the fidelity and sharpness of the machine and pins doesn't match"): the lane's 9x18 pin,
+  // one booth pixel per sprite pixel, trimmed to what it draws (else the prize art)
   const sprite = p => { const key = p.kind + p.t; if (SCACHE[key]) return SCACHE[key]; let cv = null;
-    try { if (p.kind === 'pin' && window.PINART_PAIR) { const I = PINART_PAIR.art(p.t, 'shop'); if (I) { let x0 = I.width, x1 = -1, y0 = I.height, y1 = -1;
+    try { if (p.kind === 'pin' && window.PINART_PAIR) { const I = PINART_PAIR.art(p.t, 'l9'); if (I) { let x0 = I.width, x1 = -1, y0 = I.height, y1 = -1;
       for (let y = 0; y < I.height; y++) for (let x = 0; x < I.width; x++) if (I.data[(y * I.width + x) * 4 + 3] > 0) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       const full = mk(I.width, I.height); full.getContext('2d').putImageData(I, 0, 0); if (x1 >= x0) { cv = mk(x1 - x0 + 1, y1 - y0 + 1); cv.getContext('2d').drawImage(full, -x0, -y0); } } } } catch (e) { cv = null; }
-    if (!cv) cv = prizeArt(p); return SCACHE[key] = cv; };
+    if (!cv) cv = small(p, 18); return SCACHE[key] = cv; };
+  const lying = p => { const key = 'L' + p.kind + p.t; if (SCACHE[key]) return SCACHE[key]; const a = sprite(p), c = mk(a.height, a.width), q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(c.width, 0); q.rotate(Math.PI / 2); q.drawImage(a, 0, 0); return SCACHE[key] = c; };   // in the hatch it lies on its side
   let AV = null;   // the last frame's layout: art canvas size, scale, offset (device px), for taps
   const art = document.createElement('canvas'), aq = art.getContext('2d');
   const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
@@ -8615,9 +8626,10 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
     P('#3a2818', ox + g.x0 + 1, rail, g.x1 - g.x0 - 2, 1);   // the rail the claw rides, just under the awning
     // the stands: a low round plinth for each prize, gold for the one picked, with a soft beam on it
     q.save(); q.beginPath(); q.rect(ox + g.x0 + 1, oy + g.top, g.x1 - g.x0 - 2, floor + 3 - (oy + g.top)); q.clip();
+    const PB = OLD ? 0 : 2;   // the plinths sit lower, so a carried pin clears the ones standing
     CL.items.forEach((it, i) => { if (it.out) return; const x = Math.round(gx(it.x)), on = i === seli;
       if (on) { const a = .18 + .06 * Math.sin(CL.t * 5); q.fillStyle = `rgba(255,226,150,${a.toFixed(3)})`; q.beginPath(); q.moveTo(x - 2, rail + 1); q.lineTo(x + 3, rail + 1); q.lineTo(x + 7, floor); q.lineTo(x - 6, floor); q.closePath(); q.fill(); }
-      P('rgba(0,0,0,.35)', x - 4, floor + 1, 10, 1); P(on ? '#8a5a1a' : '#2a1a10', x - 5, floor - 1, 11, 2); P(on ? '#ffd866' : '#5a3a22', x - 4, floor - 2, 9, 1); P('#2a160e', x - 5, floor, 11, 1); });
+      P('rgba(0,0,0,.35)', x - 4, floor + 1 + PB, 10, 1); P(on ? '#8a5a1a' : '#2a1a10', x - 5, floor - 1 + PB, 11, 2); P(on ? '#ffd866' : '#5a3a22', x - 4, floor - 2 + PB, 9, 1); P('#2a160e', x - 5, floor + PB, 11, 1); });
     q.restore();
     // the prize hatch glows as the prize lands
     const [hx, hy2, hw, hh] = g.hatch, lit = CL.landT != null ? Math.max(0, 1 - (CL.t - CL.landT) / .7) : 0;
@@ -8632,10 +8644,11 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
     const c2 = cv.getContext('2d'); c2.imageSmoothingEnabled = false; c2.setTransform(1, 0, 0, 1, 0, 0); c2.fillStyle = WALL; c2.fillRect(0, 0, BW, BH);
     c2.drawImage(art, dx, dy, aw * s, ah * s);
     // from here on the moving parts are drawn on the screen's pixels: booth units in, snapped to a grid a third of a booth pixel fine
-    const u = Math.max(1, Math.round(s / 3)), X = x => dx + Math.round((x * s) / u) * u, Y = y => dy + Math.round((y * s) / u) * u;
-    const R = (c, x, y, w, h) => { const x0 = X(x), y0 = Y(y); c2.fillStyle = c; c2.fillRect(x0, y0, Math.max(u, X(x + w) - x0), Math.max(u, Y(y + h) - y0)); };
-    const k = Math.max(1, Math.round(15 * s / 42)), u2 = Math.max(1, Math.round(k / 2));   // a prize's screen pixels per sprite pixel: the shop sprite (42 tall) about 15 booth pixels tall, so a carried prize clears the ones standing
-    const drawPrize = (p, bxC, byBase, clipBottom) => { const a = sprite(p), w = a.width * k, h = a.height * k, x0 = Math.round((dx + bxC * s - w / 2) / u2) * u2, y0 = Math.round((dy + byBase * s - h) / u2) * u2;
+    // moving parts keep the booth's pixel size (whole booth pixels, one per sprite pixel) but move in steps a third of one, so they glide
+    const u = Math.max(1, Math.round(s / 3)), X = x => dx + Math.round((x * s) / u) * u, Y = y => dy + Math.round((y * s) / u) * u, S = v => Math.round(v * s);
+    const R = (c, x, y, w, h) => { c2.fillStyle = c; c2.fillRect(X(x), Y(y), S(w), S(h)); };
+    const k = s, u2 = u;
+    const drawPrize = (p, bxC, byBase, clipBottom) => { const a = sprite(p), w = S(a.width), h = S(a.height), x0 = X(bxC - a.width / 2), y0 = Y(byBase) - h;
       if (clipBottom != null) { c2.save(); c2.beginPath(); c2.rect(X(ox + g.x0 + 1), Y(oy + g.top), X(ox + g.x1 - 1) - X(ox + g.x0 + 1), Y(clipBottom) - Y(oy + g.top)); c2.clip(); }
       c2.drawImage(a, x0, y0, w, h); if (clipBottom != null) c2.restore(); };
     const glassClip = () => { c2.save(); c2.beginPath(); c2.rect(X(ox + g.x0 + 1), Y(oy + g.top), X(ox + g.x1 - 1) - X(ox + g.x0 + 1), Y(floor + 3) - Y(oy + g.top)); c2.clip(); };
@@ -8650,28 +8663,27 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
       c2.restore();
     } else {
       // the prizes, standing on their plinths (falling in, or dropping through the floor on New prizes)
-      const base = it => floor - 2 - Math.max(0, it.y - CPH) * vs + (it.y < CPH ? (CPH - it.y) * vs : 0);
+      const base = it => floor - 2 + PB - Math.max(0, it.y - CPH) * vs + (it.y < CPH ? (CPH - it.y) * vs : 0);
       for (const it of CL.items.filter(it => it !== CL.carry).concat(CL.mode === 'shake' ? [] : CL.next || []))
-        drawPrize(it.p, gx(it.x), base(it), CL.mode === 'shake' || it.y < CPH ? floor - 2 : floor + 3);
+        drawPrize(it.p, gx(it.x), base(it), CL.mode === 'shake' || it.y < CPH ? floor - 2 + PB : floor + 3);
       // the claw: cable, carriage on the rail, a head with two prongs that open and close; the carried prize hangs in the prongs
       glassClip();
-      const kk = CL.claw, cx = gx(kk.x), hy = rail + 2 + kk.drop * vs, o = kk.open * 2.2;
-      R('#c8c0b0', cx - .17, rail + 1, .34, hy - rail - 1);   // the cable
-      R('#2a160e', cx - 3.3, rail - 1.3, 6.6, 3); R('#e8a020', cx - 2.6, rail - 1, 5.2, 1); R('#8a6438', cx - 2.6, rail, 5.2, 1); R('#fff0b0', cx - 2, rail - 1, 1.3, .34);   // the carriage
-      if (CL.carry) drawPrize(CL.carry.p, cx + Math.sin(CL.t * 14) * .35, hy + .6 + sprite(CL.carry.p).height * k / s, null);   // held by the neck, its head behind the claw's
-      R('#2a160e', cx - 3, hy - .3, 6, 2.6); R('#d8d0c0', cx - 2.6, hy, 5.2, 1.7); R('#f4efe4', cx - 2.6, hy, 5.2, .67); R('#9a9080', cx - 2.6, hy + 1.4, 5.2, .34);   // the head
-      for (const sx of [-1, 1]) { const x0 = cx + sx * (2.2 + o);   // a prong: down, then a small hook in
-        R('#2a160e', x0 - .67, hy + 1.7, 1.34, 4); R('#d8d0c0', x0 - .33, hy + 1.9, .67, 3.4); R('#2a160e', x0 - (sx < 0 ? -.33 : 1.67), hy + 4.9, 1.34, .9); R('#d8d0c0', x0 - (sx < 0 ? -.33 : 1.33), hy + 5, 1, .5); }
+      const kk = CL.claw, cx = gx(kk.x) - .5, hy = rail + 2 + kk.drop * vs, o = Math.round(kk.open * 2);
+      R('#c8c0b0', cx, rail + 1, 1, Math.max(0, hy - rail - 1));   // the cable
+      R('#2a160e', cx - 3, rail - 1, 7, 3); R('#e8a020', cx - 2, rail - 1, 5, 1); R('#8a6438', cx - 2, rail, 5, 1);   // the carriage
+      if (CL.carry) drawPrize(CL.carry.p, cx + .5 + Math.sin(CL.t * 14) * .35, hy + sprite(CL.carry.p).height, null);   // held by the head, its top inside the claw
+      R('#2a160e', cx - 3, hy, 7, 3); R('#d8d0c0', cx - 2, hy, 5, 2); R('#f4efe4', cx - 2, hy, 5, 1);   // the head
+      for (const sx of [-1, 1]) { const x0 = cx + sx * (2 + o); R('#2a160e', x0 - (sx < 0 ? 1 : 0), hy + 2, 2, 4); R('#d8d0c0', x0, hy + 2, 1, 3); R('#d8d0c0', x0 - sx, hy + 5, 1, 1); }   // two prongs
       c2.restore();
       // a gold arrow over the pick, bobbing
-      if (seli != null && CL.items[seli]) { const it = CL.items[seli], x = gx(it.x), top = floor - 2 - sprite(it.p).height * k / s, y = top - 5 + Math.sin(CL.t * 6) * .8;
-        R('#2a160e', x - 2.33, y - .33, 4.67, 2.67); R('#ffd866', x - 2, y, 4, 1); R('#ffd866', x - 1.33, y + 1, 2.67, .67); R('#ffd866', x - .67, y + 1.67, 1.34, .67); }
+      if (seli != null && CL.items[seli]) { const it = CL.items[seli], x = gx(it.x) - .5, y = base(it) - sprite(it.p).height - 5 + Math.round(Math.sin(CL.t * 6));
+        R('#2a160e', x - 3, y - 1, 7, 1); R('#ffd866', x - 2, y, 5, 1); R('#2a160e', x - 3, y, 1, 1); R('#2a160e', x + 3, y, 1, 1); R('#ffd866', x - 1, y + 1, 3, 1); R('#2a160e', x - 2, y + 1, 1, 1); R('#2a160e', x + 2, y + 1, 1, 1); R('#ffd866', x, y + 2, 1, 1); R('#2a160e', x - 1, y + 2, 1, 1); R('#2a160e', x + 1, y + 2, 1, 1); R('#2a160e', x, y + 3, 1, 1); }
     }
     // the prize hatch: your prize waits there, the hatch glowing as it lands
     if (CL.door && (CL.phase !== 'tray' || CL.landT != null)) { const p = C.took || CL.door.p; if (p) {
       c2.save(); c2.beginPath(); c2.rect(X(ox + hx), Y(oy + hy2), X(ox + hx + hw) - X(ox + hx), Y(oy + hy2 + hh) - Y(oy + hy2)); c2.clip();
       if (OLD) { const a = small(p, hh - 2); c2.drawImage(a, dx + Math.round(ox + hx + hw / 2 - a.width / 2) * s, dy + (oy + hy2 + hh - a.height) * s, a.width * s, a.height * s); }
-      else { const a = sprite(p), kh = Math.max(1, Math.floor((hh - 1.5) * s / a.height)), w = a.width * kh, h = a.height * kh; c2.drawImage(a, Math.round(dx + (ox + hx + hw / 2) * s - w / 2), Math.round(dy + (oy + hy2 + hh - .5) * s - h), w, h); }
+      else { const a = lying(p), w = S(a.width), h = S(a.height); c2.drawImage(a, X(ox + hx + hw / 2 - a.width / 2), Y(oy + hy2 + hh - 1) - h, w, h); }
       c2.restore(); } }
     if (lit > 0) { c2.fillStyle = `rgba(255,216,102,${(.45 * lit).toFixed(3)})`; c2.fillRect(X(ox + hx - 1), Y(oy + hy2 - 1), X(ox + hx + hw + 1) - X(ox + hx - 1), Y(oy + hy2 + hh + 1) - Y(oy + hy2 - 1)); }
     AV = { s, dx, dy, dpr, gx, rail, floor };
