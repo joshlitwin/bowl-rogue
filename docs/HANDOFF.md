@@ -2,13 +2,13 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
-## 16 December: round 4 picks in the game; pin facelift round 5 (Head start only, waiting on Josh's pick)
+## 16 December: round 4 picks in the game; pin facelift round 5 (done: Head start f-07, picked 01:33)
 - **In the game:** Josh's round 4 picks (00:31): Echo e-01, Burner e-04, Fading e-05, Doubles e-11, Re-spot e-12, Pull back e-14, via `PICKED`
   in `round2.py` (made under their candidate key, so they ship as they showed on the picks page). Pairs default to Head and body (`cap` in `pinart.js`).
 - **Round 5:** Head start "redo again": sheet f (16 tries, coral, magenta, aqua and plum black; arrows and chevrons, off the blues), six on
-  `labs/pin-facelift-5/` (`tools/pin-facelift/build5.js` reuses `mock4.js` with `PF4CFG`; shots `shots5.js`). When the log comes back: add
-  `head: 'f-NN'` to `PICKED`, empty `CANDS`, then the three ship commands below. The round 4 page stays at its URL as built (its candidates are no
-  longer in `round2.json`, so don't rebuild it).
+  `labs/pin-facelift-5/` (`tools/pin-facelift/build5.js` reuses `mock4.js` with `PF4CFG`; shots `shots5.js`). Josh picked f-07, aqua with an orange chevron
+  (01:33): in `PICKED`, `CANDS` empty. The round 4 and 5 pages stay at their URLs as built (their candidates are
+  no longer in `round2.json`, so don't rebuild them). The pin facelift has nothing open.
 
 ## 15 December, evening: new pin art in the game; pin facelift round 4 (done: picked 16 December)
 - **In the game:** every pin type draws its picked PixelLab sprite (lane 9x18, fallen, counter, rack, card, Look closer, prize counter).

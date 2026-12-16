@@ -37,12 +37,13 @@ ALTS = {'anchor-blue': 'round2/s3-07', 'anchor-grey': 'material/anchor-a'}
 # Josh's round 4 picks (16 December, 00:31): Echo e-01 violet two rings, Burner e-04 brick red lit match, Fading e-05 mint fading dashes,
 # Doubles e-11 ivory over black, Re-spot e-12 green felt cue ball, Pull back e-14 tan red arrow back; Head start redo again (sheet f).
 # A picked candidate ships as it showed on the picks page: made under its candidate key (type~e-NN), so none of the old take's fixes apply
-PICKED = {'echo': 'e-01', 'burner': 'e-04', 'fading': 'e-05', 'doubles': 'e-11', 'respot': 'e-12', 'pull': 'e-14'}
+PICKED = {'echo': 'e-01', 'burner': 'e-04', 'fading': 'e-05', 'doubles': 'e-11', 'respot': 'e-12', 'pull': 'e-14',
+          'head': 'f-07'}   # Josh's round 5 pick (16 December, 01:33): Head start aqua with an orange chevron
 for _t, _c in PICKED.items(): PICK[_t] = 'round2/' + _c
 # round 5 (16 December): Head start drawn again on sheet f (coral, magenta, aqua, plum black; up arrows and chevrons, off the blues); Josh picks on
 # labs/pin-facelift-5/. f-00 coral chevrons, f-03 magenta gold arrow, f-04 white with a coral head, f-07 aqua orange chevron, f-09 plum black pink chevrons,
 # f-12 magenta white band (the other ten are near-twins of these or stars, kept in round2/raw)
-CANDS = {'head': ['f-00', 'f-03', 'f-04', 'f-07', 'f-09', 'f-12']}
+CANDS = {}   # round 5 picked (f-07); the page labs/pin-facelift-5/ stays as built, don't rebuild it
 for _t, _cs in CANDS.items():
     for _c in _cs: ALTS[_t + '~' + _c] = 'round2/' + _c
 OUTLINE = {'glass': S.GLASS_OUT, 'fading': (60, 84, 104)}   # pale see-through pins get a blue-grey outline instead of the pale one they came with
