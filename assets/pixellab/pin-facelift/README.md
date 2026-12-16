@@ -60,6 +60,7 @@ Josh picked take A for all seven pins compared in `labs/pin-ab/`. Same recipe as
 | c (redos again) | `f0a00b09-e637-4bd7-b813-9f2c5ca57f90` | four ideas each for Tall, Open frame, Fare, Kickback (Josh, 16:39) | 10 |
 | d (Open frame as clouds) | `cc98dafb-ddd3-4265-abb7-243424d8af37` | sixteen skies with clouds, no holes (Josh, 17:32) | 10 |
 | e (look-alikes) | `2d96635d-41ce-4bc3-8050-2696192bd674` | two or three each for Echo, Burner, Fading, Head start, Doubles, Re-spot, Pull back (round 4 quiz) | 10 |
+| f (Head start, again) | `ddde324a-9031-4731-a102-1dd9e4f238f7` | Head start off the blues (Josh, 16 December: redo again): two tries each of coral with white chevrons, magenta with a gold arrow, white with a coral head, aqua with an orange chevron, plum black with pink chevrons, salmon with a star, magenta with a white band, coral with a gold sunburst | 10 |
 | v (after the reviews) | `484177fd-1621-4518-bd72-eb240c5c7592` | pins that read as bottles, sacks or piles, redrawn "never a bottle, no cork": Rake, Quick growth, Landslide, Fare, Prize fund, Forfeit, Piggy bank, Charity, Twin, Fading (blue), Survivor, Runaway, Encore, Bench, Kingpin, Fading (smoke) | 10 |
 
 50 generations in all. Which frame each type uses: `tools/pin-facelift/round2.py` (`PICK`). Sprites: `sprites/r2/`, `round2.json`.

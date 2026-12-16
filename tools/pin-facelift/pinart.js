@@ -29,7 +29,7 @@
   //   badge   the first type, with a round badge on the belly cut from the second
   // the counter sprite gets a 1px seam where the two meet (on the 9x18 lane sprite a seam would eat the picture), except in halves on the lane
   const LOOKS = ['halves', 'collar', 'cap', 'badge'];
-  let PAIRLOOK = 'halves'; try { const v = new URLSearchParams(location.search).get('pairs') || LSX.getItem('advten-pairart'); if (LOOKS.includes(v)) PAIRLOOK = v; } catch (e) {}
+  let PAIRLOOK = 'cap'; /* Josh, 16 December 00:31: pairs as Head and body */ try { const v = new URLSearchParams(location.search).get('pairs') || LSX.getItem('advten-pairart'); if (LOOKS.includes(v)) PAIRLOOK = v; } catch (e) {}
   const at = (I, u, v, inset) => {   // the pixel at (u across its own row, v down its own height) of a sprite, kept off its outline
     const ys = Math.min(I.height - 1, Math.max(0, Math.round(v * (I.height - 1)))), [s0, s1] = ext(I, ys); if (s0 < 0) return null;
     let sx = Math.round(s0 + u * (s1 - s0)); if (inset) sx = Math.min(s1 - 1, Math.max(s0 + 1, sx));

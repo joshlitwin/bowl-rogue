@@ -34,8 +34,15 @@ PICK = {
 ALTS = {'anchor-blue': 'round2/s3-07', 'anchor-grey': 'material/anchor-a'}
 # round 4 (15 December, evening; Josh: redraw the look-alikes; the bots' quiz again named Re-spot and Pull back too): sheet e, one bold colour
 # and one big mark each; Josh picks on labs/pin-facelift-4/
-CANDS = {'echo': ['e-00', 'e-01'], 'burner': ['e-02', 'e-03', 'e-04'], 'fading': ['e-05', 'e-06'], 'head': ['e-07', 'e-08', 'e-09'],
-         'doubles': ['e-10', 'e-11'], 'respot': ['e-12', 'e-13'], 'pull': ['e-14', 'e-15']}
+# Josh's round 4 picks (16 December, 00:31): Echo e-01 violet two rings, Burner e-04 brick red lit match, Fading e-05 mint fading dashes,
+# Doubles e-11 ivory over black, Re-spot e-12 green felt cue ball, Pull back e-14 tan red arrow back; Head start redo again (sheet f).
+# A picked candidate ships as it showed on the picks page: made under its candidate key (type~e-NN), so none of the old take's fixes apply
+PICKED = {'echo': 'e-01', 'burner': 'e-04', 'fading': 'e-05', 'doubles': 'e-11', 'respot': 'e-12', 'pull': 'e-14'}
+for _t, _c in PICKED.items(): PICK[_t] = 'round2/' + _c
+# round 5 (16 December): Head start drawn again on sheet f (coral, magenta, aqua, plum black; up arrows and chevrons, off the blues); Josh picks on
+# labs/pin-facelift-5/. f-00 coral chevrons, f-03 magenta gold arrow, f-04 white with a coral head, f-07 aqua orange chevron, f-09 plum black pink chevrons,
+# f-12 magenta white band (the other ten are near-twins of these or stars, kept in round2/raw)
+CANDS = {'head': ['f-00', 'f-03', 'f-04', 'f-07', 'f-09', 'f-12']}
 for _t, _cs in CANDS.items():
     for _c in _cs: ALTS[_t + '~' + _c] = 'round2/' + _c
 OUTLINE = {'glass': S.GLASS_OUT, 'fading': (60, 84, 104)}   # pale see-through pins get a blue-grey outline instead of the pale one they came with
@@ -124,7 +131,7 @@ def r3(im, key):
             r, g, b, a = px[x, y]
             if a < 128: continue
             L = S.lum((r, g, b))
-            if (key in REDRAWN or '~' in key) and L < 40 and key != 'openf': px[x, y] = OUT + (a,); continue
+            if (key in REDRAWN or '~' in key) and L < 40 and key not in ('openf', 'head~f-09'): px[x, y] = OUT + (a,); continue   # f-09's body is plum black itself
             if key in ('forfeit', 'doubles') and L > 200: r, g, b = int(r * .97), int(g * .93), int(b * .82)
             elif key == 'dwood' and r > g + 50 and b > g: r, g, b = int(r * .76), int(g * .8 + 12), int(b * .66 + 10)
             elif key == 'quick' and g > r and g >= b: r, g, b = int(r * .82 + 14), int(g * .84), int(b * .7)
@@ -159,8 +166,10 @@ def ember(im):
             if q[0] < w and q[1] < h and px[q][3] >= 128 and px[q][:3] != OUT: px[q] = px[x, y]
     return im
 
-def make(src_name, key):
+def make(src_name, key, tk=None):
+    """key names the files; tk (a candidate key such as echo~e-01) picks the treatment when it differs"""
     global MASK12
+    fn, key = key, tk or key
     if MASK12 is None: MASK12 = plain_mask()
     shop = r3(S.crop(S.load(src_name)), key); oc = OUTLINE.get(key) or OUT
     l9 = S.lane(shop, 9, None, None, oc); l12 = S.lane(shop, 12, None, None, oc)
@@ -180,12 +189,12 @@ def make(src_name, key):
     ent['bhw'] = max(sum(1 for x in range(shop.width) if a.getpixel((x, y)) >= 128) for y in range(shop.height)) / 2
     os.makedirs(os.path.join(S.OUT, 'r2'), exist_ok=True)
     for nm, im in (('shop', shop), ('l9', l9), ('l12', l12)):
-        im.save(os.path.join(S.OUT, 'r2', f'{key}-{nm}.png')); ent[nm] = S.dataurl(im)
+        im.save(os.path.join(S.OUT, 'r2', f'{fn}-{nm}.png')); ent[nm] = S.dataurl(im)
     return ent
 
 def main():
     res = {'types': {}, 'alts': {}}
-    for k, src in PICK.items(): res['types'][k] = make(src, k)
+    for k, src in PICK.items(): res['types'][k] = make(src, k, k + '~' + PICKED[k] if k in PICKED else None)
     for k, src in ALTS.items(): res['alts'][k] = make(src, k)
     json.dump(res, open(os.path.join(S.PF, 'round2.json'), 'w'))
     print('wrote', len(res['types']), 'types and', len(res['alts']), 'alternatives')

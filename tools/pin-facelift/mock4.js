@@ -2,22 +2,22 @@
 // (tools/pin-facelift/pinart.js), where the seven look-alikes can be swapped for their redraws (sheet e) and pairs drawn in four looks.
 // Top bar: Choose (one page per pin, then pairs) / Lane / Counter. Bottom bar: step through pages or racks; Results with Copy.
 (function () {
-  const D = window.PF4, PA = window.PINART_PAIR;
-  const TYPES = ['echo', 'burner', 'fading', 'head', 'doubles', 'respot', 'pull'];
+  const D = window.PF4, PA = window.PINART_PAIR, CFG = window.PF4CFG || {};   // CFG: a later round's types, names, racks and log title (build5.js)
+  const TYPES = CFG.types || ['echo', 'burner', 'fading', 'head', 'doubles', 'respot', 'pull'];
   const NAMES = { 'e-00': 'Ochre, sound ripples', 'e-01': 'Violet, two rings', 'e-02': 'Charcoal, big flame', 'e-03': 'Ember orange, flame', 'e-04': 'Brick red, lit match',
     'e-05': 'Mint, fading dashes', 'e-06': 'White, lilac stripes', 'e-07': 'Yellow, chequered band', 'e-08': 'Chequered head, red base', 'e-09': 'Lime, white arrow',
-    'e-10': 'Crimson, dice pips', 'e-11': 'Ivory over black', 'e-12': 'Green felt, cue ball', 'e-13': 'Navy, 9-ball', 'e-14': 'Tan, red arrow back', 'e-15': 'Sand, red rope' };
+    'e-10': 'Crimson, dice pips', 'e-11': 'Ivory over black', 'e-12': 'Green felt, cue ball', 'e-13': 'Navy, 9-ball', 'e-14': 'Tan, red arrow back', 'e-15': 'Sand, red rope', ...(CFG.names || {}) };
   // what each was taken for in the quizzes (rounds 3 and 4, all five bots), shown beside it on the lane
-  const NEAR = { echo: ['mirror', 'glass'], burner: ['bomb', 'furnace'], fading: ['landslide', 'bench'], head: ['pennant', 'gutter'], doubles: ['forfeit', 'plain'], respot: ['landslide', 'veteran'], pull: ['kick', 'slow'] };
+  const NEAR = { echo: ['mirror', 'glass'], burner: ['bomb', 'furnace'], fading: ['landslide', 'bench'], head: ['pennant', 'gutter'], doubles: ['forfeit', 'plain'], respot: ['landslide', 'veteran'], pull: ['kick', 'slow'], ...(CFG.near || {}) };
   const LOOKN = { halves: 'Halves (today)', collar: 'Collar', cap: 'Head and body', badge: 'Badge' };
   const PAIRS = ['runner+fuse', 'huddle+bomb', 'glass+crown', 'lantern+anchor', 'target+twin', 'pennant+doubles', 'kick+fading', 'mirror+furnace', 'echo+prize', 'quick+slow'];
-  const LANE_SETS = [['echo', 'mirror', 'glass', 'burner', 'bomb', 'fading', 'landslide', 'head', 'pennant', 'gutter'],
+  const LANE_SETS = CFG.lane || [['echo', 'mirror', 'glass', 'burner', 'bomb', 'fading', 'landslide', 'head', 'pennant', 'gutter'],
     ['doubles', 'forfeit', 'respot', 'veteran', 'landslide', 'pull', 'kick', 'slow', 'furnace', 'plain'], PAIRS];
-  const COUNTER_SETS = [TYPES.slice(0, 5), TYPES.slice(5).concat(['mirror', 'bomb', 'pennant'])];
-  const PAGES = TYPES.length + 1;
-  const S = { view: 'pick', page: 0, set: 0 }; try { Object.assign(S, JSON.parse(localStorage.getItem('pf4-at') || '{}')); } catch (e) {}
-  const P = { pick: {}, pairs: '' }; try { Object.assign(P, JSON.parse(localStorage.getItem('pf4-picks') || '{}')); } catch (e) {}
-  const keep = () => { try { localStorage.setItem('pf4-at', JSON.stringify(S)); localStorage.setItem('pf4-picks', JSON.stringify(P)); } catch (e) {} };
+  const COUNTER_SETS = CFG.counter || [TYPES.slice(0, 5), TYPES.slice(5).concat(['mirror', 'bomb', 'pennant'])];
+  const PAIRPAGE = CFG.pairs !== false, PAGES = TYPES.length + (PAIRPAGE ? 1 : 0), KEY = CFG.key || 'pf4';
+  const S = { view: 'pick', page: 0, set: 0 }; try { Object.assign(S, JSON.parse(localStorage.getItem(KEY + '-at') || '{}')); } catch (e) {}
+  const P = { pick: {}, pairs: '' }; try { Object.assign(P, JSON.parse(localStorage.getItem(KEY + '-picks') || '{}')); } catch (e) {}
+  const keep = () => { try { localStorage.setItem(KEY + '-at', JSON.stringify(S)); localStorage.setItem(KEY + '-picks', JSON.stringify(P)); } catch (e) {} };
   const pname = t => t === 'plain' ? 'Plain' : PINS[t].name.replace(/ pin$/, '');
 
   // the candidates' sprites as ImageData, and the game's pin art asked for them in place of today's
@@ -61,10 +61,10 @@
       const t = TYPES[S.page], cs = Object.keys(D).filter(k => k.startsWith(t + '~')).map(k => k.split('~')[1]), cur = P.pick[t] || '';
       const near = NEAR[t].map(n => img(PA.art(n, 'l9'), 3)).join('');
       const op = (c, n) => `<button type="button" class="op${cur === c ? ' on' : ''}" data-c="${c}"><div class="row">${img(sp(t, c, 'shop'), 2)}<div class="ln">${img(sp(t, c, 'l9'), 3)}${near}</div></div><span class="n">${n}</span></button>`;
-      grid.innerHTML = `<h3>${pname(t)} · on the lane beside ${NEAR[t].map(pname).join(' and ')}</h3><div class="opts">${op('', 'Today')}${cs.map(c => op(c, NAMES[c])).join('')}<button type="button" class="op${cur === 'redo' ? ' on' : ''}" data-c="redo"><span></span><span class="n">None of these: redo</span><span></span></button></div>`;
+      grid.innerHTML = `<h3>${pname(t)} · on the lane beside ${NEAR[t].map(pname).join(', ').replace(/, ([^,]*)$/, ' and $1')}</h3><div class="opts">${op('', 'Today')}${cs.map(c => op(c, NAMES[c])).join('')}<button type="button" class="op${cur === 'redo' ? ' on' : ''}" data-c="redo"><span></span><span class="n">None of these: redo</span><span></span></button></div>`;
     } else {
       const ex = ['huddle+bomb', 'pennant+doubles', 'mirror+furnace'];
-      grid.innerHTML = `<h3>Pairs · the first type and the second</h3><div class="opts">${PA.LOOKS.map(l => `<button type="button" class="op${(P.pairs || 'halves') === l ? ' on' : ''}" data-l="${l}"><div class="row">${ex.map(k => img(PA.art(k, 'shop', l), 2)).join('')}</div><div class="ln">${ex.map(k => img(PA.art(k, 'l9', l), 3)).join('')}</div><span class="n">${LOOKN[l]}</span></button>`).join('')}</div>`;
+      grid.innerHTML = `<h3>Pairs · the first type and the second</h3><div class="opts">${PA.LOOKS.map(l => `<button type="button" class="op${(P.pairs || PA.look) === l ? ' on' : ''}" data-l="${l}"><div class="row">${ex.map(k => img(PA.art(k, 'shop', l), 2)).join('')}</div><div class="ln">${ex.map(k => img(PA.art(k, 'l9', l), 3)).join('')}</div><span class="n">${LOOKN[l]}</span></button>`).join('')}</div>`;
     }
   }
   function bars() {
@@ -72,7 +72,7 @@
     top.innerHTML = `<div class="pfRow"><span class="seg">${seg('pick', 'Choose')}${seg('lane', 'Lane')}${seg('counter', 'Counter')}</span></div>`;
     const label = S.view === 'pick' ? (S.page < TYPES.length ? `${pname(TYPES[S.page])} · ${S.page + 1} of ${PAGES}` : `Pairs · ${PAGES} of ${PAGES}`)
       : S.view === 'counter' ? `Counter ${S.set % COUNTER_SETS.length + 1} of ${COUNTER_SETS.length}`
-      : S.set % LANE_SETS.length === 2 ? 'Lane: pairs' : `Lane ${S.set % LANE_SETS.length + 1} of 2`;
+      : LANE_SETS[S.set % LANE_SETS.length].every(k => k.includes('+')) ? 'Lane: pairs' : `Lane ${S.set % LANE_SETS.length + 1} of ${LANE_SETS.filter(x => !x.every(k => k.includes('+'))).length}`;
     bot.innerHTML = `<div class="pfRow"><button type="button" class="ar" data-b="-1" aria-label="Previous">‹</button><span class="nm">${label}</span><button type="button" class="ar" data-b="1" aria-label="Next">›</button><button type="button" class="rs" data-r="1">Results</button></div>`;
   }
   const mk = t => ({ kind: 'pin', t, name: PINS[t].name, text: PINS[t].text(1), cost: PINS[t].cost || 3, bought: false });
@@ -89,9 +89,9 @@
     else showShop();
   }
   function log() {
-    const L = ['Pin facelift round 4, look-alikes and pairs · ' + new Date().toISOString().slice(0, 16).replace('T', ' ')];
+    const L = [(CFG.title || 'Pin facelift round 4, look-alikes and pairs') + ' · ' + new Date().toISOString().slice(0, 16).replace('T', ' ')];
     for (const t of TYPES) { const c = P.pick[t]; L.push(`${pname(t)}: ${!c ? 'keep today’s' : c === 'redo' ? 'redo again' : NAMES[c] + ' (' + c + ')'}`); }
-    L.push('Pairs: ' + LOOKN[P.pairs || 'halves']);
+    if (PAIRPAGE) L.push('Pairs: ' + LOOKN[P.pairs || PA.look]);
     return L.join('\n');
   }
   top.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.view) S.view = b.dataset.view; show(); });
