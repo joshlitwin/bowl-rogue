@@ -1442,7 +1442,7 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=functi
   <div class="row"><button id="winRecap" type="button">Game recap</button><button class="main" id="winNext" type="button">Shop<i class="tri r"></i></button></div>
 </div></div>
 <div class="sheet" id="claw" hidden><div class="box">
-  <div class="shead"><h2>Prize counter</h2></div>
+  <div class="shead"><h2>Prize machine</h2></div>
   <canvas class="clawcase" id="clawCase" role="img" aria-label="A claw machine with three prizes on stands, seen from the front"></canvas>
   <div class="deck" id="clawDeck" hidden><div class="rackmap" id="clawMap"></div></div>
   <div class="strip" id="clawMsg" aria-live="polite"></div>
@@ -3809,7 +3809,7 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
     +`<button type="button" class="bossb${nb?' now':''}" aria-label="${BOSSES[nk].name}: ${BOSSUI[nk].rule}">${bossImg(nk,'big')}<span><span class="lb">${nb?'Boss':nz('Boss · game '+(bossGame(n)+1))}</span>${BOSSES[nk].name}</span><p>${BOSSUI[nk].rule}</p></button>`;
   A.querySelector('.bossb').addEventListener('click',e=>e.currentTarget.classList.toggle('open'));
   const T=$('winTrack');T.className='lvls rv';T.dataset.at=t+300;egTrack(T,n,null);
-  $('winNext').innerHTML=(run.claw&&!run.claw.done?'Prize counter':'Shop')+'<i class="tri r"></i>';
+  $('winNext').innerHTML=(run.claw&&!run.claw.done?'Prize machine':'Shop')+'<i class="tri r"></i>';
   box.classList.toggle('dress',WINLOOK==='boxes');if(WINLOOK!=='boxes'&&WINLOOK!=='flat')winLook(p,tot,bo,n,nb,nk);
   winRecap(false);egPlayWin();saveRun('win');}
 // 10 December (Josh: "the end of a game page is a bit ugly"): two new looks for the win card, ?win=ticket (the default here) and ?win=open; ?win=boxes is the old card.
@@ -5392,7 +5392,7 @@ function readout(t,held){RO.className='';SIGN.style.fontSize='';
   LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=held;}
 // ---------- the overlay over the pins (x2 over the box): target ring, level pips, empty ball slot, home marker ----------
 const OV={t:null,home:null,hideSlot:null,noPips:[]};
-let OVQ=null,OVB=null,OVBQ=null,OVBkey='';
+let OVQ=null,OVB=null,OVBQ=null,OVBkey='',OVR=null;const OVRTOP=(()=>{try{return new URLSearchParams(location.search).get('ovring')==='top';}catch(e){return false;}})();
 function pips2(q,x,y,a,b,ha,hb){pips(q,x-2*a-2,y,a,ha||0);pips(q,x+2*b+2,y,b,hb||0);}   // a pair's two levels, a gap between
 function pips(q,x,y,l,hollow){for(let n=0;n<l;n++){const px0=x-l*2+n*4;q.fillStyle='#3b261c';q.fillRect(px0-1,y+1,4,4);
   if(hollow===n+1){q.fillStyle='#ffd866';q.fillRect(px0-1,y+1,4,1);q.fillRect(px0-1,y+4,4,1);q.fillRect(px0-1,y+1,1,4);q.fillRect(px0+2,y+1,1,4);}
@@ -5406,9 +5406,13 @@ function drawOv(){const cv=$('scOv'),l=L;if(cv.width!==l.aw||cv.height!==l.ah){c
     if(!run.hook&&l.K.balls&&OV.hideSlot!=='ball'&&!(HOLD&&HOLD.k==='ball'))ring1(b,A(l.ballSlot.x),A(l.ballSlot.y+l.bw/2)-2,wd.sel,true,slotHW(l.bw));
     if(OV.home&&OV.home.deck){const h=OV.home;ring1(b,A(h.x),A(h.y)-BO,wd.sel,true,h.hw||PHW);}}
   q.clearRect(0,0,l.aw,l.ah);q.drawImage(OVB,0,0);
-  const t=OV.t;if(t&&t.show!==false){
+  const t=OV.t;if(OVR&&!(t&&t.show!==false&&t.kind==='spot')){OVR=null;drawLit();}if(t&&t.show!==false){
     if(t.kind==='spot'){const s=l.spots[t.i],bx=A(s.x),by=A(s.y)-BO;
-      if(t.bad)ring1(q,bx,by,wd.sel,true,PHW);
+      // 15 December, 20:32 (Josh: "the red circle overlaps the pin"): the landing ring goes on the deck's floor canvas, under the pins and the piece shown there
+      // (this canvas sits over them); only the level pips stay up here. ?ovring=top puts the ring back on top.
+      if(!OVRTOP){OVR={i:t.i,c:t.bad?[[wd.sel,true,PHW]]:t.gold?[['#3b261c',false,PHW+.45],['#3b261c',false,PHW-.45],['#ffd866',false,PHW]]:t.teal?[['#3b261c',false,PHW+.45],['#3b261c',false,PHW-.45],[PAIRC,false,PHW]]:[[wd.ring,false,PHW]]};drawLit();
+        if(t.gold&&t.verb==='Level up'){const it=run.rack[t.i],up=t.done?0:1;if(pairOf(it)){const a=LVL(it),b=lvOf(it,it.t2),h=t.lvk===it.t;pips2(q,bx,by,a+(h?up:0),b+(h?0:up),h&&up?a+1:0,!h&&up?b+1:0);}else pips(q,bx,by,LVL(it)+up,up?LVL(it)+1:0);}}
+      else if(t.bad)ring1(q,bx,by,wd.sel,true,PHW);
       else if(t.gold){ring1(q,bx,by,'#3b261c',false,PHW+.45);ring1(q,bx,by,'#3b261c',false,PHW-.45);ring1(q,bx,by,'#ffd866',false,PHW);
         if(t.verb==='Level up'){const it=run.rack[t.i],up=t.done?0:1;if(pairOf(it)){const a=LVL(it),b=lvOf(it,it.t2),h=t.lvk===it.t;pips2(q,bx,by,a+(h?up:0),b+(h?0:up),h&&up?a+1:0,!h&&up?b+1:0);}else pips(q,bx,by,LVL(it)+up,up?LVL(it)+1:0);}}
       else if(t.teal){ring1(q,bx,by,'#3b261c',false,PHW+.45);ring1(q,bx,by,'#3b261c',false,PHW-.45);ring1(q,bx,by,PAIRC,false,PHW);}
@@ -5427,7 +5431,9 @@ function holdOn(d){const H={k:d.k,i:d.i,lv:[],ok:[],top:[]};
   if(d.k==='pow'||d.k==='ring')run.rack.forEach((it,i)=>{if(d.k==='ring'&&i===d.i)return;if(pwOf(it).length<3)H.ok.push(i);});
   HOLD=H;drawLit();}
 function holdOff(){if(!HOLD)return;HOLD=null;drawLit();}
-function drawLit(){const cv=$('scLit'),q=cv.getContext('2d'),l=L,F=v=>Math.round(v/2);q.clearRect(0,0,cv.width,cv.height);if(!HOLD)return;const fa=FAINT();
+function drawLit(){const cv=$('scLit'),q=cv.getContext('2d'),l=L,F=v=>Math.round(v/2);q.clearRect(0,0,cv.width,cv.height);
+  if(OVR&&l.spots[OVR.i]){const s=l.spots[OVR.i];for(const [col,dsh,hw] of OVR.c)ring1(q,F(s.x-l.fx),F(s.y-l.fy)-BO,col,dsh,hw);}   // the landing ring under the pins (drawOv sets it)
+  if(!HOLD)return;const fa=FAINT();
   const ring=(i,col)=>{const s=l.spots[i];ring1(q,F(s.x-l.fx),F(s.y-l.fy)-BO,col,false,PHW);};
   if(HOLD.k==='pin'||HOLD.k==='rack')l.spots.forEach((s,i)=>{if(!run.rack[i]||HOLD.k==='rack'&&i===HOLD.i||HOLD.top.includes(i))return;ring(i,HOLD.lv.includes(i)?fa.gold:HOLD.pair&&HOLD.pair.includes(i)?mixC(PAIRC,FL().base,.5):fa.ring);});
   else if(HOLD.k==='pow'||HOLD.k==='ring')HOLD.ok.forEach(i=>ring(i,fa.ring));
@@ -8562,67 +8568,112 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 </script>
 <script>window.PCM_LOOKS=[{"k":"bunting","name":"Bulbs and bunting","g":{"box":[21,7,90,113],"x0":35,"x1":97,"top":39,"rail":41,"floor":77,"hatch":[56,103,20,14]},"src":"data:image/png;base64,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"}];</script>
 <script>
-// The prize counter in the game (14 December, 20:26; Josh: ship the claw machine with the rest): the Boardwalk booth with Bulbs and bunting
+// The prize machine in the game (14 December, 20:26; Josh: ship the claw machine with the rest): the Boardwalk booth with Bulbs and bunting
 // (PixelLab, picked in the prize counter mock), with the claw, stands and prizes drawn on the booth's own pixel grid. The game's claw logic
-// (clawStep, prizes, controls, timing, saves) is untouched; only clawDraw and the case's tap are replaced. Taken from
-// tools/machine-mocks/counter-mock.js without its look switch, Results log and opening on the counter. Injected by tools/ship/build.js.
+// (clawStep, prizes, controls, timing, saves) is untouched; only clawDraw and the case's tap are replaced.
+// 15 December, 20:32 (Josh: "the claw machine looks very messy (the pins), plus the animation is a bit choppy and off. Maybe we need to zoom in
+// on it and use a bigger pin image?"): the camera sits close on the glass while you pick and grab, and pulls back to the whole booth as the
+// prize drops into the hatch. The prizes are the shop's own pin sprites at a whole number of screen pixels per sprite pixel (they were the
+// game's pin redrawn about 17 booth pixels tall), and the claw is drawn on a grid a third of a booth pixel fine, so it glides instead of
+// stepping 9 screen pixels at a time. The stands sit in from the glass's edges (the right-hand prize was half behind the frame).
+// ?machine=old brings back the 14 December drawing (saved in advten-machine; ?machine=new goes back).
 (() => {
+  let OLD = false; try { const v = new URLSearchParams(location.search).get('machine'); if (v === 'old' || v === 'new') LSX.setItem('advten-machine', v); OLD = (v || LSX.getItem('advten-machine')) === 'old'; } catch (e) {}
   const LOOKS = window.PCM_LOOKS; const LI = 0;
   LOOKS.forEach(l => { l.img = new Image(); l.img.src = l.src; });
-  const WALL = '#231812', WALL2 = '#291d16', CT = 6, PCACHE = {};
+  const WALL = '#231812', WALL2 = '#291d16', CT = 6, PCACHE = {}, SCACHE = {};
   // a prize at the booth's scale: the game's own pin drawing at a small height (the lane pins' density), else its art scaled down
   const small = (p, H) => { const key = p.kind + p.t + H; if (PCACHE[key]) return PCACHE[key];
     let cv; if (p.kind === 'pin') cv = bigPin(H, p.t, []).cv; else { const a = prizeArt(p), s = H / a.height; cv = mk(Math.max(1, Math.round(a.width * s)), H); const q = cv.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(a, 0, 0, cv.width, cv.height); }
     return PCACHE[key] = cv; };
+  // a prize at its own pixels: the shop's pin sprite, trimmed to what it draws (else the prize art), for drawing at a whole scale on the screen
+  const sprite = p => { const key = p.kind + p.t; if (SCACHE[key]) return SCACHE[key]; let cv = null;
+    try { if (p.kind === 'pin' && window.PINART_PAIR) { const I = PINART_PAIR.art(p.t, 'shop'); if (I) { let x0 = I.width, x1 = -1, y0 = I.height, y1 = -1;
+      for (let y = 0; y < I.height; y++) for (let x = 0; x < I.width; x++) if (I.data[(y * I.width + x) * 4 + 3] > 0) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const full = mk(I.width, I.height); full.getContext('2d').putImageData(I, 0, 0); if (x1 >= x0) { cv = mk(x1 - x0 + 1, y1 - y0 + 1); cv.getContext('2d').drawImage(full, -x0, -y0); } } } } catch (e) { cv = null; }
+    if (!cv) cv = prizeArt(p); return SCACHE[key] = cv; };
   let AV = null;   // the last frame's layout: art canvas size, scale, offset (device px), for taps
   const art = document.createElement('canvas'), aq = art.getContext('2d');
+  const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
   window.clawDraw = clawDraw = function () {
     const cv = $('clawCase'); if (!CL || cv.hidden) return; const L = LOOKS[LI], g = L.g, im = L.img; if (!im.complete || !im.naturalWidth) return;
     const br = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, BW = Math.round(br.width * dpr), BH = Math.round(br.height * dpr);
     if (cv.width !== BW || cv.height !== BH) { cv.width = BW; cv.height = BH; }
-    const [bx, by, bw, bh] = g.box, NW = Math.max(...LOOKS.map(l => l.g.box[2])), NH = Math.max(...LOOKS.map(l => l.g.box[3])), s = Math.max(1, Math.floor(Math.min(BW / (NW + 6), BH / (NH + CT + 3)))), aw = Math.ceil(BW / s), ah = Math.ceil(BH / s);   // one scale for every look
+    const [bx, by, bw, bh] = g.box, NW = Math.max(...LOOKS.map(l => l.g.box[2])), NH = Math.max(...LOOKS.map(l => l.g.box[3])), sF = Math.max(1, Math.floor(Math.min(BW / (NW + 6), BH / (NH + CT + 3)))), aw = Math.ceil(BW / sF), ah = Math.ceil(BH / sF);   // one scale for every look
     if (art.width !== aw || art.height !== ah) { art.width = aw; art.height = ah; }
     const q = aq; q.imageSmoothingEnabled = false; q.clearRect(0, 0, aw, ah);
     const P = (c, x, y, w, h) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), w, h); };
     // the room: a dim panelled wall and the counter the booth stands on
     const cy = ah - CT; P(WALL, 0, 0, aw, cy); for (let x = 5; x < aw; x += 13) P(WALL2, x, 0, 1, cy);
     P('#8a5a32', 0, cy, aw, CT); P('#2a160e', 0, cy, aw, 1); P('#c98f52', 0, cy + 1, aw, 1); P('#5a3420', 0, ah - 2, aw, 1); P('#2a160e', 0, ah - 1, aw, 1);
-    const jx = CL.shake > 0 ? Math.round(Math.sin(CL.t * 70)) : 0, ox = Math.floor((aw - bw) / 2) - bx + jx, oy = cy + 1 - (by + bh);
+    const jx = CL.shake > 0 ? Math.sin(CL.t * 70) : 0, ox = Math.floor((aw - bw) / 2) - bx, oy = cy + 1 - (by + bh);
     P('#5a3420', ox + bx + 3, cy + 1, bw - 6, 1);
-    q.drawImage(im, ox, oy);
-    // the game's grid to the booth's pixels: across the glass by the front floor edge, down by the rail-to-floor height
-    const gx = x => ox + g.x0 + (x - 19) / 198 * (g.x1 - g.x0), rail = oy + g.rail, floor = oy + g.floor, vs = (g.floor - g.rail) / CASEH, PH = Math.round(66 * vs);
-    const clipGlass = (bottom) => { q.save(); q.beginPath(); q.rect(ox + g.x0 + 1, oy + g.top, g.x1 - g.x0 - 2, (bottom ?? floor + 3) - (oy + g.top)); q.clip(); };
+    q.drawImage(im, ox + Math.round(jx), oy);
+    // the game's grid to the booth's pixels: across the glass, in from its frame, by the front floor edge; down by the rail-to-floor height
+    const IN = OLD ? 0 : 9, gx = x => ox + jx + g.x0 + IN + (x - 19) / 198 * (g.x1 - g.x0 - 2 * IN), rail = oy + g.rail, floor = oy + g.floor, vs = (g.floor - g.rail) / CASEH, PH = Math.round(66 * vs);
     const C = run.claw, took = !!C.took, idle = CL.mode === 'idle' && !took, seli = idle ? CL.sel : null;
-    // the rail the claw rides, just under the awning
-    P('#3a2818', ox + g.x0 + 1, rail, g.x1 - g.x0 - 2, 1);
-    clipGlass();
-    // the stands: a low round plinth for each prize, gold for the one picked
-    CL.items.forEach((it, i) => { const x = Math.round(gx(it.x)), on = i === seli;
+    P('#3a2818', ox + g.x0 + 1, rail, g.x1 - g.x0 - 2, 1);   // the rail the claw rides, just under the awning
+    // the stands: a low round plinth for each prize, gold for the one picked, with a soft beam on it
+    q.save(); q.beginPath(); q.rect(ox + g.x0 + 1, oy + g.top, g.x1 - g.x0 - 2, floor + 3 - (oy + g.top)); q.clip();
+    CL.items.forEach((it, i) => { if (it.out) return; const x = Math.round(gx(it.x)), on = i === seli;
       if (on) { const a = .18 + .06 * Math.sin(CL.t * 5); q.fillStyle = `rgba(255,226,150,${a.toFixed(3)})`; q.beginPath(); q.moveTo(x - 2, rail + 1); q.lineTo(x + 3, rail + 1); q.lineTo(x + 7, floor); q.lineTo(x - 6, floor); q.closePath(); q.fill(); }
       P('rgba(0,0,0,.35)', x - 4, floor + 1, 10, 1); P(on ? '#8a5a1a' : '#2a1a10', x - 5, floor - 1, 11, 2); P(on ? '#ffd866' : '#5a3a22', x - 4, floor - 2, 9, 1); P('#2a160e', x - 5, floor, 11, 1); });
-    const draw = it => { const a = small(it.p, PH), x = Math.round(gx(it.x) - a.width / 2), y = Math.round(floor - 2 - Math.max(0, it.y - CPH) * vs) - a.height;
-      if (CL.mode === 'shake' || it.y < CPH) { clipGlass(floor - 2); q.drawImage(a, x, y + Math.round(Math.max(0, CPH - it.y) * vs)); q.restore(); } else q.drawImage(a, x, y); };
-    const k = CL.claw, cx = Math.round(gx(k.x)), hy = Math.round(rail + 2 + k.drop * vs), o = Math.round(k.open * 2);
-    const claw = () => { P('#c8c0b0', cx, rail + 1, 1, hy - rail - 1);                          // the cable
-      P('#2a160e', cx - 3, rail - 1, 7, 3); P('#e8a020', cx - 2, rail - 1, 5, 1); P('#8a6438', cx - 2, rail, 5, 1);   // the carriage
-      if (CL.carry) { const a = small(CL.carry.p, PH); q.drawImage(a, Math.round(cx - a.width / 2 + Math.sin(CL.t * 14) * .6), hy + 3); }   // a carried prize hangs in the prongs
-      P('#2a160e', cx - 3, hy, 7, 3); P('#d8d0c0', cx - 2, hy, 5, 2); P('#f4efe4', cx - 2, hy, 5, 1);   // the head
-      for (const sx of [-1, 1]) { const x0 = cx + sx * (2 + o); P('#2a160e', x0 - (sx < 0 ? 1 : 0), hy + 2, 2, 4); P('#d8d0c0', x0, hy + 2, 1, 3); P('#d8d0c0', x0 - sx, hy + 5, 1, 1); }   // two prongs
-    };
-    CL.items.filter(it => it !== CL.carry).concat(CL.mode === 'shake' ? [] : CL.next || []).forEach(draw);
-    claw();
-    if (seli != null && CL.items[seli]) { const it = CL.items[seli], x = Math.round(gx(it.x)), b = Math.round(Math.sin(CL.t * 6)), y = Math.round(floor - 2 - PH - 6 + b);   // a gold arrow over the pick
-      P('#2a160e', x - 3, y - 1, 7, 1); P('#ffd866', x - 2, y, 5, 1); P('#2a160e', x - 3, y, 1, 1); P('#2a160e', x + 3, y, 1, 1); P('#ffd866', x - 1, y + 1, 3, 1); P('#2a160e', x - 2, y + 1, 1, 1); P('#2a160e', x + 2, y + 1, 1, 1); P('#ffd866', x, y + 2, 1, 1); P('#2a160e', x - 1, y + 2, 1, 1); P('#2a160e', x + 1, y + 2, 1, 1); P('#2a160e', x, y + 3, 1, 1); }
     q.restore();
-    // the prize hatch: your prize waits there, the hatch glowing as it lands
+    // the prize hatch glows as the prize lands
     const [hx, hy2, hw, hh] = g.hatch, lit = CL.landT != null ? Math.max(0, 1 - (CL.t - CL.landT) / .7) : 0;
-    if (CL.door && (CL.phase !== 'tray' || CL.landT != null)) { const p = C.took || CL.door.p; if (p) { const a = small(p, hh - 2); q.save(); q.beginPath(); q.rect(ox + hx, oy + hy2, hw, hh); q.clip();
-      q.drawImage(a, Math.round(ox + hx + hw / 2 - a.width / 2), oy + hy2 + hh - a.height); q.restore(); } }
-    if (lit > 0) { q.fillStyle = `rgba(255,216,102,${(.45 * lit).toFixed(3)})`; q.fillRect(ox + hx - 1, oy + hy2 - 1, hw + 2, hh + 2); }
-    // up to the screen, a whole number of pixels per booth pixel
-    const c2 = cv.getContext('2d'); c2.imageSmoothingEnabled = false; c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, BW, BH);
-    const dx = Math.floor((BW - aw * s) / 2), dy = BH - ah * s; c2.drawImage(art, dx, dy, aw * s, ah * s);
+    // the camera: close on the glass while you pick and grab; back to the whole booth as the prize drops (and whenever the prize is already won)
+    const far = OLD || took || CL.mode === 'got' || CL.phase === 'drop' || CL.phase === 'tray';
+    if (CL.camT == null) { CL.camT = CL.t; CL.cam = far ? 1 : 0; }
+    { const dt = Math.max(0, CL.t - CL.camT); CL.camT = CL.t; CL.cam = far ? Math.min(1, CL.cam + dt / .55) : Math.max(0, CL.cam - dt / .55); }
+    const zw = g.x1 - g.x0 + 10, zh = g.floor - g.top + 30, sZ = Math.max(sF, Math.floor(Math.min(BW / zw, BH / zh))), e = ease(CL.cam);
+    const fdx = Math.floor((BW - aw * sF) / 2), fdy = BH - ah * sF, cFx = (BW / 2 - fdx) / sF, cFy = (BH / 2 - fdy) / sF;   // the whole booth, as on 14 December
+    const cZx = ox + (g.x0 + g.x1) / 2, cZy = oy + g.top - 12 + zh / 2;   // the glass, a little of the awning above it and the controls below
+    const s = sZ + (sF - sZ) * e, ccx = cZx + (cFx - cZx) * e, ccy = cZy + (cFy - cZy) * e, dx = Math.round(BW / 2 - ccx * s), dy = Math.round(BH / 2 - ccy * s);
+    const c2 = cv.getContext('2d'); c2.imageSmoothingEnabled = false; c2.setTransform(1, 0, 0, 1, 0, 0); c2.fillStyle = WALL; c2.fillRect(0, 0, BW, BH);
+    c2.drawImage(art, dx, dy, aw * s, ah * s);
+    // from here on the moving parts are drawn on the screen's pixels: booth units in, snapped to a grid a third of a booth pixel fine
+    const u = Math.max(1, Math.round(s / 3)), X = x => dx + Math.round((x * s) / u) * u, Y = y => dy + Math.round((y * s) / u) * u;
+    const R = (c, x, y, w, h) => { const x0 = X(x), y0 = Y(y); c2.fillStyle = c; c2.fillRect(x0, y0, Math.max(u, X(x + w) - x0), Math.max(u, Y(y + h) - y0)); };
+    const k = Math.max(1, Math.round(15 * s / 42)), u2 = Math.max(1, Math.round(k / 2));   // a prize's screen pixels per sprite pixel: the shop sprite (42 tall) about 15 booth pixels tall, so a carried prize clears the ones standing
+    const drawPrize = (p, bxC, byBase, clipBottom) => { const a = sprite(p), w = a.width * k, h = a.height * k, x0 = Math.round((dx + bxC * s - w / 2) / u2) * u2, y0 = Math.round((dy + byBase * s - h) / u2) * u2;
+      if (clipBottom != null) { c2.save(); c2.beginPath(); c2.rect(X(ox + g.x0 + 1), Y(oy + g.top), X(ox + g.x1 - 1) - X(ox + g.x0 + 1), Y(clipBottom) - Y(oy + g.top)); c2.clip(); }
+      c2.drawImage(a, x0, y0, w, h); if (clipBottom != null) c2.restore(); };
+    const glassClip = () => { c2.save(); c2.beginPath(); c2.rect(X(ox + g.x0 + 1), Y(oy + g.top), X(ox + g.x1 - 1) - X(ox + g.x0 + 1), Y(floor + 3) - Y(oy + g.top)); c2.clip(); };
+    if (OLD) {   // the 14 December drawing: prizes and claw on the booth's own pixels
+      glassClip(); const Pq = (c, x, y, w, h) => { c2.fillStyle = c; c2.fillRect(dx + Math.round(x) * s, dy + Math.round(y) * s, w * s, h * s); };
+      const draw = it => { const a = small(it.p, PH), x = Math.round(gx(it.x) - a.width / 2), y = Math.round(floor - 2 - Math.max(0, it.y - CPH) * vs) - a.height; c2.drawImage(a, dx + x * s, dy + (y + (it.y < CPH ? Math.round((CPH - it.y) * vs) : 0)) * s, a.width * s, a.height * s); };
+      CL.items.filter(it => it !== CL.carry).concat(CL.mode === 'shake' ? [] : CL.next || []).forEach(draw);
+      const kk = CL.claw, cx = Math.round(gx(kk.x)), hy = Math.round(rail + 2 + kk.drop * vs), o = Math.round(kk.open * 2);
+      Pq('#c8c0b0', cx, rail + 1, 1, hy - rail - 1); Pq('#2a160e', cx - 3, rail - 1, 7, 3); Pq('#e8a020', cx - 2, rail - 1, 5, 1);
+      if (CL.carry) { const a = small(CL.carry.p, PH); c2.drawImage(a, dx + Math.round(cx - a.width / 2) * s, dy + (hy + 3) * s, a.width * s, a.height * s); }
+      Pq('#2a160e', cx - 3, hy, 7, 3); Pq('#d8d0c0', cx - 2, hy, 5, 2); for (const sx of [-1, 1]) { const x0 = cx + sx * (2 + o); Pq('#2a160e', x0 - (sx < 0 ? 1 : 0), hy + 2, 2, 4); Pq('#d8d0c0', x0, hy + 2, 1, 3); }
+      c2.restore();
+    } else {
+      // the prizes, standing on their plinths (falling in, or dropping through the floor on New prizes)
+      const base = it => floor - 2 - Math.max(0, it.y - CPH) * vs + (it.y < CPH ? (CPH - it.y) * vs : 0);
+      for (const it of CL.items.filter(it => it !== CL.carry).concat(CL.mode === 'shake' ? [] : CL.next || []))
+        drawPrize(it.p, gx(it.x), base(it), CL.mode === 'shake' || it.y < CPH ? floor - 2 : floor + 3);
+      // the claw: cable, carriage on the rail, a head with two prongs that open and close; the carried prize hangs in the prongs
+      glassClip();
+      const kk = CL.claw, cx = gx(kk.x), hy = rail + 2 + kk.drop * vs, o = kk.open * 2.2;
+      R('#c8c0b0', cx - .17, rail + 1, .34, hy - rail - 1);   // the cable
+      R('#2a160e', cx - 3.3, rail - 1.3, 6.6, 3); R('#e8a020', cx - 2.6, rail - 1, 5.2, 1); R('#8a6438', cx - 2.6, rail, 5.2, 1); R('#fff0b0', cx - 2, rail - 1, 1.3, .34);   // the carriage
+      if (CL.carry) drawPrize(CL.carry.p, cx + Math.sin(CL.t * 14) * .35, hy + .6 + sprite(CL.carry.p).height * k / s, null);   // held by the neck, its head behind the claw's
+      R('#2a160e', cx - 3, hy - .3, 6, 2.6); R('#d8d0c0', cx - 2.6, hy, 5.2, 1.7); R('#f4efe4', cx - 2.6, hy, 5.2, .67); R('#9a9080', cx - 2.6, hy + 1.4, 5.2, .34);   // the head
+      for (const sx of [-1, 1]) { const x0 = cx + sx * (2.2 + o);   // a prong: down, then a small hook in
+        R('#2a160e', x0 - .67, hy + 1.7, 1.34, 4); R('#d8d0c0', x0 - .33, hy + 1.9, .67, 3.4); R('#2a160e', x0 - (sx < 0 ? -.33 : 1.67), hy + 4.9, 1.34, .9); R('#d8d0c0', x0 - (sx < 0 ? -.33 : 1.33), hy + 5, 1, .5); }
+      c2.restore();
+      // a gold arrow over the pick, bobbing
+      if (seli != null && CL.items[seli]) { const it = CL.items[seli], x = gx(it.x), top = floor - 2 - sprite(it.p).height * k / s, y = top - 5 + Math.sin(CL.t * 6) * .8;
+        R('#2a160e', x - 2.33, y - .33, 4.67, 2.67); R('#ffd866', x - 2, y, 4, 1); R('#ffd866', x - 1.33, y + 1, 2.67, .67); R('#ffd866', x - .67, y + 1.67, 1.34, .67); }
+    }
+    // the prize hatch: your prize waits there, the hatch glowing as it lands
+    if (CL.door && (CL.phase !== 'tray' || CL.landT != null)) { const p = C.took || CL.door.p; if (p) {
+      c2.save(); c2.beginPath(); c2.rect(X(ox + hx), Y(oy + hy2), X(ox + hx + hw) - X(ox + hx), Y(oy + hy2 + hh) - Y(oy + hy2)); c2.clip();
+      if (OLD) { const a = small(p, hh - 2); c2.drawImage(a, dx + Math.round(ox + hx + hw / 2 - a.width / 2) * s, dy + (oy + hy2 + hh - a.height) * s, a.width * s, a.height * s); }
+      else { const a = sprite(p), kh = Math.max(1, Math.floor((hh - 1.5) * s / a.height)), w = a.width * kh, h = a.height * kh; c2.drawImage(a, Math.round(dx + (ox + hx + hw / 2) * s - w / 2), Math.round(dy + (oy + hy2 + hh - .5) * s - h), w, h); }
+      c2.restore(); } }
+    if (lit > 0) { c2.fillStyle = `rgba(255,216,102,${(.45 * lit).toFixed(3)})`; c2.fillRect(X(ox + hx - 1), Y(oy + hy2 - 1), X(ox + hx + hw + 1) - X(ox + hx - 1), Y(oy + hy2 + hh + 1) - Y(oy + hy2 - 1)); }
     AV = { s, dx, dy, dpr, gx, rail, floor };
   };
   // a tap picks the prize whose stand is nearest across the glass
