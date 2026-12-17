@@ -20,3 +20,6 @@
   - Credit line: **Who did what**: "Designed by Josh Litwin. Built with Claude. Art made with PixelLab."
   - The note with the link: **Just the ask**.
   - Studio: Open Channel (confirmed).
+- **Picks round 2** (17 December, 16:58, from `marketing/picks/round-2/`):
+  - Pitch: **"A bowling roguelike."** (Just the category: Yes). Maybe: "A ten-pin bowling roguelike. Plays in your browser." No to the other ten; "A bowling roguelike from Toronto." was No, "Not my voice".
+  - About the name: no block. "None" was his only Maybe and every written take was No, so the dateline under the logo carries the name story on its own.
