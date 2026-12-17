@@ -5707,7 +5707,7 @@ function tapShow(sel,t){tapPvOff();const dd=Object.assign({noPips:[]},sel);if(!t
     if(sel.k==='rack'){const e=rackEl(sel.i);if(e){keep.add(e);if(!t.teal&&!t.gold)e.classList.add('pvhl');}}
     PV.dim=[...SH.querySelectorAll('.pc[data-k="rack"]')].filter(e=>!keep.has(e));PV.dim.forEach(e=>e.classList.add('pvdim'));
     const src=(sel.k==='pin'||sel.k==='pow')&&TAPS2&&TAPS2.el;if(src){src.style.visibility='hidden';PV.hid=src;}}
-  chipOn(t.kind==='spot'?t.i:-1);SH.querySelectorAll('.hchip').forEach(e=>e.style.visibility=t.kind==='spot'&&+e.dataset.i!==t.i?'hidden':'');OV.t=t;OV.noPips=[];drawOv();pvCard(dd,t);if(!PVC&&sel.k!=='gear'&&sel.k!=='ball')showCard({k:sel.k,i:sel.i},true);if(t.bad)readout(t,heldName(dd));else readout(null,heldName(dd)+' · '+(t.verb==='Buy'?(t.kind==='spot'?'new pin':'$'+t.c):t.verb.toLowerCase()));/* 16 December (Rio): gear read "new pin" */tapDeny(t);tapGo(sel,t);if(!CARD.hidden)cardSpot(sel.k==='pin'?'pin':'result');}   // 15 December, 07:40 (Josh): one call to action, the card under the shop's pins   // a result over your pins opens at the top, clear of them
+  chipOn(t.kind==='spot'?t.i:-1);SH.querySelectorAll('.hchip').forEach(e=>e.style.visibility=t.kind==='spot'&&+e.dataset.i!==t.i?'hidden':'');OV.t=t;OV.noPips=[];drawOv();pvCard(dd,t);if(!PVC&&sel.k!=='gear'&&sel.k!=='ball')showCard({k:sel.k,i:sel.i},true);if(t.bad)readout(t,heldName(dd));else readout(null,heldName(dd)+(t.verb==='Buy'&&t.kind!=='spot'?'':' · '+(t.verb==='Buy'?'new pin':t.verb.toLowerCase())));/* 16 December (Rio): gear read "new pin" */tapDeny(t);tapGo(sel,t);if(!CARD.hidden)cardSpot(sel.k==='pin'?'pin':'result');}   // 15 December, 07:40 (Josh): one call to action, the card under the shop's pins   // a result over your pins opens at the top, clear of them
 // 15 December, 07:54 (Josh): every move waits for a confirm, and the confirm sits on the card, next to where the player is acting:
 // Place, Replace, Pair or Level up, with the price
 const goWord=t=>{const [v,...r]=String(t.label).split(' · ');const w=t.kind==='spot'&&v==='Buy'?'Place':v==='Replace pair'?'Replace':v;return [w,...r].join(' · ');};
@@ -5716,7 +5716,9 @@ const goWord=t=>{const [v,...r]=String(t.label).split(' · ');const w=t.kind==='
 function goAtPin(i,label,fire){let b=$('scGo');if(!b){b=document.createElement('button');b.type='button';b.id='scGo';b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(b._fire)b._fire();});BX.appendChild(b);}
   b._fire=fire;b.textContent=label;b.hidden=false;const sp=L.spots[i],dk=$('shopDeck'),w=b.offsetWidth,h=b.offsetHeight,dt=dk.offsetTop,db=dt+dk.offsetHeight;
   let y=sp.y+10;if(y+h>db-4)y=sp.y-PHT-h-6;y=Math.max(dt+4,Math.min(db-h-4,y));const x=Math.max(dk.offsetLeft+4,Math.min(dk.offsetLeft+dk.offsetWidth-w-4,sp.x-w/2));
-  b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;}
+  b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  /* 17 December (Dana, Priya, round 5): the Tutorial's tip box covered the button it asked for; then it goes on the pin's other side */
+  const cc=document.querySelector('#coach:not([hidden]) .ccap');if(cc&&cc.offsetParent){const r=cc.getBoundingClientRect(),q=b.getBoundingClientRect();if(q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top){const y2=y>sp.y?sp.y-PHT-h-6:sp.y+10;b.style.transform=`translate(${Math.round(x)}px,${Math.round(Math.max(dt+4,Math.min(db-h-4,y2)))}px)`;}}}
 function goAtPinOff(){const b=$('scGo');if(b)b.hidden=true;}
 function tapGo(sel,t){const o=CARD.querySelector('.tapgo');if(o)o.remove();goAtPinOff();if(!t||t.bad)return;
   if(PLACEAT&&t.kind==='spot'){goAtPin(t.i,goWord(t),()=>{if(TAPS2)tapDo(TAPS2.sel,t);});return;}
@@ -5732,7 +5734,7 @@ function tapTap(d){
   if(d.k==='ring')return false;const S=TAPS2;tapAgain(null);
   if(!WORDCHIPS()&&S&&S.at!=null&&S.at!=='slot'&&d.k==='rack'&&S.sel.k==='rack'&&d.i===S.sel.i){const t=judgeFor(S.sel,S.at);if(t&&!t.bad){tapDo(S.sel,t);return true;}}   // in a swap preview the moved pin stands where you tapped
   if(S&&S.sel.k===d.k&&S.sel.i===d.i){   // the picked piece again: a gear or ball buys; anything else is put down
-    if(!WORDCHIPS()&&(d.k==='gear'||d.k==='ball')&&S.at==='slot'){const t=judgeFor(S.sel,'slot');if(t&&!t.bad){tapDo(S.sel,t);return true;}tapShow(S.sel,t);return true;}
+    if((!WORDCHIPS()||PLACEAT)&&(d.k==='gear'||d.k==='ball')&&S.at==='slot'){const t=judgeFor(S.sel,'slot');if(t&&!t.bad){tapDo(S.sel,t);return true;}tapShow(S.sel,t);return true;}
     tapClear();hideCard();return true;}
   if(S&&d.k==='rack'&&['pin','pow','rack'].includes(S.sel.k)){const t=judgeFor(S.sel,d.i);if(!t)return true;
     if(S.at===d.i&&!t.bad&&(!WORDCHIPS()||PLACEAT)||!t.bad&&S.sel.k==='rack'&&t.verb==='Trade places'){tapDo(S.sel,t);return true;}/* with Place by the pin, a second tap on the pin confirms too */S.at=d.i;tapShow(S.sel,t);return true;}
@@ -5844,12 +5846,12 @@ document.addEventListener('pointerdown',e=>{if(SH.hidden||above())return;const e
 addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
 SH.addEventListener('contextmenu',e=>e.preventDefault());
 $('shopUndo').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(shopUndo())return;NOTE.undo++;window.PPLOG&&PPLOG('undo','shop','');SND.undo();DUPE=null;hideCard();render();tipsShop();});
-$('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();const why=shopReroll();if(why==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;SND.reroll();hideCard();DUPE=null;render(true);tipsShop();});
+$('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(typeof TAPS2!=='undefined'&&TAPS2&&TAPS2.sel.k!=='rack'){tapClear();hideCard();}/* 17 December (Dana, round 5): a pending drop of a shop piece goes with the reroll; it used to stay on the spot and Place bought whatever had moved into that shelf slot */const why=shopReroll();if(why==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;SND.reroll();hideCard();DUPE=null;render(true);tipsShop();});
 $('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
   if(OPT.layout)run.seen.push('chose rack: '+LAYOUTS[run.nextLayout].name);if(!run.bought)run.seen.push('bought nothing');
   const nb=[TAPS.shop&&TAPS.shop+' card tap'+(TAPS.shop>1?'s':''),NOTE.back&&NOTE.back+' drag'+(NOTE.back>1?'s':'')+' back',NOTE.poor&&NOTE.poor+' not enough cash',NOTE.undo&&NOTE.undo+' undo'+(NOTE.undo>1?'s':'')].filter(Boolean);if(nb.length)run.seen.push('shop: '+nb.join(', '));   // one short line a shop (Josh, 8 December)
   TAPS.shop=0;pending=null;pick=null;sel=null;gsel=null;bsel=false;SHOPUNDO=null;run.game++;brkTick();startGame();if(run.game%3===0&&run.game>0)startFx(stageOf(run.game));if(BOSS)showIntro();});
-let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(SH.hidden||(D&&D.on))return;LKEY='';full();if(!CARD.hidden&&CARDK)showCard(CARDK,true);},60);});
+let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(SH.hidden||(D&&D.on))return;const S=TAPS2&&{sel:TAPS2.sel,at:TAPS2.at};if(S)tapClear();LKEY='';full();if(!CARD.hidden&&CARDK)showCard(CARDK,true);if(S){const el=SH.querySelector(`.pc[data-k="${S.sel.k}"][data-i="${S.sel.i}"]`);if(el){TAPS2={sel:S.sel,el,at:S.at};el.classList.add('tapsel');if(S.at!=null)tapShow(S.sel,judgeFor(S.sel,S.at));}}},60);});/* 17 December (round 5): a re-layout keeps a tapped piece picked and its Buy or Place button up; it used to drop the button, so Buy vanished */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!SH.hidden&&L){fitTags();fitLabel($('shopNext').querySelector('.nx'));}});
 // the shop open or shut: the lane under it is hidden (and not drawn: loop), Undo and anything held go when it shuts
 new MutationObserver(()=>{const on=!SH.hidden;document.body.classList.toggle('shopping',on);if(on)return;
