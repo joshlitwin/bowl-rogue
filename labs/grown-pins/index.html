@@ -2781,7 +2781,9 @@ const DIFFS=[{k:1,name:'House',step:0},{k:2,name:'Club',step:.08},{k:3,name:'Ope
 const DIFF_KEY='advten-diff';
 function diffNow(){let d=1;try{const q=new URLSearchParams(location.search).get('diff');if(q&&DIFFS[+q-1])LSX.setItem(DIFF_KEY,q);d=+(LSX.getItem(DIFF_KEY)||1);}catch(e){}return DIFFS[d-1]?d:1;}
 const diffOf=r=>DIFFS[((r&&r.diff)||1)-1]||DIFFS[0];
-function diffTop(d,n){const D=DIFFS[d-1]||DIFFS[0];return Math.round((1+D.step*((n||6)-1))*10)/10;}
+// a level's target multiplier. 17 December, 15:32 (Josh: "Lower it"): Legend's last level grows only a step of .02 past the level before (six bosses: ×2.3, not ×2.6; game 18 asks 2,280, not 2,575)
+function diffMul(D,l,nl){if(D.k===5&&l>0&&l===nl-1)return 1+D.step*(l-1)+.02;return 1+D.step*l;}
+function diffTop(d,n){const D=DIFFS[d-1]||DIFFS[0];return Math.round(diffMul(D,(n||6)-1,n||6)*10)/10;}
 function setRunLen(n){n=TGTS[n]?n:4;TARGETS=TGTS[n];LVS=LVST[n];return n;}setRunLen(LENQ);
 // the hall's step for game gi: its stage's index times three plus the game in its level (0-11 for today's four, 12-23 for the alley looks); the hall code draws from it
 const VG=gi=>LVS[Math.min(LVS.length-1,Math.floor(gi/3))]*3+gi%3;   // a game ends as soon as you reach the target; $1 for each ball left, up to $4
@@ -3430,7 +3432,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
 function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,n:runNo,diff:diffNow()>1?diffNow():undefined,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
-function tgtOf(i){const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*(1+D.step*Math.floor(i/3))/5)*5:b;}
+function tgtOf(i){const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b;}
 function startGame(){run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   if(MEMO.has('start'))TAGP=true;run.tips=0;
   if(OPT.layout&&run.game>0)run.layout=run.nextLayout||randLayout();run.nextLayout=null;run.layoutPaid=0;

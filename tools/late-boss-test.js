@@ -24,6 +24,7 @@ const {open,wait}=require('./grown-dec12-test.js');let fails=0;const ok=(n,c,x)=
   ok('Foul line: the red line says ×3 when Foul line tripled a crossing',/red line ×3/.test(e(`ballBreak({notes:[],cost:144,foulX:true,score:259,nPins:2,pinSum:100})`))&&!/×3/.test(e(`ballBreak({notes:[],cost:48,score:259,nPins:2,pinSum:100})`)));
   ok('Foul line: advance() says when it tripled a crossing',e(`(B(null),(()=>{run.gear={};const f=P(1,1,2,'foul'),x=P(0,4,48);const st=advance([f,x],[],()=>.5,3,{gear:{}});return st.cost===144&&st.foulX===true;})())`)===true);
   ok('Brake ignores taps for 0.7 s as a game opens',e(`(run.gear.brake=1,startGame(),g.mode='aim',document.getElementById('brake').click(),!g.brake)`)===true);
+  ok('Legend: the last level is ×2.3, game 18 asks 2,275; Masters is unchanged',e(`(run.diff=5,[tgtOf(14),tgtOf(17)].join())`)==='1665,2275'&&e(`(run.diff=4,tgtOf(17))`)===2180&&e(`diffTop(5,6)`)===2.3);e('run.diff=1');
   ok('Prize fund: up to 32, 64, 96 more',e(`[1,2,3].map(l=>PINS.prize.text(l).match(/up to (\\d+)/)[1]).join()`)==='32,64,96');
   ok('Strike night\'s icon is not an X',e(`CONDS.strike.ic[0]`)!=='yy.....yy');
   console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();
