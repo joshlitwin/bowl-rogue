@@ -15,6 +15,13 @@ const BALL=(gut)=>`(()=>{g.toastT=0;g.toast=null;for(const p of g.pins)p.down=fa
   // with two frames left, a gutter ends the game; with one left, it ends it as before
   e(`g.frame=ballsLeftMax()-2;g.mode='aim';`);const c=e(`(()=>{for(const p of g.pins)p.down=false;g.sim={ball:{gutter:true},done:true};g.mode='settle';resolve();return {mode:g.mode,left:g.left};})()`);
   ok('with two frames left, a gutter ends the game with no balls left over',c.mode==='over'&&c.left===0,c);
+  // Gutter guard (16 December, 22:34): with it, a gutter costs one frame; the lost frame shows on the lane card and the board
+  e(`g.frame=0;g.mode='aim';g.frames.forEach(f=>{f.balls=[];f.marks=[];delete f.burn;delete f.burnAt;});`);
+  const gc=e(BALL(true));ok('a gutter shows two frame boxes, the second struck',e(`!!document.querySelector('#toast .gut2 i.x')`)&&e(`!!document.querySelector('#board .cell.burnt')`),gc);
+  e(`run.gear.guard=true;g.frame=0;g.mode='aim';g.frames.forEach(f=>{f.balls=[];f.marks=[];delete f.burn;delete f.burnAt;});`);
+  const gd=e(BALL(true));ok('Gutter guard: a gutter costs one frame',gd.frame===1&&!gd.burnt.length,gd);
+  ok('Gutter guard is in the cabinet\'s pool and has its picture',e(`!!GEAR.guard&&TRACK.some(t=>t[1]==='guard')&&/^data:image/.test(gearFine('guard'))`));
+  e(`delete run.gear.guard`);
   const o=open('?guide=off&gutter2=off');await wait(300);o('BOSS=null;run.cond=null;run.target=99999;');
   const d=o(BALL(true));
   ok('?gutter2=off: a gutter costs one frame',d.frame===1&&!d.burnt.length,d);
