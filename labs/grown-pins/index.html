@@ -153,7 +153,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .cell.done,.cell.now{background:var(--paper)}
 .cell.done{border-color:var(--paper)}
 body:not([data-stage="rec"]) .cell.done{border-color:var(--panel)}
-.cell.now{border-color:var(--now)}.cell.burnt{background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(216,58,42,.55) 4px 6px);border-color:rgba(216,58,42,.6)}
+.cell.now{border-color:var(--now)}#scGo{position:absolute;left:0;top:0;z-index:84;min-height:40px;padding:0 12px;font:400 16px/1.1 var(--display);border-radius:8px;border:2px solid #ffd866;background:#ffd866;color:#2a160e;box-shadow:0 3px 0 #a8742a,0 0 0 3px rgba(42,22,14,.55);white-space:nowrap;cursor:pointer;animation:goPulse 1.1s ease-in-out infinite}#scGo[hidden],#clawPlace[hidden]{display:none}#clawPlace{position:fixed;z-index:400;min-height:40px;padding:0 12px;font:400 16px/1.1 var(--display);border-radius:8px;border:2px solid #ffd866;background:#ffd866;color:#2a160e;box-shadow:0 3px 0 #a8742a,0 0 0 3px rgba(42,22,14,.55);white-space:nowrap;cursor:pointer;animation:goPulse 1.1s ease-in-out infinite}@keyframes goPulse{50%{box-shadow:0 3px 0 #a8742a,0 0 0 6px rgba(255,216,102,.35)}}@media (prefers-reduced-motion:reduce){#scGo{animation:none}}.cell.burnt{background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(216,58,42,.55) 4px 6px);border-color:rgba(216,58,42,.6)}
 .cell span{min-width:8px;text-align:center}
 .cell span.fp{font-size:12px;letter-spacing:-.02em}.cell span.fp.w3{font-size:10px;letter-spacing:-.05em}.cell span.fp.neg{color:#c8321f}.cell span.fp.fx{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}   /* 12 December: a frame's points; a strike underlined */
 .toast p.bd{grid-column:1/-1;margin:4px 0 0;padding-top:4px;border-top:2px solid var(--panel);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font:500 11px/1.25 var(--num);color:var(--dim)}.toast p.bd b{font-weight:500;color:var(--chalk)}.toast p.bd b.neg{color:#ff6a52}   /* 12 December: what the ball earned, in one line */
@@ -1609,6 +1609,7 @@ const LABLEAN=false;
 // Pin batch 1 (16 December, 15:12; Josh's yes picks of labs/pin-ideas): the new pins are offered only with ?newpins=1 (sticky; ?newpins=0 turns it off),
 // and then two of each shop's five pins are new ones, so they show up while they are tried.
 const BQOLD=(()=>{try{const v=new URLSearchParams(location.search).get('bombquick');if(v==='before'||v==='now')LSX.setItem('advten-bombquick',v);return(v||LSX.getItem('advten-bombquick'))==='before';}catch(e){return false;}})();   // 16 December, 19:06 (Josh: "I'm fine with the changes to bomb and quick worth at level 1 - higher levels can go higher"): a level-1 Bomb's blast counts the pins at their value, a level-1 Quick growth stays at 32; ?bombquick=before for the old
+const PLACEAT=(()=>{try{const v=new URLSearchParams(location.search).get('placeat');if(v==='pin'||v==='card')LSX.setItem('advten-placeat',v);return(v||LSX.getItem('advten-placeat'))!=='card';}catch(e){return true;}})();
 const GUT2=(()=>{try{const v=new URLSearchParams(location.search).get('gutter2');if(v==='on'||v==='off')LSX.setItem('advten-gutter2',v);return(v||LSX.getItem('advten-gutter2'))!=='off';}catch(e){return true;}})();   // 16 December, 20:40 (Josh: a gutter ball costs two frames, "no matter what score is", like a hazard in golf): the gutter's own frame and the next one, which is crossed out; the board advances once. ?gutter2=off for one frame
 const WETSIGN=(()=>{try{const v=new URLSearchParams(location.search).get('wetsign');if(v==='on'||v==='off')LSX.setItem('advten-wetsign',v);return(v||LSX.getItem('advten-wetsign'))!=='off';}catch(e){return true;}})();   // 16 December, 20:46 (Josh: "have both the bucket and the wet floor sign so that it's more challenging"): the Mop bucket boss also stands a wet floor sign in the rack for the game; ?wetsign=off for the bucket alone
 const NEWPINS=(()=>{try{const v=new URLSearchParams(location.search).get('newpins');if(v==='1'||v==='0')LSX.setItem('advten-newpins',v);return(v||LSX.getItem('advten-newpins'))==='1';}catch(e){return false;}})();   // until 29 November evening the first pin and power slot were always lab pieces and gear leaned 60% to them; the playtests found it crowded the shop
@@ -3963,8 +3964,12 @@ function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
     const go=WORDCHIPS()&&place&&v&&!v.bad;b.innerHTML=!place||go?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':WORDCHIPS()?'Tap a pin to place it':'Drag it onto a pin';b.disabled=place&&(go||!(v&&!v.bad));   // the pick modes (Josh, 15 December, 07:54): the confirm is on the card, the main button waits   // Josh, 11 December: the button says the prize is free
     m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v||place&&WORDCHIPS())m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v?(v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:'')+v.line:'&nbsp;'}</p>`);   // 16 December, 20:17 (Josh's video): the line and the button keep their room while nothing is picked, so the card doesn't change height and the machine doesn't jump
-    if(!go&&place&&WORDCHIPS()){const k=document.createElement('button');k.type='button';k.className='tapgo';k.style.visibility='hidden';k.tabIndex=-1;k.textContent='Place · free';m.appendChild(k);}
-    if(go){const k=document.createElement('button');k.type='button';k.className='tapgo';k.textContent=(v.verb==='Buy'?'Place':v.verb==='Replace pair'?'Replace':v.verb)+' · free';k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});m.appendChild(k);}return;}
+    {const k0=$('clawPlace');if(k0)k0.hidden=true;}
+    if(go&&PLACEAT){const el=$('clawMap'),h=(el._hit||[]).find(q=>q.i===C.sel);if(h){let k=$('clawPlace');if(!k){k=document.createElement('button');k.type='button';k.id='clawPlace';k.addEventListener('pointerdown',e=>e.stopPropagation());k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});document.body.appendChild(k);}
+      k.textContent=(v.verb==='Buy'?'Place':v.verb==='Replace pair'?'Replace':v.verb)+' · free';k.hidden=false;const r=el.getBoundingClientRect(),w=k.offsetWidth,hh=k.offsetHeight;let y=r.top+h.fy+10;if(y+hh>r.bottom-4)y=r.top+h.fy-h.ry*2-hh-30;y=Math.max(r.top+4,Math.min(r.bottom-hh-4,y));
+      k.style.left=Math.round(Math.max(r.left+4,Math.min(r.right-w-4,r.left+h.x-w/2)))+'px';k.style.top=Math.round(y)+'px';}}   // 16 December, 20:41: the confirm by the pin, as in the shop
+    if(!go&&place&&WORDCHIPS()&&!PLACEAT){const k=document.createElement('button');k.type='button';k.className='tapgo';k.style.visibility='hidden';k.tabIndex=-1;k.textContent='Place · free';m.appendChild(k);}
+    if(go&&!PLACEAT){const k=document.createElement('button');k.type='button';k.className='tapgo';k.textContent=(v.verb==='Buy'?'Place':v.verb==='Replace pair'?'Replace':v.verb)+' · free';k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});m.appendChild(k);}return;}
   m.classList.remove('drag','onped');b.textContent=WORDCHIPS()&&CL.sel===null?'Tap a prize':'Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.sel===null?null:CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'<p class="cue">Tap a prize to read it.</p>';}   // 12 December, 15:41 (Dana grabbed before she had read): no prize is picked until you tap one
 // the won pin stands on a pedestal in the deck's near corner (Josh, 11 December, 21:41: "it lands on a pedestal and then you drag it where it needs to go").
 // Drag it from there onto your pins: it lands under your finger (the shop's rule), over a pin the chips and the strip say what it does; let go to place it.
@@ -4037,7 +4042,7 @@ function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it)
 function clawUndo(){const C=run.claw,u=C&&C.undo;if(!u||!C.placed)return;window.PPLOG&&PPLOG('undo','prize','');run.rack[u.i]=u.item;run.seen.length=Math.min(run.seen.length,u.seen);run.seen.push('undid the prize counter drop');
   C.undo=null;C.placed=false;C.placedAt=null;C.sel=null;try{SND.undo();}catch(e){}tipsChanged(u.i);saveRun('claw');clawMap();clawUI();strip();}
 function clawSell(){const C=run.claw,v=sellVal(C.took.t);run.cash+=v;famSold();C.placed=true;run.seen.push('sold '+prizeOf('pow',C.took.t).name+' from the prize counter for $'+v);saveRun('claw');topBar();}
-function clawDone(){const C=run.claw;C.done=true;$('claw').hidden=true;CL=null;prizeOn();composeOffers();showShop();tipsShop();}
+function clawDone(){const C=run.claw;C.done=true;$('claw').hidden=true;{const k=$('clawPlace');if(k)k.hidden=true;}CL=null;prizeOn();composeOffers();showShop();tipsShop();}
 function clawStep(dt){if(!CL)return;CL.t+=dt;const C=run.claw,k=CL.claw,G=900;k.vx=0;k.vz=0;
   const fall=it=>{if(it.rest)return;it.vy+=G*dt;it.y-=it.vy*dt;if(!it.out&&it.y<=CPH){it.y=CPH;if(it.vy>90)it.vy=-it.vy*.32;else{it.vy=0;it.rest=true;}}};
   const go=(key,to,sp)=>{const d=to-k[key],st=Math.sign(d)*Math.min(sp,Math.abs(d));k[key]+=st;if(key==='x')k.vx=Math.sign(d);if(key==='z')k.vz=Math.sign(d);return k[key]===to;};
@@ -4142,7 +4147,7 @@ function clawDraw(){const cv=$('clawCase');if(!CL||cv.hidden)return;
   R('#7a1c12',182,dy+3,30,36);R('#5a1209',182,dy+37,30,2);R('#2a160e',188,dy+8,18,24);R('#ffd866',195,dy+12,4,15);R('#d83a2a',188,dy+34,18,2);
   R('#2a160e',L+4,BOT,12,6);R('#2a160e',Rt-16,BOT,12,6);
   }
-function clawLoop(ts){clawRAF=0;if(CL&&!(run&&run.claw)){$('claw').hidden=true;CL=null;}   // the run changed under an open counter
+function clawLoop(ts){clawRAF=0;{const k=$('clawPlace');if(k&&!k.hidden&&($('claw').hidden||!run||!run.claw||run.claw.placed))k.hidden=true;}if(CL&&!(run&&run.claw)){$('claw').hidden=true;CL=null;}   // the run changed under an open counter
   if(!CL||$('claw').hidden)return;const dt=Math.min(.05,CL.last?(ts-CL.last)/1000:.016);CL.last=ts;clawStep(dt);clawDraw();clawRAF=requestAnimationFrame(clawLoop);}
 $('clawCase').addEventListener('click',clawTap);
 $('clawShake').addEventListener('click',()=>{const C=run.claw;if(C&&C.took&&C.placed&&C.undo){clawUndo();return;}clawShakeIt();});   // after the drop the same button is Undo
@@ -5668,9 +5673,18 @@ function tapShow(sel,t){tapPvOff();const dd=Object.assign({noPips:[]},sel);if(!t
 // 15 December, 07:54 (Josh): every move waits for a confirm, and the confirm sits on the card, next to where the player is acting:
 // Place, Replace, Pair or Level up, with the price
 const goWord=t=>{const [v,...r]=String(t.label).split(' · ');const w=t.kind==='spot'&&v==='Buy'?'Place':v==='Replace pair'?'Replace':v;return [w,...r].join(' · ');};
-function tapGo(sel,t){const o=CARD.querySelector('.tapgo');if(o)o.remove();if(!t||t.bad||CARD.hidden)return;const b=document.createElement('button');b.type='button';b.className='tapgo';b.textContent=goWord(t);
+// 16 December, 20:41 (Josh: "I sometimes forget to push place because the button is so far away from the pin… the confirm button needs to be where the pin
+// actually lands"): on your pins the confirm stands on the lane floor under the spot (above it on the front rows), gently pulsing; ?placeat=card keeps it on the card
+function goAtPin(i,label,fire){let b=$('scGo');if(!b){b=document.createElement('button');b.type='button';b.id='scGo';b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(b._fire)b._fire();});BX.appendChild(b);}
+  b._fire=fire;b.textContent=label;b.hidden=false;const sp=L.spots[i],dk=$('shopDeck'),w=b.offsetWidth,h=b.offsetHeight,dt=dk.offsetTop,db=dt+dk.offsetHeight;
+  let y=sp.y+10;if(y+h>db-4)y=sp.y-PHT-h-6;y=Math.max(dt+4,Math.min(db-h-4,y));const x=Math.max(dk.offsetLeft+4,Math.min(dk.offsetLeft+dk.offsetWidth-w-4,sp.x-w/2));
+  b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;}
+function goAtPinOff(){const b=$('scGo');if(b)b.hidden=true;}
+function tapGo(sel,t){const o=CARD.querySelector('.tapgo');if(o)o.remove();goAtPinOff();if(!t||t.bad)return;
+  if(PLACEAT&&t.kind==='spot'){goAtPin(t.i,goWord(t),()=>{if(TAPS2)tapDo(TAPS2.sel,t);});return;}
+  if(CARD.hidden)return;const b=document.createElement('button');b.type='button';b.className='tapgo';b.textContent=goWord(t);
   b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(TAPS2)tapDo(TAPS2.sel,t);});CARD.appendChild(b);}
-function tapGoOff(){const o=CARD.querySelector('.tapgo');if(o)o.remove();}
+function tapGoOff(){const o=CARD.querySelector('.tapgo');if(o)o.remove();goAtPinOff();}
 // under the verb, while a tap would do it: "Tap again"
 function tapAgain(t){const ok=false&&t&&!t.bad;let e=$('tapAgain');if(!e){e=document.createElement('small');e.id='tapAgain';LBL.appendChild(e);}e.textContent=ok?'tap again':'';e.hidden=!ok;}
 function tapDo(sel,t){const dd=Object.assign({noPips:[]},sel),o=offerOf(dd),dupe=o&&(dd.k==='pin'||dd.k==='pow')&&dupeOf(o)?o:null,why=commit(dd,t);

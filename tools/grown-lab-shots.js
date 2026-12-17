@@ -32,6 +32,7 @@ const S={
   'boss-mop':{js:RACK+`$('shop').hidden=true;run.bosses[0]='tentacle';run.game=2;startGame();if(!$('intro').hidden)$('introGo').click();g.toastT=0;g.toast=null;`,wait:1200},
   'drag-snap':{js:SHOP,drag:['pin',1,'rack',6],off:[18,-30]},
   'tap-place':{js:SHOP,taps:[['pin',1],['rack',6]]},
+  'tap-place-front':{js:SHOP,taps:[['pin',1],['rack',0]]},
   'shop-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`},   // 11 December: a won claw pin on its platform
   'drag-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`,drag:['pin',5,'rack',7]},   // held over the Tall+Lantern pair: Level up L1 → L3
   'drag-rack-merge':{js:SHOP,drag:['rack',5,'rack',2]},   // 11 December: your Quick growth held over your Glass: Pair $3, chips on every pin it can merge with          // Shield held over the Glass pin: Pair

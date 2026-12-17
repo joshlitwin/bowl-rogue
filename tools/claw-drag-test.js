@@ -27,8 +27,8 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
     ok(`${w}x${h}: the target changes at most once a pin crossed (${seen.length-1} changes)`,seen.length-1<=12,seen);
     ok(`${w}x${h}: a held pin on its target sits faded on the spot`,shot);
     await p.mouse.up();await sleep(300);
-    const st=await p.evaluate(()=>({sel:run.claw.sel,placed:run.claw.placed,go:!!document.querySelector('#clawMsg .tapgo:not([style*="hidden"])')}));
-    ok(`${w}x${h}: letting go on a pin leaves Place on the card`,st.sel!=null&&!st.placed&&st.go,st);
+    const st=await p.evaluate(()=>({sel:run.claw.sel,placed:run.claw.placed,go:(b=>!!b&&!b.hidden)(document.getElementById('clawPlace'))}));
+    ok(`${w}x${h}: letting go on a pin leaves Place by that pin`,st.sel!=null&&!st.placed&&st.go,st);
     await p.screenshot({path:path.join(OUT,`dropped-${w}x${h}.png`)});
     ok(`${w}x${h}: no page errors`,!errs.length,errs);await p.close();}
   // trading places: no confirm
@@ -40,5 +40,12 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
     ok('drag one of your pins onto another: they trade places at once',await p.evaluate(()=>run.rack[0].t==='plain'&&run.rack[9].t==='runner'),await p.evaluate(()=>[run.rack[0].t,run.rack[9].t,document.getElementById('scLabel').textContent,DROPMODE]));
     a=await at(0);c=await at(9);await p.mouse.click(a.x,a.y);await sleep(300);await p.mouse.click(c.x,c.y);await sleep(700);
     ok('tap one of your pins, then another: they trade places at once',await p.evaluate(()=>run.rack[0].t==='runner'&&run.rack[9].t==='plain'),await p.evaluate(()=>[run.rack[0].t,run.rack[9].t]));
+    // 16 December, 20:41: the confirm stands by the pin it would land on
+    const off=await p.evaluate(()=>{const r=document.querySelector('#shop .pc[data-k="pin"][data-i="0"]').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6,t:run.pinOffers[0].t};});
+    const sp=await at(5);await p.mouse.click(off.x,off.y);await sleep(300);await p.mouse.click(sp.x,sp.y);await sleep(400);
+    const go=await p.evaluate(i=>{const b=document.getElementById('scGo');if(!b||b.hidden)return null;const r=b.getBoundingClientRect(),q=document.querySelector(`#shop .pc[data-k="rack"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,dx:Math.abs((r.left+r.width/2)-(q.left+q.width/2)),cardGo:!!document.querySelector('#shopInfo .tapgo')};},5);
+    ok('the Place button stands by the pin it would land on, not on the card',go&&go.dx<60&&!go.cardGo,go);
+    if(go){await p.mouse.click(go.x,go.y);await sleep(500);}
+    ok('Place by the pin buys it onto that spot',await p.evaluate(t=>run.rack[5].t===t||rulesOf(run.rack[5]).some(r=>r.k===t),off.t),await p.evaluate(()=>run.rack[5]));
     await p.close();}
   await b.close();console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();
