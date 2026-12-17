@@ -11,3 +11,12 @@
 - Standing rules that carry over: no AI-sounding taglines, less text is better (22 Nov); show, don't tell; nothing cute or chibi; descriptive names, never "Option 2".
 - **Credit line** (17 December): a plain credit on the site saying how it was made (along the lines of: made by Josh Litwin with Claude; art made with PixelLab), not a making-of story and not hidden in the press kit.
 - **Game prep is part of this work** (17 December): the frozen release (own saves, version label), lab traces removed, the share-your-score card and the feedback form are built by the marketing work, one agent at a time on the game file as usual.
+- **Picks round 1** (17 December, 16:33, from `marketing/picks/`):
+  - Site direction: No to League Night and Through the Windows; The Sign After Dark left unmarked, so it is the one carried forward (to confirm when he sees it built out).
+  - Pitch: No to all four (Hook then the flat claim "The pins don't reset. A bowling roguelike."; The rule as the pitch; The rule and the catch; "Ten pins. Know when to stop."). No reasons given: next round goes wider, with a one-tap reason picker.
+  - How it plays: **Rule, risk, rack**: "Pins left standing advance and double in value." / "A pin that crosses the red line takes its value off your score." / "Between games, buy special pins and place them on your rack."
+  - Under the logo: **Place and year**: "Yonge & Temperance, Toronto · c. 1909".
+  - The name story lower down: No to both (The wrinkle first, History first).
+  - Credit line: **Who did what**: "Designed by Josh Litwin. Built with Claude. Art made with PixelLab."
+  - The note with the link: **Just the ask**.
+  - Studio: Open Channel (confirmed).
