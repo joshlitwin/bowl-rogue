@@ -170,3 +170,17 @@ Before anything is bought: confirm at a registrar; check .games there; a tradema
 - Trademark databases; app-store and Steam searches per name.
 - The personal-name domains (deliberately not looked up).
 - Whether any pitch line works on strangers: that's what round 2's "how would you describe it?" answers are for.
+
+---
+
+## Round 1b: studio names about Josh (17 December, 15:22)
+Josh: "My studio needs something related to me not the one bowling game." The Toronto-place names above are dropped. New takes, from his work and life (main session; domains via registry RDAP, where "no record" usually means unregistered; .games not checkable):
+
+| Take | Why | Domains | Existing |
+|---|---|---|---|
+| **★ Think Aloud** | The research method where someone says what they're thinking while they use a thing: how he makes games (rounds of players, notes, the next build) | thinkaloudgames.com and .ca no record; thinkaloud.ca registered 2025 | No game studio found |
+| **Open Channel** | His existing practice's name, with games under it | openchannelgames.com no record | No game studio found |
+| **Rainy Day Program** | From his camp counsellor years: what ran when the plan got rained out | .com registered since 2015; .ca no record | Many "Rainy Day" games |
+| **Hardening Off** | Gardening: seedlings put outside a few hours at a time before planting; a soft launch | .com and .ca no record | None found |
+
+Checked and dropped: Cold Frame (Coldframe Studios exists), Woodshed (woodshedgames.com registered; also his guitar app's name), Small Table and House Rules (the games domains are registered), Fieldwork (fieldworkgames.com registered Jan 2026). Left out on purpose: anything naming his neighbourhood or family.
