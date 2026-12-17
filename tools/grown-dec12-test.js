@@ -38,7 +38,7 @@ if(require.main!==module)return;
   ok('Deep net no longer says it replaces Catch net',!/Catch net/.test(e("GEAR.deepnet.text")));
   ok('Head start no longer promises a first-frame double',!/first frame back/.test(e("PINS.head?PINS.head.text(1):POWERS.head.text(1)")));
   ok('an Anchor with Quick growth does not promise 64',!/64/.test(e("pwText2({t:'anchor',lv:1,pw:['quick']})")),e("pwText2({t:'anchor',lv:1,pw:['quick']})"));
-  ok('a plain pin with Quick growth still says 64',/64/.test(e("pwText2({t:'plain',lv:1,pw:['quick']})")));
+  ok('a plain pin with Quick growth twice says 64, once does not (16 December)',/64/.test(e("pwText2({t:'plain',lv:1,pw:['quick','quick']})"))&&!/64/.test(e("pwText2({t:'plain',lv:1,pw:['quick']})")));
   // ---- boss notes ----
   {e("BOSS=Object.assign({},BOSSES.cold)");const n=e(`(()=>{const L=[${P(0,1,2,'glass')}],h=${P(-3,0,1)};h.down=true;const st=advance(L,[h],null,2,{});return st.bcut;})()`);ok('Cold lane: a Glass pin held to ×2 is counted for its note',n===1,n);
    e("BOSS=Object.assign({},BOSSES.ceil)");const m=e(`(()=>{const L=[${P(0,1,16)}],h=${P(-3,0,1)};h.down=true;const st=advance(L,[h],null,2,{});return st.bcut;})()`);ok('Low ceiling: a 16 held at 16 is counted',m===1,m);
