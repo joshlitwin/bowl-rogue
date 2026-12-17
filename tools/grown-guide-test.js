@@ -4,7 +4,7 @@
 //  - the step's action, done with the mouse through the hole (drag the ring, READY, THROW, drag the diamond and the ball, drag a counter pin onto
 //    a rack pin, tap a pin, hold Next), moves it on; a read step moves on only with Next;
 //  - the advance after a ball waits while its step is up (the score, the strike, the doubling);
-//  - the first shops are stacked: two Slow pins, then a Slow pin or a Quick growth pin to pair; no shop tip shows while the guide runs;
+//  - the first shops are the shop's own draw (16 December: the guide explains the words on your pins and leaves the drop to you); no shop tip shows while the guide runs;
 //  - the box never leaves the screen, and the page never scrolls.
 // A shot of every step goes to OUT (default /tmp/grown-guide/shots). Mouse events, not real touch input.
 // usage: node tools/grown-guide-test.js [390x700|360x600 ...]
@@ -77,9 +77,9 @@ for(const [W,H] of sizes){const tag=W+'x'+H,p=await br.newPage();await p.setView
   const fin=await e(()=>({over:GD.over,done:GD.done,rack:run.rack.filter(it=>!isT(it,'plain')).map(it=>it.t+' L'+(it.lv||1)+(it.t2?'+'+it.t2+' L'+(it.lv2||1):'')),game:run.game}));
   console.log(tag,'steps seen:',seen.join(' '));console.log(tag,'done:',fin.done.join(' '));for(const k in info)if(/-/.test(k))console.log(' ',k,info[k]);
   ok(`${tag} the guide finished`,fin.over&&!fin.done.includes('skipped'));
-  ok(`${tag} it met the throw, a ball's score or a strike, the advance, the bend and start, the win card and the three shop drops`,['goal','aim','ready','throw','advance','bend','start','buy','level','pair','swap','hold'].every(k=>seen.includes(k)&&fin.done.includes(k))&&(seen.includes('score')||seen.includes('strike')));
-  ok(`${tag} the first shop held two Slow pins`,/(^| )slow( |\*|$).*slow/.test(info['buy-counter']||''));
-  ok(`${tag} after the shop drops: a Slow pin levelled, then paired (${info['level-rack']} | ${info['pair-rack']})`,/slow L2/.test(info['level-rack']||'')&&/slow L2\+\w+|\w+\+slow/.test(info['pair-rack']||''));
+  ok(`${tag} it met the throw, a ball's score or a strike, the advance, the bend and start, the win card and the three shop drops`,['goal','aim','ready','throw','advance','bend','start','buy','level','swap','hold'].every(k=>seen.includes(k)&&fin.done.includes(k))&&(seen.includes('score')||seen.includes('strike')));
+  ok(`${tag} the first shop is the shop's own draw (16 December: the guide no longer stocks it)`,!!info['buy-counter']);
+  ok(`${tag} after the shop steps: the guide made no drop for you (16 December: it explains the words on your pins and leaves the choice)`,!/L2|\+/.test(info['level-rack']||''));
   ok(`${tag} touches outside the lit spot were blocked, inside it reached the game (${blockedOK}/${blockedN})`,blockedN>0&&blockedOK===blockedN);
   ok(`${tag} the advance waited while its step was up (${holdOK}/${holdN})`,holdN>0&&holdOK===holdN);
   ok(`${tag} no page errors`,!errs.length);if(errs.length)console.log(errs.slice(0,5));
