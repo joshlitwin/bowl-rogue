@@ -1567,7 +1567,7 @@ const BOSSL1=['tentacle','quota','fine','side'];   // 12 December (Josh's pick):
 // game conditions: every small and big game after the first has one, drawn when the shop before it opens and shown there, so the shop can answer it.
 // Two lean toward knocking pins down, three toward waiting; none changes the throw. Boss games have the boss instead.
 const CONDS={
-  strike:{name:'Strike night',rule:'After a strike, pins come back worth 3.',ic:['yy.....yy','yyy...yyy','.yyy.yyy.','..yyyyy..','...yyy...','..yyyyy..','.yyy.yyy.','yyy...yyy','yy.....yy']},
+  strike:{name:'Strike night',rule:'After a strike, pins come back worth 3.',ic:['....y....','....y....','...yyy...','yyyyyyyyy','.yyyyyyy.','..yyyyy..','..yy.yy..','.yy...yy.','.y.....y.']},   // 17 December (Sol): a star, not an X (the X read as Forfeit)
   fresh:{name:'Fresh wood',rule:'Pins come back worth at least 2.',ic:['....g....','...ggg...','....w....','...www...','...www...','..wwwww..','..wwwww..','...www...','....w....']},
   late:{name:'Late harvest',rule:'From frame 6 on, pins worth 16 or more count twice.',ic:['..yyyy...','.yyy.....','yyy......','yyy......','yyy......','yyy......','.yyy.....','..yyyy...','.........']},
   soft:{name:'Soft line',rule:'A pin that crosses the red line costs half its value.',ic:['....w....','....w....','..w.w.w..','...www...','....w....','.........','rr.rr.rr.','.........','.........']},
@@ -1808,13 +1808,18 @@ function famSold(){for(const it of run.rack)if(isT(it,'furnace'))it.xp=Math.min(
 // one growth: × Growth up to the pin's limit. A pin already past its limit (a Mirror's copy, a Deadwood) keeps its worth
 const grow=(p,k,gear,lx,ctx)=>{const t=ptOf(p);let x=gxOf(p);if(!t.fixed&&cond()==='warm'&&ctx&&ctx.ballNo<=3)x=Math.max(x,3);if(gear&&gear.hothouse&&x===2&&k>=LK()-1)x=3;if(gear&&gear.night&&ctx&&ctx.ballNo>=6)x+=1;   // Night shift (gear): from frame 6, Growth +1
   x+=pc(p,'quick')+(t.fixed?0:(lx||0)+(ctx&&ctx.forf||0));   // forf: Forfeit's Growth +1 a pin out for the game
-  const x0=x;if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane: no faster than ×2. Flat rate: Growth above 2 counts 1 less
+  const x0=x;if(BOSS&&BOSS.cold)x=Math.min(x,coldOf());if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane: no faster than ×2. Flat rate: Growth above 2 counts 1 less
   const c=famCap(p,t,ctx),v=ADV.GROW==='add'?p.v+1:p.v>=c?p.v:Math.min(c,p.v*x);
   if(BCUT&&ADV.GROW!=='add'){const c0=BOSS&&BOSS.ceil?famCap(p,t,Object.assign({},ctx,{noCeil:1})):c,v0=p.v>=c0?p.v:Math.min(c0,p.v*x0);if(v0>v)BCUT.add(p.item);}   // 12 December (Sol): what the boss held back, for its note on the ball
   return v;};
 let BCUT=null;
 // Low ceiling: no pin grows past 16, or 32 from level 4 on (Josh, 12 December, 13:23: it beat every plan but one at level 4)
-const ceilOf=()=>BOSS&&BOSS.ceil?(typeof run!=='undefined'&&run&&lvOfGame(run.game)>=3?32:BOSS.ceil):Infinity;
+// 17 December (Josh, after the high-difficulty round): Low ceiling, Cold lane and Single count stay in the late slots but ease in a run's last two levels, so a strong build facing them can still win
+const lateB=()=>{if(typeof run==='undefined'||!run||typeof TARGETS==='undefined')return 0;const n=Math.floor(TARGETS.length/3),l=lvOfGame(run.game);return Math.max(0,Math.min(2,l-(n-3)));};   // 0, then 1 and 2 in the run's last two levels
+const LATEB={ceil:[64,96],cold:[3,4],single:[.5,.75]};   // second-to-last level, last level
+const ceilOf=()=>BOSS&&BOSS.ceil?(lateB()?LATEB.ceil[lateB()-1]:typeof run!=='undefined'&&run&&lvOfGame(run.game)>=3?32:BOSS.ceil):Infinity;
+const coldOf=()=>lateB()?LATEB.cold[lateB()-1]:2;   // Cold lane: the fastest a pin may grow
+const singleOf=()=>lateB()?LATEB.single[lateB()-1]:0;   // Single count: the share of the bonuses that still counts
 // whether a standing Lantern pin reaches p (p grows 1 faster; more Lanterns add reach, not growth)
 const RBQ=(()=>{try{return new URLSearchParams(location.search).get('rb')==='on';}catch(e){return false;}})();
 const KSPOT=(()=>{try{return new URLSearchParams(location.search).get('kingpin')==='spot';}catch(e){return false;}})();
@@ -1824,7 +1829,7 @@ const lantern=(p,pins)=>pins.reduce((a,q)=>{const n=pc(q,'lantern'),on=n&&q!==p&
 const penN=()=>typeof run!=='undefined'&&run?Math.min(3,Math.floor(run.game/3)):0;
 const pennant=(p,pins)=>{const n=penN();return n&&pins.some(q=>!q.down&&isT(q.item,'pennant')&&famReach(q,p,'pennant'))?n:0;};
 const pinY=p=>rowY(p.k)+(p.stand?30:0);
-const growthOf=(p,pins)=>{const t=ptOf(p),up=pins.filter(q=>!q.down&&!q.broke);let x=gxOf(p)+pc(p,'quick')+(t.fixed?0:lantern(p,up)+pennant(p,up));if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;return x;};   // a pin's Growth before the game's rules (the Growth lane tip)
+const growthOf=(p,pins)=>{const t=ptOf(p),up=pins.filter(q=>!q.down&&!q.broke);let x=gxOf(p)+pc(p,'quick')+(t.fixed?0:lantern(p,up)+pennant(p,up));if(BOSS&&BOSS.cold)x=Math.min(x,coldOf());if(BOSS&&BOSS.flat&&x>2)x-=1;return x;};   // a pin's Growth before the game's rules (the Growth lane tip)
 // Rush (gear): a pin that advanced this ball grows a second time. "Grows once more" (Target, Burner, Sleeper, Open frame): one extra growth however many ask (a pin grows at most twice a frame).
 // A pin that came back worth more than 1 only doubles on its first frame back (the Head start guard)
 let G2=null;   // pins that grew twice this frame (12 December, Theo: Fuse counts as a growth, so it skips them)
@@ -1890,7 +1895,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   if(BOSS&&BOSS.sweep&&(ballNo===BOSS.sweepAt||ctx.burn&&ballNo+1===BOSS.sweepAt)){swept=left;left=[];}
   // front pins first, so a pin that can't move into an occupied spot stops behind it
   const lit=new Map(left.map(p=>[p,lantern(p,left)+pennant(p,left)]));ctx.tall=famTall(left);   // Lanterns and Pennants reach from where pins stood this ball
-  {const PF=left.filter(p=>isT(p.item,'prize'));if(PF.length&&typeof run!=='undefined'&&run){const l=Math.max(...PF.map(p=>lvOf(p.item,'prize')));ctx.prize=Math.min(16+16*l,8*Math.floor(Math.max(0,run.cash)/5));}}   // Prize fund: +8 a $5, up to +32 (48, 64)
+  {const PF=left.filter(p=>isT(p.item,'prize'));if(PF.length&&typeof run!=='undefined'&&run){const l=Math.max(...PF.map(p=>lvOf(p.item,'prize')));ctx.prize=Math.min(32*l,8*Math.floor(Math.max(0,run.cash)/5));}}   // Prize fund: +8 a $5, up to +32 (64, 96)
   // grows once more: Target (the ball knocks it down first), Burner (the first time it falls in a game), Sleeper (left standing when pins fall), Open frame (each frame that isn't a strike)
   const xg=new Set();
   for(const t of fell)if(isT(t.item,'target')&&t.by==='ball'&&t.ord===1)for(const q of left)if(spotNear(t,q,REACHU(lvOf(t.item,'target'))))xg.add(q);
@@ -1960,7 +1965,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   const costs=broke.map(p=>{if(isT(p.item,'runaway')){const l=lvOf(p.item,'runaway');return -Math.min(16+16*l,p.v*l);}
     if(ptOf(p).freeBreak||isT(p.item,'fuse')||pc(p,'rent')||TUNE.shieldFree&&pc(p,'shield'))return 0;
     return Math.ceil(p.v*(gear.overtime?2:1)*(BOSS&&BOSS.steep||1)/(cond()==='soft'?2:1)/(BOSS&&BOSS.halfCross?2:1));});let netUsed=false,tollUsed=0;
-  if(kept.some(p=>isT(p.item,'foul')))costs.forEach((c,i)=>{if(c>0)costs[i]=c*3;});   // Foul line: standing, a crossing costs three times
+  let foulX=false;if(kept.some(p=>isT(p.item,'foul')))costs.forEach((c,i)=>{if(c>0){costs[i]=c*3;foulX=true;}});   // Foul line: standing, a crossing costs three times
   if(BK.length&&broke.length&&!(BOSS&&BOSS.steep))costs.forEach((c,i)=>{if(c>0){costs[i]=0;broke[i].chute=1;}});   // Breakaway: standing, crossings cost nothing (Steep toll still charges)
   for(const p of broke)p.caught=0;
   {let tl=ctx.toll===true?Infinity:(ctx.toll|0);while(tl>0){const i=costs.indexOf(Math.max(0,...costs));if(i<0||!(costs[i]>0))break;costs[i]=0;broke[i].caught=1;tl--;tollUsed++;}}   // caught: the mitt shows at the line (16 December)   // Deep net: three a game, the dearest first
@@ -1972,7 +1977,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
       for(let k=0;k<=LK();k++)for(let c=-3;c<=3;c++){if(((c+k)%2+2)%2!==pv)continue;const dd=RD(colX(c)-colX(d.c),rowY(k)-rowY(d.k));if(dd>0&&dd<=130)cand.push({c,k,dd:dd+((rnd||rng)()*6)});}
       /* 17 December (Josh: "the little duck pins behave a little bit weird"): only spots on the rack's own lattice (the Duckpin's row-and-column parity), so none stands between two columns or off the end of a row */cand.sort((a,b)=>a.dd-b.dd);for(const sp of cand){if(n<=0)break;const x=colX(sp.c),y=rowY(sp.k);
       if(!blockers(kept.concat(fresh)).every(b=>RD(b.x-x,b.y-y)>=40))continue;const q=mkPin(sp.c,sp.k,1,{t:'plain',duck:1,lv:1,pw:[]});q.duck=1;kept.push(q);n--;room--;}}}}
-  return{pins:kept.concat(fresh),kept,fresh,broke,swept,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,fedTo,plates,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
+  return{pins:kept.concat(fresh),kept,fresh,broke,swept,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,fedTo,plates,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0,foulX:foulX&&costs.some(c=>c>0)};}
 // what one ball is worth (Grown pins: no Mult): the worth of the pins it knocks down, plus what pins add. One of each pin counts on a ball (bestOf)
 const MISSFIRST=(()=>{try{return new URLSearchParams(location.search).get('miss')==='first';}catch(e){return false;}})();
 // Misses (Josh's pick, 12 December: "Again this is a try it"): a ball that knocks nothing down advances the board two rows (it still grows once). ?miss=grow keeps
@@ -2013,7 +2018,8 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
       c.sort((a,b)=>b.n-a.n);for(const o of c.slice(0,l)){pts+=o.n;paid.push({k:'crowd',p:D[0],n:o.n,pins:[]});notes.push('Doubles: '+o.nm+' +'+o.n);}}}
   let flat=0;
   if(BOSS&&BOSS.quota&&fell.length<BOSS.quota){pts=0;flat=0;paid=paid.filter(q=>q.k==='fare');if(fell.length)notes.push('Under '+BOSS.quota+' pins');}   // the card shows (+0) with this note, so the rule is seen
-  if(BOSS&&BOSS.single){const own=fell.reduce((a,p)=>a+p.v,0);if(pts>own){for(let i=0;i<notes.length;i++){const q=/^(.+?) \+(\d+)$/.exec(notes[i]);if(q)notes[i]=q[1]+' ~'+q[2];}notes.push('Single count');}/* 16 December, 23:35 (Josh): what the boss cancelled shows on the card, struck through */pts=Math.min(pts,own);paid=paid.filter(q=>q.k==='fare');
+  if(BOSS&&BOSS.single&&singleOf()&&pts>fell.reduce((a,p)=>a+p.v,0)){const own=fell.reduce((a,p)=>a+p.v,0),cut=Math.ceil((pts-own)*(1-singleOf()));pts-=cut;notes.push('Single count −'+cut);paid=paid.filter(q=>q.k==='fare');}   /* late: half the bonuses count */
+  else if(BOSS&&BOSS.single){const own=fell.reduce((a,p)=>a+p.v,0);if(pts>own){for(let i=0;i<notes.length;i++){const q=/^(.+?) \+(\d+)$/.exec(notes[i]);if(q)notes[i]=q[1]+' ~'+q[2];}notes.push('Single count');}/* 16 December, 23:35 (Josh): what the boss cancelled shows on the card, struck through */pts=Math.min(pts,own);paid=paid.filter(q=>q.k==='fare');
     for(let i=notes.length-1;i>=0;i--)if(/^(Echo|Charity|Encore|Gutter pin|Rent|Kingpin|Shield|Bomb|Edge|Foul line|Share|Crown|Strike|Late harvest|Doubles: .+?) \+\d+$/.test(notes[i]))notes.splice(i,1);}   // Single count: only the pins' own values
   if(BOSS&&BOSS.fine&&!fell.length&&!gutPaid){const fn=Math.max(BOSS.fine,Math.round((typeof run!=='undefined'&&run&&run.target||0)/50)*5);flat-=fn;notes.push('Gutter fine −'+fn);}   // no fine on a gutter ball a Gutter or Edge pin fell on
   return{pts,m:1,score:pts+flat,strike,cleared:strike,notes,cash,saved:0,flat,paid};}
@@ -2866,7 +2872,7 @@ const PINS={
   furnace:{fam:1,tier:'r',name:'Furnace pin',cost:8,text:(l=1)=>`It starts at 1. Each pin you sell while you own it makes it start, and come back, worth 2 more, up to ${5+l}.`},
   // the twelve rares (ported from the game, reworked for growth) and their starters
   breakaway:{fam:1,tier:'r',name:'Parachute pin',cost:8,text:(l=1)=>`While it stands, pins that cross the red line cost nothing and come back worth half what they crossed at, up to ${4+4*l}.`},
-  prize:{fam:1,tier:'r',name:'Prize fund pin',cost:8,text:(l=1)=>`While it stands, every pin’s limit goes up 8 for each $5 you’re holding, up to ${16+16*l} more.`},
+  prize:{fam:1,tier:'r',name:'Prize fund pin',cost:8,text:(l=1)=>`While it stands, every pin’s limit goes up 8 for each $5 you’re holding, up to ${32*l} more.`},   // 17 December (Josh): late money keeps paying (was 32, 48, 64)
   forfeit:{fam:1,tier:'r',name:'Forfeit pin',cost:7,text:(l=1)=>l<2?'When it falls, it’s out for the game, and every pin grows one step faster for the rest of it (×2 becomes ×3).':`When it falls, it’s out for the game. For the rest of it, every pin grows one step faster for each pin out of the game, up to ${l} steps.`},
   doubles:{fam:1,tier:'r',name:'Doubles pin',cost:9,text:(l=1)=>`Knock it down and it repeats the best ${l>1?l+' bonuses other pins':'bonus another pin'} gave you that ball (not rare pins).`},
   channel:{fam:1,tier:'u',name:'Lucky pin',cost:6,text:(l=1)=>MISSFIRST?`While it stands, a game’s ${['','second','second and third','second, third and fourth'][l]} miss${l>1?'es':''} grow the board too.`:`While it’s up, your first ${l>1?'two total misses':'total miss'} each game ${l>1?'are':'is'} forgiven: pins grow but don’t move up.${l>2?' On those, pins in the front row go back a row.':''}`},
@@ -2945,10 +2951,10 @@ const BOSSG={
 const BOSSUI={short:{rule:'The red line is one row closer to the pins. A pin that crosses costs half its value.',hard:'growing pins'},sweep:{rule:'After frame 5, a bar sweeps standing pins to the back.',hard:'pins held for late frames'},
   bolted:{rule:'Only the ball or a hard hit knocks a pin down. Bombs can’t.',hard:'strikes'},tentacle:{rule:WETSIGN?'A mop bucket rolls out and advances each frame, and a wet floor sign stands in the rack. Both stop the ball.':'A mop bucket rolls out and advances each frame. It stops the ball.',hard:'strikes'},
   quota:{rule:'A ball scores only if it knocks down 3 or more pins.',hard:'one-pin balls'},flat:{rule:'Pins that grow faster than ×2 grow one step slower: ×3 becomes ×2, ×5 becomes ×4.',hard:'fast growers'},
-  cold:{rule:'No pin grows faster than ×2.',hard:'fast growers'},
-  fine:{rule:'A ball that knocks nothing down takes a tenth of the target off your score.',hard:'gutter balls'},pick:{rule:'After each frame, your most valuable standing pin loses half its value.',hard:'one big pin'},
+  cold:{get rule(){return 'No pin grows faster than ×'+coldOf()+'.';},hard:'fast growers'},
+  fine:{rule:'A ball that knocks nothing down costs a tenth of the target, 20 at least.',hard:'gutter balls'},pick:{rule:'After each frame, your most valuable standing pin loses half its value.',hard:'one big pin'},
   early:{rule:'The game ends after frame 8.',hard:'slow plans'},ceil:{get rule(){return 'No pin grows past '+(typeof run!=='undefined'&&run&&lvOfGame(run.game)>=3?32:16)+'.';},hard:'big pins'},
-  steep:{rule:'A pin that crosses the red line costs 3 times its value.',hard:'letting pins cross'},single:{rule:'You score just the numbers on the pins you knock down. No bonuses.',hard:'extra points'},
+  steep:{rule:'A pin that crosses the red line costs 3 times its value.',hard:'letting pins cross'},single:{get rule(){return singleOf()?`Bonuses count ${singleOf()>=.75?'three quarters':'half'}. Pins still score their own numbers in full.`:'You score just the numbers on the pins you knock down. No bonuses.';},hard:'extra points'},
   shuffle:{rule:'After each frame, the standing pins swap places.',hard:'placement'},side:{rule:'You can only start the ball from one side.',hard:'one throwing line'},
   bare:{rule:'Knocked-down pins always come back worth 1. Nothing can raise that.',hard:'pins that come back worth more'}};
 // the rule with the kind of plan the boss is hard on, for the boss's card (shop, intro)
@@ -3425,7 +3431,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
 function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,n:runNo,diff:diffNow()>1?diffNow():undefined,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
 function tgtOf(i){const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*(1+D.step*Math.floor(i/3))/5)*5:b;}
-function startGame(){run.target=tgtOf(run.game);if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
+function startGame(){run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   if(MEMO.has('start'))TAGP=true;run.tips=0;
   if(OPT.layout&&run.game>0)run.layout=run.nextLayout||randLayout();run.nextLayout=null;run.layoutPaid=0;
   BOSS=bossOf(run.game);if(BOSS&&BOSS.sideBoss)BOSS.side=(run.game+(run.bosses||[]).length)%2?1:-1;else if(BOSS)delete BOSS.side;   // One side: a side each game, the same on reopening
@@ -3626,7 +3632,8 @@ $('throw').addEventListener('click',()=>{ballCardOff();cardAway();});   // READY
 function brakeBtn(){const b=$('brake');if(!b)return;const has=!!(run&&run.gear&&run.gear.brake&&g);b.hidden=!has;if(!has)return;const used=!!g.brakeUsed,last=g.frame>=ballsLeftMax()-1,can=g.mode==='aim'&&!used&&!last;if(used||last)g.brake=false;
   if(!b.firstElementChild)b.innerHTML=`<img alt="" src="${gicon('brake',33)}">`;b.disabled=!can;b.classList.toggle('spent',used);b.setAttribute('aria-pressed',String(!!g.brake));
   b.setAttribute('aria-label',used?'Brake: used this game':g.brake?'Brake is on: pins grow but do not advance this frame. Tap to take it off':'Brake: pins grow but do not advance that frame. Once a game');}
-$('brake').addEventListener('click',()=>{if(!run.gear.brake||g.mode!=='aim'||g.brakeUsed||g.frame>=ballsLeftMax()-1)return;g.brake=!g.brake;setBtn();saveRun('aim');});
+var BRAKEHOLD=0;   // 17 December (Ines): Brake sits where the shop's next-game button was, so a quick second tap spent it on ball 1. Taps in the first 0.7 s of a game are ignored
+$('brake').addEventListener('click',()=>{if(performance.now()<BRAKEHOLD)return;if(!run.gear.brake||g.mode!=='aim'||g.brakeUsed||g.frame>=ballsLeftMax()-1)return;g.brake=!g.brake;setBtn();saveRun('aim');});
 $('swap').addEventListener('click',()=>{if(!run.hook||g.mode!=='aim')return;run.ball=run.ball==='house'?run.hook:'house';applyKit();if(g.ready){g.ready=false;}setBtn();saveRun('aim');});   // the choice survives closing the game
 // the next ball, before you throw: while you hold the button (never a toggle) the lane shows where the pins you leave standing will be and what they will be worth,
 // with any that would cross the red line shown past it at their cost. It runs the real advance on a copy (the ball in hand, holds and gear included).
@@ -3697,8 +3704,9 @@ const TALLYOLD=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('
 function ballBreak(o){const P=[];if(o.nPins){P.push(`<span>${o.nPins===1?'1 pin':o.nPins+' pins'} <b>${o.pinSum}</b></span>`);}
   for(const n of (o.notes||[]).slice(0,o.nScore==null?99:o.nScore)){{const c=/^(.+?) ~(\d+)$/.exec(n);if(c){P.push(`<span class="cut">${BOSS?bossImg(lvlBoss(run.game)):''}<s>${c[1]} +${c[2]}</s></span>`);continue;}}const q=/^(.+?) ([+−-])(\$?)(\d+)$/.exec(n);if(!q||q[3])continue;P.push(`<span>${q[1]} <b${q[2]==='+'?'':' class="neg"'}>${q[2]==='+'?'+':'−'}${q[4]}</b></span>`);}
   for(const n of (o.notes||[]))if(/^(Gutter guard: frame kept|Rake|Spare change fell)$/.test(n))P.push(`<span class="ev">${n}</span>`);   /* round 5 picks: what fired, said */
-  for(const n of (o.notes||[]))if(/^Gutter fine −\d+$/.test(n)||/^Under \d+ pins$/.test(n))P.push(`<span>${n.replace(/(−\d+)$/,'<b class="neg">$1</b>')}</span>`);
-  if(o.cost>0)P.push(`<span>red line <b class="neg">−${o.cost}</b></span>`);else if(o.cost<0)P.push(`<span>red line <b>+${-o.cost}</b></span>`);
+  const shown=new Set((o.notes||[]).slice(0,o.nScore==null?99:o.nScore));   /* 17 December (Sol): Gutter fine was listed twice */
+  for(const n of (o.notes||[]))if((/^Gutter fine −\d+$/.test(n)&&!shown.has(n))||/^Under \d+ pins$/.test(n))P.push(`<span>${n.replace(/(−\d+)$/,'<b class="neg">$1</b>')}</span>`);
+  if(o.cost>0)P.push(`<span>red line${o.foulX?' ×3':''} <b class="neg">−${o.cost}</b></span>`);   /* 17 December (Sol): Foul line's ×3 shows */else if(o.cost<0)P.push(`<span>red line <b>+${-o.cost}</b></span>`);
   if(o.cost&&o.score!=null){const n=o.score-o.cost;P.push(`<span>= <b${n<0?' class="neg"':''}>${n<0?'−'+(-n):n}</b></span>`);}   // 12 December (Dana): what the ball really got, after the red line
   return P.length>1||o.cost||P.some(x=>x.startsWith('<span class="ev">'))?`<p class="bd">${P.join('')}</p>`:'';}
 const TMULT=/^(.+?) \+(\d+) (?:more )?Mult$/,TX2=/^(.+?) ×2 Mult$/,TPTS=/^(.+?) \+(\d+)$/;
@@ -3783,7 +3791,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();f.pt=r.pts;f.sc=r.score;f.cs=cost;f.sw=st?st.swept.length:0;f.pv=fell.map(p=>p.v).sort((a,b)=>b-a);   /* round 5: the fallen pins' values, for the Game recap's frame card */   // the multiplier and the trigger notes ride with the ball, for the Game recap; points, score, cost and sweep too, so a tapped box can show its card
   const head=g.sim.ball.gutter&&!fell.length?'Gutter':r.strike?'Strike!':fell.length?'':'Nothing';   // a ball that scores and then rolls off the lane isn't a gutter ball
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
-  {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
+  {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,foulX:!!(st&&st.foulX),swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
   g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(gn<2?'<p class="gutl">'+TIPW.gutter2+'</p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
