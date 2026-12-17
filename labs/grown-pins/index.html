@@ -3775,7 +3775,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
   {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
-  if(burn){const T=$('toast');T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
+  g.burnNow=burn;if(burn){const T=$('toast');T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
@@ -7606,6 +7606,7 @@ const TIPW={
   grow3:'Growth 3: this pin triples each frame it stands.',
   growN:'Growth N: this pin grows ×N each frame it stands.',
   cap:'Pins stop growing at '+ADV.CAP+'.',
+  gutter2:'A gutter ball costs two frames.',   // 16 December: the rule, once, the first time it happens
   onlane:'Tap a pin to see what it does.',
   // the shop: each when its verb first applies (shopTipPick); the next comes after the drop that clears one
   'sh:buy':WORDCHIPS()?'Drag a pin onto yours, tap Place.':'Drag a pin onto yours to buy it.',
@@ -7615,6 +7616,7 @@ const TIPW={
   'sh:merge':'Merge two of your own pins, free.',
   'sh:prize':WORDCHIPS()?'Drop your prize on a pin, tap Place.':'Your prize: drag it onto a pin.'};
 function tipsResolve(fell,left,st,r){if(TIPS.off)return;
+  if(g.burnNow&&moment('gutter2',{slow:2,dur:0,aim:1,line:TIPW.gutter2}))return;
   const now=p=>st.kept.find(q=>q.item===p.item),was=p=>left.find(q=>q.item===p.item);
   // the first strike, shown as it happens: the pins coming back wear ×2 (?strike=twice: the line only, the ball's score shows the doubling)
   if(r&&r.strike&&moment('strike',{slow:2,dur:0,aim:1,line:TIPW.strikeShow,draw:STRK2?null:drawTipStrike}))return;
@@ -8124,7 +8126,7 @@ const GUIDEW={
   bend:'Drag the diamond: the ball bends through it on its way to the ring.',
   timing:'Off the green, the ball drifts: needle left, ball left; needle right, ball right.',
   cap:'Pins stop growing at 32.',
-  swap:WORDCHIPS()?'Drag your NAME onto another pin, then tap Trade places.':'Drag your NAME onto another pin: they swap spots.',
+  swap:'Drag your NAME onto another pin: they trade places.',   // 16 December: trading places needs no confirm
   start:'Drag the ball to start from another spot.',
   track:COACHV.track,
   winnext:'Spend your winnings in the shop.',
@@ -8134,7 +8136,7 @@ const GUIDEW={
   peek:'Tap your NAME to see what it does.',
   read:'Tap any pin to read it.',
   undo:'Changed your mind? Undo takes back your last drop.',
-  home:'A knocked-down NAME comes back at the back, in line with where it started.',
+  home:RETHOME?'A knocked-down NAME comes back at the back, in line with where it started.':'A knocked-down NAME comes back at the back, on a free spot.',   // 16 December: fallen pins come back on a random free spot (15 December), not in line
   hold:'Hold this to see where the pins will stand next frame.',
   over:COACHV.overOn};
 for(const k in GUIDEW)GUIDEW[k]=GUIDEW[k].replace(/(ball|frame) (?=[\dN])/g,'$1 ');
