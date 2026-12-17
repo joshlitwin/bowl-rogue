@@ -61,6 +61,7 @@ const S={
   'score-landed':{js:GROWN+`run.target=9999;`+ROLL,wait:1500},
   'grow-rollup':{js:GROWN+`run.target=9999;`+ROLL+`g.toastT=0;g.toast=null;`,freeze:`g.step&&(g.step.t=.42,stepAnim(0));`},
   'win':{js:GROWN+`run.target=10;`+ROLL+`g.endWait=0;endGame();`,wait:3500},
+  'win-lost':{js:GROWN+`run.target=10;`+ROLL+`g.frames[1].burn=1;g.endWait=0;endGame();`,wait:3500},   // round 5 picks: "6 frames + 1 lost"
   'over':{js:GROWN+`run.target=9999;g.frame=ballsLeftMax()-1;`+ROLL+`g.endWait=0;endGame();`,wait:3500},   // run over (added for the Spray Can Street copy)
   'champ':{js:GROWN+`run.game=11;showChamp();`,wait:2500},
 };

@@ -15,3 +15,15 @@
 - **"Next to it", shown** (16 December, 22:35): "audit any time a pin says next to it and be clear about what that means". Every reach a card names (next to it, around it, within 1½ spaces, within 2 spaces, its column, the columns next to it, within two columns) now carries a little map right after the words: the pin in gold, the spots that count lit, the rest dim, the bowler's side at the bottom, drawn from the same distances the rules use. "Next to it" covers beside it, the four diagonals and straight in front and behind. Split's card is short again ("With no other pin around it…") since the map shows what around means; Duckpin's little pins "pop up near it" (they take the nearest free spots, not only the ones next to it).
 - **Tutorial lines brought up to date** (16 December, 22:37: "once we do that we need to re-audit the tutorial because we've added some rules"): the guide's swap line no longer says to tap Trade places (it happens on the drop); its "comes back" line says a fallen pin comes back on a free spot at the back (not in line with where it started, since the 15 December return rule); and the first gutter ball shows a one-time line, "A gutter ball costs two frames", beside the struck frame box. The new pins explain themselves on their cards (with the reach maps); the Tutorial run itself keeps its smaller pool, without them.
 - **Tips clear of the magnifier** (16 December, 23:37: "the magnifying glass obscures the tip"): a tip line now sits between the lane's left edge and the Look closer button, wrapping to two lines when it needs to.
+- **Round 5 picks** (17 December, 07:02, from `labs/round5-picks/`; the round is `docs/playtests/2026-12-16-tutorial-5/`):
+  - The diamond keeps its travel (about twice the finger): "Keep it as it is".
+  - "Remove the yellow highlight": the lane no longer lights the pin the ball meets first (`?firsthit=on` brings it back).
+  - Reach on cards: "Light the real pins and keep a bigger map at the end of the card". While a pin card is up, the rack pins it reaches light up; the map sits at the end of the card, larger.
+  - "A line for each: 'Gutter guard: frame kept', 'Rake', 'Spare change fell'" on the score breakdown.
+  - The prize machine: "Start on no spot: I pick".
+  - Knocked pins: "Keep random gaps".
+  - The Tutorial's first game: "Teach the rule before the first throw" (the gutter costs two frames).
+  - Gear dropped on its shelf: "Keep the Buy confirm".
+  - Undo: "Keep it; change the line to say 'your last purchase'".
+  - The win card after a gutter: "Show the lost frame too: '6 frames + 1 lost'".
+  - Short line at game 6: "Keep it". Run length: "Keep 18".

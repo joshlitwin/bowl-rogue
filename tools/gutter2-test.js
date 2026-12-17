@@ -11,6 +11,7 @@ const BALL=(gut)=>`(()=>{g.toastT=0;g.toast=null;for(const p of g.pins)p.down=fa
   const b=e(BALL(false));
   ok('a ball that hits a pin costs one frame',b.frame===3&&b.burnt.join()==='1',b);
   ok('the crossed-out frame scores nothing and counts no ball',e(`g.frames[1].balls.length===0&&total()===g.frames.reduce((t,f)=>t+f.balls.reduce((a,v)=>a+v,0),0)`));
+  ok('the win card counts the lost frame (round 5 picks)',e(`lostN()===1`));
   ok('the board shows the crossed-out frame',e(`(board(),document.querySelectorAll('#board .cell.burnt').length===1)`));
   // with two frames left, a gutter ends the game; with one left, it ends it as before
   e(`g.frame=ballsLeftMax()-2;g.mode='aim';`);const c=e(`(()=>{for(const p of g.pins)p.down=false;g.sim={ball:{gutter:true},done:true};g.mode='settle';resolve();return {mode:g.mode,left:g.left};})()`);
@@ -20,6 +21,7 @@ const BALL=(gut)=>`(()=>{g.toastT=0;g.toast=null;for(const p of g.pins)p.down=fa
   const gc=e(BALL(true));ok('a gutter shows two frame boxes, the second struck',e(`!!document.querySelector('#toast .gut2 i.x')`)&&e(`!!document.querySelector('#board .cell.burnt')`),gc);
   e(`run.gear.guard=true;g.frame=0;g.mode='aim';g.frames.forEach(f=>{f.balls=[];f.marks=[];delete f.burn;delete f.burnAt;});`);
   const gd=e(BALL(true));ok('Gutter guard: a gutter costs one frame',gd.frame===1&&!gd.burnt.length,gd);
+  ok('Gutter guard says it kept the frame (round 5 picks)',e(`/Gutter guard: frame kept/.test((document.getElementById('toast')||{}).innerHTML||'')`),e(`(document.getElementById('toast')||{}).innerHTML||''`));
   ok('Gutter guard is in the cabinet\'s pool and has its picture',e(`!!GEAR.guard&&TRACK.some(t=>t[1]==='guard')&&/^data:image/.test(gearFine('guard'))`));
   e(`delete run.gear.guard`);
   const o=open('?guide=off&gutter2=off');await wait(300);o('BOSS=null;run.cond=null;run.target=99999;');
