@@ -720,7 +720,7 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 #claw #clawMsg.drag{touch-action:none}
 @keyframes przBob{50%{transform:translateY(-3px)}}
 img.przghost{position:fixed;z-index:60;pointer-events:none;image-rendering:pixelated;opacity:.9;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
-img.przghost.ok{opacity:1;filter:drop-shadow(0 0 3px #ffd866) drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+img.przghost.ok{opacity:1;filter:drop-shadow(0 0 3px #ffd866) drop-shadow(0 6px 4px rgba(0,0,0,.45))}img.przghost.ok.snapped,img.przghost.snapped{opacity:0;filter:none;transition:left .08s ease-out,top .08s ease-out,opacity .08s}
 /* the pedestal (11 December, 21:41): the won pin stands on a brass plinth in the deck's near left corner, and is dragged from there */
 #clawPed{position:absolute;left:10px;bottom:8px;width:64px;display:flex;flex-direction:column;align-items:center;touch-action:none;cursor:grab;z-index:5}
 #clawPed img{display:block;height:92px;width:auto;image-rendering:pixelated;animation:przBob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 3px #ffd866)}
@@ -1259,8 +1259,8 @@ body.coaching #shop .rsell{display:none}   /* 12 December (Priya, Rio): no Sell 
 @keyframes scsweep{from{transform:translateX(-12px)}to{transform:none}}
 #scHeld{position:absolute;left:0;top:0;z-index:80;pointer-events:none;opacity:.7;will-change:transform}
 #scHsh{position:absolute;left:0;top:0;z-index:79;pointer-events:none;will-change:transform}
-#scHeld.snapdim{opacity:.22!important}
-#shop .pc.tapsel img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}#shop .pc.tapsel{transform:translateY(-4px)}#tapAgain{font:500 13px/1 var(--body);color:var(--dim);margin-left:8px}#shopInfo:has(.tapgo){align-items:center}#shopInfo:has(.tapgo) .psell,#shopInfo:has(.tapgo)>img.scs{display:none}#shopInfo .tapgo{flex:0 0 auto;align-self:center;margin:14px -18px 0 0;min-height:48px;max-width:46%;padding:0 12px;font:400 17px/1.1 var(--display);border-radius:8px;border:2px solid #ffd866;background:#ffd866;color:#2a160e;box-shadow:0 3px 0 #a8742a;cursor:pointer;white-space:nowrap}#tapAgain[hidden]{display:none}
+#scHeld.snapdim{opacity:.22!important}#scHeld.snapon{transition:transform .08s ease-out,opacity .08s}
+#shop .pc.tapsel img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}#shop .pc.tapsel{transform:translateY(-4px)}#tapAgain{font:500 13px/1 var(--body);color:var(--dim);margin-left:8px}#shopInfo:has(.tapgo){align-items:center}#shopInfo:has(.tapgo) .psell,#shopInfo:has(.tapgo)>img.scs{display:none}#shopInfo .tapgo{flex:0 0 auto;align-self:center;margin:14px 8px 0 0;min-height:48px;max-width:46%;padding:0 12px;font:400 17px/1.1 var(--display);border-radius:8px;border:2px solid #ffd866;background:#ffd866;color:#2a160e;box-shadow:0 3px 0 #a8742a;cursor:pointer;white-space:nowrap}#tapAgain[hidden]{display:none}
 #scGhost{position:absolute;left:0;top:0;z-index:82;pointer-events:none;opacity:0;will-change:transform}
 /* the buttons: New run, Undo, Reroll, Next game (the game's .row buttons) */
 #scFoot{position:absolute;display:flex;gap:8px;z-index:5}
@@ -3661,6 +3661,7 @@ const DROPMODES=['foot','finger','snap','snapf','high','tap','pick','picktap']; 
 const CHIPW={lv:'level up',pr:'pair',rp:'replaces both'},CHIPV={lv:'Level up',pr:'Pair',rp:'Replace'};
 let DROPMODE=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('drop');if(DROPMODES.includes(v))LSX.setItem('advten-drop2',v);else v=LSX.getItem('advten-drop2');}catch(e){}return DROPMODES.includes(v)?v:'pick';})();   // 15 December, 08:16 (Josh: "Yes" to the pick-and-place shop in the game): Tap or drag, with a confirm on the card; a new key, so an older lab pick doesn't carry over   // 12 December, 16:35 (Josh, from Drop lab 2): Snap
 let DROPFINGER=DROPMODE==='finger'||DROPMODE==='pick';
+const DRAGSNAP=(()=>{try{const v=new URLSearchParams(location.search).get('dragsnap');if(v==='on'||v==='off')LSX.setItem('advten-dragsnap',v);return(v||LSX.getItem('advten-dragsnap'))!=='off';}catch(e){return true;}})();   // 16 December, 20:14 (Josh: "drops are still a bit finicky. Wish it snapped a bit more clearly"): a dragged piece goes to the pin whose middle is nearest the finger and stays there until another is clearly nearer; the held piece jumps onto that pin and fades, with a tick. ?dragsnap=off for the pin under the finger
 const TAPM=()=>DROPMODE==='tap'||DROPMODE==='pick'||DROPMODE==='picktap',WORDCHIPS=()=>DROPMODE==='pick'||DROPMODE==='picktap';
 function setDropMode(m){if(!DROPMODES.includes(m))return;DROPMODE=m;DROPFINGER=m==='finger'||m==='pick';if(typeof COUNTER!=='undefined'&&COUNTER.tapClear)COUNTER.tapClear();}
 const TALLYOLD=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('tally');if(v==='old'||v==='new')LSX.setItem('advten-tally',v);else v=LSX.getItem('advten-tally');}catch(e){}return v==='old';})();
@@ -3957,19 +3958,22 @@ function showClaw(){const C=run.claw;if(C&&!C.took)C.prizes=trimPrizes(C.prizes)
 function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'),un=!!(C.took&&C.placed&&C.undo);sh.hidden=!!C.took&&!un;sh.textContent=un?'Undo':'New prizes';sh.disabled=un?false:C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
     const go=WORDCHIPS()&&place&&v&&!v.bad;b.innerHTML=!place||go?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':WORDCHIPS()?'Tap a pin to place it':'Drag it onto a pin';b.disabled=place&&(go||!(v&&!v.bad));   // the pick modes (Josh, 15 December, 07:54): the confirm is on the card, the main button waits   // Josh, 11 December: the button says the prize is free
-    m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v)m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:''}${v.line}</p>`);
+    m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v||place&&WORDCHIPS())m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v?(v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:'')+v.line:'&nbsp;'}</p>`);   // 16 December, 20:17 (Josh's video): the line and the button keep their room while nothing is picked, so the card doesn't change height and the machine doesn't jump
+    if(!go&&place&&WORDCHIPS()){const k=document.createElement('button');k.type='button';k.className='tapgo';k.style.visibility='hidden';k.tabIndex=-1;k.textContent='Place · free';m.appendChild(k);}
     if(go){const k=document.createElement('button');k.type='button';k.className='tapgo';k.textContent=(v.verb==='Buy'?'Place':v.verb==='Replace pair'?'Replace':v.verb)+' · free';k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});m.appendChild(k);}return;}
   m.classList.remove('drag','onped');b.textContent=WORDCHIPS()&&CL.sel===null?'Tap a prize':'Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.sel===null?null:CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'<p class="cue">Tap a prize to read it.</p>';}   // 12 December, 15:41 (Dana grabbed before she had read): no prize is picked until you tap one
 // the won pin stands on a pedestal in the deck's near corner (Josh, 11 December, 21:41: "it lands on a pedestal and then you drag it where it needs to go").
 // Drag it from there onto your pins: it lands under your finger (the shop's rule), over a pin the chips and the strip say what it does; let go to place it.
 // A tap on a rack pin still picks it, a second tap places it, as before.
 function clawDragInit(){const dk=$('clawDeck');if(dk._dg)return;dk._dg=1;let D=null;
-  const over=e=>{const el=$('clawMap'),r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1.8;for(const h of el._hit||[]){const d=DROPFINGER?Math.hypot((x-h.x)/h.rx,(y-h.y)/h.ry):Math.hypot((x-h.x)/h.rx,(y-16-h.fy)/h.ry);if(d<bd){bd=d;best=h.i;}}return best;};   // 12 December, 15:41: the ghost's foot (16 px above the finger) against each pin's foot
+  const over=e=>{const el=$('clawMap'),r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,H=el._hit||[],dd=h=>DROPFINGER?Math.hypot((x-h.x)/h.rx,(y-h.y)/h.ry):Math.hypot((x-h.x)/h.rx,(y-16-h.fy)/h.ry);let best=null,bd=DRAGSNAP?2.2:1.8;for(const h of H){const d=dd(h);if(d<bd){bd=d;best=h.i;}}
+    if(DRAGSNAP&&D&&D.at!=null){const o=H.find(h=>h.i===D.at);if(o&&dd(o)<2.7&&(best==null||best===o.i||bd>dd(o)*.72))best=o.i;}return best;};   // 16 December: as the shop, the target holds until another pin is clearly nearer (the video's flicker)   // 12 December, 15:41: the ghost's foot (16 px above the finger) against each pin's foot
   dk.addEventListener('pointerdown',e=>{const C=run.claw;if(!C||!C.took||C.placed||C.took.kind!=='pin'||e.button>0)return;const im=e.target.closest('#clawPed');if(!im)return;e.preventDefault();e.stopPropagation();
     const src=im.querySelector('img').src,gh=new Image();gh.src=src;gh.className='przghost';const w=im.querySelector('img').getBoundingClientRect().width;gh.style.width=w+'px';document.body.appendChild(gh);
     D={id:e.pointerId,gh,w,at:null};im.classList.add('lifted');try{SND.pickUp();}catch(_){}try{dk.setPointerCapture(e.pointerId);}catch(_){}move(e);},true);
   const move=e=>{if(!D||e.pointerId!==D.id)return;const h=D.gh.getBoundingClientRect().height||D.w*2.5;D.gh.style.left=(e.clientX-D.w/2)+'px';D.gh.style.top=(e.clientY-16-h)+'px';
-    const i=over(e),C=run.claw,ok=i!==null&&run.rack[i]&&!clawVerdict(C.took,run.rack[i]).bad;if(i!==D.at){D.at=i;C.sel=i!==null&&run.rack[i]?i:null;clawMap(true);clawUI();}D.gh.classList.toggle('ok',!!ok);};
+    const i=over(e),C=run.claw,ok=i!==null&&run.rack[i]&&!clawVerdict(C.took,run.rack[i]).bad;if(i!==D.at){D.at=i;C.sel=i!==null&&run.rack[i]?i:null;clawMap(true);clawUI();if(DRAGSNAP&&ok)try{SND.tap();}catch(_){}}D.gh.classList.toggle('ok',!!ok);
+    if(DRAGSNAP){const el=$('clawMap'),hh=ok&&(el._hit||[]).find(q=>q.i===i);D.gh.classList.toggle('snapped',!!hh);if(hh){const r=el.getBoundingClientRect();D.gh.style.left=(r.left+hh.x-D.w/2)+'px';D.gh.style.top=(r.top+hh.fy-h)+'px';}}};   // the held pin sits on its target and fades, so the pin standing in the spot is the one you see
   dk.addEventListener('pointermove',move);
   const end=(e,drop)=>{if(!D||e.pointerId!==D.id)return;const i=D.at,C=run.claw;D.gh.remove();D=null;const ped=$('clawPed');if(ped)ped.classList.remove('lifted');
     if(drop&&i!==null&&run.rack[i]&&!C.placed&&!clawVerdict(C.took,run.rack[i]).bad){if(WORDCHIPS()){C.sel=i;clawMap();clawUI();}else clawPut(i);}else{C.sel=null;clawMap();clawUI();}};
@@ -5574,7 +5578,9 @@ function footNear(x,y,ok){let best=null,bd=1.8;for(let i=0;i<L.spots.length;i++)
 function pickSpot(){const x=D.px,y=D.py;
   for(const s of SP)if(s.rect&&inR(s.rect,x,y))return s;
   const ok=new Set(SP.filter(s=>s.kind==='spot').map(s=>s.i));let i;
-  if(DROPFINGER||D.hot!=='base')i=pinUnder(x,y,i=>ok.has(i));
+  if(DRAGSNAP&&DROPMODE==='pick'){const dd=j=>{const s=L.spots[j];return Math.hypot((x-s.x)/36,(y-(s.y-PHT*.45))/22);};let c=null,cd=2.2;for(const j of ok){if(!L.spots[j]||!run.rack[j])continue;const v=dd(j);if(v<cd){cd=v;c=j;}}
+    const o=D.snapI;i=o!=null&&ok.has(o)&&dd(o)<2.7&&(c==null||c===o||cd>dd(o)*.72)?o:c;D.snapI=i;}   // nearest pin middle, held until another is clearly nearer
+  else if(DROPFINGER||D.hot!=='base')i=pinUnder(x,y,i=>ok.has(i));
   else if(DROPMODE==='snap'||DROPMODE==='snapf'){const fy=DROPMODE==='snap'?y-LIFT:y+40,dd=j=>Math.hypot((x-L.spots[j].x)/36,(fy-L.spots[j].y)/22),c=footNear(x,fy,i=>ok.has(i)),o=D.snapI;
     i=o!=null&&ok.has(o)&&dd(o)<2.4&&(c==null||c===o||dd(c)>dd(o)*.7)?o:c;D.snapI=i;}   // hold the target until another pin is clearly nearer
   else i=footNear(x,y-liftOf(D),i=>ok.has(i));return i==null?null:SP.find(s=>s.kind==='spot'&&s.i===i);}
@@ -5593,8 +5599,11 @@ function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
 function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performance.now();d.px=e.clientX-OX;d.py=e.clientY-OY;
   if(!d.on){if(Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;if(DROPMODE==='picktap')return;if(TAPS2&&TAPM())tapClear();if(typeof guideLift==='function'&&!guideLift(d.k,d.i)){if(!d.nudged){d.nudged=1;guideNudge();}return;}lift();}   // the guide's shop steps: only the lit piece lifts; the others can still be tapped and read
   else if(d.lifted){const f=follow(d.px,d.py);put(f.x,f.y);}
-  const s=pickSpot();if((s||null)!==(d.tgt?d.tgt.s:null)){d.tgt=judge(s);d.changes++;preview(d.tgt);}
-  if(HELD)HELD.classList.toggle('snapdim',(DROPMODE==='snap'||DROPMODE==='snapf')&&!!d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad);
+  const s=pickSpot();if((s||null)!==(d.tgt?d.tgt.s:null)){d.tgt=judge(s);d.changes++;preview(d.tgt);if(DRAGSNAP&&DROPMODE==='pick'&&d.lifted&&s&&s.kind==='spot')try{SND.tap();}catch(_){}}
+  if(DRAGSNAP&&DROPMODE==='pick'&&d.lifted&&HELD){const sn=d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad?L.spots[d.tgt.i]:null;   // the held piece sits on its target: a pin stands in the spot, a power on the pin's body
+    if(sn){HELD.classList.add('snapon');clearTimeout(HELD.snapT);HELD.snapT=0;put(Math.round(sn.x-d.w/2),Math.round(d.hot==='base'?sn.y-d.h:sn.y-PHT*.45-d.h/2));}
+    else if(HELD.classList.contains('snapon')&&!HELD.snapT)HELD.snapT=setTimeout(()=>{HELD.classList.remove('snapon');HELD.snapT=0;},90);}
+  if(HELD)HELD.classList.toggle('snapdim',(DROPMODE==='snap'||DROPMODE==='snapf'||DRAGSNAP&&DROPMODE==='pick'&&d.lifted)&&!!d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad);
   else if(!d.tgt&&d.on){const tx=idleText(d);if(tx!==d.idle){d.idle=tx;readout(null,tx);}}
   const dt=performance.now()-t0;PM.n++;if(dt>PM.max)PM.max=dt;}
 // what the target shows, the same frame it changes
@@ -5625,6 +5634,7 @@ function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList
   if(!d.on){if(TAPM()&&tapTap(d))return;if(d.k!=='ring')showCard(d);else ringRead(d);return;}
   const tEnd=performance.now();
   if(e.type==='pointercancel'){back(d,tEnd,true);return;}
+  if(WORDCHIPS()&&d.tgt&&!d.tgt.bad&&d.k==='rack'&&d.tgt.verb==='Trade places'){drop(d,tEnd);return;}   // 16 December, 20:18 (Josh: swapping pins "doesn't need the confirm modal")
   if(WORDCHIPS()&&d.tgt&&!d.tgt.bad&&['pin','pow','rack','gear','ball'].includes(d.k)){const t=d.tgt,at=t.kind==='slot'?'slot':t.i;window.PPLOG&&PPLOG('dropped',d.k,t.verb);d.tgt=null;back(d,tEnd,false,()=>tapPick(d,at),true);return;}   // Josh, 15 December, 07:54: a drop waits for the confirm too
   if(d.tgt&&!d.tgt.bad)drop(d,tEnd);else back(d,tEnd,false);}
 function tapPick(d,at){tapClear();const sel={k:d.k,i:d.i};TAPS2={sel,el:d.el,at};d.el.classList.add('tapsel');showCard(d);if(d.k==='pin'||d.k==='rack')holdChips(Object.assign({noPips:[]},sel));tapShow(sel,judgeFor(sel,at));}
@@ -5669,7 +5679,7 @@ function tapTap(d){
     if(!WORDCHIPS()&&(d.k==='gear'||d.k==='ball')&&S.at==='slot'){const t=judgeFor(S.sel,'slot');if(t&&!t.bad){tapDo(S.sel,t);return true;}tapShow(S.sel,t);return true;}
     tapClear();hideCard();return true;}
   if(S&&d.k==='rack'&&['pin','pow','rack'].includes(S.sel.k)){const t=judgeFor(S.sel,d.i);if(!t)return true;
-    if(S.at===d.i&&!t.bad&&!WORDCHIPS()){tapDo(S.sel,t);return true;}S.at=d.i;tapShow(S.sel,t);return true;}
+    if(S.at===d.i&&!t.bad&&!WORDCHIPS()||!t.bad&&S.sel.k==='rack'&&t.verb==='Trade places'){tapDo(S.sel,t);return true;}S.at=d.i;tapShow(S.sel,t);return true;}
   if(!['pin','pow','rack','gear','ball'].includes(d.k))return false;
   const o=d.k==='rack'?null:offerOf(d);if(d.k!=='rack'&&(!o||o.bought))return false;
   tapClear();const sel={k:d.k,i:d.i};TAPS2={sel,el:d.el,at:null};d.el.classList.add('tapsel');showCard(d);

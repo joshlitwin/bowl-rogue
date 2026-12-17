@@ -27,6 +27,9 @@ const S={
   'shop-newpins':{qs:'?newpins=1',js:RACK+`run.rack[1]={t:'wreath',lv:1,gain:0,pw:[]};run.rack[6]={t:'turkey',lv:1,gain:0,pw:[],tk:3};run.rack[8]={t:'arrow',lv:2,gain:0,pw:[],t2:'spare',lv2:1};run.pinOffers=[['holdover',5],['spare',4],['split',5],['plate',8],['duckpin',5]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();$('shop').hidden=true;showShop();`},
   'card-plate':{qs:'?newpins=1',js:RACK+`run.pinOffers=[['plate',8],['duckpin',5],['split',5],['holdover',5],['spare',4]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();$('shop').hidden=true;showShop();`,press:['pin',0],tap:1},
   'drag-pair':{js:SHOP,drag:['pin',0,'rack',2]},
+  // 16 December, 20:14: a held pin snaps onto the pin whose middle is nearest the finger (here the finger ends between two pins); the Place card's × clear of its button
+  'drag-snap':{js:SHOP,drag:['pin',1,'rack',6],off:[18,-30]},
+  'tap-place':{js:SHOP,taps:[['pin',1],['rack',6]]},
   'shop-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`},   // 11 December: a won claw pin on its platform
   'drag-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`,drag:['pin',5,'rack',7]},   // held over the Tall+Lantern pair: Level up L1 → L3
   'drag-rack-merge':{js:SHOP,drag:['rack',5,'rack',2]},   // 11 December: your Quick growth held over your Glass: Pair $3, chips on every pin it can merge with          // Shield held over the Glass pin: Pair
@@ -71,9 +74,10 @@ const names=process.argv.slice(2).length?process.argv.slice(2):Object.keys(S);
       await new Promise(r=>setTimeout(r,sc.wait||300));
       let read='';
       if(sc.drag){const [k1,i1,k2,i2]=sc.drag;const a=await p.evaluate((k,i)=>{const r=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6};},k1,i1);
-        const b=await p.evaluate((k,i)=>{const r=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.55};},k2,i2);
+        const b=await p.evaluate((k,i)=>{const r=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.55};},k2,i2);if(sc.off){b.x+=sc.off[0];b.y+=sc.off[1];}
         await p.mouse.move(a.x,a.y);await p.mouse.down();for(let s=1;s<=12;s++){await p.mouse.move(a.x+(b.x-a.x)*s/12,a.y+(b.y-a.y)*s/12);await new Promise(r=>setTimeout(r,16));}
         await new Promise(r=>setTimeout(r,250));read=await p.evaluate(()=>document.getElementById('scLabel').textContent);}
+      if(sc.taps)for(const [k,i] of sc.taps){const a=await p.evaluate((k,i)=>{const r=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6};},k,i);await p.mouse.click(a.x,a.y);await new Promise(r=>setTimeout(r,350));}
       if(sc.press){const [k1,i1]=sc.press;const a=await p.evaluate((k,i)=>{const r=document.querySelector(`#shop .pc[data-k="${k}"][data-i="${i}"]`).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.6};},k1,i1);
         await p.mouse.move(a.x,a.y);await p.mouse.down();if(sc.tap){await p.mouse.up();}await new Promise(r=>setTimeout(r,300));}
       const chk=await p.evaluate(()=>{const o=[],de=document.documentElement;if(de.scrollHeight>innerHeight+1||de.scrollWidth>innerWidth+1)o.push('page scrolls '+de.scrollWidth+'x'+de.scrollHeight);
