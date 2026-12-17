@@ -27,16 +27,9 @@ def ramp(light, cols):   # lightness 0..1 to one of the pin's tones, lightest fi
     cols = [hexc(c) for c in cols]; i = min(len(cols) - 1, max(0, int((1 - light) * len(cols) * 1.15 - .25))); return cols[i]
 
 # body tones lightest to darkest, band tones (the red of the Plain pin), and a mark: rows of (x, y, colour) on the counter sprite, and on the lane sprite
+# 17 December: seven of the eight now have PixelLab art (round 5, Josh's picks 14:01; tools/pin-facelift/round2.py); Arrow stays here until it is redrawn
 PINS = {
-  'holdover': dict(body=['fff1b8', 'f2cf62', 'd9a62e', 'a8741a', '6e4a10'], band=['5a3a1a', '3a2410'],
-                   mark='hourglass'),
-  'spare':    dict(body=['dff7e4', 'a8e6b8', '6ec486', '3f9558', '22603a'], band=['ffd866', 'c99a1e'], mark='coin'),
-  'wreath':   dict(body=['cfe8c0', '8cc47a', '4f9a48', '2f6a30', '1c4220'], band=['e8453a', 'a8231a'], mark='ring'),
   'arrow':    dict(body=['d8f2f4', '96dbe0', '4fb4bc', '2a828a', '155058'], band=['f5f0e6', 'c8c0b0'], mark='arrow'),
-  'split':    dict(body=['fffaf0', 'efe2c4', 'd2bf9a', 'a58f6e', '7a6648'], band=['b44442', '8c1118'], dark=['7a7a8a', '55555f', '3a3a44', '26262e', '141418'], mark='split'),
-  'plate':    dict(body=['fbe6b4', 'e3bb6a', 'c08f3a', '8e6420', '5c3e12'], band=['7a2a1e', '4a1410'], mark='plate'),
-  'duckpin':  dict(body=['eaf4ff', 'bcd8f4', '86b2e2', '5a86bc', '34557e'], band=['e44d4a', 'b44442'], mark='stripes'),
-  'turkey':   dict(body=['f0d2b0', 'd2a070', 'a8703e', '7a4a24', '4e2c14'], band=['e44d4a', 'a8231a'], mark='xxx'),
 }
 
 def recolor(im, cfg, lane):

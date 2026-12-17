@@ -49,6 +49,12 @@ R5 = {'holdover': ['p-00', 'p-01'], 'spare': ['p-02', 'p-03'], 'wreath': ['p-04'
       'split': ['p-08', 'p-09'], 'plate': ['p-10', 'p-11'], 'duckpin': ['p-12', 'p-13'], 'turkey': ['p-14', 'p-15']}
 for _t, _cs in R5.items():
     for _c in _cs: ALTS[_t + '~' + _c] = 'round5-art/' + _c
+# Josh's picks (17 December, 14:01): Holdover p-00 ice blue snowflake, Spare change p-02 lime gold coin, Wreath p-04 holly green red bow, Split p-09
+# lavender dark crack, Collection plate p-10 crimson velvet brass plate, Duckpin p-12 sky blue three little pins, Turkey p-14 brown tail fan. Arrow:
+# No to both (p-06, p-07), so it keeps its stand-in from newpins.py. The page labs/round5-art/ stays as built; R5 is emptied, don't rebuild it
+for _t, _c in {'holdover': 'p-00', 'spare': 'p-02', 'wreath': 'p-04', 'split': 'p-09', 'plate': 'p-10', 'duckpin': 'p-12', 'turkey': 'p-14'}.items():
+    PICKED[_t] = _c; PICK[_t] = 'round5-art/' + _c
+for _k in [k for k in ALTS if '~p-' in k]: del ALTS[_k]
 DARKBODY = ('head~f-09', 'holdover~p-01', 'arrow~p-06', 'plate~p-10', 'plate~p-11', 'wreath~p-04')   # bodies dark enough to be taken for marks
 for _t, _cs in CANDS.items():
     for _c in _cs: ALTS[_t + '~' + _c] = 'round2/' + _c

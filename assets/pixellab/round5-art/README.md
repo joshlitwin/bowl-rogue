@@ -1,6 +1,7 @@
 # Round 5 art: Gutter guard and the eight new pins (17 December 2026)
 
-The brief is `PROMPT.md`. Nothing here is in the game yet: Josh picks on `labs/round5-art/` (built by `tools/pin-facelift/build-r5.js`,
+The brief is `PROMPT.md`. Josh's picks (17 December, 14:01) are in the game: p-00, p-02, p-04, p-09, p-10, p-12, p-14, Gutter guard g-00 and the sign g-10
+(`tools/pin-facelift/r5-ship.py` writes those two into `labs/grown-pins/index.html`). Arrow: No to both, so it keeps its stand-in. Picks page `labs/round5-art/` (built by `tools/pin-facelift/build-r5.js`,
 screenshots `tools/pin-facelift/shots-r5.js`).
 
 ## Calls
