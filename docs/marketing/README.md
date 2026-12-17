@@ -3,7 +3,7 @@
 Started 17 December 2026. Josh's calls are in [`docs/decisions/marketing.md`](../decisions/marketing.md).
 
 ## Plan
-1. **Research** (17 December, in progress): six teams. Comparable games' marketing; indie marketing practice and soft launches; trailer craft; marketing websites and visual identity; name, rights and history checks; the game's own marketable truths. Reports in `research/`.
+1. **Research** (17 December, done; start at `research/README.md`): six teams. Comparable games' marketing; indie marketing practice and soft launches; trailer craft; marketing websites and visual identity; name, rights and history checks; the game's own marketable truths. Reports in `research/`.
 2. **The team**: saved agents in `.claude/agents/` that all read `research/`: strategist, copywriter, art director, trailer editor, site builder; reviewers: a public-launch critic and fresh-eyes visitors (friends, family, roguelike fans).
 3. **Strategy**: hook, narrative, audience, tone, as named takes on a picks page.
 4. **Asset directions**: site mock-ups, key art, screenshots and GIFs, the link-preview image, trailer script and storyboard for Josh's sign-off.
