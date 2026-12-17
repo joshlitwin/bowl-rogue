@@ -54,6 +54,7 @@ const S={
   'cab-sold':{js:SHOP+`run.gearOffer.bought=true;run.gear[run.gearOffer.t]=true;showShop();`},
   'shop-seedball':{js:RACK+`run.ballStock=['seedb','small'];$('shop').hidden=true;showShop();run.ballOffers=run.ballStock.map(k=>({kind:'ball',t:k,name:BALLOFFERS[k].name,text:BALLOFFERS[k].text,cost:BALLOFFERS[k].cost,bought:false}));showShop();`},
   'claw-case':{js:CLAW,wait:1600},
+  'claw-rack':{js:CLAW+`setTimeout(()=>$('clawRack').click(),900);`,wait:1600},   // 17 December: Your rack, over the prize machine
   'claw-place':{js:CLAW+`setTimeout(()=>{const C=run.claw;C.took={kind:'pin',t:'lantern',lv:2};C.seenFall=true;clawGot(false);clawPlace(7);},1500);`,wait:2000},   // Lantern L2 picked over Tall + Lantern: ↑L3
   'lane-grown':{js:GROWN},
   'lane-card':{js:GROWN+`peek(g.pins.find(p=>p.item===run.rack[9]));`},
