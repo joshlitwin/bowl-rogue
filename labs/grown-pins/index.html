@@ -1610,6 +1610,8 @@ const LABLEAN=false;
 // and then two of each shop's five pins are new ones, so they show up while they are tried.
 const BQOLD=(()=>{try{const v=new URLSearchParams(location.search).get('bombquick');if(v==='before'||v==='now')LSX.setItem('advten-bombquick',v);return(v||LSX.getItem('advten-bombquick'))==='before';}catch(e){return false;}})();   // 16 December, 19:06 (Josh: "I'm fine with the changes to bomb and quick worth at level 1 - higher levels can go higher"): a level-1 Bomb's blast counts the pins at their value, a level-1 Quick growth stays at 32; ?bombquick=before for the old
 const PLACEAT=(()=>{try{const v=new URLSearchParams(location.search).get('placeat');if(v==='pin'||v==='card')LSX.setItem('advten-placeat',v);return(v||LSX.getItem('advten-placeat'))!=='card';}catch(e){return true;}})();
+const CROSSFX=(()=>{try{const v=new URLSearchParams(location.search).get('cross');if(v==='fx'||v==='fade')LSX.setItem('advten-cross',v);return(v||LSX.getItem('advten-cross'))!=='fade';}catch(e){return true;}})();   // ?cross=fade: the old fade on the line
+const shatterCols=p=>{try{const k=kindOf(p.item),P=bigPal(k)||{};return [P.w,P.l,P.m,P.d,P.R].filter(Boolean);}catch(e){return ['#f4ead8','#d8c4a8','#b0906c','#c83a2a'];}};
 const GUT2=(()=>{try{const v=new URLSearchParams(location.search).get('gutter2');if(v==='on'||v==='off')LSX.setItem('advten-gutter2',v);return(v||LSX.getItem('advten-gutter2'))!=='off';}catch(e){return true;}})();   // 16 December, 20:40 (Josh: a gutter ball costs two frames, "no matter what score is", like a hazard in golf): the gutter's own frame and the next one, which is crossed out; the board advances once. ?gutter2=off for one frame
 const WETSIGN=(()=>{try{const v=new URLSearchParams(location.search).get('wetsign');if(v==='on'||v==='off')LSX.setItem('advten-wetsign',v);return(v||LSX.getItem('advten-wetsign'))!=='off';}catch(e){return true;}})();   // 16 December, 20:46 (Josh: "have both the bucket and the wet floor sign so that it's more challenging"): the Mop bucket boss also stands a wet floor sign in the rack for the game; ?wetsign=off for the bucket alone
 const NEWPINS=(()=>{try{const v=new URLSearchParams(location.search).get('newpins');if(v==='1'||v==='0')LSX.setItem('advten-newpins',v);return(v||LSX.getItem('advten-newpins'))==='1';}catch(e){return false;}})();   // until 29 November evening the first pin and power slot were always lab pieces and gear leaned 60% to them; the playtests found it crowded the shop
@@ -1950,8 +1952,9 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     return Math.ceil(p.v*(gear.overtime?2:1)*(BOSS&&BOSS.steep||1)/(cond()==='soft'?2:1)/(BOSS&&BOSS.halfCross?2:1));});let netUsed=false,tollUsed=0;
   if(kept.some(p=>isT(p.item,'foul')))costs.forEach((c,i)=>{if(c>0)costs[i]=c*3;});   // Foul line: standing, a crossing costs three times
   if(BK.length&&broke.length&&!(BOSS&&BOSS.steep))costs.forEach((c,i)=>{if(c>0)costs[i]=0;});   // Breakaway: standing, crossings cost nothing (Steep toll still charges)
-  {let tl=ctx.toll===true?Infinity:(ctx.toll|0);while(tl>0){const i=costs.indexOf(Math.max(0,...costs));if(i<0||!(costs[i]>0))break;costs[i]=0;tl--;tollUsed++;}}   // Deep net: three a game, the dearest first
-  if(gear.net&&!ctx.netUsed&&broke.length){const i=costs.indexOf(Math.max(...costs));if(costs[i]>0){costs[i]=0;netUsed=true;}}
+  for(const p of broke)p.caught=0;
+  {let tl=ctx.toll===true?Infinity:(ctx.toll|0);while(tl>0){const i=costs.indexOf(Math.max(0,...costs));if(i<0||!(costs[i]>0))break;costs[i]=0;broke[i].caught=1;tl--;tollUsed++;}}   // caught: the mitt shows at the line (16 December)   // Deep net: three a game, the dearest first
+  if(gear.net&&!ctx.netUsed&&broke.length){const i=costs.indexOf(Math.max(...costs));if(costs[i]>0){costs[i]=0;netUsed=true;broke[i].caught='net';}}
   const bcut=BCUT?BCUT.size:0;BCUT=null;
   {const DK=fell.filter(p=>isT(p.item,'duckpin')&&!p.gfall);if(DK.length){const on=kept.concat(fresh);let room=Math.max(0,6-on.filter(p=>p.item&&p.item.duck).length);   // Duckpin: little pins worth 1 pop up beside it (six at most on the lane)
     for(const d of DK){let n=Math.min(room,1+lvOf(d.item,'duckpin'));for(const [dc,dk] of shuffle([[-2,0],[2,0],[-1,-1],[1,-1],[-1,1],[1,1]],rnd||rng)){if(n<=0)break;const c=d.c+dc,k=d.k+dk;if(c<-3||c>3||k<0||k>LK())continue;const x=colX(c),y=rowY(k);
@@ -3772,7 +3775,8 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   for(const p of st.kept){const o=leftB.find(q=>q.item===p.item);p.y0=o?o.y:p.y-ADV.STEP;if(o&&p.v!==o.v){p.vs=[o.v].concat(o._g1&&o._g1>o.v&&o._g1<p.v?[o._g1]:[],[p.v]);p.show=o.v;}delete (o||{})._g1;}   // Grown pins: what grew rolls up on its label as the pins advance
   for(const p of st.fresh){p.y0=p.y-24;p.fresh=true;p.alpha=0;p.y=p.y0;}   // Josh, 11 December (a clip): the new rack drew at full strength for one frame before its fade-in began
   for(const p of st.kept)if(p.y0!==undefined)p.y=p.y0;   // and kept pins sat on their new spot for that frame
-  st.broke.forEach((p,i)=>{p.y0=p.y;p.y1=p.y+ADV.STEP;p.broke=true;const c0=st.costs?st.costs[i]:0;if(c0>0)g.pops.push({x:p.x,y:p.y1,v:c0,neg:true,t:-.15});});
+  st.broke.forEach((p,i)=>{p.y0=p.y;p.y1=CROSSFX?Math.max(p.y+ADV.STEP,LINEY()+18):p.y+ADV.STEP;p.broke=true;const c0=st.costs?st.costs[i]:0;if(c0>0)g.pops.push({x:p.x,y:p.y1,v:c0,neg:true,t:-.15});
+    if(CROSSFX){if(p.caught)fxAdd('mitt',{x:p.x,y:LINEY(),t:-.22,dur:1.1,g:p.caught==='net'?'net':'deepnet'});else fxAdd('shatter',{x:p.x,y:p.y1,t:-.3,dur:.75,cols:shatterCols(p)});fxAdd('lineflash',{x:p.x,y:LINEY(),t:-.2,dur:.35});}});   // 16 December, 20:42 (Josh: pins crossing the line "basically just disappear"): each slides clearly past the line, which flashes where it crosses, then breaks into pieces; a pin the mitt (or net) caught goes into the mitt at the line
   st.swept.forEach(p=>{p.y0=p.y;p.swept=true;p.broke=true;});st.broke.push(...st.swept);
   g.step={t:0,pins:st.pins,broke:st.broke,sweep:st.swept.length>0,barY:LINEY()+10,post0};g.pins=st.pins.concat(st.broke);g.breaks+=st.broke.length;
   g.frame+=burn?2:1;g.mode='step';board();setBtn();
@@ -3780,7 +3784,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
 function stepAnim(dt){const S=g.step;{const cap=typeof guideCap==='function'?guideCap():null;if(cap!==null&&S.t+dt>cap)dt=Math.max(0,cap-S.t);}S.t+=dt;const a=Math.min(1,S.t/.35),e=a*a*(3-2*a),b=clamp((S.t-(S.sweep?.75:.3))/.3,0,1);
   if(S.sweep){const u=clamp(S.t/.7,0,1);S.barY=LINEY()+10-(LINEY()+10-(G.BACK-12))*u*u*(3-2*u);}   // the bar sweeps from the line into the pit
   for(const p of S.pins){if(p.vs){const n=p.vs.length-1;p.show=p.vs[Math.min(n,Math.floor(clamp((S.t-.12)/.36,0,1)*n+.5))];}if(p.y0===undefined)continue;if(p.fresh){p.alpha=b;p.y=p.y0+(pinY(p)-p.y0)*b;}else p.y=p.y0+(pinY(p)-p.y0)*e;}
-  for(const p of S.broke){if(p.swept){p.y=Math.min(p.y0,S.barY-12);p.alpha=clamp((p.y-G.BACK)/24,0,1);}else{p.y=p.y0+(p.y1-p.y0)*e;p.alpha=1-b;}}
+  for(const p of S.broke){if(p.swept){p.y=Math.min(p.y0,S.barY-12);p.alpha=clamp((p.y-G.BACK)/24,0,1);}else{p.y=p.y0+(p.y1-p.y0)*e;p.alpha=CROSSFX?(p.caught?1-clamp((S.t-.3)/.18,0,1):S.t<.3?1:0):1-b;}}
   if(S.t>=(S.sweep?1.05:.65)){for(const p of S.pins){p.y=pinY(p);p.alpha=1;delete p.y0;delete p.vs;delete p.show;}g.pins=S.pins;g.step=null;g.mode='aim';g.ready=false;g.t0=performance.now();hint();setBtn();saveRun('aim');tipsAim();endWarn();lastFrameCard();
     if(BOSS&&BOSS.sweep&&sweepWarn()){ruleToast(`${bossImg('sweep')}Sweep after this frame`,'');g.toastT=2.4;}}}
 // ---------- end screens. The win card is the Counting tally: the score counts up along a bar past the target notch, then one line per thing that paid,
@@ -7403,6 +7407,7 @@ function drawPop(cm,q){if(q.t<0)return;if(q.tag)return drawTagPop(cm,q);const a=
 const FXC={target:'#ff7a6a',landslide:'#c8c0b4',fading:'#eef0f4',trophy:'#ffd040',savings:'#ffb0c4',untouched:'#f08ad8',sleeper:'#8cb0e4',mirror:'#e2ecfa',shield:'#f0f4fa',bomb:'#ff7a3a',spark:'#ff9a3a',fare:'#ff86aa',glass:'#b8f0f0',clank:'#c8a8f0',rent:'#b48aee',crowd:'#8ab8f0',crown:'#ffd866',king:'#ffd866',blink:'#ffd866',tap:'#f08ad8',
   lantern:'#ffe85a',lit:'#ffe85a',quick:'#5ed67a',slow:'#4cc4c8',runner:'#ff9e50',head:'#6aa8f0',huddle:'#ff9eb4',tick:'#8ab8f0'},FXE='#1c1210';
 const FXTIP={fare:'toll',lit:'lantern',tick:'crowd',blink:'king'};   // the first-time key a kind is logged under (fx:toll and the rest are older than the effects)
+const MITTC={};function mittArt(k){if(MITTC[k])return MITTC[k];const im=new Image();im.src=typeof gearFine==='function'&&gearFine(k)||gicon(k,26);return MITTC[k]=im;}   // the gear's own picture, as on the shelf (the mitt's glove, the net)
 function fxAdd(k,o){const f=Object.assign({k,t:0,dur:.35,col:FXC[k]},o),L=g.fx||(g.fx=[]);L.push(f);if(L.length>48)L.splice(0,L.length-48);
   const B=g.fxBall||(g.fxBall=[]),tk=FXTIP[k]||k;if(!B.includes(tk))B.push(tk);return f;}
 // the roll: what tick and stepSim noted as it happened. A falling pin shows one thing: its Bomb, else its Fare coin, else its Spark, else its Glass breaking
@@ -7493,6 +7498,11 @@ function fxOver(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),
     else if(k==='tap'){const r=13-Math.round(8*ease(u));ring2(X,cy,r,Math.max(3,Math.round(r*.8)),f.col);tipTxt(f.s,X,ty-14,f.col,FXE,2);}
     else if(k==='lantern'){const r=5+Math.round(u*4);ring2(X,cy,r,r,f.col);}
     else if(k==='pull'){const y=ty-3-Math.round(5*ease(u));for(const o of [0,3])for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx-1,y+o+dy-1,3,3,FXE);for(const o of [0,3])for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx,y+o+dy,1,1,f.col);}   // two chevrons rising: back a row
+    else if(k==='shatter'){const cols=f.cols&&f.cols.length?f.cols:['#f4ead8','#b0906c'],H=A.hy+4;   // the crossed pin in pieces: chunks of its colours fly out and fall
+      for(let i=0;i<14;i++){const hs=n=>{const v=Math.sin((i+1)*n)*43758.5453;return v-Math.floor(v);},r1=hs(12.9898),r2=hs(78.233),r3=hs(39.425),r4=hs(91.17),ox=(r4-.5)*(lane?10:7),oy=-r2*H,vx=(r1-.5)*70,vy=-18-r3*36,tt=f.t,x=X+ox+vx*tt,y=Y+oy+vy*tt+110*tt*tt,sz=(lane?3:2)-(tt>.3?1:0)-(tt>.5?1:0);
+        if(sz<1||y>Y+8)continue;px(c,Math.round(x)-1,Math.round(y)-1,sz+1,sz+1,FXE);px(c,Math.round(x),Math.round(y),sz,sz,cols[i%cols.length]);}}
+    else if(k==='lineflash'){const w=lane?18:12,a=u<.5?1:0;if(a){px(c,X-Math.floor(w/2),Y-1,w,3,FXE);px(c,X-Math.floor(w/2)+1,Y,w-2,1,u<.25?'#ffffff':'#ff4a32');}}
+    else if(k==='mitt'){const N=lane?18:13,im=mittArt(f.g||'deepnet'),pop=u<.15?ease(u/.15):1,sz=Math.max(4,Math.round(N*(.6+.4*pop)));if(im.complete&&im.naturalWidth){c.imageSmoothingEnabled=false;c.drawImage(im,X-Math.floor(sz/2),Y-sz+3,sz,sz);}}
     else if(k==='quick'){const y=ty-5-Math.round(2*u);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx-1,y+dy-1,3,3,FXE);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx,y+dy,1,1,f.col);}}
   c.globalAlpha=1;}
 
