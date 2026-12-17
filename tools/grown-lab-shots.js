@@ -25,6 +25,8 @@ const S={
   'shop':{js:SHOP},
   // 16 December: the first eight picked pins in a shop and on the rack (stand-in looks)
   'shop-newpins':{qs:'?newpins=1',js:RACK+`run.rack[1]={t:'wreath',lv:1,gain:0,pw:[]};run.rack[6]={t:'turkey',lv:1,gain:0,pw:[],tk:3};run.rack[8]={t:'arrow',lv:2,gain:0,pw:[],t2:'spare',lv2:1};run.pinOffers=[['holdover',5],['spare',4],['split',5],['plate',8],['duckpin',5]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();$('shop').hidden=true;showShop();`},
+  'newpins-lane':{qs:'?newpins=1',js:RACK+`['holdover','spare','wreath','arrow','split','plate','duckpin','turkey'].forEach((t,i)=>run.rack[i]={t,lv:1,gain:0,pw:[]});run.rack[8]={t:'lantern',lv:1,gain:0,pw:[],t2:'duckpin',lv2:1};$('shop').hidden=true;run.game=1;startGame();if(!$('intro').hidden)$('introGo').click();g.toastT=0;g.toast=null;BOSS=null;`},
+  'newpins-pairpv':{qs:'?newpins=1',js:RACK+`run.rack[4]={t:'lantern',lv:1,gain:0,pw:[]};run.pinOffers=[['duckpin',5],['split',5],['wreath',8],['arrow',6],['turkey',5]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();$('shop').hidden=true;showShop();`,taps:[['pin',0],['rack',4]]},
   'card-plate':{qs:'?newpins=1',js:RACK+`run.pinOffers=[['plate',8],['duckpin',5],['split',5],['holdover',5],['spare',4]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();$('shop').hidden=true;showShop();`,press:['pin',0],tap:1},
   'drag-pair':{js:SHOP,drag:['pin',0,'rack',2]},
   // 16 December, 20:14: a held pin snaps onto the pin whose middle is nearest the finger (here the finger ends between two pins); the Place card's × clear of its button

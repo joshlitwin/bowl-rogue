@@ -24,6 +24,11 @@ def pack(im):
     return {'w': w, 'h': h, 'p': pal[1:], 'd': ''.join(d)}
 
 out = {k: {'shop': pack(Image.open(f'{SP}/{k}-shop.png')), 'l9': pack(Image.open(f'{SP}/{k}-l9.png')), 'bhw': bhw[k]} for k in types}
+# types drawn outside the PixelLab rounds (tools/pin-facelift/newpins.py, 16 December): listed in extra.json with their bhw
+EX = os.path.join(ROOT, 'assets/pixellab/pin-facelift/extra.json')
+if os.path.exists(EX):
+    for k, v in json.load(open(EX)).items():
+        if k not in out: out[k] = {'shop': pack(Image.open(f'{SP}/{k}-shop.png')), 'l9': pack(Image.open(f'{SP}/{k}-l9.png')), 'bhw': v['bhw']}
 p = os.path.join(ROOT, 'assets/pixellab/pin-facelift/ship.json')
 json.dump(out, open(p, 'w'), separators=(',', ':'))
 print('wrote', len(out), 'types,', os.path.getsize(p) // 1024, 'KB')
