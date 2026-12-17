@@ -59,6 +59,10 @@ for _k in [k for k in ALTS if '~p-' in k]: del ALTS[_k]
 R6 = {'arrow': ['q-00', 'q-03', 'q-04', 'q-06', 'q-08', 'q-14']}
 for _t, _cs in R6.items():
     for _c in _cs: ALTS[_t + '~' + _c] = 'round6-art/' + _c
+# Josh's pick (17 December, 16:07): Arrow q-08, forest green with a gold arrowhead. The page labs/round6-art/ stays as built; its alternatives are
+# dropped here, don't rebuild it
+PICKED['arrow'] = 'q-08'; PICK['arrow'] = 'round6-art/q-08'
+for _k in [k for k in ALTS if '~q-' in k]: del ALTS[_k]
 DARKBODY = ('arrow~q-08', 'head~f-09', 'holdover~p-01', 'arrow~p-06', 'plate~p-10', 'plate~p-11', 'wreath~p-04')   # bodies dark enough to be taken for marks
 for _t, _cs in CANDS.items():
     for _c in _cs: ALTS[_t + '~' + _c] = 'round2/' + _c

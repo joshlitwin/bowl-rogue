@@ -27,10 +27,9 @@ def ramp(light, cols):   # lightness 0..1 to one of the pin's tones, lightest fi
     cols = [hexc(c) for c in cols]; i = min(len(cols) - 1, max(0, int((1 - light) * len(cols) * 1.15 - .25))); return cols[i]
 
 # body tones lightest to darkest, band tones (the red of the Plain pin), and a mark: rows of (x, y, colour) on the counter sprite, and on the lane sprite
-# 17 December: seven of the eight now have PixelLab art (round 5, Josh's picks 14:01; tools/pin-facelift/round2.py); Arrow stays here until it is redrawn
-PINS = {
-  'arrow':    dict(body=['d8f2f4', '96dbe0', '4fb4bc', '2a828a', '155058'], band=['f5f0e6', 'c8c0b0'], mark='arrow'),
-}
+# 17 December: all eight now have PixelLab art (round 5, Josh's picks 14:01; Arrow in round 6, 16:07; tools/pin-facelift/round2.py). Nothing is drawn here
+# now; the recipe stays for a pin that needs a stand-in before PixelLab draws it
+PINS = {}
 
 def recolor(im, cfg, lane):
     w, h = im.size; out = im.copy(); px = out.load()

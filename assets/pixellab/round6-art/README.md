@@ -19,3 +19,8 @@ Balance 798 generations before, 778 after (Tier 1, resets 13 January 2027). The 
 - `data.json` (`tools/pin-facelift/r6-data.py`): buckets at 21 tall and little pins squashed to 7x11 (today's sizes), each averaged down and put back into its
   own colours; each Arrow take's two nearest pins by colour. Arrow's sprites come from `round2.py` (`R6`, alternatives `arrow~q-NN`).
 - Lane-size buckets and little pins are a shrink, not hand-drawn: they show only on their Choose pages, not in a Mop bucket game or after a Duckpin falls.
+
+## Shipped (17 December, 16:07 log)
+Arrow q-08 (forest green, gold arrowhead; `round2.py` `PICKED`, so `newpins.py` draws nothing now and `extra.json` is empty), the Mop bucket h-00 (yellow,
+wringer; 16x21, its shadow follows the width) and the little pins h-06 (sky blue, 7x11), by `tools/pin-facelift/r6-ship.py`. Not marked: the rest.
+`round2.py` drops the other Arrow alternatives, so don't rebuild `labs/round6-art/`; it stays as built.
