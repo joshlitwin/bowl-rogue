@@ -55,7 +55,11 @@ for _t, _cs in R5.items():
 for _t, _c in {'holdover': 'p-00', 'spare': 'p-02', 'wreath': 'p-04', 'split': 'p-09', 'plate': 'p-10', 'duckpin': 'p-12', 'turkey': 'p-14'}.items():
     PICKED[_t] = _c; PICK[_t] = 'round5-art/' + _c
 for _k in [k for k in ALTS if '~p-' in k]: del ALTS[_k]
-DARKBODY = ('head~f-09', 'holdover~p-01', 'arrow~p-06', 'plate~p-10', 'plate~p-11', 'wreath~p-04')   # bodies dark enough to be taken for marks
+# round 6 art (17 December, assets/pixellab/round6-art/; Josh: "Let's do all of those"): Arrow drawn again, six ideas, for labs/round6-art/
+R6 = {'arrow': ['q-00', 'q-03', 'q-04', 'q-06', 'q-08', 'q-14']}
+for _t, _cs in R6.items():
+    for _c in _cs: ALTS[_t + '~' + _c] = 'round6-art/' + _c
+DARKBODY = ('arrow~q-08', 'head~f-09', 'holdover~p-01', 'arrow~p-06', 'plate~p-10', 'plate~p-11', 'wreath~p-04')   # bodies dark enough to be taken for marks
 for _t, _cs in CANDS.items():
     for _c in _cs: ALTS[_t + '~' + _c] = 'round2/' + _c
 OUTLINE = {'glass': S.GLASS_OUT, 'fading': (60, 84, 104)}   # pale see-through pins get a blue-grey outline instead of the pale one they came with
