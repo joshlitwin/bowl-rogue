@@ -153,7 +153,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .cell.done,.cell.now{background:var(--paper)}
 .cell.done{border-color:var(--paper)}
 body:not([data-stage="rec"]) .cell.done{border-color:var(--panel)}
-.cell.now{border-color:var(--now)}
+.cell.now{border-color:var(--now)}.cell.burnt{background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(216,58,42,.55) 4px 6px);border-color:rgba(216,58,42,.6)}
 .cell span{min-width:8px;text-align:center}
 .cell span.fp{font-size:12px;letter-spacing:-.02em}.cell span.fp.w3{font-size:10px;letter-spacing:-.05em}.cell span.fp.neg{color:#c8321f}.cell span.fp.fx{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}   /* 12 December: a frame's points; a strike underlined */
 .toast p.bd{grid-column:1/-1;margin:4px 0 0;padding-top:4px;border-top:2px solid var(--panel);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font:500 11px/1.25 var(--num);color:var(--dim)}.toast p.bd b{font-weight:500;color:var(--chalk)}.toast p.bd b.neg{color:#ff6a52}   /* 12 December: what the ball earned, in one line */
@@ -1609,6 +1609,7 @@ const LABLEAN=false;
 // Pin batch 1 (16 December, 15:12; Josh's yes picks of labs/pin-ideas): the new pins are offered only with ?newpins=1 (sticky; ?newpins=0 turns it off),
 // and then two of each shop's five pins are new ones, so they show up while they are tried.
 const BQOLD=(()=>{try{const v=new URLSearchParams(location.search).get('bombquick');if(v==='before'||v==='now')LSX.setItem('advten-bombquick',v);return(v||LSX.getItem('advten-bombquick'))==='before';}catch(e){return false;}})();   // 16 December, 19:06 (Josh: "I'm fine with the changes to bomb and quick worth at level 1 - higher levels can go higher"): a level-1 Bomb's blast counts the pins at their value, a level-1 Quick growth stays at 32; ?bombquick=before for the old
+const GUT2=(()=>{try{const v=new URLSearchParams(location.search).get('gutter2');if(v==='on'||v==='off')LSX.setItem('advten-gutter2',v);return(v||LSX.getItem('advten-gutter2'))!=='off';}catch(e){return true;}})();   // 16 December, 20:40 (Josh: a gutter ball costs two frames, "no matter what score is", like a hazard in golf): the gutter's own frame and the next one, which is crossed out; the board advances once. ?gutter2=off for one frame
 const NEWPINS=(()=>{try{const v=new URLSearchParams(location.search).get('newpins');if(v==='1'||v==='0')LSX.setItem('advten-newpins',v);return(v||LSX.getItem('advten-newpins'))==='1';}catch(e){return false;}})();   // until 29 November evening the first pin and power slot were always lab pieces and gear leaned 60% to them; the playtests found it crowded the shop
 function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!LABLEAN||!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
 // a scaling pin's cap at its level (+2 a level)
@@ -1871,7 +1872,7 @@ function refill(pins,items,rnd){rnd=rnd||rng;const out=[];
 // the step after a ball: returns the next board and what broke through
 function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo});const gear=ctx.gear||{},kept=[],broke=[];G2=new Set();BCUT=BOSS&&(BOSS.cold||BOSS.flat||BOSS.ceil)?new Set():null;let swept=[];const hit=!!ctx.assumeHit||fell.some(p=>!p.gfall);   // hit: the ball knocked pins down (a Gutter or Edge pin that fell to a gutter ball doesn't count)
   const strike0=ctx.strike!==undefined?ctx.strike:left.length===0&&fell.length>0;
-  if(BOSS&&BOSS.sweep&&ballNo===BOSS.sweepAt){swept=left;left=[];}
+  if(BOSS&&BOSS.sweep&&(ballNo===BOSS.sweepAt||ctx.burn&&ballNo+1===BOSS.sweepAt)){swept=left;left=[];}
   // front pins first, so a pin that can't move into an occupied spot stops behind it
   const lit=new Map(left.map(p=>[p,lantern(p,left)+pennant(p,left)]));ctx.tall=famTall(left);   // Lanterns and Pennants reach from where pins stood this ball
   {const PF=left.filter(p=>isT(p.item,'prize'));if(PF.length&&typeof run!=='undefined'&&run){const l=Math.max(...PF.map(p=>lvOf(p.item,'prize')));ctx.prize=Math.min(16+16*l,8*Math.floor(Math.max(0,run.cash)/5));}}   // Prize fund: +8 a $5, up to +32 (48, 64)
@@ -3515,7 +3516,7 @@ function total(){let t=0;g.frames.forEach(f=>f.balls.forEach(v=>t+=v));return t;
 function board(){let h='';
   for(let i=0;i<ballsLeftMax();i++){const f=g.frames[i];let m='';if(!TALLYOLD){const n=f.balls.reduce((a,v)=>a+v,0),x=f.marks.includes('X');m=f.balls.length?`<span class="fp${n<0?' neg':''}${x?' fx':''}${Math.abs(n)>=100?' w3':''}">${n<0?'−'+(-n):n}</span>`:'<span></span>';}   // 12 December: points in the boxes, a strike's box marked
     else for(let k=0;k<ballsIn(i);k++){const mk=f.marks[k]||'';m+=`<span${/^\d+$/.test(mk)?' class="pn"':''}>${mk}</span>`;}
-    const ew=ENDQ&&ballsLeftMax()-i<=3?' e'+(ballsLeftMax()-i):'';h+=`<div class="cell${ew}${i===g.frame&&g.mode!=='over'?' now':f.balls.length?' done':''}${BOSS&&BOSS.sweep&&i===(BOSS.sweepAt||5)-1?' sweep':''}${i===0&&!f.balls.length&&TUNE.freshX?' fresh':''}"${i===0&&!f.balls.length&&TUNE.freshX?` data-x="X×${(run.gear&&run.gear.harvest?1:ADV.STRIKEX)+TUNE.freshX+(run.gear&&run.gear.bell?1:0)+(cond()==='strike'?1:0)}"`:''}>${m}</div>`;}   // ball 1's box shows its strike pays more
+    const ew=ENDQ&&ballsLeftMax()-i<=3?' e'+(ballsLeftMax()-i):'';h+=`<div class="cell${ew}${f.burn?' burnt':i===g.frame&&g.mode!=='over'?' now':f.balls.length?' done':''}${BOSS&&BOSS.sweep&&i===(BOSS.sweepAt||5)-1?' sweep':''}${i===0&&!f.balls.length&&TUNE.freshX?' fresh':''}"${i===0&&!f.balls.length&&TUNE.freshX?` data-x="X×${(run.gear&&run.gear.harvest?1:ADV.STRIKEX)+TUNE.freshX+(run.gear&&run.gear.bell?1:0)+(cond()==='strike'?1:0)}"`:''}>${m}</div>`;}   // ball 1's box shows its strike pays more
   $('board').innerHTML=h;endWarn();
   $('tgt').textContent=run.target;goalBar(barTot());}
 function hint(t){$('hint').textContent=t!==undefined?t:(run.thrown?(run.game===0&&g.frame<3?'Standing pins advance and double. Past the red line they cost you. Reach the target to end the game early.':''):'Drag the ball, the bend handle and the aim ring. Only the one you touch moves. Then press Ready.');}
@@ -3744,11 +3745,12 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   famAfter(fell,r);
   let fellB=fell,leftB=left;if(!fell.length&&g.sim&&g.sim.ball&&g.sim.ball.gutter){const gp=left.filter(p=>isT(p.item,'gutter')&&(g.gutN||0)<=TUNE.gutterN||isT(p.item,'edge'));if(gp.length){gp.forEach(p=>{p.gfall=1;p.down=true;});fellB=gp;leftB=left.filter(p=>!p.gfall);}}   // Gutter harvest (4 December): a gutter ball fells every Gutter pin; they come back at the back
   const post0=BOSS&&BOSS.tent&&BOSS.posts&&BOSS.posts[0]?Object.assign({},BOSS.posts[0]):null;   // where the tentacle stood, so its advance can be drawn
-  let sofar=total()+r.score,last=g.frame>=ballsLeftMax()-1||sofar>=run.target&&run.target>0,bctx=last?null:Object.assign(ruleCtx(r.strike),{burnt0}),st=last?null:advance(leftB,fellB,null,g.frame+1,bctx);if(st&&st.respot){g.respotUsed=(g.respotUsed||0)+1;r.notes.push('Re-spot');}if(st&&st.fed)r.notes.push('Piggy bank +'+st.fed);if(st&&st.raked)r.notes.push('Rake');if(!fellB.some(p=>!p.gfall))g.misses=(g.misses||0)+1;if(st&&st.heldMiss)g.heldM=(g.heldM||0)+1;if(bctx&&bctx.brake){g.brakeUsed=true;r.notes.push('Brake');}g.brake=false;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}if(st&&st.homeUsed){g.homeUsed=true;r.notes.push('Home rack');}if(st&&st.tollUsed){g.tollUsed=(g.tollUsed||0)+st.tollUsed;r.notes.push('Catcher’s mitt');}if(bctx&&bctx.seed&&r.strike){g.seedUsed=(g.seedUsed||0)+1;r.notes.push('Seed');}
+  const burn=GUT2&&gut0&&!fell.length&&g.frame<ballsLeftMax()-1;let sofar=total()+r.score,last=g.frame+(burn?1:0)>=ballsLeftMax()-1||sofar>=run.target&&run.target>0,bctx=last?null:Object.assign(ruleCtx(r.strike),{burnt0,burn}),st=last?null:advance(leftB,fellB,null,g.frame+1,bctx);if(st&&st.respot){g.respotUsed=(g.respotUsed||0)+1;r.notes.push('Re-spot');}if(st&&st.fed)r.notes.push('Piggy bank +'+st.fed);if(st&&st.raked)r.notes.push('Rake');if(!fellB.some(p=>!p.gfall))g.misses=(g.misses||0)+1;if(st&&st.heldMiss)g.heldM=(g.heldM||0)+1;if(bctx&&bctx.brake){g.brakeUsed=true;r.notes.push('Brake');}g.brake=false;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}if(st&&st.homeUsed){g.homeUsed=true;r.notes.push('Home rack');}if(st&&st.tollUsed){g.tollUsed=(g.tollUsed||0)+st.tollUsed;r.notes.push('Catcher’s mitt');}if(bctx&&bctx.seed&&r.strike){g.seedUsed=(g.seedUsed||0)+1;r.notes.push('Seed');}
   if(st)famBroke(st,r);if(st&&st.picked)r.notes.push('Pickpocket: '+(PINS[st.picked.item.t]||{name:'pin'}).name.replace(/ pin$/,'')+' '+st.picked.v+' to '+st.picked.to);if(st&&st.shuffled)r.notes.push('Shuffle');if(st&&st.bared)r.notes.push('Bare rack: '+plural(st.bared,'pin')+' back at 1');if(st&&st.bcut)r.notes.push((BOSS.ceil?'Low ceiling':BOSS.cold?'Cold lane':'Flat rate')+': '+plural(st.bcut,'pin')+' held back');if(st&&st.pulled)r.notes.push('Pull back');
   const cost=st?st.cost:0,net=r.score-cost;
   if(!last&&run.target>0&&total()+net>=run.target)last=true;   // a Runaway crossing the line can pay past the target after the advance: the game ends on this ball (Josh, 4 December: 262 of 250 and still a ball to throw)
   {const T=runTot();T.pts+=net;T.pins+=fell.length;T.strikes+=r.strike?1:0;T.best=Math.max(T.best,net);T.balls++;}
+  if(burn&&g.frames[g.frame+1])g.frames[g.frame+1].burn=1;   // the gutter's second frame, crossed out
   const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();f.pt=r.pts;f.sc=r.score;f.cs=cost;f.sw=st?st.swept.length:0;f.pv=fell.map(p=>p.v).sort((a,b)=>b-a);   /* round 5: the fallen pins' values, for the Game recap's frame card */   // the multiplier and the trigger notes ride with the ball, for the Game recap; points, score, cost and sweep too, so a tapped box can show its card
   const head=g.sim.ball.gutter&&!fell.length?'Gutter':r.strike?'Strike!':fell.length?'':'Nothing';   // a ball that scores and then rolls off the lane isn't a gutter ball
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
@@ -3759,7 +3761,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
   g.last=g.trail;g.sim=null;
   // the game's last ball scores on the lane first (its pops, the toast and the score card's new total), then the win card or Run over (Josh, 2 December: it skipped scoring the last throw)
-  if(last){g.pins=left;g.mode='over';g.left=ballsLeftMax()-1-g.frame;board();setBtn();const won=total()>=run.target;
+  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame-(burn?1:0));board();setBtn();const won=total()>=run.target;
     // a win: the last ball's score card first (5 December playtests: WON covered it at once, so the winning ball's score went unseen), then WON over the lane
     // and the card 1.3 s later (a boss: half a second, then its own moment); a loss keeps the time to read the last ball. A touch moves on to WON
     const wait=still||BOTPAGE?0:won?Math.max(WONCARD,g.tally&&!g.tally.landed?g.tally.bar+.45:0)+(BOSS?.5:1.3):Math.min(2.4,Math.max(1.5,g.toastT+.3));g.wonAt=null;if(wait>0){g.endWait=wait;if(won&&!BOSS)g.wonAt=1.3;}else endGame();return;}
@@ -3770,7 +3772,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   st.broke.forEach((p,i)=>{p.y0=p.y;p.y1=p.y+ADV.STEP;p.broke=true;const c0=st.costs?st.costs[i]:0;if(c0>0)g.pops.push({x:p.x,y:p.y1,v:c0,neg:true,t:-.15});});
   st.swept.forEach(p=>{p.y0=p.y;p.swept=true;p.broke=true;});st.broke.push(...st.swept);
   g.step={t:0,pins:st.pins,broke:st.broke,sweep:st.swept.length>0,barY:LINEY()+10,post0};g.pins=st.pins.concat(st.broke);g.breaks+=st.broke.length;
-  g.frame++;g.mode='step';board();setBtn();
+  g.frame+=burn?2:1;g.mode='step';board();setBtn();
 }
 function stepAnim(dt){const S=g.step;{const cap=typeof guideCap==='function'?guideCap():null;if(cap!==null&&S.t+dt>cap)dt=Math.max(0,cap-S.t);}S.t+=dt;const a=Math.min(1,S.t/.35),e=a*a*(3-2*a),b=clamp((S.t-(S.sweep?.75:.3))/.3,0,1);
   if(S.sweep){const u=clamp(S.t/.7,0,1);S.barY=LINEY()+10-(LINEY()+10-(G.BACK-12))*u*u*(3-2*u);}   // the bar sweeps from the line into the pit
