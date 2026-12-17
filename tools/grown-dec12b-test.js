@@ -8,13 +8,13 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
   // ---- cards in plain words ----
   const txt=k=>e(`PINS['${k}'].text(1)`);
   ok('Target reads "If the ball hits it first…"',/^If the ball hits it first/.test(txt('target')),txt('target'));
-  ok('Re-spot says every pin goes back on its own spot, worth half, up to 16',/own spot/.test(txt('respot'))&&/half/.test(txt('respot'))&&/16/.test(txt('respot')),txt('respot'));
-  ok('Mirror copies after each ball',/After each ball, it copies/.test(txt('mirror')),txt('mirror'));
+  ok('Re-spot says every pin goes back on its own spot, worth half, up to 16',/starting spot/.test(txt('respot'))&&/half/.test(txt('respot'))&&/16/.test(txt('respot')),txt('respot'));
+  ok('Mirror copies after each ball',/After each ball, it takes the value/.test(txt('mirror')),txt('mirror'));
   ok('Kingpin: "If it’s the only pin you knock down…"',/only pin you knock down/.test(txt('king')),txt('king'));
-  ok('levelled cards keep their reach words',/within 1½ spaces of it/.test(e(`PINS.target.text(2)`))&&/within 2 spaces of it/.test(e(`PINS.mirror.text(3)`)));
+  ok('levelled cards keep their reach words',/near it/.test(e(`PINS.target.text(2)`))&&/in a wide ring around it/.test(e(`PINS.mirror.text(3)`)));
   // ---- two rules at most ----
-  ok('the claw\'s Replace line says two rules at most',/Two rules at most/.test(e(`clawVerdict({t:'lantern',lv:1},{t:'slow',lv:1,t2:'quick',lv2:1,pw:[]}).line`)));
-  ok('the shop tip for a replace says two rules at most',/two rules at most/i.test(e(`TIPW['sh:replace']`)));
+  ok('the claw\'s Replace line says two at most',/Two powers at most/.test(e(`clawVerdict({t:'lantern',lv:1},{t:'slow',lv:1,t2:'quick',lv2:1,pw:[]}).line`)));
+  ok('the shop tip for a replace says two at most',/two pins’ powers at most/i.test(e(`TIPW['sh:replace']`)));
   // ---- prize counter: read before Grab ----
   {const r=JSON.parse(e(`JSON.stringify((()=>{$('shop').hidden=true;run.claw={prizes:[{kind:'pin',t:'messenger',lv:1},{kind:'pin',t:'lantern',lv:2},{kind:'pin',t:'runaway',lv:1}],shook:false,took:null,placed:false,done:false,seenFall:true};showClaw();
       CL.mode='idle';clawUI();const a={sel:CL.sel,dis:$('clawGo').disabled,cue:$('clawMsg').textContent};clawPick(2);return Object.assign(a,{sel2:CL.sel,dis2:$('clawGo').disabled,read:$('clawMsg').textContent});})())`));

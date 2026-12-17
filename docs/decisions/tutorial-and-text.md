@@ -27,3 +27,13 @@
   - Undo: "Keep it; change the line to say 'your last purchase'".
   - The win card after a gutter: "Show the lost frame too: '6 frames + 1 lost'".
   - Short line at game 6: "Keep it". Run length: "Keep 18".
+- **Plain lines picks** (17 December, 09:10; all 84 in `docs/design/plain-lines/PICKS.txt`, the audit in `docs/design/plain-lines/AUDIT.md`), applied the same morning across every level of every card:
+  - Growth is said as the multiplier: "Grows ×4 a frame, up to 32"; "Pins next to it grow one step faster (×2 becomes ×3)".
+  - One word for a pin's number: **value** ("scores its value", "lose its value in points"). "Worth 2" stays where a pin comes back at a number.
+  - Reach: "next to it · near it · in a wide ring around it" (no more "within 1½ spaces").
+  - "The red-line row" is "the front row" ("Knocked down in the front row, at the red line").
+  - Strikes: "Strike! Every pin comes back, worth 2 each." Every strike line says worth 2.
+  - The 32 line: "Most pins top out at 32. Some special pins can go higher." (his note: "Cards is the wrong language; just say some special pins can go higher").
+  - **Limit**, not "top", for how high a pin can grow (his note on Prize fund: "Top is confusing language. Should we replace that with limit everywhere?"). The game already said limit; the rewrite's "top" never shipped.
+  - "Two rules at most" is "two pins' powers at most" (the shop tip) and "Two powers at most: this replaces …" (the card and the prize machine).
+  - Shop tips may run to two lines in the shop's top bar (it shrinks to fit); lane tips to 70 characters.

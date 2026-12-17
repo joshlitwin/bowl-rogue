@@ -20,7 +20,7 @@ const OFFERS=list=>`run.pinOffers=${JSON.stringify(list)}.map(([t,c])=>({kind:'p
 const SHOP=(rack,offers)=>`COUNTER.tipOff();$('shop').hidden=true;run.cash=24;run.game=1;${PLAIN}${rack||''}rollOffers();${OFFERS(offers||[['shield',4],['echo',6],['runner',6],['lantern',5],['forfeit',7]])}showShop();`;
 const line=e=>e("$('tipLine').hidden?'':$('tipLine').textContent");
 const shopLine=e=>e("$('shopRead').classList.contains('tip')?$('scSign').textContent:''");
-const BAD=/Mult|\bpowers?\b|\bdish\b|\bcop(y|ies)\b/i;
+const BAD=/Mult|\bpowers?\b(?<!pins’ powers)(?<!Two powers)|\bdish\b|\bcop(y|ies)\b/i;   /* 17 December (plain lines): "two pins’ powers" is Josh's pick */
 (async()=>{
   // ---- on, off ----
   {const e=open();await wait(250);ok('under jsdom without ?tips=on the tips are off (the bots and the whole-run tests play untaught)',e('TIPS.off')===true&&e("$('tipLine').hidden"));}
@@ -32,9 +32,9 @@ const BAD=/Mult|\bpowers?\b|\bdish\b|\bcop(y|ies)\b/i;
   // ---- the words ----
   {const all=JSON.parse(e(`JSON.stringify(Object.values(TIPW).concat(Object.values(COACHV),howItems(true).map(s=>s.replace(/<[^>]+>/g,'')),[strikeTip(),freshLine(),'Your rack'],[(()=>{const t=run.thrown;run.thrown=false;hint();const a=$('hint').textContent;run.thrown=true;run.game=0;g.frame=0;hint();const b=$('hint').textContent;run.thrown=t;return a+' '+b;})()]))`));
     const bad=all.filter(s=>BAD.test(s));ok('no tip line, walkthrough line, scoring help or lane hint mentions Mult, powers, the dish or copies ('+all.length+' lines)',bad.length===0,bad.join(' | '));
-    const tw=JSON.parse(e('JSON.stringify(TIPW)'));ok('each tip is one short line (60 characters at most; the shop\'s 36, for its top bar)',Object.entries(tw).every(([k,s])=>s.length<=(k.startsWith('sh:')?36:60)),Object.entries(tw).filter(([k,s])=>s.length>(k.startsWith('sh:')?36:60)).map(([k])=>k).join(' '));
+    const tw=JSON.parse(e('JSON.stringify(TIPW)'));ok('each tip is short (70 characters at most; the shop\'s 80, two lines in its top bar: plain lines, 17 December)',Object.entries(tw).every(([k,s])=>s.length<=(k.startsWith('sh:')?80:70)),Object.entries(tw).filter(([k,s])=>s.length>(k.startsWith('sh:')?80:70)).map(([k])=>k).join(' '));
     ok('pins advance (never step) in every tip',!Object.values(tw).some(s=>/\bstep/i.test(s)));
-    for(const [q,re] of [['?tips=on&strike=twice',/counts every pin twice/],['?tips=on&strike=seed',/worth 2\./],['?tips=on',/worth double/]]){const s=open(q);await wait(200);ok('the strike tip says what a strike does under '+q,re.test(s('TIPW.strikeShow')));}}
+    for(const [q,re] of [['?tips=on&strike=twice',/counts every pin twice/],['?tips=on&strike=seed',/worth 2\./],['?tips=on',/worth 2\./]]){const s=open(q);await wait(200);ok('the strike tip says what a strike does under '+q,re.test(s('TIPW.strikeShow')));}}
   // ---- the lane: each tip at its moment, once ----
   {e(ONLY('controls')+`run.game=0;startGame();`);ok('run\'s first ball: "'+e('TIPW.controls')+'"',e("TIP&&TIP.k")==='controls'&&line(e)===e('TIPW.controls'));
     e('g.ready=true;tipTick(.05)');ok('READY tapped: the line turns to the needle',line(e)===e('TIPW.needle'));
