@@ -4,7 +4,8 @@
 //
 // usage: node tools/grown-play.js <player> <command> [args]
 //   start                 open the Tutorial (?tutorial=1&new=1: the guided first run, inside a real run), fresh, wait 1.5 s, screenshot
-//   newrun [all]          a new real run in the same browser (?new=1, the starter shop that opens up over runs; 'all': the whole shop open), screenshot
+//   newrun [all] [1-5]    a new real run in the same browser (?new=1, the starter shop that opens up over runs; 'all': the whole shop open;
+//                         1-5: the difficulty, House Club Open Masters Legend, as ?diff=), screenshot
 //   log                   print the game's Results log (what the Copy button copies)
 //   look                  screenshot now
 //   tap X Y [X Y ...]     tap points (CSS px), 0.5 s apart, then screenshot
@@ -47,7 +48,7 @@ const up=()=>new Promise(r=>{http.get(`http://127.0.0.1:${port}/json/version`,s=
   if(cmd==='start'){const css=fontCss();await p.setRequestInterception(true);
     p.on('request',r=>{try{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();}catch(e){}});
     await p.goto(PAGE+'?tutorial=1&new=1',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);}
-  else if(cmd==='newrun'){await p.goto(PAGE+'?new=1&progress='+(args[0]==='all'?'off':'on'),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);}
+  else if(cmd==='newrun'){const dn=args.find(x=>/^[1-5]$/.test(x));await p.goto(PAGE+'?new=1&progress='+(args.includes('all')?'off':'on')+(dn?'&diff='+dn:''),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);}
   else if(cmd==='log'){console.log(await p.evaluate(()=>logText()));b.disconnect();process.exit(0);}
   else if(cmd==='tap'){for(let i=0;i+1<args.length;i+=2){await p.mouse.click(+args[i],+args[i+1]);await wait(500);}}
   else if(cmd==='drag'){const [x1,y1,x2,y2]=args.map(Number);   // a finger (8 December: was a mouse); a screenshot while still held, as a player watches the piece before letting go, then let go
