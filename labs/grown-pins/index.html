@@ -567,7 +567,7 @@ img.gl.boss.big{width:36px;height:36px}
 /* boss intro: the boss's name, a moving picture of what it does, its rule in one line */
 #intro .box{gap:10px}
 /* the run length, picked at the start of a run (3 December): each choice shows its games, boss games in red */
-#lenOpts{display:flex;flex-direction:column;gap:8px}
+#lenOpts{display:flex;flex-direction:column;gap:8px}#diffOpts{display:flex;gap:4px}#diffOpts button{flex:1 1 0;min-width:0;min-height:40px;padding:0 2px;border-radius:8px;border:2px solid var(--dim);background:transparent;color:var(--chalk);font:400 14px/1 var(--display)}#diffOpts button.on{border-color:var(--accent);background:rgba(255,255,255,.08)}#diffOpts button.won::after{content:'';display:block;width:6px;height:6px;margin:3px auto 0;border-radius:50%;background:#ffd866}#diffLine{margin:2px 0 4px;font:400 14px/1.2 var(--body);color:var(--dim);min-height:17px}
 #lenOpts button{display:grid;grid-template-columns:34px 1fr;row-gap:6px;column-gap:10px;align-items:center;padding:10px 12px;border-radius:8px;border:2px solid var(--dim);background:transparent;text-align:left}
 #lenOpts button.on{border-color:var(--accent)}
 #lenOpts b{grid-row:1/3;font:400 36px/1 var(--display);color:var(--chalk);text-align:center}
@@ -1480,7 +1480,7 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=functi
   <div id="shopInfo" hidden aria-live="polite"></div>
 </div></div>
 <div class="sheet" id="lenSheet" hidden><div class="box">
-  <h2>New run</h2><div id="lenOpts"></div><div class="row"><button id="lenBack" type="button">Back</button></div>
+  <h2>New run</h2><div id="diffOpts" role="radiogroup" aria-label="Difficulty"></div><p id="diffLine"></p><div id="lenOpts"></div><div class="row"><button id="lenBack" type="button">Back</button></div>
 </div></div>
 <div class="sheet" id="rackSheet" hidden><div class="box">
   <div class="shead"><h2 id="rackTitle"></h2><button id="rackTips" type="button">Tips again</button><button id="rackAll" type="button">Pair look</button><b class="chip" id="rackCash"></b></div>
@@ -2755,6 +2755,14 @@ const TGTS={4:[].concat(...TGL.slice(0,4))};TGTS[6]=[].concat(...TGL.slice(0,6))
 const LVST={4:[0,1,2,3],6:[0,4,1,2,5,3],8:[0,4,1,2,5,6,3,7]};
 // a run saved before 9 December has no run.lv: it keeps the stages it had (a longer run spent two levels in each of the four sets)
 const LVOLD={4:[0,1,2,3],6:[0,1,1,2,2,3],8:[0,0,1,1,2,2,3,3]};
+// 16 December, 20:54 (Josh: "start putting some higher difficulty levels in… score requirements that scale harder… I would love to have more of a challenge"): five
+// difficulties, picked with the run's length. Each asks more of every level after the first: a level's targets are ×(1 + step × levels in), so a six-boss run's
+// last level asks ×1, ×1.4, ×1.8, ×2.2 or ×2.6 of today's. Level 1 stays as it is. A run keeps the difficulty it started with (run.diff). ?diff=1..5 (sticky).
+const DIFFS=[{k:1,name:'House',step:0},{k:2,name:'Club',step:.08},{k:3,name:'Open',step:.16},{k:4,name:'Masters',step:.24},{k:5,name:'Legend',step:.32}];
+const DIFF_KEY='advten-diff';
+function diffNow(){let d=1;try{const q=new URLSearchParams(location.search).get('diff');if(q&&DIFFS[+q-1])LSX.setItem(DIFF_KEY,q);d=+(LSX.getItem(DIFF_KEY)||1);}catch(e){}return DIFFS[d-1]?d:1;}
+const diffOf=r=>DIFFS[((r&&r.diff)||1)-1]||DIFFS[0];
+function diffTop(d,n){const D=DIFFS[d-1]||DIFFS[0];return Math.round((1+D.step*((n||6)-1))*10)/10;}
 function setRunLen(n){n=TGTS[n]?n:4;TARGETS=TGTS[n];LVS=LVST[n];return n;}setRunLen(LENQ);
 // the hall's step for game gi: its stage's index times three plus the game in its level (0-11 for today's four, 12-23 for the alley looks); the hall code draws from it
 const VG=gi=>LVS[Math.min(LVS.length-1,Math.floor(gi/3))]*3+gi%3;   // a game ends as soon as you reach the target; $1 for each ball left, up to $4
@@ -3401,8 +3409,8 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   if(strike)run.rack.forEach(it=>{if(isT(it,'crown')){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
 function newRun(n){const L=setRunLen(PINSQ||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
-  run={rs,n:runNo,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
-function tgtOf(i){return TARGETS[i];}
+  run={rs,n:runNo,diff:diffNow()>1?diffNow():undefined,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
+function tgtOf(i){const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*(1+D.step*Math.floor(i/3))/5)*5:b;}
 function startGame(){run.target=tgtOf(run.game);if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   if(MEMO.has('start'))TAGP=true;run.tips=0;
   if(OPT.layout&&run.game>0)run.layout=run.nextLayout||randLayout();run.nextLayout=null;run.layoutPaid=0;
@@ -7738,7 +7746,7 @@ const pipsOf=P=>Object.values(pipSrc(P)).reduce((a,b)=>a+b,0);
 function progMark(kind,k){if(run&&(run.kit||run.lvl||run.staged||run.fam&&PINSQ)||PROG[kind][k])return;PROG[kind][k]=1;progSave();}
 function runTot(){return run.tot||(run.tot={pts:0,pins:0,strikes:0,cash:0,best:0,balls:0});}
 // the end of a run (lost, won, or dropped with New run): its totals and records go in, and any pieces they pay for open
-function progCommit(r,won){if(!r||r.done)return null;if(r.kit||r.lvl||r.staged||r.fam&&PINSQ){r.done=true;return null;}r.done=true;const t=r.tot||{},P=PROG,src0=r.p0||pipSrc(P);
+function progCommit(r,won){if(!r||r.done)return null;if(r.kit||r.lvl||r.staged||r.fam&&PINSQ){r.done=true;return null;}r.done=true;const t=r.tot||{},P=PROG,src0=r.p0||pipSrc(P);if(won)P.diffWon=Math.max(P.diffWon||0,r.diff||1);
   for(const k of ['pts','pins','strikes','cash'])P.tot[k]+=Math.max(0,t[k]||0);P.runs++;if(won)P.wins++;
   const len=r.len||4,R=recOf(P,len),reached=won?TARGETS.length:r.game+1,nb={game:reached>R.game,ball:(t.best||0)>R.ball,run:(t.pts||0)>R.run};   // records never go below 0; each run length keeps its own
   const was=Object.assign({},R),nr={game:Math.max(R.game,reached),ball:Math.max(R.ball,t.best||0),run:Math.max(R.run,t.pts||0)};if(len>4)P.recs[len]=nr;else P.rec=nr;
@@ -8235,7 +8243,10 @@ function memoBack(){if(MEMO.has('back')&&run.rack.some(it=>!isT(it,'plain')))set
 const LEN_KEY='advten-len2';   // 6 December (Josh): six bosses is the default run; a new key so a 4 remembered from before doesn't hold it at four
 function lenPickOn(){return !PINSQ&&!TUT&&!KIT&&!BOTPAGE&&!TQ.get('len');}
 function lenLast(){let d=6;try{d=+LSX.getItem(LEN_KEY)||6;}catch(e){}return TGTS[d]?d:6;}
-function askRun(back){if(!lenPickOn())return newRun();const d=lenLast();
+function diffPick(){const d=diffNow(),L=lenLast();$('diffOpts').innerHTML=DIFFS.map(D=>`<button type="button" role="radio" aria-checked="${D.k===d}" data-d="${D.k}" class="${D.k===d?'on':''}${PROG.diffWon&&PROG.diffWon>=D.k?' won':''}">${D.name}</button>`).join('');
+  const D=DIFFS[d-1];$('diffLine').textContent=D.step?`Targets up to ×${diffTop(d,L)} by the last level.`:'Today’s targets.';}
+$('diffOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{LSX.setItem(DIFF_KEY,b.dataset.d);}catch(x){}diffPick();});
+function askRun(back){if(!lenPickOn())return newRun();const d=lenLast();diffPick();
   $('lenOpts').innerHTML=[4,6,8].map(n=>`<button type="button" data-n="${n}" class="${n===d?'on':''}" aria-label="${n} bosses, ${n*3} games"><b>${n}</b><span>bosses</span><i>${Array.from({length:n*3},(_,j)=>`<u class="${j%3===2?'bs':''}"></u>`).join('')}</i></button>`).join('');
   $('lenBack').hidden=!back;$('lenSheet').hidden=false;}
 $('lenOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;try{LSX.setItem(LEN_KEY,n);}catch(x){}
