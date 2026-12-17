@@ -1964,8 +1964,9 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   const bcut=BCUT?BCUT.size:0;BCUT=null;
   {const DK=fell.filter(p=>isT(p.item,'duckpin')&&!p.gfall);if(DK.length){const on=kept.concat(fresh);let room=Math.max(0,6-on.filter(p=>p.item&&p.item.duck).length);   // Duckpin: little pins worth 1 pop up beside it (six at most on the lane)
     // the free spots nearest where it stood, within two rows of it (16 December, 21:53: only the six spots next to it were tried, and in a full rack those are always taken)
-    for(const d of DK){let n=Math.min(room,1+lvOf(d.item,'duckpin'));const cand=[];for(let k=0;k<=LK();k++)for(let c=-3;c<=3;c++){const dd=RD(colX(c)-colX(d.c),rowY(k)-rowY(d.k));if(dd>0&&dd<=130)cand.push({c,k,dd:dd+((rnd||rng)()*6)});}
-      cand.sort((a,b)=>a.dd-b.dd);for(const sp of cand){if(n<=0)break;const x=colX(sp.c),y=rowY(sp.k);
+    for(const d of DK){let n=Math.min(room,1+lvOf(d.item,'duckpin'));const cand=[];const pv=(()=>{let a=0,b=0;for(const p of kept)if(!(p.item&&p.item.duck))(((p.c+p.k)%2+2)%2?a++:b++);return a+b?(a>=b?1:0):((d.c+d.k+1)%2+2)%2;})();   /* the lattice the standing pins are on now (they have advanced) */
+      for(let k=0;k<=LK();k++)for(let c=-3;c<=3;c++){if(((c+k)%2+2)%2!==pv)continue;const dd=RD(colX(c)-colX(d.c),rowY(k)-rowY(d.k));if(dd>0&&dd<=130)cand.push({c,k,dd:dd+((rnd||rng)()*6)});}
+      /* 17 December (Josh: "the little duck pins behave a little bit weird"): only spots on the rack's own lattice (the Duckpin's row-and-column parity), so none stands between two columns or off the end of a row */cand.sort((a,b)=>a.dd-b.dd);for(const sp of cand){if(n<=0)break;const x=colX(sp.c),y=rowY(sp.k);
       if(!blockers(kept.concat(fresh)).every(b=>RD(b.x-x,b.y-y)>=40))continue;const q=mkPin(sp.c,sp.k,1,{t:'plain',duck:1,lv:1,pw:[]});q.duck=1;kept.push(q);n--;room--;}}}}
   return{pins:kept.concat(fresh),kept,fresh,broke,swept,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,fedTo,plates,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
 // what one ball is worth (Grown pins: no Mult): the worth of the pins it knocks down, plus what pins add. One of each pin counts on a ball (bestOf)
@@ -7309,7 +7310,7 @@ function drawPin(o,cm,p){const q=cm.proj(p.x,p.y),Y=Math.round(q.Y);let X=Math.r
   if(arcs)arc(0);
   pinLabel(cm,p,X,Y);}
 // a pin's worth over its head; drawn again over a boss post that stands in front (12 December, Kai: the tentacle hid a red 18)
-function pinLabel(cm,p,X,Y){const pv=p.show!==undefined?p.show:p.v;if(!p.down&&!p.broke&&pv>1&&g.mode!=='roll'&&g.mode!=='settle'){const s=String(pv),w=s.length*4-1,ty=cm.id==='lane'?Y-24:Y-19,col=(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',tn=fxTint(p);if(tn)px(c,X-Math.floor(w/2)-2,ty-2,w+4,9,FXE);px(c,X-Math.floor(w/2)-1,ty-1,w+2,7,tn||'rgba(20,10,6,.72)');txt(c,s,X-Math.floor(w/2),ty,tn?FXE:col);}   // tn: an effect is on this pin, the label wears its colour
+function pinLabel(cm,p,X,Y){const pv=p.show!==undefined?p.show:p.v;if(!p.down&&!p.broke&&pv>1&&g.mode!=='roll'&&g.mode!=='settle'){const s=String(pv),w=s.length*4-1,ty=p.item&&p.item.duck?Y-duckSpr().height-(cm.id==='lane'?6:3):cm.id==='lane'?Y-24:Y-19,col=(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',tn=fxTint(p);if(tn)px(c,X-Math.floor(w/2)-2,ty-2,w+4,9,FXE);px(c,X-Math.floor(w/2)-1,ty-1,w+2,7,tn||'rgba(20,10,6,.72)');txt(c,s,X-Math.floor(w/2),ty,tn?FXE:col);}   // tn: an effect is on this pin, the label wears its colour
   if(!p.down&&!p.broke&&p.k===LK()&&g.mode==='aim'){const bl=Math.floor(lastT/260)%2;px(c,X-4,Y+(cm.id==='lane'?2:6),9,1,bl?'#ff4a32':'#a8231a');}
   c.globalAlpha=1;}
 let DUCKS=null;function duckSpr(){return DUCKS||(DUCKS=sprite(["..ooo..",".owwwo.",".owwlo.","..oRo..","..owo..",".owwwo.","owwwwlo","owwwwlo","owwwwlo",".owwlo.","..ooo.."],{o:'#2a160e',w:'#f6ecdc',l:'#c8b498',R:'#d83a2a'}));}
@@ -7599,7 +7600,8 @@ const PFXDRAW={
 const toastEl=$('toast');
 const BOTPAGE=/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true;   // the bots and the screenshot tools: the end of a game shows at once
 let lastT=0,acc=0;
-function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
+let SLOWMO=1;   /* a pin-effects scene's Slow button: the lane at a third of its speed */
+function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0)*SLOWMO;lastT=ts;
   if(g.mode==='aim'&&g.ready)g.phase+=needleHz()*dt;
   if(g.mode==='roll'){acc+=dt;while(acc>1/240){tick(g.sim);acc-=1/240;}
     for(const p of g.sim.pins)if(p.down&&!p.popped){p.popped=true;sndPin(p);g.live=(g.live||0)+p.v;g.pops.push({x:p.x,y:p.y,v:p.v,t:0,col:p.sparked?FXC.spark:null});liveScore(p.v);liveCard(p.v);}   // a live Spark's value pops in Spark orange
@@ -8327,7 +8329,7 @@ guideLoad();
 function memoBack(){if(MEMO.has('back')&&run.rack.some(it=>!isT(it,'plain')))setTimeout(()=>{if(g.mode==='aim'&&!document.querySelector('.sheet:not([hidden])'))openBuild();},350);}
 // the run length (3 December): the main game asks at the start of every run; the lab, the walkthrough, a build attempt, ?len= and the bots don't
 const LEN_KEY='advten-len2';   // 6 December (Josh): six bosses is the default run; a new key so a 4 remembered from before doesn't hold it at four
-function lenPickOn(){return !TUT&&!KIT&&!BOTPAGE&&!TQ.get('len');}   // 16 December, 23:36 (Josh: "New run is not asking me about difficulty"): this page is a Pin families run (PINSQ), which skipped the sheet; it asks now
+function lenPickOn(){return !TUT&&!KIT&&!BOTPAGE&&!TQ.get('len')&&!TQ.get('scene');}   /* 17 December: a pin-effects scene never asks for a new run (on a phone the sheet covered the scene) */   // 16 December, 23:36 (Josh: "New run is not asking me about difficulty"): this page is a Pin families run (PINSQ), which skipped the sheet; it asks now
 function lenLast(){let d=6;try{d=+LSX.getItem(LEN_KEY)||6;}catch(e){}return TGTS[d]?d:6;}
 function diffPick(){const d=diffNow(),L=lenLast();$('diffOpts').innerHTML=DIFFS.map(D=>`<button type="button" role="radio" aria-checked="${D.k===d}" data-d="${D.k}" class="${D.k===d?'on':''}${PROG.diffWon&&PROG.diffWon>=D.k?' won':''}">${D.name}</button>`).join('');
   const D=DIFFS[d-1];$('diffLine').textContent=D.step?`The scores you need climb to ${diffTop(d,L)} times as high by the end.`:'The usual targets.';}
@@ -9153,10 +9155,11 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
     piggy:{rack:{0:'dwood'},vals:{0:4},front:[[-3,8],[1,4],[3,8]],down:[4]},
     plate:{rack:{4:'plate'},vals:{4:2,1:8,3:4,5:16,7:4},down:[1,3,5,7]},
     wreath:{rack:{0:'wreath'},vals:{1:4,2:8,3:2,4:4,5:8,6:2,7:4,8:2,9:4},down:[1,2,3,4,5,6,7,8,9]},
+    duckpin:{rack:{4:'duckpin'},vals:{1:4,2:8},down:[4,0]},
     fuse:{rack:{6:'fuse'},front:[[-1,8,6]],vals:{0:4,1:8,2:4,3:2,4:8},down:[9]}};
   const D=S[SC];if(!D)return;
   addEventListener('load',()=>setTimeout(()=>{try{
-    if(!$('intro').hidden)$('introGo').click();$('shop').hidden=true;run.target=99999;run.gear={};
+    for(const id of ['lenSheet','rackSheet'])if($(id))$(id).hidden=true;if(!$('intro').hidden)$('introGo').click();$('shop').hidden=true;run.target=99999;run.gear={};
     for(const [i,t] of Object.entries(D.rack))run.rack[+i]=newItem(t);
     startGame();if(!$('intro').hidden)$('introGo').click();BOSS=null;g.toastT=0;g.toast=null;run.target=99999;
     const at=i=>g.pins.find(q=>q.item===run.rack[i]);
@@ -9164,7 +9167,7 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
     let used=new Set();(D.front||[]).forEach(([c,v,i])=>{const q=i!=null?at(i):g.pins.find(q=>!used.has(q)&&!Object.keys(D.rack).map(Number).some(j=>at(j)===q)&&!(D.down||[]).some(j=>at(j)===q));if(!q)return;used.add(q);q.k=LK();q.c=c;q.x=colX(c);q.y=pinY(q);q.v=v;});
     for(const p of g.pins)p.down=false;for(const i of D.down||[]){const q=at(i);if(q)q.down=true;}
     const go=()=>{g.sim={ball:{gutter:false},done:true};g.mode='settle';resolve();};setTimeout(go,700);
-    const b=document.createElement('button');b.textContent='Replay';b.style.cssText='position:fixed;left:10px;top:10px;z-index:999;font:700 16px var(--body,sans-serif);padding:8px 14px;border-radius:10px;border:2px solid #f6ead0;background:#3a2414;color:#f6ead0';b.onclick=()=>location.reload();document.body.appendChild(b);const bk=b.cloneNode();bk.textContent='Back';bk.style.left='';bk.style.right='10px';bk.onclick=()=>history.length>1?history.back():location.href='../pin-fx/';document.body.appendChild(bk);
+    const b=document.createElement('button');b.textContent='Replay';b.style.cssText='position:fixed;left:10px;top:10px;z-index:999;font:700 16px var(--body,sans-serif);padding:8px 14px;border-radius:10px;border:2px solid #f6ead0;background:#3a2414;color:#f6ead0';b.onclick=()=>location.reload();document.body.appendChild(b);const sl=b.cloneNode();sl.textContent='Slow';sl.style.left='104px';sl.onclick=()=>{try{sessionStorage.setItem('pfx-slow',SLOWMO===1?'1':'');}catch(e){}location.reload();};try{if(sessionStorage.getItem('pfx-slow')){SLOWMO=1/3;sl.textContent='Full speed';sl.style.borderColor='#ffd866';}}catch(e){}document.body.appendChild(sl);const bk=b.cloneNode();bk.textContent='Back';bk.style.left='';bk.style.right='10px';bk.onclick=()=>history.length>1?history.back():location.href='../pin-fx/';document.body.appendChild(bk);
   }catch(e){console.error(e);}},500));})();
 </script>
 <!--PINART-END-->
