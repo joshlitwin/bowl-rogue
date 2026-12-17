@@ -1400,7 +1400,7 @@ addEventListener('load',()=>{try{
 <script>
 // Grown pins lab (10 December, night; docs/design/grown/): every key this page keeps is its own. advten-… is read and written as advten-grown-…, so the game's
 // save (advten-save), log and progress and the Pair lab's (advten-pair-…) are never touched; the run is advten-grown-save, a build attempt advten-grown-kit-save
-var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=function(k){return typeof k==='string'&&k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k;};
+var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}try{if(new URLSearchParams(location.search).get('scene')){var M={};S={getItem:function(k){return k in M?M[k]:null;},setItem:function(k,v){M[k]=String(v);},removeItem:function(k){delete M[k];}};}}catch(e){}   /* ?scene= (labs/pin-fx/) plays on a blank, in-memory store: it never reads or touches your run */var m=function(k){return typeof k==='string'&&k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k;};
   // Drop lab 2 (?droplab=1): the page reads your run but writes nothing of it (no save, no records, no switches); only its own advten-droplab-… keys
   var DL=false;try{DL=new URLSearchParams(location.search).get('droplab')==='1';}catch(e){}var w=function(k){return !DL||String(k).indexOf('advten-droplab')===0;};
   return{getItem:function(k){return S?S.getItem(m(k)):null;},setItem:function(k,v){if(S&&w(k))S.setItem(m(k),v);},removeItem:function(k){if(S&&w(k))S.removeItem(m(k));},key:m,lab:DL};})();
@@ -1613,6 +1613,9 @@ const BQOLD=(()=>{try{const v=new URLSearchParams(location.search).get('bombquic
 const PLACEAT=(()=>{try{const v=new URLSearchParams(location.search).get('placeat');if(v==='pin'||v==='card')LSX.setItem('advten-placeat',v);return(v||LSX.getItem('advten-placeat'))!=='card';}catch(e){return true;}})();
 const CROSSFX=(()=>{try{const v=new URLSearchParams(location.search).get('cross');if(v==='fx'||v==='fade')LSX.setItem('advten-cross',v);return(v||LSX.getItem('advten-cross'))!=='fade';}catch(e){return true;}})();   // ?cross=fade: the old fade on the line
 const shatterCols=p=>{try{const k=kindOf(p.item),P=bigPal(k)||{};return [P.w,P.l,P.m,P.d,P.R].filter(Boolean);}catch(e){return ['#f4ead8','#d8c4a8','#b0906c','#c83a2a'];}};
+/* Pin effects, batch 1 (Josh, 17 December, 09:34: "let's work on bespoke animations for each pin's effects. Glass for example is nice"): Parachute, Charity, Spare change,
+   Echo, Runaway, Piggy bank, Collection plate, Wreath and Fuse each get their own moment. ?pinfx=on shows them (sticky); labs/pin-fx/ stages each one. */
+const PINFX=(()=>{let v=null;try{v=new URLSearchParams(location.search).get('pinfx');if(v==='on'||v==='off')LSX.setItem('advten-pinfx',v);else v=LSX.getItem('advten-pinfx');}catch(e){}return v==='on';})();
 const lostN=()=>typeof g!=='undefined'&&g&&g.frames?g.frames.filter(f=>f.burn).length:0;   /* Josh, 17 December (round 5 picks): the win card says "6 frames + 1 lost" */
 const GUT2=(()=>{try{const v=new URLSearchParams(location.search).get('gutter2');if(v==='on'||v==='off')LSX.setItem('advten-gutter2',v);return(v||LSX.getItem('advten-gutter2'))!=='off';}catch(e){return true;}})();   // 16 December, 20:40 (Josh: a gutter ball costs two frames, "no matter what score is", like a hazard in golf): the gutter's own frame and the next one, which is crossed out; the board advances once. ?gutter2=off for one frame
 const WETSIGN=(()=>{try{const v=new URLSearchParams(location.search).get('wetsign');if(v==='on'||v==='off')LSX.setItem('advten-wetsign',v);return(v||LSX.getItem('advten-wetsign'))!=='off';}catch(e){return true;}})();   // 16 December, 20:46 (Josh: "have both the bucket and the wet floor sign so that it's more challenging"): the Mop bucket boss also stands a wet floor sign in the rack for the game; ?wetsign=off for the bucket alone
@@ -1892,7 +1895,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   if(!strike0)for(const o of left.concat(fell))if(isT(o.item,'openf'))for(const q of left)if(spotNear(o,q,REACHU(lvOf(o.item,'openf'))))xg.add(q);
   for(const a of left)if(isT(a.item,'arrow')){const r=lvOf(a.item,'arrow')-1;for(const q of left)if(q!==a&&Math.abs(q.c-a.c)<=r)xg.add(q);}   // Arrow: pins in its column (and the next one or two) grow once more
   for(const q of left)if(isT(q.item,'split')&&left.filter(o=>o!==q&&spotNear(q,o)).length<=lvOf(q.item,'split')-1)xg.add(q);   // Split: with no pin next to it (one, two at levels) it grows once more
-  const plateAdd=new Map();for(const P of left)if(isT(P.item,'plate')){const a=fell.filter(q=>!q.gfall&&spotNear(P,q)).reduce((x,q)=>x+q.v,0);if(a)plateAdd.set(P.item,a);}   // Collection plate: what fell next to it, added after it grows
+  const plateAdd=new Map(),plates=[];for(const P of left)if(isT(P.item,'plate')){const fl=fell.filter(q=>!q.gfall&&spotNear(P,q)),a=fl.reduce((x,q)=>x+q.v,0);if(a){plateAdd.set(P.item,a);plates.push({item:P.item,from:fl.map(q=>({x:q.x,y:q.y,v:q.v})),n:a});}}   /* plates: where the Collection plate's pins fell, for its effect (pin effects, 17 December) */   // Collection plate: what fell next to it, added after it grows
   ctx.xg=xg;
   // a miss: only a game's first ball that knocks nothing down grows the board (a standing Channel: the second too; third, fourth at levels)
   // 11 December (Josh, game 8: "pins just stopped growing" — the first-miss rule read as a glitch): every miss grows the board again; ?miss=first brings back the 10 December rule.
@@ -1911,7 +1914,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     kept.push(mkPin(p.c,k,noGrow||isT(p.item,'anchor')&&amode()==='slow'&&(w+1)%2?p.v:gv(p,k,gear,ctx,lx),p.item,false,ex));}
   if(BOSS&&BOSS.tent){const T=BOSS.tent;T.k++;if(T.k>LK())T.k=0;BOSS.posts=[{x:colX(T.c),y:rowY(T.k),r:13}].concat(BOSS.sign?[BOSS.sign]:[]);}   // the wet floor sign stays where it stands
   let fused=false;{const fz=broke.filter(p=>isT(p.item,'fuse'));if(fz.length&&hit){fused=true;const x=1+Math.max(...fz.map(p=>lvOf(p.item,'fuse')));for(const p of kept){const c=famCap(p,ptOf(p),ctx);if(p.v<c&&!(G2&&G2.has(p.item)))p.v=Math.min(c,p.v*x);}}}G2=null;   // Fuse: crossing the line after a hit, it doubles (triples, quadruples) every standing pin, up to its limit
-  let fed=0;{const D=kept.filter(p=>isT(p.item,'dwood'));if(D.length&&broke.length){const d=D.reduce((a,p)=>p.v>a.v?p:a),nv=Math.min(128,d.v+broke.reduce((x,p)=>x+p.v,0)*lvOf(d.item,'dwood'));if(nv>d.v){fed=nv-d.v;d.v=nv;}}}   // Deadwood: standing, it takes the value of each pin that crosses (twice, three times at levels), up to 128; one counts
+  let fed=0,fedTo=null;{const D=kept.filter(p=>isT(p.item,'dwood'));if(D.length&&broke.length){const d=D.reduce((a,p)=>p.v>a.v?p:a),nv=Math.min(128,d.v+broke.reduce((x,p)=>x+p.v,0)*lvOf(d.item,'dwood'));if(nv>d.v){fed=nv-d.v;d.v=nv;fedTo=d;}}}   // Deadwood: standing, it takes the value of each pin that crosses (twice, three times at levels), up to 128; one counts
   for(const P of kept){const a=plateAdd.get(P.item);if(a){const cap=[0,64,96,128][lvOf(P.item,'plate')];if(P.v<cap)P.v=Math.min(cap,P.v+a);}}
   let picked=null;if(BOSS&&BOSS.pick&&kept.length){const top=kept.reduce((a,p)=>p.v>a.v||p.v===a.v&&p.k>a.k?p:a);if(top.v>1){const to=Math.max(1,top.v>>1);picked={item:top.item,v:top.v,to,c:top.c,k:top.k};top.v=to;}}   // Pickpocket: the dearest standing pin halves (the frontmost of a tie)
   let shuffled=false;if(BOSS&&BOSS.shuffle&&kept.length>1){const sp=kept.map(p=>[p.c,p.k,p.y-rowY(p.k)]);for(let i=sp.length-1;i>0;i--){const j=Math.floor((rnd||rng)()*(i+1));[sp[i],sp[j]]=[sp[j],sp[i]];}
@@ -1954,7 +1957,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     if(ptOf(p).freeBreak||isT(p.item,'fuse')||pc(p,'rent')||TUNE.shieldFree&&pc(p,'shield'))return 0;
     return Math.ceil(p.v*(gear.overtime?2:1)*(BOSS&&BOSS.steep||1)/(cond()==='soft'?2:1)/(BOSS&&BOSS.halfCross?2:1));});let netUsed=false,tollUsed=0;
   if(kept.some(p=>isT(p.item,'foul')))costs.forEach((c,i)=>{if(c>0)costs[i]=c*3;});   // Foul line: standing, a crossing costs three times
-  if(BK.length&&broke.length&&!(BOSS&&BOSS.steep))costs.forEach((c,i)=>{if(c>0)costs[i]=0;});   // Breakaway: standing, crossings cost nothing (Steep toll still charges)
+  if(BK.length&&broke.length&&!(BOSS&&BOSS.steep))costs.forEach((c,i)=>{if(c>0){costs[i]=0;broke[i].chute=1;}});   // Breakaway: standing, crossings cost nothing (Steep toll still charges)
   for(const p of broke)p.caught=0;
   {let tl=ctx.toll===true?Infinity:(ctx.toll|0);while(tl>0){const i=costs.indexOf(Math.max(0,...costs));if(i<0||!(costs[i]>0))break;costs[i]=0;broke[i].caught=1;tl--;tollUsed++;}}   // caught: the mitt shows at the line (16 December)   // Deep net: three a game, the dearest first
   if(gear.net&&!ctx.netUsed&&broke.length){const i=costs.indexOf(Math.max(...costs));if(costs[i]>0){costs[i]=0;netUsed=true;broke[i].caught='net';}}
@@ -1964,7 +1967,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     for(const d of DK){let n=Math.min(room,1+lvOf(d.item,'duckpin'));const cand=[];for(let k=0;k<=LK();k++)for(let c=-3;c<=3;c++){const dd=RD(colX(c)-colX(d.c),rowY(k)-rowY(d.k));if(dd>0&&dd<=130)cand.push({c,k,dd:dd+((rnd||rng)()*6)});}
       cand.sort((a,b)=>a.dd-b.dd);for(const sp of cand){if(n<=0)break;const x=colX(sp.c),y=rowY(sp.k);
       if(!blockers(kept.concat(fresh)).every(b=>RD(b.x-x,b.y-y)>=40))continue;const q=mkPin(sp.c,sp.k,1,{t:'plain',duck:1,lv:1,pw:[]});q.duck=1;kept.push(q);n--;room--;}}}}
-  return{pins:kept.concat(fresh),kept,fresh,broke,swept,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
+  return{pins:kept.concat(fresh),kept,fresh,broke,swept,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,fedTo,plates,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0};}
 // what one ball is worth (Grown pins: no Mult): the worth of the pins it knocks down, plus what pins add. One of each pin counts on a ball (bestOf)
 const MISSFIRST=(()=>{try{return new URLSearchParams(location.search).get('miss')==='first';}catch(e){return false;}})();
 // Misses (Josh's pick, 12 December: "Again this is a try it"): a ball that knocks nothing down advances the board two rows (it still grows once). ?miss=grow keeps
@@ -1990,8 +1993,8 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
     {const by=new Map();for(const p of fell)if(p.blast)by.set(p.blast,(by.get(p.blast)||[]).concat(p));let B=null,bv=0;for(const L of by.values()){const v=L.reduce((x,p)=>x+p.v,0);if(v>bv){bv=v;B=L;}}
       if(B){const a=Math.floor(bv*(BQOLD||(B[0].bx||1)>1?TUNE.bombX:0));if(a){pts+=a;notes.push('Bomb +'+a);paid.push({k:'bomb2',pins:B,n:a});}}}   // Bomb: the pins its blast fells count 1½ times; one Bomb's blast counts
     if(fell.length===1&&isT(fell[0].item,'king')&&!fell[0].gfall){const v=Math.min([0,60,120,200][lvOf(fell[0].item,'king')],left.reduce((a,p)=>a+p.v,0));if(v){pts+=v;notes.push('Kingpin +'+v);paid.push({k:'king',p:fell[0],n:v,pins:left.slice()});}}
-    {const b=bestOf(left.filter(p=>isT(p.item,'spare')).map(q=>{const L=fell.filter(p=>p.v===2||p.v===4);return{src:q,pins:L,n:L.reduce((a,p)=>a+p.v,0)*[0,3,4,5][lvOf(q.item,'spare')]};}));if(b&&b.n){pts+=b.n;notes.push('Spare change +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins});}}   // Spare change: standing, fallen 2s and 4s score 4 times (5, 6); one counts
-    if(left.length===1&&isT(left[0].item,'wreath')){const a=fell.reduce((x,p)=>x+p.v,0)*lvOf(left[0].item,'wreath');if(a){pts+=a;notes.push('Wreath +'+a);paid.push({k:'crowd',p:left[0],n:a,pins:fell.slice()});}}   // Wreath: the only pin left standing, every pin that fell scores twice (3, 4 times)
+    {const b=bestOf(left.filter(p=>isT(p.item,'spare')).map(q=>{const L=fell.filter(p=>p.v===2||p.v===4);return{src:q,pins:L,n:L.reduce((a,p)=>a+p.v,0)*[0,3,4,5][lvOf(q.item,'spare')]};}));if(b&&b.n){pts+=b.n;notes.push('Spare change +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins,fx:'spare'});}}   // Spare change: standing, fallen 2s and 4s score 4 times (5, 6); one counts
+    if(left.length===1&&isT(left[0].item,'wreath')){const a=fell.reduce((x,p)=>x+p.v,0)*lvOf(left[0].item,'wreath');if(a){pts+=a;notes.push('Wreath +'+a);paid.push({k:'crowd',p:left[0],n:a,pins:fell.slice(),fx:'wreath'});}}   // Wreath: the only pin left standing, every pin that fell scores twice (3, 4 times)
     if(gear.headline){const b=bestOf(fell.filter(p=>!p.gfall).map(p=>({src:p,n:p.v})));if(b&&b.n){pts+=b.n;notes.push('Headliner +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[]});}}}   // Headliner (gear, 11 December, evening): the best pin a ball knocks down counts twice   // Kingpin: knocked down alone, standing pins add their value, up to +60 (120, 200)
   if(strike){
     {const b=bestOf(fell.filter(p=>isT(p.item,'crown')&&p.v>=16).map(p=>({src:p,n:p.v*(1+lvOf(p.item,'crown'))})));if(b){pts+=b.n;notes.push('Crown +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[]});}}   // Crown: on a strike, worth 16 or more, it scores 3 times its value (4, 5); one counts
@@ -3792,7 +3795,11 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   for(const p of st.fresh){p.y0=p.y-24;p.fresh=true;p.alpha=0;p.y=p.y0;}   // Josh, 11 December (a clip): the new rack drew at full strength for one frame before its fade-in began
   for(const p of st.kept)if(p.y0!==undefined)p.y=p.y0;   // and kept pins sat on their new spot for that frame
   st.broke.forEach((p,i)=>{p.y0=p.y;p.y1=CROSSFX?Math.max(p.y+ADV.STEP,LINEY()+18):p.y+ADV.STEP;p.broke=true;const c0=st.costs?st.costs[i]:0;if(c0>0)g.pops.push({x:p.x,y:p.y1,v:c0,neg:true,t:-.15});
-    if(CROSSFX){if(p.caught)fxAdd('mitt',{x:p.x,y:LINEY(),t:-.22,dur:1.1,g:p.caught==='net'?'net':'deepnet'});else fxAdd('shatter',{x:p.x,y:p.y1,t:-.3,dur:.75,cols:shatterCols(p)});fxAdd('lineflash',{x:p.x,y:LINEY(),t:-.2,dur:.35});}});   // 16 December, 20:42 (Josh: pins crossing the line "basically just disappear"): each slides clearly past the line, which flashes where it crosses, then breaks into pieces; a pin the mitt (or net) caught goes into the mitt at the line
+    const run1=PINFX&&isT(p.item,'runaway')&&c0<0;
+    if(CROSSFX){if(p.caught)fxAdd('mitt',{x:p.x,y:LINEY(),t:-.22,dur:1.1,g:p.caught==='net'?'net':'deepnet'});else if(PINFX&&p.chute)fxAdd('chute',{x:p.x,y:LINEY(),pin:{kind:p.kind,item:p.item},t:-.28,dur:1.3});else if(run1)fxAdd('dash',{x:p.x,y:LINEY(),n:-c0,t:-.2,dur:.9,col:'#6ee08a'});else fxAdd('shatter',{x:p.x,y:p.y1,t:-.3,dur:.75,cols:shatterCols(p)});fxAdd('lineflash',{x:p.x,y:LINEY(),t:-.2,dur:.35,col:PINFX&&(p.chute||run1)?(run1?'#6ee08a':'#f6ead0'):null});
+      if(PINFX&&isT(p.item,'fuse')&&st.fused)fxAdd('fuse',{x:p.x,y:LINEY(),pins:st.kept.slice(),t:-.2,dur:1});
+      if(PINFX&&st.fedTo&&!p.caught)fxAdd('piggy',{from:{x:p.x,y:LINEY()},p:st.fedTo,v:p.v,t:-.15-i*.08,dur:.6,tint:1,col:'#ffb0c4'});}});
+  if(PINFX&&st.plates)for(const P of st.plates){const q=st.kept.find(k=>k.item===P.item);if(q)P.from.forEach((f,i)=>fxAdd('plate',{from:f,p:q,v:f.v,t:-.05-i*.08,dur:.6,tint:1,col:'#ffd866'}));}   // Collection plate: each number it took flies into it   // 16 December, 20:42 (Josh: pins crossing the line "basically just disappear"): each slides clearly past the line, which flashes where it crosses, then breaks into pieces; a pin the mitt (or net) caught goes into the mitt at the line
   st.swept.forEach(p=>{p.y0=p.y;p.swept=true;p.broke=true;});st.broke.push(...st.swept);
   g.step={t:0,pins:st.pins,broke:st.broke,sweep:st.swept.length>0,barY:LINEY()+10,post0};g.pins=st.pins.concat(st.broke);g.breaks+=st.broke.length;
   g.frame+=burn?2:1;g.mode='step';board();setBtn();
@@ -7480,11 +7487,16 @@ function fxScore(r,now){const paid=r.paid||[];if(!paid.length)return;const at=p=
     else if(q.k==='tap')L.push({k:'tap',pin:q.p,p:at(q.p),s:mx,mult:1,dur:.45});
     else if(q.k==='xpin')for(const p of q.pins){L.push({k:'tap',pin:p,p:at(p),s:L.some(e=>e.mult&&e.s)?'':mx,mult:1,dur:.45,col:FXC[q.key]||FXC.tap});if(q.key==='peg')for(const b of p.bump||[])marks.push({k:'tick',p:at(b),dur:.35,col:FXC.peg});}
     else if(q.k==='king'){L.push({k:'king',pin:q.p,x:colX(q.p.c),y:pinY(q.p),s:'+'+q.n,n:q.n,dur:.5});for(const p of q.pins)marks.push({k:'blink',p:at(p),tint:1,dur:.5});}
-    else if(q.k==='crowd'){L.push({k:'crowd',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45});for(const p of q.pins)marks.push({k:'tick',p:at(p),dur:.35});}
+    else if(q.k==='crowd'){L.push({k:'crowd',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:q.fx==='spare'?.9:q.fx==='wreath'?.9:.45,t:PINFX&&q.fx?-.35:0});
+      if(PINFX&&q.fx==='spare')q.pins.forEach((p,i)=>marks.push({k:'coins',from:{x:p.x,y:p.y},p:at(q.p),t:-.02-i*.07,dur:.5,tint:1,col:'#ffd866'}));   // Spare change: coins hop from each 2 and 4 into it
+      else if(PINFX&&q.fx==='wreath')marks.push({k:'wreath',p:at(q.p),dur:.9});   // Wreath: a ring of leaves round the last pin standing
+      else for(const p of q.pins)marks.push({k:'tick',p:at(p),dur:.35});}
     else if(q.k==='rent')L.push({k:'rent',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45});
     else if(q.k==='savings')L.push({k:'fare',pin:q.p,p:at(q.p),n:q.n,dur:.45,col:FXC.savings});
     else if(q.k==='shieldpay')L.push({k:'crowd',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45,col:FXC.shield});
     else if(q.k==='bomb2')for(const p of q.pins)marks.push({k:'blink',p:at(p),tint:1,dur:.45,col:FXC.bomb});
+    else if(PINFX&&q.k==='ringer'&&q.src){q.pins.forEach((p,i)=>marks.push({k:'gift',from:{x:q.src.x,y:q.src.y},p:at(p),v:p.v,t:-.05-i*.09,dur:.55,tint:1,col:'#ff7aa0'}));}   // Charity: a heart from it to each standing pin it pays
+    else if(PINFX&&q.k==='echo'&&q.src){marks.push({k:'echo',x:q.src.x,y:q.src.y,R:REACHU(lvOf(q.src.item,'echo')),dur:.8,col:'#c8b8ff'});for(const p of q.pins)marks.push({k:'echopop',x:p.x,y:p.y,v:p.v,dur:.8,col:'#c8b8ff'});}   // Echo: two ripples, and each pin's number twice
     else if(q.k==='ringer'||q.k==='echo'||q.k==='gutter')for(const p of q.pins)marks.push({k:q.k==='echo'?'blink':'tick',p:at(p),tint:1,dur:.45});}   // Pin families lab: the pins Ringer and Echo scored a second time
   // one effect per pin: a multiplier wins over points; two kinds of points on one pin show as their sum in the larger one's colour
   {const one=new Map();for(const e of L){const o=one.get(e.pin);if(!o){one.set(e.pin,e);continue;}if(o.mult)continue;if(e.mult){one.set(e.pin,e);continue;}
@@ -7554,10 +7566,35 @@ function fxOver(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),
     else if(k==='shatter'){const cols=f.cols&&f.cols.length?f.cols:['#f4ead8','#b0906c'],H=A.hy+4;   // the crossed pin in pieces: chunks of its colours fly out and fall
       for(let i=0;i<14;i++){const hs=n=>{const v=Math.sin((i+1)*n)*43758.5453;return v-Math.floor(v);},r1=hs(12.9898),r2=hs(78.233),r3=hs(39.425),r4=hs(91.17),ox=(r4-.5)*(lane?10:7),oy=-r2*H,vx=(r1-.5)*70,vy=-18-r3*36,tt=f.t,x=X+ox+vx*tt,y=Y+oy+vy*tt+110*tt*tt,sz=(lane?3:2)-(tt>.3?1:0)-(tt>.5?1:0);
         if(sz<1||y>Y+8)continue;px(c,Math.round(x)-1,Math.round(y)-1,sz+1,sz+1,FXE);px(c,Math.round(x),Math.round(y),sz,sz,cols[i%cols.length]);}}
-    else if(k==='lineflash'){const w=lane?18:12,a=u<.5?1:0;if(a){px(c,X-Math.floor(w/2),Y-1,w,3,FXE);px(c,X-Math.floor(w/2)+1,Y,w-2,1,u<.25?'#ffffff':'#ff4a32');}}
+    else if(k==='lineflash'){const w=lane?18:12,a=u<.5?1:0;if(a){px(c,X-Math.floor(w/2),Y-1,w,3,FXE);px(c,X-Math.floor(w/2)+1,Y,w-2,1,u<.25?'#ffffff':f.col||'#ff4a32');}}
     else if(k==='mitt'){const N=lane?18:13,im=mittArt(f.g||'deepnet'),pop=u<.15?ease(u/.15):1,sz=Math.max(4,Math.round(N*(.6+.4*pop)));if(im.complete&&im.naturalWidth){c.imageSmoothingEnabled=false;c.drawImage(im,X-Math.floor(sz/2),Y-sz+3,sz,sz);}}
-    else if(k==='quick'){const y=ty-5-Math.round(2*u);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx-1,y+dy-1,3,3,FXE);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx,y+dy,1,1,f.col);}}
+    else if(k==='quick'){const y=ty-5-Math.round(2*u);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx-1,y+dy-1,3,3,FXE);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx,y+dy,1,1,f.col);}
+    else if(PFXDRAW[k])PFXDRAW[k](o,cm,f,u,A);}
   c.globalAlpha=1;}
+// ---------- pin effects, batch 1 (17 December): each draws in lane pixels; u runs 0..1 over the effect ----------
+const HEART=['.r.r.','rrrrr','rrrrr','.rrr.','..r..'];let fxHeartCv=null;const fxHeart=()=>fxHeartCv||(fxHeartCv=sprite(HEART,{r:'#ff7aa0'}));
+function fxArc(cm,from,to,u,h,lane){const a=cm.proj(from.x,from.y),b=cm.proj(to.x,to.y),ya=a.Y-(lane?14:9),yb=b.Y-(lane?20:14);return{X:Math.round(a.X+(b.X-a.X)*u),Y:Math.round(ya+(yb-ya)*u-Math.sin(Math.PI*u)*h)};}
+function fxSprite(im,X,Y,w,h){c.imageSmoothingEnabled=false;px(c,X-1,Y-1,w+2,h+2,FXE);c.drawImage(im,X,Y,w,h);}
+const PFXDRAW={
+  gift(o,cm,f,u,A){if(u<.8){const q=fxArc(cm,f.from,f.p,ease(u/.8),12,A.lane);c.imageSmoothingEnabled=false;c.drawImage(fxHeart(),q.X-2,q.Y-2);}
+    else tipTxt('+'+f.v,A.X,A.ty-6-Math.round(4*(u-.8)/.2),f.col,FXE);},
+  coins(o,cm,f,u,A){for(let j=0;j<2;j++){const v=clamp((u-j*.18)/.82,0,1);if(v<=0||v>=1)continue;const q=fxArc(cm,f.from,f.p,ease(v),16,A.lane);fxSprite(fxCoin(),q.X-2,q.Y-2,5,5);}},
+  echo(o,cm,f,u,A){for(const d of [0,.28]){const v=clamp((u-d)/.5,0,1);if(v<=0||v>=1)continue;c.globalAlpha=fxA(f)*(1-v*.7);fxFloor(cm,f.x,f.y,f.R*ease(v)+2,f.col,1);}c.globalAlpha=fxA(f);},
+  echopop(o,cm,f,u,A){const a=cm.proj(f.x,f.y);for(const [d,al,dx] of [[.15,1,0],[.45,.5,3]]){const v=(u-d)/.35;if(v<0||v>1)continue;c.globalAlpha=al*(v>.75?(1-v)/.25:1);tipTxt('+'+f.v,Math.round(a.X)+dx,Math.round(a.Y)-12-Math.round(8*v),f.col,FXE);}c.globalAlpha=1;},
+  chute(o,cm,f,u,A){const yb=rowY(0)-6,y=f.y+(yb-f.y)*ease(u),sway=Math.round(Math.sin(u*9)*3*(1-u*.5)),q=cm.proj(f.x,y),X=Math.round(q.X)+sway,Y=Math.round(q.Y)-2,K=pinKey(o,f.pin.kind,f.pin.item);
+    c.globalAlpha=fxA(f)*(u>.8?(1-u)/.2:1);const top=Y-(A.lane?17:12),open=ease(Math.min(1,u/.18)),w=Math.max(3,Math.round(15*open))|1,cy=top-9;
+    if(o.pins[K]||o.pins.p5){c.save();c.translate(X,Y);c.rotate(Math.sin(u*9)*.12);c.drawImage(o.pins[o.pins[K]?K:'p5'],-4,-(A.lane?17:12));c.restore();}
+    plotLine(c,X-Math.floor(w/2),cy+3,X-2,top+1,'#3a2a20');plotLine(c,X+Math.floor(w/2),cy+3,X+2,top+1,'#3a2a20');
+    const rows=[w-4,w-2,w,w];px(c,X-Math.floor(w/2)-1,cy-1,w+2,6,FXE);rows.forEach((rw,r)=>{for(let i=0;i<rw;i++){const xx=X-Math.floor(rw/2)+i;px(c,xx,cy+r,1,1,(Math.floor((xx-X+20)/3)%2)?'#d8423a':'#f6ead0');}});},
+  dash(o,cm,f,u,A){const q=cm.proj(f.x,f.y),X=Math.round(q.X),Y=Math.round(q.Y);for(const dx of [-3,0,3]){const L=Math.round(14*(1-u)),y0=Y-L-Math.round(10*u*u);plotLine(c,X+dx,y0,X+dx,y0+L,f.col);}
+    tipTxt('+'+f.n,X,Y-18-Math.round(10*ease(u)),f.col,'#0e3a1a',2);},
+  fuse(o,cm,f,u,A){const ks=(f.pins||[]).filter(p=>!p.broke);if(!ks.length)return;const cx=ks.reduce((a,p)=>a+p.x,0)/ks.length,cy0=ks.reduce((a,p)=>a+p.y,0)/ks.length;
+    if(u<.45){const v=u/.45,q=cm.proj(f.x+(cx-f.x)*v,f.y+(cy0-f.y)*v),X=Math.round(q.X)+(Math.floor(u*40)%2?1:-1),Y=Math.round(q.Y)-4;for(let j=1;j<4;j++){const b=cm.proj(f.x+(cx-f.x)*Math.max(0,v-j*.05),f.y+(cy0-f.y)*Math.max(0,v-j*.05));px(c,Math.round(b.X),Math.round(b.Y)-4,1,1,'#ff9a3a');}pxe(X-1,Y-1,2,2,'#fff2b0');}
+    else if(u<.62)for(const p of ks){const a=cm.proj(p.x,p.y),K=pinKey(o,p.kind,p.item),im=o.pins[K]||o.pins.p5;if(im)c.drawImage(fxWhite(im),Math.round(a.X)-4,Math.round(a.Y)-(A.lane?17:12));}},
+  piggy(o,cm,f,u,A){if(u<.85){const q=fxArc(cm,f.from,f.p,ease(u/.85),18,A.lane);fxSprite(fxCoin(),q.X-2,q.Y-2,5,5);}else tipTxt('+'+f.v,A.X,A.ty-6,f.col,FXE);},
+  plate(o,cm,f,u,A){if(u<.85){const q=fxArc(cm,f.from,f.p,ease(u/.85),14,A.lane);tipTxt(String(f.v),q.X,q.Y-2,f.col,FXE);}},
+  wreath(o,cm,f,u,A){const n=10,R=A.lane?9:7,shown=Math.min(n,Math.ceil(u*2.2*n));for(let i=0;i<shown;i++){const a=i/n*6.2832+u*1.2-1.57,x=Math.round(A.X+Math.cos(a)*R),y=Math.round(A.cy-2+Math.sin(a)*R*.7);pxe(x-1,y-1,2,2,i%2?'#2e7a3a':'#5cc46a');}
+    if(shown>=n){px(c,A.X-2,A.cy-2+Math.round(R*.7)+1,2,2,'#e04848');px(c,A.X+1,A.cy-2+Math.round(R*.7)+1,2,2,'#e04848');}}};
 
 const toastEl=$('toast');
 const BOTPAGE=/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true;   // the bots and the screenshot tools: the end of a game shows at once
@@ -9104,6 +9141,31 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
   for (const k in PCACHE) delete PCACHE[k]; for (const k in PICU) delete PICU[k];
   window.PINART_ON = true;
 })();
+
+/* ---------- ?scene=<pin>: labs/pin-fx/ stages one pin's moment on a real rack and resolves a ball, so its effect plays on the lane (17 December). Replay reloads. ---------- */
+(()=>{const SC=new URLSearchParams(location.search).get('scene');if(!SC)return;
+  const S={
+    parachute:{rack:{0:'breakaway'},front:[[-3,8],[-1,16],[1,8]],down:[5]},
+    charity:{rack:{4:'ringer'},vals:{1:8,2:4,3:16,5:8,7:4,8:2},down:[4]},
+    spare:{rack:{0:'spare'},vals:{4:2,5:4,7:2,8:4,9:2},down:[4,5,7,8,9]},
+    echo:{rack:{4:'echo'},vals:{1:8,2:4,3:4,5:16,7:8,8:2},down:[4,1,3,5,7]},
+    runaway:{rack:{6:'runaway'},front:[[-1,16,6]],down:[0]},
+    piggy:{rack:{0:'dwood'},vals:{0:4},front:[[-3,8],[1,4],[3,8]],down:[4]},
+    plate:{rack:{4:'plate'},vals:{4:2,1:8,3:4,5:16,7:4},down:[1,3,5,7]},
+    wreath:{rack:{0:'wreath'},vals:{1:4,2:8,3:2,4:4,5:8,6:2,7:4,8:2,9:4},down:[1,2,3,4,5,6,7,8,9]},
+    fuse:{rack:{6:'fuse'},front:[[-1,8,6]],vals:{0:4,1:8,2:4,3:2,4:8},down:[9]}};
+  const D=S[SC];if(!D)return;
+  addEventListener('load',()=>setTimeout(()=>{try{
+    if(!$('intro').hidden)$('introGo').click();$('shop').hidden=true;run.target=99999;run.gear={};
+    for(const [i,t] of Object.entries(D.rack))run.rack[+i]=newItem(t);
+    startGame();if(!$('intro').hidden)$('introGo').click();BOSS=null;g.toastT=0;g.toast=null;run.target=99999;
+    const at=i=>g.pins.find(q=>q.item===run.rack[i]);
+    for(const [i,v] of Object.entries(D.vals||{})){const q=at(+i);if(q)q.v=v;}
+    let used=new Set();(D.front||[]).forEach(([c,v,i])=>{const q=i!=null?at(i):g.pins.find(q=>!used.has(q)&&!Object.keys(D.rack).map(Number).some(j=>at(j)===q)&&!(D.down||[]).some(j=>at(j)===q));if(!q)return;used.add(q);q.k=LK();q.c=c;q.x=colX(c);q.y=pinY(q);q.v=v;});
+    for(const p of g.pins)p.down=false;for(const i of D.down||[]){const q=at(i);if(q)q.down=true;}
+    const go=()=>{g.sim={ball:{gutter:false},done:true};g.mode='settle';resolve();};setTimeout(go,700);
+    const b=document.createElement('button');b.textContent='Replay';b.style.cssText='position:fixed;left:10px;top:10px;z-index:999;font:700 16px var(--body,sans-serif);padding:8px 14px;border-radius:10px;border:2px solid #f6ead0;background:#3a2414;color:#f6ead0';b.onclick=()=>location.reload();document.body.appendChild(b);const bk=b.cloneNode();bk.textContent='Back';bk.style.left='';bk.style.right='10px';bk.onclick=()=>history.length>1?history.back():location.href='../pin-fx/';document.body.appendChild(bk);
+  }catch(e){console.error(e);}},500));})();
 </script>
 <!--PINART-END-->
 </body>
