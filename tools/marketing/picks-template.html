@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Marketing picks, round 1 · Temperance Lanes</title>
+<title>Marketing picks · Temperance Lanes</title>
 <meta name="robots" content="noindex">
 <style>
 @font-face{font-family:"Fugaz One";src:url(fonts/fugaz-one-latin-400-normal.woff2) format("woff2");font-display:swap}
@@ -21,6 +21,7 @@ h2{font:20px/1.2 "Fugaz One",sans-serif;margin:30px 0 6px;color:var(--hot)}
 .text{margin:6px 0;white-space:pre-line}
 .trade{color:var(--dim);font-size:14px;margin:4px 0}
 .meta{color:var(--dim);font-size:13px;margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border-radius:14px;border:1px solid var(--line);background:#1a0e08;color:var(--dim);font:14px Jost,sans-serif;padding:6px 10px}.chips button.on{background:#5a2a20;color:var(--ink);border-color:var(--no)}.blank{color:var(--dim);font-style:italic}
 .btns{display:flex;gap:8px;margin-top:8px}
 .btns button{flex:1;min-height:42px;border-radius:8px;border:1px solid var(--line);background:#1a0e08;color:var(--ink);font:600 15px Jost,sans-serif}
 .btns button.on[data-v=Yes]{background:var(--yes);border-color:var(--yes)}
@@ -36,14 +37,14 @@ textarea{width:100%;min-height:54px;margin-top:8px;border-radius:8px;border:1px 
 a{color:var(--gold)}
 </style></head><body>
 <h1>Marketing picks</h1>
-<p class="lead">Round 1, 17 December. Mark each take Yes, Maybe or No, add a note where you want, then tap Copy and paste it back to Claude. Your marks stay on this phone.</p>
+<p class="lead"><span id="rnd"></span> Mark each take Yes, Maybe or No, add a note where you want, then tap Copy and paste it back to Claude. Your marks stay on this phone.</p>
 <div id="app"></div>
 <h2>Results log</h2>
 <div id="log"></div>
 <div class="bar"><button id="show">Show log</button><button id="copy">Copy log</button></div>
 <script>
 const DATA=/*DATA*/null;
-const KEY='mkt-picks-r1';
+const KEY=DATA.key||'mkt-picks-r1';document.getElementById('rnd').textContent=(DATA.label||'Round 1, 17 December')+'. ';
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -60,18 +61,18 @@ for(const sec of DATA.sections){
     h+=`<div class="name">${esc(t.name)}</div>`;
     if(t.img)h+=`<img src="${esc(t.img)}" alt="${esc(t.name)} first screen" loading="lazy">`;
     if(t.href)h+=`<a class="open" href="${esc(t.href)}">Open ${esc(t.name)}</a>`;
-    if(t.text)h+=`<div class="text">${esc(t.text)}</div>`;
+    h+=t.text?`<div class="text">${esc(t.text)}</div>`:(sec.dir?'':'<div class="text blank">(nothing here: no line at all)</div>');
     if(t.tradeoff)h+=`<div class="trade">${esc(t.tradeoff)}</div>`;
     if(t.meta)h+=`<div class="meta">${esc(t.meta)}</div>`;
-    h+=btns(k)+'</div>';
+    h+=btns(k);if(DATA.reasons&&!sec.dir)h+='<div class="chips">'+DATA.reasons.map(r=>`<button data-r="${esc(k)}" data-v="${esc(r)}" class="${(S['r:'+k]||[]).includes(r)?'on':''}">${esc(r)}</button>`).join('')+'</div>';h+='</div>';
   }
   h+=note(sec.id);
 }
 app.innerHTML=h;
-app.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;S[k]=S[k]===b.dataset.v?undefined:b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',S[k]===x.dataset.v));render()});
+app.addEventListener('click',e=>{const c=e.target.closest('button[data-r]');if(c){const k='r:'+c.dataset.r;let a=S[k]||[];a=a.includes(c.dataset.v)?a.filter(x=>x!==c.dataset.v):a.concat(c.dataset.v);S[k]=a;save();c.classList.toggle('on',a.includes(c.dataset.v));render();return}const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;S[k]=S[k]===b.dataset.v?undefined:b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',S[k]===x.dataset.v));render()});
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.note!==undefined){S['note:'+t.dataset.note]=t.value;save();render()}});
-function logText(){let L=['Marketing picks, round 1 ('+new Date().toISOString().slice(0,16).replace('T',' ')+')'];
-  for(const sec of DATA.sections){const marks=sec.takes.map(t=>[t.name,S[sec.id+':'+t.name]]).filter(x=>x[1]);const n=S['note:'+sec.id];if(!marks.length&&!n)continue;L.push('',sec.title+':');for(const[m,v]of marks)L.push('  '+v+': '+m);if(n)L.push('  Note: '+n)}
+function logText(){let L=['Marketing picks, '+(DATA.label||'round 1')+' ('+new Date().toISOString().slice(0,16).replace('T',' ')+')'];
+  for(const sec of DATA.sections){const marks=sec.takes.map(t=>{const k=sec.id+':'+t.name;const r=S['r:'+k]||[];return[t.name+(r.length?' ('+r.join(', ')+')':''),S[k]||(r.length?'Reasons':undefined)]}).filter(x=>x[1]);const n=S['note:'+sec.id];if(!marks.length&&!n)continue;L.push('',sec.title+':');for(const[m,v]of marks)L.push('  '+v+': '+m);if(n)L.push('  Note: '+n)}
   return L.join('\n')}
 const logEl=document.getElementById('log');function render(){logEl.textContent=logText()}render();
 document.getElementById('show').onclick=()=>{logEl.style.display=logEl.style.display==='block'?'none':'block';logEl.scrollIntoView({behavior:'smooth'})};
