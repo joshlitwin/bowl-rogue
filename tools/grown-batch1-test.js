@@ -4,8 +4,10 @@ const {open,wait,P}=require('./grown-dec12-test.js');let fails=0;const ok=(n,c,x
 (async()=>{
   const off=open('?guide=off&newpins=0');await wait(300);
   ok('without ?newpins=1 no new pin is offered',off(`(()=>{for(let i=0;i<40;i++){rollPins();if(run.pinOffers.some(o=>PINS[o.t].nb))return false;}return true;})()`));
-  const e=open('?guide=off&newpins=1');await wait(300);e('BOSS=null;run.cond=null');
-  ok('with ?newpins=1 two of the five offers are new pins',e(`(()=>{for(let i=0;i<40;i++){rollPins();if(run.pinOffers.filter(o=>PINS[o.t].nb).length<2)return false;}return true;})()`));
+  const L0=open('?guide=off&newpins=lean');await wait(300);
+  ok('with ?newpins=lean two of the five offers are new pins',L0(`(()=>{for(let i=0;i<40;i++){rollPins();if(run.pinOffers.filter(o=>PINS[o.t].nb).length<2)return false;}return true;})()`));
+  const e=open('?guide=off');await wait(300);e('BOSS=null;run.cond=null');
+  ok('the new pins are in the game by default',e(`Object.keys(PINS).filter(k=>PINS[k].nb).every(k=>pinSold(k))`));
   ok('every new pin reads at all three levels',e(`Object.keys(PINS).filter(k=>PINS[k].nb).every(k=>[1,2,3].every(l=>typeof PINS[k].text(l)==='string'&&!/undefined|NaN/.test(PINS[k].text(l))))`));
   ok('Spare change: fallen 2s and 4s score 4 times',e(`(()=>{const F=[${P(0,1,2)},${P(1,1,4)},${P(2,0,8)}];F.forEach(p=>p.down=true);const r=scoreAdv(F,[${P(-3,0,1,'spare')}],{},{ball:3,max:10});return r.score===14+18&&r.notes.includes('Spare change +18');})()`),e(`JSON.stringify(scoreAdv([${P(0,1,2)},${P(1,1,4)}].map(p=>(p.down=true,p)),[${P(-3,0,1,'spare')}],{},{ball:3,max:10}))`));
   ok('Wreath: the only pin left standing, the fallen pins score twice',e(`(()=>{const F=[${P(0,1,8)},${P(1,1,4)}];F.forEach(p=>p.down=true);const a=scoreAdv(F,[${P(-3,0,1,'wreath')}],{},{ball:3,max:10}),b=scoreAdv(F,[${P(-3,0,1,'wreath')},${P(3,0,1)}],{},{ball:3,max:10});return a.score===24&&b.score===12;})()`));
