@@ -3413,7 +3413,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   if(cleared&&!strike)run.rack.forEach(it=>{if(isT(it,'sweep')){m+=it.lv;notes.push('Sweeper +'+it.lv);}});
   if(strike)run.rack.forEach(it=>{if(isT(it,'crown')){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
-function newRun(n){const L=setRunLen(PINSQ||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,n:runNo,diff:diffNow()>1?diffNow():undefined,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
 function tgtOf(i){const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*(1+D.step*Math.floor(i/3))/5)*5:b;}
 function startGame(){run.target=tgtOf(run.game);if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
@@ -4233,7 +4233,7 @@ function pieceInfo(key){const [kind,k]=key.split(':'),tag=['Pin','Power','Ball',
 // what this run's pips came from
 function pipInfo(pr){const NM={met:'Boss met',beat:'Boss beaten',lv:'New level',win:'Run won',pts:'Points',pins:'Pins down',strikes:'Strikes',cash:'Cash'},g=Object.keys(pr.got);
   return `<div><h3>Next piece<small>${pr.have} of ${pr.need}</small></h3><p>${g.length?g.map(k=>`${NM[k]} <b>+${pr.got[k]}</b>`).join(' · '):'These fill as you beat bosses, reach levels and pile up points, pins, strikes and cash.'}</p></div>`;}
-$('again').addEventListener('click',newRun);
+$('again').addEventListener('click',()=>{if(lenPickOn())askRun(false);else newRun();});
 // League champions: shown once when the last game of a run is won, before the Build recap. The cup is the shop shelf's TROPHY drawn big;
 // one crest per boss of the run stamps in under it; then the run's three figures (records lit when new). Your rack opens the Build recap.
 const CUP=['..LLLLL..','H.GLGGD.H','H.GLGGD.H','.HGGGGDH.','..DGGGD..','...DGD...','....G....','....D....','..BBBBB..','..BBBBB..'];   // the shop shelf's TROPHY (that one lives in the shop's scope)
@@ -4252,7 +4252,7 @@ function showChamp(){if(typeof g!=='undefined'&&g){g.toast=null;g.toastT=0;}toas
   $('champRec').setAttribute('role','img');$('champRec').setAttribute('aria-label',`All ${N} games won. Run total ${t.pts||0}. Top frame ${t.best||0}.`);
   egPlay(box,false);}
 $('champRack').addEventListener('click',()=>{egStop();$('champ').hidden=true;showOver();});
-$('champAgain').addEventListener('click',()=>{egStop();$('champ').hidden=true;newRun();});
+$('champAgain').addEventListener('click',()=>{egStop();$('champ').hidden=true;if(lenPickOn())askRun(false);else newRun();});
 $('champ').firstElementChild.addEventListener('click',e=>{if(!e.target.closest('button'))egSkip(e.currentTarget);});
 
 
@@ -7582,7 +7582,8 @@ const sheetUp=()=>['win','shop','rackSheet','menuSheet','log','intro','over'].so
 // o.slow slows the advance animation, o.aim ends it when the board is back to aiming, o.dur ends it on its own (0: never; the throw ends it).
 function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
   TIP=Object.assign({k,t:0,dur:2},o);tipKey=ballKey();tipMark(k);if(TIP.start)TIP.start();tipLine(TIP.line);return true;}
-function tipLine(s){const el=$('tipLine');el.textContent=s||'';el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w)el.style.maxWidth=Math.round(w-8)+'px';}   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
+function tipLine(s){const el=$('tipLine');el.textContent=s||'';el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
+    if(zr&&zr.width&&zr.top<cr.top+60){const L=cr.left-sr.left+4,R=zr.left-sr.left-6;el.style.left=Math.round(L+(R-L)/2)+'px';el.style.maxWidth=Math.round(R-L)+'px';}else{el.style.left='';el.style.maxWidth=Math.round(w-8)+'px';}}}   /* 16 December, 23:37 (Josh: the magnifier covered the tip's end): clear of the Look closer button on both sides, so a long line wraps */   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
 function tipEnd(){if(!TIP)return;const T=TIP;TIP=null;tipLine('');if(T.end)T.end();}
 function tipTick(dt){if(!TIP)return;if(g.mode==='roll'||g.mode==='settle'){tipEnd();return;}if(sheetUp())return;TIP.t+=dt;if(TIP.tick)TIP.tick(TIP.t);if(TIP.dur&&TIP.t>=TIP.dur)tipEnd();}
 // (a touch no longer ends a lane tip: the line stays until the throw, 5 December tour pass. It sits over the back wall and takes no taps)
@@ -7766,7 +7767,7 @@ const pipsOf=P=>Object.values(pipSrc(P)).reduce((a,b)=>a+b,0);
 function progMark(kind,k){if(run&&(run.kit||run.lvl||run.staged||run.fam&&PINSQ)||PROG[kind][k])return;PROG[kind][k]=1;progSave();}
 function runTot(){return run.tot||(run.tot={pts:0,pins:0,strikes:0,cash:0,best:0,balls:0});}
 // the end of a run (lost, won, or dropped with New run): its totals and records go in, and any pieces they pay for open
-function progCommit(r,won){if(!r||r.done)return null;if(r.kit||r.lvl||r.staged||r.fam&&PINSQ){r.done=true;return null;}r.done=true;const t=r.tot||{},P=PROG,src0=r.p0||pipSrc(P);if(won)P.diffWon=Math.max(P.diffWon||0,r.diff||1);
+function progCommit(r,won){if(!r||r.done)return null;if(won&&!r.kit&&!r.lvl&&!r.staged&&!(typeof TUT!=='undefined'&&TUT)){PROG.diffWon=Math.max(PROG.diffWon||0,r.diff||1);progSave();}   // a won run marks its difficulty, records or notif(r.kit||r.lvl||r.staged||r.fam&&PINSQ){r.done=true;return null;}r.done=true;const t=r.tot||{},P=PROG,src0=r.p0||pipSrc(P);if(won)P.diffWon=Math.max(P.diffWon||0,r.diff||1);
   for(const k of ['pts','pins','strikes','cash'])P.tot[k]+=Math.max(0,t[k]||0);P.runs++;if(won)P.wins++;
   const len=r.len||4,R=recOf(P,len),reached=won?TARGETS.length:r.game+1,nb={game:reached>R.game,ball:(t.best||0)>R.ball,run:(t.pts||0)>R.run};   // records never go below 0; each run length keeps its own
   const was=Object.assign({},R),nr={game:Math.max(R.game,reached),ball:Math.max(R.ball,t.best||0),run:Math.max(R.run,t.pts||0)};if(len>4)P.recs[len]=nr;else P.rec=nr;
@@ -8261,7 +8262,7 @@ guideLoad();
 function memoBack(){if(MEMO.has('back')&&run.rack.some(it=>!isT(it,'plain')))setTimeout(()=>{if(g.mode==='aim'&&!document.querySelector('.sheet:not([hidden])'))openBuild();},350);}
 // the run length (3 December): the main game asks at the start of every run; the lab, the walkthrough, a build attempt, ?len= and the bots don't
 const LEN_KEY='advten-len2';   // 6 December (Josh): six bosses is the default run; a new key so a 4 remembered from before doesn't hold it at four
-function lenPickOn(){return !PINSQ&&!TUT&&!KIT&&!BOTPAGE&&!TQ.get('len');}
+function lenPickOn(){return !TUT&&!KIT&&!BOTPAGE&&!TQ.get('len');}   // 16 December, 23:36 (Josh: "New run is not asking me about difficulty"): this page is a Pin families run (PINSQ), which skipped the sheet; it asks now
 function lenLast(){let d=6;try{d=+LSX.getItem(LEN_KEY)||6;}catch(e){}return TGTS[d]?d:6;}
 function diffPick(){const d=diffNow(),L=lenLast();$('diffOpts').innerHTML=DIFFS.map(D=>`<button type="button" role="radio" aria-checked="${D.k===d}" data-d="${D.k}" class="${D.k===d?'on':''}${PROG.diffWon&&PROG.diffWon>=D.k?' won':''}">${D.name}</button>`).join('');
   const D=DIFFS[d-1];$('diffLine').textContent=D.step?`Targets up to ×${diffTop(d,L)} by the last level.`:'Today’s targets.';}
