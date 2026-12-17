@@ -28,6 +28,8 @@ const S={
   'card-plate':{qs:'?newpins=1',js:RACK+`run.pinOffers=[['plate',8],['duckpin',5],['split',5],['holdover',5],['spare',4]].map(([t,c])=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:c,bought:false}));composeOffers();$('shop').hidden=true;showShop();`,press:['pin',0],tap:1},
   'drag-pair':{js:SHOP,drag:['pin',0,'rack',2]},
   // 16 December, 20:14: a held pin snaps onto the pin whose middle is nearest the finger (here the finger ends between two pins); the Place card's × clear of its button
+  // 16 December, 20:46: the Mop bucket boss with its wet floor sign
+  'boss-mop':{js:RACK+`$('shop').hidden=true;run.bosses[0]='tentacle';run.game=2;startGame();if(!$('intro').hidden)$('introGo').click();g.toastT=0;g.toast=null;`,wait:1200},
   'drag-snap':{js:SHOP,drag:['pin',1,'rack',6],off:[18,-30]},
   'tap-place':{js:SHOP,taps:[['pin',1],['rack',6]]},
   'shop-prize':{js:RACK+`run.prize={t:'lantern',lv:2};$('shop').hidden=true;showShop();prizeOn();composeOffers();showShop();`},   // 11 December: a won claw pin on its platform

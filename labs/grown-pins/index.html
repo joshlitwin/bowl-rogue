@@ -1610,6 +1610,7 @@ const LABLEAN=false;
 // and then two of each shop's five pins are new ones, so they show up while they are tried.
 const BQOLD=(()=>{try{const v=new URLSearchParams(location.search).get('bombquick');if(v==='before'||v==='now')LSX.setItem('advten-bombquick',v);return(v||LSX.getItem('advten-bombquick'))==='before';}catch(e){return false;}})();   // 16 December, 19:06 (Josh: "I'm fine with the changes to bomb and quick worth at level 1 - higher levels can go higher"): a level-1 Bomb's blast counts the pins at their value, a level-1 Quick growth stays at 32; ?bombquick=before for the old
 const GUT2=(()=>{try{const v=new URLSearchParams(location.search).get('gutter2');if(v==='on'||v==='off')LSX.setItem('advten-gutter2',v);return(v||LSX.getItem('advten-gutter2'))!=='off';}catch(e){return true;}})();   // 16 December, 20:40 (Josh: a gutter ball costs two frames, "no matter what score is", like a hazard in golf): the gutter's own frame and the next one, which is crossed out; the board advances once. ?gutter2=off for one frame
+const WETSIGN=(()=>{try{const v=new URLSearchParams(location.search).get('wetsign');if(v==='on'||v==='off')LSX.setItem('advten-wetsign',v);return(v||LSX.getItem('advten-wetsign'))!=='off';}catch(e){return true;}})();   // 16 December, 20:46 (Josh: "have both the bucket and the wet floor sign so that it's more challenging"): the Mop bucket boss also stands a wet floor sign in the rack for the game; ?wetsign=off for the bucket alone
 const NEWPINS=(()=>{try{const v=new URLSearchParams(location.search).get('newpins');if(v==='1'||v==='0')LSX.setItem('advten-newpins',v);return(v||LSX.getItem('advten-newpins'))==='1';}catch(e){return false;}})();   // until 29 November evening the first pin and power slot were always lab pieces and gear leaned 60% to them; the playtests found it crowded the shop
 function labPick(pool,kind,first,chance){const lab=pool.filter(k=>LAB[kind].includes(k));if(!LABLEAN||!lab.length||!(first||rng()<chance))return pickOut(pool);const k=lab[Math.floor(rng()*lab.length)];pool.splice(pool.indexOf(k),1);return k;}
 // a scaling pin's cap at its level (+2 a level)
@@ -1638,6 +1639,7 @@ function stepSim(s,dt){
       if(b.x<G.L||b.x>G.R){b.gutter=true;b.x=b.x<G.L?G.L-11:G.R+11;b.vx=0;b.vy=Math.min(b.vy,-b.speed*.5);}   // off the lane after a hit: into the gutter (it used to bounce off the boards back into the pins)
       if(b.vy>-40)b.vy-=300*dt;
       if(b.spin&&b.y>G.BACK+20)b.vx+=-Math.sign(b.spin)*Math.abs(b.spin)*DRIVE*dt;}
+    if(!b.out&&!b.gutter&&BOSS&&BOSS.posts)for(const o of BOSS.posts)if(Math.hypot(b.x-o.x,b.y-o.y)<o.r+RB){b.stuck=true;b.vx=b.vy=0;b.out=true;break;}   // 16 December, 20:46 (Josh: a ball "went right through it"): a ball off its planned path, after a hit, stops at the bucket or the sign too
     if(b.y<G.BACK-16)b.out=true;
   }
   const P=s.pins,rt=RT*(1+MESS*Math.abs(b.spin));
@@ -1901,7 +1903,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     if(k>LK()){if(gear.stand&&!p.stand){kept.push(mkPin(p.c,LK(),gv(p,LK(),gear,ctx,lx,true),p.item,true,ex));continue;}broke.push(p);continue;}
     while(k>p.k&&kept.some(q=>RD(colX(p.c)-q.x,rowY(k)-q.y)<30))k--;
     kept.push(mkPin(p.c,k,noGrow||isT(p.item,'anchor')&&amode()==='slow'&&(w+1)%2?p.v:gv(p,k,gear,ctx,lx),p.item,false,ex));}
-  if(BOSS&&BOSS.tent){const T=BOSS.tent;T.k++;if(T.k>LK())T.k=0;BOSS.posts=[{x:colX(T.c),y:rowY(T.k),r:13}];}
+  if(BOSS&&BOSS.tent){const T=BOSS.tent;T.k++;if(T.k>LK())T.k=0;BOSS.posts=[{x:colX(T.c),y:rowY(T.k),r:13}].concat(BOSS.sign?[BOSS.sign]:[]);}   // the wet floor sign stays where it stands
   let fused=false;{const fz=broke.filter(p=>isT(p.item,'fuse'));if(fz.length&&hit){fused=true;const x=1+Math.max(...fz.map(p=>lvOf(p.item,'fuse')));for(const p of kept){const c=famCap(p,ptOf(p),ctx);if(p.v<c&&!(G2&&G2.has(p.item)))p.v=Math.min(c,p.v*x);}}}G2=null;   // Fuse: crossing the line after a hit, it doubles (triples, quadruples) every standing pin, up to its limit
   let fed=0;{const D=kept.filter(p=>isT(p.item,'dwood'));if(D.length&&broke.length){const d=D.reduce((a,p)=>p.v>a.v?p:a),nv=Math.min(128,d.v+broke.reduce((x,p)=>x+p.v,0)*lvOf(d.item,'dwood'));if(nv>d.v){fed=nv-d.v;d.v=nv;}}}   // Deadwood: standing, it takes the value of each pin that crosses (twice, three times at levels), up to 128; one counts
   for(const P of kept){const a=plateAdd.get(P.item);if(a){const cap=[0,64,96,128][lvOf(P.item,'plate')];if(P.v<cap)P.v=Math.min(cap,P.v+a);}}
@@ -2916,7 +2918,7 @@ const BOSSG={
 };
 // each boss's rule in one line (player-facing; pins advance, never "step")
 const BOSSUI={short:{rule:'The red line is one row closer to the pins. A pin that crosses costs half its value.',hard:'growing pins'},sweep:{rule:'After frame 5, a bar sweeps standing pins to the back.',hard:'pins held for late frames'},
-  bolted:{rule:'Only the ball or a hard hit knocks a pin down. Bombs can’t.',hard:'strikes'},tentacle:{rule:'A mop bucket rolls out and advances each frame. It stops the ball.',hard:'strikes'},
+  bolted:{rule:'Only the ball or a hard hit knocks a pin down. Bombs can’t.',hard:'strikes'},tentacle:{rule:WETSIGN?'A mop bucket rolls out and advances each frame, and a wet floor sign stands in the rack. Both stop the ball.':'A mop bucket rolls out and advances each frame. It stops the ball.',hard:'strikes'},
   quota:{rule:'A ball scores only if it knocks down 3 or more pins.',hard:'one-pin balls'},flat:{rule:'Growth above 2 counts 1 less: Growth 3 is 2, Growth 5 is 4.',hard:'fast growers'},
   cold:{rule:'No pin’s Growth goes above 2.',hard:'high Growth'},
   fine:{rule:'A ball that knocks nothing down costs a tenth of the target.',hard:'gutter balls'},pick:{rule:'After each frame, your most valuable standing pin loses half its value.',hard:'one big pin'},
@@ -3404,9 +3406,9 @@ function startGame(){run.target=tgtOf(run.game);if(!TIPHOLD)run.rack.forEach(it=
   run.cond=condFor(run.game);RACK=layoutSpots(run.layout,run.rack.length);if(BOSS)progMark('met',lvlBoss(run.game));if(run.game%3===0&&run.game>0)progMark('lv',run.game/3+1);run.offerNote=run.seen.join(' / ');run.seen=[];
   const sr=startRange(),sx0=clamp(180,sr[0],sr[1]);
   g={bx:180,zoneAt:.2,ready:false,t0:performance.now(),pend:null,frame:0,pops:[],live:0,frames:Array.from({length:12},()=>({balls:[],marks:[]})),chain:0,netUsed:false,homeUsed:false,tollUsed:0,seedUsed:0,pins:boardStart(run.rack),lastLine:null,breaks:0,rackBalls:0,sx:sx0,ex:180,bend:0,power:1,phase:.5,mode:'aim',sim:null,trail:[],intended:null,err:0,toast:null,toastT:0,wait:0,stopped:0,holds:3,respots:2,mark:0,heldN:0,call:run.gear.called?1+Math.floor(rng()*4):0};
-  ['over','win','shop','rackSheet','log','intro'].forEach(id=>$(id).hidden=true);  if(BOSS&&BOSS.tent){BOSS.tent={c:[-1,0,1][Math.floor(rng()*3)],k:0};BOSS.posts=[{x:colX(BOSS.tent.c),y:rowY(0),r:13}];g.pins=boardStart(run.rack).filter(p=>Math.hypot(p.x-BOSS.posts[0].x,p.y-BOSS.posts[0].y)>=40);g.pins=g.pins.concat(refill(g.pins,run.rack.filter(it=>!g.pins.some(p=>p.item===it))));}   // the displaced pins come back as themselves
-  for(const p of g.pins)if(p.item&&p.item.hld){p.v=Math.max(p.v,p.item.hld);p.rb=true;p.item.hld=0;}   // Holdover: it starts the game at the value it had
+  ['over','win','shop','rackSheet','log','intro'].forEach(id=>$(id).hidden=true);  if(BOSS&&BOSS.tent){BOSS.tent={c:[-1,0,1][Math.floor(rng()*3)],k:0};BOSS.sign=WETSIGN?(sd=>({x:colX(sd*2.5),y:rowY(2),r:12,sign:1}))(BOSS.tent.c?-Math.sign(BOSS.tent.c):rng()<.5?-1:1):null;BOSS.posts=[{x:colX(BOSS.tent.c),y:rowY(0),r:13}].concat(BOSS.sign?[BOSS.sign]:[]);g.pins=boardStart(run.rack).filter(p=>BOSS.posts.every(o=>Math.hypot(p.x-o.x,p.y-o.y)>=40));g.pins=g.pins.concat(refill(g.pins,run.rack.filter(it=>!g.pins.some(p=>p.item===it))));}   // the displaced pins come back as themselves
   else if(BOSSES.tentacle.posts)delete BOSSES.tentacle.posts;
+  for(const p of g.pins){if(p.item&&p.item.hld){p.v=Math.max(p.v,p.item.hld);p.rb=true;p.item.hld=0;}}   // Holdover: it starts the game at the value it had (16 December, 20:55: this line once sat between the Mop bucket's if and its else, so the else deleted the bucket every game; braced now)
   toastEl.className='toast';
   if(!BOSS&&run.cond){const C=CONDS[run.cond];ruleToast(`${condImg(run.cond)}${C.name}`,`${kindName(run.game)} · reach ${run.target}. ${C.rule}`);}
   else if(!BOSS){g.toast='boss';const al=run.game%3===0&&alleyOf(run.game),tk=TEAM[lvlBoss(run.game)];$('toast').innerHTML=al?`<strong class="nm">${al}</strong><b>${kindName(run.game)} · reach ${run.target} · champions here: ${bossImg(lvlBoss(run.game))} ${tk}, game ${bossGame(run.game)+1}</b>`:`<strong class="nm">${kindName(run.game)}</strong><b>reach ${run.target} · game ${bossGame(run.game)+1}: ${bossImg(lvlBoss(run.game))} ${tk}</b>`;g.toastT=al?3.4:2.6;}   /* 14 December: a level is an alley; its boss, the team that are champions there */topBar();strip();board();hint();setBtn();
@@ -7188,8 +7190,10 @@ function lookStrip(q,lk,s){const a=mk(LW,68);lk.wall(a.getContext('2d'),s);q.ima
 
 // ---------- drawing ----------
 const BUCKETPAL={o:'#2a160e',w:'#d09a5c',W:'#8a5a30',m:'#ece4d0',M:'#b0a48a',S:'#d4dae4',s:'#9aa4b4',h:'#c4ccd8',t:'#5e6676',k:'#22282e'};
+let SIGNS=null;function signSpr(){return SIGNS||(SIGNS=sprite([".....o.....","....oyo....","....oyo....","...oyyyo...","...oyyyo...","..oyykyyo..","..oyykyyo..","..oyykyyo..",".oyyykyyyo.",".oyyykyyyo.",".oyyyyyyyo.","oyyyykyyyyo","oyyyyyyyyyo","oYYYYYYYYYo","ooooooooooo",".oW.....Wo.",".oW.....Wo.","oW.......Wo","o.........o"],{o:'#2a160e',y:'#ffd23a',Y:'#d09a18',k:'#2a160e',W:'#8a6a28'}));}   // a yellow wet floor sign, pin-sized, on its two legs
 let BUCKETS=null;function bucketSpr(){return BUCKETS||(BUCKETS=sprite(["..ooo........","..owWo.......","...owWo......","...owWo......","....owWo.....","....owWo.....",".....owWo....",".....owWo....","....ommwWmo..","..oommmmmmmoo","oSmMmMmMmMmSo","ohMsMmsMsmsto","ohMssMssmssto","ohsssMsssssto","oSSSSSSSSSSSo",".ohsssssssto.",".ohsssssssto.",".oSSSSSSSSSo.",".ohsssssssto.",".ooooooooooo.",".okko...okko."],BUCKETPAL));}
 function drawPost(o,cm,p){const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y),r=Math.max(3,Math.round(p.r*q.k));
+  if(p.sign){const Y=Math.round(q.Y)+(cm.id==='lane'?0:5),B=signSpr();px(c,X-6,Y+1,13,1,'#3b1f12');c.drawImage(B,X-Math.floor(B.width/2),Y-B.height+1);return;}   // the wet floor sign (16 December)
   if(BOSS&&BOSS.tent){   // the janitor's mop bucket (12 December, 17:22; drawn by the style artist in labs/boss-swap): pin-sized, on its casters, the mop in it
     {const Y=Math.round(q.Y)+(cm.id==='lane'?0:5),B=bucketSpr();px(c,X-7,Y+1,15,1,'#3b1f12');c.drawImage(B,X-Math.floor(B.width/2),Y-B.height+1);return;}}
   if(cm.id==='lane'){const h=Math.round(r*1.5),b=Math.max(2,Math.round(h*.3));
@@ -7222,7 +7226,7 @@ function drawSweepBar(o,cm,y){const sweeping=g.step&&g.step.sweep,warn=sweepWarn
   c.globalAlpha=1;}
 // Rising tentacle: dots down its column show the rows it advances into; during the advance it slides (or rises again at the back)
 function drawTentNext(o,cm){const T=BOSS.tent;if(!T)return;for(let k=T.k+1;k<=LK();k++){const a=cm.proj(colX(T.c),rowY(k)),X=Math.round(a.X),Y=Math.round(a.Y);px(c,X-1,Y,3,1,'#c4ccd8');px(c,X,Y-1,1,3,'#c4ccd8');}}   // the bucket's grey (was the tentacle's violet)
-function postNow(q){const S=g.step;if(!S||!S.post0)return q;const u=Math.min(1,S.t/.35);if(S.post0.y<=q.y)return Object.assign({},q,{y:S.post0.y+(q.y-S.post0.y)*u*u*(3-2*u)});return S.t<.3?null:q;}
+function postNow(q){const S=g.step;if(!S||!S.post0||q.sign)return q;const u=Math.min(1,S.t/.35);if(S.post0.y<=q.y)return Object.assign({},q,{y:S.post0.y+(q.y-S.post0.y)*u*u*(3-2*u)});return S.t<.3?null:q;}
 const shArc=(i,dx)=>Math.round(Math.sqrt(Math.max(0,1-(dx/(5+2*i))**2))*(2.5+2*i));   // how high arc i of a shield stands at dx from the pin's middle
 function drawPin(o,cm,p){const q=cm.proj(p.x,p.y),Y=Math.round(q.Y);let X=Math.round(q.X);if(p.shk!==undefined&&!still&&lastT-p.shk<160&&!p.down)X+=Math.floor((lastT-p.shk)/40)%2?1:-1;   // a Shield that takes its hit shakes
   if(p.alpha!==undefined&&p.alpha<1)c.globalAlpha=Math.max(0,p.alpha);
@@ -7757,7 +7761,7 @@ function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch
   if(KIT&&d.run.kit!==KIT)return false;   // Josh, 10 December: every build attempt shares one save, so opening another kit picked up the last kit's run
   try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];});moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
     const keep={tips:run.tips,seen:run.seen,offerNote:run.offerNote,rs:run.rs};TIPHOLD=true;startGame();TIPHOLD=false;Object.assign(run,keep);
-    if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;}
+    if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;BOSS.sign=(d.boss.posts||[]).find(o=>o.sign)||null;}
     const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,homeUsed:!!q.homeUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,misses:q.misses||0,heldM:q.heldM||0,saved:q.saved||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine,gutN:q.gutN||0,open:q.open||0,respotUsed:q.respotUsed||0,burnt:new Set((q.burnt||[]).map(i=>run.rack[i]).filter(Boolean))});
     if(g.frame>0||(g.frames[0]&&g.frames[0].balls&&g.frames[0].balls.length)){g.toastT=0;g.toast=null;}   // reopened mid-game: no game-start card over the lane
     g.pins=q.pins.filter(o=>run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,run.rack[o.i],o.stand,{shield:o.shield,w:o.w,b:o.b,wk:o.wk||0});p.cracked=o.cracked;p.hold=!!o.hold;p.rb=!!o.rb;return p;});
