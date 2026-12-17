@@ -44,6 +44,12 @@ for _t, _c in PICKED.items(): PICK[_t] = 'round2/' + _c
 # labs/pin-facelift-5/. f-00 coral chevrons, f-03 magenta gold arrow, f-04 white with a coral head, f-07 aqua orange chevron, f-09 plum black pink chevrons,
 # f-12 magenta white band (the other ten are near-twins of these or stars, kept in round2/raw)
 CANDS = {}   # round 5 picked (f-07); the page labs/pin-facelift-5/ stays as built, don't rebuild it
+# round 5 art (17 December, assets/pixellab/round5-art/): the eight new pins, two takes each, for Josh's Yes/No on labs/round5-art/
+R5 = {'holdover': ['p-00', 'p-01'], 'spare': ['p-02', 'p-03'], 'wreath': ['p-04', 'p-05'], 'arrow': ['p-06', 'p-07'],
+      'split': ['p-08', 'p-09'], 'plate': ['p-10', 'p-11'], 'duckpin': ['p-12', 'p-13'], 'turkey': ['p-14', 'p-15']}
+for _t, _cs in R5.items():
+    for _c in _cs: ALTS[_t + '~' + _c] = 'round5-art/' + _c
+DARKBODY = ('head~f-09', 'holdover~p-01', 'arrow~p-06', 'plate~p-10', 'plate~p-11', 'wreath~p-04')   # bodies dark enough to be taken for marks
 for _t, _cs in CANDS.items():
     for _c in _cs: ALTS[_t + '~' + _c] = 'round2/' + _c
 OUTLINE = {'glass': S.GLASS_OUT, 'fading': (60, 84, 104)}   # pale see-through pins get a blue-grey outline instead of the pale one they came with
@@ -132,7 +138,7 @@ def r3(im, key):
             r, g, b, a = px[x, y]
             if a < 128: continue
             L = S.lum((r, g, b))
-            if (key in REDRAWN or '~' in key) and L < 40 and key not in ('openf', 'head~f-09'): px[x, y] = OUT + (a,); continue   # f-09's body is plum black itself
+            if (key in REDRAWN or '~' in key) and L < 40 and key not in ('openf',) + DARKBODY: px[x, y] = OUT + (a,); continue   # a dark body stays itself
             if key in ('forfeit', 'doubles') and L > 200: r, g, b = int(r * .97), int(g * .93), int(b * .82)
             elif key == 'dwood' and r > g + 50 and b > g: r, g, b = int(r * .76), int(g * .8 + 12), int(b * .66 + 10)
             elif key == 'quick' and g > r and g >= b: r, g, b = int(r * .82 + 14), int(g * .84), int(b * .7)

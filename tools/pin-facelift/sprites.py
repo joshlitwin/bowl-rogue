@@ -46,7 +46,8 @@ PIN9 = ['...ooo...', '..owwlo..', '..owwlo..', '..owwlo..', '...owo...', '...owo
         'oRRRRRrro', 'owwwwlmdo', 'owwwwlmdo', '.owwwlmo.', '.owwwlmo.', '..owlmo..', '...ooo...']
 
 def load(name):
-    return Image.open(os.path.join(PF, name.split('/')[0], 'reduced', name.split('/')[1] + '.png')).convert('RGBA')
+    d, n = name.split('/'); base = PF if os.path.isdir(os.path.join(PF, d)) else os.path.join(PF, '..')   # round5-art sits beside pin-facelift
+    return Image.open(os.path.join(base, d, 'reduced', n + '.png')).convert('RGBA')
 def crop(im):
     a = im.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
     return im.crop(a.getbbox())
