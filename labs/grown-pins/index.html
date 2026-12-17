@@ -8642,12 +8642,15 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
     return PCACHE[key] = cv; };
   // a prize at the booth's own density (Josh, 20:55: "the fidelity and sharpness of the machine and pins doesn't match"): the lane's 9x18 pin,
   // one booth pixel per sprite pixel, trimmed to what it draws (else the prize art)
-  const sprite = p => { const key = p.kind + p.t; if (SCACHE[key]) return SCACHE[key]; let cv = null;
-    try { if (p.kind === 'pin' && window.PINART_PAIR) { const I = PINART_PAIR.art(p.t, 'l9'); if (I) { let x0 = I.width, x1 = -1, y0 = I.height, y1 = -1;
+  // 16 December, 20:25 (Josh: "still overly blocky pins in the machine"): the shop's 18x42 pin at about 0.4 of a booth pixel per sprite pixel (a whole number of screen pixels each, so every pixel is the same size), over twice as fine;
+  // ?machinepins=lane keeps the lane's 9x18 pin. bw, bh: its size in booth pixels
+  const MPK = (() => { try { const v = new URLSearchParams(location.search).get('machinepins'); if (v === 'lane' || v === 'half') LSX.setItem('advten-machinepins', v); return (v || LSX.getItem('advten-machinepins')) === 'lane' ? 1 : .4; } catch (e) { return .4; } })();   // .4: a carried pin still clears the ones standing
+  const sprite = p => { const key = p.kind + p.t; if (SCACHE[key]) return SCACHE[key]; let cv = null, K = 1;
+    try { if (p.kind === 'pin' && window.PINART_PAIR) { const I = PINART_PAIR.art(p.t, MPK < 1 ? 'shop' : 'l9'); if (I) { K = MPK; let x0 = I.width, x1 = -1, y0 = I.height, y1 = -1;
       for (let y = 0; y < I.height; y++) for (let x = 0; x < I.width; x++) if (I.data[(y * I.width + x) * 4 + 3] > 0) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       const full = mk(I.width, I.height); full.getContext('2d').putImageData(I, 0, 0); if (x1 >= x0) { cv = mk(x1 - x0 + 1, y1 - y0 + 1); cv.getContext('2d').drawImage(full, -x0, -y0); } } } } catch (e) { cv = null; }
-    if (!cv) cv = small(p, 18); return SCACHE[key] = cv; };
-  const lying = p => { const key = 'L' + p.kind + p.t; if (SCACHE[key]) return SCACHE[key]; const a = sprite(p), c = mk(a.height, a.width), q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(c.width, 0); q.rotate(Math.PI / 2); q.drawImage(a, 0, 0); return SCACHE[key] = c; };   // in the hatch it lies on its side
+    if (!cv) { cv = small(p, 18); K = 1; } cv.K = K; return SCACHE[key] = cv; };
+  const lying = p => { const key = 'L' + p.kind + p.t; if (SCACHE[key]) return SCACHE[key]; const a = sprite(p), c = mk(a.height, a.width), q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(c.width, 0); q.rotate(Math.PI / 2); q.drawImage(a, 0, 0); c.K = a.K; return SCACHE[key] = c; };   // in the hatch it lies on its side
   let AV = null;   // the last frame's layout: art canvas size, scale, offset (device px), for taps
   const art = document.createElement('canvas'), aq = art.getContext('2d');
   const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
@@ -8693,7 +8696,8 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
     const u = Math.max(1, Math.round(s / 3)), X = x => dx + Math.round((x * s) / u) * u, Y = y => dy + Math.round((y * s) / u) * u, S = v => Math.round(v * s);
     const R = (c, x, y, w, h) => { c2.fillStyle = c; c2.fillRect(X(x), Y(y), S(w), S(h)); };
     const k = s, u2 = u;
-    const drawPrize = (p, bxC, byBase, clipBottom) => { const a = sprite(p), w = S(a.width), h = S(a.height), x0 = X(bxC - a.width / 2), y0 = Y(byBase) - h;
+    const PZ = a => a.K < 1 ? Math.max(1, Math.round(a.K * s)) : s, BWD = a => a.width * PZ(a) / s, BHT = a => a.height * PZ(a) / s;   // a prize's screen pixel and its size in booth pixels
+    const drawPrize = (p, bxC, byBase, clipBottom) => { const a = sprite(p), z = PZ(a), w = a.K < 1 ? a.width * z : S(a.width), h = a.K < 1 ? a.height * z : S(a.height), x0 = X(bxC) - Math.round(w / 2), y0 = Y(byBase) - h;
       if (clipBottom != null) { c2.save(); c2.beginPath(); c2.rect(X(ox + g.x0 + 1), Y(oy + g.top), X(ox + g.x1 - 1) - X(ox + g.x0 + 1), Y(clipBottom) - Y(oy + g.top)); c2.clip(); }
       c2.drawImage(a, x0, y0, w, h); if (clipBottom != null) c2.restore(); };
     const glassClip = () => { c2.save(); c2.beginPath(); c2.rect(X(ox + g.x0 + 1), Y(oy + g.top), X(ox + g.x1 - 1) - X(ox + g.x0 + 1), Y(floor + 3) - Y(oy + g.top)); c2.clip(); };
@@ -8716,19 +8720,19 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
       const kk = CL.claw, cx = gx(kk.x) - .5, hy = rail + 2 + kk.drop * vs, o = Math.round(kk.open * 2);
       R('#c8c0b0', cx, rail + 1, 1, Math.max(0, hy - rail - 1));   // the cable
       R('#2a160e', cx - 3, rail - 1, 7, 3); R('#e8a020', cx - 2, rail - 1, 5, 1); R('#8a6438', cx - 2, rail, 5, 1);   // the carriage
-      if (CL.carry) drawPrize(CL.carry.p, cx + .5 + Math.sin(CL.t * 14) * .35, hy + sprite(CL.carry.p).height, null);   // held by the head, its top inside the claw
+      if (CL.carry) drawPrize(CL.carry.p, cx + .5 + Math.sin(CL.t * 14) * .35, hy + BHT(sprite(CL.carry.p)), null);   // held by the head, its top inside the claw
       R('#2a160e', cx - 3, hy, 7, 3); R('#d8d0c0', cx - 2, hy, 5, 2); R('#f4efe4', cx - 2, hy, 5, 1);   // the head
       for (const sx of [-1, 1]) { const x0 = cx + sx * (2 + o); R('#2a160e', x0 - (sx < 0 ? 1 : 0), hy + 2, 2, 4); R('#d8d0c0', x0, hy + 2, 1, 3); R('#d8d0c0', x0 - sx, hy + 5, 1, 1); }   // two prongs
       c2.restore();
       // a gold arrow over the pick, bobbing
-      if (seli != null && CL.items[seli]) { const it = CL.items[seli], x = gx(it.x) - .5, y = base(it) - sprite(it.p).height - 5 + Math.round(Math.sin(CL.t * 6));
+      if (seli != null && CL.items[seli]) { const it = CL.items[seli], x = gx(it.x) - .5, y = base(it) - BHT(sprite(it.p)) - 5 + Math.round(Math.sin(CL.t * 6));
         R('#2a160e', x - 3, y - 1, 7, 1); R('#ffd866', x - 2, y, 5, 1); R('#2a160e', x - 3, y, 1, 1); R('#2a160e', x + 3, y, 1, 1); R('#ffd866', x - 1, y + 1, 3, 1); R('#2a160e', x - 2, y + 1, 1, 1); R('#2a160e', x + 2, y + 1, 1, 1); R('#ffd866', x, y + 2, 1, 1); R('#2a160e', x - 1, y + 2, 1, 1); R('#2a160e', x + 1, y + 2, 1, 1); R('#2a160e', x, y + 3, 1, 1); }
     }
     // the prize hatch: your prize waits there, the hatch glowing as it lands
     if (CL.door && (CL.phase !== 'tray' || CL.landT != null)) { const p = C.took || CL.door.p; if (p) {
       c2.save(); c2.beginPath(); c2.rect(X(ox + hx), Y(oy + hy2), X(ox + hx + hw) - X(ox + hx), Y(oy + hy2 + hh) - Y(oy + hy2)); c2.clip();
       if (OLD) { const a = small(p, hh - 2); c2.drawImage(a, dx + Math.round(ox + hx + hw / 2 - a.width / 2) * s, dy + (oy + hy2 + hh - a.height) * s, a.width * s, a.height * s); }
-      else { const a = lying(p), w = S(a.width), h = S(a.height); c2.drawImage(a, X(ox + hx + hw / 2 - a.width / 2), Y(oy + hy2 + hh - 1) - h, w, h); }
+      else { const a = lying(p), z = PZ(a), w = a.K < 1 ? a.width * z : S(a.width), h = a.K < 1 ? a.height * z : S(a.height); c2.drawImage(a, X(ox + hx + hw / 2) - Math.round(w / 2), Y(oy + hy2 + hh - 1) - h, w, h); }
       c2.restore(); } }
     if (lit > 0) { c2.fillStyle = `rgba(255,216,102,${(.45 * lit).toFixed(3)})`; c2.fillRect(X(ox + hx - 1), Y(oy + hy2 - 1), X(ox + hx + hw + 1) - X(ox + hx - 1), Y(oy + hy2 + hh + 1) - Y(oy + hy2 - 1)); }
     AV = { s, dx, dy, dpr, gx, rail, floor };
