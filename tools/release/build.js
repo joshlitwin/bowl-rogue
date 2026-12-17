@@ -1,0 +1,172 @@
+// The frozen release friends play (17 December; docs/decisions/marketing.md: "Friends play a frozen release", its own link, updated only when Josh says).
+// Copies the game as it is now (labs/grown-pins/index.html, the page the cover's Play opens) to play/index.html and turns it into the release:
+//   - its own save keys: every key the game keeps goes to storage as tl-play-<key>, so a friend's release never touches the live game on the same site
+//   - a version mark (menu) and window.TL_VERSION; play/release.json with the version, the source commit and the build date
+//   - no lab traces: tab title, Results log and Log buttons, All pins and Pair look, To the cover; query parameters are dropped on load, so no ?debug switch works
+//   - Open Graph tags for the release; its own manifest (start_url ./), so a home-screen icon opens the release, not the live cover
+//   - Share (Web Share API, text only, clipboard fallback) at Run over and League champions; Send notes (FEEDBACK_URL) at Run over, League champions, the menu
+//   - a one-time "Add to Home Screen" line on iPhone Safari after the first finished game
+//   - Fugaz One and Jost self-hosted in play/fonts/ (copied unmodified from @fontsource, with their OFL licences); nothing loads from Google
+// The game file is never edited: everything is added between TL-RELEASE markers in the copy, so the build runs again on any newer game file.
+//
+// usage: node tools/release/build.js <version> [--out DIR] [--feedback URL]
+//   node tools/release/build.js v1                      writes play/
+//   --out DIR       write somewhere else (the checks build a throwaway copy)
+//   --feedback URL  overrides FEEDBACK_URL for this build only (the constant below stays the default)
+const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
+const root=path.join(__dirname,'..','..');
+
+// ---- settings Josh may change ----
+const FEEDBACK_URL='';   // the notes form; empty hides every Send notes link. The version is added as ?v=<version>
+const RELEASE_URL='https://joshlitwin.github.io/bowl-rogue/play/';   // the link in the share text and og:url
+const PREFIX='tl-play-';   // every key the release keeps is stored as tl-play-<the game's own key>
+
+const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);if(i<0)return null;const v=argv[i+1];argv.splice(i,2);return v;};
+const outArg=opt('--out'),fbArg=opt('--feedback');const version=argv[0];
+if(!version||!/^[\w.-]{1,16}$/.test(version)){console.log('usage: node tools/release/build.js <version, e.g. v1> [--out DIR] [--feedback URL]');process.exit(1);}
+const OUT=outArg?path.resolve(outArg):path.join(root,'play');
+const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
+const SRC=path.join(root,'labs/grown-pins/index.html');
+let s=fs.readFileSync(SRC,'utf8');
+const need=(cond,msg)=>{if(!cond)throw new Error('release build: '+msg+' (the game file changed; look at tools/release/build.js)');};
+const count=(str,sub)=>str.split(sub).length-1;
+
+// ---- 0. anything a previous build added is taken out first (in case the source is ever a built copy)
+s=s.replace(/<!--TL-RELEASE-[A-Z]+-START-->[\s\S]*?<!--TL-RELEASE-[A-Z]+-END-->\n?/g,'');
+
+// ---- 1. own save keys. The game reaches storage in one place (LSX, which maps advten-… to advten-grown-…); the copy hands it TL_STORE instead,
+// which reads and writes PREFIX + key. If the game ever touches storage anywhere else the build stops rather than ship a release that shares keys.
+need(count(s,'localStorage')===1&&count(s,'S=window.localStorage;')===1,'expected exactly one localStorage use, LSX\'s S=window.localStorage;');
+need(!/sessionStorage|indexedDB|document\.cookie/.test(s),'the game now uses sessionStorage, indexedDB or cookies');
+s=s.replace('S=window.localStorage;','S=window.TL_STORE;');
+
+// ---- 2. head: title, link-preview tags, icons, manifest, Google Fonts out
+need(/<title>[^<]*<\/title>/.test(s),'no <title>');
+s=s.replace(/<title>[^<]*<\/title>/,'<title>Temperance Lanes</title>');
+const meta=(attr,key,val)=>{const re=new RegExp(`<meta ${attr}="${key.replace(/[.:]/g,'\\$&')}" content="[^"]*">`);const tag=`<meta ${attr}="${key}" content="${val}">`;
+  if(re.test(s))s=s.replace(re,tag);else s=s.replace('</title>','</title>\n'+tag);};
+meta('property','og:site_name','Open Channel');meta('property','og:title','Temperance Lanes');meta('property','og:url',RELEASE_URL);
+meta('name','twitter:title','Temperance Lanes');meta('name','apple-mobile-web-app-title','Temperance');
+s=s.replace(/(href|src)="\.\.\/\.\.\/assets\//g,'$1="../assets/');
+s=s.replace(/<link rel="manifest" href="[^"]*">/,'<link rel="manifest" href="manifest.webmanifest">');
+s=s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n?/g,'');
+need(!/fonts\.(googleapis|gstatic)\.com/.test(s),'a Google Fonts reference is left');
+need(!/(href|src)="\.\.\/\.\.\//.test(s),'a ../../ link is left in the markup');
+
+// ---- 3. fonts: the files the game asks Google for (Fugaz One 400; Jost 400, 500, 700), latin and latin-ext like Google's own CSS
+const FAM=[['fugaz-one','Fugaz One',[400]],['jost','Jost',[400,500,700]]];const faces=[];
+fs.mkdirSync(path.join(OUT,'fonts'),{recursive:true});
+for(const [pkg,fam,ws] of FAM){const dir=path.join(FONTS,pkg);need(fs.existsSync(dir),`no ${dir}: cd /tmp/gamefonts && npm i @fontsource/fugaz-one @fontsource/jost`);
+  const to=path.join(OUT,'fonts',pkg);fs.mkdirSync(to,{recursive:true});fs.copyFileSync(path.join(dir,'LICENSE'),path.join(to,'LICENSE'));
+  const ver=JSON.parse(fs.readFileSync(path.join(dir,'package.json'),'utf8')).version;fs.writeFileSync(path.join(to,'SOURCE.txt'),`@fontsource/${pkg} ${ver} (npm), files copied unmodified. Licence: SIL Open Font License 1.1, see LICENSE.\n`);
+  for(const w of ws){const css=fs.readFileSync(path.join(dir,w+'.css'),'utf8');
+    for(const blk of css.split('@font-face').slice(1)){const file=(blk.match(/url\(\.\/files\/([^)]+\.woff2)\)/)||[])[1],ur=(blk.match(/unicode-range:\s*([^;]+);/)||[])[1];
+      if(!file||!/-latin-(ext-)?\d+-normal\.woff2$/.test(file))continue;fs.copyFileSync(path.join(dir,'files',file),path.join(to,file));
+      faces.push(`@font-face{font-family:'${fam}';font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${pkg}/${file}) format('woff2');${ur?'unicode-range:'+ur+';':''}}`);}}}
+need(faces.length>=4,'font files not found');
+
+// ---- 4. the manifest: the release's own, so Add to Home Screen opens play/, not the live cover
+const man=JSON.parse(fs.readFileSync(path.join(root,'assets/manifest.webmanifest'),'utf8'));
+man.start_url='./';man.scope='./';man.id='./';man.icons=man.icons.map(i=>Object.assign({},i,{src:'../assets/'+i.src}));
+fs.writeFileSync(path.join(OUT,'manifest.webmanifest'),JSON.stringify(man,null,2)+'\n');
+
+// ---- 5. the head block: version, query parameters dropped, the prefixed store, storage events translated, fonts, hidden lab traces
+const HEAD=`<!--TL-RELEASE-HEAD-START-->
+<script>
+// Temperance Lanes release ${version}: added by tools/release/build.js; the game below is labs/grown-pins/index.html unchanged except where the build says
+window.TL_VERSION=${JSON.stringify(version)};
+// no query parameter reaches the game (every ?switch in it is for labs and tests): the address is cleaned before any game script reads it
+(function(){try{if(location.search)history.replaceState(history.state,'',location.pathname+location.hash);}catch(e){}})();
+// the release's own storage: every key is kept as ${PREFIX}<key>, so the live game on this site (advten-…) is never read or written
+window.TL_STORE=(function(){var L=null;try{L=window.localStorage;L.getItem('${PREFIX}probe');}catch(e){L=null;}var P=${JSON.stringify(PREFIX)},M={};
+  var mem={getItem:function(k){return k in M?M[k]:null;},setItem:function(k,v){M[k]=String(v);},removeItem:function(k){delete M[k];}};var B=L||mem;
+  return{prefix:P,getItem:function(k){return B.getItem(P+k);},setItem:function(k,v){B.setItem(P+k,v);},removeItem:function(k){B.removeItem(P+k);},
+    keys:function(){var o=[];if(L){for(var i=0;i<L.length;i++){var k=L.key(i);if(k&&k.indexOf(P)===0)o.push(k.slice(P.length));}}else o=Object.keys(M).map(function(k){return k.slice(P.length);});return o;}};})();
+// another tab's write reaches this one as a storage event with the stored key: the game's own listener sees its own key name, and only for release keys
+(function(){var mine=typeof WeakSet==='function'?new WeakSet():null;window.addEventListener('storage',function(e){if(mine&&mine.has(e))return;e.stopImmediatePropagation();
+  var P=${JSON.stringify(PREFIX)};if(!e.key||e.key.indexOf(P)!==0||!mine)return;try{var n=new StorageEvent('storage',{key:e.key.slice(P.length),oldValue:e.oldValue,newValue:e.newValue,url:e.url});mine.add(n);window.dispatchEvent(n);}catch(x){}},true);})();
+</script>
+<style>
+${faces.join('\n')}
+/* lab traces: the Results log and Log buttons, the All pins lab and its Log, the Look closer log, the Pair look switch, To the cover (the release has no cover) */
+#overLog,#rackLog,#apLog,#dlabLog,#menuSheet .aprow,#menuSheet .zmodes,#zoomLogBtn,#rackAll,#menuCover{display:none!important}
+/* the release's own bits */
+.tlrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;min-height:20px}
+.tlrow a,.tlrow button.tllink{font:500 14px/1.2 var(--body);color:var(--chalk);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;min-height:0;box-shadow:none}
+.tlrow a[hidden]{display:none}
+.tlver{font:400 12px/1 var(--num);color:var(--dim);letter-spacing:.04em;margin-left:auto}
+#champ .tlrow{justify-content:center;gap:20px}
+#tlA2hs{position:fixed;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:10px;max-width:calc(100% - 16px);
+  background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:5px 6px 5px 12px;font:500 13px/1.2 var(--body);white-space:nowrap}
+#tlA2hs[hidden]{display:none}
+#tlA2hs button{background:none;border:0;color:var(--chalk);font:500 18px/1 var(--body);padding:2px 6px;min-height:0;box-shadow:none}
+</style>
+<!--TL-RELEASE-HEAD-END-->
+`;
+need(count(s,'<meta charset="utf-8">')===1,'no <meta charset="utf-8">');
+s=s.replace('<meta charset="utf-8">','<meta charset="utf-8">\n'+HEAD);
+
+// ---- 6. the body block: Share, Send notes, the version mark, the Add to Home Screen line
+const fb=fbArg!==null?fbArg:FEEDBACK_URL;
+const BODY=`<!--TL-RELEASE-BODY-START-->
+<script>
+(function(){
+const FEEDBACK_URL=${JSON.stringify(fb)};   // the notes form; empty: no Send notes link anywhere
+const RELEASE_URL=${JSON.stringify(RELEASE_URL)};
+const V=window.TL_VERSION,el=id=>document.getElementById(id);
+const notesHref=()=>FEEDBACK_URL?FEEDBACK_URL+(FEEDBACK_URL.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(V):'';
+const notesLink=()=>{const a=document.createElement('a');a.className='tlnotes';a.textContent='Send notes';a.target='_blank';a.rel='noopener';
+  const h=notesHref();if(h)a.href=h;else a.hidden=true;return a;};
+// the share text: game, difficulty, how far, the run total, one mark per game played, the link. Nothing about the player.
+function shareText(){try{
+  const E=run.end||{},N=TARGETS.length,won=!!E.won,gi=Math.min(run.game,N-1),gamesWon=won?N:run.game;
+  let D='';try{D=diffOf(run).name;}catch(e){}
+  let alley='';try{alley=alleyOf(gi);}catch(e){}
+  const pts=Math.max(0,(run.tot&&run.tot.pts)||0).toLocaleString('en-CA');
+  let strip='';for(let i=0;i<=gi;i++){const w=i<gi||won;strip+=(i&&i%3===0?' ':'')+(w?(i%3===2?'\\u{1F3C6}':'\\u{1F7E9}'):'\\u{1F7E5}');}
+  const far=won?'Won all '+N+' games · League champions':'Won '+gamesWon+' of '+N+' games'+(alley?' · reached '+alley:'');
+  return ['Temperance Lanes'+(D?' · '+D:''),far,'Run total '+pts,strip,RELEASE_URL].join('\\n');
+}catch(e){return 'Temperance Lanes\\n'+RELEASE_URL;}}
+window.TL_shareText=shareText;
+function said(b,t){const was=b.dataset.label||b.textContent;b.dataset.label=was;b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=was;},2000);}
+function copyText(t){return new Promise((ok,no)=>{const fall=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const r=document.execCommand('copy');ta.remove();r?ok():no();}catch(e){no(e);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fall);else fall();});}
+function share(b){const t=shareText();
+  if(navigator.share){navigator.share({text:t}).catch(e=>{if(e&&e.name==='AbortError')return;copyText(t).then(()=>said(b,'Copied'),()=>said(b,'Could not copy'));});return;}
+  copyText(t).then(()=>said(b,'Copied'),()=>said(b,'Could not copy'));}
+const shareBtn=id=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent='Share';b.addEventListener('click',()=>share(b));return b;};
+// Run over (lost, or Run complete after a won run): Share takes the Results log's place beside New run; Send notes under the row
+{const again=el('again');if(again){again.parentNode.insertBefore(shareBtn('tlShareOver'),again);
+  const r=document.createElement('div');r.className='tlrow';r.appendChild(notesLink());if(notesHref())again.parentNode.after(r);}}
+// League champions (a won run): Share and Send notes on their own line under Your rack / New run
+{const a=el('champAgain');if(a){const r=document.createElement('div');r.className='tlrow rv';r.dataset.at='2400';const b=shareBtn('tlShareChamp');b.className='tllink';
+  r.appendChild(b);r.appendChild(notesLink());a.parentNode.after(r);}}
+// the menu: Send notes and the version mark, quiet, under the buttons
+{const d=el('menuDone');if(d){const r=document.createElement('div');r.className='tlrow';r.appendChild(notesLink());
+  const v=document.createElement('span');v.className='tlver';v.textContent=V;v.title='Temperance Lanes '+V;r.appendChild(v);d.parentNode.after(r);}}
+// Add to Home Screen: iPhone Safari, not already on the home screen, after the first finished game (a win card or Run over), once ever
+{const KEY='release-a2hs',ua=navigator.userAgent||'';
+  const iphoneSafari=/iPhone|iPod/.test(ua)&&/Safari\\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\\/|FBAN|FBAV|Instagram|Line\\/|Snapchat|DuckDuckGo/.test(ua);
+  const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  let seen=true;try{seen=!!TL_STORE.getItem(KEY);}catch(e){}
+  if(iphoneSafari&&!standalone&&!seen){const ends=['win','over','champ'].map(el).filter(Boolean);let bar=null;
+    // the line stays while that screen is up (or until its x); it never follows the player into the shop or the next game
+    const show=on=>{if(bar)return;try{TL_STORE.setItem(KEY,'1');}catch(e){}obs.disconnect();bar=document.createElement('div');bar.id='tlA2hs';bar.setAttribute('role','status');
+      bar.innerHTML='<span>Tip: Share \\u2192 Add to Home Screen</span><button type="button" aria-label="Close">\\u00d7</button>';
+      const off=new MutationObserver(()=>{if(on.hidden){bar.remove();off.disconnect();}});off.observe(on,{attributes:true,attributeFilter:['hidden']});
+      bar.querySelector('button').addEventListener('click',()=>{bar.remove();off.disconnect();});document.body.appendChild(bar);};
+    const obs=new MutationObserver(()=>{const on=ends.find(e=>!e.hidden);if(on)show(on);});ends.forEach(e=>obs.observe(e,{attributes:true,attributeFilter:['hidden']}));}}
+})();
+</script>
+<!--TL-RELEASE-BODY-END-->
+`;
+need(count(s,'</body>')===1,'expected one </body>');
+s=s.replace('</body>',BODY+'</body>');
+
+// ---- 7. write
+fs.mkdirSync(OUT,{recursive:true});fs.writeFileSync(path.join(OUT,'index.html'),s);
+let commit='unknown',dirty=false;try{commit=execSync('git rev-parse HEAD',{cwd:root}).toString().trim();dirty=!!execSync('git status --porcelain -- labs/grown-pins/index.html',{cwd:root}).toString().trim();}catch(e){}
+const rel={version,source:'labs/grown-pins/index.html',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null};
+fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify(rel,null,2)+'\n');
+console.log(`wrote ${path.relative(root,OUT)||OUT}/index.html (${Math.round(s.length/1024)} KB), ${faces.length} font faces, release.json: ${version} from ${commit.slice(0,7)}${dirty?' (game file has uncommitted changes)':''}`);
