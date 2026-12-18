@@ -31,3 +31,4 @@
 - **Trailer: no top-down shots** (18 December, 08:30): "I don't wanna have any of the top down bowling shots." Every trailer shot uses the game's lane camera.
 - **Trailer direction** (18 December, 09:04): "I'd like to start with a more visual look at knocking down pins, them moving forward, scores going higher and higher, different pins and alleys, make the game look fun, show off the bosses." Asked for research on how other trailers are organized and what they highlight, then a storyboard built toward that.
 - **Picks round 3: How a run works** (18 December, 09:06): **The run strip** (Yes); No to the other five. His note: "More visual, less AI speak, more on the side of fun and challenge not technical details".
+- **Locusts** (18 December, 09:40): yes. **Press kit:** no contact address (line removed). **Feedback form:** coming from Josh.
