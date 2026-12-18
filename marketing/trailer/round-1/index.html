@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trailer script, round 1 · Temperance Lanes</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Fugaz One";src:url(../../picks/fonts/fugaz-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Jost";src:url(../../picks/fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Jost";src:url(../../picks/fonts/jost-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bg:#1d100a;--card:#2b1a10;--line:#4a2f1d;--ink:#f6e7cf;--dim:#c9ad8a;--hot:#ff6a3d;--gold:#f2c14e;--yes:#3fa76a;--maybe:#c99a2e;--no:#b8473a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Jost,system-ui,sans-serif;padding:0 14px 120px}
+h1{font:28px/1.1 "Fugaz One",sans-serif;margin:22px 0 4px;color:var(--gold)}
+h2{font:20px/1.2 "Fugaz One",sans-serif;margin:30px 0 6px;color:var(--hot)}
+.lead{color:var(--dim);margin:0 0 8px}
+.q{color:var(--dim);font-size:14px;margin:0 0 10px}
+.take{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.take.rec{border-color:var(--gold)}
+.name{font-weight:600;font-size:17px}
+.rec .name:after{content:"  ★ team's pick";color:var(--gold);font-weight:400;font-size:13px}
+.trade{color:var(--dim);font-size:14px;margin:4px 0}
+.meta{color:var(--dim);font-size:13px;margin:4px 0}
+.text{margin:6px 0;white-space:pre-line}
+.play{display:block;width:100%;margin:10px 0 4px;min-height:44px;border-radius:8px;border:0;background:var(--hot);color:#1d100a;font:600 16px Jost,sans-serif}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin:10px 0}
+.cell{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;color:var(--dim);font:12px/1.25 Jost,sans-serif;text-align:center}
+.cell b{color:var(--ink);font-weight:600}
+.beats{margin:8px 0 0;border-top:1px solid var(--line)}
+.beat{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.beat .tm{color:var(--gold);font-weight:600}
+.beat .on{margin-top:3px}
+.beat .snd{color:var(--dim);margin-top:3px}
+.tag{display:inline-block;font-size:11px;border-radius:9px;padding:0 6px;margin-left:4px;border:1px solid var(--line);color:var(--dim);vertical-align:1px}
+.tag.new{border-color:var(--hot);color:var(--hot)}
+.tag.set{border-color:var(--yes);color:#8fd3a8}
+/* the 9:16 frame, drawn in units of the game's canvas pixels (180 wide, 320 tall) times s */
+.fr{position:relative;overflow:hidden;background:#07040a;flex:none}
+.fr img{position:absolute;left:0;display:block}
+.fr img.px{image-rendering:pixelated}
+.fr .card{position:absolute;left:50%;transform:translate(-50%,-50%);background:rgba(29,16,10,.94);border:solid #ff6a3d;color:#f6e7cf;font-family:Jost,sans-serif;font-weight:600;text-align:center;line-height:1.18;white-space:normal;text-wrap:balance}
+.fr .card.lab{border-color:#c9ad8a}
+.fr .card.plain{background:none;border:0;text-shadow:0 0 3px #000,0 0 6px #000}
+.fr .black{position:absolute;inset:0;background:#000}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border-radius:14px;border:1px solid var(--line);background:#1a0e08;color:var(--dim);font:14px Jost,sans-serif;padding:6px 10px}.chips button.on{background:#5a2a20;color:var(--ink);border-color:var(--no)}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button{flex:1;min-height:42px;border-radius:8px;border:1px solid var(--line);background:#1a0e08;color:var(--ink);font:600 15px Jost,sans-serif}
+.btns button.on[data-v=Yes]{background:var(--yes);border-color:var(--yes)}
+.btns button.on[data-v=Maybe]{background:var(--maybe);border-color:var(--maybe)}
+.btns button.on[data-v=No]{background:var(--no);border-color:var(--no)}
+textarea{width:100%;min-height:54px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:#140a05;color:var(--ink);font:15px Jost,sans-serif;padding:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#120904ee;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}
+.bar button{flex:1;min-height:46px;border-radius:8px;border:0;font:600 16px Jost,sans-serif}
+#copy{background:var(--gold);color:#1d100a}#show{background:#3a2516;color:var(--ink)}
+#log{display:none;white-space:pre-wrap;background:#0f0703;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.4 ui-monospace,monospace;color:var(--dim)}
+a{color:var(--gold)}
+/* the storyboard viewer: one frame at a whole-number scale of real pixels, stepping at the beat's length */
+#view{position:fixed;inset:0;background:#000;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}
+#view[hidden]{display:none}
+#vcap{color:var(--dim);font-size:12px;line-height:1.25;text-align:center;max-width:100%;min-height:30px;max-height:46px;overflow:hidden}
+#vcap b{color:var(--gold)}
+#vbtn{display:flex;gap:6px;width:100%;max-width:360px}
+#vbtn button{flex:1;min-height:40px;border-radius:8px;border:1px solid var(--line);background:#1a0e08;color:var(--ink);font:600 14px Jost,sans-serif}
+#vprog{width:100%;max-width:360px;height:3px;background:#2b1a10}#vprog i{display:block;height:100%;width:0;background:var(--hot)}
+</style></head><body>
+<h1>Trailer script</h1>
+<p class="lead">Round 1, 18 December. Three takes for the portrait video, each with its beats and a still from the game for every beat. Tap <b>Watch the storyboard</b> to see a take at its own pace (stills, no sound yet). Mark each take Yes, Maybe or No, then the end-slate question, then Copy and paste it back to Claude. Your marks stay on this phone.</p>
+<p class="q">Card text uses only your settled lines and the game's own words (alley and team names as the game shows them). Nothing is rendered as video until you sign off.</p>
+<div id="app"></div>
+<h2>Results log</h2>
+<div id="log"></div>
+<div class="bar"><button id="show">Show log</button><button id="copy">Copy log</button></div>
+<div id="view" hidden><div id="vprog"><i></i></div><div id="vframe"></div><div id="vcap"></div><div id="vbtn"><button id="vprev">‹ Back</button><button id="vpause">Pause</button><button id="vnext">Next ›</button><button id="vclose">Close</button></div></div>
+<script>
+const RULE1='Pins left standing advance and double in value.',RULE2='A pin that crosses the red line takes its value off your score.',RULE3='Between games, buy special pins and place them on your rack.';
+const DATELINE='Yonge & Temperance, Toronto · c. 1909',CREDIT='Designed by Josh Litwin. Built with Claude. Art made with PixelLab.';
+// a shot: a still and how it sits in the frame. lane: the 180x300 canvas, centred (x6 in the video); screen: a 360x640 page screenshot filling the frame
+const SH={
+ open:{src:'stills/open-cashin.png',k:'lane',d:'Queen Street Alley (Neon Rain), lane view: the ball into a grown board; +32 +8 +4 pop'},
+ twos:{src:'stills/rule-twos.png',k:'lane',d:'College Lanes, top view, game 1: the first ball took 5 of 10; the six left have advanced a row and show 2'},
+ fours:{src:'stills/rule-fours.png',k:'lane',d:'The next frame: the ones left standing advanced again and show 4'},
+ grown:{src:'stills/grown-near-line.png',k:'lane',d:'A few frames on: 8s, then 16s on the last row before the red line'},
+ red:{src:'stills/redline-cross.png',k:'lane',d:'Queen Street Alley, top view: a 16 left on the last row advances over the red line and breaks; −16 in red'},
+ aim:{src:'stills/choice-aim.png',k:'lane',d:'Allan Gardens Lanes, top view: 32s and 16s near the line, READY pressed, the needle live, the ring on the 16'},
+ hit:{src:'stills/choice-hit.png',k:'lane',d:'The same ball an instant later: +32 +32 +16 +16 +8 (106 for the ball)'},
+ shop:{src:'stills/shop.png',k:'screen',d:'The Pro shop counter between games: five special pins on stands with prices and name plates, one piece of gear behind glass, your rack below'},
+ fuse:{src:'stills/fuse-fires.png',k:'lane',d:'Bremner Lanes (Deep Tank), top view: a Fuse pin crosses, its spark runs up the lane, every standing pin doubles again (8s and 16s)'},
+ beacon:{src:'stills/alley-beacon-beacon.png',k:'lane',d:'Beacon Lanes (The Weather Beacon), lane view, mid-game board'},
+ tank:{src:'stills/alley-computer-tank.png',k:'lane',d:'Bremner Lanes (The Deep Tank), lane view'},
+ orbit:{src:'stills/alley-arrival-orbit.png',k:'lane',d:'Tower Lanes (The View From Orbit), lane view'},
+ college:{src:'stills/alley-rec-league.png',k:'lane',d:'College Lanes (League Night), lane view'},
+ rain:{src:'stills/alley-night-rain.png',k:'lane',d:'Queen Street Alley (Neon Rain), lane view'},
+ palm:{src:'stills/alley-palm-palm.png',k:'lane',d:'Allan Gardens Lanes (The Palm House), lane view'},
+ boss:{src:'stills/boss-card.png',k:'screen',d:'The boss card: The Wolves, Champions of Queen Street Alley, their rule, the mascot'},
+ claw:{src:'stills/claw.png',k:'screen',d:'The prize machine after a boss: three prizes on stands under the bunting'},
+ setup:{src:'stills/cascade-setup.png',k:'lane',d:'Tower Lanes, top view, the last level: a board of 16s and 32s built over many frames, the ring set'},
+ cascade:{src:'stills/cascade.png',k:'lane',d:'The ball through it: seven pins, +32 +32 +32 +32 +16 +16 +16 (176 for the ball); three stay up, not a strike'},
+ black:{k:'black',d:'Hard cut to black on the hit'},
+ cover:{src:'stills/cover.png',k:'screen',d:'End slate: the cover, the neon sign, “A BOWLING ROGUELIKE”, Play (Tutorial, New run and Labs links hidden)'},
+};
+// a card: [text, kind, y in frame units (0-320), size in units]; kind set = your settled line, game = the game's own words, plain = on the cover's sky
+const T=(t,k,y,z)=>({t,k:k||'set',y:y||236,z:z||8});
+const TAKES=[
+{id:'main',name:'Rule first (52 s)',rec:true,meta:'Angle: teach the rule, then the risk, the rack, the run, the payoff. One song: the first level’s (hall, 92 bpm); every cut on a bar line (one bar is about 2.6 s).',
+ trade:'Follows the research order exactly and uses all three of your how-it-plays lines. The most text of the three takes (about 170 characters over 52 s, well under reading speed); the choice is shown, not said, so it may not read on mute.',
+ beats:[
+ {a:0,b:2.6,s:['open'],sound:'Mid-song, full band. The ball’s roll, the impact crack, the pin ladder climbing with each pop.'},
+ {a:2.6,b:7.8,s:['twos','fours'],c:T(RULE1),sound:'Band drops to bass and drums (the game’s own sparse pass). The advance sound, once per board.'},
+ {a:7.8,b:10.4,s:['grown'],sound:'Bass and drums; the advance again.'},
+ {a:10.4,b:15.7,s:['red'],c:T(RULE2),sound:'The crossing: the line’s flash and the break, the score ticking down.'},
+ {a:15.7,b:18.3,s:['aim'],sound:'Keys come back in. The needle’s tick.'},
+ {a:18.3,b:20.9,s:['hit'],sound:'Full band on the bar. Impact; the pin ladder runs up five notes.'},
+ {a:20.9,b:26.1,s:['shop'],c:T(RULE3,'set',24),sound:'Shop arrangement (bass, keys, brushes, quieter). The register on a buy, the clamp as the pin goes on the rack.'},
+ {a:26.1,b:28.7,s:['fuse'],sound:'Back to the lane arrangement. The Fuse spark, every pin’s flash.'},
+ {a:28.7,b:31.3,s:['beacon'],c:T('Beacon Lanes','game',40,9),sound:'Full band with vibes; one alley per bar.'},
+ {a:31.3,b:33.9,s:['tank'],c:T('Bremner Lanes','game',40,9),sound:'Same.'},
+ {a:33.9,b:36.5,s:['orbit'],c:T('Tower Lanes','game',40,9),sound:'Same.'},
+ {a:36.5,b:39.1,s:['boss'],sound:'Boss arrangement comes in: organ, drive, kick on every beat. The rivals sting on the cut.'},
+ {a:39.1,b:41.7,s:['claw'],sound:'Boss arrangement under the claw motor and grab.'},
+ {a:41.7,b:44.3,s:['setup'],sound:'The riser into the next bar.'},
+ {a:44.3,b:46.4,s:['cascade'],sound:'Impact, the ladder to the top, the band at full.'},
+ {a:46.4,b:47.0,s:['black'],sound:'Silence on the cut.'},
+ {a:47.0,b:52.2,s:['cover'],sound:'The win sting, then the band’s last chord ringing out under the neon.'},
+ ]},
+{id:'place',name:'The place and the alleys (43 s)',meta:'Angle: one run, alley by alley, the song changing at each one (the game does this itself). One rule card, then names; the dateline and credit at the end.',
+ trade:'Quieter, least text, the most of the art and the music; feels like the run. Teaches only the advance in words; the red line and the shop are shown, not said, and may not read for someone who has never played.',
+ beats:[
+ {a:0,b:3,s:['college'],c:T('College Lanes','game',40,9),sound:'Hall song, full band. The ball released.'},
+ {a:3,b:8,s:['twos','fours'],c:T(RULE1),sound:'Hall, bass and drums. The advance sound.'},
+ {a:8,b:11,s:['beacon'],c:T('Beacon Lanes','game',40,9),sound:'Beacon song (100 bpm) from the bar line.'},
+ {a:11,b:14,s:['rain'],c:T('Queen Street Alley','game',40,9),sound:'Cool song (76 bpm), the slowest.'},
+ {a:14,b:17,s:['boss'],sound:'Cool, boss arrangement; the rivals sting.'},
+ {a:17,b:20,s:['red'],sound:'The crossing and the break. No card.'},
+ {a:20,b:23,s:['claw'],sound:'Shop arrangement; claw motor, grab, the prize bells.'},
+ {a:23,b:26,s:['tank'],c:T('Bremner Lanes','game',40,9),sound:'Chip song (104 bpm).'},
+ {a:26,b:29,s:['palm'],c:T('Allan Gardens Lanes','game',40,9),sound:'Palm song (96 bpm).'},
+ {a:29,b:32,s:['setup'],c:T('Tower Lanes','game',40,9),sound:'Orbit song (80 bpm), boss drive.'},
+ {a:32,b:35,s:['cascade'],sound:'Impact and the full ladder.'},
+ {a:35,b:43,s:['cover'],c:[T(DATELINE,'plain',76,6),T(CREDIT,'plain',305,5)],sound:'The run-won band (the whole band, the organ chord held long), then the neon hum to silence.'},
+ ]},
+{id:'short',name:'Fifteen seconds',meta:'Angle: the hook alone, for a text message or a social post. Hall song from a full bar.',
+ trade:'Rule and risk only, then the payoff and Play. No shop, no alleys, no bosses: it doesn’t show it’s a roguelike, it leans on the cover saying so.',
+ beats:[
+ {a:0,b:2.5,s:['open'],sound:'Full band; impact and pops.'},
+ {a:2.5,b:7,s:['twos','fours'],c:T(RULE1),sound:'Bass and drums; the advance.'},
+ {a:7,b:11,s:['red'],c:T(RULE2),sound:'The crossing and the break.'},
+ {a:11,b:12.5,s:['cascade'],sound:'Full band, impact, the ladder.'},
+ {a:12.5,b:15,s:['cover'],sound:'The win sting.'},
+ ]},
+];
+const ASK={id:'ask',title:'The end slate’s ask',q:'All three takes end on the cover. What does it ask?',takes:[
+ {name:'The cover’s Play button',text:'Temperance Lanes / A BOWLING ROGUELIKE / Play',trade:'No new words: the cover as it stands, minus the Tutorial, New run and Labs links. A button you can’t tap in a video; in a texted link the whole bubble is the tap.',rec:true,meta:'Angle: the cover is the ask'},
+ {name:'Plays in your browser',text:'Play button, and under it: “Plays in your browser.”',trade:'Answers “do I have to install something?”. New line, needs Josh’s OK (it’s the second half of your Maybe pitch).',meta:'Angle: what you need to play'},
+ {name:'Credit on every cut',text:'Play button, and the credit line small at the bottom: “'+CREDIT+'”',trade:'Says it’s yours and how it was made, as the site does. Adds 66 characters to an end slate that is on screen 2.5 to 8 seconds.',meta:'Angle: the credit line, not only in the quiet take'},
+]};
+const REASONS=["Too clever","Too plain","Sounds like an ad","Doesn't say what the game is","Too long","Not my voice","Wrong for a bowling alley","Too much history"];
+const KEY='mkt-trailer-r1';let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1).replace(/\.0$/,'')};
+const DPR=Math.max(1,Math.round(window.devicePixelRatio||1));
+// the largest whole number of real pixels per game pixel that fits w x h CSS px
+function scaleFor(w,h){const n=Math.max(1,Math.floor(Math.min(w*DPR/180,h*DPR/320)));return n/DPR;}
+function cards(b){return b.c?(Array.isArray(b.c)?b.c:[b.c]):[];}
+function frame(shotId,b,s){const sh=SH[shotId],d=document.createElement('div');d.className='fr';d.style.width=180*s+'px';d.style.height=320*s+'px';
+  if(sh.k==='black'){d.innerHTML='<div class="black"></div>';return d;}
+  const im=new Image();im.src=sh.src;im.alt=sh.d;
+  if(sh.k==='lane'){im.className='px';im.style.width=180*s+'px';im.style.height=300*s+'px';im.style.top=10*s+'px';}else{im.style.width=180*s+'px';im.style.height=320*s+'px';im.style.top='0';}
+  d.appendChild(im);
+  for(const c of cards(b)){const e=document.createElement('div');e.className='card'+(c.k==='game'?' lab':c.k==='plain'?' plain':'');e.textContent=c.t;
+    e.style.top=c.y*s+'px';e.style.fontSize=c.z*s+'px';e.style.width=(c.k==='game'?'auto':(c.k==='plain'?172:160)*s+'px');e.style.whiteSpace=c.k==='game'?'nowrap':'normal';
+    e.style.padding=(c.k==='plain'?0:3.5*s)+'px '+(c.k==='plain'?0:6*s)+'px';e.style.borderWidth=Math.max(1,1.5*s)+'px';e.style.borderRadius=2*s+'px';if(c.k==='plain'&&c.z<6)e.style.color='#e8cfa8';d.appendChild(e);}
+  return d;}
+function tagOf(c){return c.k==='set'||c.k==='plain'?'<span class="tag set">settled line</span>':c.k==='game'?'<span class="tag">the game’s own words</span>':'<span class="tag new">new line, needs Josh’s OK</span>';}
+function btns(k){return '<div class="btns">'+['Yes','Maybe','No'].map(v=>`<button data-k="${esc(k)}" data-v="${v}" class="${S[k]===v?'on':''}">${v}</button>`).join('')+'</div>'}
+function chips(k){return '<div class="chips">'+REASONS.map(r=>`<button data-r="${esc(k)}" data-v="${esc(r)}" class="${(S['r:'+k]||[]).includes(r)?'on':''}">${esc(r)}</button>`).join('')+'</div>'}
+const app=document.getElementById('app');
+function build(){app.innerHTML='';const colW=Math.min(app.clientWidth||340,520)-26,ts=scaleFor((colW-8)/2,9999);
+  const h2=document.createElement('h2');h2.textContent='The takes';app.appendChild(h2);
+  const q=document.createElement('p');q.className='q';q.textContent='Which script goes to the edit? Times are from the first frame; every cut is a hard cut.';app.appendChild(q);
+  TAKES.forEach((tk,ti)=>{const k='take:'+tk.name,box=document.createElement('div');box.className='take'+(tk.rec?' rec':'');
+    const chars=tk.beats.reduce((a,b)=>a+cards(b).filter(c=>c.k!=='game').reduce((x,c)=>x+c.t.length,0),0);
+    box.innerHTML=`<div class="name">${esc(tk.name)}</div><div class="trade">${esc(tk.trade)}</div><div class="meta">${esc(tk.meta)} ${tk.beats.length} beats; ${chars} characters of card text.</div><button class="play" data-play="${ti}">Watch the storyboard</button>`;
+    const g=document.createElement('div');g.className='grid';
+    tk.beats.forEach((b,bi)=>{const c=document.createElement('button');c.className='cell';c.dataset.play=ti;c.dataset.beat=bi;c.appendChild(frame(b.s[0],b,ts));
+      const lab=document.createElement('span');lab.innerHTML=`<b>${fmt(b.a)}–${fmt(b.b)}</b> ${b.s.length>1?'(two stills)':''}`;c.appendChild(lab);g.appendChild(c);});
+    box.appendChild(g);
+    const L=document.createElement('div');L.className='beats';
+    L.innerHTML=tk.beats.map(b=>`<div class="beat"><span class="tm">${fmt(b.a)}–${fmt(b.b)}</span> · ${b.s.map(x=>esc(SH[x].d)).join('; then ')}<div class="on">On screen: ${cards(b).length?cards(b).map(c=>'“'+esc(c.t)+'” '+tagOf(c)).join(' '):(b.s[0]==='cover'?'the cover as it is (no card)':'no card')}</div><div class="snd">Sound: ${esc(b.sound)}</div></div>`).join('');
+    box.appendChild(L);box.insertAdjacentHTML('beforeend',btns(k)+chips(k));app.appendChild(box);});
+  app.insertAdjacentHTML('beforeend',`<textarea data-note="takes" placeholder="Note on the takes (optional)">${esc(S['note:takes']||'')}</textarea>`);
+  app.insertAdjacentHTML('beforeend',`<h2>${esc(ASK.title)}</h2><p class="q">${esc(ASK.q)}</p>`);
+  for(const t of ASK.takes){const k=ASK.id+':'+t.name;app.insertAdjacentHTML('beforeend',`<div class="take ${t.rec?'rec':''}"><div class="name">${esc(t.name)}</div><div class="text">${esc(t.text)}</div><div class="trade">${esc(t.trade)}</div><div class="meta">${esc(t.meta)}</div>${btns(k)}${chips(k)}</div>`);}
+  app.insertAdjacentHTML('beforeend',`<textarea data-note="ask" placeholder="Note on the end slate (optional)">${esc(S['note:ask']||'')}</textarea>`);}
+build();let lastW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)>20){lastW=innerWidth;build();}});
+app.addEventListener('click',e=>{const pl=e.target.closest('[data-play]');if(pl){openView(+pl.dataset.play,+(pl.dataset.beat||0));return;}
+  const c=e.target.closest('button[data-r]');if(c){const k='r:'+c.dataset.r;let a=S[k]||[];a=a.includes(c.dataset.v)?a.filter(x=>x!==c.dataset.v):a.concat(c.dataset.v);S[k]=a;save();c.classList.toggle('on',a.includes(c.dataset.v));render();return}
+  const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;S[k]=S[k]===b.dataset.v?undefined:b.dataset.v;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',S[k]===x.dataset.v));render()});
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.note!==undefined){S['note:'+t.dataset.note]=t.value;save();render()}});
+// the viewer
+const V={take:0,i:0,steps:[],timer:null,paused:false,t0:0};const vw=document.getElementById('view');
+function steps(tk){const o=[];tk.beats.forEach((b,bi)=>{const n=b.s.length,d=(b.b-b.a)/n;b.s.forEach((x,j)=>o.push({b,bi,shot:x,a:b.a+j*d,d}));});return o;}
+function show(){clearTimeout(V.timer);const st=V.steps[V.i],tk=TAKES[V.take],vf=document.getElementById('vframe');
+  const s=scaleFor(innerWidth-12,innerHeight-116);vf.innerHTML='';vf.appendChild(frame(st.shot,st.b,s));
+  document.getElementById('vcap').innerHTML=`<b>${esc(tk.name)}</b> · ${fmt(st.b.a)}–${fmt(st.b.b)} · beat ${st.bi+1} of ${tk.beats.length}<br>${esc(st.b.sound)}`;
+  const tot=tk.beats[tk.beats.length-1].b;document.querySelector('#vprog i').style.width=(100*(st.a+st.d)/tot)+'%';
+  if(!V.paused)V.timer=setTimeout(()=>{if(V.i<V.steps.length-1){V.i++;show();}else{V.paused=true;document.getElementById('vpause').textContent='Replay';}},st.d*1000);}
+function openView(ti,bi){V.take=ti;V.steps=steps(TAKES[ti]);V.i=Math.max(0,V.steps.findIndex(x=>x.bi===bi));V.paused=false;document.getElementById('vpause').textContent='Pause';vw.hidden=false;document.body.style.overflow='hidden';show();}
+document.getElementById('vclose').onclick=()=>{clearTimeout(V.timer);vw.hidden=true;document.body.style.overflow='';};
+document.getElementById('vnext').onclick=()=>{if(V.i<V.steps.length-1)V.i++;show();};
+document.getElementById('vprev').onclick=()=>{if(V.i>0)V.i--;show();};
+document.getElementById('vpause').onclick=e=>{const b=e.currentTarget;if(b.textContent==='Replay'){V.i=0;V.paused=false;b.textContent='Pause';show();return;}V.paused=!V.paused;b.textContent=V.paused?'Play':'Pause';show();};
+addEventListener('resize',()=>{if(!vw.hidden)show();});
+function logText(){let L=['Trailer script picks, round 1 ('+new Date().toISOString().slice(0,16).replace('T',' ')+')'];
+  const sec=(title,names,pre,nk)=>{const marks=names.map(n=>{const k=pre+':'+n,r=S['r:'+k]||[];return[n+(r.length?' ('+r.join(', ')+')':''),S[k]||(r.length?'Reasons':undefined)]}).filter(x=>x[1]);const n=S['note:'+nk];if(!marks.length&&!n)return;L.push('',title+':');for(const[m,v]of marks)L.push('  '+v+': '+m);if(n)L.push('  Note: '+n)};
+  sec('The takes',TAKES.map(t=>t.name),'take','takes');sec(ASK.title,ASK.takes.map(t=>t.name),ASK.id,'ask');return L.join('\n')}
+const logEl=document.getElementById('log');function render(){logEl.textContent=logText()}render();
+document.getElementById('show').onclick=()=>{logEl.style.display=logEl.style.display==='block'?'none':'block';logEl.scrollIntoView({behavior:'smooth'})};
+document.getElementById('copy').onclick=async()=>{const t=logText();try{await navigator.clipboard.writeText(t);document.getElementById('copy').textContent='Copied'}catch(e){logEl.style.display='block';const r=document.createRange();r.selectNodeContents(logEl);getSelection().removeAllRanges();getSelection().addRange(r)}setTimeout(()=>document.getElementById('copy').textContent='Copy log',1500)};
+</script></body></html>
