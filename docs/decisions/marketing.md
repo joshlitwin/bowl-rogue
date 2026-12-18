@@ -35,3 +35,4 @@
 - **Trailer round 2** (18 December, 12:51): Yes **Pins first** (52 s) and **The fun cut** (29 s); Maybe This is bowling (48 s), its second card Maybe either way ("This is Temperance Lanes." / "Standing pins advance and double.").
 - **Hero, round 4** (18 December, 12:51): pictures Yes **Grown rack at the red line** and **A rack of special pins**, Maybe The Night Crew's lane, No The hit and Frame 1, frame 5. Lines Yes **"Bowling, past 300."**, **"Bring your own pins."** and **None**; Maybe "Beat the champions at every alley."; No the other five.
 - **Hero settled** (18 December): the page top alternates the two Yes pictures, Grown rack at the red line and A rack of special pins, in a slow crossfade (still for reduced motion). The line is **"Bowling, past 300."**
+- **Friends release v2** (18 December, 14:06): "Add them to the friends build". play/ rebuilt as v2 from 754666d with ball styles; progress carries over from v1 (same tl-play- keys).
