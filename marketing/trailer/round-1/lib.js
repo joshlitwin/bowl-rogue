@@ -17,7 +17,7 @@ async function open(b,page,qs,vp){const p=await b.newPage();await p.setViewport(
 async function lane(p,file){const d=await p.evaluate(()=>document.getElementById('lane').toDataURL('image/png'));fs.writeFileSync(file,Buffer.from(d.split(',')[1],'base64'));return file;}
 async function goal(p,file){const el=await p.$('#goal');await el.screenshot({path:file});return file;}
 // a board: [[c,k,v],...] plain pins (c column -3..3, k row 0 back .. 4 last row before the red line)
-async function board(p,pins){await p.evaluate(pins=>{g.pins=pins.map(([c,k,v])=>mkPin(c,k,v,null,false));g.mode='aim';g.toast=null;g.toastT=0;},pins);await wait(150);}
+async function board(p,pins){await p.evaluate(pins=>{g.pins=pins.map(([c,k,v])=>mkPin(c,k,v,null,false));g.mode='aim';g.last=null;g.trail=[];g.toast=null;g.toastT=0;},pins);await wait(150);}
 // a throw with the needle dead centre: sx start, ex aim (lane units, centre 180), bend
 async function throwAt(p,sx,ex,bend){await p.evaluate(([sx,ex,bend])=>{g.sx=sx;g.ex=ex;g.bend=bend||0;g.bx=(sx+ex)/2+g.bend/2;fixBend();if(!g.ready)throwBall();g.phase=.25;throwBall();},[sx,ex,bend]);}
 // grab the lane canvas every ms for n frames; returns the files
