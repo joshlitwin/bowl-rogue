@@ -37,3 +37,5 @@
   - **Limit**, not "top", for how high a pin can grow (his note on Prize fund: "Top is confusing language. Should we replace that with limit everywhere?"). The game already said limit; the rewrite's "top" never shipped.
   - "Two rules at most" is "two pins' powers at most" (the shop tip) and "Two powers at most: this replaces …" (the card and the prize machine).
   - Shop tips may run to two lines in the shop's top bar (it shrinks to fit); lane tips to 70 characters.
+- **No tip that replaces a pair** (18 December, 14:18): "In the tutorial I really don't like suggesting that they replace a pin - I think they should discover that on their own because it screws them". The case: "After I paired a pin the next shop prompted me to replace my paired pin". Asked what instead: "Drop the step". The shop tip that pointed a drop at a paired pin (sh:replace) is gone; the card and prize machine still say what a third power would replace.
+- **The lane fills the width in Safari** (18 December, 14:12, "Yes" to trimming the top): when the screen is short (browser toolbars), up to 28 rows of the alley's back wall go under the bar so the lane keeps its width.
