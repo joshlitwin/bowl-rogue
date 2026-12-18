@@ -580,8 +580,10 @@ img.gl.boss.big{width:36px;height:36px}
 #styleGrid button.new::after,#ballPick.new::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--coin);box-shadow:0 0 0 2px var(--panel)}
 #styleLine{min-height:20px;text-align:center;color:var(--chalk);font-size:14px;line-height:1.35}
 #styleLine b{font-family:var(--display);font-weight:400}
-#ballPick{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:8px;border:2px solid var(--dim);background:transparent}
-#ballPick img{width:30px;height:30px;image-rendering:pixelated}
+#ballPick{position:relative;flex:none;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:4px 12px;border-radius:8px;border:2px solid var(--dim);background:transparent;color:var(--chalk);text-align:left}   /* 18 December (Josh: "a bit more clearer around choosing a ball"): a labelled row, not an icon in the corner */
+#ballPick img{flex:none;width:30px;height:30px;image-rendering:pixelated}
+#ballPick .bl{flex:none;font:400 14px/1 var(--body);color:var(--dim)}#ballPick b{flex:1;min-width:0;font:400 16px/1.1 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ballPick i{flex:none;font:400 22px/1 var(--display);font-style:normal;color:var(--dim)}
+#ballPick.new::after{top:5px;right:5px}
 .oball[hidden]{display:none}
 #overBall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;padding:4px 8px;border-radius:8px;border:2px solid var(--coin);background:rgba(255,216,102,.08);color:var(--chalk);font:400 15px/1.2 var(--display)}
 #overBall img{flex:none;width:30px;height:30px;image-rendering:pixelated}
@@ -591,7 +593,8 @@ img.gl.boss.big{width:36px;height:36px}
 #diffOpts button[data-d].on{background:var(--dc);color:#2a160e;box-shadow:0 3px 0 rgba(0,0,0,.35)}   /* Josh, 17 December, 11:39: the difficulties coloured green to purple, so harder reads as hotter */
 #diffOpts button[data-d].won::after{background:currentColor}#diffOpts button.won::after{content:'';display:block;width:6px;height:6px;margin:3px auto 0;border-radius:50%;background:#ffd866}#diffLine{margin:2px 0 4px;font:400 14px/1.2 var(--body);color:var(--dim);min-height:34px}
 #lenOpts button{display:grid;grid-template-columns:34px 1fr;row-gap:6px;column-gap:10px;align-items:center;padding:10px 12px;border-radius:8px;border:2px solid var(--dim);background:transparent;text-align:left}
-#lenOpts button.on{border-color:var(--accent)}
+#lenOpts button.on{border-color:var(--accent);background:rgba(216,106,40,.2);background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 0 0 0 1px var(--accent),0 3px 0 rgba(0,0,0,.35)}   /* 18 December (Josh): a length is a choice like the difficulty; Start starts the run */
+#lenOpts button:not(.on) b,#lenOpts button:not(.on) span{opacity:.7}#lenOpts button.on b{color:var(--accent)}
 #lenOpts b{grid-row:1/3;font:400 36px/1 var(--display);color:var(--chalk);text-align:center}
 #lenOpts span{font:400 17px/1 var(--display)}
 #lenOpts i{display:flex;flex-wrap:wrap;gap:2px;row-gap:3px}
@@ -1533,7 +1536,7 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}try{if(new U
   <div id="shopInfo" hidden aria-live="polite"></div>
 </div></div>
 <div class="sheet" id="lenSheet" hidden><div class="box">
-  <div class="shead"><h2>New run</h2><button type="button" id="ballPick"></button></div><div id="diffOpts" role="radiogroup" aria-label="Difficulty"></div><p id="diffLine"></p><div id="lenOpts"></div><div class="row"><button id="lenBack" type="button">Back</button></div>
+  <div class="shead"><h2>New run</h2></div><div id="diffOpts" role="radiogroup" aria-label="Difficulty"></div><p id="diffLine"></p><div id="lenOpts" role="radiogroup" aria-label="Run length"></div><button type="button" id="ballPick"></button><div class="row"><button id="lenBack" type="button">Back</button><button class="main" id="lenGo" type="button">Start</button></div>
 </div></div>
 <div class="sheet" id="styleSheet" hidden><div class="box">
   <div class="shead"><h2>Your ball</h2></div><div id="styleGrid" role="radiogroup" aria-label="Ball style"></div><p id="styleLine" aria-live="polite"></p><div class="row"><button class="main" id="styleDone" type="button">Done</button></div>
@@ -8607,13 +8610,15 @@ function lenLast(){let d=6;try{d=+LSX.getItem(LEN_KEY)||6;}catch(e){}return TGTS
 function diffPick(){const d=diffNow(),L=lenLast();$('diffOpts').innerHTML=DIFFS.map(D=>`<button type="button" role="radio" aria-checked="${D.k===d}" data-d="${D.k}" class="${D.k===d?'on':''}${PROG.diffWon&&PROG.diffWon>=D.k?' won':''}">${D.name}</button>`).join('');
   const D=DIFFS[d-1];$('diffLine').textContent=D.step?`The scores you need climb to ${diffTop(d,L)} times as high by the end.`:'The usual targets.';}
 $('diffOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{LSX.setItem(DIFF_KEY,b.dataset.d);}catch(x){}diffPick();});
-function askRun(back){if(!lenPickOn())return newRun();const d=lenLast();diffPick();ballPickSet();
-  $('lenOpts').innerHTML=[4,6,8].map(n=>`<button type="button" data-n="${n}" class="${n===d?'on':''}" aria-label="${n} bosses, ${n*3} games"><b>${n}</b><span>bosses</span><i>${Array.from({length:n*3},(_,j)=>`<u class="${j%3===2?'bs':''}"></u>`).join('')}</i></button>`).join('');
+let LENSEL=6;   // the length chosen on the New run sheet (18 December, Josh: "there should be a start button because I pressed the six too fast thinking it was an option and then the run started immediately"): a tap chooses, Start starts
+function askRun(back){if(!lenPickOn())return newRun();LENSEL=lenLast();diffPick();ballPickSet();lenMark();
   $('lenBack').hidden=!back;$('lenSheet').hidden=false;}
-$('lenOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;try{LSX.setItem(LEN_KEY,n);}catch(x){}
+function lenMark(){const d=LENSEL;$('lenOpts').innerHTML=[4,6,8].map(n=>`<button type="button" role="radio" aria-checked="${n===d}" data-n="${n}" class="${n===d?'on':''}" aria-label="${n} bosses, ${n*3} games"><b>${n}</b><span>bosses</span><i>${Array.from({length:n*3},(_,j)=>`<u class="${j%3===2?'bs':''}"></u>`).join('')}</i></button>`).join('');}
+$('lenOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LENSEL=+b.dataset.n;lenMark();});
+$('lenGo').addEventListener('click',()=>{const n=TGTS[LENSEL]?LENSEL:6;try{LSX.setItem(LEN_KEY,n);}catch(x){}
   $('lenSheet').hidden=true;$('shop').hidden=true;$('rackSheet').hidden=true;newRun(n);});
 $('lenBack').addEventListener('click',()=>{$('lenSheet').hidden=true;});
-// ---------- your ball (18 December): the ball style picker, from the ball button in the New run sheet's header (and the run-over line for a new one).
+// ---------- your ball (18 December): the ball style picker, from the Ball row in the New run sheet (a labelled row since 18 December, 15:17; it was an icon in the header) (and the run-over line for a new one).
 // Twenty balls, five across; a locked one is its silhouette with its milestone in a few words; tap it for the whole milestone (and how far along, where it counts).
 // The choice is kept in advten-progress (PROG.style). Visual only: the run, the throw and every number are the same in every style.
 const SICON={};
@@ -8631,7 +8636,7 @@ function styleOpen(){STYLEPEEK=null;STYLENEW=(PROG.styleNew||[]).slice();styleRe
 $('styleGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
   if((PROG.styles||[]).includes(k)){STYLEPEEK=null;if(PROG.style!==k){PROG.style=k;progSave();WARMK='';}}else STYLEPEEK=STYLEPEEK===k?null:k;styleRender();});
 $('styleDone').addEventListener('click',()=>{$('styleSheet').hidden=true;ballPickSet();});
-function ballPickSet(){const b=$('ballPick'),k=styleNow();b.innerHTML=`<img src="${styleIcon(k,7)}" alt="">`;b.classList.toggle('new',!!(PROG.styleNew||[]).length);b.setAttribute('aria-label','Your ball: '+STYLEBY[k].name+'. Choose another');}
+function ballPickSet(){const b=$('ballPick'),k=styleNow();b.innerHTML=`<span class="bl">Ball</span><img src="${styleIcon(k,7)}" alt=""><b>${STYLEBY[k].name}</b><i aria-hidden="true">›</i>`;b.classList.toggle('new',!!(PROG.styleNew||[]).length);b.setAttribute('aria-label','Your ball: '+STYLEBY[k].name+'. Choose another');}
 $('ballPick').addEventListener('click',styleOpen);
 if(!loadRun()){newRun(lenPickOn()?lenLast():undefined);if(lenPickOn())askRun(false);}else memoBack();
 fit();requestAnimationFrame(loop);
