@@ -40,3 +40,4 @@
 - **Trailer v1 rejected for motion; a trailer team** (18 December, 15:15): "On trailers, the constant zooming and moving is impossible to watch. Please create an agent team of trailer experts (many domains and cross functional folks) to work on the next round." The next round starts from a review of v1 by the team (saved as `.claude/agents/trl-*`).
 - **Friends release v4** (18 December): rebuilt from 244f556 with the New run sheet's Start button and Ball row.
 - **Trailer round 3 picks** (18 December, 16:30): Yes **Same moment, every alley**; Maybe Learn it in one game; No Bowling, then not. End card line: Yes **"Bowling, past 300."**; Maybe "Free. Plays in your browser."; No None. Next: render Same moment (long, short, loop) under the round 3 brief.
+- **Friends release v5** (18 December, 16:49: "Rebuild v5"): from 877631e, six bosses standard and the difficulty rows.
