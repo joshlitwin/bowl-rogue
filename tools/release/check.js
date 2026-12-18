@@ -68,7 +68,7 @@ async function throwBall(p,at){if(!(await p.evaluate(()=>g.mode==='aim'&&!g.read
 async function playUntil(p,until,at,ms=240000,onStep,stopIf){const t0=Date.now();let last='';
   while(Date.now()-t0<ms){const s=await state(p);if(onStep)await onStep(s);if(stopIf&&await stopIf(s))return 'stop';
     const hit=s.sheets.find(x=>until.includes(x));if(hit){await wait(1800);return hit;}
-    if(s.sheets.includes('lenSheet')){if(s.coach)await tap(p,'#coach .cskip');await tap(p,'#lenOpts button[data-n="4"]');await wait(200);await tap(p,'#lenGo');await wait(800);continue;}   /* 18 December: a length only chooses; Start starts */
+    if(s.sheets.includes('lenSheet')){if(s.coach)await tap(p,'#coach .cskip');await tap(p,'#lenGo');await wait(800);continue;}   /* 18 December, 16:34: every run is six bosses; the sheet has no length, Start starts */
     if(s.coach){await tap(p,'#coach .cskip');await wait(400);continue;}
     if(s.sheets.includes('intro')){await wait(800);await tap(p,'#introGo');await wait(800);continue;}
     if(s.sheets.includes('win')){await wait(2500);await tap(p,'#winNext');await wait(1200);continue;}
