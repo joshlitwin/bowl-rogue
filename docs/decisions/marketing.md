@@ -37,3 +37,4 @@
 - **Hero settled** (18 December): the page top alternates the two Yes pictures, Grown rack at the red line and A rack of special pins, in a slow crossfade (still for reduced motion). The line is **"Bowling, past 300."**
 - **Friends release v2** (18 December, 14:06): "Add them to the friends build". play/ rebuilt as v2 from 754666d with ball styles; progress carries over from v1 (same tl-play- keys).
 - **Friends release v3** (18 December, ~14:50): rebuilt from fa3c8ce with the lane filling the width in Safari, no replace-a-pair tip, and Swap beside Pair; progress carries over.
+- **Trailer v1 rejected for motion; a trailer team** (18 December, 15:15): "On trailers, the constant zooming and moving is impossible to watch. Please create an agent team of trailer experts (many domains and cross functional folks) to work on the next round." The next round starts from a review of v1 by the team (saved as `.claude/agents/trl-*`).
