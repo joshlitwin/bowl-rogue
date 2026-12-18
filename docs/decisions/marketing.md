@@ -25,5 +25,5 @@
   - About the name: no block. "None" was his only Maybe and every written take was No, so the dateline under the logo carries the name story on its own.
 - **Feedback form** (17 December, 17:07): a Google Form, as for Kubb; Josh sets it up later, then `FEEDBACK_URL` in `tools/release/build.js` gets its link and the release is rebuilt.
 - **First-screen bug fixed** (17 December, 17:07, Josh: "Fix the bug"): the guide now waits until the New run sheet is closed (it had sat over the sheet and blocked it until Skip), in the live game and the release.
-- **Teams named for their crests** (18 December, 06:59, Josh: the rooster is called the Owls): Roosters (was Owls), and the same fix for Grizzlies (Bulldogs), Vultures (Crows), Sloths (Sharks).
+- **Teams named for their crests** (18 December, 06:59, Josh: the rooster is called the Owls): Roosters (was Owls), and the same fix for Grizzlies (Bulldogs), Vultures (Crows), Sloths (Sharks), and Locusts (Moths, whose crest is a green locust).
 - **Hub kept out of search engines** (18 December) while it's friends and family only (noindex on the hub, the Temperance Lanes page and the press kit); remove for a public launch.
