@@ -23,3 +23,5 @@
 - **Picks round 2** (17 December, 16:58, from `marketing/picks/round-2/`):
   - Pitch: **"A bowling roguelike."** (Just the category: Yes). Maybe: "A ten-pin bowling roguelike. Plays in your browser." No to the other ten; "A bowling roguelike from Toronto." was No, "Not my voice".
   - About the name: no block. "None" was his only Maybe and every written take was No, so the dateline under the logo carries the name story on its own.
+- **Feedback form** (17 December, 17:07): a Google Form, as for Kubb; Josh sets it up later, then `FEEDBACK_URL` in `tools/release/build.js` gets its link and the release is rebuilt.
+- **First-screen bug fixed** (17 December, 17:07, Josh: "Fix the bug"): the guide now waits until the New run sheet is closed (it had sat over the sheet and blocked it until Skip), in the live game and the release.
