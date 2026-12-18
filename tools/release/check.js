@@ -68,7 +68,7 @@ async function throwBall(p,at){if(!(await p.evaluate(()=>g.mode==='aim'&&!g.read
 async function playUntil(p,until,at,ms=240000,onStep,stopIf){const t0=Date.now();let last='';
   while(Date.now()-t0<ms){const s=await state(p);if(onStep)await onStep(s);if(stopIf&&await stopIf(s))return 'stop';
     const hit=s.sheets.find(x=>until.includes(x));if(hit){await wait(1800);return hit;}
-    if(s.sheets.includes('lenSheet')){if(s.coach)await tap(p,'#coach .cskip');await tap(p,'#lenOpts button[data-n="4"]');await wait(800);continue;}
+    if(s.sheets.includes('lenSheet')){if(s.coach)await tap(p,'#coach .cskip');await tap(p,'#lenOpts button[data-n="4"]');await wait(200);await tap(p,'#lenGo');await wait(800);continue;}   /* 18 December: a length only chooses; Start starts */
     if(s.coach){await tap(p,'#coach .cskip');await wait(400);continue;}
     if(s.sheets.includes('intro')){await wait(800);await tap(p,'#introGo');await wait(800);continue;}
     if(s.sheets.includes('win')){await wait(2500);await tap(p,'#winNext');await wait(1200);continue;}
@@ -132,8 +132,8 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
   for(const [w,h] of [[390,700],[360,600]]){const {b,p,log}=await browser('first-'+w,{w,h,ua:UA_IPHONE});
     await p.goto(base()+'play/game/',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);
     const s=await state(p);const f=await shot(p,`first-screen-${w}x${h}`);
-    const cover=await p.evaluate(()=>{const b=document.querySelector('#lenOpts button[data-n="4"]');if(!b)return null;const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e?(e.closest('#coach')?'the guide ('+e.className+')':e.closest('#lenSheet')?'the New run sheet':e.tagName):null;});
-    say(s.coach&&s.sheets.includes('lenSheet')?'NOTE':'PASS',`first screen ${w}x${h}: sheets [${s.sheets}], guide box ${s.coach?'up':'not up'}; a tap on "4 bosses" lands on ${cover}. ${f}`);
+    const cover=await p.evaluate(()=>{const b=document.querySelector('#lenGo');if(!b)return null;const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e?(e.closest('#coach')?'the guide ('+e.className+')':e.closest('#lenSheet')?'the New run sheet':e.tagName):null;});
+    say(s.coach&&s.sheets.includes('lenSheet')?'NOTE':'PASS',`first screen ${w}x${h}: sheets [${s.sheets}], guide box ${s.coach?'up':'not up'}; a tap on Start lands on ${cover}. ${f}`);
     if(s.coach){await tap(p,'#coach .cnext');await wait(700);const s2=await state(p);const f2=await shot(p,`first-screen-${w}x${h}-after-next`);
       say('NOTE',`  after the guide's Next: sheets [${s2.sheets}], guide box ${s2.coach?'still up':'gone'}. ${f2}`);}
     say(log.errors.length||log.console.length?'FAIL':'PASS',`first screen ${w}x${h}: page errors ${log.errors.length}, console errors ${log.console.length} ${[...log.errors,...log.console].join(' | ')}`);
