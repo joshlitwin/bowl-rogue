@@ -11,4 +11,4 @@ Started 17 December 2026. Josh's calls are in [`docs/decisions/marketing.md`](..
 6. **Soft launch**: frozen release on its own link, feedback form, share-your-score card.
 
 ## Friends release
-`play/` is the frozen release (v1 built 17 December from 323019f). Rebuild: `node tools/release/build.js v2`; check: `node tools/release/check.js`. `FEEDBACK_URL` at the top of the build script is empty until Josh makes the form. Known first-screen block (live game too): the guide's first box sits over the New run sheet and blocks it until Skip.
+`play/` is the frozen release (v1 built 17 December from 323019f; rebuilt 18 December with the cover as its front page, `play/index.html`, and the game moved to `play/game/`; the cover is `tools/release/cover.html`). Rebuild: `node tools/release/build.js v2`; check: `node tools/release/check.js`. `FEEDBACK_URL` at the top of the build script is empty until Josh makes the form.

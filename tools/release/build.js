@@ -1,16 +1,20 @@
 // The frozen release friends play (17 December; docs/decisions/marketing.md: "Friends play a frozen release", its own link, updated only when Josh says).
-// Copies the game as it is now (labs/grown-pins/index.html, the page the cover's Play opens) to play/index.html and turns it into the release:
+// Makes the release in play/: its front page, play/index.html (the cover, from tools/release/cover.html: the sign, the dateline, the pitch, Play or Continue,
+// Tutorial, New run; 18 December, Josh: the game's front page is separate from the marketing page and doesn't scroll), and the game in play/game/.
+// Copies the game as it is now (labs/grown-pins/index.html, the page the root cover's Play opens) to play/game/index.html and turns it into the release:
 //   - its own save keys: every key the game keeps goes to storage as tl-play-<key>, so a friend's release never touches the live game on the same site
 //   - a version mark (menu) and window.TL_VERSION; play/release.json with the version, the source commit and the build date
-//   - no lab traces: tab title, Results log and Log buttons, All pins and Pair look, To the cover; query parameters are dropped on load, so no ?debug switch works
-//   - Open Graph tags for the release; its own manifest (start_url ./), so a home-screen icon opens the release, not the live cover
+//   - no lab traces: tab title, Results log and Log buttons, All pins and Pair look; query parameters are dropped on load, so no ?debug switch works,
+//     except the two the cover's links use: ?tutorial=1 and ?new=1. The menu's To the cover goes to the release's cover (play/), not the live one
+//   - Open Graph tags for the release (cover and game); its own manifest (start_url ./, the cover), so a home-screen icon opens the release, not the live cover
 //   - Share (Web Share API, text only, clipboard fallback) at Run over and League champions; Send notes (FEEDBACK_URL) at Run over, League champions, the menu
 //   - a one-time "Add to Home Screen" line on iPhone Safari after the first finished game
+//   - the cover's picture (assets/pixellab/cover/reduced/roadside.png) copied to play/img/
 //   - Fugaz One and Jost self-hosted in play/fonts/ (copied unmodified from @fontsource, with their OFL licences); nothing loads from Google
 // The game file is never edited: everything is added between TL-RELEASE markers in the copy, so the build runs again on any newer game file.
 //
 // usage: node tools/release/build.js <version> [--out DIR] [--feedback URL]
-//   node tools/release/build.js v1                      writes play/
+//   node tools/release/build.js v1                      writes play/ (index.html the cover, game/index.html the game)
 //   --out DIR       write somewhere else (the checks build a throwaway copy)
 //   --feedback URL  overrides FEEDBACK_URL for this build only (the constant below stays the default)
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
@@ -18,7 +22,7 @@ const root=path.join(__dirname,'..','..');
 
 // ---- settings Josh may change ----
 const FEEDBACK_URL='';   // the notes form; empty hides every Send notes link. The version is added as ?v=<version>
-const RELEASE_URL='https://joshlitwin.github.io/bowl-rogue/play/';   // the link in the share text and og:url
+const RELEASE_URL='https://joshlitwin.github.io/bowl-rogue/play/';   // the cover: the link in the share text and og:url
 const PREFIX='tl-play-';   // every key the release keeps is stored as tl-play-<the game's own key>
 
 const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);if(i<0)return null;const v=argv[i+1];argv.splice(i,2);return v;};
@@ -26,7 +30,7 @@ const outArg=opt('--out'),fbArg=opt('--feedback');const version=argv[0];
 if(!version||!/^[\w.-]{1,16}$/.test(version)){console.log('usage: node tools/release/build.js <version, e.g. v1> [--out DIR] [--feedback URL]');process.exit(1);}
 const OUT=outArg?path.resolve(outArg):path.join(root,'play');
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
-const SRC=path.join(root,'labs/grown-pins/index.html');
+const SRC=path.join(root,'labs/grown-pins/index.html'),GAME=path.join(OUT,'game');
 let s=fs.readFileSync(SRC,'utf8');
 const need=(cond,msg)=>{if(!cond)throw new Error('release build: '+msg+' (the game file changed; look at tools/release/build.js)');};
 const count=(str,sub)=>str.split(sub).length-1;
@@ -47,14 +51,17 @@ const meta=(attr,key,val)=>{const re=new RegExp(`<meta ${attr}="${key.replace(/[
   if(re.test(s))s=s.replace(re,tag);else s=s.replace('</title>','</title>\n'+tag);};
 meta('property','og:site_name','Open Channel');meta('property','og:title','Temperance Lanes');meta('property','og:url',RELEASE_URL);
 meta('name','twitter:title','Temperance Lanes');meta('name','apple-mobile-web-app-title','Temperance');
-s=s.replace(/(href|src)="\.\.\/\.\.\/assets\//g,'$1="../assets/');
-s=s.replace(/<link rel="manifest" href="[^"]*">/,'<link rel="manifest" href="manifest.webmanifest">');
+// the game sits two folders down (play/game/), as it does in labs/grown-pins/, so its ../../assets/ links stay as they are
+s=s.replace(/<link rel="manifest" href="[^"]*">/,'<link rel="manifest" href="../manifest.webmanifest">');
 s=s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n?/g,'');
 need(!/fonts\.(googleapis|gstatic)\.com/.test(s),'a Google Fonts reference is left');
-need(!/(href|src)="\.\.\/\.\.\//.test(s),'a ../../ link is left in the markup');
+need(!/(href|src)="\.\.\/\.\.\/(?!assets\/)/.test(s),'a ../../ link other than ../../assets/ is left in the markup');
+// the menu's To the cover: the release's own cover (play/), one folder up, not the live cover two up
+need(count(s,"location.href=new URL('../../',location.href).href;")===1,"To the cover's new URL('../../') not found once");
+s=s.replace("location.href=new URL('../../',location.href).href;","location.href=new URL('../',location.href).href;");
 
 // ---- 3. fonts: the files the game asks Google for (Fugaz One 400; Jost 400, 500, 700), latin and latin-ext like Google's own CSS
-const FAM=[['fugaz-one','Fugaz One',[400]],['jost','Jost',[400,500,700]]];const faces=[];
+const FAM=[['fugaz-one','Fugaz One',[400]],['jost','Jost',[400,500,700]]];const faces=[];   // each face: [family, weight, the CSS with the path from play/]
 fs.mkdirSync(path.join(OUT,'fonts'),{recursive:true});
 for(const [pkg,fam,ws] of FAM){const dir=path.join(FONTS,pkg);need(fs.existsSync(dir),`no ${dir}: cd /tmp/gamefonts && npm i @fontsource/fugaz-one @fontsource/jost`);
   const to=path.join(OUT,'fonts',pkg);fs.mkdirSync(to,{recursive:true});fs.copyFileSync(path.join(dir,'LICENSE'),path.join(to,'LICENSE'));
@@ -62,7 +69,8 @@ for(const [pkg,fam,ws] of FAM){const dir=path.join(FONTS,pkg);need(fs.existsSync
   for(const w of ws){const css=fs.readFileSync(path.join(dir,w+'.css'),'utf8');
     for(const blk of css.split('@font-face').slice(1)){const file=(blk.match(/url\(\.\/files\/([^)]+\.woff2)\)/)||[])[1],ur=(blk.match(/unicode-range:\s*([^;]+);/)||[])[1];
       if(!file||!/-latin-(ext-)?\d+-normal\.woff2$/.test(file))continue;fs.copyFileSync(path.join(dir,'files',file),path.join(to,file));
-      faces.push(`@font-face{font-family:'${fam}';font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${pkg}/${file}) format('woff2');${ur?'unicode-range:'+ur+';':''}}`);}}}
+      faces.push([fam,w,`@font-face{font-family:'${fam}';font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${pkg}/${file}) format('woff2');${ur?'unicode-range:'+ur+';':''}}`]);}}}
+const faceCss=(pre,keep)=>faces.filter(f=>!keep||keep(f[0],f[1])).map(f=>f[2].replace('url(fonts/','url('+pre+'fonts/')).join('\n');
 need(faces.length>=4,'font files not found');
 
 // ---- 4. the manifest: the release's own, so Add to Home Screen opens play/, not the live cover
@@ -75,8 +83,10 @@ const HEAD=`<!--TL-RELEASE-HEAD-START-->
 <script>
 // Temperance Lanes release ${version}: added by tools/release/build.js; the game below is labs/grown-pins/index.html unchanged except where the build says
 window.TL_VERSION=${JSON.stringify(version)};
-// no query parameter reaches the game (every ?switch in it is for labs and tests): the address is cleaned before any game script reads it
-(function(){try{if(location.search)history.replaceState(history.state,'',location.pathname+location.hash);}catch(e){}})();
+// no other query parameter reaches the game (every other ?switch in it is for labs and tests): the address is cleaned before any game script reads it
+// the cover's links pass ?tutorial=1 and ?new=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
+(function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
+  var t=k.toString();history.replaceState(history.state,'',location.pathname+(t?'?'+t:'')+location.hash);}}catch(e){}})();
 // the release's own storage: every key is kept as ${PREFIX}<key>, so the live game on this site (advten-…) is never read or written
 window.TL_STORE=(function(){var L=null;try{L=window.localStorage;L.getItem('${PREFIX}probe');}catch(e){L=null;}var P=${JSON.stringify(PREFIX)},M={};
   var mem={getItem:function(k){return k in M?M[k]:null;},setItem:function(k,v){M[k]=String(v);},removeItem:function(k){delete M[k];}};var B=L||mem;
@@ -87,9 +97,9 @@ window.TL_STORE=(function(){var L=null;try{L=window.localStorage;L.getItem('${PR
   var P=${JSON.stringify(PREFIX)};if(!e.key||e.key.indexOf(P)!==0||!mine)return;try{var n=new StorageEvent('storage',{key:e.key.slice(P.length),oldValue:e.oldValue,newValue:e.newValue,url:e.url});mine.add(n);window.dispatchEvent(n);}catch(x){}},true);})();
 </script>
 <style>
-${faces.join('\n')}
-/* lab traces: the Results log and Log buttons, the All pins lab and its Log, the Look closer log, the Pair look switch, To the cover (the release has no cover) */
-#overLog,#rackLog,#apLog,#dlabLog,#menuSheet .aprow,#menuSheet .zmodes,#zoomLogBtn,#rackAll,#menuCover{display:none!important}
+${faceCss('../')}
+/* lab traces: the Results log and Log buttons, the All pins lab and its Log, the Look closer log, the Pair look switch */
+#overLog,#rackLog,#apLog,#dlabLog,#menuSheet .aprow,#menuSheet .zmodes,#zoomLogBtn,#rackAll{display:none!important}
 /* the release's own bits */
 .tlrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;min-height:20px}
 .tlrow a,.tlrow button.tllink{font:500 14px/1.2 var(--body);color:var(--chalk);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;min-height:0;box-shadow:none}
@@ -164,9 +174,15 @@ const shareBtn=id=>{const b=document.createElement('button');b.type='button';b.i
 need(count(s,'</body>')===1,'expected one </body>');
 s=s.replace('</body>',BODY+'</body>');
 
-// ---- 7. write
-fs.mkdirSync(OUT,{recursive:true});fs.writeFileSync(path.join(OUT,'index.html'),s);
+// ---- 7. the cover: play/index.html, from tools/release/cover.html, with the picture beside it and only the faces it uses (Fugaz One, Jost 400 and 500)
+let cover=fs.readFileSync(path.join(__dirname,'cover.html'),'utf8');
+for(const k of ['__VERSION__','__RELEASE_URL__','__FONTFACES__'])need(cover.includes(k),'cover.html has no '+k);
+cover=cover.split('__VERSION__').join(version).split('__RELEASE_URL__').join(RELEASE_URL).split('__FONTFACES__').join(faceCss('',(f,w)=>f==='Fugaz One'||w<700));
+fs.mkdirSync(path.join(OUT,'img'),{recursive:true});fs.copyFileSync(path.join(root,'assets/pixellab/cover/reduced/roadside.png'),path.join(OUT,'img/roadside.png'));
+
+// ---- 8. write
+fs.mkdirSync(GAME,{recursive:true});fs.writeFileSync(path.join(GAME,'index.html'),s);fs.writeFileSync(path.join(OUT,'index.html'),cover);
 let commit='unknown',dirty=false;try{commit=execSync('git rev-parse HEAD',{cwd:root}).toString().trim();dirty=!!execSync('git status --porcelain -- labs/grown-pins/index.html',{cwd:root}).toString().trim();}catch(e){}
-const rel={version,source:'labs/grown-pins/index.html',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null};
+const rel={version,source:'labs/grown-pins/index.html',cover:'tools/release/cover.html',game:'game/',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null};
 fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify(rel,null,2)+'\n');
-console.log(`wrote ${path.relative(root,OUT)||OUT}/index.html (${Math.round(s.length/1024)} KB), ${faces.length} font faces, release.json: ${version} from ${commit.slice(0,7)}${dirty?' (game file has uncommitted changes)':''}`);
+console.log(`wrote ${path.relative(root,OUT)||OUT}/index.html (the cover, ${Math.round(cover.length/1024)} KB) and game/index.html (${Math.round(s.length/1024)} KB), ${faces.length} font faces, release.json: ${version} from ${commit.slice(0,7)}${dirty?' (game file has uncommitted changes)':''}`);
