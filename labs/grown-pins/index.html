@@ -3375,8 +3375,14 @@ try{if(LSX.getItem('pinrun-cam')==='top')T.cam='top';}catch(e){}
 const cv=document.getElementById('lane'),c=cv.getContext('2d');
 const LW=180,LH=300;
 const CARDWINY=24;   // the back windows' middle, in canvas pixels
-function fit(){const box=cv.parentElement.getBoundingClientRect();const s=Math.max(.5,Math.min((box.width-16)/LW,box.height/LH));cv.style.width=Math.floor(LW*s)+'px';cv.style.height=Math.floor(LH*s)+'px';
-  cv.parentElement.style.setProperty('--cardY',Math.round((box.height-Math.floor(LH*s))/2+CARDWINY*s)+'px');}   // the ball's card sits in the middle of the back windows
+// 18 December (Josh: "Why is friends link narrower on screen", then "Yes" to trimming the top): in Safari the toolbars take ~150 px of height, and fitting
+// the whole 180x300 lane into what's left made it a fifth narrower than on the home screen. Now the lane fills the width first; when the height is short,
+// up to CROPMAX rows at the top (the alley's back wall and backdrop) go under the bar instead, the canvas held to the stage's bottom. Past that, it shrinks as before.
+let CROPMAX=28;
+function fit(){const box=cv.parentElement.getBoundingClientRect();const s=Math.max(.5,Math.min((box.width-16)/LW,box.height/(LH-CROPMAX)));
+  const w=Math.floor(LW*s),h=Math.floor(LH*s),crop=Math.max(0,h-Math.floor(box.height));cv.style.width=w+'px';cv.style.height=h+'px';cv.style.alignSelf=crop?'flex-end':'';
+  const top=crop?box.height-h:(box.height-h)/2;
+  cv.parentElement.style.setProperty('--cardY',Math.round(Math.max(22,top+CARDWINY*s))+'px');}   // the ball's card sits in the middle of the back windows (kept on screen when they're trimmed)
 window.addEventListener('resize',fit);
 // re-fit whenever the lane's space changes (late web fonts, safe areas, the iPhone toolbar), not only on window resize
 try{new ResizeObserver(()=>requestAnimationFrame(fit)).observe(cv.parentElement);}catch(e){}
@@ -8723,7 +8729,7 @@ const DUR=320,FULL={x:0,y:0,w:LW,h:LH};
 const aiming=()=>typeof g!=='undefined'&&g&&g.mode==='aim'&&$('shop').hidden&&$('rackSheet').hidden&&!document.querySelector('.sheet:not([hidden])');
 function place(){const r=cv.getBoundingClientRect(),st=stage.getBoundingClientRect();
   Object.assign(ov.style,{left:(r.left-st.left)+'px',top:(r.top-st.top)+'px',width:r.width+'px',height:r.height+'px'});
-  Object.assign(btn.style,{left:(r.right-st.left-46)+'px',top:(r.top-st.top+6)+'px'});}
+  Object.assign(btn.style,{left:(r.right-st.left-46)+'px',top:(Math.max(r.top,st.top)-st.top+6)+'px'});}   // (18 December: the lane's top may be trimmed under the bar; the button stays on screen)
 // where the camera ends up: the standing pins (heads and worths) and the red line, in the lane's own shape (180 by 300), no closer than 3.3 times
 function target(){const cm=CAM[T.cam],up=g.pins.filter(p=>!p.down&&!p.gone&&!p.broke);if(!up.length)return FULL;
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of up){const s=cm.proj(p.x,p.y);x0=Math.min(x0,s.X-8);x1=Math.max(x1,s.X+8);y0=Math.min(y0,s.Y-(cm.id==='lane'?27:20));y1=Math.max(y1,s.Y+4);}
