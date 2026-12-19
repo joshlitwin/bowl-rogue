@@ -117,9 +117,9 @@ class LitRack:
 class RedBall:
     slug = 'red-ball'; art = 90; scale = 2
     name = 'Red ball'
-    cx, cy = 96, 196                          # The roll: the red ball on the lane arrows
+    cx, cy = 96, 222                          # The roll: the red ball, centred (Josh, 19 December: "If the ball was centered")
     def draw(self, n): return crop_ext(ROLL, self.cx, self.cy, n)
-    def fav32(self): return shrink(crop_ext(ROLL, 96, 216, 64))
+    def fav32(self): return shrink(crop_ext(ROLL, 96, 222, 64))
 
 class SpecialRack:
     slug = 'special-rack'; art = 90; scale = 2
