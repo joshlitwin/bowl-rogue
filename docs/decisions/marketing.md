@@ -45,3 +45,4 @@
 - **Friends release v6** (18 December): from aff2c87, the page shows whole or not at all (the "old pins" were a cut-off page load). **The short trailer goes on the marketing page** (18 December, Josh's pick).
 - **Kubb on the hub** (19 December, 09:08): "I would also like to add my kubb game to this page". Card: Kubb at the Cottage, "A lawn game with powers." (its own promo line), the dock picture from its promo media, linking https://kubbgame.ca/promo/.
 - **Friends build from Josh's link** (19 December, 09:28): "Can we make sure I can access the friends build from my link while still getting our new labs". The cover (joshlitwin.github.io/bowl-rogue/) gets a Friends link to play/ beside Tutorial, New run and Labs.
+- **Changelog on the friends build** (19 December, 10:56): "We should also start adding a changelog notification when we push updates to the friends page."
