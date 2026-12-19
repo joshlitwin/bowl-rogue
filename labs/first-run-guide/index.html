@@ -1410,6 +1410,8 @@ body.fr-h-track #overRack,body.fr-h-track #overTop,body.fr-h-track #overProg,bod
 #coach .chand.fr-off{opacity:0!important}
 #frCover{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#4a2616,var(--ink) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 #frCover[hidden]{display:none}
+#frGoal{z-index:6}#frGoal .box{padding:20px 16px 14px;gap:12px;text-align:center}#frGoal h2{font:400 30px/1.12 var(--display);color:var(--chalk);white-space:normal;margin:4px 0 0}#frGoal h2 b{font-weight:400;color:var(--coin)}
+#frGoal p{font:500 17px/1.35 var(--body);color:var(--dim);margin:0}#frGoal .row{margin-top:4px}#frGoal .row button{flex:1}
 #frCover h1{font:400 40px/1 var(--display);color:var(--coin);margin:0;text-shadow:0 3px 0 #000}
 #frCover .sub{font:500 15px/1.3 var(--body);color:var(--dim);margin:0 0 10px;max-width:300px}
 #frCover button{font:400 22px/1 var(--display);border-radius:10px;padding:14px 0;width:220px;border:2px solid var(--accent)}
@@ -1539,38 +1541,42 @@ function frTick(){if(typeof run==='undefined'||!run||typeof g==='undefined'||!g)
   if(FR.on){if(run.game>FR.top&&run.game<99){FR.top=run.game;frSave();}
     if(!document.getElementById('win').hidden)frReveal('cash');
     if(frHide('next')&&g.mode==='aim'&&typeof redPins==='function'){let R=[];try{R=redPins();}catch(e){}if(R.length)frReveal('next');}
-    // the gutter rule before the first gutter, even after Skip: on the first READY, once, for a player who hasn't seen it
-    if(g.mode==='aim'&&g.ready&&FR.seen.indexOf('gutterrule')<0&&typeof guideOn==='function'&&!guideOn()&&typeof TIPS!=='undefined'&&!TIPS.off){
-      if(!(typeof gDone==='function'&&gDone('gutter'))&&(!TIP||TIP.k==='controls'))tipLine(FR_W.ready);frReveal('gutterrule');}}
+    frGoalTick();}
   frApply();}
-// plain lines for the first run (Josh, 19 December: "use plain language descriptions everywhere")
-const FR_W={
-  goal:'Every pin you knock down scores its number. Reach T in B frames to win.',
-  start:'Each pin you knock down scores its number. Aim, then tap READY.',
-  gutter:'A gutter ball costs you this frame and the next one.',
-  ready:'Tap THROW in the green. A gutter ball costs this frame and the next.',
-  advance:'Pins you didn’t knock down advance a row toward you, and their numbers double.',
-  timing:'Tap outside the green and the ball drifts: needle left, ball goes left; needle right, ball goes right.',
-  redline:'This pin crosses the red line next frame. Knock it down first, or its number comes off your score.',
-  redline2:'These pins cross the red line next frame. Knock them down first, or their numbers come off your score.',
-  money:'Money buys special pins. They score more than plain ones.',
-  buy2:'Your $N buys both. Drag a pin onto one of yours.',
-  buy1:'Your $N buys one. Drag a pin onto one of yours.',
-  level:'Drop another NAME on yours, then tap Level up. Level 2: TEXT',
-  pair:'Drop a shelf pin on one of your special pins, then tap Pair: that pin keeps both powers.',
-  track:'Your run is G games, with a boss every third game. Lose any game and the run ends.',
-  swap:'Drag your NAME onto a plain pin to swap their spots.',
-  over:'Start again from game 1. The guide picks up where it left off.'};
+// the first run's words (Josh, 19 December, 13:59: "Teach maximum one or two things before each player action that matter and then let them do something
+// (or many somethings). Show one timely prompt when it matters." ... "every tip should relate to why it's important to the player"). Each line says what
+// it gets or costs the player; no prices, no counts of what they can afford. A pin's worth is its "number" (number or value is not settled yet).
+const FR_W={   // 14:22 (Josh): "keep to my voice choices from previous rounds. Plain": value, advance, Game N, growth as ×2 (17 December picks); lane lines ≤70 characters
+  goal:'Score T to win Game 1.',   // the opening goal screen (Josh, 14:00: "your goal is to score 60 points to win this game")
+  goalWhy:'Knock pins down to score their value. Win each game to keep your run going.',
+  goalGo:'Let’s bowl',
+  redline:'Next frame this pin crosses the red line: you lose N. Knock it down.',
+  redline2:'Next frame these cross the red line: you lose N. Knock them down.',
+  grow:'Standing pins advance and grow ×2 a frame: bigger pins, more points.',
+  gutter:'Gutter: that costs this frame and the next.',
+  win:'Game G needs N. Special pins help you score more: pick some up in the shop.',
+  buy:'Special pins help you reach bigger targets. Drag one onto a plain pin, then tap Place.',
+  level:'Another NAME: drop it on yours to level it up, and its power gets stronger.',
+  pair:'Drop a different special pin on one of yours to pair them: one pin with both powers.',
+  track:'Beat all N bosses to win the run.'};
 // the cover: Play, and Start over as a new player (clears only this lab's tl-guide- keys)
 function frFresh(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('tl-guide-')===0)ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}
   const q=new URLSearchParams(location.search);q.delete('fr');const s=q.toString();location.replace(location.pathname+(s?'?'+s:''));}
 function frCoverOn(){let q=null;try{q=new URLSearchParams(location.search).get('cover');}catch(e){}return q!=='off'&&!/jsdom/i.test(navigator.userAgent||'')&&navigator.webdriver!==true;}
 function frPlay(){const c=document.getElementById('frCover');if(c)c.hidden=true;
   try{if(run&&g&&run.game===0&&g.frame===0&&!g.frames[0].balls.length&&g.mode==='aim'&&!g.ready&&!document.querySelector('.sheet:not([hidden])')){if(typeof TIPS!=='undefined'&&TIPS.seen.controls&&typeof TIP!=='undefined'&&TIP&&TIP.k==='controls'){TIPS.seen.controls=0;if(typeof tipEnd==='function')tipEnd();}startGame();}}catch(e){console.error(e);}}   // the first ball's line, started under the cover, starts again on Play
+// the opening goal screen (Josh, 19 December, 14:00): over the lane as the first run's game 1 opens, before anything else; once, Skip or not
+function frGoalTick(){const el=document.getElementById('frGoal');if(!el||FR.seen.indexOf('goalscreen')>=0||!el.hidden)return;
+  if(run.game!==0||g.frame!==0||g.frames[0].balls.length||g.mode!=='aim'||g.ready)return;const cv0=document.getElementById('frCover');if(cv0&&!cv0.hidden)return;
+  if(document.querySelector('.sheet:not([hidden])'))return;
+  document.getElementById('frGoalT').innerHTML=FR_W.goal.replace(/\bT\b/,'<b>'+run.target+'</b>');document.getElementById('frGoalP').textContent=FR_W.goalWhy;document.getElementById('frGoalGo').firstChild.textContent=FR_W.goalGo;el.hidden=false;}
+function frGoalGo(){const el=document.getElementById('frGoal');if(!el||el.hidden)return;el.hidden=true;frReveal('goalscreen');if(g&&g.toast&&g.toast!=='x')g.toastT=0;}   // the game's own opening card says the target again: the screen just said it
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalGo'))frGoalGo();});
 (function frLoop(){try{frTick();if(FR.on||true){frKeepClear();frHandClear();}}catch(e){console.error(e);}requestAnimationFrame(frLoop);})();
 </script>
 <script>document.body.dataset.power=["ring","swatch"].includes(new URLSearchParams(location.search).get("power"))?new URLSearchParams(location.search).get("power"):"ring";</script>
 <div id="frCover" hidden><h1>Temperance Lanes</h1><p class="sub">First run: the guide reveals the game</p><button id="frPlay" type="button">Play</button><button id="frFresh" type="button">Start over as a new player</button></div>
+<div class="sheet" id="frGoal" hidden><div class="box"><h2 id="frGoalT"></h2><p id="frGoalP"></p><div class="row"><button class="main" id="frGoalGo" type="button">Let’s bowl<i class="tri r"></i></button></div></div></div>
 <div class="hud">
   <button id="rackBtn" type="button"><img alt=""><span></span></button>
   <div class="hudR">
@@ -3975,7 +3981,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
   {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,foulX:!!(st&&st.foulX),swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
-  g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(gn<2?'<p class="gutl">'+TIPW.gutter2+'</p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
+  g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}if(FR.on&&!(gn<1&&typeof guideOn==='function'&&guideOn()))gn=2;T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(gn<2?'<p class="gutl">'+(FR.on?FR_W.gutter:TIPW.gutter2)+'</p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane,top:topLine(run)});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
@@ -8004,7 +8010,8 @@ const ballKey=()=>run.n+'/'+run.game+'/'+g.rackBalls;
 const sheetUp=()=>['win','shop','rackSheet','menuSheet','log','intro','over'].some(id=>!$(id).hidden);
 // a lane moment: one at a time, at most one per ball, never during the roll; o.draw paints on the lane, o.line is the one short line,
 // o.slow slows the advance animation, o.aim ends it when the board is back to aiming, o.dur ends it on its own (0: never; the throw ends it).
-function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
+function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;
+  if(FR.on){if(['controls','worth','growth','cap','onlane'].includes(k)||k==='strike'&&!o.draw)return false;o=Object.assign({},o,{line:''});}   // first run (Josh, 19 December): the guide says the few things that matter   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
   TIP=Object.assign({k,t:0,dur:2},o);tipKey=ballKey();tipMark(k);if(TIP.start)TIP.start();tipLine(TIP.line);return true;}
 function tipLine(s){const el=$('tipLine');el.textContent=s||'';el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
     if(zr&&zr.width&&zr.top<cr.top+60){const L=cr.left-sr.left+4,R=zr.left-sr.left-6;el.style.left=Math.round(L+(R-L)/2)+'px';el.style.maxWidth=Math.round(R-L)+'px';}else{el.style.left='';el.style.maxWidth=Math.round(w-8)+'px';}}}   /* 16 December, 23:37 (Josh: the magnifier covered the tip's end): clear of the Look closer button on both sides, so a long line wraps */   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
@@ -8093,8 +8100,8 @@ function drawTipRed(o,cm,t){const p=TIP.pin,ly=LINEY(),lane=cm.id==='lane',F=g.p
 // --- moments as a game opens: the run's first ball says how to throw (the lane's AIM, BEND and START labels show the handles until the first throw);
 // the level's boss badge pulses the first time each boss is ahead; the first game with a pin that has a rule rings it on the lane ---
 function tipsGame(){if(TIPS.off||TIPHOLD)return;tipEnd();tipKey='';if(BOSS)return;   // the boss game waits for its intro card to close
-  if(run.game===0&&!g.frame&&!g.frames[0].balls.length&&moment('controls',{dur:0,line:FR.on?FR_W.start:TIPW.controls,
-    tick(){const l=FR.on?(g.ready&&FR.seen.indexOf('gutterrule')<0||g.ready&&$('tipLine').textContent===FR_W.ready?FR_W.ready:g.ready?TIPW.needle:FR_W.start):g.ready?TIPW.needle:TIPW.controls;if(FR.on&&g.ready)frReveal('gutterrule');if($('tipLine').textContent!==l)tipLine(l);}}))return;   // the line turns to the needle once READY is tapped; the throw ends it
+  if(run.game===0&&!g.frame&&!g.frames[0].balls.length&&moment('controls',{dur:0,line:TIPW.controls,
+    tick(){const l=g.ready?TIPW.needle:TIPW.controls;if($('tipLine').textContent!==l)tipLine(l);}}))return;   // the line turns to the needle once READY is tapped; the throw ends it
   const k=lvlBoss(run.game);if(moment('boss:'+k,{dur:2.4,start(){const b=$('bossBtn');b.classList.remove('tip');void b.offsetWidth;b.classList.add('tip');},end(){$('bossBtn').classList.remove('tip');}}))return;
   if(run.rack.some(it=>rulesOf(it).length))tipsOnLane();}   // at a game's start once there are pins with rules to look at; otherwise it comes on a later ball (tipsAim)
 function tipsOnLane(){if(!g.pins.some(p=>!p.down&&rulesOf(p.item).length))return false;return moment('onlane',{dur:0,line:TIPW.onlane,draw:drawTipOnLane});}
@@ -8143,7 +8150,7 @@ function shopTipPick(){if(!run||!run.pinOffers)return null;const O=run.pinOffers
   const t=each('sh:buy',v=>v.verb==='Buy')||each('sh:level',v=>!!v.gold)||each('sh:pair',v=>!!v.teal);if(t)return t;
   if(RACKPAIR&&!tipSeen('sh:merge'))for(let a=0;a<R.length;a++)for(let b=0;b<R.length;b++){const m=a!==b&&rackMerge(a,b);if(m)return{k:'sh:merge',line:TIPW['sh:merge'],from:['rack',a],to:b,chip:m.verb==='Pair'?['pr','+']:['lv','↑L'+m.to]};}
   return null;}   // 18 December (Josh: "After I paired a pin the next shop prompted me to replace my paired pin" ... "they should discover that on their own because it screws them"): no tip points at a drop that replaces a pair
-function tipsShop(){if(TIPS.off||typeof GD!=='undefined'&&guideOn()||!run||$('shop').hidden||COUNTER.held())return;const v=run.n+':'+run.game;if(SHOPTIPV===v)return;
+function tipsShop(){if(TIPS.off||FR.on||typeof GD!=='undefined'&&guideOn()||!run||$('shop').hidden||COUNTER.held())return;const v=run.n+':'+run.game;if(SHOPTIPV===v)return;
   const t=shopTipPick();if(!t)return;if(SHOPONE)SHOPTIPV=v;tipMark(t.k);COUNTER.tips(t);}
 $('shop').addEventListener('pointerdown',()=>{FULL=null;},true);   // 12 December (Priya): a shop tip stays until a piece is lifted, not until the first tap
 // a power this player has never held carries a dot on its ring in the dish (COUNTER); holding it or opening its card marks it seen
@@ -8520,6 +8527,7 @@ function coachKeep(){const sh=coachSheet();if(sh==='shop'&&typeof guideOn==='fun
   if(sh==='shop')return[COUNTER.at('foot')].filter(Boolean);   // the counter's buttons
   if(sh)return[];return[stripR(),elR('goal')].filter(Boolean);}
 function coachDocks(s,r,ch,H){const sh=coachSheet();
+  if(s.dock){const d=s.dock(ch,H);if(d!=null)return[d,8];}   // a step can ask for its own spot first (the first run's win-card line, just under Shop)
   if(s.cap==='top'||sh&&sh!=='shop')return[8];
   if(sh==='shop'&&typeof guideOn==='function'&&guideOn()){const ft=COUNTER.at('foot'),dk=COUNTER.at('deck');return[ft?Math.round(Math.min(H-ch-4,ft.t+ft.h-ch)):H-ch-4,dk?Math.round(dk.t+4):8];}
   if(sh==='shop'){const hd=COUNTER.at('head'),dk=COUNTER.at('deck');return hd?[Math.round(Math.max(4,hd.t)),dk?Math.round(dk.t+dk.h-ch-4):8]:[8];}   // the counter: over the top bar and the window, or over the foot of the rack
@@ -8606,7 +8614,6 @@ const GUIDEW={
   home:RETHOME?'A knocked-down NAME comes back at the back, in line with where it started.':'A knocked-down NAME comes back in a free spot in the back rows.',   // 16 December: fallen pins come back on a random free spot (15 December), not in line
   hold:'Hold this to see where the pins will stand next frame.',
   over:COACHV.overOn};
-if(FR.on)Object.assign(GUIDEW,{goal:FR_W.goal,gutter:FR_W.gutter,advance:FR_W.advance,timing:FR_W.timing,redline:FR_W.redline,redline2:FR_W.redline2,winnext:FR_W.money,track:FR_W.track,swap:FR_W.swap,over:FR_W.over});   // first run: plain lines
 for(const k in GUIDEW)GUIDEW[k]=GUIDEW[k].replace(/(ball|frame) (?=[\dN])/g,'$1 ');
 const gDone=id=>!!GD&&GD.done.includes(id)||!!GD&&GD.done.includes(id+':late');
 function guideOn(){return!!GD&&!GD.over;}
@@ -8685,6 +8692,21 @@ const GS=[
   {id:'hold',open:true,req:['redline'],at:()=>gLane()&&!PEEK&&(FR.on||ballNo()>=3)&&!$('next').hidden&&!$('next').disabled,el:()=>elR('next'),say:GUIDEW.hold,done:()=>NHOLD||g.mode!=='aim'},
   // a game lost on the way: Run over says the guide carries on into the next run (not a step to finish)
   {id:'over',free:true,at:()=>onSheet('over'),el:()=>elR('again'),say:GUIDEW.over,hand:()=>{const r=elR('again');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('over').hidden}];
+// the first run (Josh, 19 December, 13:59): READY and THROW on the first ball, then nothing while the player plays, apart from one line at the moment it
+// matters, each once and gone when the player acts: the red line, the first grown pins, the first win card, the first shop, a pin to level up, a pin to pair,
+// and the run's length after the first boss. No Next buttons, no aim, bend, drift, strike, scoring or Undo boxes; nothing here blocks a touch
+if(FR.on){const by=id=>GS.find(s=>s.id===id),bigPin=()=>coachStanding().filter(p=>p.v>=4).sort((a,b)=>b.v-a.v)[0],
+    lvSum=()=>run.rack.reduce((a,it)=>a+(it.lv||1)+(it.lv2||0),0),prN=()=>run.rack.filter(it=>it.t2).length,stay=()=>!onSheet('shop');
+  const ready=Object.assign(by('ready'),{req:[],open:true}),thr=Object.assign(by('throw'),{open:true}),buy=by('buy'),lv=by('level'),pr=by('pair');
+  buy.say=()=>FR_W.buy;
+  lv.say=()=>{const o=run.pinOffers[frLvOffer()];return o?FR_W.level.replace('NAME',short(PINS[o.t].name)):'';};lv.on=()=>{GD.lv=lvSum();};lv.done=()=>stay()||lvSum()!==GD.lv;lv.late=()=>run.game>=4;
+  Object.assign(pr,{say:FR_W.pair,on:()=>{GD.pr=prN();},done:()=>stay()||prN()!==GD.pr,late:()=>run.game>=5});
+  GS.length=0;GS.push(ready,thr,
+    {id:'redline',open:true,at:()=>inAim()&&redPins().length>0,el:()=>redPins().map(pinSpot),say:()=>{const R=redPins();return (R.length>1?FR_W.redline2:FR_W.redline).replace(/\bN\b/,redCost(R));},done:()=>g.mode!=='aim'},
+    {id:'grow',open:true,late:()=>run.game>=3,at:()=>inAim()&&!g.ready&&!redPins().length&&!!bigPin(),el:()=>{const p=bigPin();return p?pinSpot(p):null;},say:FR_W.grow,done:()=>g.mode!=='aim'},   // red line first: never on a ball that has one
+    {id:'track',open:true,at:()=>onSheet('win')&&since('win')>2.6&&!frHide('track'),late:()=>run.game>2&&!onSheet('win'),el:()=>elR('winTrack'),say:()=>FR_W.track.replace(/\bN\b/,Math.floor(TARGETS.length/3)),done:()=>$('win').hidden},
+    {id:'winnext',open:true,at:()=>onSheet('win')&&since('win')>2.6,late:()=>run.game>0&&!onSheet('win'),el:()=>elR('winNext'),say:()=>FR_W.win.replace(/\bG\b/,run.game+2).replace(/\bN\b/,tgtOf(run.game+1)),done:()=>$('win').hidden,dock:()=>{const b=$('win').firstElementChild;return b?Math.round(b.getBoundingClientRect().bottom+8):null;}},
+    buy,lv,pr);}
 const GNEED=GS.filter(s=>!s.free&&!['strikeTell','score','strike','timing','cap','home','undo','nogold'].includes(s.id)).map(s=>s.id);   // all done: the guide is over (score, strike told: when they come)
 // the stacked counter: while the buy is due, two Slow pins; then a Slow pin until it's levelled; then a Quick growth pin until the pair
 function guideNeed(){return[];}   // 16 December, 23:43: the guide no longer stocks the counter with the pins it wants you to drop
@@ -8702,7 +8724,7 @@ function guideShow(s){const ov=$('coach'),say=typeof s.say==='function'?s.say():
 // 12 December (Rio, Walt, Priya): in the guide's shop steps every pin can be tapped and read; only the lit one lifts
 function guideLift(k,i){if(!guideOn()||!GD.cur||onSheet('shop'))return true;   // 12 December, 17:22 (Josh, from Rio): a guide step never blocks another buy
 const s=GS.find(x=>x.id===GD.cur);if(s&&s.lift)return s.lift(k,i);if(!s||!s.src)return true;const a=s.src();return!!a&&a.k===k&&a.i===i;}
-function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','frCover'].some(id=>$(id)&&!$(id).hidden)){guideHide();return;}   /* 17 December (Josh: fix it): on a first visit the guide's first box sat over the New run sheet and blocked it until Skip; the guide now waits until the sheet is closed */coachSheets();const now=performance.now();if(g.mode==='roll'&&g.err)GD.drift=1;
+function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','frCover','frGoal'].some(id=>$(id)&&!$(id).hidden)){guideHide();return;}   /* 17 December (Josh: fix it): on a first visit the guide's first box sat over the New run sheet and blocked it until Skip; the guide now waits until the sheet is closed */coachSheets();const now=performance.now();if(g.mode==='roll'&&g.err)GD.drift=1;
   for(const s of GS)if(!gDone(s.id)&&s.late&&s.late()&&GD.cur!==s.id)gMark(s,s.done!=='next'&&s.done()?'':'late');   // done another way (the drop landed while its box was down): done
   if(GNEED.every(gDone)||run.game>=6){guideEnd(false);return;}
   let s=GD.cur?GS.find(x=>x.id===GD.cur):null;
