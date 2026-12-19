@@ -1,13 +1,14 @@
 # PixelLab: the first-run host (19 December 2026)
 
-The pinsetter mechanic who keeps notes on the pins (Josh's picks, `labs/host-picks/` round 2), as a 64x64 bust for the first-run guide. Nothing here is in the game: Josh picks on `labs/host-art/`. The brief is `PROMPT.md`.
+The pinsetter mechanic who keeps notes on the pins (Josh's picks, `labs/host-picks/` round 2), as a 64x64 bust for the first-run guide. Picked on `labs/host-art/`: frame 10, mustard cap, writing a note. It is in the first-run guide (`FR_HOST`, head `[14,7,40]`), not in Grown pins. The brief is `PROMPT.md`.
 
 ## Calls
-Balance 778 generations before, 768 after (Tier 1, resets 13 January 2027).
+Balance 778 generations before, 768 after the portraits and 758 after the poses (Tier 1, resets 13 January 2027).
 
 | Tool | Object id | Takes | Generations | Balance after |
 |---|---|---|---|---|
 | `create_1_direction_object` | `15319c0c-15ef-4d30-8a86-b51295b81e9a` | 16 | 10 | 768 |
+| `create_1_direction_object` | `78acb6a5-3afd-49a2-8c55-d8515d4a29d4` (poses) | 16 | 10 | 758 |
 
 Style image: the brass bell (`../style-test/ref/brass-bell.png`) centred on a 64 px transparent canvas, view `sidescroller`. One shared description (a bust of a grown woman in her forties, realistic adult proportions, small plain eyes, a knowing sideways look, open ruled notebook, pencil; the bell's outline, light and palette plus faded blue; not cute, not chibi, not anime) and sixteen `item_descriptions`, four tries at each of four looks:
 
@@ -29,3 +30,8 @@ The other twelve are on the page as small pictures he can ask for. The sheet is 
 - 64 px at 96 CSS px is 1.5x, so the goal screen is exact on 2x screens and slightly uneven on 1x and 3x ones.
 - The picks page shows real screenshots of the guide with each portrait in that slot (`tools/host-art/shots.js`).
 - Frame 00 has no hand on the notebook. The tape measure came out only on 05 and 14.
+
+## Poses
+`poses/raw/` and `poses/reduced/`, `pose-00`..`pose-15`: the picked portrait (reduced) as the only style image, one shared "the exact same woman as the reference" description and one prop or mood an item. Names and the guide line each could go with are in `tools/host-art/poses.json`. Picks page: `labs/host-poses/`; none is in the guide. Every pose but 14 (cap off) keeps her head in the same place, so the guide's head square works for all of them.
+
+Pose 14 came back with a bare shoulder where the shirt should be. `tools/host-art/prep.py` paints the sleeve and collar in the shirt's own greens; `raw/` keeps the frame as it came.
