@@ -19,10 +19,12 @@ function fellOf(pins){return{fell:pins.filter(p=>p.down),left:pins.filter(p=>!p.
 function outcome(pins,gut){let {fell,left}=fellOf(pins);const gutN1=(g.gutN||0)+(gut&&!fell.length?1:0);
   const r=scoreAdv(fell,left,run.gear,{gutter:gut,chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips,saveLeft:0,gutLeft:TUNE.gutterN-(g.gutN||0)});
   let fellB=fell,leftB=left;if(!fell.length&&gut){const gp=left.filter(p=>isT(p.item,'gutter')&&gutN1<=TUNE.gutterN||isT(p.item,'edge'));if(gp.length){gp.forEach(p=>{p.gfall=1;p.down=true;});fellB=gp;leftB=left.filter(p=>!p.gfall);}}
-  const o={score:r.score,cost:0,net:r.score,r,fell,left,gut,strike:r.strike};const sofar=total()+r.score;
-  if(g.frame>=ballsLeftMax()-1||run.target>0&&sofar>=run.target){o.last=true;o.win=sofar>=run.target;return o;}
+  // a gutter ball costs two frames (its own and the next), one with the Gutter guard or a standing Gutter or Edge pin (19 December: the planner used to count it as one)
+  const burn=typeof GUT2!=='undefined'&&GUT2&&!run.gear.guard&&gut&&!fell.length&&g.frame<ballsLeftMax()-1&&!(typeof gutKeep==='function'&&gutKeep(left));
+  const o={score:r.score,cost:0,net:r.score,r,fell,left,gut,strike:r.strike,burn};const sofar=total()+r.score;
+  if(g.frame+(burn?1:0)>=ballsLeftMax()-1||run.target>0&&sofar>=run.target){o.last=true;o.win=sofar>=run.target;return o;}
   const b0=g.burnt,burnt0=new Set(g.burnt||[]);g.burnt=new Set(burnt0);for(const p of fell)if(OUTK.some(k=>isT(p.item,k))&&!p.gfall)g.burnt.add(p.item);
-  const ctx=Object.assign(ruleCtx(r.strike),{burnt0});let st;try{st=_adv(leftB,fellB,lrnd(),g.frame+1,ctx);}finally{o.burnt=g.burnt;g.burnt=b0;}
+  const ctx=Object.assign(ruleCtx(r.strike),{burnt0,burn});let st;try{st=_adv(leftB,fellB,lrnd(),g.frame+1,ctx);}finally{o.burnt=g.burnt;g.burnt=b0;}
   o.st=st;o.cost=st.cost;o.net=r.score-st.cost;if(run.target>0&&total()+o.net>=run.target){o.last=true;o.win=true;}return o;}
 function simLine(L,dx){const pins=cpPins(g.pins);const s=newSim(pins,makePath(L[0],L[1]+(dx||0),L[2]),1,L[2]/90);let k=0;while(!s.done&&k++<3000)tick(s);return outcome(pins,!!(s.ball&&s.ball.gutter));}
 // a ripe board's harvest worth (one ball): the worths, with the plan pins that multiply a harvest
@@ -45,10 +47,10 @@ function stepAs(P,ballNo,burnt,how,misses){const b0=g.burnt;g.burnt=new Set(burn
   const st=_adv(left,fell,lrnd(),ballNo,Object.assign(ctx,{forf:forfN()}));return{P:st.pins,gain:r.score-st.cost,burnt:g.burnt,misses:misses+(fell.length?0:1)};}finally{g.burnt=b0;}}
 // what a board left after this ball is worth to the plan: the best of harvesting it after t more balls (t = 0 … balls left − 1), each ball meanwhile played
 // by one policy (front, king, miss); a harvest takes the share PLAN.f of the board. Reaching the target sooner is worth more.
-function lookAhead(o,need){const B=ballsLeftMax()-(g.frame+1);if(B<=0||!o.st)return 0;const T0=Math.min(PLAN.T,B-1);let best=-1e9;
+function lookAhead(o,need){const sk=o.burn?1:0,B=ballsLeftMax()-(g.frame+1+sk);if(B<=0||!o.st)return 0;const T0=Math.min(PLAN.T,B-1);let best=-1e9;
   const pols=['front','miss'].concat(o.st.pins.some(p=>isT(p.item,'king'))?['king']:[]);
   for(const how of pols){let P=o.st.pins,acc=0,burnt=o.burnt||new Set(),misses=(g.misses||0)+(o.fell.length?0:1);
-    for(let t=0;t<=T0;t++){const ballNo=g.frame+2+t,hv=acc+PLAN.f*boardV(P,ballNo);let u=Math.pow(PLAN.disc,t)*hv;
+    for(let t=0;t<=T0;t++){const ballNo=g.frame+2+sk+t,hv=acc+PLAN.f*boardV(P,ballNo);let u=Math.pow(PLAN.disc,t)*hv;
       if(o.net+hv>=need)u=need*(1+.08*(B-t));if(u>best)best=u;if(t===T0)break;
       const s=stepAs(P,ballNo,burnt,how,misses);if(!s)break;P=s.P;acc+=s.gain;burnt=s.burnt;misses=s.misses;}}
   return best;}

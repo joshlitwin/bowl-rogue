@@ -13,7 +13,9 @@
 //   - Fugaz One and Jost self-hosted in play/fonts/ (copied unmodified from @fontsource, with their OFL licences); nothing loads from Google
 // The game file is never edited: everything is added between TL-RELEASE markers in the copy, so the build runs again on any newer game file.
 //
-// usage: node tools/release/build.js <version> [--out DIR] [--feedback URL]
+//   - What's new: the cover shows this version's lines from tools/release/changelog.json once, to a player who has played an earlier version (see cover.html)
+//
+// usage: node tools/release/build.js <version> [--out DIR] [--feedback URL]   (the version needs its entry in tools/release/changelog.json)
 //   node tools/release/build.js v1                      writes play/ (index.html the cover, game/index.html the game)
 //   --out DIR       write somewhere else (the checks build a throwaway copy)
 //   --feedback URL  overrides FEEDBACK_URL for this build only (the constant below stays the default)
@@ -29,6 +31,13 @@ const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);if(i<0)return n
 const outArg=opt('--out'),fbArg=opt('--feedback');const version=argv[0];
 if(!version||!/^[\w.-]{1,16}$/.test(version)){console.log('usage: node tools/release/build.js <version, e.g. v1> [--out DIR] [--feedback URL]');process.exit(1);}
 const OUT=outArg?path.resolve(outArg):path.join(root,'play');
+// What's new (19 December, Josh: "start adding a changelog notification when we push updates to the friends page"): the notes are in tools/release/changelog.json,
+// one entry per version ({version, date, lines}: short plain lines for players). A version with no entry is not built.
+const CHANGELOG=(()=>{const f=path.join(__dirname,'changelog.json');let L;try{L=JSON.parse(fs.readFileSync(f,'utf8'));}catch(e){console.error('release build: tools/release/changelog.json is missing or not JSON: '+e.message);process.exit(1);}
+  const bad=L.filter(e=>!e||typeof e.version!=='string'||!/^\d{4}-\d\d-\d\d$/.test(e.date||'')||!Array.isArray(e.lines)||!e.lines.length||e.lines.length>7||e.lines.some(l=>typeof l!=='string'||!l.trim()||l.length>110||/__\w+__/.test(l)));
+  if(bad.length){console.error('release build: changelog entries need a version, a date (YYYY-MM-DD) and one to seven plain lines (each at most 110 characters, no placeholders): '+bad.map(e=>e&&e.version).join(', '));process.exit(1);}
+  if(!L.some(e=>e.version===version)){console.error(`release build: no changelog entry for ${version}. Add {"version":"${version}","date":"YYYY-MM-DD","lines":["…"]} to tools/release/changelog.json (what's new for players, in plain words), then build again.`);process.exit(1);}
+  return L.slice(0,L.findIndex(e=>e.version===version)+1);})();   // this version and the ones before it, oldest first
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const SRC=path.join(root,'labs/grown-pins/index.html'),GAME=path.join(OUT,'game');
 let s=fs.readFileSync(SRC,'utf8');
@@ -176,8 +185,8 @@ s=s.replace('</body>',BODY+'</body>');
 
 // ---- 7. the cover: play/index.html, from tools/release/cover.html, with the picture beside it and only the faces it uses (Fugaz One, Jost 400 and 500)
 let cover=fs.readFileSync(path.join(__dirname,'cover.html'),'utf8');
-for(const k of ['__VERSION__','__RELEASE_URL__','__FONTFACES__'])need(cover.includes(k),'cover.html has no '+k);
-cover=cover.split('__VERSION__').join(version).split('__RELEASE_URL__').join(RELEASE_URL).split('__FONTFACES__').join(faceCss('',(f,w)=>f==='Fugaz One'||w<700));
+for(const k of ['__VERSION__','__RELEASE_URL__','__FONTFACES__','__CHANGELOG__'])need(cover.includes(k),'cover.html has no '+k);
+cover=cover.split('__CHANGELOG__').join(JSON.stringify(CHANGELOG.map(e=>({v:e.version,lines:e.lines}))).replace(/</g,'\\u003c')).split('__VERSION__').join(version).split('__RELEASE_URL__').join(RELEASE_URL).split('__FONTFACES__').join(faceCss('',(f,w)=>f==='Fugaz One'||w<700));
 fs.mkdirSync(path.join(OUT,'img'),{recursive:true});fs.copyFileSync(path.join(root,'assets/pixellab/cover/reduced/roadside.png'),path.join(OUT,'img/roadside.png'));
 
 // ---- 8. write

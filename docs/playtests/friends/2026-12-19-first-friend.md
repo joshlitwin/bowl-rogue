@@ -10,4 +10,3 @@ A real player (one of Josh's friends), playing the friends build, by text. Their
 Earlier the same morning (10:22) they wrote "Still love it" about the art.
 
 Not for marketing quotes without the friend's OK.
-EOF
