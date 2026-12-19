@@ -1,0 +1,10 @@
+# notes: pin audit 19 Dec; harness pinbot.js; mid ctx 16 seeds job started Sat Dec 19 09:02:43 EST 2026
+- read in code: shop weights c3 u1 r0.5 (55 pins: 18c 22u 15r); prices $3-9; level-up = buy same pin again at list price; sell ceil(cost*lv/2); pay 5/6/8 + frames-left $4-7.
+- read in code: Rake L1 = standing pins go back to back row keeping value AND do not grow that ball (loses a doubling); L2 x2, L3 x3 capped at the pin's limit; then out for game (OUTK).
+- Josh progress table: Rake offered 3 shops/0 bought; 12 prize cases/0 taken (most-passed prize). Never bought: Edge 25 off, Bomb 25, Kickback 20, Gutter 15, Echo 8, Turkey 8, Furnace, Piggy, Re-spot.
+- measured (mid ctx = Lantern3+Quick7+Huddle5 L1, pin at spot 4, 10 balls, no target, 32 seeds paired): base 232. Spare change +177 ($4 c). Open frame +129. Encore +107. Plate +96. Share +88. Pull back +84 ($4 c). Foul +84. Forfeit +83. Survivor +74. Echo +65. King +55. Rake L1 +37 (L2 +111, L3 +124 on 16 seeds). Gutter -56 (planner ignores 2-frame gutter cost: bot artifact). Lantern -46 (duplicate Lantern in ctx; checking plain ctx).
+- Zero-by-construction in single-game bot: Fare (cash), Holdover, Turkey, Furnace, Doubles (no non-rare bonus in ctx), Wreath (never only-one-standing).
+- measured plain ctx (16 seeds, base 77): Spare 290, Pull 186, Open frame 175, Target 140, Huddle 123, Head 116, Glass 115, Rake 107, Dwood 104, Quick 103, Lantern 94, Runaway 91, Gutter 89, Burner 78, Crown 77 (never fires).
+- measured late ctx game 10 (16 seeds, base 452): Foul +375, Spare +216, Open frame +206, Encore +168, Echo +146, Pull +130, Survivor +92, Rake L1 +75 (L2 +172), Plate +71, King +61, Share +42, Forfeit +2, Parachute -33. Masters 585 in 10 balls: plain 2/16, Spare/Openf/Foul 13/16, Pull/Encore 10/16, Rake 5/16.
+- tier averages (mid ctx, bot-blind excluded): commons +33 at $4.1 (8.0 pts/$), uncommons +29 at $5.8 (5.0), rares +50 at $8.0 (6.2).
+- bot caveat (read in code): planner outcome() ignores the two-frame gutter cost, so Gutter/Edge are undervalued/misplayed.
