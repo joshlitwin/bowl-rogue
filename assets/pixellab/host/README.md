@@ -25,5 +25,7 @@ The other twelve are on the page as small pictures he can ask for. The sheet is 
 - `reduced/`: 24 colours at most, and the near-black outline PixelLab drew made #2a160e (`tools/host-art/prep.py`). That is more colours than the gear's 8; at 16 the grey hair turned green. `counts.json` has the counts.
 
 ## Notes
-- The guide had no portrait slot when this was drawn, so the size is the brief's fallback (64 px). The page stands her on the guide box's left end at 2x (128 CSS px).
+- The guide's slot is `FR_HOST` in `labs/first-run-guide/index.html`: the whole sprite at 96 px on the goal screen, a head square at 40 px in the tip boxes and the gutter card. `size` is 64. Head squares, 40 sprite pixels a side so they draw at exactly 1x: 00 `[9,6,40]`, 06 `[10,4,40]`, 09 `[17,7,40]`, 15 `[9,8,40]` (`tools/host-art/heads.json`).
+- 64 px at 96 CSS px is 1.5x, so the goal screen is exact on 2x screens and slightly uneven on 1x and 3x ones.
+- The picks page shows real screenshots of the guide with each portrait in that slot (`tools/host-art/shots.js`).
 - Frame 00 has no hand on the notebook. The tape measure came out only on 05 and 14.

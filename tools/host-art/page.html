@@ -27,15 +27,8 @@ img,canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .big{display:block;width:256px;height:256px;margin:8px auto 0;background:var(--card);border-radius:6px}
 .who{margin:0;color:var(--dim)}
 .lbl{font-size:13px;color:var(--dim);margin:14px 0 6px}
-/* the phone: the real guide's lane with its box taken off, the box laid back on top in the guide's own style */
-.fit{margin:0 -14px;display:flex;justify-content:center;overflow:hidden}
-.phone{position:relative;flex:none;overflow:hidden;transform-origin:top center}
-.phone .bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}
-.phone .dock{position:absolute;left:10px;right:10px}
-.phone .host{position:absolute;left:0;bottom:100%;width:128px;height:128px}
-.ccap{position:relative;background:#1d100a;color:#f3e2b8;border:2px solid #ffd866;border-radius:8px;padding:7px 10px 7px 11px;box-shadow:0 4px 0 rgba(0,0,0,.5);font:500 15px/1.32 Jost,sans-serif}
-.ccap u{float:right;color:#c9a67a;font-size:13px;line-height:1;padding:3px 0 3px 10px;margin-left:4px;text-underline-offset:2px}
-.k-v{color:#ffd866}.k-g{color:#ff4a32}
+.fit{margin:0 -14px;text-align:center}
+.phone{max-width:100%;height:auto;image-rendering:auto;vertical-align:top}
 .btns{display:flex;gap:8px;margin-top:12px}
 .btns button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#1a0e08;color:var(--ink);font:600 15px Jost,sans-serif}
 .btns button.on[data-v=Yes]{background:#2a7a4a;border-color:var(--yes)}
@@ -58,7 +51,7 @@ textarea{width:100%;min-height:54px;margin-top:10px;border-radius:8px;border:1px
 </style></head><body>
 <h1>First-run host portrait</h1>
 <p class="lead">19 December 2026. Four looks for the mechanic who keeps notes on the pins, drawn in PixelLab.</p>
-<p class="q">Each one is shown large, then over the real guide’s lane at the size she would be in the game. Mark them, then Copy log and paste it back. Nothing is in the game yet.</p>
+<p class="q">Each one is shown large, then in the real guide, on the goal screen and beside a tip. Mark them, then Copy log and paste it back. Nothing is in the game yet.</p>
 <div class="set"><div class="sw" id="sizes"></div><div class="sw" id="lines"></div></div>
 <div id="cards"></div>
 <h2>Also on the sheet</h2>
@@ -70,15 +63,8 @@ textarea{width:100%;min-height:54px;margin-top:10px;border-radius:8px;border:1px
 <div class="bar"><button id="show" type="button">Show log</button><button id="copy" type="button">Copy log</button></div>
 <script>
 {
-const ART=/*ART*/{},LANE=/*LANE*/{};
-/* where the guide's box ended on the lane at each size (its top was 520 and 439 for a two-line tip, 58 tall) */
-const SIZES={'390x700':{w:390,h:700,end:578},'360x600':{w:360,h:600,end:497}};
-const V='<span class="k-v">',G='<span class="k-g">',E='</span>';
-const LINES=[
- ['Aim','Drag the ring to choose where the ball goes. Then tap READY.'],
- ['Pins advance',`You get one ball each frame. Pins you don’t knock down move one row closer, and their ${V}value${E} doubles.`],
- ['Gutter',`Careful. If you throw a ball in the ${G}gutter${E}, you get 0 for that frame and lose the next one too.`],
- ['In her voice',`You get one ball each frame. Pins you don’t knock down advance one row closer to you, and their ${V}value${E} doubles. I have three notebooks on this. They do it every single frame.`]];
+const ART=/*ART*/{},SHOT=/*SHOT*/{};
+const SIZES={'390x700':390,'360x600':360},SCREENS=[['goal','Goal screen'],['aim','Beside a tip']];
 const TAKES=[
  {f:'00',name:'Red cap and ear defenders',who:'Coveralls, dark hair in a bun, pencil behind her ear. She already knows what the pins did.'},
  {f:'06',name:'Red bandana and work shirt',who:'No cap. Cream shirt with rolled sleeves, pencil in her hair. The most openly suspicious of the four.'},
@@ -90,12 +76,12 @@ const KEY='host-art-r1',LABEL='First-run host portrait',$=i=>document.getElement
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const st={size:innerWidth<390?'360x600':'390x700',line:0};
+const st={size:innerWidth<390?'360x600':'390x700',scr:'goal'};
 $('sizes').innerHTML=Object.keys(SIZES).map(k=>`<button type="button" data-k="${k}">${k.replace('x',' × ')}</button>`).join('');
-$('lines').innerHTML=LINES.map((l,i)=>`<button type="button" data-i="${i}">${l[0]}</button>`).join('');
+$('lines').innerHTML=SCREENS.map(l=>`<button type="button" data-i="${l[0]}">${l[1]}</button>`).join('');
 for(const t of TAKES){const k=t.name,el=document.createElement('section');el.className='take';el.dataset.f=t.f;
  el.innerHTML=`<h3>${esc(k)}</h3><p class="who">${esc(t.who)}</p><img class="big" src="${ART[t.f]}" alt="${esc(k)}, large">
- <div class="lbl">In the guide</div><div class="fit"><div class="phone"><img class="bg" alt=""><div class="dock"><img class="host" src="${ART[t.f]}" alt=""><div class="ccap"><u>Skip</u><span class="say"></span></div></div></div></div>
+ <div class="lbl">In the guide</div><div class="fit"><img class="phone" alt="${esc(k)} in the guide"></div>
  <div class="btns">${['Yes','Maybe','No'].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('')}</div>
  <div class="chips">${REASONS.map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
  <textarea aria-label="Note on ${esc(k)}" placeholder="Note (optional)"></textarea>`;
@@ -110,16 +96,15 @@ for(const t of TAKES){const k=t.name,el=document.createElement('section');el.cla
 $('more').innerHTML=MORE.map(([f,n])=>`<button type="button" data-n="${esc(n)}"><img src="${ART[f]}" alt="">${esc(n)}</button>`).join('');
 const moreMarks=()=>$('more').querySelectorAll('button').forEach(b=>{const on=(S.more||[]).includes(b.dataset.n);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});moreMarks();
 $('more').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=S.more||[],n=b.dataset.n;S.more=a.includes(n)?a.filter(x=>x!==n):a.concat(n);save();moreMarks();render();});
-function draw(){const z=SIZES[st.size],s=Math.min(1,document.documentElement.clientWidth/z.w);
- document.querySelectorAll('.phone').forEach(p=>{p.style.width=z.w+'px';p.style.height=z.h+'px';p.style.transform=s<1?`scale(${s})`:'';p.parentNode.style.height=z.h*s+'px';
-  p.querySelector('.bg').src=LANE[st.size];p.querySelector('.dock').style.bottom=z.h-z.end+'px';p.querySelector('.say').innerHTML=LINES[st.line][1];});
+function draw(){const w=SIZES[st.size];
+ document.querySelectorAll('.phone').forEach(p=>{p.width=w;p.height=w===390?700:600;p.src=SHOT[p.closest('.take').dataset.f+'-'+w+'-'+st.scr];});
  document.querySelectorAll('#sizes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.size));
- document.querySelectorAll('#lines button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===st.line));}
+ document.querySelectorAll('#lines button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===st.scr));}
 /* the switches move every mock at once; keep the take being looked at where it was */
 function keep(fn){const c=[...document.querySelectorAll('.take')].find(t=>t.getBoundingClientRect().bottom>200),y=c&&c.getBoundingClientRect().top;fn();if(c)scrollBy(0,c.getBoundingClientRect().top-y);}
 $('sizes').onclick=e=>{const b=e.target.closest('button');if(b)keep(()=>{st.size=b.dataset.k;draw()})};
-$('lines').onclick=e=>{const b=e.target.closest('button');if(b)keep(()=>{st.line=+b.dataset.i;draw()})};
-addEventListener('resize',draw);draw();
+$('lines').onclick=e=>{const b=e.target.closest('button');if(b)keep(()=>{st.scr=b.dataset.i;draw()})};
+draw();
 function logText(){const d=new Date(),p=n=>String(n).padStart(2,'0'),L=[`${LABEL} (${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())})`];
  for(const t of TAKES){const k=t.name,r=S['r:'+k]||[],n=(S['note:'+k]||'').trim();if(!S[k]&&!r.length&&!n)continue;
   L.push(`  ${S[k]||'Not marked'} · ${k} [host-${t.f}]${r.length?' ('+r.join(', ')+')':''}`);if(n)L.push('    Note · '+n);}
