@@ -43,7 +43,7 @@ const RAKE=(lv,v,r1)=>`(()=>{const R=${P(0,3,2,'rake',lv)},h=${P(1,3,1)},s=${P(3
   ok('Crown at 7: nothing',e(CROWN(7,1))==='|7',e(CROWN(7,1)));
   ok('Crown with no strike: nothing',e(`(()=>{const F=[${P(0,1,16,'crown')}];F[0].down=true;const r=scoreAdv(F,[${P(3,0,1)}],{},{ball:3,max:10});return !r.notes.some(n=>/^Crown/.test(n));})()`));
   // ---- tiers and prices ----
-  const WANT={spare:'r8',pull:'u6',encore:'r8',respot:'u6',dwood:'u6',furnace:'u6',openf:'r9',foul:'r9',sleeper:'u7',echo:'u7',channel:'u5',runner:'c5',pennant:'r8',target:'c4',runaway:'u5',duckpin:'c4',rake:'r8',crown:'u7'};
+  const WANT={spare:'r8',pull:'u6',encore:'r8',respot:'u6',dwood:'r8',furnace:'u6',openf:'r9',foul:'r9',sleeper:'u7',echo:'u7',channel:'u5',runner:'c5',pennant:'r8',target:'c4',runaway:'u5',duckpin:'c4',rake:'r8',crown:'u7'};
   {const got=J(`Object.fromEntries(${JSON.stringify(Object.keys(WANT))}.map(k=>[k,PINS[k].tier+PINS[k].cost]))`);const bad=Object.keys(WANT).filter(k=>got[k]!==WANT[k]);
     ok('tiers and prices as Josh picked them (19 December)',!bad.length,bad.map(k=>k+' '+got[k]+' want '+WANT[k]).join(', '));}
   ok('every moved pin is still sold',e(`${JSON.stringify(Object.keys(WANT))}.every(k=>pinSold(k))`));
