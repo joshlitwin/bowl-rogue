@@ -1410,6 +1410,10 @@ body.fr-h-track #overRack,body.fr-h-track #overTop,body.fr-h-track #overProg,bod
 #coach.fr .chole{box-shadow:0 0 0 200vmax rgba(8,4,2,.3)}#coach.fr .chole.none{box-shadow:none}#coach.fr .cdim{background:rgba(8,4,2,.3)}   /* first run: a line with nothing to point at leaves the lane undimmed; a pointed one dims it lightly (Dana: the lane dimmed each time) */
 .eg .bossb.frrule{flex-wrap:wrap;row-gap:4px}.bossb.frrule p{display:block;flex:1 1 100%;font-size:14px;line-height:1.25}   /* first run: the boss's rule on the win card without a tap */
 #coach .chand.fr-off{opacity:0!important}
+#coach .ccap .chost{display:none}
+#coach.fr .ccap .chost[data-on]{display:block;float:left;width:40px;height:40px;margin:1px 9px 0 -3px;border-radius:4px;image-rendering:pixelated;image-rendering:crisp-edges}   /* fifth pass: the host speaks every first-run line; her portrait sits in the box's corner, so it goes wherever the box goes and covers nothing the box doesn't */
+#frGoal .frhi{display:flex;align-items:center;gap:12px;text-align:left}#frGoal .frhi img{flex:none;width:96px;height:96px;border-radius:6px;image-rendering:pixelated;image-rendering:crisp-edges}#frGoal .frhi img:not([data-on]){display:none}#frGoal p#frGoalHi{font:500 16px/1.38 var(--body);color:var(--chalk)}
+#toast p.gutl.fh{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:9px;max-width:min(250px,calc(94vw - 104px));text-align:left}#toast p.gutl.fh .fhost{flex:none;width:40px;height:40px;border-radius:4px;image-rendering:pixelated;image-rendering:crisp-edges}#toast p.gutl.fh .gtx{display:block;flex:1 1 auto;min-width:0}body[data-card=top] #toast.ball:has(p.gutl.fh){transform:translateY(-30%)}   /* her face makes the gutter card a line taller: it sits a little lower, so its top stays clear of the score bar */
 .fk{font:inherit;color:inherit}.fk-v{color:#ffd866}.fk-r{color:#ff6a52}.fk-m{color:var(--coin)}.fk-g{color:#ff4a32}.fk-t{color:var(--accent)}body.bossgame .fk-t{color:#ff6a4c}#toast p.gutl{display:block!important}#toast p.gutl span.fk{display:inline!important}   /* fourth pass: a key word in the colour of what it names. value: a grown pin's number on the lane; red line and points lost: a crossing pin's number and the score card's loss; money: the cash in the top bar; gutter: the gutter card's struck frame; the target: its number in the top bar */
 #frCover{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#4a2616,var(--ink) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 #frCover[hidden]{display:none}
@@ -1564,31 +1568,100 @@ const FR_W={   // third pass (Josh, 19 December, 15:09): "Wordy and clear beats 
   // fourth pass (Josh, 16:02, "Yes all", after Balatro's tutorial): key words wear the colour of what they name on screen. {v:…} a pin's value (the grown
   // pin's number), {r:…} the red line and points lost, {$:…} money, {g:…} the gutter (the gutter card's struck frame), {t:…} the target. frMark renders them;
   // frPlain gives the words alone (logs, tests)
+  // fifth pass (Josh, 17:50): every line is spoken by the host, the mechanic who keeps notes on the pins ("a bit more female coded but keep everything else"),
+  // with the machine-talker and the red-line measurer folded in as details of her. The rule comes first; her notes, the pinsetter ("she") and the red line
+  // are colour after it, one touch a line at most, and some lines are plain. A line on the lane keeps to three lines of text at 360 by 600 (it sits
+  // between the ball and READY), so most lane lines are plain and her touches sit on the goal screen, the gutter card, the win card and the shop
+  goalHi:'Evening. I’m the mechanic here. I keep the pinsetter running, and I keep notes on what these pins get up to after closing.',   // her introduction, on the goal screen
   goal:'Score {t:T points} in B frames to win Game 1.',   // the opening goal screen (Josh, 14:00: "your goal is to score 60 points to win this game")
-  goalWhy:'Win each game to move on to the next. Beat all N bosses to win the whole run.',
+  goalWhy:'Win each game to move on to the next one. Beat all N bosses to win the whole run.',
   goalGo:'Let’s bowl',
-  ready:'Drag the ring to choose where the ball goes. Then tap READY.',
+  ready:'Drag the ring to choose where the ball goes. Then tap READY. Take your time. The pins can wait.',
   throw:'Tap THROW while the needle is inside the green part of the bar.',
-  advance:'You get one ball each frame. Pins you don’t knock down move one row closer, and their {v:value} doubles.',
-  redline:'Next frame, this pin crosses the {r:red line} and you lose {r:N}. Knock it down before then.',
-  redline2:'Next frame, these pins cross the {r:red line} and you lose {r:N}. Knock them down before then.',
-  gutrisk:'Careful. If you throw a ball in the {g:gutter}, you get 0 for that frame and lose the next one too.',
-  gutter:'{g:Gutter}. You get 0 for this frame and lose the next one too.',
-  gutterAgain:'{g:Gutter}. This frame scores 0 and the next one is lost.',   // every later gutter still says what it cost (Walt's frame 137 showed two boxes and no words)
-  grow:'Pins grow the longer you leave them. Let one {v:grow big}, then knock it down before it reaches the {r:red line}.',
-  win:'Game G needs {t:N points}. Special pins can help you score more. Spend your {$:money} on them in the shop.',
-  buy:'Special pins help you reach {t:bigger targets}. Tap a pin to read what it does. Drag one onto a plain pin, then tap Place.',   // a first buy that waited past the first shop
+  advance:'You get one ball each frame. Pins you don’t knock down advance one row closer to you, and their {v:value} doubles.',
+  redline:'Next frame, this pin crosses the {r:red line} and you lose its {v:value}, {r:N}. Knock it down before then.',
+  redline2:'Next frame, these pins cross the {r:red line} and you lose their {v:value}, {r:N}. Knock them down first.',
+  gutrisk:'If you throw a ball in the {g:gutter}, you get 0 for that frame and lose the next one too. I underlined that twice.',
+  gutter:'{g:Gutter}. You get 0 for this frame, and you lose the next frame too.',   // her face beside it; the card sits centred under the score bar, so a longer line would push its top (the two frame boxes) under the bar
+  gutterAgain:'{g:Gutter}. You get 0 for this frame, and you lose the next one too.',   // every later gutter still says what it cost (Walt's frame 137 showed two boxes and no words)
+  grow:'Let a pin {v:grow big}, then knock it down before it reaches the {r:red line}. I measure that line every night.',
+  win:'Game G needs {t:N points}. Special pins help you score more, so spend your {$:money} on them in the shop.',   // three lines at most, so it fits under Shop at 360 by 600
+  buy:'Special pins help you reach {t:bigger targets}. Tap a pin to read what it does. Drag one onto a plain pin on your rack, then tap Place.',   // a first buy that waited past the first shop
   // the first shop (fourth pass, Balatro's first shop): the guide picks Quick growth ($4; game 1 pays at least $5), says why once it is placed, then hands back
-  buy1:'Try this NAME. Drag it onto any plain pin on your rack, then tap Place.',
+  buy1:'Try this NAME. Drag it onto any plain pin on your rack, then tap Place. According to my notes, it’s one of the well-behaved ones.',
   whyquick:'Your Quick growth pin triples its {v:value} every frame it’s left standing, instead of doubling. Leave it standing a few frames, then knock it down for {v:big points}.',
   whyslow:'Your Slow pin advances only every 2nd frame, so it grows longer before it reaches the {r:red line}. Let it grow big, then knock it down for {v:big points}.',
   why:'Your NAME is on your rack. TEXT',   // any other first pin: its own card line
   more:'You can buy the NAME too, or keep your {$:money} for the next shop.',
-  zoom:'Tap the magnifier to see every pin’s {v:value} up close.',
-  home:'Pins you knock down come back at the back of the lane, in a new spot.',
-  boss:'The next game is a boss with its own rule. Tap the boss at the top to read the rule, then buy pins that help with it.',   // the top shows the boss's picture; its rule opens on a tap
+  zoom:'Tap the magnifier to see every pin’s {v:value} up close. I never go anywhere without mine.',
+  home:'Pins you knock down come back at the back of the lane, in a new spot. The pinsetter picks the spot herself.',
+  boss:'The next game is a boss with its own rule. Tap the boss at the top to read the rule, then buy pins that help with it. I keep a page on every one of them.',   // the top shows the boss's picture; its rule opens on a tap
   level:'You already have a NAME. Drop this one on yours to level it up. TEXT',
-  pair:'Drop a different special pin on one of yours to pair them. That pin then has both powers.'};
+  pair:'Drop a different special pin on one of yours to pair them. That pin then has both powers. Some of my strangest notes are about pairs.'};
+// the host (Josh, 19 December, 17:50): the mechanic who keeps notes on the pins, "a bit more female coded but keep everything else". Drawn in code at 32 by 32
+// as on labs/host-picks. Her red cap, the pencil behind her ear, the open ruled notebook, the notes pinned up behind her; and one nod to each take folded into
+// her: ear defenders round her neck (she talks to the pinsetter) and a tape measure on her pocket (she measures the red line and doesn't trust it)
+const FRHOST=(()=>{const W=32,H=32,OUT='#2a160e',grid=()=>Array.from({length:H},()=>new Array(W).fill(null)),
+  set=(g,x,y,c)=>{if(x>=0&&x<W&&y>=0&&y<H)g[y][x]=c},span=(g,y,x0,x1,c)=>{for(let x=x0;x<=x1;x++)set(g,x,y,typeof c==='function'?c(x,y):c)},
+  spans=(g,y0,list,c)=>list.forEach((s,i)=>{if(s)for(let k=0;k<s.length;k+=2)span(g,y0+i,s[k],s[k+1],c)}),pts=(g,list,c)=>list.forEach(([x,y])=>set(g,x,y,c)),
+  rect=(g,x0,y0,x1,y1,c)=>{for(let y=y0;y<=y1;y++)span(g,y,x0,x1,c)};
+  function blob(g,y0,list,c){const m=new Set();list.forEach((s,i)=>{if(s)for(let k=0;k<s.length;k+=2)for(let x=s[k];x<=s[k+1];x++)m.add(x+','+(y0+i))});
+    for(const p of m){const [x,y]=p.split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])if(!m.has((x+a)+','+(y+b)))set(g,x+a,y+b,OUT)}
+    for(const p of m){const [x,y]=p.split(',').map(Number);set(g,x,y,typeof c==='function'?c(x,y):c)}}
+  function outline(g){const o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!g[y][x]){for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const yy=y+b,xx=x+a;if(yy>=0&&yy<H&&xx>=0&&xx<W&&g[yy][xx]&&g[yy][xx]!==OUT){o.push([x,y]);break}}}o.forEach(([x,y])=>g[y][x]=OUT)}
+  const o={skin:'#b07a4e',skinS:'#86562f',shirt:'#5b6b7d',shirtS:'#3e4a58',brow:'#3a1a10',mouth:'#9a3a30',hair:'#6a2e1c',hairS:'#47190e',hairL:'#8a4428'};
+  function her(g){
+  // hair behind the head, falling to the jaw on both sides
+  blob(g,6,[[10,21],[9,22],[9,22],[8,23],[8,23],[8,23],[8,23],[8,23],[8,23],[8,23],[8,23],[8,23],[8,23],[8,23],[9,22]],(x,y)=>x>=20?o.hairS:((x+y)%5===0?o.hairL:o.hair));
+  // shoulders (coveralls), neck, head
+  spans(g,24,[[9,22],[5,26],[3,28],[2,29],[1,30],[1,30],[1,30],[1,30]],(x,y)=>x>=22?o.shirtS:o.shirt);
+  spans(g,19,[[13,18],[13,18],[13,18],[13,18],[13,18]],(x,y)=>y<=20||x>=17?o.skinS:o.skin);
+  blob(g,6,[[12,19],[11,20],[11,20],[11,20],[11,20],[11,20],[11,20],[11,20],[11,20],[11,20],[11,20],[12,19],[13,18],[14,17]],(x,y)=>(x>=19||(y>=17&&x>=18)||(y===19))?o.skinS:o.skin);
+  // the side locks over the cheeks; the right one tucked behind her ear
+  blob(g,9,[[9,11],[9,11],[9,11],[9,11],[9,11],[9,11],[9,11],[9,12],[9,12],[10,12],[10,11]],(x,y)=>(x+y)%4===0?o.hairL:o.hair);
+  blob(g,10,[[21,22],[21,22],[22,23],[22,23],[22,23],[21,23],[21,23],[21,23],[21,22],[21,22]],(x,y)=>(x+y)%5===0?o.hair:o.hairS);
+  blob(g,12,[[21,21],[21,21],[21,21]],o.skinS);pts(g,[[21,15]],'#f2c14e');   // her ear, the hair tucked behind it, a small gold earring
+  // fringe under the cap
+  span(g,9,12,15,o.hair);pts(g,[[12,10],[13,10]],o.hair);
+  // brows, eyes cut to the side (she knows something about these pins), lips
+  span(g,10,14,15,o.brow);span(g,10,17,19,o.brow);
+  span(g,12,14,15,OUT);span(g,12,17,19,OUT);pts(g,[[14,13],[17,13]],'#efe2c8');pts(g,[[15,13],[18,13]],'#24160f');
+  pts(g,[[16,14],[16,15]],o.skinS);
+  span(g,17,15,17,o.mouth);pts(g,[[16,17]],'#c25a48');
+  // the red cap, its brim and her badge
+  blob(g,3,[[12,19],[11,20],[10,21],[10,21],[10,21]],(x,y)=>x>=19?'#a02a1e':'#d83a2a');blob(g,8,[[7,20]],(x,y)=>x<11?'#b8301f':'#8a2418');
+  pts(g,[[15,4],[15,5],[16,4],[16,5]],'#f3e2b8');
+  // pencil behind her ear
+  pts(g,[[25,8]],'#e88a8a');pts(g,[[24,9],[23,10]],'#f2c14e');pts(g,[[22,11]],'#3e2a20');
+  // coveralls: collar, zip, pocket
+  pts(g,[[11,24],[12,24],[12,25],[19,24],[20,24],[19,25]],'#7d8d9e');span(g,24,13,18,o.skinS);for(let y=25;y<32;y++)set(g,16,y,o.shirtS);
+  // ear defenders round her neck (the pinsetter is loud)
+  blob(g,21,[[10,12],[10,12],[10,12]],(x,y)=>x<=10?'#f08a3a':'#c85a1e');
+  blob(g,21,[[19,21],[19,21],[19,21]],(x,y)=>x<=19?'#e0702a':'#a8481a');
+  // tape measure clipped to her pocket (for the red line), its red-tipped tape hanging out
+  span(g,28,4,9,o.shirtS);pts(g,[[4,29],[4,30],[9,29],[9,30]],o.shirtS);
+  blob(g,26,[[5,8],[5,8],[5,8]],(x,y)=>(x===6&&y===27)?'#3a3f46':'#f2c14e');pts(g,[[9,28]],'#e8e0d0');pts(g,[[10,28]],'#d83a2a');
+  // the open notebook, ruled, a red margin, one entry circled, her thumb on the page
+  blob(g,23,[[20,29],[20,29],[20,29],[20,29],[20,29],[20,29],[20,29],[20,29],[20,29]],(x,y)=>y===23?'#5a3a24':(x===22?'#e0a090':((y%2===1&&x>22&&x<29)?'#9a8a70':'#efe2c2')));
+  pts(g,[[25,27],[26,26],[27,27],[26,28]],'#d83a2a');
+  blob(g,28,[[18,20],[18,20],[19,20]],o.skin);
+}
+function back(g){rect(g,0,0,31,31,'#241810');
+  [[1,1,7,7],[25,1,30,7],[1,11,5,18],[26,11,30,17]].forEach(([a,b,c,d])=>{rect(g,a,b,c,d,'#d8c8a0');for(let y=b+2;y<d;y+=2)span(g,y,a+1,c-1,'#9a8a70');set(g,Math.round((a+c)/2),b,'#d83a2a')});}
+  const fg=grid(),bg=grid();her(fg);outline(fg);back(bg);return[bg,fg];})();
+// THE HOST'S SPRITE SLOT (Josh, 18:00: "We can also draw her in pixellab"). The code-drawn portrait above is a stand-in. To swap in a drawn one, put its
+// PNG (a data URL, or a path next to this page) in FR_HOST.src, its width in pixels in FR_HOST.size (a square bust, e.g. 32, 48 or 64), and her head and
+// shoulders as [left, top, side] in the sprite's own pixels in FR_HOST.head. Nothing else changes: the goal screen shows the whole sprite at 96 px, and the
+// line boxes and the gutter card show the head square at 40 px (so a 32 px sprite is drawn at 3x and 2x; pick sizes that divide evenly for crisp pixels)
+const FR_HOST={src:'',size:32,head:[6,2,20]};
+let FRHOSTDRAWN=null;
+function frHostSrc(){if(FR_HOST.src)return FR_HOST.src;if(FRHOSTDRAWN!==null)return FRHOSTDRAWN;FRHOSTDRAWN='';
+  try{const c=document.createElement('canvas');c.width=32;c.height=32;const x=c.getContext('2d');if(!x)return FRHOSTDRAWN;
+  for(const G of FRHOST)for(let y=0;y<32;y++)for(let i=0;i<32;i++)if(G[y][i]){x.fillStyle=G[y][i];x.fillRect(i,y,1,1);}const u=c.toDataURL('image/png');if(/^data:image\//.test(u))FRHOSTDRAWN=u;}catch(e){}return FRHOSTDRAWN;}
+// her head square as a background, cut from the sprite by size and position (no second image to keep in step)
+function frHostHead(px){const u=frHostSrc();if(!u)return '';const [x0,y0,n]=FR_HOST.head,k=px/n;return 'background-image:url('+u+');background-size:'+FR_HOST.size*k+'px '+FR_HOST.size*k+'px;background-position:'+(-x0*k)+'px '+(-y0*k)+'px';}
+function frHostSet(el){if(!el||el.dataset.on)return;if(el.tagName==='IMG'){const u=frHostSrc();if(u){el.src=u;el.dataset.on='1';}return;}const st=frHostHead(40);if(st){el.setAttribute('style',st);el.dataset.on='1';}}
+function frHostImg(){const st=frHostHead(40);return st?'<i class="fhost" style="'+st+'"></i>':'';}
 const FRMK={v:'v',r:'r',$:'m',g:'g',t:'t'};
 function frMark(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]).replace(/\{([vr$gt]):([^{}]*)\}/g,(m,k,w)=>'<span class="fk fk-'+FRMK[k]+'">'+w+'</span>');}
 function frPlain(x){return String(x).replace(/\{([vr$gt]):([^{}]*)\}/g,'$2');}
@@ -1611,14 +1684,14 @@ function frPlay(){const c=document.getElementById('frCover');if(c)c.hidden=true;
 function frGoalTick(){const el=document.getElementById('frGoal');if(!el||FR.seen.indexOf('goalscreen')>=0||!el.hidden)return;
   if(run.game!==0||g.frame!==0||g.frames[0].balls.length||g.mode!=='aim'||g.ready)return;const cv0=document.getElementById('frCover');if(cv0&&!cv0.hidden)return;
   if(document.querySelector('.sheet:not([hidden])'))return;
-  document.getElementById('frGoalT').innerHTML=frMark(FR_W.goal.replace(/\bT\b/,run.target).replace(/\bB\b/,ballsLeftMax()));document.getElementById('frGoalP').textContent=FR_W.goalWhy.replace(/\bN\b/,(run.bosses||[]).length||Math.floor(TARGETS.length/3));document.getElementById('frGoalGo').firstChild.textContent=FR_W.goalGo;el.hidden=false;}
+  document.getElementById('frGoalT').innerHTML=frMark(FR_W.goal.replace(/\bT\b/,run.target).replace(/\bB\b/,ballsLeftMax()));frHostSet(document.getElementById('frGoalHost'));document.getElementById('frGoalHi').innerHTML=frMark(FR_W.goalHi);document.getElementById('frGoalP').innerHTML=frMark(FR_W.goalWhy).replace(/\bN\b/,(run.bosses||[]).length||Math.floor(TARGETS.length/3));document.getElementById('frGoalGo').firstChild.textContent=FR_W.goalGo;el.hidden=false;}
 function frGoalGo(){const el=document.getElementById('frGoal');if(!el||el.hidden)return;el.hidden=true;frReveal('goalscreen');if(g&&g.toast&&g.toast!=='x')g.toastT=0;}   // the game's own opening card says the target again: the screen just said it
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalGo'))frGoalGo();});
 (function frLoop(){try{frTick();if(FR.on||true){frKeepClear();frHandClear();}}catch(e){console.error(e);}requestAnimationFrame(frLoop);})();
 </script>
 <script>document.body.dataset.power=["ring","swatch"].includes(new URLSearchParams(location.search).get("power"))?new URLSearchParams(location.search).get("power"):"ring";</script>
 <div id="frCover" hidden><h1>Temperance Lanes</h1><button id="frPlay" type="button">Play</button><button id="frFresh" type="button" hidden>Start over as a new player</button></div>
-<div class="sheet" id="frGoal" hidden><div class="box"><h2 id="frGoalT"></h2><p id="frGoalP"></p><div class="row"><button class="main" id="frGoalGo" type="button">Let’s bowl<i class="tri r"></i></button></div></div></div>
+<div class="sheet" id="frGoal" hidden><div class="box"><div class="frhi"><img id="frGoalHost" alt=""><p id="frGoalHi"></p></div><h2 id="frGoalT"></h2><p id="frGoalP"></p><div class="row"><button class="main" id="frGoalGo" type="button">Let’s bowl<i class="tri r"></i></button></div></div></div>
 <div class="hud">
   <button id="rackBtn" type="button"><img alt=""><span></span></button>
   <div class="hudR">
@@ -1726,7 +1799,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="bosspic" id="introPicBox"><canvas id="introPic" aria-hidden="true"></canvas></div>
   <div class="row"><button class="main" id="introGo" type="button">Bowl<i class="tri r"></i></button></div>
 </div></div>
-<div id="coach" hidden><div class="cdim" hidden></div><div class="cblock" hidden></div><div class="chole"></div><div class="crings"></div><div class="chand" hidden></div><div class="ccap" role="dialog" aria-live="polite"><button class="cskip" type="button" aria-label="Skip tour">Skip</button><p></p> <button class="cnext main" type="button">Next</button></div></div>
+<div id="coach" hidden><div class="cdim" hidden></div><div class="cblock" hidden></div><div class="chole"></div><div class="crings"></div><div class="chand" hidden></div><div class="ccap" role="dialog" aria-live="polite"><i class="chost" aria-hidden="true"></i><button class="cskip" type="button" aria-label="Skip tour">Skip</button><p></p> <button class="cnext main" type="button">Next</button></div></div>
 <div class="sheet" id="log" hidden><div class="box">
   <h2>Results log</h2>
   <p>Every throw is recorded here and kept between runs. Copy it and paste it into our chat.</p>
@@ -4023,7 +4096,7 @@ function resolve(){const hold0=total()+(LIVEQ?g.live||0:0),live0=g.liveCard||LIV
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
   {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,foulX:!!(st&&st.foulX),swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=TALLY&&o.pts>0?tallyHtml(o):cardHtml(o);g.tally=TALLY&&o.pts>0?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
-  g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</p>':gn<2?'<p class="gutl">'+TIPW.gutter2+'</p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
+  g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg()+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl">'+TIPW.gutter2+'</p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane,top:topLine(run)});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
@@ -8795,7 +8868,7 @@ function guideBlock(rs){rs=rs.filter((q,i)=>!rs.some((o,j)=>j!==i&&o.l<=q.l+.5&&
   const b=$('coach').querySelector('.cblock'),W=innerWidth,H=innerHeight,p=6;const key=rs.map(q=>[q.l,q.t,q.w,q.h].map(Math.round).join(',')).join(';')+'|'+W+'x'+H;if(b.dataset.k===key&&!b.hidden)return;b.dataset.k=key;
   b.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z${rs.map(q=>`M${Math.round(q.l-p)} ${Math.round(q.t-p)}h${Math.round(q.w+2*p)}v${Math.round(q.h+2*p)}h${-Math.round(q.w+2*p)}Z`).join('')}")`;b.hidden=false;}
 function guideHide(){const ov=$('coach');ov.hidden=true;ov.querySelector('.cblock').hidden=true;}
-function guideShow(s){$('coach').classList.toggle('fr',!!FR.on);const ov=$('coach'),say=typeof s.say==='function'?s.say():s.say;if(GD.txt!==say){GD.txt=say;if(FR.on)ov.querySelector('.ccap p').innerHTML=frMark(say);else ov.querySelector('.ccap p').textContent=say;}
+function guideShow(s){$('coach').classList.toggle('fr',!!FR.on);if(FR.on)frHostSet($('coach').querySelector('.chost'));const ov=$('coach'),say=typeof s.say==='function'?s.say():s.say;if(GD.txt!==say){GD.txt=say;if(FR.on)ov.querySelector('.ccap p').innerHTML=frMark(say);else ov.querySelector('.ccap p').textContent=say;}
   ov.querySelector('.cnext').hidden=s.done!=='next';ov.classList.add('pass');ov.hidden=false;coachPlace(s);
   if(s.open||onSheet('shop')){$('coach').querySelector('.cblock').hidden=true;return;}   // the shop's steps point; they don't block (12 December, 17:22)   // 12 December: a hint on the lane that takes no touch away (it ate READY and aim drags)
   const e=s.done==='next'?null:s.el&&s.el(),rs=(Array.isArray(e)?e:[e]).concat(onSheet('shop')&&!$('shopUndo').disabled?[elR('shopUndo')]:[],onSheet('claw')&&!$('clawShake').hidden&&$('clawShake').textContent==='Undo'?[elR('clawShake')]:[],s.read?s.read():[],s.done==='next'&&s.id!=='goal'&&!coachSheet()?[elR('throw')]:[]).filter(Boolean);guideBlock(rs);}   // a read box on the lane never takes READY away
