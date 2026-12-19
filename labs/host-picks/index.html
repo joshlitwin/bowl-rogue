@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>First-run host picks · Temperance Lanes</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Fugaz One";src:url(../../marketing/picks/fonts/fugaz-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Jost";src:url(../../marketing/picks/fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Jost";src:url(../../marketing/picks/fonts/jost-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bg:#1d100a;--card:#2b1a10;--line:#4a2f1d;--ink:#f6e7cf;--dim:#c9ad8a;--hot:#ff6a3d;--gold:#f2c14e;--yes:#3fa76a;--maybe:#c99a2e;--no:#b8473a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Jost,system-ui,sans-serif;padding:0 14px 120px;max-width:44rem;margin:0 auto}
+h1{font:28px/1.1 "Fugaz One",sans-serif;margin:22px 0 4px;color:var(--gold)}
+h2{font:20px/1.2 "Fugaz One",sans-serif;margin:30px 0 6px;color:var(--hot)}
+.lead{color:var(--dim);margin:0 0 8px}
+.q{color:var(--dim);font-size:14px;margin:0 0 10px}
+.take{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0}
+.head{display:flex;gap:12px;align-items:center}
+.head canvas{flex:none;width:128px;height:128px;image-rendering:pixelated;image-rendering:crisp-edges;background:#140a05;border:1px solid var(--line);border-radius:6px}
+.name{font-weight:600;font-size:18px;line-height:1.25}
+.who{color:var(--dim);font-size:15px;margin:4px 0 0}
+.lbl{font-size:12px;letter-spacing:.08em;color:var(--dim);font-weight:600;margin:12px 0 4px;text-transform:uppercase}
+/* the in-game mock: a dimmed lane, the host, a speech box */
+.mock{position:relative;width:304px;max-width:100%;margin:6px auto 0;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.mock canvas.lane{display:block;width:304px;height:232px;image-rendering:pixelated;image-rendering:crisp-edges}
+.mock .host{position:absolute;left:4px;bottom:0;width:96px;height:96px;image-rendering:pixelated;image-rendering:crisp-edges}
+.mock .say{position:absolute;left:96px;right:6px;bottom:10px;background:#2a160e;border:2px solid #f3e2b8;border-radius:4px;padding:7px 9px;font:15px/1.32 Jost,sans-serif;color:#fff8e8}
+.mock .say:before{content:"";position:absolute;left:-9px;bottom:22px;border:7px solid transparent;border-right-color:#f3e2b8;border-left:0}
+.mock .say:after{content:"";position:absolute;left:-5px;bottom:24px;border:5px solid transparent;border-right-color:#2a160e;border-left:0}
+.mock.nohost .say{left:6px}
+.mock.nohost .say:before,.mock.nohost .say:after{display:none}
+.mock .tag{position:absolute;left:6px;top:6px;font:600 11px Jost,sans-serif;letter-spacing:.06em;color:#c9ad8a;background:#1d100acc;padding:1px 6px;border-radius:3px}
+.k-val{color:#ffd866;font-weight:600}.k-red{color:#ff6a52;font-weight:600}.k-mon{color:#3fd67a;font-weight:600}
+ol.lines{list-style:none;margin:0;padding:0;counter-reset:n}
+ol.lines li{counter-increment:n}
+ol.lines button{display:flex;gap:8px;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:var(--ink);font:15px/1.4 Jost,sans-serif;padding:6px 6px 6px 7px;border-radius:0 6px 6px 0;cursor:pointer}
+ol.lines button:before{content:counter(n);flex:none;width:1.1em;color:var(--dim);font-weight:600}
+ol.lines button .m{display:block;font-size:12px;color:var(--dim);letter-spacing:.04em}
+ol.lines button.cur{background:#1a0e08;border-left-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border-radius:14px;border:1px solid var(--line);background:#1a0e08;color:var(--dim);font:14px Jost,sans-serif;padding:6px 10px}.chips button.on{background:#5a2a20;color:var(--ink);border-color:var(--no)}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;min-height:42px;border-radius:8px;border:1px solid var(--line);background:#1a0e08;color:var(--ink);font:600 15px Jost,sans-serif}
+.btns button.on[data-v=Yes]{background:var(--yes);border-color:var(--yes)}
+.btns button.on[data-v=Maybe]{background:var(--maybe);border-color:var(--maybe)}
+.btns button.on[data-v=No]{background:var(--no);border-color:var(--no)}
+textarea{width:100%;min-height:54px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:#140a05;color:var(--ink);font:15px Jost,sans-serif;padding:8px}
+/* compare one moment across every host */
+.moments{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.moments button{min-width:44px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:#1a0e08;color:var(--ink);font:600 15px Jost,sans-serif;padding:0 10px}
+.moments button.on{background:var(--gold);color:#1d100a;border-color:var(--gold)}
+.cmp{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.cmp canvas{flex:none;width:64px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;background:#140a05;border-radius:4px}
+.cmp .blank{flex:none;width:64px;height:64px;border:1px dashed var(--line);border-radius:4px}
+.cmp b{display:block;font-size:13px;color:var(--dim);font-weight:600}
+.cmp p{margin:0;font-size:15px;line-height:1.4}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#120904ee;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.bar button{flex:1;min-height:46px;border-radius:8px;border:0;font:600 16px Jost,sans-serif}
+#copy{background:var(--gold);color:#1d100a}#show{background:#3a2516;color:var(--ink)}
+#log{display:none;white-space:pre-wrap;background:#0f0703;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.4 ui-monospace,monospace;color:var(--dim);overflow-wrap:anywhere}
+a{color:var(--gold)}
+.back{display:inline-block;margin-top:14px;color:var(--dim);font-size:15px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<h1>First-run host picks</h1>
+<p class="lead">19 December 2026. Five people who work or bowl at Riverdale Lanes, each speaking the same six first-run guide lines, the way Jimbo the joker hosts Balatro’s tutorial. The last card is the same lines with no host, so you can pick none. The facts in every line are the same as the plain version. Only the voice and one small touch change.</p>
+<p class="q">Tap a line to see it in that host’s mock of the game. The portraits are sketches drawn in code at 32 by 32 pixels, not final art. Mark Yes, Maybe or No, add reasons and a note, then Copy and paste the log back. Marks stay on this phone. The coloured words (<span class="k-val">value</span>, the <span class="k-red">red line</span>) are the key-word colours you said yes to, shown here as a first guess at the colours.</p>
+
+<div id="cards"></div>
+
+<h2>One moment, every host</h2>
+<p class="q">The same line side by side. Pick a moment.</p>
+<div class="moments" id="moments"></div>
+<div id="compare"></div>
+
+<h2>Results log</h2>
+<div id="log"></div>
+<a class="back" href="../">Back to labs</a>
+<div class="bar"><button id="show" type="button">Show log</button><button id="copy" type="button">Copy log</button></div>
+
+<script>
+{
+/* ---------- the six moments and the hosts ---------- */
+const MOMENTS=['Goal screen','Aim','One ball, pins advance','The gutter rule','The red line','First shop'];
+const PLAIN=[
+ 'Score 60 points in 10 frames to win Game 1. Win each game to move on to the next. Beat all 6 bosses to win the whole run.',
+ 'Drag the ring to choose where the ball goes. Then tap READY.',
+ 'You get one ball each frame. Pins you don’t knock down move one row closer, and their value doubles.',
+ 'Careful. If you throw a ball in the gutter, you get 0 for that frame and lose the next one too.',
+ 'Next frame, this pin crosses the red line and you lose 4 points. Knock it down before then.',
+ 'Try this Quick growth pin. Drag it onto any plain pin on your rack, then tap Place.'];
+const HOSTS=[
+ {id:'clerk',name:'The shoe-counter clerk',tag:'SHOE COUNTER',
+  who:'Runs the rental counter and has handed out more shoes than anyone in the building. Quick and practical. She tells you what you need and sends you to your lane.',
+  lines:[
+   'Shoes are on, so here is the job. Score 60 points in 10 frames to win Game 1. Win each game to move on to the next one. Beat all 6 bosses and you win the whole run.',
+   'Drag the ring to choose where the ball goes. When you like where it is, tap READY.',
+   'You get one ball each frame. Pins you don’t knock down advance one row closer to you, and their value doubles.',
+   'One thing before you throw. If you throw a ball in the gutter, you get 0 for that frame and you lose the next frame too.',
+   'Watch this pin. Next frame it crosses the red line and you lose 4 points. Knock it down before then.',
+   'Start with this Quick growth pin. Drag it onto any plain pin on your rack, then tap Place.']},
+ {id:'regular',name:'The league regular',tag:'TUESDAY LEAGUE',
+  who:'Has bowled the Tuesday league here for decades and is on the next lane tonight. Dry and unhurried. He tells you what he wishes someone had told him.',
+  lines:[
+   'First night here? Score 60 points in 10 frames to win Game 1. Win each game to move on to the next. Beat all 6 bosses and the whole run is yours.',
+   'Drag the ring to where you want the ball to go. Then tap READY. There is no clock on you.',
+   'You get one ball each frame. Any pin you leave standing advances one row closer to you, and its value doubles.',
+   'I learned this one the hard way. If you throw a ball in the gutter, you get 0 for that frame and you lose the next one too.',
+   'See that pin? Next frame it crosses the red line and you lose 4 points. Knock it down before it gets there.',
+   'I would start with this Quick growth pin. Drag it onto any plain pin on your rack, then tap Place.']},
+ {id:'manager',name:'The night manager',tag:'NIGHT MANAGER',
+  who:'Runs Riverdale Lanes after dark, keys on a lanyard. Calm and clear. She explains the house rules the way she explains them to new staff.',
+  lines:[
+   'Welcome to Riverdale Lanes. Score 60 points in 10 frames to win Game 1. Win each game to move on to the next. Beat all 6 bosses to win the whole run.',
+   'Your lane is ready. Drag the ring to choose where the ball goes, then tap READY.',
+   'Here is the house rule. You get one ball each frame. Pins you don’t knock down advance one row closer to you, and their value doubles.',
+   'Careful with this one. If you throw a ball in the gutter, you get 0 for that frame and you lose the next one too.',
+   'Next frame, this pin crosses the red line and you lose 4 points. Knock it down before then.',
+   'The shop is open. Try this Quick growth pin. Drag it onto any plain pin on your rack, then tap Place.']},
+ {id:'mechanic',name:'The pinsetter mechanic',tag:'PINSETTER',
+  who:'Keeps the machines running behind the pins, wrench in hand. Short and practical. He talks about pins like parts he has fixed a thousand times.',
+  lines:[
+   'I set the pins, you knock them down. Score 60 points in 10 frames to win Game 1. Win each game to move on to the next. Beat all 6 bosses to win the whole run.',
+   'Drag the ring to choose where the ball goes. Then tap READY.',
+   'You get one ball each frame. My machine doesn’t clear the pins you leave standing. They advance one row closer to you, and their value doubles.',
+   'Mind the gutter. If you throw a ball in it, you get 0 for that frame and you lose the next frame too.',
+   'Next frame, this pin crosses the red line and you lose 4 points. Knock it down before it gets there.',
+   'This Quick growth pin is a good one to start with. Drag it onto any plain pin on your rack, then tap Place.']},
+ {id:'announcer',name:'The lane announcer',tag:'LANE ANNOUNCER',
+  who:'The voice on the speakers who calls the lanes, with a desk microphone and a bow tie. Measured and formal. Every line sounds like an announcement.',
+  lines:[
+   'Lane 7, your game is ready. Score 60 points in 10 frames to win Game 1. Win each game to move on to the next. Beat all 6 bosses to win the whole run.',
+   'Drag the ring to choose where the ball goes. Then tap READY when you are set.',
+   'You get one ball each frame. Pins you don’t knock down advance one row closer to you, and their value doubles.',
+   'A reminder to all bowlers. If you throw a ball in the gutter, you get 0 for that frame and you lose the next one too.',
+   'Next frame, this pin crosses the red line and you lose 4 points. Knock it down before then.',
+   'The shop is now open. Try this Quick growth pin. Drag it onto any plain pin on your rack, then tap Place.']},
+ {id:'none',name:'No host',tag:'',who:'The same six lines, plain, in a box over the lane. Nobody speaks them.',lines:PLAIN}];
+
+/* ---------- pixel portraits, 32 by 32, drawn in code ---------- */
+const W=32,H=32,OUT='#2a160e';
+const grid=()=>Array.from({length:H},()=>new Array(W).fill(null));
+const set=(g,x,y,c)=>{if(x>=0&&x<W&&y>=0&&y<H)g[y][x]=c};
+const span=(g,y,x0,x1,c)=>{for(let x=x0;x<=x1;x++)set(g,x,y,typeof c==='function'?c(x,y):c)};
+const spans=(g,y0,list,c)=>list.forEach((s,i)=>{if(s)for(let k=0;k<s.length;k+=2)span(g,y0+i,s[k],s[k+1],c)});
+const pts=(g,list,c)=>list.forEach(([x,y])=>set(g,x,y,c));
+const ell=(g,cx,cy,rx,ry,c)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)set(g,x,y,typeof c==='function'?c(x,y):c)}};
+/* a shape with its own dark outline, drawn over whatever is under it */
+function blob(g,y0,list,c){const m=new Set();list.forEach((s,i)=>{if(s)for(let k=0;k<s.length;k+=2)for(let x=s[k];x<=s[k+1];x++)m.add(x+','+(y0+i))});
+  for(const p of m){const [x,y]=p.split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])if(!m.has((x+a)+','+(y+b)))set(g,x+a,y+b,OUT)}
+  for(const p of m){const [x,y]=p.split(',').map(Number);set(g,x,y,typeof c==='function'?c(x,y):c)}}
+function outline(g){const o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!g[y][x]){for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const yy=y+b,xx=x+a;if(yy>=0&&yy<H&&xx>=0&&xx<W&&g[yy][xx]&&g[yy][xx]!==OUT){o.push([x,y]);break}}}o.forEach(([x,y])=>g[y][x]=OUT)}
+/* the shared bust: shoulders, neck, head, ears, face. Light from the top left. */
+function bust(g,o){
+  spans(g,24,[[9,22],[5,26],[3,28],[2,29],[1,30],[1,30],[1,30],[1,30]],(x,y)=>x>=22?o.shirtS:o.shirt);
+  spans(g,19,[[13,18],[13,18],[13,18],[13,18],[13,18]],(x,y)=>y<=20||x>=17?o.skinS:o.skin);
+  blob(g,5,[[12,19],[11,20],[10,21],[10,21],[10,21],[10,21],[10,21],[10,21],[10,21],[10,21],[10,21],[10,21],[10,21],[11,20],[12,19],[13,18]],(x,y)=>(x>=20||(y>=18&&x>=18)||(y===20))?o.skinS:o.skin);
+  pts(g,[[9,12],[9,13],[9,14]],o.skin);pts(g,[[22,12],[22,13],[22,14]],o.skinS);
+  pts(g,[[13,12],[13,13],[18,12],[18,13]],OUT);
+  span(g,10,12,14,o.brow);span(g,10,17,19,o.brow);
+  pts(g,[[16,14],[16,15]],o.skinS);
+  span(g,17,14,17,o.mouth);
+}
+const DRAW={
+ clerk(g){const o={skin:'#f0c29a',skinS:'#c98e62',shirt:'#2e6b4f',shirtS:'#1f4a37',brow:'#4a3026',mouth:'#a85a48'};
+  bust(g,o);
+  // blouse V and collar
+  spans(g,24,[[13,18],[14,17],[15,16]],'#f3e2b8');pts(g,[[12,24],[19,24]],'#f3e2b8');pts(g,[[16,28],[16,30]],'#f3e2b8');
+  // name badge
+  span(g,27,7,10,'#f2c14e');span(g,28,7,10,'#e8a020');
+  // hair, grey-streaked, in a bun
+  ell(g,16,3.2,3.4,2.4,(x,y)=>x<=15?'#6a4a3a':'#4a3026');
+  blob(g,4,[[13,18],[11,20],[10,21],[10,21],[10,14,17,21],[10,11,20,21],[10,10,21,21],[10,10,21,21],[10,10,21,21],[10,10,21,21]],(x,y)=>((x===12||x===13)&&y>=5&&y<=8)?'#a89c94':(x<=15?'#6a4a3a':'#4a3026'));
+  // reading glasses
+  const fr='#8a3a24';span(g,11,11,14,fr);span(g,14,11,14,fr);pts(g,[[11,12],[11,13],[14,12],[14,13]],fr);
+  span(g,11,17,20,fr);span(g,14,17,20,fr);pts(g,[[17,12],[17,13],[20,12],[20,13]],fr);pts(g,[[15,12],[16,12]],fr);
+  // a rental shoe held up, red and cream
+  blob(g,24,[[25,27],[23,28],[21,28],[19,29],[18,29],[18,29]],(x,y)=>y===29?'#4c2a1a':(x<=22?'#f3e2b8':(x>=27?'#a02a1e':'#d83a2a')));
+  pts(g,[[23,25],[24,26],[25,25]],'#fff8e8');span(g,29,18,29,'#4c2a1a');
+ },
+ regular(g){const o={skin:'#e6aa7c',skinS:'#b47a50',shirt:'#2a7a78',shirtS:'#1d5856',brow:'#c8c0b8',mouth:'#9a5a40'};
+  bust(g,o);
+  // open neck, camp collar, cream panel, stitched name
+  spans(g,24,[[14,17],[15,16]],o.skinS);
+  pts(g,[[11,24],[12,24],[13,24],[12,25],[18,24],[19,24],[20,24],[19,25]],'#f3e2b8');
+  spans(g,26,[[6,9],[5,9],[5,9],[5,9],[5,9],[5,9]],'#f3e2b8');span(g,26,5,5,'#f3e2b8');
+  pts(g,[[16,27],[16,29],[16,31]],'#f3e2b8');
+  pts(g,[[19,28],[20,27],[21,28],[22,27],[23,28]],'#d83a2a');
+  // bald crown with a shine, grey fringe at the sides
+  pts(g,[[13,6],[14,6],[12,7]],'#f6cfa6');
+  spans(g,9,[[10,10,21,21],[10,10,21,21],[10,10,21,21],[10,10,21,21],[10,10,21,21],[10,10,21,21]],(x)=>x<16?'#c8c0b8':'#9a9088');
+  pts(g,[[9,11],[22,11]],'#9a9088');
+  span(g,10,12,14,'#c8c0b8');span(g,10,17,19,'#c8c0b8');span(g,9,12,13,'#c8c0b8');span(g,9,18,19,'#9a9088');
+  // moustache
+  span(g,16,13,18,(x)=>x>=17?'#9a9088':'#c8c0b8');span(g,15,14,17,'#c8c0b8');span(g,17,14,17,o.mouth);
+ },
+ manager(g){const o={skin:'#8a5434',skinS:'#62381f',shirt:'#2c3a74',shirtS:'#1c2550',brow:'#1a100c',mouth:'#4a1e14'};
+  // short natural hair behind the head
+  ell(g,15.8,8.6,8.6,7.2,(x,y)=>(x+y<=14)?'#4a3226':'#2a1a14');
+  bust(g,o);
+  spans(g,4,[[10,21],[10,21],[10,21],[10,21],[10,12,19,21]],(x,y)=>(x+y<=15)?'#4a3226':'#2a1a14');
+  pts(g,[[10,9],[21,9]],'#2a1a14');
+  pts(g,[[9,15],[22,15]],'#ffd866');
+  // white shirt, lapels, red lanyard to a gold key
+  spans(g,24,[[13,18],[13,18],[14,17],[14,17],[15,16]],'#f6f4ff');
+  pts(g,[[12,24],[12,25],[13,26],[13,27],[14,28],[19,24],[19,25],[18,26],[18,27],[17,28]],'#3a4a8a');
+  pts(g,[[13,24],[13,25],[13,26],[14,27],[18,24],[18,25],[18,26],[17,27]],'#2a9a8a');
+  blob(g,28,[[14,17],[14,17],[14,17]],(x,y)=>y===28?'#2a9a8a':'#f6f4ff');pts(g,[[15,30]],'#3a4a8a');
+  span(g,17,14,17,o.mouth);
+ },
+ mechanic(g){const o={skin:'#b07a4e',skinS:'#86562f',shirt:'#5b6b7d',shirtS:'#3e4a58',brow:'#24160f',mouth:'#6a3a24'};
+  bust(g,o);
+  // stubble along the jaw
+  pts(g,[[11,17],[11,18],[12,18],[12,19],[13,19],[13,20],[18,18],[19,18],[19,19],[20,17],[20,18],[18,19],[18,20],[14,18],[15,18],[16,18],[17,18],[14,19],[15,19],[16,19],[17,19],[14,20],[15,20],[16,20],[17,20]],'#6e4a32');
+  span(g,17,14,17,o.mouth);
+  // grease mark
+  pts(g,[[11,15]],'#3e2a20');
+  // cap with the brim turned a little to his right (our left)
+  blob(g,2,[[12,19],[11,20],[10,21],[10,21],[10,21],[10,21]],(x,y)=>x>=19?'#a02a1e':'#d83a2a');
+  blob(g,8,[[6,20]],'#7a2016');
+  pts(g,[[15,4],[15,5],[16,4],[16,5]],'#f3e2b8');
+  pts(g,[[10,9],[10,10],[21,9],[21,10]],'#24160f');
+  // coveralls: collar, zip, pocket
+  pts(g,[[11,24],[12,24],[12,25],[19,24],[20,24],[19,25]],'#7d8d9e');
+  span(g,24,13,18,o.skinS);
+  for(let y=25;y<32;y++)set(g,16,y,'#3e4a58');
+  span(g,27,8,11,'#3e4a58');pts(g,[[8,28],[8,29],[11,28],[11,29]],'#3e4a58');span(g,29,8,11,'#3e4a58');pts(g,[[9,26],[9,25]],'#ffd866');
+  // shop rag over his shoulder
+  blob(g,23,[[6,9],[5,10],[5,9],[6,8]],(x,y)=>x>=9?'#a02a1e':'#d83a2a');
+  // wrench
+  blob(g,22,[[25,26,28,29],[25,29],[26,28],[25,27],[24,26],[23,25],[22,24],[21,23],[20,22]],(x,y)=>(x+y>=52)?'#8a94a0':'#d8dce0');
+ },
+ announcer(g){const o={skin:'#e8b48a',skinS:'#b98258',shirt:'#f0eef8',shirtS:'#c8c4d8',brow:'#24160f',mouth:'#a85a48'};
+  bust(g,o);
+  // burgundy vest over a white shirt
+  spans(g,25,[[8,13,18,23],[7,14,17,24],[7,14,17,24],[7,15,16,24],[7,24],[7,24],[7,24]],(x)=>x>=19?'#5a1e2a':'#7a2a3a');
+  pts(g,[[15,28],[15,30]],'#e8a020');pts(g,[[16,28],[16,30]],'#7a2a3a');
+  // bow tie
+  pts(g,[[13,23],[13,24],[13,25],[14,24],[18,23],[18,24],[18,25],[17,24]],'#d83a2a');pts(g,[[15,24],[16,24]],'#8a1e16');
+  // slicked hair with a side part and shine
+  blob(g,4,[[12,19],[11,20],[10,21],[10,21],[10,21],[10,10,21,21],[10,10,21,21]],(x,y)=>((y===5&&x>=13&&x<=15)||(y===6&&x===12))?'#6a4a36':'#24160f');
+  // desk microphone
+  blob(g,20,[[23,26],[22,27],[22,27],[22,27],[22,27],[22,27],[23,26],[24,25],[24,25],[24,25],[21,28],[21,28]],(x,y)=>y>=30?'#3a3264':(y>=27?'#3a3264':((y===22||y===24)?'#8a94a0':(x<=23?'#fff8e8':'#d8dce0'))));
+ }
+};
+const PORT={};
+function portrait(id){if(PORT[id])return PORT[id];const g=grid();DRAW[id](g);outline(g);PORT[id]=g;return g}
+function paint(cv,id){cv.width=W;cv.height=H;const c=cv.getContext('2d'),g=portrait(id);c.clearRect(0,0,W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(g[y][x]){c.fillStyle=g[y][x];c.fillRect(x,y,1,1)}}
+
+/* ---------- the lane strip behind the mock, 76 by 58, dimmed ---------- */
+function lane(cv){const LW=76,LH=58;cv.width=LW;cv.height=LH;const c=cv.getContext('2d');const f=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  // dusk window over the back wall
+  const sky=['#3a3264','#3a3264','#5a3a6a','#8a3a5a','#c84a3a','#d86a28','#e8a020','#ffd866'];sky.forEach((col,i)=>f(0,i,LW,1,col));
+  const roofs=[[0,5,7],[7,3,4],[11,6,6],[17,2,5],[22,4,8],[30,6,4],[34,1,6],[40,5,5],[45,3,7],[52,6,5],[57,2,6],[63,4,5],[68,3,8]];
+  roofs.forEach(([x,y,w])=>f(x,y,w,8-y,'#120c22'));f(36,0,1,1,'#ff4a32');f(18,4,1,1,'#ffd866');f(47,5,1,1,'#ffd866');f(59,4,1,1,'#ffd866');
+  f(0,8,LW,2,'#3a2016');
+  // lane in perspective
+  for(let y=10;y<LH;y++){const t=(y-10)/(LH-10),half=15+t*21,cx=38,l=Math.round(cx-half),r=Math.round(cx+half);
+    f(0,y,LW,1,'#1d100a');f(l-4,y,4,1,'#4c2a1a');f(r,y,4,1,'#4c2a1a');
+    for(let x=l;x<r;x++){const u=(x-l)/(r-l),b=Math.floor(u*13);c.fillStyle=b%2?'#c98a4a':'#d89a58';c.fillRect(x,y,1,1)}}
+  // red line
+  {const y=49,t=(y-10)/(LH-10),half=15+t*21;f(Math.round(38-half),y,Math.round(half*2),1,'#d83a2a')}
+  // ten pins at the back
+  const rows=[[38],[35,41],[32,38,44],[29,35,41,47]];rows.forEach((row,i)=>{const y=12+(3-i)*0;});
+  [[29,35,41,47],[32,38,44],[35,41],[38]].forEach((row,i)=>row.forEach(x=>{const y=12+i*3;f(x,y,2,4,'#fff8e8');f(x,y+1,2,1,'#d83a2a');f(x+1,y,1,4,'#d8d4f4')}));
+  // ball and ring
+  f(36,52,4,4,'#d83a2a');f(37,52,1,1,'#ff6a52');f(39,55,1,1,'#a02a1e');
+  c.strokeStyle='#ffd866';c.strokeRect(37.5,30.5,3,3);
+  // dim it, as the game does under a guide box
+  c.fillStyle='rgba(12,6,3,0.5)';c.fillRect(0,0,LW,LH);}
+
+/* ---------- key words ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const keyed=s=>esc(s).replace(/\bvalue\b/g,'<span class="k-val">value</span>').replace(/\bred line\b/g,'<span class="k-red">red line</span>').replace(/\bmoney\b/g,'<span class="k-mon">money</span>');
+
+/* ---------- cards ---------- */
+const KEY='host-picks-r1',LABEL='First-run host picks, 19 December 2026';
+const REASONS=['Too cute','Too much personality','Too plain','Doesn’t fit the alley','Portrait reads badly','Lines too long','Like the look, not the voice','Like the voice, not the look'];
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cards=document.getElementById('cards');
+for(const h of HOSTS){const k='host:'+h.name,none=h.id==='none';
+  const el=document.createElement('div');el.className='take';el.dataset.take=k;
+  el.innerHTML=`<div class="head">${none?'':'<canvas class="p" width="32" height="32" aria-hidden="true"></canvas>'}<div><div class="name">${esc(h.name)}</div><p class="who">${esc(h.who)}</p></div></div>
+  <div class="lbl">In the game</div>
+  <div class="mock${none?' nohost':''}"><canvas class="lane" aria-hidden="true"></canvas>${none?'':'<canvas class="host" aria-hidden="true"></canvas>'}<span class="tag"></span><div class="say" aria-live="polite"></div></div>
+  <div class="lbl">The six lines</div>
+  <ol class="lines">${h.lines.map((l,i)=>`<li><button type="button" data-i="${i}"><span><span class="m">${esc(MOMENTS[i])}</span>${keyed(l)}</span></button></li>`).join('')}</ol>
+  <div class="btns">${['Yes','Maybe','No'].map(v=>`<button type="button" data-v="${v}" class="${S[k]===v?'on':''}">${v}</button>`).join('')}</div>
+  <div class="chips">${REASONS.map(r=>`<button type="button" data-r="${esc(r)}" class="${(S['r:'+k]||[]).includes(r)?'on':''}">${esc(r)}</button>`).join('')}</div>
+  <textarea placeholder="Note (optional). Which lines work, which don’t"></textarea>`;
+  cards.appendChild(el);
+  if(!none){paint(el.querySelector('canvas.p'),h.id);paint(el.querySelector('canvas.host'),h.id)}
+  lane(el.querySelector('canvas.lane'));
+  const say=el.querySelector('.say'),tag=el.querySelector('.tag');
+  const show=i=>{say.innerHTML=keyed(h.lines[i]);tag.textContent=(i+1)+' · '+MOMENTS[i];el.querySelectorAll('ol.lines button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===i))};
+  show(0);
+  const ta=el.querySelector('textarea');ta.value=S['note:'+k]||'';
+  el.addEventListener('click',e=>{
+    const ln=e.target.closest('ol.lines button');if(ln){show(+ln.dataset.i);return}
+    const c=e.target.closest('button[data-r]');if(c){const rk='r:'+k;let a=S[rk]||[];a=a.includes(c.dataset.r)?a.filter(x=>x!==c.dataset.r):a.concat(c.dataset.r);S[rk]=a;save();c.classList.toggle('on',a.includes(c.dataset.r));render();return}
+    const b=e.target.closest('.btns button');if(!b)return;S[k]=S[k]===b.dataset.v?undefined:b.dataset.v;save();el.querySelectorAll('.btns button').forEach(x=>x.classList.toggle('on',S[k]===x.dataset.v));render();});
+  ta.addEventListener('input',()=>{S['note:'+k]=ta.value;save();render();});}
+
+/* ---------- one moment, every host ---------- */
+const mom=document.getElementById('moments'),cmp=document.getElementById('compare');
+mom.innerHTML=MOMENTS.map((m,i)=>`<button type="button" data-i="${i}" aria-label="${esc(m)}">${i+1}</button>`).join('');
+cmp.innerHTML=HOSTS.map(h=>`<div class="cmp">${h.id==='none'?'<div class="blank"></div>':`<canvas data-h="${h.id}" aria-hidden="true"></canvas>`}<div><b>${esc(h.name)}</b><p data-l="${h.id}"></p></div></div>`).join('');
+cmp.querySelectorAll('canvas').forEach(cv=>paint(cv,cv.dataset.h));
+const pick=i=>{mom.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));HOSTS.forEach(h=>{cmp.querySelector(`[data-l="${h.id}"]`).innerHTML=keyed(h.lines[i])});S.moment=i;save()};
+mom.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+pick(S.moment|0);
+
+/* ---------- log ---------- */
+function logText(){const L=[LABEL+' ('+new Date().toISOString().slice(0,16).replace('T',' ')+')'],rows=[];
+  for(const h of HOSTS){const k='host:'+h.name,r=S['r:'+k]||[],v=S[k],n=(S['note:'+k]||'').trim();
+    if(!v&&!r.length&&!n)continue;rows.push('  '+(v||(r.length?'Reasons':'Note'))+' · '+h.name+(r.length?' ('+r.join(', ')+')':''));if(n)rows.push('    Note · '+n);}
+  if(rows.length)L.push('','Hosts',...rows);
+  return L.join('\n');}
+const logEl=document.getElementById('log');function render(){logEl.textContent=logText();}render();
+document.getElementById('show').onclick=()=>{logEl.style.display=logEl.style.display==='block'?'none':'block';logEl.scrollIntoView({behavior:'smooth'});};
+document.getElementById('copy').onclick=async()=>{const t=logText(),b=document.getElementById('copy');try{await navigator.clipboard.writeText(t);b.textContent='Copied';}catch(e){logEl.style.display='block';const r=document.createRange();r.selectNodeContents(logEl);getSelection().removeAllRanges();getSelection().addRange(r);}setTimeout(()=>b.textContent='Copy log',1500);};
+}
+</script></body></html>
