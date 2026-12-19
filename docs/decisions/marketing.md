@@ -43,3 +43,4 @@
 - **Friends release v5** (18 December, 16:49: "Rebuild v5"): from 877631e, six bosses standard and the difficulty rows.
 - **Trailer v2 short approved** (18 December, 17:34): "Short is good!" (marketing/trailer/v2/video/same-short-9x16.mp4, 30 s). The long cut and the loop not yet reviewed.
 - **Friends release v6** (18 December): from aff2c87, the page shows whole or not at all (the "old pins" were a cut-off page load). **The short trailer goes on the marketing page** (18 December, Josh's pick).
+- **Kubb on the hub** (19 December, 09:08): "I would also like to add my kubb game to this page". Card: Kubb at the Cottage, "A lawn game with powers." (its own promo line), the dock picture from its promo media, linking https://kubbgame.ca/promo/.
