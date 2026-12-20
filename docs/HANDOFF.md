@@ -2,6 +2,14 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
+## 19 December, night: first-run guide, eighth pass (Josh's 22:02 notes)
+- Built on branch `first-run-notes`, merged: the seven notes in `docs/decisions/tutorial-and-text.md` (last entry, "Built the same night"), all in `labs/first-run-guide/index.html`.
+- Check: `node tools/first-run-guide-auto.js [390x700 360x600]` plays the first run as a fresh phone (webdriver false, `?mute=1`, mouse input, aim set from the page's sim)
+  to the first game after the shop that follows the first boss; it shoots every guide line and sheet into `OUT` (default /tmp/frauto) and fails on a scroll,
+  a box off screen or a page error. `BUYALL=1` also buys Slow in the first shop (the Slow level-up and Quick growth pair path); `QS='&next=bar'` the bar Next.
+  `tools/first-run-guide-play.js` is the step-by-step version (like first-run-quiet-play). Mouse events, not real touch.
+- Open for Josh: which Next look (`?next=box`, the default, or `?next=bar`). The PixelLab portrait picks can go to the PixelLab session now (no guide build running).
+
 ## 16 December: round 4 picks in the game; pin facelift round 5 (done: Head start f-07, picked 01:33)
 - **In the game:** Josh's round 4 picks (00:31): Echo e-01, Burner e-04, Fading e-05, Doubles e-11, Re-spot e-12, Pull back e-14, via `PICKED`
   in `round2.py` (made under their candidate key, so they ship as they showed on the picks page). Pairs default to Head and body (`cap` in `pinart.js`).
