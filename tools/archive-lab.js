@@ -5,7 +5,7 @@
 // usage: node tools/archive-lab.js name [name ...] [--to path-from-the-old-folder]   e.g. --to ../first-run-guide/ sends the old address to the game instead
 // It uses git mv, so history follows the file. It prints every file it changed. Run it from the repo root.
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
-const args=process.argv.slice(2),ti=args.indexOf('--to');const TO=ti>=0?args[ti+1]:null;const names=args.filter((a,i)=>a!=='--to'&&i!==ti+1);
+const args=process.argv.slice(2),ti=args.indexOf('--to');const TO=ti>=0?args[ti+1]:null;const names=args.filter((a,i)=>a!=='--to'&&(ti<0||i!==ti+1));
 if(!names.length){console.log('usage: node tools/archive-lab.js name [name ...] [--to path]');process.exit(1);}
 const LABS=path.join(__dirname,'..','labs'),ARC=path.join(LABS,'archive');fs.mkdirSync(ARC,{recursive:true});
 const archived=new Set([...fs.readdirSync(ARC).filter(n=>fs.statSync(path.join(ARC,n)).isDirectory()),...names]);

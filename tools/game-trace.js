@@ -44,4 +44,4 @@ for(let r=0;r<RUNS;r++){ev(`newRun(6)`);lines.push('run '+(r+1)+' '+ev('trState(
 const txt=lines.join('\n')+'\n';fs.writeFileSync(OUT,txt);
 console.log(lines.filter(l=>/^(run|over|champ|stuck)/.test(l)).join('\n'));
 console.log('balls',lines.filter(l=>l.startsWith('ball')).length,'shops',lines.filter(l=>l.startsWith('shop')).length,'hash',crypto.createHash('sha1').update(txt).digest('hex').slice(0,12),'errors',errs.length);
-if(errs.length)console.log(errs.slice(0,3).join('\n'));process.exit(0);},300);
+if(errs.length)console.log(errs.slice(0,3).join('\n'));process.exit(errs.length||lines.some(l=>l.startsWith('stuck'))?1:0);},300);

@@ -1,5 +1,7 @@
 #!/bin/sh
-# The cleanup's check (20 December): the game's fingerprint (tools/game-trace.js) against a saved one. usage: sh tools/game-check.sh BASEDIR
+# The game's fingerprint (tools/game-trace.js) against one saved before a change (20 December cleanup). Save one first:
+#   node tools/game-trace.js 4 BASEDIR/trA.txt; QS='&diff=4' node tools/game-trace.js 2 BASEDIR/trB.txt
+# then, after the change: sh tools/game-check.sh BASEDIR  (SAME means every ball, shop and dollar came out the same)
 B=${1:-/tmp/base}; N=/tmp/now; mkdir -p $N
 node tools/game-trace.js 4 $N/trA.txt | tail -1 &
 QS='&diff=4' node tools/game-trace.js 2 $N/trB.txt | tail -1
