@@ -2,6 +2,13 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
+## 20 December, afternoon: cleanup (Josh's picks on the cleanup audit page)
+- **One game.** The cover's Play opens `labs/first-run-guide/`, which now keeps Grown pins' save keys, so Josh's run, records and balls carried over (`tools/save-carry-test.js`). Grown pins, first-run-quiet and first-run-ladder are archived; their old addresses open the game.
+- **Removed from the game** (each change checked: `tools/game-trace.js` gives the same runs ball for ball, `tools/game-shots.js` the same pictures, the first run played fresh at both phone sizes, the release check, saves loading): about 60 settled test switches (Josh's picks are the only version), about 80 functions and consts nothing called, the old coach and the old walkthrough (the guide now runs only as the first run; `tools/grown-play.js start` passes `fr=on`), the Pair look lab and the drop lab, the power shop verbs (fit, move, sell, read a ring), the pictures of retired gear. The game file went from 1.70 MB to 1.62 MB.
+- **Two mistakes made and fixed the same afternoon:** pairs were drawn in the wrong look and the magnifier's Sharp and Pixel looks stopped drawing (a fold of a local name); both fixed on `main` within the hour.
+- **Left, and why:** the retired pieces' rules and the power-drawing helpers (pins can still carry a `pw` list; about 40 places read it) stay, because the progress track still counts the retired pieces and removing them would change what unlocks when (asked Josh). The magnifier's look chip (Soft pixels / Sharp / Pixel) is still in the game: it shows to players, so taking it out is Josh's call. The All pins lab (hidden by CSS) is still in the page.
+- **Repo:** 96 settled labs in `labs/archive/` (old addresses still open them); 186 scripts for settled labs in `tools/archive/`; `npm test` checks the game played now. The `labs/host-*` labs stay put while the PixelLab session works on them.
+
 ## 20 December: the host's pictures are in the first-run guide
 - Every line has the picture Josh picked (`FR_PIC`, by guide step). To change one, edit `FR_PIC` and run `python3 tools/host-art/install.py`. The boxes show all of her at 64 px. A new guide step needs an entry in `FR_PIC`, or she shows as writing a note.
 - Checked with `tools/first-run-guide-auto.js` at both sizes (and the gutter card by hand). Not on a real phone.
