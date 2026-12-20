@@ -5450,7 +5450,6 @@ function drawTrophies(){const cv=$('scTroph'),N=trophies();if(!N){cv.style.displ
 const imgH=(src,w,h,sc,cls)=>`<img class="scs${cls?' '+cls:''}" src="${src}" width="${w}" height="${h}" style="width:${w*sc}px;height:${h*sc}px" alt="">`;
 const pcH=(k,i,x,y,w,h,inner,extra,lab)=>`<div class="pc${extra||''}" data-k="${k}" data-i="${i}" role="button" aria-label="${(lab||'').replace(/"/g,'&quot;')}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`;
 const plateH=(x,y,c,cls,src)=>{const w=String(c).length>1?38:32;return `<div class="plate${cls?' '+cls:''}" data-src="${src}" style="left:${Math.round(x-w/2)}px;top:${y}px;width:${w}px">$${c}</div>`;};
-const boxH=(cls,r,inner)=>`<div class="${cls}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px">${inner||''}</div>`;
 const tokArt=k=>L.small?[ringArt(k,24),24,20]:[ringArt(k,28),28,27];
 const gearBottom=k=>GEARFINEB[k]!=null?GEARFINEB[k]:25,gearTop=k=>(L.gcab?L.gcab.floor:L.railY+6)-(gearBottom(k)+1)*2;   // the gear stands on the rail by its base row
 const pinName=t=>short(PINS[t].name),ballName=k=>ballOf(k).name.replace(/ ball$/,'');
@@ -5688,14 +5687,9 @@ function cacheSpots(){const d=D,l=L;SP=[];
   else if(d.k==='pow'||d.k==='ring')l.spots.forEach((s,i)=>{if(!run.rack[i]||d.k==='ring'&&i===d.i)return;SP.push({kind:'spot',i,x:s.x,y:s.y-48});});
   if(d.k==='ball'||d.k==='gear'){const s=d.k==='ball'?l.ballSlot:gearSlot();SP.push({kind:'slot',slot:d.k,x:s.x,y:s.y,rect:{l:l.deck.x,t:l.deck.y,r:l.deck.x+l.deck.w,b:l.deck.y+l.deck.h}});}}
 // a rack pin's drawn body and its foot, box px
-function bodyR(i,m){const s=L.spots[i];return{l:s.x-PW/2-m,r:s.x+PW/2+m,t:s.y-PHT+4-m,b:s.y+10+m};}
 const inR=(r,x,y)=>x>=r.l&&x<=r.r&&y>=r.t&&y<=r.b;
 // the pin under the finger: its body or its spot, the front-most where two overlap (exact first, then 6 px of slack, then the nearest within 18 px)
-function pinUnder(x,y,ok){const sp=L.spots.map((s,i)=>i).filter(i=>run.rack[i]&&(!ok||ok(i))).sort((a,b)=>L.spots[b].y-L.spots[a].y);
-  for(const m of [0,6])for(const i of sp)if(inR(bodyR(i,m),x,y))return i;
-  let best=-1,bd=18;for(const i of sp){const r=bodyR(i,0),dd=Math.hypot(Math.max(r.l-x,0,x-r.r),Math.max(r.t-y,0,y-r.b));if(dd<bd){bd=dd;best=i;}}return best<0?null:best;}
 // the rack pin whose foot is nearest the held pin's foot (x, y): half a column across and half a row deep count as one step, up to 1.8 steps away
-function footNear(x,y,ok){let best=null,bd=1.8;for(let i=0;i<L.spots.length;i++){const s=L.spots[i];if(!s||!run.rack[i]||ok&&!ok(i))continue;const d=Math.hypot((x-s.x)/36,(y-s.y)/22);if(d<bd){bd=d;best=i;}}return best;}
 // where a drop would land: the rack for a ball or gear (the finger over it), else the pin under the finger that can take it
 function pickSpot(){const x=D.px,y=D.py;
   for(const s of SP)if(s.rect&&inR(s.rect,x,y))return s;
@@ -5881,17 +5875,9 @@ function showCard(d,quiet){reachLight(null);let h='';const it=d.k==='rack'?run.r
   CARD.querySelector('.x').addEventListener('click',()=>{hideCard();if(TAPS2)tapClear();});
   {const b=CARD.querySelector('.psell');if(b)b.addEventListener('click',()=>{const i=d.i,v=pinSellVal(run.rack[i]);if(shopSellPin(i))return;SND.sell({value:v});DUPE=null;hideCard();render();});}
 }
-function pwNames(it){const c={};pwOf(it).forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>POWERS[k].name+(c[k]>1?' ×'+c[k]:'')).join(' · ');}
 let RSEL=null;   // the ring read on an open pin card, kept when the card is drawn again (a relayout redraws it)
-function ringReopen(i,j){const e=CARD.querySelector(`.rings .pc[data-j="${j}"]`);if(e)ringRead({i,ringJ:j,ringK:e.dataset.ring});}
 // a tapped ring: its name and rule, and Sell +$N beside them (Josh, 9 December, from the drop lab: "Sell on the card"; nothing shows until a ring
 // is tapped; tap it again to close). The Sell chute is gone; dragging a ring still moves it to another pin.
-function ringRead(d){const p=CARD.querySelector('.rinfo'),it=run.rack[d.i];if(!p||!it)return;const k=d.ringK,n=pwOf(it).filter(x=>x===k).length,box=p.parentNode,old=box.querySelector('.rsell');
-  const rings=on=>CARD.querySelectorAll('.rings .pc').forEach(e=>e.classList.toggle('on',on&&+e.dataset.j===d.ringJ));
-  if(old&&RSEL&&RSEL.i===d.i&&RSEL.j===d.ringJ){RSEL=null;old.remove();rings(false);p.innerHTML=pwNames(it);return;}
-  RSEL={i:d.i,j:d.ringJ};rings(true);p.innerHTML=`<b>${POWERS[k].name}</b> ${rich(POWERS[k].text(n))}`;
-  const b=old||box.appendChild(document.createElement('button'));b.type='button';b.className='rsell';b.innerHTML=`Sell <b>+$${sellVal(k)}</b>`;
-  b.onclick=()=>{const i=d.i,sv=sellVal(k);if(shopSellPow(i,d.ringJ))return;SND.sell({value:sv});DUPE=null;RSEL=null;render();showCard({k:'rack',i},true);};}
 // where the card opens (Josh, 14 December, 21:34: "pin info on click should show up below the pins not above covering them"): a pin on the counter
 // opens its card under the counter's pins and their names; anything else where it always has (the top of the counter)
 function cardSpot(k){CARD.style.top=L.card.y+'px';if(k!=='pin')return;const P=CARD.offsetParent||SH,pr=P.getBoundingClientRect();let pb=0,b=0;
@@ -6006,9 +5992,6 @@ function shopRackPair(a,b){const m=(rackMerge(a,b));if(!m)return'none';if(run.ca
 const pinSellVal=it=>rulesOf(it).reduce((a,r)=>a+Math.ceil(PINS[r.k].cost*r.lv/2),0);
 function shopSellPin(i){const it=run.rack[i];if(!it||!rulesOf(it).length)return'none';
   shopSnap();const v=pinSellVal(it),was=ruleTag(it);run.rack[i]=newItem('plain');run.cash+=v;famSold();run.bought=true;tipsChanged(i);run.seen.push('sold '+was+' +$'+v+' at '+(i+1));shopDone();return null;}
-function shopSellPow(i,j){const it=run.rack[i],k=it&&pwOf(it)[j];if(!k)return'none';
-  shopSnap();it.pw=pwOf(it).filter((_,n)=>n!==j);const v=sellVal(k);run.cash+=v;famSold();run.bought=true;pstat(pkey('pow',k),'s');progSave();tipsChanged(i);
-  run.seen.push('sold '+POWERS[k].name+' from '+SLOTN[i]+' +$'+v);shopDone();return null;}
 function shopBuyBall(oi){const o=shopOffer(run.ballOffers,oi);if(!o)return'none';if(o.bought)return'gone';if(run.cash<o.cost)return'cash';
   shopSnap();run.cash-=o.cost;run.bought=true;pstat(pkey('ball',o.t),'b');progSave();hookBall(o.t);o.bought=true;run.seen.push('bought '+o.name+' $'+o.cost);shopDone();return null;}   // the ball it replaces pays back half (hookBall)
 function shopBuyGear(oi){const o=oi||run.gearOffer;if(!o)return'none';if(o.bought)return'gone';if(run.cash<o.cost)return'cash';
@@ -7222,7 +7205,6 @@ function fixture(k,x,shell,lit){px(k,x,0,1,5,'#050408');px(k,x-4,5,9,3,shell);px
 // one sheet of glass: the frame round it and the sill under it
 function sheet(k,post,hi,sillHi,sill){px(k,0,10,180,1,post);px(k,0,11,3,37,post);px(k,177,11,3,37,post);px(k,2,11,1,37,hi);px(k,0,48,180,1,sillHi);px(k,0,49,180,3,sill);}
 // a neon tube: line segments with a halo round them
-function tube(k,segs,body,halo){if(halo)for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])segs.forEach(s=>plotLine(k,s[0]+a,s[1]+b,s[2]+a,s[3]+b,halo));segs.forEach(s=>plotLine(k,s[0],s[1],s[2],s[3],body));}
 // a soft round glow, dithered, kept inside the window (rows 11 to 47)
 function halo(k,cx,cy,r,col,dens){for(let y=Math.max(11,Math.floor(cy-r));y<=Math.min(47,cy+r);y++)for(let x=Math.max(3,Math.floor(cx-r));x<=Math.min(176,cx+r);x++){const d=Math.hypot(x-cx,y-cy)/r;if(d<1&&thr(x,y)<(1-d)*(dens||.6))px(k,x,y,1,1,col);}}
 // =====================================================================================================
@@ -8699,29 +8681,6 @@ const IM={};for(const k in ICONS){const im=new Image();im.onload=()=>{IM[k]=im;}
 function list(){if(typeof nextOn==='function'&&nextOn()){const P=preview();if(P)return P.kept.filter(p=>!p.down&&!p.gone);}
   return g.pins.filter(p=>!p.down&&!p.gone&&!p.broke);}
 function rr(q,x,y,w,h,r){q.beginPath();q.moveTo(x+r,y);q.arcTo(x+w,y,x+w,y+h,r);q.arcTo(x+w,y+h,x,y+h,r);q.arcTo(x,y+h,x,y,r);q.arcTo(x,y,x+w,y,r);q.closePath();}
-function drawHD(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);
-  if(hz.width!==pw||hz.height!==ph){hz.width=pw;hz.height=ph;}
-  const q=hz.getContext('2d'),v=ZOOM.view(),S0=cv.width/LW,s=pw/v.w,cs=s/dpr,cm=CAM[T.cam];
-  // the lane behind, softened (the pins themselves are left out of it while this view is up)
-  q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.clearRect(0,0,pw,ph);q.save();q.filter=`blur(${Math.round(cs*.5*dpr)}px)`;q.drawImage(cv,v.x*S0-2,v.y*S0-2,v.w*S0+4,v.h*S0+4,-2*s/S0,-2*s/S0,pw+4*s/S0,ph+4*s/S0);q.restore();
-  q.fillStyle='rgba(20,10,6,.18)';q.fillRect(0,0,pw,ph);
-  const Hc=Math.max(16,Math.round(17*cs)),ps=list().map(p=>{const a=cm.proj(p.x,p.y);return{p,X:Math.round(a.X),Y:Math.round(a.Y)};}).sort((a,b)=>a.Y-b.Y);
-  q.imageSmoothingEnabled=false;
-  for(const e of ps){const p=e.p,it=p.item||{t:'plain'},pw2=it.pw||[],bp=bigPin(Hc,p.kind||'p5',pw2,{slots:pw2.length>0}),sx=(e.X+.5-v.x)*s,sy=(e.Y+1-v.y)*s,dw=bp.w*dpr,dh=bp.h*dpr,x=Math.round(sx-dw/2),y=Math.round(sy-bp.base*dpr);
-    q.fillStyle='rgba(10,5,2,.45)';q.beginPath();q.ellipse(sx,sy+2*dpr,bp.baseHW*dpr*1.4,bp.baseHW*dpr*.5,0,0,7);q.fill();
-    const m=p===AIMPIN?'#ffd866':MK[markOf(p.item)];
-    if(m){q.save();const o=Math.max(2,Math.round(dpr*1.5));q.filter=`drop-shadow(${o}px 0 0 ${m}) drop-shadow(-${o}px 0 0 ${m}) drop-shadow(0 ${o}px 0 ${m}) drop-shadow(0 -${o}px 0 ${m})`;q.drawImage(bp.cv,x,y,dw,dh);q.restore();}
-    q.drawImage(bp.cv,x,y,dw,dh);
-    if(p.shield>0){q.strokeStyle='#e8eef8';q.lineWidth=Math.max(2,dpr*1.5);for(let i=0;i<Math.min(3,p.shield);i++){q.beginPath();q.ellipse(sx,y+(4+i*4)*dpr,(bp.w/2+3+i*3)*dpr,(6+i*3)*dpr,0,Math.PI,2*Math.PI);q.stroke();}}
-    e.top=y;e.sx=sx;}
-  // the tags: picture and worth, sharp, above each head; drawn after every pin so none is hidden
-  READ.drawn=0;const fs=Math.max(11,Math.round(Hc*.27)),pad=Math.round(3*dpr);q.font=`600 ${fs*dpr}px "Jost",sans-serif`;q.textBaseline='middle';
-  for(const e of ps){const p=e.p,it=p.item||{},ks=[it.t,it.t2].filter(k=>k&&IM[k]),pv=p.show!==undefined?p.show:p.v,str=String(pv);
-    let isz=Math.round((ks.length>1?Hc*.27:Hc*.34)*dpr/16)*16;isz=Math.max(32,isz);
-    const tw=q.measureText(str).width,w=ks.length*isz+(ks.length?pad:0)+tw+2*pad,h=Math.max(isz,fs*dpr*1.1)+pad,x=Math.round(e.sx-w/2),y=Math.round(e.top-h+Hc*.12*dpr);
-    const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)';rr(q,x,y,w,h,4*dpr);q.fill();
-    let xx=x+pad;for(const k of ks){q.drawImage(IM[k],xx,y+(h-isz)/2,isz,isz);xx+=isz;READ.drawn++;}if(ks.length)xx+=pad;
-    q.fillStyle=tn?FXE:(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8';q.fillText(str,xx,y+h/2+dpr);}}
 
 // 3b. the middle ground (14 December, 18:48; Josh: "Icons more readable - pins look super inconsistent with our look and the experience is rough. Is
 // there a middle ground?"): the default since then. The lane stays as it is drawn (crisp, a little dimmed, no blur); the pins and their tags are
