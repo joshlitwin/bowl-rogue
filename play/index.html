@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Temperance Lanes release v7: the front page (the cover). Made by tools/release/build.js from tools/release/cover.html; the game is in game/. -->
+<!-- Temperance Lanes release v8: the front page (the cover). Made by tools/release/build.js from tools/release/cover.html; the game is in game/. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Temperance Lanes</title>
 <meta name="description" content="A bowling roguelike.">
@@ -64,6 +64,16 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 .rec span{display:grid;justify-items:center;gap:4px;min-width:64px;padding:6px 8px 5px;background:#2a160e}
 .rec small{font:400 10px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .rec b{font:500 17px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--chalk)}
+/* What's new: once per version, to a player who has played an earlier one (19 December). Over Play, never on it; one tap anywhere on it closes it */
+.news{position:relative;width:min(320px,100%);padding:calc(var(--px)*4) 30px calc(var(--px)*4) calc(var(--px)*5);background:var(--ink);border:var(--px) solid #3a2016;
+  box-shadow:0 var(--px) 0 #000;text-align:left;cursor:pointer}
+.news[hidden]{display:none}
+.news h2{margin:0 0 6px;font:400 10px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.news ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.news li{font:400 13px/1.25 var(--body);color:var(--chalk);padding-left:12px;text-indent:-12px}
+.news li::before{content:"";display:inline-block;width:5px;height:5px;margin:0 7px 2px 0;vertical-align:middle;background:var(--red)}
+.news button{position:absolute;top:0;right:0;width:30px;height:30px;padding:0;background:none;border:0;color:var(--dim);font:500 18px/1 var(--body);cursor:pointer}
+.news button:focus-visible{outline:var(--px) solid #ffd866}
 @media (prefers-reduced-motion:reduce){.play:active{transform:none}}
 </style>
 </head>
@@ -72,6 +82,7 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 <h1 class="sr">Temperance Lanes</h1>
 <div class="line" id="line"><p class="date">Yonge &amp; Temperance, Toronto · c. 1909</p><p class="pitch">A bowling roguelike.</p></div>
 <nav class="ui" aria-label="Play">
+  <section class="news" id="news" aria-labelledby="newsH" hidden><h2 id="newsH">What's new</h2><ul id="newsL"></ul><button type="button" id="newsX" aria-label="Close">×</button></section>
   <div class="rec" id="rec" hidden></div>
   <a class="play" id="play" href="game/">Play</a>
   <div class="links"><a id="tutorial" href="game/?tutorial=1&amp;new=1">Tutorial</a><a id="fresh" href="game/?new=1">New run</a></div>
@@ -88,6 +99,17 @@ try{const d=JSON.parse(get('advten-grown-len6-save')||'null');
   if(d&&d.run&&!d.run.done){document.getElementById('play').textContent=`Continue · game ${d.run.game+1} of ${(d.run.len||6)*3}`;
     // New run with a run saved: a second tap confirms, then the game opens with ?new=1 and drops the save
     const f=document.getElementById('fresh');f.addEventListener('click',e=>{if(!f.classList.contains('ask')){e.preventDefault();f.classList.add('ask');f.textContent='Drop this run?';}});}}catch(e){}
+// What's new (19 December): the lines from tools/release/changelog.json for each version since the one this player last saw here, newest first: this version's lines, and an older version's only whole and if no more than seven lines show in all.
+// Only for someone who has played before (records or a run saved under tl-play-); a first visit just notes the version. Shown once: the version is noted as it shows.
+// A tap anywhere on it closes it; it sits over the records and Play, and never blocks them.
+const NEWS=[{"v":"v2","lines":["Earn new looks for your ball as you play."]},{"v":"v3","lines":["The lane fills the screen in Safari.","Swap sits beside Pair, to trade two of your pins' places.","Fewer tips in the shop."]},{"v":"v4","lines":["Pick your ball's look when you start a new run.","A clear Start button on the New run screen."]},{"v":"v5","lines":["Every run has six bosses.","Each difficulty shows what it changes and the bosses you'll face."]},{"v":"v6","lines":["The game shows only once it has fully loaded."]},{"v":"v7","lines":["A new Home Screen icon."]},{"v":"v8","lines":["New players now get a guide through their first run. Tutorial on the cover plays it again.","Spare change and Encore are rare now, and some pins cost a little more or less.","Rake now doubles the pins it sends back, and Crown scores on a strike once it's worth 8.","Doubles now repeats rare pins too, up to 48.","Piggy bank is rare again, and pins that cross the red line while it stands cost you nothing.","With a Gutter or Edge pin standing, a gutter ball costs one frame, not two.","Burner now makes nearby pins grow two extra times."]}],NEWSK='release-news-seen';
+try{const V=NEWS[NEWS.length-1].v,seen=get(NEWSK),played=!!(get('advten-grown-progress')||get('advten-grown-len6-save'));
+  if(seen!==V){const at=NEWS.findIndex(e=>e.v===seen),since=(played?(at>=0?NEWS.slice(at+1):NEWS.slice(-1)):[]).reverse(),L=[];
+    for(const e of since)if(!L.length||L.length+e.lines.length<=7)L.push(...e.lines);
+    try{localStorage.setItem(P+NEWSK,V);}catch(e){}
+    if(L.length){const n=document.getElementById('news'),ul=document.getElementById('newsL');
+      for(const l of L){const li=document.createElement('li');li.textContent=l;ul.appendChild(li);}
+      n.hidden=false;n.addEventListener('click',()=>{n.hidden=true;});}}}catch(e){}
 // back from the game with the browser's Back button: the page may come from the back-forward cache, so read the save again
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 
