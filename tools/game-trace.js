@@ -5,13 +5,14 @@
 // at the prize machine it walks away. It writes one line per ball and per shop (game, ball, points, total, cash, rack) and prints a hash of it all.
 // Run it before and after a change: the same hash means the rules, the shop and the money came out the same in every ball of every run.
 // It does not look at the screen: pair it with tools/first-run-guide-auto.js and tools/release/check.js.
+// Each run's random draws start from a seed of their own (run number), so a change in what the page draws while it loads doesn't shift them.
 // usage: node tools/game-trace.js [runs=3] [out=/tmp/game-trace.txt]   env PAGE=path (another copy), QS='&diff=2' (added to the query)
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const PAGE=process.env.PAGE||path.join(__dirname,'../labs/first-run-guide/index.html');
 const RUNS=+(process.argv[2]||3),OUT=process.argv[3]||'/tmp/game-trace.txt';
 const html=fs.readFileSync(PAGE,'utf8');const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,400)));
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/first-run-guide/?mute=1&fr=off'+(process.env.QS||''),
-  beforeParse(w){let a=0x2f6b1d;w.Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  beforeParse(w){let a=0x2f6b1d;w.__reseed=n=>{a=0x2f6b1d+n;};w.Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     let clock=1797000000000;w.Date.now=()=>(clock+=7);let pn=0;w.performance.now=()=>(pn+=16);w.requestAnimationFrame=()=>0;w.cancelAnimationFrame=()=>{};}});
 const ev=s=>dom.window.eval(s);const lines=[];const vis=id=>ev(`(function(){const e=document.getElementById('${id}');return !!e&&!e.hidden;})()`);
 setTimeout(()=>{
@@ -30,7 +31,8 @@ function trShop(){let n=0,out=[];for(let guard=0;guard<8;guard++){let done=false
 function trState(){return JSON.stringify({g:run.game,f:g.frame,t:total(),tgt:run.target,cash:run.cash,rack:rackText()});}
 `);
 let guard=0;
-for(let r=0;r<RUNS;r++){ev(`newRun(6)`);lines.push('run '+(r+1)+' '+ev('trState()'));let n=0;
+for(let r=0;r<RUNS;r++){ev(`__reseed(${r})`);ev(`newRun(6)`);   // each run starts from its own seed, so draws made while the page loads don't shift the runs
+  lines.push('run '+(r+1)+' '+ev('trState()'));let n=0;
   while(guard++<4000){
     if(vis('lenSheet')){ev(`document.getElementById('lenGo').click()`);continue;}
     const mode=ev('g.mode');

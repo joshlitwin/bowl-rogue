@@ -642,6 +642,8 @@ img.przghost.ok{opacity:1;filter:drop-shadow(0 0 3px #ffd866) drop-shadow(0 6px 
 #claw .hchip{position:absolute;z-index:40;transform:translate(-50%,-100%);pointer-events:none;font:700 12px/1 var(--num);font-style:normal;padding:3px 6px 4px;border-radius:9px;white-space:nowrap;box-shadow:0 0 0 2px rgba(20,10,6,.85),0 2px 0 rgba(0,0,0,.4)}#claw .hchip.lv{background:#ffd866;color:#2a160e}#claw .hchip.pr{background:#3ec8c0;color:#06201e;font-size:15px;padding:1px 7px 2px}#claw .hchip.rp{background:#ff8a3c;color:#2a0e04;font-size:14px;padding:2px 6px 3px}#claw .hchip.on{transform:translate(-50%,-100%) scale(1.3)}#claw .rd .hchip{position:static;display:inline-block;transform:none;vertical-align:1px;margin-right:2px}   /* Grown pins: the claw drop readouts */
 /* ---- first-time tips (advten-tips): one short line over the lane, pulses on things that already exist ---- */
 .tipline{position:absolute;left:50%;top:2px;transform:translateX(-50%);max-width:92%;padding:4px 9px 5px;background:var(--ink);color:var(--chalk);border:2px solid var(--coin);border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.5);font:500 14px/1.2 var(--body);width:max-content;text-align:center;pointer-events:none}
+.tipline:not([hidden]){display:flex;align-items:center;gap:7px}
+.tipline .thost{flex:none;width:30px;height:30px;margin:-3px 0 -4px -6px;image-rendering:pixelated}   /* her face beside a lane tip (20 December) */
 .tipline[hidden]{display:none}
 #bossBtn.tip{animation:tipPulse .6s steps(2) 4}
 @keyframes tipPulse{50%{box-shadow:0 0 0 3px var(--coin)}}
@@ -1088,7 +1090,8 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shopRead.gold #scLabel .poor{color:#8a2a10}
 #shopRead.full #scLabel .vb{color:var(--dim)}
 /* Grown pins, 11 December: a first-time shop tip takes the top bar until the first touch (one short line; two at most on a narrow phone) */
-#shopRead.tip{box-shadow:inset 0 0 0 2px var(--coin);white-space:normal}#shopRead.tip #scSign{font:500 15px/1.1 var(--body);text-align:center;overflow:visible;white-space:normal}
+#shopRead.tip{box-shadow:inset 0 0 0 2px var(--coin);white-space:normal}
+#scHost{display:none}#shopRead.tip #scHost{display:block;flex:none;width:30px;height:30px;margin:0 2px 0 -2px;image-rendering:pixelated}   /* her face beside a shop tip */#shopRead.tip #scSign{font:500 15px/1.1 var(--body);text-align:center;overflow:visible;white-space:normal}
 #shop .hchip.tipc{animation:chipTip .5s steps(2) 6}#shop .hchip.tipg{z-index:83}   /* a tip's chip shows over its ghost pin */
 @keyframes chipTip{50%{transform:translate(-50%,-100%) scale(1.35)}}
 #shopCash{position:relative;align-self:center;flex:none;text-align:center;font:500 20px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accent);padding:5px 9px 6px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
@@ -1566,6 +1569,7 @@ const frPic=(id,x)=>{const p=FR_PIC[id],k=typeof p==='function'?p(String(x||''))
 // fists start higher, 62 by 61), standing on the box's bottom edge (Josh, 09:16: "the picture is sometimes a bit too small so it cuts off some of the detail")
 function frHostWin(k){const tall=k==='11'||k==='12',x=tall?2:5,y=tall?3:9;return 'width:'+(64-x)+'px;height:'+(64-y)+'px;background-image:url('+FR_FACE[k]+');background-size:64px 64px;background-position:-'+x+'px -'+y+'px';}
 function frHostSet(el,id,x){if(!el)return;const k=frPic(id,x);if(el.dataset.on===k)return;if(el.tagName==='IMG')el.src=FR_FACE[k];else{el.setAttribute('style',frHostWin(k));el.classList.toggle('tall',k==='11'||k==='12');}el.dataset.on=k;}
+function frHostMini(id,x){const k=frPic(id,x);return 'background-image:url('+FR_FACE[k]+');background-size:64px 64px;background-position:-18px -9px';}   // Josh, 20 December: the mechanic is the only teacher, so every tip line shows her
 function frHostImg(id){return '<i class="fhost" style="'+frHostWin(frPic(id))+'"></i>';}
 const FRMK={v:'v',r:'r',$:'m',g:'g',t:'t',u:'u'};
 function frMark(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]).replace(/\{([vr$gtu]):([^{}]*)\}/g,(m,k,w)=>'<span class="fk fk-'+FRMK[k]+'">'+w+'</span>');}
@@ -1675,7 +1679,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
 </div></div>
 <div class="sheet" id="shop" hidden><div class="box">
   <i id="scBox"></i>
-  <div id="scHead"><div id="scStrip"><div id="shopResult"></div><div id="shopRead" aria-live="polite"><span id="scSign"></span><span id="scLabel" hidden></span></div></div><b id="shopCash"></b></div>
+  <div id="scHead"><div id="scStrip"><div id="shopResult"></div><div id="shopRead" aria-live="polite"><i id="scHost" class="thost" aria-hidden="true"></i><span id="scSign"></span><span id="scLabel" hidden></span></div></div><b id="shopCash"></b></div>
   <div id="shopMsg" hidden></div>
   <div id="scScene"><canvas id="scWin" aria-hidden="true"></canvas><i id="scDim"></i><i id="scFront"></i><i id="scLedge"></i><canvas id="scTroph" aria-hidden="true"></canvas><i id="scSlab"></i></div>
   <div id="scChrome"></div>
@@ -2976,7 +2980,6 @@ const PINS={
   // tiers and prices: Josh, 19 December, from Mara's audit (docs/playtests/2026-12-19-pin-tiers/reports/mara.md): Spare change rare $8, Encore rare, Re-spot, Piggy bank and Furnace uncommon $6, Duckpin common $4, small price fixes
   // Grown pins (docs/design/grown/pins.md): every card states its own numbers at its level; no Mult anywhere. gone: cut, never offered (a save holding one still loads)
   slow:{gone:1,name:'Slow pin',cost:4,text:()=>'Advances only every 2nd frame. Still grows every frame.'},
-  spark:{gone:1,name:'Spark pin',cost:5,text:()=>'Merged into Target.'},
   shield:{gone:1,name:'Shield pin',cost:5,text:()=>'Takes one hit without falling, and that hit scores triple.'},
   plain:{name:'Plain pin',text:()=>'Doubles each frame it’s left standing, up to 32.'},
   runner:{tier:'c',name:'Runner pin',cost:5,text:(l=1)=>`Advances two rows a frame. Grows ×${3+l} a frame, up to 32.`},
@@ -2985,10 +2988,7 @@ const PINS={
   bomb:{gone:1,name:'Bomb pin',cost:6,text:()=>'When it falls, pins next to it fall too and count 1½ times their value.'},
   huddle:{tier:'c',name:'Huddle pin',cost:4,text:(l=1)=>`Knocked-down pins come back around it, worth ${1+l}.`},
   crown:{tier:'u',name:'Crown pin',cost:7,text:(l=1)=>`On a strike, if its value is 8 or more, it scores ${['','3','4','5'][l]} times its value.`},
-  rent:{gone:1,name:'Rent pin',cost:4,text:()=>'Left standing while others fall: half its value in points, at least +5. Crosses the red line free.'},
-  crowd:{gone:1,tier:'c',name:'Crowd pin',cost:5,text:()=>'Cut.'},
   toll:{gone:1,name:'Fare pin',cost:4,text:()=>'Knock it down in the front row, at the red line, for $1. Fares pay up to $3 a game.'},
-  peg:{gone:1,lab:1,tier:'u',name:'Bumper pin',cost:5,text:()=>'Cut.'},
   king:{tier:'u',name:'Kingpin',cost:8,text:(l=1)=>`If it’s the only pin you knock down, the standing pins score too, up to ${[0,60,120,200][l]} points. They stay up.${('')}`},
   mirror:{fam:1,tier:'u',name:'Mirror pin',cost:7,text:(l=1)=>`After each ball, it takes the value of the best pin ${(l>1?REACH(l):'next to it')}, if that’s higher. It won’t copy another Mirror.`},
   twin:{fam:1,tier:'c',name:'Twin pin',cost:4,text:(l=1)=>`When it comes back, it’s worth half the best pin knocked down with it, up to ${4+4*l}.`},
@@ -2999,8 +2999,6 @@ const PINS={
   runaway:{fam:1,tier:'u',name:'Runaway pin',cost:5,text:(l=1)=>`When it crosses the red line, you gain ${['','its value','twice its value','three times its value'][l]} instead of losing it, up to ${16+16*l}.`},
   tall:{fam:1,tier:'u',name:'Tall pin',cost:6,text:(l=1)=>`While it stands, pins ${l>1?REACH(l):'next to it'} can grow past 32, up to 128.`},
   veteran:{fam:1,tier:'u',name:'Veteran pin',cost:5,text:(l=1)=>`Each time it falls, it comes back worth 1 more for the rest of the run, up to ${5+l}.`},
-  trophy:{gone:1,fam:1,tier:'u',name:'Trophy pin',cost:6,text:()=>'Cut.'},
-  grudge:{gone:1,fam:1,tier:'u',name:'Grudge pin',cost:5,text:()=>'Merged into Piggy bank.'},
   pennant:{fam:1,tier:'r',name:'Pennant pin',cost:8,text:(l=1)=>`While it stands, pins ${l>1?REACH(l):'next to it'} grow one step faster for each boss you’ve beaten this run, up to 3 steps (×2 becomes ×5).`},
   fuse:{fam:1,tier:'u',name:'Fuse pin',cost:6,text:(l=1)=>`It crosses the red line without costing you. If you knocked pins down that frame, every standing pin ${['','doubles','triples','quadruples'][l]} too, up to its limit.`},
   burner:{fam:1,tier:'u',name:'Burner pin',cost:4,text:(l=1)=>`The first time you knock it down each game, ${l>2?'every standing pin grows':'the standing pins '+REACH(l+1)+' grow'} two extra times. Then it’s gone till the next game.`},   // Josh, 19 December ("keep burner but better benefit"): two extra growths, was one (bot, mid rack: +31 over plain, was −31)
@@ -3017,7 +3015,6 @@ const PINS={
   duckpin:{nb:1,fam:1,tier:'c',name:'Duckpin',cost:4,text:(l=1)=>`When it falls, ${['','two','three','four'][l]} little pins worth 1 pop up near it. They grow and advance, but are gone once knocked down.`},
   turkey:{nb:1,fam:1,tier:'u',name:'Turkey pin',cost:5,text:(l=1)=>`Every strike you get this run makes it worth ${l} more when it’s set up, up to 8.`},
   fading:{fam:1,tier:'c',name:'Fading pin',cost:4,text:(l=1)=>`Grows ×${3+l} a frame, up to 32. After it’s knocked down ${TUNE.fadeUses} times, it turns plain.`},
-  savings:{gone:1,fam:1,tier:'c',name:'Savings pin',cost:4,text:()=>'Cut.'},
   furnace:{fam:1,tier:'u',name:'Furnace pin',cost:6,text:(l=1)=>`It starts at 1. Each pin you sell while you own it makes it start, and come back, worth 2 more, up to ${5+l}.`},
   // the twelve rares (ported from the game, reworked for growth) and their starters
   breakaway:{fam:1,tier:'r',name:'Parachute pin',cost:8,text:(l=1)=>`While it stands, pins that cross the red line cost nothing and come back worth half what they crossed at, up to ${4+4*l}.`},
@@ -3052,8 +3049,9 @@ const POWERS={
   pull:{s:n=>'falls, neighbours back 2 rows',name:'Pull back',cost:4,c:['#e0a870','#8a5a2a'],text:n=>`When it falls, standing pins ${(n>1?REACH(n):'next to it')} go back two rows.`,more:'More on a pin: reaches further.'}
 };
 // Pair lab: each power (Untouched aside) is a pin whose levels are its old copies: Lantern L2 is two Lanterns on one pin. Crowd and Savings aren't sold
-for(const k of PWRULE){const P=POWERS[k];PINS[k]={tier:'c',rule:1,name:P.name+' pin',cost:P.cost,text:(l=1)=>P.text(Math.min(3,l))};}
-PINS.crowd.gone=1;PINS.savings.gone=1;PINS.spark.gone=1;PINS.head.tier='u';PINS.pull.tier='u';PINS.pull.cost=6;PINS.rent.gone=1;   // Josh, 13 December: "Kill this pin" (Rent): never offered; a save holding one still loads and it still works
+for(const k of PWRULE){if(k==='spark'||k==='rent')continue;   /* retired (Spark into Target, Rent killed 13 December); gone from the code 20 December */
+  const P=POWERS[k];PINS[k]={tier:'c',rule:1,name:P.name+' pin',cost:P.cost,text:(l=1)=>P.text(Math.min(3,l))};}
+PINS.head.tier='u';PINS.pull.tier='u';PINS.pull.cost=6;
    // Grown pins: Spark merged into Target; Head start uncommon (it was the loop's seed); Pull back uncommon $6 (Josh, 19 December, from Mara's tier audit)
 // a rule leaves a pin (a Fading half wears out): the other half stays, as a one-rule pin
 function dropRule(it,k){if(it.t2===k){delete it.t2;delete it.lv2;return;}if(it.t===k){if(it.t2){it.t=it.t2;it.lv=it.lv2||1;delete it.t2;delete it.lv2;}else{it.t='plain';it.lv=1;}}}
@@ -3415,26 +3413,15 @@ Object.assign(PAL,{peg:PAL.wall,iron:PAL.bomb,gap:PAL.sweep,king:PAL.gold,carry:
   Object.assign(PAL,{holdover:PAL.gold,spare:PAL.tip,wreath:PAL.leader,arrow:PAL.sweep,split:PAL.gap,plate:PAL.carry,duckpin:PAL.buddy,turkey:PAL.trophy});   // pin batch 1: stand-in looks until they're drawn
   Object.assign(PAL,{target:PAL.gold,landslide:PAL.bomb,fading:PAL.wing,savings:PAL.picket});}   // the refresh's pins (4 December) are drawn in their materials; these palettes only back them up
 const GEAR={
-  bell:{gone:1,name:'Lane bell',cost:6,b:'strike',text:'Each strike: +1 Mult.'},
-  chain:{gone:1,name:'Strike chain',cost:7,b:'strike',text:'Strikes in a row this game: the 2nd gets +1 Mult, the 3rd +2, each one after +3.'},
-  home:{gone:1,name:'Home rack',cost:6,b:'strike',per:1,text:'Once a game: after a strike, pins come back as the full triangle.'},
   overtime:{name:'Overtime',cost:8,b:'strike',text:'12 frames a game, but a pin that crosses the red line costs twice its value.'},
   stand:{name:'Last stand',cost:8,b:'ripen',text:'A pin about to cross the red line waits on it for one frame, still growing.'},
   hothouse:{name:'Hothouse',cost:7,b:'ripen',text:'Pins in the two front rows grow one step faster (×2 becomes ×3).'},
-  net:{gone:1,name:'Catch net',cost:5,b:'ripen',text:'The first pin to cross the red line each game costs nothing.'},
-  harvest:{gone:1,name:'Harvest bell',cost:7,b:'harvest',text:'A strike itself adds no Mult, except +4 Mult on a game’s last two frames.'},
   rebound:{name:'Rebound',cost:8,b:'harvest',text:'After a strike, pins come back worth half what they fell at, up to 16.'},
-  front:{gone:1,name:'Close strike',cost:6,b:'harvest',text:'Each strike: +1 Mult for each pin it knocks down on the red-line row, up to +4.'},
-  steady:{gone:1,name:'Steady hands',cost:4,text:'A wider green zone on the timing bar.'},
-  breath:{gone:1,name:'Slow breath',cost:4,text:'The timing needle moves slower.'},
-  wrist:{gone:1,name:'Strong wrist',cost:4,text:'The ball’s path bends further.'},
   // the five that were balls until 29 November (docs/design/balls-audit/): a ball only changes the hit, a rule is gear
   rush:{name:'Rush',cost:10,b:'ripen',text:'Pins advance two rows a frame and grow two times each frame.'},
   brake:{name:'Brake',cost:6,b:'ripen',text:'Once a game, press Brake, then throw. Pins grow but don’t advance that frame.'},
   deepnet:{name:'Catcher’s mitt',cost:7,b:'ripen',per:3,text:'The first 3 pins to cross the red line each game cost nothing.'},
   guard:{name:'Gutter guard',cost:5,b:'ripen',text:'A gutter ball costs one frame, not two.'},   // 16 December, 22:34 (Josh: "maybe there should be a gear where Gutter balls don't carry that penalty")
-  backrow:{gone:1,name:'Short strike',cost:7,b:'strike',text:'Knock down every pin not on the back row: it counts as a strike.'},
-  seed:{gone:1,name:'Seed',cost:14,b:'strike',per:2,text:'Twice a game: after a strike, the whole rack comes back worth at least 4.'},
   // the growth-era gear (11 December, evening, Josh: gear "kinda weak now"): a harvest payoff, a higher limit, and two that work on the shop
   headline:{name:'Headliner',cost:9,b:'harvest',text:'The best pin each ball knocks down counts twice.'},
   night:{name:'Night shift',cost:8,b:'ripen',text:'From frame 6 on, every pin grows one step faster (×2 becomes ×3).'},   // (High ceiling, a plain limit of 64, was tried first: the bots' pins never reached 32 to use it)
@@ -3445,9 +3432,6 @@ const GEAR={
   wedges:{lab:1,name:'Wedges',cost:5,b:'harvest',text:'Three times a game, tap a pin, then Hold, to keep it from advancing this frame.'},
   livewood:{lab:1,name:'Light pins',cost:6,b:'strike',text:'Pins knock each other down more easily. Can’t be used with Heavy pins.'},
   deadwood:{lab:1,name:'Heavy pins',cost:6,b:'harvest',text:'Pins barely knock each other down. Can’t be used with Light pins.'},
-  frontline:{gone:1,lab:1,name:'Row sweep',cost:6,text:'Knock down every pin on the red-line row (2 or more) without a strike to add +1 Mult.'},
-  roof:{gone:1,name:'Open roof',cost:10,rare:1,b:'strike',text:'Does nothing now: Mult has no stop.'},   // 4 December: rare. Round 5 (Josh, 5 December): the Mult stop is gone, so Open roof is retired: never offered, off the track; a save holding it still loads and it does nothing
-  split:{gone:1,lab:1,name:'Gap pair',cost:7,text:'Knock down just two pins with a gap between them to add +1 Mult.'},
 };
 
 // ?tutorial=1 (the cover's Tutorial button): a run as a first-time player sees it, kept apart from the real one. Its own save, log and tips flags;
@@ -3684,7 +3668,7 @@ function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
   g.stopped=n;g.zoneAt=z;g.err=eff;g.intended=makePath(g.sx,g.ex,g.bend);
   const path=makePath(g.sx,g.ex+eff*70,g.bend);
   let clean=null;if(eff!==0){const cp=g.pins.map(q=>Object.assign({},q)),cs=newSim(cp,g.intended,1,g.bend/90);let k=0;while(!cs.done&&k++<2500)tick(cs);clean=cp.filter(q=>q.down).length;}
-  g.pend={clean,ms,run:run.n,game:run.game+1,target:run.target,frame:g.frame+1,ball:g.frames[g.frame].balls.length+1,start:Math.round(g.sx-180),aim:Math.round(g.ex-180),bend:Math.round(g.bend),needle:+n.toFixed(2),drift:Math.round(eff*70),hz:+needleHz().toFixed(2),setup:+((performance.now()-g.t0)/1000).toFixed(1),standing:g.pins.length,rack:boardText(g.pins),ten:rackText(),cash:run.cash,ball:run.ball,value:g.pins.reduce((a,p)=>a+p.v,0),hot:g.pins.filter(p=>p.k===LK()).length,moved:g.lastLine?Math.round(Math.abs(g.sx-g.lastLine[0])+Math.abs(g.ex-g.lastLine[1])+Math.abs(g.bend-g.lastLine[2])/2):'',gear:gearNames().replace(/, /g,' + '),cam:T.cam,level:Math.floor(run.game/3)+1,kind:kindName(run.game),boss:BOSS?BOSS.name:'',layout:LAYOUTS[run.layout].name,open:progAll()?'all':PROG.open,offers:g.frame===0&&g.frames[0].balls.length===0?run.offerNote||'':'',next:g.peeked?1:0,cond:run.cond&&!BOSS?CONDS[run.cond].name:'',kit:[run.kit?KITS[run.kit].name:'',run.anchor?'Anchor '+run.anchor:'',run.fam?'New pins':'',run.len?run.len+' bosses':''].filter(Boolean).join(' · ')};g.peeked=0;
+  g.pend={clean,ms,run:run.n,game:run.game+1,target:run.target,frame:g.frame+1,ball:g.frames[g.frame].balls.length+1,start:Math.round(g.sx-180),aim:Math.round(g.ex-180),bend:Math.round(g.bend),needle:+n.toFixed(2),drift:Math.round(eff*70),hz:+needleHz().toFixed(2),setup:+((performance.now()-g.t0)/1000).toFixed(1),standing:g.pins.length,rack:boardText(g.pins),ten:rackText(),cash:run.cash,ball:run.ball,value:g.pins.reduce((a,p)=>a+p.v,0),hot:g.pins.filter(p=>p.k===LK()).length,moved:g.lastLine?Math.round(Math.abs(g.sx-g.lastLine[0])+Math.abs(g.ex-g.lastLine[1])+Math.abs(g.bend-g.lastLine[2])/2):'',gear:gearNames().replace(/, /g,' + '),cam:T.cam,level:Math.floor(run.game/3)+1,kind:kindName(run.game),boss:BOSS?BOSS.name:'',layout:LAYOUTS[run.layout].name,open:'all',offers:g.frame===0&&g.frames[0].balls.length===0?run.offerNote||'':'',next:g.peeked?1:0,cond:run.cond&&!BOSS?CONDS[run.cond].name:'',kit:[run.kit?KITS[run.kit].name:'',run.anchor?'Anchor '+run.anchor:'',run.fam?'New pins':'',run.len?run.len+' bosses':''].filter(Boolean).join(' · ')};g.peeked=0;
   tipEnd();tipMark('throw');g.lastLine=[g.sx,g.ex,g.bend];g.sim=newSim(g.pins,path,1,g.bend/90);g.trail=[];g.fxBall=[];g.mode='roll';sndThrow();run.thrown=true;saveRun('thrown');g.rackBalls++;
   setBtn();hint();}
 $('throw').addEventListener('click',throwBall);
@@ -3905,7 +3889,7 @@ function resolve(){const hold0=total()+((g.live||0)),live0=g.live||0;g.live=0;g.
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
   {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,foulX:!!(st&&st.foulX),swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=(o.pts>0)?tallyHtml(o):cardHtml(o);g.tally=(o.pts>0)?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
-  g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl">'+TIPW.gutter2+'</p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
+  g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(TIPW.gutter2)+'</span></p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane,top:topLine(run)});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
@@ -4136,6 +4120,13 @@ function prizeInfo(o){const pic=o.kind==='pin'?`<img class="pinpic" src="${prize
 function clawTap(e){if(!CL||CL.mode!=='idle'||run.claw.took)return;const r=$('clawCase').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CW,y=(e.clientY-r.top)/r.height*CH2;
   if(y<CTOP||y>FYF+4)return;let best=null,bd=30;CL.items.forEach((it,i)=>{if(it.out)return;const d=Math.abs(x-zx(it.x,it.z));if(d<bd){bd=d;best=i;}});
   if(best!==null&&best!==CL.sel){CL.sel=best;CL.pickT=CL.t;clawUI();}}
+// Josh, 20 December ("When text has more space, it can increase text size a bit"): a card with a fixed height and room to spare shows its words a little
+// bigger, up to 1.3 times, never past the card and never cutting a name short. The prize machine's card keeps one height (17 December), so a short rule
+// left most of it empty.
+function roomText(el){if(!el||!el.clientHeight)return;const d=el.querySelector(':scope > div');if(!d)return;d.style.zoom='';if(el.scrollHeight>el.clientHeight+1)return;
+  const cut=()=>[...d.querySelectorAll('h3')].some(h=>h.scrollWidth>h.clientWidth+1),cut0=cut();
+  for(let z=1.3;z>1.001;z=Math.round((z-.05)*100)/100){d.style.zoom=z;if(el.scrollHeight<=el.clientHeight+1&&(cut0||!cut()))return;}d.style.zoom='';}
+{const m=document.getElementById('clawMsg');if(m&&window.MutationObserver){let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;roomText(m);});};new MutationObserver(go).observe(m,{childList:true,subtree:true,characterData:true});addEventListener('resize',go);}}
 function clawPick(i){if(!CL||CL.mode!=='idle'||run.claw.took)return;CL.sel=i;CL.pickT=CL.t;clawUI();}
 function clawGrab(){if(!CL||CL.mode!=='idle'||CL.sel===null)return;CL.mode='grab';CL.phase='move';sndClawGo();CL.target=CL.items[CL.sel];clawUI();}
 function clawShakeIt(){const C=run.claw;if(!CL||C.shook||CL.mode!=='idle'||C.took)return;C.shook=true;SND.clawShake();CL.mode='shake';CL.shake=.5;CL.sel=null;
@@ -4352,7 +4343,7 @@ function overProg(pr){const P=$('overProg'),B=$('overBall'),ks=pr&&pr.styles||[]
   B.setAttribute('aria-label',(ks.length===1?nm:nm+': '+ks.map(k=>STYLEBY[k].name).join(', '))+'. Choose your ball');}
 $('overBall').addEventListener('click',()=>styleOpen());
 let oprog=null;
-const pieceName=([kind,k])=>kind==='pin'?PINS[k].name:kind==='pow'?POWERS[k].name:kind==='ball'?ballOf(k).name:kind==='gear'?(GEAR[k]||{name:k}).name:'Reroll';
+const pieceName=([kind,k])=>kind==='pin'?(PINS[k]||{name:k}).name:kind==='pow'?POWERS[k].name:kind==='ball'?ballOf(k).name:kind==='gear'?(GEAR[k]||{name:k}).name:'Reroll';
 function pieceImg([kind,k]){return kind==='pin'?`<img src="${iconOf(newItem(k))}" alt="">`:kind==='pow'?pwImg(k):kind==='ball'?`<img class="gear" src="${bicon(k)}" alt="">`:kind==='gear'?`<img class="gear" src="${gicon(k)}" alt="">`:'<span class="ro">⟳</span>';}
 function pieceInfo(key){const [kind,k]=key.split(':'),tag=['Pin','Power','Ball','Gear','Shop'][['pin','pow','ball','gear','shop'].indexOf(kind)];
   const text=kind==='pin'?PINS[k].text(1):kind==='pow'?POWERS[k].text(1):kind==='ball'?ballOf(k).text:kind==='gear'?GEAR[k].text:'New pins and powers in the shop, for a little cash.';
@@ -5893,7 +5884,7 @@ function tipFrom(t){const [k,j]=t.from;if(k==='rack'){const s=L.spots[j],it=run.
   const o=run.pinOffers[j];if(!o)return null;if(j===5)return L.prizeX==null?null:{src:counterPin(o.t,[]),x:L.prizeX-PW/2,y:L.prizeTop+Math.round(PHT*PZS)-PHT};
   return{src:counterPin(o.t,[]),x:L.pinX[j]-PW/2,y:L.pinTop};}
 function tipShow(t){tipOff();if(SH.hidden||D||!L||!t)return;TIPON=t;
-  HEAD.classList.add('held');LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=t.line;RO.className='tip';SIGN.style.fontSize='';
+  HEAD.classList.add('held');LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=t.line;RO.className='tip';{const hf=$('scHost');if(hf)hf.setAttribute('style',frHostMini('tip',t.line));}SIGN.style.fontSize='';
   {let fs=15;while(fs>11&&(SIGN.scrollHeight>RO.clientHeight-2||SIGN.scrollWidth>RO.clientWidth))SIGN.style.fontSize=(fs-=.5)+'px';}   // a line too long for a narrow bar takes a smaller type (as fitLabel)
   const play=()=>{if(D||SH.hidden||TIPON!==t)return;const a=tipFrom(t),s=L.spots[t.to],el=rackEl(t.to);if(!a||!s)return;
     let ch=null;if(t.chip&&el){ch=document.createElement('i');ch.className='hchip tipc tipg '+t.chip[0];ch.textContent=t.chip[1];ch.setAttribute('aria-hidden','true');
@@ -7811,7 +7802,7 @@ const sheetUp=()=>['win','shop','rackSheet','menuSheet','log','intro','over'].so
 function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;
   if(FR.on){if(['controls','worth','growth','cap','onlane'].includes(k)||k==='strike'&&!o.draw)return false;o=Object.assign({},o,{line:''});}   // first run (Josh, 19 December): the guide says the few things that matter   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
   TIP=Object.assign({k,t:0,dur:2},o);tipKey=ballKey();tipMark(k);if(TIP.start)TIP.start();tipLine(TIP.line);return true;}
-function tipLine(s){const el=$('tipLine');el.textContent=s||'';el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
+function tipLine(s){const el=$('tipLine');el.textContent=s||'';if(s){const f=document.createElement('i');f.className='thost';f.setAttribute('aria-hidden','true');f.setAttribute('style',frHostMini('tip',s));el.prepend(f);}el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
     if(zr&&zr.width&&zr.top<sr.top+64&&zr.bottom>sr.top){   /* 19 December (Josh: Yes): test the band a two-line tip takes; since 18 December the lane runs up under the bar, so the button sat just past the old 60 px test and covered the line's end */const L=cr.left-sr.left+4,R=zr.left-sr.left-6;el.style.left=Math.round(L+(R-L)/2)+'px';el.style.maxWidth=Math.round(R-L)+'px';}else{el.style.left='';el.style.maxWidth=Math.round(w-8)+'px';}}}   /* 16 December, 23:37 (Josh: the magnifier covered the tip's end): clear of the Look closer button on both sides, so a long line wraps */   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
 // 19 December: re-place the tip line whenever Look closer appears, hides or moves, so it never covers the line
 let TIPZK='';(function tipZoomLoop(){try{const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,zk=zr&&zr.width?Math.round(zr.left)+','+Math.round(zr.top):'-';if(zk!==TIPZK){TIPZK=zk;const el=$('tipLine');if(el&&!el.hidden&&el.textContent)tipLine(el.textContent);}}catch(e){}requestAnimationFrame(tipZoomLoop);})();
@@ -7955,8 +7946,8 @@ function tipsShop(){if(TIPS.off||FR.on||typeof GD!=='undefined'&&guideOn()||!run
 $('shop').addEventListener('pointerdown',()=>{FULL=null;},true);   // 12 December (Priya): a shop tip stays until a piece is lifted, not until the first tap
 // a power this player has never held carries a dot on its ring in the dish (COUNTER); holding it or opening its card marks it seen
 // ---------- progress from run to run (advten-progress), kept apart from the run save (advten-save) and the tips (advten-tips) ----------
-// 18 December: no more pieces opening over runs (every piece is in the shop from the start; ball styles are what runs earn now, above). STARTER, TRACK and the
-// pips below are kept only as the record of what that was. Before then: a first run saw a small starter shop; pieces opened in a fixed order, two pips each. Pips: meeting a boss the first time 1, beating it the first time 1,
+// 18 December: no more pieces opening over runs (every piece is in the shop from the start; ball styles are what runs earn now, above). The opening track went 20 December (cleanup);
+// the pips below are kept only as the record of what that was. Before then: a first run saw a small starter shop; pieces opened in a fixed order, two pips each. Pips: meeting a boss the first time 1, beating it the first time 1,
 // reaching a level the first time 1, the first full-run win 3; and lifetime totals, one pip at each step of 200, 600, 1200, 2000... points
 // (triangular steps), 80, 240, 480... pins knocked down, 3, 9, 18... strikes and $15, 45, 90... earned. Pieces open when a run ends; the run-over screen shows them.
 // Paced (docs/design/progress/README.md) so a first run to game 4 opens about three pieces, later runs one or two, and the whole shop is open after about fifteen runs.
@@ -7997,18 +7988,7 @@ function styleSync(P){if(!Array.isArray(P.styles))P.styles=[];if(!Array.isArray(
 const styleNow=()=>{const k=PROG&&PROG.style;return k&&STYLEBY[k]&&(PROG.styles||[]).includes(k)?k:'house';};
 // the look a ball is drawn in: your style on the house ball and on the Big ball gear (the same ball, bigger); a ball bought from the shelf (?balls=1) keeps its own look
 function lookId(k){const st=styleNow(),id=BALLS[k]?k:'house';if(id==='house'||id==='big'&&true)return st==='house'?'house':'st:'+st;return id;}
-const PROG_KEY='advten-progress',STARTER={pin:['runner','anchor','crown'],pow:['quick','head','spark','rent','slow']};
-const TRACK=[['pow','lantern'],['pin','glass'],['ball','big'],['shop','reroll'],['gear','bell'],['pow','bomb'],['pin','huddle'],['ball','small'],
-  ['gear','net'],['pow','toll'],['ball','plastic'],['gear','hothouse'],['pin','crowd'],['pow','shield'],['gear','chain'],['gear','brake'],['gear','steady'],['gear','front'],
-  ['gear','deepnet'],['gear','guard'],['gear','stand'],['gear','home'],['gear','backrow'],['gear','harvest'],['gear','breath'],['gear','rebound'],['gear','rush'],['gear','wrist'],['gear','seed'],['gear','overtime'],   // Brake, Deep net, Short strike, Rush and Seed keep the places they had as balls
-  // the ten lab pieces, last on the track while they are on trial (with All pieces on they are in every shop)
-  ['gear','livewood'],['pin','king'],['ball','reactive'],['gear','wedges'],['pow','tap'],['gear','deadwood'],['pin','peg'],['gear','split'],['ball','drop'],['gear','frontline'],
-  // the pin and power refresh (4 December): new pieces go last, so a player's opened pieces don't shift
-  ['pow','pull'],
-  // the growth-era gear (11 December, evening)
-  ['gear','headline'],['gear','night'],['gear','jar'],['gear','punch'],['gear','seedb'],
-  // pin batch 1 (16 December), last while on trial
-  ['pin','holdover'],['pin','spare'],['pin','wreath'],['pin','arrow'],['pin','split'],['pin','plate'],['pin','duckpin'],['pin','turkey']];   // Open roof came off the end in round 5 (retired with the Mult stop)
+const PROG_KEY='advten-progress';
 const tcost=i=>2,spent=n=>{let a=0;for(let i=0;i<n;i++)a+=tcost(i);return a;};
 const PSTEP={pts:200,pins:80,strikes:3,cash:15};
 const psteps=(v,b)=>{let k=0;while(b*(k+1)*(k+2)/2<=v)k++;return k;};
@@ -8026,8 +8006,6 @@ function pkey(kind,t){return kind+':'+t;}
 function pstat(key,f){const s=PROG.ps||(PROG.ps={}),o=s[key]||(s[key]={o:0,b:0,g:0,w:0});o[f]=(o[f]||0)+1;}
 function buildKeys(){const k=new Set();for(const it of run.rack){if(!isT(it,'plain'))k.add(pkey('pin',it.t));if(it.t2)k.add(pkey('pin',it.t2));   /* 15 December: a pair's second half counts its games too (Head start showed 2 games in a run that carried Share+Head start for 15) */
   for(const p of pwOf(it))k.add(pkey('pow',p));}for(const x of Object.keys(run.gear||{}))if(run.gear[x])k.add(pkey('gear',x));if(run.hook)k.add(pkey('ball',run.hook));return[...k];}
-const progAll=()=>true;   // 18 December (Josh: ball styles "would replace the unlocks we had previously"): every piece is in the shop from the first game, as All pieces did; the progress below still counts
-function isOpen(kind,k){return progAll()||!!(STARTER[kind]&&STARTER[kind].includes(k))||TRACK.slice(0,PROG.open).some(([a,b])=>a===kind&&b===k);}
 // the pips a store has earned, by source
 function pipSrc(P){const n=o=>Object.keys(o||{}).length,t=P.tot||{};return{met:n(P.met),beat:n(P.beat),lv:n(P.lv),win:P.wins?3:0,
   pts:psteps(t.pts||0,PSTEP.pts),pins:psteps(t.pins||0,PSTEP.pins),strikes:psteps(t.strikes||0,PSTEP.strikes),cash:psteps(t.cash||0,PSTEP.cash)};}
@@ -8047,8 +8025,7 @@ const recsShown=r=>!(r&&r.fam&&PINSQ);
 // records for a run length: four bosses keep P.rec (as before 3 December); six and eight keep their own in P.recs
 function recOf(P,n){if(!(n>4))return P.rec;P.recs=P.recs||{};return P.recs[n]=Object.assign({game:0,ball:0,run:0},P.recs[n]);}
 // the shop's pools (null: everything), used by every roll and by the trays. The new pins are open from the start (3 December: the families are the main game); the rest follow the track
-function gate(){if(progAll()||famRun()&&PINSQ)return null;const of=(kind,keys)=>keys.filter(k=>isOpen(kind,k));
-  return{pow:of('pow',Object.keys(POWERS)),pin:Object.keys(PINS).filter(k=>PINS[k].fam||isOpen('pin',k)),ball:of('ball',Object.keys(BALLOFFERS)),gear:of('gear',Object.keys(GEAR)),reroll:isOpen('shop','reroll')};}
+function gate(){return null;}   // nothing is locked (18 December)
 function tipsShopVisit(){if(TIPS.off)return;TIPS.shops++;tipsSave();}
 // All pieces, in the rack sheet's header: opens the whole shop from the next roll on (Reroll, or the next shop); progress keeps counting underneath
 function allBtn(){$('rackTitle').parentNode.classList.toggle('two',!TIPS.off);}   /* the Pair look lab button went 20 December; the header keeps its tighter look with Tips again */
@@ -8072,7 +8049,8 @@ function saveRun(screen){if(!run||!g||LOCKED)return;try{
 function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch(e){}
   if(!d||d.v!==1||!d.run||!Array.isArray(d.run.rack))return false;
   if(KIT&&d.run.kit!==KIT)return false;   // Josh, 10 December: every build attempt shares one save, so opening another kit picked up the last kit's run
-  try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];});moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
+  try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];if(it.t2&&!PINS[it.t2]){delete it.t2;delete it.lv2;}if(!PINS[it.t]){if(it.t2){it.t=it.t2;it.lv=it.lv2||1;delete it.t2;delete it.lv2;}else{it.t='plain';it.lv=1;}}});   /* a pin retired from the code (20 December) comes back plain */
+    if(run.gear)for(const k of Object.keys(run.gear))if(!GEAR[k])delete run.gear[k];moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
     const keep={tips:run.tips,seen:run.seen,offerNote:run.offerNote,rs:run.rs};TIPHOLD=true;startGame();TIPHOLD=false;Object.assign(run,keep);
     if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;BOSS.sign=(d.boss.posts||[]).find(o=>o.sign)||null;}
     const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,homeUsed:!!q.homeUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,misses:q.misses||0,heldM:q.heldM||0,saved:q.saved||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine,gutN:q.gutN||0,open:q.open||0,respotUsed:q.respotUsed||0,burnt:new Set((q.burnt||[]).map(i=>run.rack[i]).filter(Boolean)),rake1:new Set((q.rake1||[]).map(i=>run.rack[i]).filter(Boolean))});
@@ -8690,7 +8668,7 @@ function rr(q,x,y,w,h,r){q.beginPath();q.moveTo(x+r,y);q.arcTo(x+w,y,x+w,y+h,r);
 // view at the screen's own resolution; soft pixels smooths the lane's pixels with a pixel-art scaler; pixel is the 18:48 middle ground; smooth
 // (?zoomhd=smooth only) the 18:22 one. A chip in the view's corner switches between the first three; the choice is kept.
 const LOOKS=['soft','sharp','pixel'],LOOKN={sharp:'Sharp',soft:'Soft pixels',pixel:'Pixel'};
-let MODE=(()=>{try{const v=LSX.getItem('advten-zoomlook');if(LOOKS.includes(v))return v;}catch(e){}return 'soft';})();   // soft since 14 December, 19:49 (Josh: "Let’s try soft pixels yes")
+const MODE='soft';   /* Josh, 20 December: the magnifier is always Soft pixels; its look switch is gone */   // soft since 14 December, 19:49 (Josh: "Let’s try soft pixels yes")
 READ.mode=MODE;
 const RI={};
 function icon(k,N){const id=k+N;if(RI[id])return RI[id];const im=IM[k];if(!im)return null;
@@ -8707,75 +8685,13 @@ function tag(ks,str,col,N){const id=ks.join('+')+'|'+str+'|'+col+'|'+N;if(TG[id]
     n=ks.length>1?Math.round(N*.8):N,w=pad+ks.length*(n+1)+tw+pad,h=Math.max(n,5*m)+2*pad,o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');
   q.fillStyle='rgba(20,10,6,.88)';q.fillRect(1,0,w-2,h);q.fillRect(0,1,w,h-2);let x=pad;for(const k of ks){const ic=icon(k,n);if(ic)q.drawImage(ic,x,Math.round((h-n)/2));x+=n+1;}
   txt(q,str,x,Math.round((h-5*m)/2),col,m);return TG[id]=o;}
-function drawPix(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);
-  if(hz.width!==pw||hz.height!==ph){hz.width=pw;hz.height=ph;}
-  const q=hz.getContext('2d'),v=ZOOM.view(),s=pw/v.w,cm=CAM[T.cam],z=ZOOM.target?ZOOM.target():null;q.clearRect(0,0,pw,ph);q.imageSmoothingEnabled=false;
-  q.fillStyle='rgba(20,10,6,.22)';q.fillRect(0,0,pw,ph);
-  // the art's size: the pin as tall as it will be once the glide ends, in pixels the size of the lane's own
-  const lanePx=dpr*W/LW,sEnd=pw/(z?z.w:v.w),Ha=Math.max(17,Math.round(17*sEnd/lanePx)),P=17*s/Ha,N=Math.max(10,Math.min(22,Math.round(Ha*.42)));
-  const ps=list().map(p=>{const a=cm.proj(p.x,p.y);return{p,X:Math.round(a.X),Y:Math.round(a.Y)};}).sort((a,b)=>a.Y-b.Y);
-  for(const e of ps){const p=e.p,it=p.item||{t:'plain'},pw2=it.pw||[],bp=bigPin(Ha,p.kind||'p5',pw2,{slots:pw2.length>0}),sx=(e.X+.5-v.x)*s,sy=(e.Y+1-v.y)*s,x=Math.round(sx-bp.w*P/2),y=Math.round(sy-bp.base*P);
-    q.fillStyle='rgba(10,5,2,.45)';q.fillRect(Math.round(sx-bp.baseHW*P*1.3),Math.round(sy),Math.round(bp.baseHW*P*2.6),Math.round(2*P));
-    const m=p===AIMPIN?'#ffd866':MK[markOf(p.item)];if(m){const ol=outline(bp.cv,m);q.drawImage(ol,x-P,y-P,ol.width*P,ol.height*P);}
-    q.drawImage(bp.cv,x,y,bp.w*P,bp.h*P);
-    if(p.shield>0){q.fillStyle='#e8eef8';for(let i=0;i<Math.min(3,p.shield);i++){const r=bp.w/2+2+i*2;for(let dx=-r;dx<=r;dx++){const dy=Math.round(Math.sqrt(Math.max(0,1-(dx/r)**2))*(2+i*1.5));q.fillRect(Math.round(sx+dx*P),Math.round(y+(1-dy)*P),Math.ceil(P),Math.ceil(P));}}}
-    e.top=y;e.sx=sx;}
-  READ.drawn=0;
-  for(const e of ps){const p=e.p,it=p.item||{},ks=[it.t,it.t2].filter(k=>k&&IM[k]),pv=p.show!==undefined?p.show:p.v,tn=fxTint(p),
-      col=tn?FXE:(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',t=tag(ks,String(pv),col,N),_c=(READ.drawn+=ks.length),x=Math.round(e.sx-t.width*P/2),y=Math.round(e.top-(t.height-Math.round(Ha*.12))*P);
-    if(tn){q.fillStyle=tn;q.fillRect(x-P,y-P,(t.width+2)*P,(t.height+2)*P);}q.drawImage(t,x,y,t.width*P,t.height*P);}}
 
 // 3c. sharp: the lane, its boards, the gutters, the red line, the ring, the diamond, the ball's dots and the pins all drawn again at the screen's own
 // resolution (the boards' colours are taken from the lane as it is drawn). It fades in over the glide and the pins hand over once it has settled.
 let LASTO=null;const bt0=buildTheme;buildTheme=function(x){const o=bt0(x);if(x===THEME.rec||!LASTO)LASTO=o;LASTO=o;return o;};
 function hash(i){let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
-function sampler(){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data,S0=cv.width/LW,cm=CAM[T.cam];
-  return (x,y,r=2)=>{const a=cm.proj(x,y),X=Math.round(a.X*S0),Y=Math.round(a.Y*S0);let R=0,G2=0,B=0,n=0;for(let yy=Y-r;yy<=Y+r;yy++)for(let xx=X-r;xx<=X+r;xx++){if(xx<0||yy<0||xx>=cv.width||yy>=cv.height)continue;const i=(yy*cv.width+xx)*4;R+=d[i];G2+=d[i+1];B+=d[i+2];n++;}
-    return n?[R/n,G2/n,B/n]:[120,80,40];};}
 const rgb=(c,f=1,a=1)=>`rgba(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0},${a})`;
 let WOOD=null,GUT=null;
-function drawSharp(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);
-  if(hz.width!==pw||hz.height!==ph){hz.width=pw;hz.height=ph;}
-  const q=hz.getContext('2d'),v=ZOOM.view(),s=pw/v.w,cm=CAM[T.cam],z=ZOOM.target(),sEnd=pw/z.w,S0=cv.width/LW,o=LASTO||{},M=(x,y)=>{const a=cm.proj(x,y);return[(a.X-v.x)*s,(a.Y-v.y)*s];};
-  if(!WOOD){const sm=sampler(),ly=LINEY(),ws=[];for(const x of [G.L+30,G.L+90,G.R-90,G.R-30])for(const y of [ly+30,ly+70,G.SY-60])ws.push(sm(x,y,3));WOOD=[0,1,2].map(i=>ws.reduce((a,c)=>a+c[i],0)/ws.length);GUT=sm((G.WL+G.L)/2,ly+40,2);}
-  // the far end and the room: the lane's own drawing, softened (scenery, far off)
-  q.clearRect(0,0,pw,ph);q.save();q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.filter=`blur(${Math.round(s*.35)}px)`;q.drawImage(cv,v.x*S0,v.y*S0,v.w*S0,v.h*S0,0,0,pw,ph);q.restore();
-  const Y0=G.BACK,Y1=G.FOUL+80,line=(x,y0,y1)=>{const P=[];for(let i=0;i<=14;i++)P.push(M(x,y0+(y1-y0)*i/14));return P;},poly=(xa,xb,y0,y1)=>{const A=line(xa,y0,y1),B=line(xb,y0,y1).reverse();q.beginPath();A.concat(B).forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();};
-  // gutters: rounded channels
-  for(const [a,b] of [[G.WL,G.L],[G.R,G.WR]]){poly(a,b,Y0,Y1);const p0=M(a,G.EY),p1=M(b,G.EY),gr=q.createLinearGradient(p0[0],0,p1[0],0);gr.addColorStop(0,rgb(GUT,1.15));gr.addColorStop(.5,rgb(GUT,.55));gr.addColorStop(1,rgb(GUT,1.15));q.fillStyle=gr;q.fill();}
-  // the boards: twenty, each its own tone, a fine seam between them and a few grain streaks along each
-  const NB=20,bw=(G.R-G.L)/NB;
-  for(let i=0;i<NB;i++){const xa=G.L+i*bw,xb=xa+bw,f=.93+hash(i)*.14;poly(xa,xb,Y0,Y1);const t=M(0,Y0)[1],bt=M(0,Y1)[1],gr=q.createLinearGradient(0,t,0,bt);gr.addColorStop(0,rgb(WOOD,f*.82));gr.addColorStop(.55,rgb(WOOD,f));gr.addColorStop(1,rgb(WOOD,f*1.06));q.fillStyle=gr;q.fill();
-    for(let k=0;k<5;k++){const x=xa+bw*(.15+.7*hash(i*7+k)),ya=Y0+(Y1-Y0)*hash(i*13+k*3),yb=ya+30+120*hash(i*5+k),P=line(x,ya,Math.min(Y1,yb));q.strokeStyle=rgb(WOOD,hash(i+k)>.5?1.12:.86,.55);q.lineWidth=Math.max(1,dpr*.8);q.beginPath();P.forEach((p,j)=>j?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.stroke();}
-    if(i){const P=line(xa,Y0,Y1);q.strokeStyle=rgb(WOOD,.68,.9);q.lineWidth=Math.max(1,dpr*.9);q.beginPath();P.forEach((p,j)=>j?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.stroke();}}
-  // the lane's edges and the far end
-  for(const x of [G.L,G.R]){const P=line(x,Y0,Y1);q.strokeStyle='rgba(20,10,6,.85)';q.lineWidth=2*dpr;q.beginPath();P.forEach((p,j)=>j?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.stroke();}
-  {const a=M(G.WL,Y0),b=M(G.WR,Y0),c2=M(G.WR,Y0+10),d2=M(G.WL,Y0+10),gr=q.createLinearGradient(0,a[1],0,d2[1]);gr.addColorStop(0,'rgba(10,5,2,.95)');gr.addColorStop(1,'rgba(10,5,2,0)');q.fillStyle=gr;q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.lineTo(c2[0],c2[1]);q.lineTo(d2[0],d2[1]);q.closePath();q.fill();}
-  // the red line, dashed as on the lane
-  {const ly=LINEY();q.strokeStyle='#c8321f';q.lineWidth=Math.max(2,.9*s);q.lineCap='butt';for(let x=G.L;x<=G.R;x+=6){const a=M(x,ly),b=M(Math.min(G.R,x+3),ly);q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke();}}
-  // the ball's dots, from the ball to where it ends
-  if(g.mode==='aim'){const path=makePath(g.sx,g.ex,g.bend),A=aimReach(path),P=path.pts||[],stop=A.at?A.at.y:G.BACK;let acc=0,last=null;const r=Math.max(2,.62*s);
-    for(const p of P){if(p.y<stop||p.y<G.BACK)break;if(last)acc+=Math.hypot(p.x-last.x,p.y-last.y);if(!last||acc>=7){acc=0;const m=M(p.x,p.y);q.fillStyle=o.dotSh||'#4a2412';q.beginPath();q.arc(m[0],m[1]+r*.5,r,0,7);q.fill();q.fillStyle=o.dot||'#fff8e8';q.beginPath();q.arc(m[0],m[1],r,0,7);q.fill();}last=p;}
-    // the ring and the diamond (where the lane's own drawing put them)
-    const HP=typeof HPOS!=='undefined'?HPOS:{};if(HP.aim){const X=(HP.aim.X-v.x)*s,Y=(HP.aim.Y-v.y)*s,rx=(HP.aim.rx||9)*s,ry=rx/3;q.lineWidth=Math.max(3,s*.9);q.strokeStyle=o.edge||'#2a160e';q.beginPath();q.ellipse(X,Y,rx+s*.6,ry+s*.6,0,0,7);q.stroke();q.strokeStyle=o.handle||'#d83a2a';q.beginPath();q.ellipse(X,Y,rx,ry,0,0,7);q.stroke();
-      q.fillStyle=o.handle||'#d83a2a';q.fillRect(X-rx-5*s,Y-s*.45,4*s,s*.9);q.fillRect(X+rx+s,Y-s*.45,4*s,s*.9);}
-    if(HP.bend){const X=(HP.bend.X-v.x)*s,Y=(HP.bend.Y-v.y)*s,r=5*s;q.fillStyle=o.edge||'#2a160e';q.beginPath();q.moveTo(X,Y-r-s);q.lineTo(X+r+s,Y);q.lineTo(X,Y+r+s);q.lineTo(X-r-s,Y);q.closePath();q.fill();q.fillStyle=o.handle||'#d83a2a';q.beginPath();q.moveTo(X,Y-r);q.lineTo(X+r,Y);q.lineTo(X,Y+r);q.lineTo(X-r,Y);q.closePath();q.fill();
-      q.fillStyle='#fff2d8';q.fillRect(X-r*.55,Y-s*.5,s,s);q.fillRect(X+r*.55-s,Y-s*.5,s,s);}
-    if(HP.ball&&HP.ball.X!==undefined){const X=(HP.ball.X-v.x)*s,Y=(HP.ball.Y-v.y)*s,r=(HP.ball.r||6)*s*.55;if(Y-r<ph){const gr=q.createRadialGradient(X-r*.35,Y-r*.4,r*.1,X,Y,r);gr.addColorStop(0,'#ff8a6a');gr.addColorStop(.45,'#d83a2a');gr.addColorStop(1,'#7a1a10');q.fillStyle='rgba(10,5,2,.4)';q.beginPath();q.ellipse(X+r*.2,Y+r*.85,r*.9,r*.3,0,0,7);q.fill();q.fillStyle=gr;q.beginPath();q.arc(X,Y,r,0,7);q.fill();}}}
-  // the pins, sharp, far ones first, then their tags
-  const Hd=Math.max(24,Math.round(17*sEnd)),k=s/sEnd,ps=list().map(p=>{const a=cm.proj(p.x,p.y);return{p,X:a.X,Y:a.Y};}).sort((a,b)=>a.Y-b.Y);q.imageSmoothingEnabled=k<.999;
-  for(const e of ps){const p=e.p,it=p.item||{t:'plain'},pw2=it.pw||[],bp=bigPin(Hd,p.kind||'p5',pw2,{slots:pw2.length>0}),sx=(Math.round(e.X)+.5-v.x)*s,sy=(Math.round(e.Y)+1-v.y)*s,dw=bp.w*k,dh=bp.h*k,x=sx-dw/2,y=sy-bp.base*k;
-    q.fillStyle='rgba(10,5,2,.4)';q.beginPath();q.ellipse(sx,sy+s*.4,bp.baseHW*k*1.5,bp.baseHW*k*.5,0,0,7);q.fill();
-    const m=p===AIMPIN?'#ffd866':MK[markOf(p.item)];if(m){q.save();const ow=Math.max(2,Math.round(dpr*1.6));q.filter=`drop-shadow(${ow}px 0 0 ${m}) drop-shadow(-${ow}px 0 0 ${m}) drop-shadow(0 ${ow}px 0 ${m}) drop-shadow(0 -${ow}px 0 ${m})`;q.drawImage(bp.cv,x,y,dw,dh);q.restore();}
-    q.drawImage(bp.cv,x,y,dw,dh);
-    if(p.shield>0){q.strokeStyle='#e8eef8';q.lineWidth=Math.max(2,dpr*1.5);for(let i=0;i<Math.min(3,p.shield);i++){q.beginPath();q.ellipse(sx,y+(4+i*4)*dpr,dw/2+(3+i*3)*dpr,(6+i*3)*dpr,0,Math.PI,2*Math.PI);q.stroke();}}
-    e.top=y;e.sx=sx;}
-  q.imageSmoothingEnabled=false;READ.drawn=0;const Hc=Hd*k/dpr,fs=Math.max(11,Math.round(Hc*.27)),pad=Math.round(3*dpr);q.font=`600 ${fs*dpr}px "Jost",sans-serif`;q.textBaseline='middle';
-  for(const e of ps){const p=e.p,it=p.item||{},ks=[it.t,it.t2].filter(k2=>k2&&IM[k2]),pv=p.show!==undefined?p.show:p.v,str=String(pv);
-    const isz=Math.max(32,Math.round((ks.length>1?Hc*.27:Hc*.34)*dpr/32)*32),tw=q.measureText(str).width,w=ks.length*isz+(ks.length?pad:0)+tw+2*pad,h=Math.max(isz,fs*dpr*1.1)+pad,x=Math.round(e.sx-w/2),y=Math.round(e.top-h+Hc*.12*dpr);
-    const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)';rr(q,x,y,w,h,4*dpr);q.fill();
-    let xx=x+pad;for(const k2 of ks){q.drawImage(IM[k2],xx,y+(h-isz)/2,isz,isz);xx+=isz;READ.drawn++;}if(ks.length)xx+=pad;
-    q.fillStyle=tn?FXE:(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8';q.fillText(str,xx,y+h/2+dpr);}}
 // 3d. soft pixels: the lane as it is drawn, pins and all, run through a pixel-art scaler (Scale2x, twice) and then magnified smoothly, so edges
 // round off instead of turning into blocks; the tags drawn sharp over it.
 let EPXC=null;
@@ -8794,22 +8710,16 @@ function drawSoft(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,devi
     const isz=Math.max(32,Math.round((ks.length>1?Hc*.27:Hc*.34)*dpr/32)*32),tw=q.measureText(str).width,ww=ks.length*isz+(ks.length?pad:0)+tw+2*pad,hh=Math.max(isz,fs*dpr*1.1)+pad,x=Math.round(sx-ww/2),y=Math.round(top-hh+Hc*.12*dpr);
     const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)';rr(q,x,y,ww,hh,4*dpr);q.fill();let xx=x+pad;for(const k2 of ks){q.drawImage(IM[k2],xx,y+(hh-isz)/2,isz,isz);xx+=isz;READ.drawn++;}if(ks.length)xx+=pad;
     q.fillStyle=tn?FXE:(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8';q.fillText(str,xx,y+hh/2+dpr);}}
-// the chip that switches looks
-const chip=document.createElement('button');chip.type='button';chip.id='zoomLook';zv.appendChild(chip);const setChip=()=>{chip.textContent=(LOOKN[MODE]);chip.setAttribute('aria-label','Zoom look: '+chip.textContent+'. Tap to switch.');};setChip();
-chip.addEventListener('pointerdown',e=>e.stopPropagation());chip.addEventListener('pointerup',e=>e.stopPropagation());
-chip.addEventListener('click',e=>{e.stopPropagation();MODE=LOOKS[(LOOKS.indexOf(MODE)+1)%LOOKS.length];READ.mode=MODE;try{LSX.setItem('advten-zoomlook',MODE);}catch(_){ }setChip();});
 (function tick(){try{const Zon=!!(window.ZOOM&&ZOOM.on&&g),aim=Zon&&g.mode==='aim';let on=false,hd=false,op=1;
-  if(Zon){if(MODE==='pixel'){on=true;hd=true;drawPix();}
-    else if(MODE==='sharp'){on=true;const v=ZOOM.view(),z=ZOOM.target();op=z&&LW>z.w?Math.max(0,Math.min(1,(LW-v.w)/(LW-z.w))):1;hd=ZOOM.settled;drawSharp();}
-    else if(MODE==='soft'){on=true;hd=false;READ.tags=true;drawSoft();}}
-  READ.tagsOff=Zon&&MODE==='soft';hz.hidden=!on;hz.style.opacity=on?op:'';READ.hd=hd;chip.hidden=!(Zon&&ZOOM.settled)||!!window.NO_LOOK_CHIP;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
+  if(Zon){{on=true;hd=false;READ.tags=true;drawSoft();}}
+  READ.tagsOff=Zon&&true;hz.hidden=!on;hz.style.opacity=on?op:'';READ.hd=hd;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
 // a tap on a pin in the view: its card wears the pin's mark too
 zv.addEventListener('pointerup',e=>{const cx=e.clientX,cy=e.clientY;setTimeout(()=>{const inf=zv.querySelector('.zinfo');if(!inf||inf.hidden||!ZOOM.on)return;
   const r=zc.getBoundingClientRect(),v=ZOOM.view(),pin=pinAt({x:v.x+(cx-r.left)/r.width*v.w,y:v.y+(cy-r.top)/r.height*v.h}),m=pin&&markOf(pin.item);inf.style.borderColor=m?MK[m]:'';},0);});
 
 // 4. (14 December, 19:53 to 20:00) Soft pixels on the normal lane was tried and taken off (Josh: "Don’t put it on the lane, but keep soft pixels for the zoom"); in git history.
 const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-width:none;box-sizing:border-box;border:2px solid #ffd866}#laneInfo.dcard .icp img{width:44px;height:44px}#laneInfo.dcard .icp.two img{width:36px;height:36px}
-#zoomHD{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#zoomLook{position:absolute;left:6px;top:6px;z-index:3;font:500 12px/1 "Jost",sans-serif;color:#f3e2b8;background:rgba(29,16,10,.85);border:1px solid #d86a28;border-radius:5px;padding:6px 8px}#zoomLook[hidden]{display:none}#zoomView .zinfo{z-index:2}`;document.head.appendChild(st);
+#zoomHD{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#zoomView .zinfo{z-index:2}`;document.head.appendChild(st);
 })();
 
 </script>
