@@ -481,6 +481,12 @@ img.gl.boss.big{width:36px;height:36px}
 #styleGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 /* Unlocks (20 December): one row a boss, the pieces small; a dark row opens with its boss */
 #unlockGrid{display:grid;gap:3px}
+.newp{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.25)}.newp[hidden]{display:none}
+.newp .lb{font:400 12px/1 var(--display);letter-spacing:.04em;color:var(--coin);text-transform:uppercase}
+.newp>div{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.newp i{display:flex;align-items:center;justify-content:center;width:20px;height:30px}
+.newp img{max-width:18px;max-height:26px;image-rendering:pixelated}.newp i.gear img{width:18px;height:18px}
+.newp small{font:400 12px/1.2 var(--body);color:var(--dim)}
+.newp.many i{width:14px;height:21px}.newp.many img{max-width:12px;max-height:19px}.newp.many i.gear img{width:13px;height:13px}   /* a first win that opens many batches at once */
 .ulrow{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.22)}
 .ulrow>b{flex:none;width:52px;font:400 12px/1.1 var(--display);color:var(--chalk)}.ulrow.lk>b{color:var(--dim)}
 .ulrow>div{display:flex;flex-wrap:wrap;gap:1px;min-width:0}
@@ -1676,6 +1682,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="shead"><h2 id="overTitle"></h2><b class="chip" id="overCash"></b></div>
   <div class="sline" id="overBar"></div>
   <div id="overStop"></div>
+  <div class="newp" id="overNew" hidden></div>
   <div class="rackt" id="overRack"><div class="r pins" id="overMap"></div><div class="r kit" id="overGear"></div></div>
   <div class="info" id="overMsg" aria-live="polite"></div>
   <div class="tray toppins" id="overTop" role="img"></div>
@@ -1688,6 +1695,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="chCup rv" data-at="350"><canvas id="champCup" aria-hidden="true"></canvas><i class="gleam"></i></div>
   <div id="champWall" role="img"></div>
   <div class="recs" id="champRec"></div>
+  <div class="newp" id="champNew" hidden></div>
   <div class="tray toppins" id="champTop" role="img"></div>
   <div class="row rv" data-at="2400"><button id="champRack" type="button">Your rack</button><button class="main" id="champAgain" type="button">New run</button></div>
 </div></div>
@@ -3999,8 +4007,7 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
   if(p.toll>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Fare</span></span><i class="cs">${Array.from({length:p.toll},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.toll}</b></div>`;t+=200+p.toll*60;}
   h+=`<div class="trow sum rv flash" data-at="${t}"><span class="tl">Paid</span><b>+$${tot}</b></div>`;
   const P=$('winPay');P.innerHTML=h;P.setAttribute('aria-label',`+$${p.base} for the win, +$${p.extra} for frames left${p.toll?`, +$${p.toll} fare`:''}${p.jar?`, +$${p.jar} tip jar`:''}`);
-  {const nt=$('winNote'),op=run.opened;if(op){delete run.opened;const w=n=>n===1?'one':String(n),tx='Beating that boss opened '+[op.pins?w(op.pins)+' new pin'+(op.pins>1?'s':''):'',op.gear?w(op.gear)+' piece'+(op.gear>1?'s':'')+' of gear':''].filter(Boolean).join(' and ')+' in the shop.';
-    nt.innerHTML='<i class="thost" aria-hidden="true" style="'+frHostMini('opened',tx)+'"></i><span>'+nz(tx)+'</span>';nt.hidden=false;}else{const show=p.left>0&&!tipSeen('earlyend')&&!(typeof FR!=='undefined'&&FR.on&&run.game===0&&typeof guideOn==='function'&&guideOn())&&(typeof FR!=='undefined'&&FR.on||!(typeof frHide==='function'&&frHide('track')));nt.hidden=!show;if(show){const tx='You hit the target early. Each frame you didn’t need pays $1, up to $4.';nt.innerHTML='<i class="thost" aria-hidden="true" style="'+frHostMini('earlyend',tx)+'"></i><span>'+nz(tx)+'</span>';tipMark('earlyend');}}}   /* her face on the card's lines (Josh, 20 December: the mechanic is the only teacher) */
+  {const nt=$('winNote');{const show=p.left>0&&!tipSeen('earlyend')&&!(typeof FR!=='undefined'&&FR.on&&run.game===0&&typeof guideOn==='function'&&guideOn())&&(typeof FR!=='undefined'&&FR.on||!(typeof frHide==='function'&&frHide('track')));nt.hidden=!show;if(show){const tx='You hit the target early. Each frame you didn’t need pays $1, up to $4.';nt.innerHTML='<i class="thost" aria-hidden="true" style="'+frHostMini('earlyend',tx)+'"></i><span>'+nz(tx)+'</span>';tipMark('earlyend');}}}   /* her face on the card's lines (Josh, 20 December: the mechanic is the only teacher) */
   // the cash chip steps up a dollar at a time once the total lands
   const ch=$('winCash'),c0=run.cash,tc=t+150;   // from the new total: counting up from the old one read as $0 earned while the top bar already showed the new cash (playtest round 3)
   ch.textContent='$'+run.cash;ch.dataset.count=run.cash;ch.dataset.from=c0;ch.dataset.pre='$';ch.dataset.cat=tc;ch.dataset.dur=Math.max(1,(tot-1)*40);ch.dataset.bump=Array.from({length:tot},(_,i)=>tc+i*40).join(',');
@@ -4300,7 +4307,7 @@ $('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took){clawGrab(
 // ?fcap=rise (12 December, Josh: "open to trying" with the bots first): the $1-a-frame-left bonus stops at $4, $5, $6, $7 by level (today $4 at every level)
 function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target,final=run.game===TARGETS.length-1;sndEnd(won,final,t);
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
-  if(won&&BOSS){const b0=bossesBeaten();progMark('beat',lvlBoss(run.game));if(!PROGOFF&&!KIT&&bossesBeaten()>b0&&b0<6){const a=openNow(b0),b=openNow(b0+1);run.opened={pins:b.pin.length-a.pin.length,gear:b.gear.length-a.gear.length};}}
+  if(won&&BOSS){const b0=bossesBeaten();progMark('beat',lvlBoss(run.game));if(!PROGOFF&&!KIT&&bossesBeaten()>b0&&b0<6){const a=openNow(b0),b=openNow(b0+1);run.unlocked=(run.unlocked||[]).concat(b.pin.filter(k=>!a.pin.includes(k)).map(k=>['pin',k]),b.gear.filter(k=>!a.gear.includes(k)).map(k=>['gear',k]));}}   // shown at the end of the run (Josh, 17:42: "an end of the run unlocks showcase")
   for(const it of run.rack)if(isT(it,'holdover')){const p=won&&g.pins.find(q=>q.item===it&&!q.down&&!q.gone&&!q.broke);it.hld=p?Math.min([0,32,48,64][lvOf(it,'holdover')],p.v):0;}   // Holdover: its value if it stands when the game is won
   if(won&&BOSS&&!final&&!(typeof frClawOff==='function'&&frClawOff()))run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};   // Grown pins: the prize claw is back, pins only
   if(won&&!final){const extra=Math.min(([4,5,6,7][Math.min(3,lvOfGame(run.game))]),g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=PAY[run.game%3]+extra+jar;   // Tip jar (gear): +$1 for every $5 you held, up to $4
@@ -4331,7 +4338,7 @@ const topLine=R=>topOf(R).map(o=>o.nm+' '+o.n).join(' ; ')||'none';
 let osel=null,ogsel=null;
 function showOver(){const E=run.end,first=!E.shown,box=$('over').firstElementChild;E.shown=1;
   if(!E.balls)E.balls=gameBalls();if(E.won===undefined)E.won=E.t>=E.target;if(E.boss===undefined)E.boss=BOSS?lvlBoss(run.game):null;
-  $('over').hidden=false;clearSave();box.classList.toggle('s-boss',!!E.won);
+  $('over').hidden=false;clearSave();newShow('overNew',1500);box.classList.toggle('s-boss',!!E.won);
   $('overTitle').textContent=E.won?'Run complete':'Run over';$('overCash').textContent='$'+run.cash;
   // the split: strike points + the other balls' points (+ the gap) = the score (the target)
   const sx=E.balls.filter(b=>b.x),ns=sx.length,sp=sx.reduce((a,b)=>a+b.n,0),no=E.balls.length-ns,op=E.t-sp,short=E.target-E.t,den=Math.max(1,E.won?E.t:E.target);
@@ -4380,7 +4387,7 @@ function drawCup(){const cv=$('champCup'),W=11,H=12,TROPHY=CUP;cv.width=W;cv.hei
     else if(filled(x-1,y)||filled(x+1,y)||filled(x,y-1)||filled(x,y+1)){q.fillStyle='#1d100a';q.fillRect(x+1,y+1,1,1);}}}
 function showChamp(){if(typeof g!=='undefined'&&g){g.toast=null;g.toastT=0;}toastEl.className='toast';   // Josh, 10 December: the last ball's card (z-index 21) sat over the League champions card
   const E=run.end,box=$('champ').firstElementChild,t=run.tot||{},N=TARGETS.length,pr=E&&E.prog,nb=pr&&recsShown(run)?pr.nb:{};
-  $('champ').hidden=false;clearSave();drawCup();
+  $('champ').hidden=false;clearSave();drawCup();newShow('champNew',2200);
   const B=run.bosses.slice(0,N/3);
   $('champWall').innerHTML=B.map((k,i)=>`<span class="cw pop" data-at="${900+i*220}">${bossImg(k,'big')}<i></i></span>`).join('');
   $('champWall').setAttribute('aria-label',`${B.length} bosses beaten: ${B.map(k=>BOSSES[k].name).join(', ')}`);
@@ -5036,6 +5043,12 @@ const TIERS={c:{name:'Common',p:.6},u:{name:'Uncommon',p:.3},r:{name:'Rare',p:.1
 // all five random (Josh, 11 December); ?owned=on keeps one a type already on your rack
 const TIERW={c:3,u:1,r:.5},tierW=k=>TIERW[PINS[k].tier||'c']||1;
 function pickW(a){const tot=a.reduce((x,k)=>x+tierW(k),0);let r=rng()*tot;for(const k of a){r-=tierW(k);if(r<=0)return k;}return a[a.length-1];}
+// the end of a run: the pieces its boss wins opened, shown with their pictures (Josh, 20 December, 17:42: "Could this not be tutorial and instead be an end
+// of the run unlocks showcase?"); a tap on one reads it in the Unlocks page's words
+function newShow(id,at){const el=$(id),U=(run&&run.unlocked)||[];el.hidden=!U.length;if(!U.length){el.innerHTML='';return;}
+  const np=U.filter(u=>u[0]==='pin').length,ng=U.length-np,w=(n,a,b)=>n?n+' '+(n>1?b:a):'';
+  el.className='newp rv'+(U.length>24?' many':'');el.dataset.at=at;el.innerHTML=`<span class="lb">Unlocked this run</span><div>${U.map(([kind,k])=>`<i class="${kind}" title="${kind==='pin'?PINS[k].name:GEAR[k].name}"><img src="${kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,20)}" alt=""></i>`).join('')}</div><small>${[w(np,'new pin','new pins'),w(ng,'piece of gear','pieces of gear')].filter(Boolean).join(' and ')} in the shop</small>`;
+  el.setAttribute('aria-label','Unlocked this run: '+U.map(([kind,k])=>kind==='pin'?PINS[k].name:GEAR[k].name).join(', '));}
 function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
   const own=[...new Set(run.rack.flatMap(it=>rulesOf(it).map(r=>r.k)))].filter(k=>pool.includes(k)),out=[];
   
