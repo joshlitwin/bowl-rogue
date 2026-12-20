@@ -1022,7 +1022,7 @@ body:not([data-stage="rec"]) .eg .nextgo{box-shadow:inset 0 0 0 2px var(--dim)}
 #coach .cblock{position:fixed;inset:0;pointer-events:auto;background:transparent;touch-action:none}   /* the guided first run (locked): touches land only in the lit spots and on the box */
 #coach .cblock[hidden]{display:none}
 #coach .chand{position:fixed;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:rgba(255,248,232,.85);border:2px solid var(--ink);box-shadow:0 0 0 5px rgba(255,216,102,.35);pointer-events:none;opacity:0}
-body.coaching .tipline:not(.keep),body.cbox .tipline{display:none}   /* under the tour, only the mult tip's line shows, and never with the box up */
+body.coaching .tipline:not(.keep){display:none}   /* under the tour, only the mult tip's line shows, and never with the box up */
 /* rarity (2 December, from card games: a material per tier, the top tier moves). Common: the plain card. Uncommon: a blue enamel frame and a blue foil.
    Rare: a gold frame, a warm foil, a light that sweeps across the card and a twinkle; its name in gold. Only in a ?pins=new run */
 
@@ -1408,7 +1408,6 @@ function frRun1(){return FR.on&&typeof run!=='undefined'&&!!run&&(FR.r1==null||r
 // starts at, or what happens when it falls or is hit. Left out: anything with a condition, money, a sacrifice, or a rule about other pins' powers.
 const FR_SIMPLE=['quick','slow','anchor','runner','head','bomb','shield','lantern','glass','kick'];
 // the shop: two pins (Quick growth and Slow), then three from the simple pins, one of them a pin you own once you have one (a drop on it levels it up)
-function frShopN(){return!frRun1()?5:FR.top>=1?3:2;}
 function frShop(out,pool){if(!frRun1())return;if(run.game===0){out.splice(0,out.length,...['quick','slow'].filter(k=>typeof PINS!=='undefined'&&PINS[k]));return;}
   const ok=FR_SIMPLE.filter(k=>PINS[k]&&pinSold(k)),own=[...new Set(run.rack.flatMap(it=>rulesOf(it).map(r=>r.k)))].filter(k=>ok.includes(k)),rest=ok.filter(k=>!own.includes(k)),pick=[];
   // eighth pass (Josh, 22:02): the first draw of two shops is set up for the guide's lines (a Reroll there draws as usual). Before the first boss, a pin that
@@ -1581,7 +1580,6 @@ function frHostSet(el,id,x){if(!el)return;const k=frPic(id,x);if(el.dataset.on==
 function frHostImg(id){return '<i class="fhost" style="'+frHostWin(frPic(id))+'"></i>';}
 const FRMK={v:'v',r:'r',$:'m',g:'g',t:'t',u:'u'};
 function frMark(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]).replace(/\{([vr$gtu]):([^{}]*)\}/g,(m,k,w)=>'<span class="fk fk-'+FRMK[k]+'">'+w+'</span>');}
-function frPlain(x){return String(x).replace(/\{([vr$gtu]):([^{}]*)\}/g,'$2');}
 // a pin's level-2 card line as a sentence that follows "At level 2", with no colon (Josh, 15:10)
 function frLv2(t,n){n=n||2;let x=String(PINS[t].text(n)||'').replace(/:\s*/g,', ');
   x=x.replace(/\. ([A-Z][a-z]+s)\b/g,(m,w)=>['Pins','Bonuses'].includes(w)?m:'. It '+w.toLowerCase());   // a later sentence that starts with its verb gets its "It" (Runner: "… a frame. It grows ×5 …")
@@ -1904,14 +1902,6 @@ function stepSim(s,dt){
   if((b.out||s.t>1.2&&b.free&&Math.hypot(b.vx,b.vy)<10)&&!moving)s.done=true;
   if(s.t>6)s.done=true;
 }
-function frameMarks(balls){const out=[];let sum=0,n=0;for(const v of balls){sum+=v;n++;if(sum===15){out.push(n===1?'X':n===2?'/':String(v));sum=0;n=0;}else out.push(v===0?'-':String(v));}return out;}
-function scoreFrames(fr){const flat=[].concat(...fr);let idx=0,tot=0;const out=[];
-  for(let i=0;i<fr.length;i++){const b=fr[i];let s=null;const g=k=>flat[idx+k]||0;
-    if(b.length){s=b.reduce((a,v)=>a+v,0);
-      if(i<fr.length-1){if(b[0]===15)s=15+g(1)+g(2);else if(b.length===2&&b[0]+b[1]===15)s=15+g(2);}
-      tot+=s;}
-    out.push(b.length?tot:null);idx+=b.length;}
-  return out;}
 
 // ---------- Advancing Ten-Pin: the board never resets ----------
 // rows run from the back of the deck (k 0, y 50) toward the bowler, 60 apart; columns are half a pin spacing (34.5) apart, -3..3
@@ -1951,20 +1941,14 @@ let TAGT=0,TAGP=false,THOLD=false;
 // rental: one shop pin a shop is half price and goes back to plain after 3 games. loaner: one shop pin a shop comes at L2, full price, plain after 3 games.
 // wear: every shop pin is $1 off and goes back to plain after 6 falls. A breaking pin never levels a pin and isn't refused by Already top level; it replaces.
 const brkO=o=>!!o&&!!(o.brk||o.brkF);
-function brkOffers(){return;const P=run.pinOffers;P.forEach((o,i)=>{if(!o||o.brk||o.brkF)return;
-  if(i===P.length-1){o.brk=3;o.lv2=1;}});}
-const brkItem=o=>({});
 const brkPlain=(it,why)=>{const n=PINS[it.t]?PINS[it.t].name:it.t;it.t='plain';it.lv=1;delete it.brk;delete it.brkF;delete it.xp;run.seen.push(n+' is plain again ('+why+')');return n;};
 function brkTick(){return;run.rack.forEach(it=>{if(it.brk){it.brk--;if(it.brk<=0)brkPlain(it,'its games are up');}});}
-const brkLine=it=>!it?'':it.brk?`<br>Plain again after ${it.brk} more game${it.brk>1?'s':''}.`:it.brkF?`<br>Plain again after ${it.brkF} more fall${it.brkF>1?'s':''}.`:'';
-const brkOfferLine=o=>!brkO(o)?'':o.brkF?`Plain again after ${o.brkF} falls.`:o.lv2?'Comes at L2. Plain again after 3 games.':'Half price. Plain again after 3 games.';
 const amode=()=>typeof run!=='undefined'&&run&&run.anchor||null,anchorsFull=()=>amode()==='limit'&&run.rack.filter(it=>isT(it,'anchor')).length>=3;
 // powers: up to three on a pin, in slots; the same power twice or three times stacks. p.P counts them (set when the pin is made)
 // quick (grows 1 faster each), head (comes back worth 2, 4, 8), spark (+1 × when taken fresh: before it has stood 1, 2, 3 balls), lantern (pins near it grow 1 faster while it stands),
 // slow (advances every 2nd, 3rd ball, never), shield (stands through 1, 2, 3 balls that would knock it down, each time it comes back), bomb (falling, fells pins within 75, 100, 125 of its spot),
 // rent (+2, +4, +6 each ball it stays up), toll ($1, $2, $3 when taken on the front row). No pin grows past ADV.CAP (32; ?cap=) or its type's cap
 const LANTR=[0,80,115,150];
-function pwc(item){const o={};for(const k of (item&&item.pw)||[])o[k]=(o[k]||0)+1;return o;}
 const pc=(p,k)=>p.P&&p.P[k]||0;
 const startV=item=>{const n=famP(item).head||0;let v=n?2+2*n:1;   // Grown pins: Head start comes back worth 4, 6, 8
   if(item&&isT(item,'veteran'))v=Math.max(v,Math.min(lvCap(item),1+(item.xp||0)));if(item&&isT(item,'furnace'))v=Math.max(v,Math.min(lvCap(item),1+2*(item.xp||0)));if(item&&item.rk&&isT(item,'rookie'))v=Math.max(v,item.rk);
@@ -1976,7 +1960,6 @@ function famP(item){const o={};for(const r of rulesOf(item))if(PWK.has(r.k))o[r.
 const FAMNEAR=75;   // "next to it": one pin spacing, as Bomb's first reach
 // next to it, measured between the spots two pins stood on this ball (a fallen pin has slid off its spot): Huddle hub, Pull back, Landslide's neighbours
 const spotNear=(a,b,r)=>a!==b&&RD(colX(a.c)-colX(b.c),pinY(a)-pinY(b))<=(r||FAMNEAR);
-const famNear=(a,b)=>a!==b&&RD(a.x-b.x,a.y-b.y)<=FAMNEAR;
 // Level up lab (?lv=on, 3 December, docs/design/full-rack/): a copy dropped on a pin of its type levels it, to level 3. PLV is 1 everywhere else
 const LVL=it=>it&&it.lv>1?Math.min(3,it.lv):1;
 const REACHU=n=>FAMNEAR*(1+.5*(Math.min(3,n)-1));   // one reach table: 1 space, 1½ at level 2 (or two copies), 2 at level 3 (three copies)
@@ -2002,8 +1985,6 @@ function famScore(fell,left,ctx,notes,paid){let add=0;
   {const E=fell.filter(p=>isT(p.item,'encore')&&ctx.ball>=8-lvOf(p.item,'encore'));if(E.length){const a=fell.reduce((x,p)=>x+p.v,0);add+=a;notes.push('Encore +'+a);paid.push({k:'crowd',p:E[0],n:a,pins:fell.filter(p=>p!==E[0]),rk:'encore'});}}   // Encore: frame 7 or later (6, 5 at levels)
   return add;}
 // no pin adds Mult here; these stay for callers that ask (the bots)
-function pinMult(fell,left,ctx,notes,xs){return [];}
-function famMult(fell,ctx,notes){return 0;}
 // after a ball is scored, before the board advances: Veteran and Rookie count their falls, Fading wears, a Burner, Forfeit or Rake that fell is out for the game, Legacy marks the pins that fell next to it
 function famAfter(fell,r){for(const p of fell){if(p.item.brkF&&!isT(p.item,'plain')){p.item.brkF--;if(p.item.brkF<=0)r.notes.push(brkPlain(p.item,'worn out')+' is plain again');}if(isT(p.item,'fading')){const it=p.item;it.xp=(it.xp||0)+1;if(it.xp>=TUNE.fadeUses){p._fadedTag=ruleTag(it);dropRule(it,'fading');delete it.xp;r.notes.push('Fading is plain now');}}if(isT(p.item,'veteran'))p.item.xp=Math.min(lvCap(p.item)-1,(p.item.xp||0)+1);
     if(OUTK.some(k=>isT(p.item,k))&&!p.gfall){if(rakeBack(p.item,g.rake1)){g.rake1=g.rake1||new Set();g.rake1.add(p.item);}else{g.burnt=g.burnt||new Set();g.burnt.add(p.item);}}if(isT(p.item,'rookie'))p.item.rk=Math.min(lvCap(p.item),(p.item.rk||1)+1);}
@@ -2071,15 +2052,6 @@ const retW=(item,w)=>Math.min(TUNE.retMax,Math.max(startV0(item),w)+(item&&item.
 // 12 December, 12:49 (Josh: "they need to reset so they can build up again from the back"): a special pin comes back on the back row, in its own column if
 // that spot is free (so where you place it still matters), else a free back spot as before. ?return=home is the morning's try (its starting spot).
 const special=it=>!!it&&(it.t!=='plain'||!!it.t2||!!(it.pw&&it.pw.length));
-function homeBack(pins,items){const out=[],rest=[];const R=typeof run!=='undefined'&&run&&run.rack||[];
-  for(const it of items){const i=R.indexOf(it),sp0=i>=0&&special(it)&&!isT(it,'king')?START[i]:null,sp=sp0&&(([sp0[0],0]));   // Kingpin keeps coming back at the back (Josh, 11 December)
-    if(sp&&sp[1]<=LK()){const free=(c,k)=>{const x=colX(c),y=rowY(k);return blockers(pins.concat(out)).every(b=>RD(b.x-x,b.y-y)>=(b.post?40:30));};
-      // 12 December, 15:59 (audit of Josh's run 3): its own spot taken (two specials from one column, or a pin held there), it takes the nearest free spot on the
-      // same row before the plain pins come back, so a special pin is never pushed forward behind them (his Foul line pin came back on row 3 behind plain returns)
-      const cs=([-3,-2,-1,0,1,2,3].sort((a,b)=>Math.abs(a-sp[0])-Math.abs(b-sp[0])||a-b)),c=cs.find(c=>free(c,sp[1]));
-      if(c!==undefined){const q=mkPin(c,sp[1],startV(it),it);q.home=1;out.push(q);continue;}}
-    rest.push(it);}
-  return{out,rest};}
 function refill(pins,items,rnd){rnd=rnd||rng;const out=[];
   
   // Huddle: a returning Huddle pin is placed first; every other returning pin takes a free spot around a Huddle (standing or just returned) while one is left,
@@ -2231,7 +2203,6 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
 // a Spark that counts if the pin falls now (Spark is merged into Target here; kept for the lane's old calls)
 const untN=k=>[0,5,4,3][Math.min(3,k)];
 const sparkLive=p=>false;
-function oddScore(fell,left,gear,ctx,strike,notes,xs){return{m:0,flat:0,glassCap:0,king:0,tap:0};}
 const PWCODE={kick:'y',pull:'u',felt:'f',deadwood:'o',clean:'c',tap:'p',quick:'q',head:'h',spark:'k',lantern:'l',slow:'w',shield:'d',bomb:'b',rent:'r',toll:'t'};
 const pwText=item=>item&&item.pw&&item.pw.length?'['+item.pw.map(k=>PWCODE[k]).join('')+']':'';
 function boardText(pins){return pins.slice().sort((a,b)=>a.k-b.k||a.c-b.c).map(p=>`${p.c}:${p.k}=${p.v}${p.item&&!isT(p.item,'plain')?rulesOf(p.item).map(r=>r.k[0].toUpperCase()+r.k.slice(1,3)).join('+'):''}${pwText(p.item)}`).join(' ');}
@@ -2952,7 +2923,6 @@ function sndGutter(){if(sndGut)return;sndGut=true;sndRollStop();SND.gutter();}
 function sndResolve(r,st,net){if(r.strike)SND.strike(2);if(g.tally)g.tally.snd={score:net,need:Math.max(1,run.target-(total()-net))};
   if(st){SND.advance(st.kept.length,{near:st.pins.some(p=>p.k===LK())});const c=Math.max(0,...(st.costs||[]));if(st.broke.length&&c>0)SND.breakThrough(c,{at:SND.now()+.3});}}
 // a Mult step on the score card: the strike's own step is the strike; every other is a bump, both carrying on up the ladder above the Points ticks
-function sndMult(s,T0){const j=T0.ps.length+T0.i-1;if(/^(Strike|Harvest bell)$/.test(s.nm||''))SND.strike((s.up||1)+1,{deg:j});else SND.mult(j,{x2:!!s.x2});}
 // the end of a game: target reached (when WON didn't already play it), a boss beaten, the run won, or the run lost (and the music sinks)
 function sndEnd(won,final,t){if(won&&final)SND.runWon();else if(won&&BOSS)SND.bossBeaten();else if(won){if(!g.wonSnd)SND.win({over:t/Math.max(1,run.target)});}else{SND.runOver();SND.band.fall();}}
 // the prize counter's claw motor runs while the claw travels
@@ -3006,27 +2976,18 @@ function stageOf(gi){return STAGES[LVS[Math.min(LVS.length-1,Math.floor(gi/3))]]
 const KINDS=['Small','Big','Boss'],PAY=[5,6,8];   // internal kinds (the bots read these); players see NAMES
 // UI round 2 switches (docs/design/ui-round-2/): ?names= the three games of a level, ?view= the build view's name, ?info= where a pin's explanation shows in the shop
 const UIQ=(()=>{try{return new URLSearchParams(location.search);}catch(e){return new URLSearchParams('');}})();
-const NAMESETS={
-  'open-league-match':['Open play','League game','Match play'],
-  'practice-league-rolloff':['Practice','League','Roll-off'],
-  'qualifier-semi-final':['Qualifier','Semifinal','Final'],
-  'series':['First game','Second game','Last game'],
-  'warmup-sweeper-rolloff':['Warm-up','Sweeper','Roll-off'],
-  'small-big-boss':['Small game','Big game','Boss game']
-};
 const kindName=gi=>('Game '+(gi+1));   // Josh's pick (tour lines, 9 December): games are numbered through the run; a boss game still shows its boss's name
 const VIEWS={rack:'Your rack',gear:'Your gear',bag:'Your bag',locker:'Locker',kit:'Your kit'};
 const VIEW=VIEWS.rack;   // the build view's name: one line, used for its heading and the top-left button
 // how a power looks when it isn't on a pin (?power=): ring, "Collar ring" — the band as a loose collar on a round token; swatch, "Band swatch" — a flat strip of the band like a fabric tag on a dark card
 // the tutorial and the walkthrough keep the first seven and their old level-1 four, so their fixed seed still draws the run the walkthrough was written for (Pin quota first)
 const BOSS7=['short','sweep','bolted','tentacle','quota','flat','cold'];
-function pickBosses(){const fixed=TUT||typeof CO!=='undefined'&&coachOn(),pool=fixed?BOSS7:Object.keys(BOSSES),n=TARGETS.length/3,a=fixed?['tentacle','quota','fine']:BOSSL1.slice(),first=a[Math.floor(rng()*a.length)],out=[first];let rest=pool.filter(k=>k!==first);
+function pickBosses(){const fixed=TUT,pool=fixed?BOSS7:Object.keys(BOSSES),n=TARGETS.length/3,a=fixed?['tentacle','quota','fine']:BOSSL1.slice(),first=a[Math.floor(rng()*a.length)],out=[first];let rest=pool.filter(k=>k!==first);
   while(out.length<n){if(!rest.length)rest=pool.filter(k=>!out.slice(-3).includes(k));out.push(rest.splice(Math.floor(rng()*rest.length),1)[0]);}return out;}   // a run never meets a boss twice while the pool lasts (fifteen; the tutorial's seven)
 const kindOf3=gi=>KINDS[gi%3],bossOf=gi=>gi%3===2?BOSSES[run.bosses[Math.floor(gi/3)]]:null;
 // values: the headpin 5, the 2 and 3 pins 3, the rest 2 (the five-pin colours and values, so the art and pins carry over)
 const SLOTV=SPOTS.map(p=>p.v),SLOTN=['1 pin (headpin)','2 pin','3 pin','4 pin','5 pin','6 pin','7 pin','8 pin','9 pin','10 pin'],ADJ=[[1,2],[0,2,3,4],[0,1,4,5],[1,4,6,7],[1,2,3,5,7,8],[2,4,8,9],[3,7],[3,4,6,8],[4,5,7,9],[5,8]];
 // Growth in words, verb first, as the Plain card says it: Doubles / Triples / Is worth N times as much, each ball it stands
-const growW=(n,when='each frame it’s left standing')=>n===2?'Doubles '+when:n===3?'Triples '+when:`Is worth ${n} times as much ${when}`;
 const PINS={
   // tiers and prices: Josh, 19 December, from Mara's audit (docs/playtests/2026-12-19-pin-tiers/reports/mara.md): Spare change rare $8, Encore rare, Re-spot, Piggy bank and Furnace uncommon $6, Duckpin common $4, small price fixes
   // Grown pins (docs/design/grown/pins.md): every card states its own numbers at its level; no Mult anywhere. gone: cut, never offered (a save holding one still loads)
@@ -3141,15 +3102,6 @@ function drawCollar(q,k,cx,cy,R,hh,kk){const W=Math.ceil(2*R+4),H=Math.ceil(2*R*
 const BANDU={};
 const bandSrc=k=>BANDU[k]||(BANDU[k]=bandCanvas(k).toDataURL());
 const pwImg=(k,cls)=>`<img class="bd${cls?' '+cls:''}" src="${bandSrc(k)}" alt="${POWERS[k].name}">`;
-const BOSSG={
-  short:['.........','rrrrrrrrr','....w....','...www...','..w.w.w..','....w....','.........','d.d.d.d.d','.........'],
-  sweep:['.g.....g.','.g.....g.','yryryryry','yryryryry','.........','.w.w.w.w.','.........','w.w.w.w.w','.........'],
-  bolted:['...www...','...www...','....w....','...www...','..wwwww..','..wwwww..','ggggggggg','gWgggggWg','ggggggggg'],
-  tentacle:['....vv...','...vV....','...vv....','....vV...','.....vv..','....vV...','...vvv...','..vvVv...','.vvvvvv..'],
-  quota:['.........','yyy...y..','..y...y..','yyy.yyyyy','..y...y..','yyy...y..','.........','rrrrrrrrr','.........'],
-  flat:['........r','y.y.yyyr.','.y....r..','y.y.yry..','....ry...','...ryyy..','..r......','.r.......','r........'],
-  cold:['....b....','.b..b..b.','..b.b.b..','...bbb...','bbbbBbbbb','...bbb...','..b.b.b..','.b..b..b.','....b....']
-};
 // each boss's rule in one line (player-facing; pins advance, never "step")
 const BOSSUI={short:{rule:'The red line is one row closer to the pins. A pin that crosses costs half its value.',hard:'growing pins'},sweep:{rule:'After frame 5, a bar sweeps standing pins to the back.',hard:'pins held for late frames'},
   bolted:{rule:'Only the ball or a hard hit knocks a pin down. Bombs can’t.',hard:'strikes'},tentacle:{rule:('A mop bucket rolls out and advances each frame, and a wet floor sign stands in the rack. Both stop the ball.'),hard:'strikes'},
@@ -3598,11 +3550,8 @@ function moveBalls(r){r.gear=r.gear||{};const was=[];
   if(was.length&&r.seen)r.seen.push(was.map(k=>k[0].toUpperCase()+k.slice(1)+' ball is now gear: '+GEAR[MOVED[k]].name).join('; '));
   return was;}
 const SPOTCOST={5:6,6:8},LAYCOST=3;
-function rackRun(){return rack().map((p,i)=>{p.slot=i;p.item=run.rack[i];p.kind=kindOf(p.item,i);return p;});}
 function rackText(){return run.rack.map(it=>it.t+(it.lv>1?it.lv:'')+(it.t2?'+'+it.t2+(it.lv2>1?it.lv2:''):'')).join(' ');}
 function gearNames(){const n=Object.keys(GEAR).filter(k=>run.gear[k]).map(k=>GEAR[k].name);if(run.hook)n.unshift(ballOf(run.hook).name+(run.ball===run.hook?' (in hand)':''));return n.length?n.join(', '):'none';}
-function rackNames(){const n=run.rack.map((it,i)=>isT(it,'plain')?null:rulesOf(it).map(r=>short(PINS[r.k].name)+(r.lv>1?' L'+r.lv:'')).join(' + ')).filter(Boolean);return n.length?n.join(', '):'plain pins';}
-function ballsIn(frame){return 1;}
 const saveCap=()=>run.rack.reduce((a,it)=>a+(isT(it,'savings')?1+lvOf(it,'savings'):0),0);   // Savings pins: $2 a game each ($3, $4 at levels)
 function ballsLeftMax(){return (BOSS&&BOSS.balls||FRAMES)+(run&&run.gear&&run.gear.overtime?2:0);}
 // one step of the lane, plus pins that act when they fall
@@ -3621,23 +3570,7 @@ function tick(s){stepSim(s,1/240);for(const p of s.pins){
       for(const q of s.pins){if(!q.down&&!q.bolt&&q.guard!==s&&!(q.item&&isT(q.item,'peg'))&&RD(q.x-ox,q.y-oy)<=reach){p.boom=(p.boom||0)+1;q.by='pin';q.blast=id;q.bsrc=p;q.bx=bn;q.ord=s.ord=(s.ord||0)+1;q.down=true;const dx=q.x-ox,dy=q.y-oy,d=Math.hypot(dx,dy)||1;q.vx=dx/d*160;q.vy=dy/d*160;hit.push(q);}}
       simEv(s,'bomb',p,{x:ox,y:oy,reach,hit});}}}}
 // what one ball is worth: points from the pins that fell, times Mult
-function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0,strike=cleared&&fresh,notes=[];let pts=0,m=1;
-  const twins=fell.filter(p=>isT(p.item,'twin')).length;
-  for(const p of fell){const it=p.item,l=it.lv,v=SLOTV[p.slot];let a=v,b=0;
-    if(isT(it,'gold')){a=v*(l+1);notes.push('Gold ×'+(l+1));}
-    else if(isT(it,'wing')&&(p.slot===6||p.slot===9))b=8*l;else if(isT(it,'domino')&&p.by==='pin')b=6*l;else if(isT(it,'twin'))b=3*l*(twins-1);else if(isT(it,'trophy'))b=it.gain;else if(isT(it,'bomb'))b=5*(l-1);else if(isT(it,'picket'))b=3*l*(fell.length-1);
-    if(b)notes.push(PINS[it.t].name.replace(' pin','')+' +'+b);
-    if(isT(it,'bomb')&&p.boom)notes.push('Bomb knocked '+p.boom);
-    pts+=a+b;}
-  if(cleared)m+=1;   // a strike or a spare
-  if(strike&&run.gear.bell){m+=1;notes.push('Bell +1×');}
-  for(const p of fell)if(isT(p.item,'leader')&&p.ord===1){m+=p.item.lv;notes.push('Leader +'+p.item.lv);}
-  if(fell.length===2||fell.length===3)for(const p of fell)if(isT(p.item,'buddy')){m+=p.item.lv;notes.push('Buddy +'+p.item.lv);}
-  if(fell.length)for(const p of left)if(isT(p.item,'wall')){m+=p.item.lv;notes.push('Wallflower +'+p.item.lv);}
-  if(cleared&&!strike)run.rack.forEach(it=>{if(isT(it,'sweep')){m+=it.lv;notes.push('Sweeper +'+it.lv);}});
-  if(strike)run.rack.forEach(it=>{if(isT(it,'crown')){m*=1+.5*it.lv;notes.push('Crown ×'+(1+.5*it.lv));}});
-  return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
-function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,n:runNo,diff:diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
 function tgtOf(i){if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b;}
 function startGame(){run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
@@ -3671,7 +3604,7 @@ function endWarn(){const l=endLeft();document.body.classList.toggle('end2',l===2
 // the last frame starts: a red card over the lane (what you still need) and a bell, once a game
 function lastFrameCard(){if(endLeft()!==1||g.lastWarned)return;g.lastWarned=true;const need=run.target-total();
   ruleToast('Last frame',need>0?`need ${need}`:'');toastEl.classList.add('lastf');g.toastT=2.2;try{SND.last();}catch(e){}}
-function ruleToast(head,line,opened){g.toast='rule';g.toastHold=!!opened&&typeof coachOn==='function'&&coachOn();toastEl.className='toast wrap';toastEl.innerHTML=`<strong>${head}</strong>${line?`<b>${line}</b>`:''}`;g.toastT=3.4;}
+function ruleToast(head,line,opened){g.toast='rule';g.toastHold=false;toastEl.className='toast wrap';toastEl.innerHTML=`<strong>${head}</strong>${line?`<b>${line}</b>`:''}`;g.toastT=3.4;}
 $('condBtn').addEventListener('click',()=>{const k=run.cond;if(k&&!BOSS)ruleToast(`${condImg(k)}${CONDS[k].name}`,CONDS[k].rule,true);});
 $('bossBtn').addEventListener('click',()=>{const k=lvlBoss(run.game),on=run.game%3===2;ruleToast(`${bossImg(k)}${BOSSES[k].name}`,(on?'':`Boss in game ${bossGame(run.game)+1}. `)+BOSSUI[k].rule,true);});
 function topBar(){const h=$('title');h.setAttribute('aria-label',`Game ${run.game+1} of ${TARGETS.length}`);const cl=Math.floor(run.game/3),long=TARGETS.length>12;h.classList.toggle('long',long);
@@ -3817,7 +3750,7 @@ toastEl0().addEventListener('click',()=>{if(cardUp()&&g.mode!=='over'){g.toastT=
 let CARDTAP=null;
 function cardAway(){if(g&&g.toastHold){g.toastHold=false;if(g.toast==='x'||g.toast==='rule')g.toastT=Math.min(g.toastT,.3);}}
 // the tour's card step keeps the score card up while it shows (tour pass, 5 December: the first touch to aim put the card away and the step with it)
-const cardKeep=()=>coachOn()&&(CO.shown==='card'||CO.shown==='card2')&&!$('coach').hidden,cardAway2=()=>{if(!cardKeep())cardAway();};
+const cardKeep=()=>false,cardAway2=()=>{if(!cardKeep())cardAway();};
 const onCard=e=>{const r=toastEl0().getBoundingClientRect(),t=e.target;return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&!!t&&!!t.closest&&!!t.closest('.stage');};
 document.addEventListener('pointerdown',e=>{CARDTAP=null;if(g&&g.toast==='rule'&&g.toastHold)cardAway();   // a rule card the player opened during the tour: it stays until the next touch
   if(!g||!cardUp())return;if(onCard(e))CARDTAP={x:e.clientX,y:e.clientY,t:performance.now()};else cardAway2();},true);
@@ -3912,7 +3845,6 @@ function ballBreak(o){const P=[];if(o.nPins){P.push(`<span>${o.nPins===1?'1 pin'
   if(o.cost&&o.score!=null){const n=o.score-o.cost;P.push(`<span>= <b${n<0?' class="neg"':''}>${n<0?'−'+(-n):n}</b></span>`);}   // 12 December (Dana): what the ball really got, after the red line
   return P.length>1||o.cost||P.some(x=>x.startsWith('<span class="ev">'))?`<p class="bd">${P.join('')}</p>`:'';}
 const TMULT=/^(.+?) \+(\d+) (?:more )?Mult$/,TX2=/^(.+?) ×2 Mult$/,TPTS=/^(.+?) \+(\d+)$/;
-const fmtM=m=>Number.isInteger(m)?m:+(+m).toFixed(1);
 // what a ball's notes say that the flights don't show: anything without points (Re-spot, Rake, Fare +$1, Under 3 pins), and every note made after scoring (Legacy +1, Deadwood +12)
 const tallyKeep=o=>(o.notes||[]).filter((n,i)=>(i>=(o.nScore===undefined?1e9:o.nScore)||!TPTS.test(n))&&!/: (now plain|plain again)$/.test(n));
 function tallyHtml(o){const keep=tallyKeep(o);
@@ -3943,9 +3875,7 @@ function flyNum(text,from,to,o){const el=document.createElement('span');el.class
   el.style.left=from.x+'px';el.style.top=from.y+'px';document.body.appendChild(el);const dx=to.x-from.x,dy=to.y-from.y;
   if(el.animate){const a=el.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(-50%,-50%) translate(${dx*.25}px,${dy*.25-14}px) scale(1.12)`,opacity:1,offset:.3},{transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.55)`,opacity:.9}],{duration:(o.dur||TFLY)*1000,easing:'cubic-bezier(.45,0,.6,1)',fill:'forwards'});a.onfinish=()=>el.remove();}
   else setTimeout(()=>el.remove(),(o.dur||TFLY)*1000);return el;}
-function laneScreen(x,y){const cm=CAM[T.cam],r=cv.getBoundingClientRect(),k=r.width/LW,s=cm.proj(x,y);return{x:r.left+s.X*k,y:r.top+(s.Y-(cm.id==='lane'?22:16))*k};}
 const centreOf=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};};
-const flySize=v=>Math.round(Math.min(34,12+4*Math.log2(Math.max(1,v))));
 // the score bar: the number, the fill, made and the bonus pips (board() and the tally's count)
 function goalBar(t){$('tot').textContent=t<0?'−'+(-t):t;$('fill').style.width=Math.min(100,Math.abs(t)/run.target*100)+'%';const won=t>=run.target,extra=Math.min(6,Math.floor((t/run.target-1)*10));
   $('goal').className='goal'+(won?' made':t<0?' debt':'');   /* 12 December (Theo): below zero the bar fills red, hatched, for what you owe */[...$('bonus').children].forEach((e,i)=>e.className=i<extra?'on':'');}
@@ -4097,24 +4027,6 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
   if(typeof frWin==='function')frWin();winRecap(false);egPlayWin();saveRun('win');}
 // 10 December (Josh: "the end of a game page is a bit ugly"): two new looks for the win card, ?win=ticket (the default here) and ?win=open; ?win=boxes is the old card.
 // One surface instead of seven boxes. The frames row is the game's own score sheet: balls thrown carry their mark, frames not needed show a coin when they paid.
-function winLook(p,tot,bo,n,nb,nk){const box=$('win').firstElementChild,balls=p.balls||[],F=balls.length+(p.left||0);box.classList.remove('wl-ticket','wl-open');box.classList.add('wl','wl-boxes');
-  const mk=b=>b.x?'X':b.k==null?'':b.k===0?'-':String(b.k);
-  let t=900,fr='';
-  for(let i=0;i<F;i++){if(i<balls.length)fr+=`<i class="fb used${balls[i].x?' x':''}">${mk(balls[i])}</i>`;else{const j=i-balls.length,paid=j<p.extra;fr+=`<i class="fb${paid?' paid':''}">${paid?`<span class="pop" data-at="${t+j*110}">${egCoin()}</span>`:''}</i>`;}}
-  t+=Math.max(0,p.extra)*110+150;
-  const li=[[bo?bo.name:kindName(run.game),p.base],[nz(plural(p.left||0,'frame'))+' left',p.extra],[p.jar>0?'Tip jar':'',p.jar||0],[p.toll>0?'Fare':'',p.toll]].filter(x=>x[0]&&x[1]>0);
-  let rows='';li.forEach(([l,v],i)=>{rows+=`<div class="tli rv" data-at="${t}"><span>${i===0&&bo?bossImg(lvlBoss(run.game))+' ':''}${l}</span><i></i><b class="num" data-count="${v}" data-pre="$" data-cat="${t}" data-dur="${Math.min(500,v*80)}">$${v}</b></div>`;t+=260;});
-  const cap=[['win',p.base],['frames left',p.extra],['tip jar',p.jar||0],['fare',p.toll]].filter(x=>x[1]>0).map(([l,v])=>`$${v} ${l}`).join(' · ');
-  $('winPanel').innerHTML=`<div class="tk"><div class="tsc"><b class="num tn${String(p.t).length>4?' long':''}" data-count="${p.t}" data-from="${Math.min(p.t,p.target)}" data-dur="700" data-cat="100">${p.target}</b><span class="tof"><span class="lb">Target</span><b class="num">${p.target}</b></span></div>
-    <div class="tfr" role="img" aria-label="${balls.length} of ${F} frames used">${fr}</div>${rows}
-    <div class="ttot rv" data-at="${t}"><span>Paid</span><b class="num">+$${tot}</b></div><p class="tcap rv" data-at="${t}">${nz(cap)}</p></div>`;
-  $('winPay').innerHTML='';
-  const ch=$('winCash'),tc=t+150;ch.dataset.cat=tc;ch.dataset.bump=Array.from({length:tot},(_,i)=>tc+i*40).join(',');
-  const A=$('winAhead');A.className='ahead nxs rv';A.dataset.at=t+250;
-  A.innerHTML=`<span class="lb">Next</span><span class="nxn">${kindName(n)}</span><b class="num">${tgtOf(n)}</b>`
-    +`<button type="button" class="nxb${nb?' now':''}" aria-label="${BOSSES[nk].name}: ${BOSSUI[nk].rule}">${bossImg(nk)}<span>${BOSSES[nk].name}</span><span class="lb">${nb?'This game':nz('Boss · game '+(bossGame(n)+1))}</span><p>${BOSSUI[nk].rule}</p></button>`;
-  A.querySelector('.nxb').addEventListener('click',e=>{e.stopPropagation();A.classList.toggle('open');});
-  $('winTrack').dataset.at=t+350;}
 function egPlayWin(fin){egPlay($('winCard'),fin,[$('winCash')]);}
 const winTallying=()=>!!$('winCard')._eg&&([...$('winPay').querySelectorAll('[data-at]')].some(e=>!e.classList.contains('in'))||performance.now()<($('winCard')._egEnd||0));   // 12 December, 15:41 (Kai left at $62 of $65): until every count has landed too   // the pay lines still coming in   // the cash chip sits in the head but runs on the card's timeline
 // Game recap: the game just won as a score sheet (each ball's points, strikes marked, balls not used as coins), the pieces that did the work under it
@@ -4239,7 +4151,6 @@ function clawVerdict(p,it){const R=rulesOf(it),k=p.t,lv=p.lv||1,nm=short(PINS[k]
 const prizePic=p=>bigPin(40,p.t,[]).cv.toDataURL();
 function prizeInfo(o){const pic=o.kind==='pin'?`<img class="pinpic" src="${prizePic(o)}" alt="">`:o.kind==='pow'?`<img class="bd" src="${bandSrc(o.t)}" alt="">`:`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
   return `${pic}<div><h3>${o.name}${o.kind==='pin'&&o.lv>1?' '+lvPips(o.lv):''} <small>${o.kind==='pin'?(TIERS[PINS[o.t].tier||'c']||{name:''}).name:PRIZEKIND[o.kind]}</small></h3><p>${rich(o.text)}</p>${o.kind==='ball'?replLine(o.t):''}</div>`;}
-function clawCanPlace(){return true;}
 // a tap picks the prize whose stand is nearest across the case (its tag, the prize or the air above it all count)
 function clawTap(e){if(!CL||CL.mode!=='idle'||run.claw.took)return;const r=$('clawCase').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CW,y=(e.clientY-r.top)/r.height*CH2;
   if(y<CTOP||y>FYF+4)return;let best=null,bd=30;CL.items.forEach((it,i)=>{if(it.out)return;const d=Math.abs(x-zx(it.x,it.z));if(d<bd){bd=d;best=i;}});
@@ -4281,7 +4192,6 @@ function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it)
 // Undo the prize's drop: the pin it went on comes back as it was, and the prize stands on its pedestal again
 function clawUndo(){const C=run.claw,u=C&&C.undo;if(!u||!C.placed)return;window.PPLOG&&PPLOG('undo','prize','');run.rack[u.i]=u.item;run.seen.length=Math.min(run.seen.length,u.seen);run.seen.push('undid the prize counter drop');
   C.undo=null;C.placed=false;C.placedAt=null;C.sel=null;try{SND.undo();}catch(e){}tipsChanged(u.i);saveRun('claw');clawMap();clawUI();strip();}
-function clawSell(){const C=run.claw,v=sellVal(C.took.t);run.cash+=v;famSold();C.placed=true;run.seen.push('sold '+prizeOf('pow',C.took.t).name+' from the prize counter for $'+v);saveRun('claw');topBar();}
 function clawDone(){const C=run.claw;C.done=true;$('claw').hidden=true;{const k=$('clawPlace');if(k)k.hidden=true;}CL=null;prizeOn();composeOffers();showShop();tipsShop();}
 function clawStep(dt){if(!CL)return;CL.t+=dt;const C=run.claw,k=CL.claw,G=900;k.vx=0;k.vz=0;
   const fall=it=>{if(it.rest)return;it.vy+=G*dt;it.y-=it.vy*dt;if(!it.out&&it.y<=CPH){it.y=CPH;if(it.vy>90)it.vy=-it.vy*.32;else{it.vy=0;it.rest=true;}}};
@@ -5125,14 +5035,11 @@ const REACHTXT=[[/(within two columns of it)/g,'c2'],[/(in its column and the co
 const reachy=s=>{let o=String(s);const maps=[];for(const [re,R] of REACHTXT)o=o.split(/(<span class="rch">.*?<\/span>)/).map(part=>part.startsWith('<span class="rch">')?part:part.replace(re,m=>{const v=typeof R==='string'?reachSvg(0,+R[1],1.5):reachSvg(R,null,1.5);if(!maps.includes(v))maps.push(v);return `<span class="rch">${m}</span>`;})).join('');return o+(maps.length?`<span class="rmap">${maps.join('')}</span>`:'');};
 const reachOf=s=>{s=String(s);for(const [re,R] of REACHTXT){re.lastIndex=0;if(re.test(s)){re.lastIndex=0;return typeof R==='string'?{cols:+R[1]}:{R};}}return null;};
 const rich=s=>reachy(s).replace(/(\+\d+ (?:more )?Mult|×2 Mult|Growth \+?\d+(?: \(\d+ → \d+\))?|Grows ×\d+ a frame|grows? (?:one step|two steps|three steps|\d+ steps) faster|\+\$\d+)/g,m=>'<b>'+m.replace(/^Growth (\d+)$/,'Grows\u00a0×$1 a frame').replace(/^Growth /,'Growth\u00a0')+'</b>');   // 12 December (Priya): a bare "Growth 4" reads as "Grows ×4 a frame"   // (9 December: “Growth 2” keeps its number on the line; the Plain pin's card broke it at 360 px)   // the numbers a rule turns on: a Mult add, a Growth, money
-function randLayout(not){const ids=Object.keys(LAYOUTS).filter(k=>k!==run.layout&&!(not||[]).includes(k));return ids[Math.floor(rng()*ids.length)];}
 const pickOut=a=>a.splice(Math.floor(rng()*a.length),1)[0];
 // Pin families lab (?pins=new): its run carries run.fam; only then are the new pins sold, and each pin offer draws a tier first (common 60%, uncommon 30%, rare 10%)
 const famRun=()=>typeof run!=='undefined'&&run&&!!run.fam;
 const pinSold=k=>k!=='plain'&&!PINS[k].gone&&(!PINS[k].fam||famRun())&&true;
 const TIERS={c:{name:'Common',p:.6},u:{name:'Uncommon',p:.3},r:{name:'Rare',p:.1}};
-function tierPick(pool){if(!famRun()||!pool.length)return pickOut(pool);let r=rng(),t='c';for(const k of ['r','u','c']){if(r<TIERS[k].p){t=k;break;}r-=TIERS[k].p;}
-  const a=pool.filter(k=>(PINS[k].tier||'c')===t);if(!a.length)return pickOut(pool);const k=a[Math.floor(rng()*a.length)];pool.splice(pool.indexOf(k),1);return k;}
 // pins: three at random; the only thing Reroll changes
 // Grown pins (pins.md §5, economy.md §5): five pins on the counter, each drawn by its own weight (common 3, uncommon 1, rare ½), no repeats;
 // all five random (Josh, 11 December); ?owned=on keeps one a type already on your rack
@@ -5234,29 +5141,13 @@ function floorRing(q,bx,by,sp,col,dash,phase){const rx=sp.baseHW*2.6+3,ry=Math.m
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.round(bx+Math.cos(a)*rx-.5),y=Math.round(by+1+Math.sin(a)*ry-.5),kk=x+','+y;if(seen[kk])continue;seen[kk]=1;
     if(dash&&((Math.floor(i/(n/24))+phase)&1))continue;q.fillRect(x,y,1,1);}}
 // a pin for sale on its card: floor, shadow, the pin as tall as the card allows below the price tag
-function drawCard(cv,key){cv.style.width='';cv.style.height='';const r=cv.getBoundingClientRect(),[W,H]=fitArt(cv,r.width,r.height),q=cv.getContext('2d');
-  drawFloor(q,W,H,-H*1.6,7,FLOORS.rec);
-  const sp=bigPin(Math.max(12,Math.min(H-8,Math.floor((W-6)/.37))),key),bx=W/2,by=H-3;
-  floorShadow(q,bx,by,sp,FLOORS.rec);q.drawImage(sp.cv,Math.round(bx-sp.w/2),Math.round(by-sp.base));}
 // a power for sale (and a picked power in the info): a close-up of a pin's head and neck wearing that power's band, on dark felt
-function drawBandCard(cv,k){cv.style.width='';cv.style.height='';const r=cv.getBoundingClientRect(),[W,H]=fitArt(cv,r.width,r.height),q=cv.getContext('2d');q.clearRect(0,0,W,H);drawPowerArt(q,W,H,k);}
 // the power on its own, in the chosen look: a collar on a token, or a band swatch on cloth
 function drawPowerArt(q,W,H,k){
   {const cx=Math.round(W/2),cy=Math.round(H/2),T=Math.min(Math.floor(H/2)-1,Math.floor(W/2)-2);   // a round token, the collar lying on it
     disc(q,cx,cy+1,T,'#120a06');disc(q,cx,cy,T,'#5a3420');disc(q,cx,cy,T-1,'#2a160e');disc(q,cx-1,cy-1,Math.max(1,T-3),'#33190f');
     drawCollar(q,k,cx,cy,Math.max(4,Math.round(T*.8)),Math.max(3,Math.round(T*.42)),.4);}}   // the tag's eyelet
 // one pin up close on the floor: its three slots as bands (empty ones as grooves); key and pw as for bigPin
-function drawCloseup(cv,key,pw,slotsOn){cv.style.width='';cv.style.height='';const r=cv.getBoundingClientRect(),[W,H]=fitArt(cv,r.width,r.height),q=cv.getContext('2d'),wd=floorPal();
-  drawFloor(q,W,H,-H*1.6,7,wd);const sp=bigPin(Math.max(12,Math.min(H-8,Math.floor((W-4)/.37))),key,pw,{slots:slotsOn}),bx=Math.round(W/2),by=H-4;
-  floorShadow(q,bx,by,sp,wd);q.drawImage(sp.cv,Math.round(bx-sp.w/2),Math.round(by-sp.base));
-  return SLOTZ.map(z=>(by-sp.base+2+(z[0]+z[1])/2*(sp.base-2))*ART);}   // where each slot's band sits, in CSS px from the canvas top
-function paintInfoArt(root){root.querySelectorAll('canvas.bandcard').forEach(c=>drawBandCard(c,c.dataset.k));
-  root.querySelectorAll('canvas.closeup').forEach(c=>{const it=c.dataset.i!==undefined?run.rack[+c.dataset.i]:null,ys=drawCloseup(c,it?kindOf(it):c.dataset.t,it?pwOf(it):[],!!it);
-    const lab=c.parentNode.querySelector('.cslots');if(!lab)return;const box=c.parentNode,h3=box.querySelector('h3'),x0=c.offsetLeft+c.offsetWidth+9,y0=h3.offsetTop+h3.offsetHeight+6,
-      step=Math.min(36,Math.max(28,(box.clientHeight-y0-4)/3)),bx=c.offsetLeft+c.offsetWidth/2+Math.round(c.offsetWidth*.12);let svg='';
-    [...lab.children].forEach((e,j)=>{const y=Math.round(y0+j*step);e.style.left=x0+'px';e.style.top=y+'px';const by=Math.round(c.offsetTop+ys[j]);
-      svg+=`<polyline points="${bx},${by} ${x0-8},${by} ${x0-3},${y+7}" fill="none" stroke="${e.classList.contains('free')?'#8a6a48':'#f3e2b8'}" stroke-width="2" shape-rendering="crispEdges"/>`;});   // a leader from each band to its name
-    box.querySelectorAll('svg.lead').forEach(x=>x.remove());box.insertAdjacentHTML('beforeend',`<svg class="lead" width="${box.clientWidth}" height="${box.clientHeight}" aria-hidden="true">${svg}</svg>`);});}
 // ---------- the boss intro picture: the deck from above, 96x64 art pixels scaled whole, one short loop of what the boss does ----------
 // T: loop length (s); still: the moment shown when motion is reduced
 // each loop is one cause and its effect, about 3 s; still: the moment shown when motion is reduced. The art fills the picture box at a whole-pixel scale
@@ -5429,7 +5320,6 @@ function lvDiff(t,a,b){const A=pinText(t,a).split(/(\d+)/),B=pinText(t,b).split(
 // a pin's rule at its level (Level up lab): level 1 is PINS[t].text
 const REACH=l=>l>2?'in a wide ring around it':'near it';   /* Josh, 17 December (plain lines): "next to it · near it · in a wide ring around it" */
 const LVTXT=Object.fromEntries(Object.keys(PINS).filter(k=>k!=='plain').map(k=>[k,l=>PINS[k].text(l)]));   // each pin's text takes its level
-const gutFrac=()=>TUNE.gutterX===.5?'half':TUNE.gutterX===1?'all':Math.round(TUNE.gutterX*100)+'% of';
 const pinText=(t,lv)=>lv>1&&LVTXT[t]?LVTXT[t](Math.min(3,lv)):PINS[t].text(1);
 // a scaling pin's count so far this run
 const famCount=it=>it&&isT(it,'rookie')&&it.rk>1?`<br>Comes back worth ${it.rk} this game.`:!it||!it.xp?'':isT(it,'veteran')?`<br>Comes back worth ${Math.min(lvCap(it),1+it.xp)}.`:isT(it,'trophy')?`<br>Now +${Math.min(4+LVL(it),Math.floor(it.xp/4))} Mult (${it.xp} strike${it.xp>1?'s':''}).`:isT(it,'fading')?`<br>${TUNE.fadeUses-it.xp} fall${TUNE.fadeUses-it.xp>1?'s':''} left.`:isT(it,'grudge')?`<br>Now +${Math.min(lvCap(it),it.xp)}.`:isT(it,'furnace')?`<br>Starts at ${Math.min(lvCap(it),1+2*it.xp)}.`:'';   // a Shield, Bomb or Fare pin carrying its own power: the power's line says all of it, so the type's line is left out
@@ -5442,19 +5332,13 @@ function condInfo(k){return `${condImg(k,'big')}<div><h3>${CONDS[k].name}<small>
 function bossRow(gi){const nl=Math.floor(gi/3);return `<span class="bosses" role="group" aria-label="This run's bosses">${run.bosses.map((k,L)=>(run.bosses.length>4&&(L<Math.min(nl,run.bosses.length-4)||L>=Math.min(nl,run.bosses.length-4)+4))?'':`<button type="button" data-l="${L}" class="${L<nl?'beat':L===nl?'next':''}${bsel===L+1?' sel':''}" aria-label="Level ${L+1} boss: ${BOSSES[k].name}${L<nl?', beaten':L===nl?', next':''}">${bossImg(k)}</button>`).join('')}</span>`;}
 function bossInfo(k,gi){return `${bossImg(k,'big')}<div><h3>${BOSSES[k].name}<small>Boss · game ${gi+1}</small></h3><p>${bossRule(k)}</p></div>`;}
 // three slots as three bands: filled in the power's colours and pattern, empty as outlines
-const slots=it=>`<span class="slots">${[0,1,2].map(j=>{const k=pwOf(it)[j];return k?pwImg(k):'<i class="e"></i>';}).join('')}</span>`;
 // a built pin's powers, each with what it adds up to on this pin
 const TIMES=n=>n===2?'twice':n+' times';   // copies of a power on one pin, in the words of its card (“Twice on a pin”): “Spark ×2” read as double power (playtest, 5 December)
 // on a pin's card, each power's first line only (tour pass, 5 December: three powers made three paragraphs); its band, tapped, has the rest. The trailing
 // sentences cut are the ones about when it resets or a cap across pins. A Shield, Bomb or Fare pin carrying its own power keeps the whole line (it is the pin's only line)
-const pwLine1=t=>t.split(/(?<=\.) (?=(?:Each time it comes back|Works again each time|Each game|Refills|Still grows|All \w+ together))/)[0];
-const pwText2=it=>[...new Set(pwOf(it))].map(k=>{const t=POWERS[k].text(pwTotal(it,k),((PT[it.t]||{}).gx||2)+(LVGROW[it.t]?LVL(it)-1:0),(PT[it.t]||{}).step===0||pwTotal(it,'slow')>=3?999:(PT[it.t]||{}).cap||32);   // 12 December (Theo): a pin that never advances keeps the limit of 32, so its Quick growth line doesn't promise 64
-  return `<span class="pl pl-${k}"><b>${POWERS[k].name}${pwCount(it,k)>1?', '+TIMES(pwCount(it,k)):''}${pwSame(it,k)?' + the pin':''}:</b> ${pwSame(it,k)?t:pwLine1(t)}</span>`;}).join('<br>');   // the line says what the pin does in all: its powers and, where the type adds to them, the type
 // an offer's rule, read from the rules now (an offer saved in an older shop keeps its card, not its old wording)
 // Pin families lab: a pin's tier, as a gem (and its name in a readout), only in a ?pins=new run
-const tierGem=t=>famRun()&&PINS[t]&&PINS[t].tier&&PINS[t].tier!=='c'?`<i class="tier t-${PINS[t].tier}" aria-hidden="true"></i>`+(PINS[t].tier==='r'?'<i class="shine" aria-hidden="true"></i><i class="twk" aria-hidden="true"></i>':''):'';
 const tierTag=t=>famRun()&&PINS[t]&&PINS[t].tier?`<small class="tierw t-${PINS[t].tier}">${TIERS[PINS[t].tier].name}</small>`:'';
-const mirrorLine=it=>'';   // the Value mirror (4 December) copies no powers, so there is nothing to list
 const offerText=o=>o.kind==='pow'&&POWERS[o.t]?POWERS[o.t].text(1):o.kind==='pin'&&PINS[o.t]?PINS[o.t].text(1):o.kind==='ball'&&BALLOFFERS[o.t]?BALLOFFERS[o.t].text+(run&&run.hook?'':' Swap it with the house ball on the lane.'):o.kind==='gear'&&GEAR[o.t]?GEAR[o.t].text:o.text;
 const ballTag=b=>!run.hook?'Ball':run.ball===b?'Ball · in hand':'Ball · on the hook';
 function ballInfo(b,tag){const o=ballOf(b);return `<img class="gear" src="${bicon(b)}" alt=""><div><h3>${o.name}<small>${tag||ballTag(b)}</small></h3><p>${rich(o.text)}</p></div>`;}
@@ -5465,12 +5349,6 @@ function hookBall(t){const old=run.hook&&run.hook!==t?run.hook:null;if(old){cons
 const replLine=t=>run.hook&&run.hook!==t?`<p class="now repl">Replaces <img class="gl" src="${bicon(run.hook)}" alt="">${ballOf(run.hook).name} <b>+$${ballBack(run.hook)}</b></p>`:'';
 function buy(o){if(o.kind==='gear')shopBuyGear(o);else if(o.kind==='ball')shopBuyBall(o);pick=null;showShop();}
 // a small picture of a layout: where your pins will stand (filled), over the standard spots (hollow); drawn from layoutSpots
-function rackDiagram(id){const n=run.rack.length,W=96,H=30,X=x=>Math.round((x-60)/240*W),Y=y=>Math.round((y-36)/(272-36)*H),d=4;
-  const at=layoutSpots(id,n),base=layoutSpots('standard',n);
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><rect width="${W}" height="${H}" fill="var(--deck)"/>`
-    +[24,48,72].map(x=>`<rect x="${x}" width="1" height="${H}" fill="var(--deck-line)"/>`).join('')
-    +(id==='standard'?'':base.map(p=>`<rect x="${X(p.x)-d/2+.5}" y="${Y(p.y)-d/2+.5}" width="${d-1}" height="${d-1}" fill="none" stroke="var(--deck-dim)" stroke-width="1"/>`).join(''))
-    +at.map((p,i)=>`<rect x="${X(p.x)-d/2-1}" y="${Y(p.y)-d/2-1}" width="${d+2}" height="${d+2}" fill="var(--paper-ink)"/><rect x="${X(p.x)-d/2}" y="${Y(p.y)-d/2}" width="${d}" height="${d}" fill="${i===0?'var(--tag)':'var(--paper)'}"/>`).join('')+'</svg>';}
 // ---------- the shop: the Pro shop counter (8 December; built from labs/shop-final/, docs/design/shop-final/PORT.md) ----------
 // Josh settled it on the lab ("This will do, let's build it in"). One closure: it lays the counter out in the sheet's own box, draws it from the
 // run (the offers, your rack, ball and gear, the level's look), and runs Pinsetter's drag: 1:1 follow, a small lift (a drop lands on the pin under the finger), the piece at 70% while held,
@@ -6132,10 +6010,8 @@ const RACKPAIR=true,RACKPAIRC=0;   // free (Josh, 11 December 08:42: "it's just 
 function rackMerge(a,b){const A=run.rack[a],B=run.rack[b];if(!A||!B||a===b)return null;const ra=rulesOf(A);if(ra.length!==1)return null;const k=ra[0].k,rb=rulesOf(B);
   if(hasR(B,k))return lvOf(B,k)<3?{verb:'Level up',k,to:Math.min(3,lvOf(B,k)+ra[0].lv)}:null;
   if(rb.length!==1||XPK.includes(k)&&XPK.includes(rb[0].k))return null;return{verb:'Pair',k,lv:ra[0].lv};}
-function rackPairOk(a,b){return !!rackMerge(a,b);}   // a rack pin the picked (or dragged) shop pin would level up
 // round 5 (Josh: "This says 'copy of your Target'… but it is not a copy"): the shop pin levels yours up; the line names the levels
 const lvLine=t=>`${TAPM()?'Tap':'Drop it on'} your ${short(PINS[t].name)} to level it up${TAPM()?', or another pin to make it a new pin':', or use it as a new pin'}.`;   // tour lines, 9 December (Josh's pick; was “Place it, or level up your Runner (L1 → L2).”)   // 6 December (Josh): "Levels up your Target" read as if it had to; it can also go on another spot
-const copyFor=i=>{const it=run.rack[i];return it?run.offers.find(o=>o.kind==='pin'&&!o.bought&&hasR(it,o.t)&&lvOf(it,o.t)<3)||null:null;};   // the shop's copy of this pin, if it has one: Level up on the pin's card   // Level up lab: this pin would level one on the rack   // the spot a bought pin would replace, waiting on Replace
 // ---------- the shop's rules as plain verbs (the Pro shop counter, 8 December; docs/design/shop-final/PORT.md step 2) ----------
 // Each does one thing: it checks it can, takes the one-step Undo snapshot, changes the run and keeps the stats, the Results log's line (run.seen),
 // the Furnace's count and the save. None draws or asks anything. Each returns null when done, or why not: 'cash' (too little), 'full' (three powers),
@@ -6305,7 +6181,6 @@ function txt(k,s,x,y,col,m){m=m||1;k.fillStyle=col;for(const ch of s){const f=FO
 function sprite(rows,pal){const w=Math.max(...rows.map(r=>r.length)),k=mk(w,rows.length),q=k.getContext('2d');rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const col=pal[r[x]];if(col){q.fillStyle=col;q.fillRect(x,y,1,1);}}});return k;}
 function turned(s,flip){const k=mk(s.height,s.width),q=k.getContext('2d');if(flip){q.translate(0,s.width);q.rotate(-Math.PI/2);}else{q.translate(s.height,0);q.rotate(Math.PI/2);}q.drawImage(s,0,0);return k;}
 const PIN=['...ooo...','..owwlo..','..owwlo..','..owwlo..','...owo...','...owo...','..owwlo..','.owwwlmo.','.owwwlmo.','owwwwlmdo','oRRRRRrro','oRRRRRrro','owwwwlmdo','owwwwlmdo','.owwwlmo.','.owwwlmo.','..owlmo..','...ooo...'];
-const BOWLER=['.....oooooo.....','....ohhhhhho....','...ohhhhhhhho...','...ohhHhhhhho...','...ohhhhhhhho...','...oshhhhhhso...','....osssssso....','.....osssso.....','...ooAAAAAAoo...','..oAAAABBAAAAo..','.oAAAAABBAAAAAo.','.oAAAAABBAAAAAo.','.oAoAAABBAAAoAo.','.oAoAAABBAAAoAo.','.oaoAAABBAAAoao.','.osoAAABBAAAoso.','.osoaaaBBaaaoso.','..oopppppppoo...','...oppppppppo...','...opppoopppo...','...opppoopppo...','...opppoopppo...','...oqqqooqqqo...','...oqqqooqqqo...','..okkkkookkkko..','..oooooooooooo..'];
 // ---------- ball styles (18 December; Josh: "some unlocks like different ball styles (visual only but could be fun). This would replace the unlocks we had previously") ----------
 // The looks he picked in labs/ball-styles/ (round 2, 12:49), drawn by that lab's own ball code, copied here as it is (tools/ball-styles/template.html):
 // the game's BALLART with a metal, satin and brass material and the new looks. Only the twenty kept looks are here (No: Five-pin rubber, Chrome,
@@ -6576,7 +6451,6 @@ arrival:{wood:['#1c1530','#2c2348','#403664','#5a4e80','#7c70a4'],gutter:['#0604
     hallShaft(k,90,0,3,9,68,['#3a3264','#8a84c0'],.5);px(k,86,0,9,1,'#d8d4f4');px(k,88,1,5,1,'#8a84c0');},
   strip(k){px(k,0,0,180,5,'#0c0818');px(k,0,5,180,1,'#3a3264');px(k,86,0,9,5,'#3a3264');px(k,88,0,5,5,'#8a84c0');}}
 };
-const GOLD={o:'#5a2f1a',w:'#fff2b0',l:'#ffd866',m:'#e8a020',d:'#b06c10'};
 THEME.rec.bandC=['#2c6fb0','#1c4a7a'];
 THEME.night.bandC=['#f2f6ff','#9aa8de'];
 THEME.computer.bandC=['#3fd67a','#1f8a4a'];
@@ -6746,7 +6620,6 @@ function ptex(mat,c,x,y,p){const M=PMAT[mat],R=M.r,h=phash(x,y);
 // a lane sprite (the 9x18 PIN rows) in a type's material: the band rows are body, the outline the floor's
 let PAIRLOOK='split';
 const MATK=k=>POWN[k]||(k==='glass'?'glassm':null);
-const half2=tc=>PAIRLOOK==='band'?tc>=.53&&tc<.74:tc>=.5;   // tc: 0 the pin's top, 1 its base
 const PAIRSEAM='#2a160e';
 function matSprite(t,rows,o){rows=rows.slice();rows[10]=rows[11]='owwwwlmdo';const k=mk(9,rows.length),q=k.getContext('2d'),ks=t.split('+'),mat=ks[1]?MATK(ks[0]):POWN[t],mat2=ks[1]?MATK(ks[1]):null;
   rows.forEach((r,y)=>{let x0=9,x1=-1;for(let x=0;x<r.length;x++)if('wlmd'.includes(r[x])){x0=Math.min(x0,x);x1=Math.max(x1,x);}
@@ -7960,7 +7833,6 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0)*SLOWMO;lastT=ts;
   if((g.toast==='x'||g.toast==='rule')&&g.toastHold){if(sheetUp()||g.mode==='aim'&&g.ready||g.mode==='roll')cardAway();else if(g.toastT<1)g.toastT=1;}   // the score card waits for the next touch (cardAway); READY or a sheet puts it away
   for(const q of g.pops)q.t+=dt;g.pops=g.pops.filter(q=>q.t<popLife(q.v));
   if(g.fx&&g.fx.length){for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.t<f.dur);}
-  if(g.toast==='x'&&coachOn()&&(CO.shown==='card'||CO.shown==='card2')&&g.toastT<1)g.toastT=1;   // the walkthrough's card step holds the card up until it is tapped
   tallyTick(dt);
   toastEl.style.opacity=g.toast&&g.toastT>0&&!(g.tally&&g.tally.wait&&!g.tally.shown)?Math.min(1,g.toastT*2):0;toastEl.classList.toggle('tap',cardUp());{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
   if(fx){fx.t+=dt;if(!fx.flip&&fx.t>=.9){fx.flip=true;setChrome(fx.to);}
@@ -8213,7 +8085,6 @@ function isOpen(kind,k){return progAll()||!!(STARTER[kind]&&STARTER[kind].includ
 // the pips a store has earned, by source
 function pipSrc(P){const n=o=>Object.keys(o||{}).length,t=P.tot||{};return{met:n(P.met),beat:n(P.beat),lv:n(P.lv),win:P.wins?3:0,
   pts:psteps(t.pts||0,PSTEP.pts),pins:psteps(t.pins||0,PSTEP.pins),strikes:psteps(t.strikes||0,PSTEP.strikes),cash:psteps(t.cash||0,PSTEP.cash)};}
-const pipsOf=P=>Object.values(pipSrc(P)).reduce((a,b)=>a+b,0);
 // a milestone, kept the moment it happens (the boss wall lights mid-run); a run's own totals wait for its end
 function progMark(kind,k){if(run&&(run.kit||run.lvl||run.staged)||PROG[kind][k])return;PROG[kind][k]=1;progSave();}   // 18 December: the game's runs (Pin families runs) count too; the ball styles' milestones read them
 function runTot(){return run.tot||(run.tot={pts:0,pins:0,strikes:0,cash:0,best:0,balls:0});}
@@ -8237,14 +8108,9 @@ function tipsShopVisit(){if(TIPS.off)return;TIPS.shops++;tipsSave();}
 function allBtn(){const b=$('rackAll');b.parentNode.classList.toggle('two',!TIPS.off);b.setAttribute('aria-label','Lab pieces: switch them on or off');}
 // Lab pieces: the ten this lab adds, each on or off for the shop from the next roll on
 // one line each for the Lab pieces list (the full rule shows in the shop and on the pin); the list has room for one line a piece at 360x600
-const LABLINE={'pin:peg':'Each pin bouncing off it adds +1 Mult.','pin:king':'Knocked down alone, it scores the standing pins too.','pow:tap':'Standing while 5 or more fall adds +1 Mult.','ball:reactive':'Pins it hits fly out wide.','ball:drop':'Hit pins drop in place. Stops after four.','gear:livewood':'Pins knock each other down more.','gear:deadwood':'Pins barely knock each other down.','gear:wedges':'Three holds a game. A held pin won’t advance.','gear:frontline':'The whole red-line row down without a strike adds +1 Mult.','gear:split':'Two pins down with a gap between adds +1 Mult.'};
 function labSheet(){const ex={t:'runner',lv:1,t2:'fuse',lv2:1},row=(v,nm,tx)=>{const was=PAIRLOOK;pairLookSet(v);const sp=bigPin(26,'huddle+bomb',[]),pic=`<img src="${sp.cv.toDataURL()}" alt="">`;pairLookSet(was);return `<button type="button" role="switch" aria-checked="${PAIRLOOK===v}" data-look="${v}" class="${PAIRLOOK===v?'on':''}"><span class="pic">${pic}</span><span class="tx"><b>${nm}</b><small>${tx}</small></span><i></i></button>`;};
   $('labList').innerHTML=row('split','Split body','Head and neck one rule, belly the other.')+row('band','Body and band','The first rule, a wide band of the second.');
   $('labList').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pairLookSet(b.dataset.look);labSheet();if(!$('rackSheet').hidden)showRack();COUNTER.render();}));
-  $('labSheet').hidden=false;}
-function labSheetOld(){const rows=[`<button type="button" role="switch" aria-checked="${progAll()}" data-all="1" class="${progAll()?'on':''}"${PROGOFF?' disabled':''}><span class="pic"></span><span class="tx"><b>All pieces</b><small>The whole shop from the first game.</small></span><i></i></button>`];for(const [kind,ks] of Object.entries(LAB))for(const k of ks){const on=!LABOFF.has(kind+':'+k),nm=kind==='pin'?PINS[k].name:kind==='pow'?POWERS[k].name:kind==='ball'?BALLOFFERS[k].name:GEAR[k].name,tx=kind==='pin'?PINS[k].text(1):kind==='pow'?POWERS[k].text(1):kind==='ball'?BALLOFFERS[k].text:GEAR[k].text;
-    rows.push(`<button type="button" role="switch" aria-checked="${on}" data-k="${kind}:${k}" class="${on?'on':''}"><span class="pic">${pieceImg([kind,k])}</span><span class="tx"><b>${nm}</b><small>${LABLINE[kind+':'+k]||tx}</small></span><i></i></button>`);}
-  $('labList').innerHTML=rows.join('');$('labList').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.all){if(!PROGOFF){PROG.all=!PROG.all;progSave();}labSheet();return;}const k=b.dataset.k;if(LABOFF.has(k))LABOFF.delete(k);else LABOFF.add(k);try{LSX.setItem('advten-lab-off',JSON.stringify([...LABOFF]));}catch(e){}labSheet();}));
   $('labSheet').hidden=false;}
 $('labDone').addEventListener('click',()=>{$('labSheet').hidden=true;});
 $('rackAll').addEventListener('click',labSheet);
@@ -8296,16 +8162,11 @@ $('rackNew').addEventListener('click',e=>{if(!newAsk){newAsk=true;e.currentTarge
 // the shop by buying a power and fitting it. Research behind it: docs/research/tutorial/. Saved in advten-tut-coach, so a reload resumes at the step
 // it was on. Skip ends it; the Tutorial button starts it over. The first-time tips still play their lane pictures; their caption line gives way to the coach's.
 const COACH_KEY=TUT?'advten-tut-coach':'advten-coach',COACHQ=TQ.get('coach');let CO=null,HPOS={};
-function coachOn(){return!!CO&&!CO.over;}
 function coachSave(){try{LSX.setItem(COACH_KEY,JSON.stringify({i:CO.i,over:CO.over,log:CO.log,fresh:CO.fresh||0}));}catch(e){}}
 // It also runs, once, for a first-time player who opens the game (no progress, no saved run, no tip ever seen): their real first run is the coached one,
 // on the same fixed run, and it counts toward progress. ?coach=on forces that (tests); ?tips=on, a build attempt or a driven browser never get it unasked.
 // Grown pins (11 December): no walkthrough here, with or without ?tutorial=1 or ?coach=on. Its steps teach the Mult game's first run; the first-time
 // tips (TIPW) teach this lab's, one line at a time and never in the way of a throw (docs/design/grown/tutorial.md). Its lines below are rewritten without Mult or powers.
-const COACHGROWN=true;
-function coachLoad(){if(COACHGROWN||COACHQ==='off'||TIPS.off||KIT||PINSQ)return;let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(COACH_KEY)||'null');}catch(e){}
-  if(!TUT&&!d){let fresh=COACHQ==='on';try{fresh=fresh||TQ.get('tips')===null&&!LSX.getItem('advten-progress')&&!LSX.getItem(SAVE)&&!Object.keys(TIPS.seen).length;}catch(e){}if(!fresh)return;}
-  CO={i:d&&d.i||0,over:!!(d&&d.over),log:d&&d.log||[],fresh:d&&d.fresh||0,shown:null,fl:null,t0:0,away:0};document.body.classList.toggle('coaching',!CO.over);coachSave();}
 // where a thing is on screen: an element (by id or node), or a spot on the lane canvas (canvas pixels, with a radius) or the whole lane
 const elR=e=>{e=typeof e==='string'?$(e):e;if(!e||e.hidden||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return r.width||r.height?{l:r.left,t:r.top,w:r.width,h:r.height}:null;};
 function laneR(X,Y,rx,ry){const r=cv.getBoundingClientRect(),k=r.width/LW;ry=ry??rx;return{l:r.left+(X-rx)*k,t:r.top+(Y-ry)*k,w:2*rx*k,h:2*ry*k};}
@@ -8314,9 +8175,6 @@ const ballNo=()=>g?g.frame+1:0,   // (on ball 1 a step waits out the game-start 
   first=()=>run.game===0,SEEN={},since=id=>SEEN[id]?(performance.now()-SEEN[id])/1000:0;   // since: how long a sheet has been up
 function coachSheets(){for(const id of ['win','shop','claw','intro']){if($(id).hidden)SEEN[id]=0;else if(!SEEN[id])SEEN[id]=performance.now();}}
 function coachStanding(){return g.pins.filter(p=>!p.down&&!p.broke);}
-function pinsR(){const ps=coachStanding();if(!ps.length)return laneAll();const cm=CAM[T.cam];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of ps){const s=cm.proj(p.x,p.y);x0=Math.min(x0,s.X);x1=Math.max(x1,s.X);y0=Math.min(y0,s.Y);y1=Math.max(y1,s.Y);}
-  return laneR((x0+x1)/2,(y0+y1)/2-6,(x1-x0)/2+12,(y1-y0)/2+16);}
-function lineR(){const cm=CAM[T.cam],a=cm.proj(60,LINEY()),b=cm.proj(300,LINEY());return laneR((a.X+b.X)/2,(a.Y+b.Y)/2,Math.abs(b.X-a.X)/2+6,9);}
 // The steps. at: when it may show; el: what to light (null dims everything); say: the line; done: what moves it on ('next' = the Next button);
 // hand: a ghost touch [from, to] in screen px (one point taps); pass: taps reach the game (default for steps that wait on an action); skip: drop the step.
 // The Mult build (5 December; docs/design/tutorial/mult-update.md). Lines that change with what happened are in COACHV, so coach-test can check every one's length.
@@ -8358,137 +8216,24 @@ const firstX=()=>g.frames.findIndex(f=>f.marks[0]==='X'),boxR=i=>{const c=$('boa
 const growPlain=()=>!(BOSS&&BOSS.cold)&&!(cond()==='warm'&&ballNo()<=3)&&!(run.gear&&run.gear.hothouse);   // no game rule or gear bends Growth on the coming advance (Cold lane, Warm start's balls, Hothouse), so a pin's own Growth is the one it grows by
 // what ball 1's box adds up to (its card, tapped; was game 2's first-ball step): +1 Mult, +2 Mult for ball 1, and Lane bell's or Strike night's +1 if they are on (Harvest bell: no +1)
 function freshLine(){return COACHV.fresh;}   // Grown pins: no Mult parts to add up
-const goalLine=()=>{const n=freshBox()?freshN():0,l=COACHV.goal.replace('T',run.target).replace('B',ballsLeftMax()).replace('N',n);return l.split('\n')[0];};   // no X×4 box (a Harvest bell game): the first line only
 const unionR=(a,b)=>a&&b?{l:Math.min(a.l,b.l),t:Math.min(a.t,b.t),w:Math.max(a.l+a.w,b.l+b.w)-Math.min(a.l,b.l),h:Math.max(a.t+a.h,b.t+b.h)-Math.min(a.t,b.t)}:a||b;
 const pinSpot=p=>{const s=CAM[T.cam].proj(p.x,p.y);return laneR(s.X,s.Y-10,9,15);};   // a pin and the number over it
 const redPins=()=>coachStanding().filter(p=>(p.k===LK()||p.stand)&&p.v>1).sort((a,b)=>b.v-a.v),redPin=()=>redPins()[0];   // red numbers: pins that cross next ball (drawn red when they show a number), most valuable first
-const bigPins=()=>coachStanding().filter(p=>p.v>=4).sort((a,b)=>b.v-a.v).slice(0,3);   // the tour's harvest step: the biggest standing pins (4 or more), up to three
-function paceNeed(){const left=ballsLeftMax()-g.frame,need=run.target-total();if(left<2||left>ballsLeftMax()-4||need<=0)return 0;const per=Math.ceil(need/left);return per>Math.ceil(run.target/ballsLeftMax())?per:0;}   // behind the even pace (frames 5 to 9): what each frame left must make
-const plN=(nm,kind)=>kind==='pow'?(/ed$/.test(nm)?nm:nm+'s'):/ pin$/.test(nm)?nm+'s':nm+' pins';
 // the card step's line: the strike's +1 Mult rides on the card if no strike was taught yet
-function cardLine(){const f=g&&lastF(),nt=f&&f.nt&&f.nt.length,taught=!!CO&&CO.log.includes('strike');
-  if(!taught&&f&&f.marks.includes('X')&&f.m===2)return COACHV.cardSX;return nt?COACHV.cardN:COACHV.cardS;}
-function strikeLine(){const i=firstX(),m=i>=0?g.frames[i].m:2;return i===0&&m===ADV.STRIKEX+TUNE.freshX?COACHV.strike1:m===2?COACHV.strikeX:COACHV.strikeN.replace(/N/g,m);}
 function growPin(){if(!growPlain())return null;let b=null,bn=2;for(const p of coachStanding()){if(!(p.b>=1))continue;const n=growthOf(p,g.pins);if(n>bn){bn=n;b=p;}}return b?{p:b,n:bn}:null;}   // the standing pin with the most Growth, if above 2
 // the same line on the piece's own card, in the shop and at the prize counter, whenever the tour isn't saying it (skipped, over, or said once already)
-const dupeNote=(o,more)=>!!o&&!brkO(o)&&(o.kind==='pin'||o.kind==='pow')&&dupeOf(o)&&!(coachOn()&&!CO.log.includes('dupe'))?dupeLine(o):'';   // (9 December: Spark's second line no longer says the two-pins rule, so its card shows this too)
-const clawDupe=()=>onSheet('claw')&&!!run.claw&&!!run.claw.took&&!run.claw.placed&&!$('clawDeck').hidden&&dupeOf(run.claw.took);   // a won pin or power that would be a second copy, waiting for its spot
+const dupeNote=(o,more)=>!!o&&!brkO(o)&&(o.kind==='pin'||o.kind==='pow')&&dupeOf(o)&&true?dupeLine(o):'';   // (9 December: Spark's second line no longer says the two-pins rule, so its card shows this too)
 function dupeOf(o){if(!o||!ONEOF[o.kind]||!ONEOF[o.kind].includes(o.t))return false;return o.kind==='pow'?run.rack.some(it=>pwOf(it).includes(o.t)):run.rack.some(it=>it.t===o.t);}   // a second copy of a one-of-each piece
-const multKeys=it=>(MULTPIN.includes(it.t)?['pin:'+it.t]:[]).concat(pwOf(it).filter(k=>MULTPOW.includes(k)).map(k=>'pow:'+k));
-function multNew(o){if(!o||!(o.kind==='pin'?MULTPIN:o.kind==='pow'?MULTPOW:[]).includes(o.t))return false;const k=o.kind+':'+o.t;return run.rack.some(it=>multKeys(it).some(x=>x!==k));}   // a +Mult piece while you own a different one
 // the strike lane tip, for players who skip the tour (it used to say +3 Mult on ball 1: it is +2 more)
-const strikeTip=()=>TIPW.strikeTell;   // Grown pins: the strike in growth's words (it was Mult's)
 const pin1=nm=>/ pin$/.test(nm)?nm:nm+' pin';   // a pin's name, once (Crown pin)
 function dupeLine(o){if(!o)return COACHV.dupePin.replace('NAME','Crown pin');return o.kind==='pow'?COACHV.dupePow.replace('NAME',POWERS[o.t].name):LVQ_()?COACHV.dupePinLv.replace('NAME',pin1(PINS[o.t].name)):COACHV.dupePin.replace('NAME',pin1(PINS[o.t].name));}   // dupePinLv: the plural (Two Crown pins)
-const COACH=[
-  // Revised 29 November (late) after five new-player playtests (docs/playtests/2026-11-29-walkthrough.md): the board's whole loop taught on ball 2;
-  // run structure on the win card's level track; no money-only steps; steps that point at something to read let the tap through (tapit).
-  // Revised 5 December for the Mult build (docs/design/tutorial/mult-update.md), then the tour language, timing and placement pass
-  // (docs/design/tutorial/tour-language-pass.md, built in tour-pass-built.md): one idea a box; a read step ends only on Next (or READY);
-  // a card the player opened holds the tour; the box docks clear of its target and of any open card. card: the step shows with a card open.
-  // game 1, ball 1: the target, then the throw in three moves
-  {id:'goal',late:()=>!first()||ballNo()>1,at:()=>first()&&ballNo()===1&&inAim(),el:()=>unionR(elR('goal'),freshBox()&&elR(freshBox())),say:goalLine,done:'next'},
-  {id:'aim',late:()=>!first()||ballNo()>1,at:()=>first()&&ballNo()===1&&inAim(),el:()=>HPOS.aim&&laneR(HPOS.aim.X,HPOS.aim.Y,HPOS.aim.rx+8,10),say:'Drag the ring sideways to aim.',
-    hand:()=>{const r=HPOS.aim&&laneR(HPOS.aim.X,HPOS.aim.Y,1,1);return r&&[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.12,r.t]];},on:()=>{CO.ex=g.ex;},done:()=>Math.abs(g.ex-CO.ex)>4||g.ready||g.mode!=='aim'},
-  {id:'ready',late:()=>!first()||ballNo()>1,at:()=>first()&&ballNo()===1&&inAim(),el:()=>elR('throw'),say:'Tap READY.',hand:()=>{const r=elR('throw');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>g.ready||g.mode!=='aim'},
-  {id:'needle',late:()=>!first()||ballNo()>1,at:()=>first()&&ballNo()===1&&inAim()&&g.ready,el:()=>{const a=laneR(LW/2,289,72,10),b=elR('throw');return a&&b?{l:Math.min(a.l,b.l),t:a.t,w:Math.max(a.l+a.w,b.l+b.w)-Math.min(a.l,b.l),h:b.t+b.h-a.t}:b;},
-    say:'Tap THROW while the needle is in the green.',done:()=>g.mode!=='aim'||!g.ready},
-  // the advance, once it has played and the pins are still (it used to come during the advance, on moving pins), lit on the pins only.
-  // The red line's cost comes with the first red number (rednum, below), lit on that pin and the line
-  {id:'advance',late:()=>!first()||ballNo()>3,at:()=>first()&&ballNo()>=2&&inAim(),el:()=>pinsR(),say:COACHV.advance,done:'next'},
-  // balls 2 and 3: the other two handles, reading a pin, strikes
-  {id:'bend',late:()=>!first()||ballNo()>4,at:()=>first()&&ballNo()>=2&&inAim(),el:()=>HPOS.bend&&laneR(HPOS.bend.X,HPOS.bend.Y,11),say:'Drag the diamond to curve the ball.',
-    hand:()=>{const r=HPOS.bend&&laneR(HPOS.bend.X,HPOS.bend.Y,1,1);return r&&[[r.l,r.t],[r.l-cv.getBoundingClientRect().width*.1,r.t]];},on:()=>{CO.bend=g.bend;},done:()=>Math.abs(g.bend-CO.bend)>3||g.mode!=='aim'},
-  {id:'peek',late:()=>!first(),at:()=>first()&&ballNo()>=3&&inAim()&&coachStanding().length>0,el:()=>pinsR(),say:'Tap a pin to read it.',done:()=>!!PEEK||g.mode!=='aim'},
-  {id:'peekclose',card:true,late:()=>!first()||!PEEK&&CO.prev!=='peek',at:()=>first()&&!!PEEK,el:()=>elR('laneInfo'),say:COACHV.peekclose,done:()=>!PEEK||g.mode!=='aim'},
-  {id:'start',late:()=>!first(),at:()=>first()&&ballNo()>=3&&inAim()&&!PEEK,el:()=>HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,HPOS.ball.r+6),say:'Drag the ball to start from another spot.',
-    hand:()=>{const r=HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,1,1);return r&&[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.1,r.t]];},on:()=>{CO.sx=g.sx;},done:()=>Math.abs(g.sx-CO.sx)>4||g.mode!=='aim'},
-  // a strike in balls 1-3: taught at ball 4, on its box, in one idea (what Mult is waits for the card step). None by then: the card says it
-  {id:'strike',late:()=>!first()||ballNo()>=4&&firstX()<0,at:()=>first()&&ballNo()>=4&&inAim()&&firstX()>=0,el:()=>boxR(firstX())||pinsR(),on:()=>{CO.sk=g.frame;},
-    say:strikeLine,done:'next'},
-  // the score card: a ball scores its points times its Mult, with a ghost tap on the card (tapping it opens How a ball scores). The card stays up while
-  // this step shows (a touch elsewhere, such as aiming, no longer puts it away)
-  // (round 4: the ghost tap sits on the card's top-right corner; at its middle it covered the × and "points" the line teaches)
-  {id:'card',late:()=>!first()||!$('win').hidden,at:()=>first()&&ballNo()>=4&&lastI()>=(CO.sk??3)&&cardUp()&&g.mode!=='over'&&!sheetUp(),el:()=>elR('toast'),say:cardLine,tapit:true,nxt:true,   // 6 December re-test: no Next here left 4 of 5 stuck; tapping the card still opens How a ball scores
-    hand:()=>{const r=elR('toast');return r&&[[r.l+r.w-2,r.t+2]];},done:()=>HELP},
-  // (game 1 won before a card came: it is dropped here, so the win card's track step still shows, and comes back on game 2's second ball as card2)
-  // the win card: the run's shape, on the level track, once the tally has played; then the shop
-  {id:'track',scr:'win',late:()=>run.game>=1,at:()=>run.game<=2&&onSheet('win')&&since('win')>2.6,el:()=>elR('winTrack'),say:()=>COACHV.track.replace('G',TARGETS.length),done:'next'},
-  {id:'winnext',scr:'win',late:()=>run.game>=1,at:()=>run.game<=2&&onSheet('win'),el:()=>elR('winNext'),say:'Spend your winnings in the shop.',hand:()=>{const r=elR('winNext');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('win').hidden},
-  // the first shop: a power bought and fitted, then pins; League game pulses after that (the "Next game" step is gone: the button names the game)
-  {id:'pows',scr:'shop',late:()=>run.game>=1||run.bought,at:()=>onSheet('shop')&&!run.bought,el:()=>COUNTER.at('dish'),say:COACHV.pows,
-    hand:()=>{const a=COUNTER.at('ring',0),i=run.rack.findIndex(it=>pwOf(it).length<3),b=i>=0&&COUNTER.at('spot',i);return a&&b&&[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h+(DROPFINGER?-b.h*.6:16)]];},done:()=>run.bought},   // the finger's end: 16 px under the pin's foot, so the held pin's foot meets it (12 December, 15:41; on its body with ?drop=finger)   // the counter (8 December): Tap one + Tap the pin became one drag, the hand showing it from the dish to a pin
-  {id:'fit',scr:'shop',late:()=>true,at:()=>false,el:()=>null,say:COACHV.fit,done:()=>true},   // kept so a saved tour's place still counts the same steps
-  {id:'pins',scr:'shop',late:()=>run.game>=1,at:()=>onSheet('shop')&&!COUNTER.held(),el:()=>COUNTER.at('pins'),say:COACHV.pins,tapit:true,done:'next'},
-  // game 2: the twist first (the banner names it), then what you own, then the preview
-  {id:'cond',late:()=>run.game>=2,at:()=>run.game===1&&inAim()&&!(ballNo()===1&&g.toastT>0),skip:()=>$('condBtn').hidden,el:()=>elR('condBtn'),say:COACHV.cond,tapit:true,done:'next'},
-  {id:'nextball',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=2&&inAim()&&!$('next').hidden,el:()=>elR('next'),say:'Hold this to see where the pins will stand next frame.',done:()=>NHOLD||g.mode!=='aim',pass:true},
-  {id:'card2',late:()=>run.game>=2||CO.log.includes('card'),at:()=>run.game===1&&ballNo()>=2&&cardUp()&&g.mode!=='over'&&!sheetUp(),el:()=>elR('toast'),
-    say:cardLine,tapit:true,nxt:true,hand:()=>{const r=elR('toast');return r&&[[r.l+r.w-2,r.t+2]];},done:()=>HELP},   // the card step, if game 1 ended before it
-  {id:'rack',late:()=>run.game>=2,at:()=>run.game===1&&ballNo()>=3&&inAim(),el:()=>elR('rackBtn'),say:'Your rack shows every pin you own.',tapit:true,done:'next'},   // ball 3 (was ball 1), so game 2's first ball has one line
-  // the second shop, the one before the first boss: the run's bosses
-  {id:'bosses',scr:'shop',late:()=>run.game>=2,at:()=>onSheet('shop')&&run.game===1&&!!$('shopResult').querySelector('.bosses'),el:()=>elR($('shopResult').querySelector('.bosses')),say:()=>COACHV.bosses.replace('NUM',({4:'four',6:'six',8:'eight'})[run.bosses.length]||run.bosses.length),done:'next'},   // round 4: ends on Next like the other read steps (a boss tapped closed it for Bev)
-  // when they happen, once each: a red number on the lane; a standing pin with Growth above 2 (the pin's card opens if tapped); in the shop, a second copy of a
-  // piece only one of counts (the Mult 6 stop's step went with the stop in round 5). With the first shop's own steps up, these wait for a later shop.
-  // round 4: lit on the crossing pins only, each in its own ring (it lit the red line too, so a whole row looked meant); "These pins" when more than one
-  {id:'rednum',float:true,at:()=>inAim()&&!g.ready&&!PEEK&&!!redPin(),el:()=>{const ps=redPins();return ps.length>1?ps.map(pinSpot):ps.length?pinSpot(ps[0]):null;},say:()=>redPins().length>1?COACHV.rednum2:COACHV.rednum,done:'next'},
-  {id:'growth',float:true,at:()=>!first()&&ballNo()>=2&&inAim()&&!!growPin(),on:()=>tipMark('growth'),
-    el:()=>{const q=growPin();return q?pinSpot(q.p):null;},say:()=>{const q=growPin(),n=q?q.n:3;return n===3?COACHV.grow3:COACHV.growN.replace(/N/g,n);},tapit:true,done:'next'},
-  // round 4: also at the prize counter (Jun won a second Spark there and put it on another pin with no word), while the won pin or power waits for its spot
-  {id:'dupe',float:true,urgent:true,card:true,keepCard:true,nxt:true,at:()=>onSheet('shop')&&!!COUNTER.dupe()||clawDupe(),el:()=>onSheet('claw')?elR('clawMap'):COUNTER.at('deck'),   // the counter: right after the drop that bought the second copy, with Undo in reach
-    say:()=>dupeLine(onSheet('claw')?run.claw.took:COUNTER.dupe()),done:()=>onSheet('claw')?!clawDupe():!COUNTER.dupe()},
-  // the prize counter, the end (the boss intro step is gone: the boss card names its rule, and the bosses step came a game earlier)
-  {id:'claw',float:true,at:()=>onSheet('claw')&&CL&&CL.mode==='idle'&&!run.claw.took,el:()=>elR($('claw').firstElementChild),cap:'top',say:COACHV.claw,done:()=>!!run.claw.took||CL&&CL.mode!=='idle'},
-  // 8 December re-test: 4 of 5 lost game 1, and Run over ended the tour before any shop. Before the first shop's steps it now says the tour carries on,
-  // and the tour goes on into the New run (its ordered steps from the card or the win card on); after them it ends the tour as before
-  {id:'over',float:true,last:()=>CO.log.includes('pows'),at:()=>onSheet('over'),el:()=>elR('again'),say:()=>CO.log.includes('pows')?COACHV.over:COACHV.overOn,done:'next'},
-  // how a game is won, in a game 1 of the tour: grown pins pay, the red line takes them (lit on the biggest standing pins), and, once, the pace when behind
-  {id:'harvest',float:true,at:()=>first()&&ballNo()>=4&&CO.log.includes('start')&&inAim()&&!g.ready&&!PEEK&&bigPins().length>0,el:()=>bigPins().map(pinSpot),say:COACHV.harvest,done:'next'},
-  {id:'pace',float:true,at:()=>first()&&CO.log.includes('harvest')&&inAim()&&!g.ready&&!PEEK&&!!paceNeed(),el:()=>elR('goal'),say:()=>COACHV.pace.replace('N',paceNeed()),done:'next'},
-  {id:'end',at:()=>run.game>=3&&inAim()&&!(ballNo()===1&&g.toastT>0),el:()=>null,say:COACHV.end,done:'next'},
-];
 // The ordered steps go one after another; a step whose moment has gone by (late) is dropped unseen. Floating steps (float) show once, whenever
 // their moment comes and no ordered step is up: the red line, a game's twist, the boss card, the prize counter.
-const COACHO=COACH.filter(s=>!s.float),COACHF=COACH.filter(s=>s.float);
-function coachCur(){if(CO.fl){const s=COACHF.find(x=>x.id===CO.fl);if(s)return s;CO.fl=null;}return COACHO[CO.i];}
 // 5 December playtest: no two read-and-Next boxes back to back (a read box that follows one at the same moment waits for the next ball or screen), no step
 // popping up under a finger that is still touching things, and a card opened from a step stays clear until it is closed
-const coachMoment=()=>(['win','shop','claw','intro','over','rackSheet'].find(id=>!$(id).hidden)||'lane')+':'+(run?run.game:0)+':'+(g?g.frame:0);
-const coachReadOK=s=>s.done!=='next'||CO.rk!==coachMoment();
 // the cards that are open, as one string: a pin card, How a ball scores, the balls' card, a rule card (a twist, a boss, the X×4 box, the score bar), and in
 // the shop a picked offer, a power waiting for its pin, a rack pin's card or one of its powers. A card the player opened holds the tour until it is closed
 // (tour pass, 5 December: no timer). The card that comes with a step's own action (keepCard: the pin card after the first buy) doesn't hold it.
-function coachCards(){const a=[];if(!sheetUp()&&$('claw').hidden){if(typeof PEEK!=='undefined'&&PEEK)a.push('peek');if(HELP)a.push('how');if(BCARD)a.push('balls');if(g&&g.toast==='rule'&&g.toastT>0)a.push('rule');}   // lane cards count only with the lane in view
-  if(!$('shop').hidden){const c=COUNTER.card(),h=COUNTER.held();if(c&&c.k!=='boss'&&c.k!=='cond')a.push('card:'+c.k+':'+c.i);if(h)a.push('held:'+h.k+':'+h.i);}   // the counter: a piece's card, or a piece in hand (a boss's or the twist's rule doesn't hold the tour: the bosses step talks about them)
-  return a.join('|');}
-const coachCardOpen=()=>{const c=coachCards();return!!c&&c!==CO.cardOK;};
-function coachStep(){if(!coachOn())return;coachSheets();const ov=$('coach'),now=performance.now();
-  // an urgent step (a second copy picked in the shop) shows right then, in any shop including the first: it steps in front of the step that is up, which comes back after it
-  // (5 December re-test: Mara picked a second Spark in shop 1 while "Next game when you're ready" was up, and the line never came; floats only showed with no ordered step due)
-  {const u=COACHF.find(x=>x.urgent&&!CO.log.includes(x.id)&&x.at());if(u&&CO.shown!==u.id&&!(CO.down||CO.touch&&now-CO.touch<250)){CO.quiet=0;
-    CO.fl=u.id;CO.shown=u.id;CO.t0=now;CO.away=0;if(u.on)u.on();ov.querySelector('.ccap p').textContent=typeof u.say==='function'?u.say():u.say;ov.querySelector('.cnext').hidden=u.done!=='next'&&!u.nxt;
-    ov.classList.add('pass');CO.hit=false;ov.hidden=false;CO.handAt=null;}}
-  if(CO.cardOK!=null&&coachCards()!==CO.cardOK)CO.cardOK=null;const held=coachCardOpen();
-  if(CO.quiet&&now<CO.quiet){ov.hidden=true;return;}   // just after a tap on a step's target: the card it opens has a moment to open (then it holds the tour while open)
-  if(CO.shown===null&&(CO.down||CO.touch&&now-CO.touch<250)){ov.hidden=true;return;}   // never pops up under a finger (while it is down, or just after it touched)
-
-  if(CO.shown===null){while(CO.i<COACHO.length){const s=COACHO[CO.i];if(s.late&&s.late()){CO.log.push(s.id+':late');CO.i++;coachSave();continue;}if(s.skip&&s.at()&&s.skip()){CO.log.push(s.id+':skip');CO.i++;coachSave();continue;}break;}
-    if(CO.i>=COACHO.length){coachEnd(false);return;}
-    let s=COACHO[CO.i];CO.fl=null;
-    if(!s.at()){const sc=s.scr||'lane',j=COACHO.findIndex((x,n)=>n>CO.i&&n<CO.i+10&&(x.scr||'lane')!==sc&&x.at());   // its screen went by unseen (Shop tapped before the win card's step): on to the steps for the screen that is up
-      if(j>0){while(CO.i<j){CO.log.push(COACHO[CO.i].id+':missed');CO.i++;}coachSave();s=COACHO[CO.i];}}
-    if(s.at()&&(!coachReadOK(s)||held&&!s.card)){ov.hidden=true;return;}   // a card the player opened: no new step until it is closed
-    if(!s.at()){const f=COACHF.find(x=>!CO.log.includes(x.id)&&!CO.log.includes(x.id+':skip')&&(!held||x.card)&&x.at()&&coachReadOK(x));if(!f){ov.hidden=true;return;}
-      if(f.skip&&f.skip()){CO.log.push(f.id+':skip');coachSave();ov.hidden=true;return;}CO.fl=f.id;s=f;}
-    CO.shown=s.id;CO.t0=performance.now();CO.away=0;if(s.on)s.on();
-    ov.querySelector('.ccap p').textContent=typeof s.say==='function'?s.say():s.say;ov.querySelector('.cnext').hidden=s.done!=='next'&&!s.nxt;
-    ov.classList.add('pass');CO.hit=false;ov.hidden=false;CO.handAt=null;}   // every step lets taps through (5 December: read-and-Next steps swallowed the tap that moved them on: the first Shop tap)
-  const s=coachCur();if(!s){CO.shown=null;return;}
-  if(s.done==='next'&&!s.scr&&g&&g.mode==='aim'&&g.ready){coachNext();return;}   // READY tapped through a read box: it gets out of the way of the needle
-  if(s.done!=='next'&&s.done()||s.tapit&&CO.hit){if(s.tapit&&CO.hit)CO.quiet=performance.now()+500;coachNext();return;}
-  if(held&&!s.card){ov.hidden=true;CO.away=0;return;}   // a card the player opened is up: the step waits behind it (it no longer passes)
-  if(!s.at()){CO.away+=1;ov.hidden=true;if(CO.away>20){CO.log.push(s.id+':passed');coachNext();}return;}   // its moment went by (another screen, the ball rolled)
-  CO.away=0;ov.hidden=false;coachPlace(s);}
 // Where the box goes (tour pass, 5 December; round 4 the same night). On the lane it docks in one of two bands: just under the back wall's displays (the
 // ball number and the score over the target, which the goal and other steps talk about: round 4, the box sat on them) or just above the needle.
 // A target in the HUD or the controls takes the dock next to it; a target on the lane takes the dock away from it. On the win card, the boss intro, the
@@ -8541,22 +8286,15 @@ function coachPlace(s){const ov=$('coach'),hole=ov.querySelector('.chole'),dim=o
         :[{transform:`translate(${a[0]}px,${a[1]}px) scale(1.2)`,opacity:0},{transform:`translate(${a[0]}px,${a[1]}px) scale(.8)`,opacity:1,offset:.35},{transform:`translate(${a[0]}px,${a[1]}px) scale(1)`,opacity:0}];
       if(hand.animate)hand.animate(fr,{duration:b?1500:1100,iterations:Infinity,delay:300});}}
   else{hand.hidden=true;CO.handAt=null;}}
-function coachNext(){const s=coachCur();if(s&&(typeof s.last==='function'?s.last():s.last)){CO.log.push(s.id);coachEnd(false);return;}CO.cardOK=s&&s.keepCard?coachCards()||null:null;if(s)CO.rk=s.done==='next'&&!$('coach').hidden?coachMoment():null;/* an action step between two read boxes keeps them apart */if(s){if(!/:passed$/.test(CO.log[CO.log.length-1]||'')||!CO.log[CO.log.length-1].startsWith(s.id))CO.log.push(s.id);CO.prev=s.id;if(!s.float)CO.i++;}CO.fl=null;CO.shown=null;coachSave();$('coach').hidden=true;}
-function coachEnd(skipped){if(!CO)return;CO.over=true;if(skipped)CO.log.push('skipped at '+((coachCur()||{}).id||'end'));coachSave();$('coach').hidden=true;document.body.classList.remove('coaching');}
+function coachEnd(skipped){if(!CO)return;CO.over=true;if(skipped)CO.log.push('skipped at end');coachSave();$('coach').hidden=true;document.body.classList.remove('coaching');}
 // a step that points at something to read lets the tap through to it (the card opens), and that tap moves the tour on.
 // A read step (Next) ends only on Next or READY: a tap anywhere else goes on to what it touched and the box stays (tour pass, 5 December:
 // a tap elsewhere used to end it, so boxes went by before they were read)
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(CO)CO.down=false;},true));
-document.addEventListener('pointerdown',e=>{if(!coachOn())return;CO.touch=performance.now();CO.down=true;if($('coach').hidden)return;const s=coachCur();if(!s||!CO.shown)return;const r=$('coach').querySelector('.chole').getBoundingClientRect(),inHole=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
-  if(s.tapit&&inHole)CO.hit=true;},true);
-$('coach').querySelector('.cnext').addEventListener('click',e=>{e.stopPropagation();if(coachOn()&&CO.shown)coachNext();});
+$('coach').querySelector('.cnext').addEventListener('click',e=>{e.stopPropagation();});
 $('coach').querySelector('.cskip').addEventListener('click',e=>{e.stopPropagation();coachEnd(true);});
 // the box's presence for the CSS (a lane tip's line gives way to it), and League game pulses in the first shop once the pins step is done (it replaced
 // the "Next game" step)
-function coachMarks(){const on=coachOn(),box=on&&!$('coach').hidden;document.body.classList.toggle('cbox',box);
-  $('shopNext').classList.toggle('cpulse',on&&!box&&!!run&&run.game===0&&!$('shop').hidden&&CO.log.some(x=>x.startsWith('pins'))&&!pending&&!pick);}
-coachLoad();
-(function coachLoop(){try{if(run){coachStep();coachMarks();}}catch(e){console.error(e);}requestAnimationFrame(coachLoop);})();
 // ---------- the guided first run (Grown pins, 11 December; docs/design/grown/guide.md). Josh: locked, and inside the run. A first-time player's real first
 // run (and the cover's Tutorial, ?tutorial=1) is guided: one box at a time, the screen dimmed around one spot, and only that spot (and the box's Next
 // and Skip) takes a touch until the step is done. Steps wait for their moment rather than a script, so a strike on ball 1 or a gutter doesn't break it.
