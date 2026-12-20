@@ -8181,31 +8181,8 @@ function coachStanding(){return g.pins.filter(p=>!p.down&&!p.broke);}
 // ONEOF: pieces of which only one adds to a ball (the one that adds most); MULTPIN/MULTPOW: the +Mult pieces (they stopped at Mult 6 until round 5; no stop now).
 const ONEOF={pin:['huddle','crown','crowd','peg','king','echo','encore','ringer','sleeper','trophy','grudge','pennant','burner','fuse','gutter','target','landslide','fading'],pow:['spark','shield','bomb','rent','tap']},
   MULTPIN=['huddle','peg','sleeper','trophy','pennant','burner','target','landslide','fading'],MULTPOW=['spark','shield','tap'];
-const COACHV={
-  // Grown pins (11 December): the walkthrough is off here (COACHGROWN); its lines are kept in growth's words, no Mult and no powers, so nothing on this page teaches them
-  goal:'Score T in B frames to win. Lose a game and the run is over.',
-  advance:'Pins left standing advance a row and double.',
-  rednum:'This pin crosses the red line next frame. Knock it down, or lose its value in points.',
-  rednum2:'These pins cross the red line next frame. Knock them down, or lose their value in points.',
-  peekclose:'Tap the lane to close.',
-  strikeX:TIPW.strikeShow,strike1:TIPW.strikeShow,strikeN:TIPW.strikeShow,
-  cardS:'A ball scores the value of the pins it knocks down.',
-  cardSX:'A ball scores the value of the pins it knocks down.',
-  cardN:'A ball scores the value of the pins it knocks down, plus any bonuses from your pins.',
-  track:'Your run is G games. Lose one and the run ends.',
-  pows:TIPW['sh:buy'],
-  fit:'Drop it on one of your pins.',
-  pins:'Drop a new pin on one of yours to replace it.',
-  cond:'There’s a twist this game. Tap to see it again.',
-  bosses:'The run’s NUM bosses. Tap one to see its rule.',
-  claw:'A free prize. Tap one, then Grab.',
-  over:'Start a new run from here.',
-  overOn:'Start a new run. The tutorial picks up where it left off.',
-  harvest:'Pins left standing grow. Knock the big ones down before they reach the red line.',
-  pace:'You need about N a frame from here. Go for the biggest numbers.',
-  end:'That’s the end of the tutorial. Tap anything to learn more.',
-  fresh:TIPW.strikeTell,freshN:TIPW.strikeTell,
-  grow3:TIPW.grow3,growN:TIPW.growN,
+const COACHV={   // the old walkthrough's lines (it went 20 December); these few are still read by the tips
+  fresh:TIPW.strikeTell,
   dupePow:'If you have two NAMEs, only the better one counts each frame.',
   dupePin:'If you have two NAMEs, only the better one counts each frame.',
   dupePinLv:'If you have two NAMEs, only the better one counts each frame.'};
@@ -8306,39 +8283,16 @@ $('coach').querySelector('.cskip').addEventListener('click',e=>{e.stopPropagatio
 var GD=null;const GUIDE_KEY=TUT?'advten-tut-guide':'advten-guide',GQ=TQ.get('guide');let GPIN='slow',GPAIR='quick';   // 12 December, 16:35 (Josh): the first buy is any pin; the guide then teaches with that pin (GPIN, saved with the guide)
 function gSetPin(t){GPIN=t;GPAIR=t==='quick'?'lantern':'quick';}
 const GUIDEW={
-  goal:COACHV.goal,
-  aim:'Drag the ring to aim.',   // 14 December (Josh): the gold outline on the first pin hit doesn't show on his phone, so the guide no longer mentions it
-  nogold:'No gold pin. This line hits nothing.',
-  gutter:'Throw it in the gutter and you lose this frame and the next one.',
   ready:'Tap READY.',
   throw:'Tap THROW while the needle is in the green.',
-  score:'Each pin you knock down scores its value. Pins start at 1.',
-  advance:'Pins left standing advance a row and double in value, up to 32.',
-  strike:('Strike! Every pin comes back, worth 2 each.'),
-  strikeTell:('Knock every pin down at once for a strike. They all come back worth 2.'),
-  redline:COACHV.rednum,redline2:COACHV.rednum2,
-  bend:'Drag the diamond to bend the ball. It curves through the diamond to the ring.',
-  timing:'Off the green, the ball drifts. Needle left, ball left. Needle right, ball right.',
-  cap:'Most pins top out at 32. Some special pins can go higher.',
-  swap:'Drag your NAME onto a plain pin to swap their places.',   // 16 December: trading places needs no confirm; onto a pin with a rule it would pair (Rio)
-  start:'Drag the ball to start from another spot.',
-  track:COACHV.track,
-  winnext:'Spend your winnings in the shop.',
   buy:WORDCHIPS()?'Drag a pin onto one of yours, then tap Place.':'Drag a pin onto one of yours to buy it.',
-  level:WORDCHIPS()?'Drop the same pin on it, then tap Level up. At level 2, TEXT':'Drop the same pin on it to level it up. At level 2, TEXT',
-  pair:WORDCHIPS()?'Drop a different pin on it, then tap Pair. It keeps both rules.':'Drop a different pin on it to pair them. It keeps both rules.',
-  verbs:'Pick up a pin. Each of your pins shows what dropping it there does. The same pin levels it up, a different pin pairs with it, and on a pair it replaces both.',
-  peek:'Tap your NAME to see what it does.',
-  read:'Tap any pin to read it.',
-  undo:'Changed your mind? Undo takes back your last purchase.',   // Josh, 17 December (round 5 picks)
-  home:('A knocked-down NAME comes back in a free spot in the back rows.'),   // 16 December: fallen pins come back on a random free spot (15 December), not in line
-  hold:'Hold this to see where the pins will stand next frame.',
-  over:COACHV.overOn};
+  };
 for(const k in GUIDEW)GUIDEW[k]=GUIDEW[k].replace(/(ball|frame) (?=[\dN])/g,'$1 ');
 const gDone=id=>!!GD&&GD.done.includes(id)||!!GD&&GD.done.includes(id+':late');
 function guideOn(){return!!GD&&!GD.over;}
 function guideSave(){if(!GD)return;try{LSX.setItem(GUIDE_KEY,JSON.stringify({done:GD.done,over:GD.over,pin:GPIN,m:GD.m||{}}));}catch(e){}}
-function guideLoad(){if(GQ==='off'||KIT||(TIPS.off&&GQ!=='on'))return;let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(GUIDE_KEY)||'null');}catch(e){}
+function guideLoad(){if(!FR.on||GQ==='off'||KIT||(TIPS.off&&GQ!=='on'))return;   /* 20 December (cleanup): the guide is the first run's; the old walkthrough is gone */
+  let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(GUIDE_KEY)||'null');}catch(e){}
   if(!d){let fresh=GQ==='on'||TUT;try{fresh=fresh||TQ.get('tips')===null&&!LSX.getItem('advten-progress')&&!LSX.getItem(SAVE)&&!Object.keys(TIPS.seen).length;}catch(e){}if(!fresh)return;}
   GD={done:d&&Array.isArray(d.done)?d.done:[],over:!!(d&&d.over),cur:null,away:0,txt:'',m:d&&d.m&&typeof d.m==='object'?d.m:{}};if(d&&d.pin&&PINS[d.pin])gSetPin(d.pin);
   if(!CO)CO={over:true,i:0,log:[],placedId:null,handAt:null};   // the walkthrough's box placement (coachPlace) keeps its last spot and hand here; the walkthrough itself stays off
@@ -8359,65 +8313,32 @@ const gBought=()=>run.rack.find(it=>!isT(it,'plain')&&!it.t2&&!(it.pw&&it.pw.len
 const frLvOffer=()=>gOffer(o=>run.rack.some(it=>!isT(it,'plain')&&!pairVerdict(o.t,it).bad&&!!pairVerdict(o.t,it).gold)),frPairOffer=()=>gOffer(o=>run.rack.some(it=>!isT(it,'plain')&&!it.t2&&!pairVerdict(o.t,it).bad&&!!pairVerdict(o.t,it).teal&&!pairVerdict(o.t,it).gold));
 const gDrag=(j,i)=>{const a=COUNTER.at('piece','pin',j),b=COUNTER.at('spot',i);return a&&b?[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h+(DROPFINGER?-b.h*.6:16)]]:null;};
 function gShop(){return onSheet('shop')&&!COUNTER.held();}
-const gRulePin=()=>coachStanding().find(p=>rulesOf(p.item).length);
 const gRead=()=>[COUNTER.at('pins'),COUNTER.at('deck'),COUNTER.at('piece','gear',0),COUNTER.at('piece','gear',1)];   // 12 December: what can be tapped and read during the guide's shop steps
 // The steps, in the order they are looked for. at: its moment; el: the spot(s) lit, the only place a touch lands; done: 'next' (the box's Next) or a test;
 // hold: while it is due, the advance after a ball stops at this point (seconds into it); req: steps that come first; late: the moment has gone by for good.
 const GS=[
-  {id:'goal',tip:['worth'],at:()=>inAim()&&!g.ready&&ballNo()===1&&run.game===0,on:()=>{if(g.toast&&g.toast!=='x')g.toastT=0;},late:()=>run.game>0||ballNo()>1,el:()=>elR('goal'),say:()=>GUIDEW.goal.replace('T',run.target).replace('B',ballsLeftMax()),done:'next'},
-  {id:'aim',req:['goal'],at:()=>gLane()&&ballNo()===1,late:()=>run.game>0||ballNo()>1,el:()=>HPOS.aim&&laneR(HPOS.aim.X,HPOS.aim.Y,HPOS.aim.rx+10,12),say:GUIDEW.aim,on:()=>{GD.v0=g.ex;},
-    hand:()=>{const r=HPOS.aim&&laneR(HPOS.aim.X,HPOS.aim.Y,1,1);return r&&[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.12,r.t]];},done:()=>Math.abs(g.ex-GD.v0)>4||g.ready||g.mode!=='aim',tip:['controls']},
-  {id:'bend',req:['aim'],at:()=>gLane()&&!PEEK&&ballNo()===1,late:()=>run.game>0||ballNo()>1,el:()=>HPOS.bend&&laneR(HPOS.bend.X,HPOS.bend.Y,12),say:GUIDEW.bend,on:()=>{GD.v0=g.bend;},
-    hand:()=>{const r=HPOS.bend&&laneR(HPOS.bend.X,HPOS.bend.Y,1,1);return r&&[[r.l,r.t],[r.l-cv.getBoundingClientRect().width*.1,r.t]];},done:()=>Math.abs(g.bend-GD.v0)>3||g.mode!=='aim'||g.ready},   // 12 December, 15:41 (Josh): the bend is taught on ball 1, before READY
-  {id:'gutter',req:['bend'],at:()=>gLane()&&!PEEK&&ballNo()===1,late:()=>run.game>0||ballNo()>1||false,el:()=>elR('board'),say:GUIDEW.gutter,done:'next'},   // Josh, 17 December (round 5 picks): "Teach the rule before the first throw"
   {id:'ready',req:[('gutter')],at:()=>gLane()&&ballNo()===1,late:()=>run.game>0||ballNo()>1,el:()=>elR('throw'),say:GUIDEW.ready,hand:()=>{const r=elR('throw');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>g.ready||g.mode!=='aim'},
   {id:'throw',req:['ready'],at:()=>inAim()&&g.ready&&ballNo()===1,late:()=>run.game>0||ballNo()>1,el:()=>{const a=laneR(LW/2,289,72,10),b=elR('throw');return a&&b?{l:Math.min(a.l,b.l),t:a.t,w:Math.max(a.l+a.w,b.l+b.w)-Math.min(a.l,b.l),h:b.t+b.h-a.t}:b;},
     say:GUIDEW.throw,done:()=>g.mode!=='aim'},
-  // after a ball: what it scored (the advance waits), a strike as the rack comes back (held on the ×2s), the advance (held as the numbers double)
-  {id:'timing',at:()=>!!GD.drift&&(gStep()||gLane()&&!PEEK),el:()=>laneR(LW/2,289,72,10),hold:0,say:GUIDEW.timing,done:'next'},   // 12 December, 16:35 (Josh, from all five): right after the first off-green throw, before the ball's score and the advance
-  {id:'score',at:()=>!FR.on&&gStep()&&!gX()&&!!gLast()&&gLast().pt>0&&g.toast==='x'&&g.toastT>0,el:()=>elR('toast'),hold:0,wait:()=>!g.tally||!!g.tally.shown,say:GUIDEW.score,done:'next',tip:['worth']},
-  {id:'strike',req:['goal'],at:()=>gStep()&&gX()&&g.step.pins.some(p=>p.fresh),el:()=>gPins(g.step.pins),hold:.6,say:GUIDEW.strike,done:'next',tip:['strike']},
-  {id:'advance',at:()=>gStep()&&!gX()&&g.step.pins.some(p=>!p.fresh&&p.vs),el:()=>gPins(g.step.pins.filter(p=>!p.fresh)),hold:.6,say:GUIDEW.advance,done:'next',tip:['advance']},
-  // at aim: the red line, then the other two handles (balls 2 and 3), and a strike told if none has come by ball 5
-  {id:'redline',at:()=>gLane()&&!PEEK&&redPins().length>0,el:()=>redPins().map(pinSpot),say:()=>{const R=redPins(),c=redCost(R);return (R.length>1?GUIDEW.redline2:GUIDEW.redline).replace(/\.$/,': −'+c+'.');},done:'next',tip:['redline']},
-  {id:'start',req:['bend'],at:()=>gLane()&&!PEEK&&ballNo()>=3,el:()=>HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,HPOS.ball.r+8),say:GUIDEW.start,on:()=>{GD.v0=g.sx;},
-    hand:()=>{const r=HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,1,1);return r&&[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.1,r.t]];},done:()=>Math.abs(g.sx-GD.v0)>4||g.mode!=='aim'||g.ready},
-  // 12 December, afternoon (all five): no gold pin means the line hits nothing; said the first time it happens
-  // nogold step taken out (Josh, 14 December: the gold pin "doesn't show up for me at all")
-  // 12 December (Walt, Kai, Priya): off the green the ball drifts; told once, after the first throw that missed the green
-
-  // the limit, when a pin first reaches it
-  // 12 December (Priya, Rio): a special pin that came home after it fell, said once (the ?return=home try)
-  {id:'home',open:true,at:()=>gLane()&&!PEEK&&!!g.pins.find(p=>p.home&&!p.down),el:()=>{const p=g.pins.find(p=>p.home&&!p.down);return p?pinSpot(p):null;},say:()=>{const p=g.pins.find(p=>p.home&&!p.down);return GUIDEW.home.replace('NAME',p?pin1(PINS[p.item.t].name):'pin');},done:'next'},
-  {id:'cap',open:true,at:()=>gLane()&&!PEEK&&coachStanding().some(p=>p.v>=32),el:()=>{const p=coachStanding().filter(p=>p.v>=32).sort((a,b)=>b.v-a.v)[0];return p?pinSpot(p):null;},say:GUIDEW.cap,done:'next',tip:['cap']},
-  {id:'strikeTell',req:['start'],at:()=>gLane()&&!PEEK&&run.game===0&&ballNo()>=5&&firstX()<0,late:()=>gDone('strike')||run.game>0,el:()=>gPins(coachStanding()),say:GUIDEW.strikeTell,done:'next'},
   // the win card, then the first shops: buy a Slow pin, drop the second on it (level up), then pair a Quick growth pin with it
-  {id:'track',at:()=>onSheet('win')&&since('win')>2.6&&!frHide('track'),late:()=>run.game>(FR.on?2:0)&&!onSheet('win'),el:()=>elR('winTrack'),say:()=>GUIDEW.track.replace('G',TARGETS.length),done:'next'},
-  {id:'winnext',req:FR.on?[]:['track'],at:()=>onSheet('win')&&since('win')>2.6,late:()=>run.game>0&&!onSheet('win'),el:()=>elR('winNext'),say:GUIDEW.winnext,hand:()=>{const r=elR('winNext');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('win').hidden},
   {id:'buy',at:()=>gShop()&&gOwned()<0&&!gBought()&&gOffer(()=>true)>=0&&gPlain()>=0,late:()=>gOwned()>=0||!!gBought(),el:()=>[COUNTER.at('pins'),COUNTER.at('deck')],
-    say:()=>{if(!FR.on||run.game>0)return GUIDEW.buy;const O=(run.pinOffers||[]).filter(o=>o&&!o.bought&&!o.prize),sum=O.reduce((a,o)=>a+o.cost,0);return (O.length>1&&run.cash>=sum?FR_W.buy2:FR_W.buy1).replace('N',run.cash)+(WORDCHIPS()?' Then tap Place.':'');},hand:()=>{const j=gOffer(o=>o.t===GPIN);return gDrag(j>=0?j:gOffer(()=>true),gPlain());},done:()=>{const it=gBought();if(it&&it.t!==GPIN){gSetPin(it.t);guideSave();}return!!it;},tip:['sh:buy'],read:gRead,lift:k=>k==='pin'},   // any shop pin (Priya, Rio: it was locked to Slow)
+    say:()=>{if((run.game>0))return GUIDEW.buy;const O=(run.pinOffers||[]).filter(o=>o&&!o.bought&&!o.prize),sum=O.reduce((a,o)=>a+o.cost,0);return (O.length>1&&run.cash>=sum?FR_W.buy2:FR_W.buy1).replace('N',run.cash)+(WORDCHIPS()?' Then tap Place.':'');},hand:()=>{const j=gOffer(o=>o.t===GPIN);return gDrag(j>=0?j:gOffer(()=>true),gPlain());},done:()=>{const it=gBought();if(it&&it.t!==GPIN){gSetPin(it.t);guideSave();}return!!it;},tip:['sh:buy'],read:gRead,lift:k=>k==='pin'},   // any shop pin (Priya, Rio: it was locked to Slow)
   // 12 December (Josh): the guide shows Undo right after its first drop
-  {id:'undo',req:['buy'],at:()=>gShop()&&!$('shopUndo').disabled,el:()=>elR('shopUndo'),read:()=>[elR('shopUndo')],say:GUIDEW.undo,done:'next'},   // 12 December (Kai): the lit Undo works
   // 16 December, 23:43 (Josh: "the tutorial keeps suggesting I pair or replace pins in ways that would actually be disadvantageous to my run"): the guide no longer
   // picks a drop for you. Once you own a pin and the counter has one you could level or pair with, it says what the words on your pins mean and leaves the choice to you.
-  {id:'level',req:['buy'],at:()=>FR.on?gShop()&&run.game>=1&&frLvOffer()>=0:gShop()&&gOwned()>=0&&gOffer(o=>run.rack.some(it=>!isT(it,'plain')&&!pairVerdict(o.t,it).bad&&(pairVerdict(o.t,it).gold||pairVerdict(o.t,it).teal)))>=0,late:()=>run.game>=4,
-    el:()=>[COUNTER.at('pins'),COUNTER.at('deck')],say:()=>{if(!FR.on)return GUIDEW.verbs;const o=run.pinOffers[frLvOffer()];if(!o)return '';const nm=short(PINS[o.t].name);return FR_W.level.replace('NAME',nm).replace('NAME',nm).replace('TEXT',PINS[o.t].text(2));},done:'next',read:gRead},
-  {id:'pair',req:FR.on?['buy']:['level'],at:()=>FR.on&&gShop()&&run.game>=2&&frPairOffer()>=0,late:()=>FR.on?run.game>=5:gDone('level'),el:()=>[COUNTER.at('pins'),COUNTER.at('deck')],say:FR_W.pair,done:FR.on?'next':()=>true,read:gRead},   // first run: pairing on its own, from the shop after the first boss, one rule at a time   // folded into the step above
+  {id:'level',req:['buy'],at:()=>(gShop()&&run.game>=1&&frLvOffer()>=0),late:()=>run.game>=4,
+    el:()=>[COUNTER.at('pins'),COUNTER.at('deck')],say:()=>{const o=run.pinOffers[frLvOffer()];if(!o)return '';const nm=short(PINS[o.t].name);return FR_W.level.replace('NAME',nm).replace('NAME',nm).replace('TEXT',PINS[o.t].text(2));},done:'next',read:gRead},
+  {id:'pair',req:(['buy']),at:()=>(gShop())&&run.game>=2&&frPairOffer()>=0,late:()=>(run.game>=5),el:()=>[COUNTER.at('pins'),COUNTER.at('deck')],say:FR_W.pair,done:('next'),read:gRead},   // first run: pairing on its own, from the shop after the first boss, one rule at a time   // folded into the step above
   // 12 December (Dana): your own pins can trade spots; taught in a shop once nothing else is due there
-  {id:'swap',req:['buy'],at:()=>gShop()&&(!FR.on||run.game>=2)&&gOwned()>=0&&gPlain()>=0&&gOffer(o=>o.t===GPIN&&gLvTarget(o)>=0)<0&&(gDone('pair')||gPairOffer()<0),late:()=>run.game>=4,on:()=>{GD.sw=gOwned();},
-    el:()=>[COUNTER.at('spot',gOwned()),COUNTER.at('deck')],say:()=>GUIDEW.swap.replace('NAME',pin1(PINS[GPIN].name)),hand:()=>{const a=COUNTER.at('spot',gOwned()),j=run.rack.findIndex((it,i)=>isT(it,'plain')&&Math.abs(i-gOwned())>1),b=COUNTER.at('spot',j>=0?j:gPlain());return a&&b?[[a.l+a.w/2,a.t+a.h/2],[b.l+b.w/2,b.t+b.h+(DROPFINGER?-b.h*.6:16)]]:null;},
-    done:()=>gOwned()!==GD.sw,read:gRead,src:()=>({k:'rack',i:gOwned()})},
   // game 2 on: read your pin, hold Next
-  {id:'peek',free:!FR.on,open:true,late:()=>run.game>=3,at:()=>FR.on&&run.game>=1&&gLane()&&!PEEK&&run.game>=1&&!!gRulePin(),el:()=>{const p=gRulePin();return p?pinSpot(p):null;},say:()=>{const p=gRulePin();return GUIDEW.peek.replace('NAME',p?pin1(PINS[p.item.t].name):'pin');},done:()=>!!PEEK||g.mode!=='aim',tip:['onlane']},
-  {id:'hold',open:true,req:['redline'],at:()=>gLane()&&!PEEK&&(FR.on||ballNo()>=3)&&!$('next').hidden&&!$('next').disabled,el:()=>elR('next'),say:GUIDEW.hold,done:()=>NHOLD||g.mode!=='aim'},
   // a game lost on the way: Run over says the guide carries on into the next run (not a step to finish)
-  {id:'over',free:true,at:()=>onSheet('over'),el:()=>elR('again'),say:GUIDEW.over,hand:()=>{const r=elR('again');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('over').hidden}];
+  ];
 // the first run (Josh, 19 December, 13:59, and the third pass at 15:09): the goal screen, then one or two lines before each thing the player does, each line
 // once per player, ever (shown counts as seen: Dana saw the growth line five times), one at a time, gone when the player acts. Nothing here blocks a touch.
 // Game 1: aim and READY, THROW in the green, one ball a frame as the pins first slide forward, then (red line first) the red line, the gutter before a
 // throw that could go in, and a pin grown to 8. Then the first win card, the first shop, and later, once each when it first applies: the magnifier, a
 // special pin coming back, the shop before a boss, a pin to level up, a pin to pair. No glass case in the first run (Josh, 15:22).
-if(FR.on){const by=id=>GS.find(s=>s.id===id),
+{const by=id=>GS.find(s=>s.id===id),
     lvSum=()=>run.rack.reduce((a,it)=>a+(it.lv||1)+(it.lv2||0),0),prN=()=>run.rack.filter(it=>it.t2).length,stay=()=>!onSheet('shop'),
     bossNext=()=>!!bossOf(run.game+1),aimFree=()=>inAim()&&!g.ready,
     zoomUp=()=>{const z=$('zoomBtn');return!!z&&!z.hidden&&frShown('zoom')&&!z.classList.contains('fr-off');},
