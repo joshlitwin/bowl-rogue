@@ -1,7 +1,7 @@
 // Shots of what tools/ship/build.js put into the main game (14 December): the boss card with its mascot, the prize counter, each level's backdrop.
 // Fails on page errors or a page that scrolls. usage: OUT=/tmp/ship node tools/ship/shots.js
 const fs=require('fs'),path=require('path');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..','..'),lab=path.join(root,process.env.PAGE||'labs/grown-pins/index.html'),OUT=path.resolve(process.env.OUT||'/tmp/ship');fs.mkdirSync(OUT,{recursive:true});
+const root=path.join(__dirname,'..','..'),lab=path.join(root,process.env.PAGE||'labs/archive/grown-pins/index.html'),OUT=path.resolve(process.env.OUT||'/tmp/ship');fs.mkdirSync(OUT,{recursive:true});
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')})}`;
 const css=fs.existsSync(FONTS)?f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,700].map(w=>f('jost','jost-latin-'+w+'-normal.woff2','Jost',w)).join(''):'';

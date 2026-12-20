@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), root = path.resolve(__dirname,
 const R = JSON.parse(fs.readFileSync(path.join(root, 'assets/pixellab/pin-facelift/round2.json'), 'utf8'));
 const X = JSON.parse(fs.readFileSync(path.join(root, 'assets/pixellab/round6-art/data.json'), 'utf8'));
 const C = Object.fromEntries(Object.entries(R.alts).filter(([k]) => k.startsWith('arrow~q-')).map(([k, v]) => [k, { shop: v.shop, l9: v.l9 }]));
-let s = fs.readFileSync(path.join(root, 'labs/grown-pins/index.html'), 'utf8');
+let s = fs.readFileSync(path.join(root, 'labs/archive/grown-pins/index.html'), 'utf8');
 const n = s.split('advten-grown-').length - 1; s = s.split('advten-grown-').join('advten-r6art-');
 s = s.replace(/<title>[^<]*<\/title>/, '<title>Round 6 art · Temperance Lanes</title>');
 const D = { pins: C, bucket: X.bucket, ducks: X.ducks, near: X.near };

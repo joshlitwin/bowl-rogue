@@ -1,11 +1,11 @@
 // Rake doubles, Crown fires, and the pin tiers and prices (Josh, 19 December, from Mara's audit: docs/playtests/2026-12-19-pin-tiers/reports/mara.md).
-// Checks labs/grown-pins/ under jsdom: Rake's cards and multipliers (L1 twice, L2 three times, L3 three times and twice a game, up to each pin's limit),
+// Checks labs/archive/grown-pins/ under jsdom: Rake's cards and multipliers (L1 twice, L2 three times, L3 three times and twice a game, up to each pin's limit),
 // an L3 Rake's first fall kept across a save and reload, Crown scoring from a value of 8, and the moved tiers and prices with their sell-back.
 // Touch input is not covered. usage: node tools/rake-crown-test.js
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
-const html=fs.readFileSync(require('path').join(__dirname,'../labs/grown-pins/index.html'),'utf8');const errs=[];
+const html=fs.readFileSync(require('path').join(__dirname,'../labs/archive/grown-pins/index.html'),'utf8');const errs=[];
 function open(store){const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
-  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/?len=4',beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/archive/grown-pins/?len=4',beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
   const ev=s=>dom.window.eval(s);ev.store=()=>{const o={},S=dom.window.localStorage;for(let i=0;i<S.length;i++)o[S.key(i)]=S.getItem(S.key(i));return o;};return ev;}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+x:''));if(!c)fails++;};
 const P=(c,k,v,t,lv)=>`mkPin(${c},${k},${v},{t:'${t||'plain'}',lv:${lv||1},pw:[]})`;

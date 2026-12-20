@@ -1,4 +1,4 @@
-// Grown pins lab (labs/grown-pins/, 10 December, night; spec in docs/design/grown/spec.md): checks the page's own code under jsdom.
+// Grown pins lab (labs/archive/grown-pins/, 10 December, night; spec in docs/design/grown/spec.md): checks the page's own code under jsdom.
 // Its own storage keys; no Mult in any card, note or log; the strike seeding the board and ?strike=twice; each guard (return worth stops at 8, a returned
 // pin doubles only on its first frame back, a pin that never advances keeps 32, Runaway's cap, the Gutter pin's two balls, first miss only, at most two
 // growths a frame); a sample of reworked pins against their card text; the counter (five pins, one a type you own); pairs; the prize claw; save and
@@ -6,9 +6,9 @@
 // 12 December: run with ?miss=grow&return=random, the switches back to 11 December's misses and returns (tools/grown-dec12-test.js covers the new ones).
 // usage: node tools/grown-lab-test.js
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
-const html=fs.readFileSync(require('path').join(__dirname,'../labs/grown-pins/index.html'),'utf8');const errs=[];
+const html=fs.readFileSync(require('path').join(__dirname,'../labs/archive/grown-pins/index.html'),'utf8');const errs=[];
 function open(qs,store){const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
-  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/'+(qs?qs+(qs.includes('miss=')?'':'&miss=grow')+(qs.includes('len=')?'':'&len=4')+'&return=random':'?len=4&miss=grow&return=random')   /* len=4: these checks were written for four bosses; six is the default since 14 December */,beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/archive/grown-pins/'+(qs?qs+(qs.includes('miss=')?'':'&miss=grow')+(qs.includes('len=')?'':'&len=4')+'&return=random':'?len=4&miss=grow&return=random')   /* len=4: these checks were written for four bosses; six is the default since 14 December */,beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
   const ev=s=>dom.window.eval(s);ev.store=()=>{const o={},S=dom.window.localStorage;for(let i=0;i<S.length;i++)o[S.key(i)]=S.getItem(S.key(i));return o;};return ev;}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+x:''));if(!c)fails++;};
 const THROW="g.sx=180;g.ex=180;g.bx=180;g.bend=0;g.ready=true;g.phase=.25;throwBall();{let j=0;while(!g.sim.done&&j++<3000)tick(g.sim);}g.mode='settle';resolve();{let s=0;while(g.mode==='step'&&s++<10)stepAnim(1);}";

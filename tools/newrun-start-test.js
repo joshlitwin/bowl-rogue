@@ -6,7 +6,7 @@
 // Headless Chrome told it is not automated, so the sheet shows as on a phone. Mouse clicks only: nothing here tests real touch input.
 // usage: node tools/newrun-start-test.js
 const path=require('path'),puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const GAME='file://'+path.join(__dirname,'..','labs/grown-pins/index.html');
+const GAME='file://'+path.join(__dirname,'..','labs/archive/grown-pins/index.html');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(m,c)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
 (async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});
   const errs=[];

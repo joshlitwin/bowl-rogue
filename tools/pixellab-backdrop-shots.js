@@ -19,7 +19,7 @@ const S = JSON.parse(fs.readFileSync(path.join(dir, 'set.json'), 'utf8')), out =
     if (t !== 'today' && !fs.existsSync(path.join(root, it.takes[t].art))) { console.log('no art yet:', it.k, t); continue; }
     const p = await b.newPage(); p.on('pageerror', e => errs.push(it.k + ' ' + e.message));
     await p.setViewport({ width: 390, height: 700, deviceScaleFactor: 2 });
-    await p.goto('file://' + root + `/labs/grown-pins/index.html?new=1&stage=${it.stage}&looks=${it.look}`); await wait(900);
+    await p.goto('file://' + root + `/labs/archive/grown-pins/index.html?new=1&stage=${it.stage}&looks=${it.look}`); await wait(900);
     const img = t === 'today' ? null : 'data:image/png;base64,' + fs.readFileSync(path.join(root, it.takes[t].art)).toString('base64');
     const crop = await p.evaluate(async (id, img, top, wall) => {
       const lk = LOOKS.byId[id];

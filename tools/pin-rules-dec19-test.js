@@ -1,5 +1,5 @@
 // Doubles, Piggy bank, Gutter and Edge, Burner (Josh, 19 December; docs/decisions/shop-and-economy.md).
-// Checks labs/grown-pins/ under jsdom:
+// Checks labs/archive/grown-pins/ under jsdom:
 //   Doubles repeats rare pins' bonuses too, each repeat up to 48 (72, 96 at levels), the best 1 (2, 3); its cards.
 //   Piggy bank is rare at $8; while it stands, crossings cost nothing and feed it; Steep toll still charges; it costs when it crosses itself.
 //   A standing Gutter or Edge pin makes a gutter ball cost one frame, not two (resolve), and the planner (tools/grown-planner.js) models the gutter's cost.

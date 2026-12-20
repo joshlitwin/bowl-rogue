@@ -2,7 +2,7 @@
 const pp=require('/home/claude/al/node_modules/puppeteer-core');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});const p=await b.newPage();await p.setViewport({width:390,height:700,deviceScaleFactor:2});
 const errs=[];p.on('pageerror',e=>errs.push(e.stack));await p.setRequestInterception(true);p.on('request',r=>{if(/^https?:/.test(r.url()))return r.respond({status:404,body:''});r.continue();});
-await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}});await p.goto('file:///home/claude/bowl-rogue/labs/grown-pins/index.html?guide=off&tips=off'+(process.argv[2]||''),{waitUntil:'load'});await sleep(800);
+await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}});await p.goto('file:///home/claude/bowl-rogue/labs/archive/grown-pins/index.html?guide=off&tips=off'+(process.argv[2]||''),{waitUntil:'load'});await sleep(800);
 await p.evaluate((mitt)=>{if(!$('intro').hidden)$('introGo').click();run.target=99999;if(mitt)run.gear.deepnet=true;run.rack[3]=newItem('runner');startGame();if(!$('intro').hidden)$('introGo').click();
   // put three pins on the front row
   const front=g.pins.filter(p=>!p.down).slice(0,4);front.forEach((p,i)=>{p.k=LK();p.c=[-3,-1,1,3][i];p.x=colX(p.c);p.y=pinY(p);p.v=8;});

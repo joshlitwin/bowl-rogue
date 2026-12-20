@@ -6,7 +6,7 @@ usage: python3 tools/pin-facelift/r6-ship.py   (reads assets/pixellab/round6-art
 """
 import json, os, re, io, base64
 from PIL import Image
-ROOT = os.path.join(os.path.dirname(__file__), '..', '..'); GAME = os.path.join(ROOT, 'labs/grown-pins/index.html')
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..'); GAME = os.path.join(ROOT, 'labs/archive/grown-pins/index.html')
 D = json.load(open(os.path.join(ROOT, 'assets/pixellab/round6-art/data.json')))
 s = open(GAME).read()
 def packed(u):   # palette and one index per pixel (-1 clear)

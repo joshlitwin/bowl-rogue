@@ -47,7 +47,7 @@ const setup = async (p) => p.evaluate(async (src, parts) => {
   for (const [w, h] of [[390, 700], [360, 600]]) {
     const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
     await p.setViewport({ width: w, height: h, deviceScaleFactor: 2 });
-    await p.goto('file://' + root + '/labs/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
+    await p.goto('file://' + root + '/labs/archive/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
     await setup(p); await new Promise(r => setTimeout(r, 1300));
     const r = await p.evaluate(() => { const c = document.getElementById('clawCase').getBoundingClientRect(); return { x: c.left, y: c.top, width: c.width, height: c.height }; });
     await p.screenshot({ path: `${out}/deco-${t}-${w}-screen.png` }); await p.screenshot({ path: `${out}/deco-${t}-${w}-case.png`, clip: r });

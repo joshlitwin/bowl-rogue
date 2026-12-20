@@ -1,4 +1,4 @@
-// Grown pins lab bot (labs/grown-pins/; docs/design/grown/bots.md). Plays single games of the lab under jsdom, unpatched (the rules are the page's own).
+// Grown pins lab bot (labs/archive/grown-pins/; docs/design/grown/bots.md). Plays single games of the lab under jsdom, unpatched (the rules are the page's own).
 // Since 11 December the bot plays the seven plans of docs/design/grown/pins.md on purpose (tools/grown-planner.js): before each ball it searches lines
 // aimed at each standing pin, gutter lines and random lines on a copy of the board with the page's own physics, scoring and advance, and picks the line
 // whose result is best for the plan a few balls ahead (lone Kingpin hits, leaving the Lantern's cluster, crossing with a Breakaway standing, holding
@@ -10,7 +10,7 @@
 //      BOSS=key (boss games against that boss)  COND=key (every game under that condition)  PATCH=grow4,foulcost (tuning proposals, in memory only)  PAGE=path (another copy of the page)  OUT=file.json (rows)  BALLS=1 (print each game's balls)
 // usage: node tools/grown-bot.js [seeds=12] [random lines=24]
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path');
-let html=fs.readFileSync(process.env.PAGE||path.join(__dirname,'../labs/grown-pins/index.html'),'utf8');
+let html=fs.readFileSync(process.env.PAGE||path.join(__dirname,'../labs/first-run-guide/index.html'),'utf8');
 // PATCH=a,b: tuning proposals tried in memory only (the file is never changed); each must match the page's text exactly once
 const PATCHES={   // lantern1 and chan2 went into the page on 11 December (Josh's picks); chan1/chan3 were variants of the old Channel text
   grow4:["if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane","x=Math.min(x,4);if(BOSS&&BOSS.cold)x=Math.min(x,2);if(BOSS&&BOSS.flat&&x>2)x-=1;   // Cold lane"],   // Growth stops at 4
@@ -18,7 +18,7 @@ const PATCHES={   // lantern1 and chan2 went into the page on 11 December (Josh'
 };
 for(const k of (process.env.PATCH||'').split(',').filter(Boolean)){const [a,b]=PATCHES[k];if(html.split(a).length!==2)throw new Error('patch '+k+' does not match the page');html=html.replace(a,()=>b);}
 const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
-const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/'+(process.env.Q||'')});const ev=s=>dom.window.eval(s);
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/archive/grown-pins/'+(process.env.Q||'')});const ev=s=>dom.window.eval(s);
 const N=+(process.argv[2]||12),NL=+(process.argv[3]||24),POLICY=process.env.POLICY||'plan';
 const it=(a,la,b,lb)=>`{t:'${a}',lv:${la},gain:0,pw:[]${b?`,t2:'${b}',lv2:${lb}`:''}}`;
 // spots: 0 the head pin (front), 1-2 the second row, 3-5 the third, 6-9 the back row

@@ -9,7 +9,7 @@ const out = process.argv[2], root = path.resolve(__dirname, '../..'), src = fs.r
   for (const look of (process.argv[3] || 'today,carnival,pindeck,deco').split(',')) for (const [w, h] of [[390, 700], [360, 600]]) {
     const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', look, e.message));
     await p.setViewport({ width: w, height: h, deviceScaleFactor: 2 });
-    await p.goto('file://' + root + '/labs/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
+    await p.goto('file://' + root + '/labs/archive/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
     await p.evaluate((src, look) => {
       eval(src); // the same prizes every time, so the four pictures differ only in the cabinet
       run.claw = { prizes: [{ kind: 'pin', t: 'crown', lv: 1 }, { kind: 'pin', t: 'glass', lv: 2 }, { kind: 'pin', t: 'bomb', lv: 1 }], shook: false, took: null, placed: false, done: false };

@@ -5,7 +5,7 @@
 // Headless Chrome with mouse events at 390x700 and 360x600 (not real touch). Screenshots of the confirm go to marketing/release-check/swap/.
 // usage: node tools/rack-swap-test.js   env: PUPPETEER
 const fs=require('fs'),path=require('path');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),lab='file://'+path.join(root,'labs/grown-pins/index.html'),OUT=path.join(root,'marketing/release-check/swap');fs.mkdirSync(OUT,{recursive:true});
+const root=path.join(__dirname,'..'),lab='file://'+path.join(root,'labs/archive/grown-pins/index.html'),OUT=path.join(root,'marketing/release-check/swap');fs.mkdirSync(OUT,{recursive:true});
 let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+JSON.stringify(x):''));if(!c)fails++;};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});
   for(const [w,h] of [[390,700],[360,600]]){const tag=`${w}x${h}:`;

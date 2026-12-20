@@ -1,4 +1,4 @@
-// Ships the preview and the PixelLab picks into the main game, labs/grown-pins/index.html (Josh, 14 December, 20:26: "Give me questions for
+// Ships the preview and the PixelLab picks into the main game, labs/archive/grown-pins/index.html (Josh, 14 December, 20:26: "Give me questions for
 // anything you need my input on and let's continue", after asking for the boss, pins, cover, claw machine and everything from PixelLab).
 // First run: the game as it is + pins drawn from their icons (tools/pin-from-icon/) + Look closer (tools/lane-zoom/) + the PixelLab gear and
 // boss art (tools/preview/art.js) + the pin card, outlines and the zoom's Soft pixels (tools/preview/read.js, look chip hidden) + the boss intros
@@ -7,7 +7,7 @@
 // (assets/pixellab/backdrop-steps/picks.json), so games 2 and 3 can be added as they are drawn.
 // usage: node tools/ship/build.js
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
-const root=path.join(__dirname,'..','..'),GAME=path.join(root,'labs/grown-pins/index.html'),png=f=>'data:image/png;base64,'+fs.readFileSync(path.join(root,f)).toString('base64');
+const root=path.join(__dirname,'..','..'),GAME=path.join(root,'labs/archive/grown-pins/index.html'),png=f=>'data:image/png;base64,'+fs.readFileSync(path.join(root,f)).toString('base64');
 const BP=JSON.parse(fs.readFileSync(path.join(root,'assets/pixellab/backdrop-steps/picks.json'),'utf8'));
 const BDART={};for(const [k,v] of Object.entries(BP))BDART[k]={region:v.region,steps:[v.g1,v.g2,v.g3].map(f=>f?png(f):null)};
 const bdBlock=`<script id="bdart">window.BDART=${JSON.stringify(BDART)};</script>`;
@@ -30,4 +30,4 @@ const inj=['<!--SHIPPED 14 December-->',
   bdBlock+`\n<script>\n${T('backdrops.js')}\n</script>`,
   '<style>.aprow{display:none}</style>'].join('\n')+'\n';   // the All pins picks sheet stays in its lab
 const i=s.lastIndexOf('</body>');s=s.slice(0,i)+inj+s.slice(i);fs.writeFileSync(GAME,s);
-console.log('shipped into labs/grown-pins/index.html,',Math.round(s.length/1024),'KB');
+console.log('shipped into labs/archive/grown-pins/index.html,',Math.round(s.length/1024),'KB');

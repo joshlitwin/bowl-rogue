@@ -1,8 +1,8 @@
-// Builds labs/lane-zoom/index.html: the game today (labs/grown-pins/index.html) with its own keys (advten-zoom-…) and the zoom (zoom.js, zoom.css).
+// Builds labs/lane-zoom/index.html: the game today (labs/archive/grown-pins/index.html) with its own keys (advten-zoom-…) and the zoom (zoom.js, zoom.css).
 // usage: node tools/lane-zoom/build.js   (re-run after the game changes)
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..','..');
 // SRC, OUT, KEYS, TITLE: build from another page or to another place (tools/preview/build.js uses them)
-const SRC=process.env.SRC||path.join(root,'labs/grown-pins/index.html'),OUT=process.env.OUT||path.join(root,'labs/lane-zoom/index.html');
+const SRC=process.env.SRC||path.join(root,'labs/archive/grown-pins/index.html'),OUT=process.env.OUT||path.join(root,'labs/lane-zoom/index.html');
 let s=fs.readFileSync(SRC,'utf8');
 if(!process.env.SRC){const n=(s.match(/advten-grown-/g)||[]).length;if(n<3)throw new Error('key prefix not found');}
 s=s.split('advten-grown-').join(process.env.KEYS||'advten-zoom-');

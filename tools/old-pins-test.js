@@ -12,7 +12,7 @@
 // Headless Chrome, not a phone: the cut is a clean early end of the response, which is how a browser sees a dropped page once it gives up.
 // usage: node tools/old-pins-test.js   env: PUPPETEER
 const fs=require('fs'),path=require('path'),http=require('http');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),FILE=path.join(root,'labs/grown-pins/index.html'),PAGE=fs.readFileSync(FILE);
+const root=path.join(__dirname,'..'),FILE=path.join(root,'labs/archive/grown-pins/index.html'),PAGE=fs.readFileSync(FILE);
 let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+JSON.stringify(x).slice(0,600):''));if(!c)fails++;};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 const PINS=['anchor','arrow','bench','bomb','breakaway','burner','channel','crown','doubles','duckpin','dwood','echo','edge','encore','fading','forfeit','foul','furnace','fuse',
@@ -27,7 +27,7 @@ const GEARCUT=(()=>{const i=S.indexOf('// Preview (14 December): the PixelLab ge
 const PINCUT=at('<!--PINART-START-->');
 let mode={},hits=0;
 const srv=http.createServer((req,res)=>{const u=decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-  if(u==='/labs/grown-pins/index.html'||u==='/labs/grown-pins/'){hits++;res.writeHead(200,{'content-type':'text/html; charset=utf-8'});
+  if(u==='/labs/archive/grown-pins/index.html'||u==='/labs/archive/grown-pins/'){hits++;res.writeHead(200,{'content-type':'text/html; charset=utf-8'});
     const cut=mode.cut&&(mode.cutTimes==null||hits<=mode.cutTimes)?mode.cut:null;
     if(cut!=null){res.end(PAGE.subarray(0,cut));return;}
     if(mode.hold){res.write(PAGE.subarray(0,mode.hold[0]));setTimeout(()=>res.end(PAGE.subarray(mode.hold[0])),mode.hold[1]);return;}
@@ -42,7 +42,7 @@ const srv=http.createServer((req,res)=>{const u=decodeURIComponent(req.url.split
   ok('PAGE-WHOLE is the last script of the page, after the pin art and every other block',S.indexOf('<!--PAGE-WHOLE-START-->')>S.indexOf('<!--PINART-END-->')&&scripts[scripts.length-1]>S.indexOf('<!--PAGE-WHOLE-START-->')&&!/<script/.test(S.slice(S.indexOf('<!--PAGE-WHOLE-END-->'))));
 
   const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});
-  await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/labs/grown-pins/index.html`;
+  await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${srv.address().port}/labs/archive/grown-pins/index.html`;
   const open=async(w,h)=>{const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.setRequestInterception(true);p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1'))return r.respond({status:404,body:''});r.continue();});
     await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}});return p;};

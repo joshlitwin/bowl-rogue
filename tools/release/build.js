@@ -1,7 +1,7 @@
 // The frozen release friends play (17 December; docs/decisions/marketing.md: "Friends play a frozen release", its own link, updated only when Josh says).
 // Makes the release in play/: its front page, play/index.html (the cover, from tools/release/cover.html: the sign, the dateline, the pitch, Play or Continue,
 // Tutorial, New run; 18 December, Josh: the game's front page is separate from the marketing page and doesn't scroll), and the game in play/game/.
-// Copies the game as it is now (labs/grown-pins/index.html, the page the root cover's Play opens) to play/game/index.html and turns it into the release:
+// Copies the game as it is now (labs/first-run-guide/index.html, the page the root cover's Play opens) to play/game/index.html and turns it into the release:
 //   - its own save keys: every key the game keeps goes to storage as tl-play-<key>, so a friend's release never touches the live game on the same site
 //   - a version mark (menu) and window.TL_VERSION; play/release.json with the version, the source commit and the build date
 //   - no lab traces: tab title, Results log and Log buttons, All pins and Pair look; query parameters are dropped on load, so no ?debug switch works,
@@ -39,7 +39,7 @@ const CHANGELOG=(()=>{const f=path.join(__dirname,'changelog.json');let L;try{L=
   if(!L.some(e=>e.version===version)){console.error(`release build: no changelog entry for ${version}. Add {"version":"${version}","date":"YYYY-MM-DD","lines":["…"]} to tools/release/changelog.json (what's new for players, in plain words), then build again.`);process.exit(1);}
   return L.slice(0,L.findIndex(e=>e.version===version)+1);})();   // this version and the ones before it, oldest first
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
-// the game: since v8 the first-run guide (labs/first-run-guide/; Josh, 20 December: "this guide" for the main game and friends v8). --src labs/grown-pins/index.html builds the old way
+// the game: since v8 the first-run guide (labs/first-run-guide/; Josh, 20 December: "this guide" for the main game and friends v8). --src labs/archive/grown-pins/index.html builds the old way (keys aside)
 const SRCREL=srcArg||'labs/first-run-guide/index.html',SRC=path.join(root,SRCREL),GAME=path.join(OUT,'game');
 let s=fs.readFileSync(SRC,'utf8');
 const need=(cond,msg)=>{if(!cond)throw new Error('release build: '+msg+' (the game file changed; look at tools/release/build.js)');};
@@ -54,23 +54,20 @@ s=s.replace(/<!--TL-RELEASE-[A-Z]+-START-->[\s\S]*?<!--TL-RELEASE-[A-Z]+-END-->\
 // switches straight in localStorage. In the release, LSX maps keys as Grown pins does (advten-… to advten-grown-…), so a friend's v7 run, records and
 // balls carry over under tl-play-advten-grown-…; the first-run state goes to tl-play-guide-…; and a device that already holds any tl-play- key
 // (a friend who played v7) is not a new player, so the first run is for new friends only. Its own cover and Start over are hidden (the release has its cover).
-const GUIDE=s.includes("var FR_KEY=FRTUT?'tl-guide-tutfr':'tl-guide-fr'");
-if(GUIDE){
-  const LSXM="var m=function(k){k=String(k);return k.indexOf('tl-guide-')===0?k:'tl-guide-'+(k.indexOf('advten-')===0?k.slice(7):k);};";
-  need(count(s,LSXM)===1,"the guide's LSX key map not found once");
-  s=s.replace(LSXM,"var m=function(k){return typeof k==='string'&&k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k;};   /* release: Grown pins' keys */");
-  const FRESH="if(k&&k.indexOf('tl-guide-')===0&&k!==FR_KEY){fresh=false;break;}";
+const GUIDE=s.includes("var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr'");
+if(GUIDE){   // since 20 December the guide keeps Grown pins' keys itself (advten-… as advten-grown-…), so LSX needs no change here
+  need(count(s,"var m=function(k){return typeof k==='string'&&k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k;};")===1,"the game's LSX key map not found once");
+  const FRESH="if(k&&k.indexOf('advten-grown-')===0&&k!=='advten-grown-fr'&&k!=='advten-grown-tutfr'){fresh=false;break;}";
   need(count(s,FRESH)===1,'the first-run fresh-device test not found once');
   s=s.replace(FRESH,"if(k&&k.indexOf("+JSON.stringify(PREFIX)+")===0&&k.indexOf("+JSON.stringify(PREFIX+'guide-')+")!==0&&k!=="+JSON.stringify(PREFIX+'probe')+"){fresh=false;break;}");
-  const n0=count(s,"'tl-guide-");s=s.split("'tl-guide-").join("'"+PREFIX+"guide-");need(n0>=4,'expected the guide\'s tl-guide- keys');
+  need(count(s,"var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',")===1,'the first-run keys not found');
+  s=s.replace("var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',","var FR_KEY=FRTUT?'"+PREFIX+"guide-tutfr':'"+PREFIX+"guide-fr',");   // the same keys as v8 (tl-play-guide-…), so a friend's first run carries on
   need(count(s,"localStorage.setItem('tl-frnext',v);else v=localStorage.getItem('tl-frnext');")===1,'the Next look switch not found');
   s=s.replace("localStorage.setItem('tl-frnext',v);else v=localStorage.getItem('tl-frnext');","localStorage.setItem('"+PREFIX+"frnext',v);else v=localStorage.getItem('"+PREFIX+"frnext');");
-  need(count(s,'function frCoverOn(){')===1,'frCoverOn not found');
-  s=s.replace('function frCoverOn(){','function frCoverOn(){return false;   /* release: its own cover (play/) */\n');
   const left=(s.match(/localStorage/g)||[]).length;   // every use left: LSX's one, and the guide's own on tl-play-guide- keys and the fresh test
-  need(!/'tl-guide-/.test(s),'a tl-guide- key is left');
+  need(!/'advten-grown-(tut)?fr'/.test(s),'a first-run key is left unmapped');
   need(count(s,'S=window.localStorage;')===1,"expected LSX's S=window.localStorage;");
-  need(left<=13,'more localStorage uses than the guide had ('+left+')');
+  need(left<=10,'more localStorage uses than the guide had ('+left+')');
 }else{
   need(count(s,'localStorage')===1&&count(s,'S=window.localStorage;')===1,'expected exactly one localStorage use, LSX\'s S=window.localStorage;');
 }
@@ -84,19 +81,14 @@ const meta=(attr,key,val)=>{const re=new RegExp(`<meta ${attr}="${key.replace(/[
   if(re.test(s))s=s.replace(re,tag);else s=s.replace('</title>','</title>\n'+tag);};
 meta('property','og:site_name','Open Channel');meta('property','og:title','Temperance Lanes');meta('property','og:url',RELEASE_URL);
 meta('name','twitter:title','Temperance Lanes');meta('name','apple-mobile-web-app-title','Temperance');
-// the game sits two folders down (play/game/), as it does in labs/grown-pins/, so its ../../assets/ links stay as they are
+// the game sits two folders down (play/game/), as it does in labs/first-run-guide/, so its ../../assets/ links stay as they are
 s=s.replace(/<link rel="manifest" href="[^"]*">/,'<link rel="manifest" href="../manifest.webmanifest">');
 s=s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n?/g,'');
 need(!/fonts\.(googleapis|gstatic)\.com/.test(s),'a Google Fonts reference is left');
 need(!/(href|src)="\.\.\/\.\.\/(?!assets\/)/.test(s),'a ../../ link other than ../../assets/ is left in the markup');
 // the menu's To the cover: the release's own cover (play/), one folder up, not the live cover two up
-if(GUIDE){   // the guide's To the cover opens its own cover sheet: in the release it goes to play/
-  const MC="$('menuSheet').hidden=true;$('frFresh').hidden=!frPlayed();$('frCover').hidden=false;});";
-  need(count(s,MC)===1,"the guide's To the cover not found once");
-  s=s.replace(MC,"location.href=new URL('../',location.href).href;});");
-}else{
 need(count(s,"location.href=new URL('../../',location.href).href;")===1,"To the cover's new URL('../../') not found once");
-s=s.replace("location.href=new URL('../../',location.href).href;","location.href=new URL('../',location.href).href;");}
+s=s.replace("location.href=new URL('../../',location.href).href;","location.href=new URL('../',location.href).href;");
 
 // ---- 3. fonts: the files the game asks Google for (Fugaz One 400; Jost 400, 500, 700), latin and latin-ext like Google's own CSS
 const FAM=[['fugaz-one','Fugaz One',[400]],['jost','Jost',[400,500,700]]];const faces=[];   // each face: [family, weight, the CSS with the path from play/]
@@ -138,8 +130,6 @@ window.TL_STORE=(function(){var L=null;try{L=window.localStorage;L.getItem('${PR
 ${faceCss('../')}
 /* lab traces: the Results log and Log buttons, the All pins lab and its Log, the Look closer log, the Pair look switch */
 #overLog,#rackLog,#apLog,#dlabLog,#menuSheet .aprow,#menuSheet .zmodes,#zoomLogBtn,#rackAll{display:none!important}
-/* the first-run lab's own cover and Start over (the release has its own cover) */
-#frCover,#menuFresh,#menuSheet .row:has(#menuFresh){display:none!important}
 /* the release's own bits */
 .tlrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;min-height:20px}
 .tlrow a,.tlrow button.tllink{font:500 14px/1.2 var(--body);color:var(--chalk);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;min-height:0;box-shadow:none}

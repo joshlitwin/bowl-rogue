@@ -5,7 +5,7 @@
 // Also: trading places on your own pins in the shop needs no confirm (drag and tap).
 // usage: node tools/claw-drag-test.js   env: PUPPETEER, OUT (default /tmp/claw-drag)
 const fs=require('fs'),path=require('path');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const lab='file://'+path.join(__dirname,'../labs/grown-pins/index.html');const OUT=process.env.OUT||'/tmp/claw-drag';fs.mkdirSync(OUT,{recursive:true});
+const lab='file://'+path.join(__dirname,'../labs/archive/grown-pins/index.html');const OUT=process.env.OUT||'/tmp/claw-drag';fs.mkdirSync(OUT,{recursive:true});
 let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+JSON.stringify(x):''));if(!c)fails++;};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--allow-file-access-from-files']});
   for(const [w,h] of [[390,700],[360,600]]){const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));

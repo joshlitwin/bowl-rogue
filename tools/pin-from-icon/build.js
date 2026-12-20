@@ -1,4 +1,4 @@
-// Builds labs/pin-from-icon/index.html: the game today (labs/grown-pins/) with every pin type drawn from its PixelLab icon (design.js: the icon's
+// Builds labs/pin-from-icon/index.html: the game today (labs/archive/grown-pins/) with every pin type drawn from its PixelLab icon (design.js: the icon's
 // colours as the material ramp, a texture for what it is made of), pairs split left and right (Josh, 13 December), the icon on the tap card, and
 // an All pins sheet in the menu (lane sprite, shop sprite, icon; Yes or No per pin; log with Copy). Own keys: advten-icon-….
 // The icons are the ones Josh picked (docs/decisions/look-and-art.md, 13 December): assets/pixellab/pins, redo and redo2 (see ICONSRC below).
@@ -9,7 +9,7 @@ const A='glass twin echo landslide legacy openf rake head bomb'.split(' '),B='en
 const ICONSRC=k=>A.includes(k)?`assets/pixellab/redo/pins/reduced/${k}-a.png`:B.includes(k)?`assets/pixellab/redo/pins/reduced/${k}-b.png`:R2[k]?`assets/pixellab/redo2/reduced/${R2[k]}.png`:`assets/pixellab/pins/reduced/${k}.png`;
 const ICONS={};for(const k of Object.keys(D).filter(k=>k!=='NEWTX')){const f=path.join(root,ICONSRC(k));if(!fs.existsSync(f))throw new Error('no icon '+f);ICONS[k]='data:image/png;base64,'+fs.readFileSync(f).toString('base64');}
 // SRC, OUT, KEYS, TITLE: build from another page or to another place (tools/preview/build.js uses them)
-const SRC=process.env.SRC||path.join(root,'labs/grown-pins/index.html'),OUT=process.env.OUT||path.join(root,'labs/pin-from-icon/index.html');
+const SRC=process.env.SRC||path.join(root,'labs/archive/grown-pins/index.html'),OUT=process.env.OUT||path.join(root,'labs/pin-from-icon/index.html');
 let s=fs.readFileSync(SRC,'utf8');
 const rep=(a,b,n=1)=>{const c=s.split(a).length-1;if(c!==n)throw new Error(`expected ${n} of ${a.slice(0,60)}, found ${c}`);s=s.split(a).join(b);};
 s=s.split('advten-grown-').join(process.env.KEYS||'advten-icon-');

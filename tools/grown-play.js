@@ -1,4 +1,4 @@
-// Play Grown pins (labs/grown-pins/, the game the cover's Play opens since 11 December) live, from its Tutorial: a copy of tools/tut-play.js for the
+// Play the game the cover's Play opens (labs/first-run-guide/ since 20 December; before that Grown pins, now labs/archive/grown-pins/) live, from its Tutorial: a copy of tools/tut-play.js for the
 // 11 December playtest (docs/playtests/2026-12-11-grown/). One Chrome per player stays open between calls, so the needle runs in real time.
 // The screen is 390 x 700 CSS px; screenshots are saved at 2x (780 x 1400).
 //
@@ -24,7 +24,7 @@
 // Every command prints the screenshot path. State: /tmp/tutplay/<player>/.
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process'),http=require('http');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const PAGE='file://'+(()=>{try{const p=fs.readFileSync('/tmp/tutplay/page.txt','utf8').trim();if(p&&fs.existsSync(p))return p;}catch(e){}const gp=process.env.GAME_PAGE;if(gp)return path.isAbsolute(gp)?gp:path.join(__dirname,'..',gp);return path.join(__dirname,'..','labs/grown-pins/index.html');})();   // /tmp/tutplay/page.txt: a frozen copy for a round, so work on the page doesn't change it under the players
+const PAGE='file://'+(()=>{try{const p=fs.readFileSync('/tmp/tutplay/page.txt','utf8').trim();if(p&&fs.existsSync(p))return p;}catch(e){}const gp=process.env.GAME_PAGE;if(gp)return path.isAbsolute(gp)?gp:path.join(__dirname,'..',gp);return path.join(__dirname,'..','labs/first-run-guide/index.html');})();   // /tmp/tutplay/page.txt: a frozen copy for a round, so work on the page doesn't change it under the players
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const [who,cmd,...args]=process.argv.slice(2);
 if(!who||!cmd){console.log(fs.readFileSync(__filename,'utf8').split('\n').filter(l=>l.startsWith('//')).join('\n'));process.exit(1);}

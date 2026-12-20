@@ -9,7 +9,7 @@ const src = fs.readFileSync(path.join(__dirname, 'mocks.js'), 'utf8') + '\n' + f
   for (const look of (process.argv[3] || 'neon,penny,trophy').split(',')) for (const [w, h] of [[390, 700], [360, 600]]) {
     const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', look, e.message));
     await p.setViewport({ width: w, height: h, deviceScaleFactor: 2 });
-    await p.goto('file://' + root + '/labs/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
+    await p.goto('file://' + root + '/labs/archive/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
     const miss = await p.evaluate((src, look) => {
       eval(src); const F = FRESH[look]; let s = clawDraw.toString(); const miss = [];
       for (const [a, c] of F.swaps) { if (!s.includes(`'${a}'`)) miss.push(a); s = s.split(`'${a}'`).join(`'${c}'`); }

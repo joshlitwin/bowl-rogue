@@ -1,5 +1,5 @@
 // Today's pins, exported from the game itself, as a direction for the pin-looks page (labs/pin-looks/).
-// Opens labs/grown-pins/index.html in headless Chrome, and for every pin type in pins.json and every pair the page uses (sets.json)
+// Opens labs/archive/grown-pins/index.html in headless Chrome, and for every pin type in pins.json and every pair the page uses (sets.json)
 // takes the game's own lane sprite (buildTheme(THEME.rec) -> pinKey(o,kind,null) -> o.pins[key], 9x17) and its shop sprite
 // (bigPin(40,kind,[]): .cv, foot at .base), and writes tools/pin-looks/dirs/today.js. The sprites are stored as palette + pixel strings,
 // so the direction draws them synchronously (no image loading). Also writes tools/pin-looks/lane-bg.json: the game's Rec Room lane
@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..','..'),here=__dirname;
-const game=path.join(root,process.env.GAME||'labs/grown-pins/index.html');   // GAME: another game page to export from (e.g. labs/pin-from-icon/index.html)
+const game=path.join(root,process.env.GAME||'labs/archive/grown-pins/index.html');   // GAME: another game page to export from (e.g. labs/pin-from-icon/index.html)
 const DIR=process.env.DIRID||'today',DNAME=process.env.DIRNAME||'Today\u2019s materials',DPITCH=process.env.DIRPITCH||'The game as it is: a white pin shape in each type\u2019s own material. Pairs are always split top and bottom, so its pair pick is about today\u2019s split.';
 const pins=JSON.parse(fs.readFileSync(path.join(here,'pins.json'),'utf8'));
 const sets=JSON.parse(fs.readFileSync(path.join(here,'sets.json'),'utf8'));
@@ -44,7 +44,7 @@ for(const k of sets.extra||[])kinds.add(k);   // the readability quiz's pairs (t
   if(res.miss.length){console.log('not drawn by the game (the direction marks them "none"):',res.miss.join('; '));}
   if(res.pairlook!=='split')console.log('note: pairs exported with PAIRLOOK='+res.pairlook);
   const data={shadow:res.shadow,lane:res.lane,big:res.big};
-  const js=`// Today's materials: the game's own pin sprites (labs/grown-pins/), exported by tools/pin-looks/today.js on ${new Date().toISOString().slice(0,10)}. Do not edit by hand: re-run that script.
+  const js=`// Today's materials: the game's own pin sprites (labs/archive/grown-pins/), exported by tools/pin-looks/today.js on ${new Date().toISOString().slice(0,10)}. Do not edit by hand: re-run that script.
 (function(){
 var D=${JSON.stringify(data)};
 var A='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&()*,-/:;<=>?@[]^_{|}~',C={};

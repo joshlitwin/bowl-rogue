@@ -15,7 +15,7 @@ const CFG = {
     ['head+runner', 'dwood+head', 'head+toll', 'openf+head', 'head+kick', 'pennant+head', 'head+edge', 'fuse+head', 'head+plain', 'encore+head']],
   counter: [['head', 'dwood', 'openf', 'toll', 'kick']],
 };
-let s = fs.readFileSync(path.join(root, 'labs/grown-pins/index.html'), 'utf8');
+let s = fs.readFileSync(path.join(root, 'labs/archive/grown-pins/index.html'), 'utf8');
 const n = s.split('advten-grown-').length - 1; s = s.split('advten-grown-').join('advten-pf5-');
 s = s.replace(/<title>[^<]*<\/title>/, '<title>Pin facelift, round 5 · Temperance Lanes</title>');
 const inj = `<script>window.PF4=${JSON.stringify(C)};window.PF4CFG=${JSON.stringify(CFG)};</script>\n<script>\n${fs.readFileSync(path.join(__dirname, 'mock4.js'), 'utf8')}</script>\n`;

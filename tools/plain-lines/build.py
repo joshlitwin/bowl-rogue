@@ -18,7 +18,7 @@ from collections import Counter,OrderedDict
 c=Counter(x['v'] for x in m.L)
 md=['# Plain lines: plain-language audit (17 December 2026)','',
 'Josh (17 December, 07:37): "Can you run the same kind of plain language audit that we did on the rules before for things like \u201cA gutter ball costs two frames: this one and the next.\u201d Let\u2019s make sure it\u2019s all in plain language that a new user can understand."','',
-'Every line a new player reads in Grown pins today (the game on the cover), taken from `labs/grown-pins/index.html` at `7221f8d`: the guide (`GUIDEW`), the lane and shop tips (`TIPW`), the coach lines still in play (`COACHV`), How a ball scores, shop lines, the 55 pins on sale (level 1 cards; levels 2 and 3 follow whatever wording is picked), the 16 gear on sale and the 16 boss rules. Nothing in the game was changed.','',
+'Every line a new player reads in Grown pins today (the game on the cover), taken from `labs/archive/grown-pins/index.html` at `7221f8d`: the guide (`GUIDEW`), the lane and shop tips (`TIPW`), the coach lines still in play (`COACHV`), How a ball scores, shop lines, the 55 pins on sale (level 1 cards; levels 2 and 3 follow whatever wording is picked), the 16 gear on sale and the 16 boss rules. Nothing in the game was changed.','',
 'Pick in the lab: `labs/plain-lines/` (one line at a time, Today / Plain / Spoken / None, rewrite; Copy the Results log and paste it back). Ids are the game\u2019s keys: `guide:`, `tip:`, `coach:`, `pin:`, `gear:`, `boss:`.','',
 '## How to read it','',
 '- **change**: stiff, packed or misread by a new player (round 5 cited where a tester tripped). **minor**: readable, could be smoother. **fine**: leave it.',
