@@ -1545,6 +1545,8 @@ var FR_AT={rack:1,zoom:1,ahead:1,reroll:1,bosses:2,track:2,gear:2,cam:3,cash:nul
 function frShown(k){if(k==='gear'&&frRun1())return false;   // no glass case, no gear, in the first run (Josh, 15:22)
   return!FR.on||FR.seen.indexOf(k)>=0||(FR_AT[k]!=null&&FR.top>=FR_AT[k]);}
 function frHide(k){return!frShown(k);}
+// Josh, 20 December: the first run's Game 1 asks 50, not 60 (four of five new players lost Game 1 on 20 December)
+function frT1(){return FR.on&&typeof run!=='undefined'&&!!run&&frRun1()?50:0;}
 function frReveal(k){if(!FR.on||FR.seen.indexOf(k)>=0)return;FR.seen.push(k);frSave();try{if(typeof TIPLOG!=='undefined'&&TIPLOG)TIPLOG.push('fr:'+k);}catch(e){}}
 // the first run's first game skips the New run sheet (House, the house ball); the sheet comes from the second run
 function frFirst(){if(!FR.on||FR.started)return false;FR.started=true;frSave();return true;}
@@ -1615,7 +1617,7 @@ const FR_W={   // third pass (Josh, 19 December, 15:09): "Wordy and clear beats 
   // seventh pass (Josh's script, 19 December, 21:13, in decisions/tutorial-and-text.md): she no longer says who she is; the lines follow his sequence, in
   // his words where he gave them. A line that only informs has Next and leads to the next thing to do; a line that asks for something goes when it's done.
   // T a target, B or N a count, NAME a pin or a boss, ALLEY game 1's alley: filled in from the run, so every number is the game's own
-  welcome:'Welcome to ALLEY.',   // the intro's first step
+  welcome:'Welcome to ALLEY, the first alley you’ll bowl at tonight.',   // Josh, 20 December: the cover says Temperance Lanes, so she says this is one alley of several   // the intro's first step
   goalNext:'Next',
   goalOff:'I’ve played before',   // the first step only: turns the guide off (the menu's Guide turns it back on)
   lead:'If you’re ready to play, here’s your first challenge.',   // the intro's second step, over the goal
@@ -1625,7 +1627,7 @@ const FR_W={   // third pass (Josh, 19 December, 15:09): "Wordy and clear beats 
   throw:'Tap THROW while the needle is inside the green part of the bar.',
   // after the first ball that leaves pins standing ("The message that shows up after you knock down your first pins is critical!!!"): three boxes, one idea each
   adv1:'Here, we bowl a bit differently. You get one ball each frame, not two.',
-  adv2:'The pins you don’t knock down stay, and each frame they advance one row closer to you.',
+  adv2:'Pins you knock down come back at the back. The ones you miss stay, and each frame they advance one row closer to you.',   // Josh, 20 December: where knocked pins go, said in Game 1 (it was Game 2's "home" line)
   adv2b:'Each frame they stay, their {v:value} doubles. That’s why these are worth {v:N} now.',
   adv2bOne:'Each frame it stays, its {v:value} doubles. That’s why this one is worth {v:N} now.',
   adv3One:'Throw again and try to hit the pin that’s worth {v:N} now.',
@@ -1645,6 +1647,10 @@ const FR_W={   // third pass (Josh, 19 December, 15:09): "Wordy and clear beats 
   redSaved2:'Nice save. Those pins would have cost you {r:N}.',
   gutline:'Another heads up. If you throw a gutter ball, you get 0 for that frame and {u:you lose the next one too}.',
   ownit:'Okay, you know what you need to win this one.',   // the last line of game 1
+  ownitBehind:'You’re behind, but big pins can catch you up. Let a few grow, then knock them down before the line.',   // Josh, 20 December: when you're behind pace
+  edge:'Pins by the gutter are easy to miss. Slide the ball over to get a better angle.',   // Josh, 20 December: the first red pin next to a gutter, before the throw
+  peek:'Hold this button to see where the pins will be next frame, and which ones will reach the red line.',   // Josh, 20 December: Game 2, a pin a row from the line
+  lost:'That one got away. Next time, let a few pins grow and knock them down before they reach the line.',   // Josh, 20 December: the first run's Run over
   gutter:'{g:Gutter}. You get 0, and {u:you lose the next frame too}. Watch your aim line.',   // her face beside it; the card sits centred under the score bar, so a longer line would push its top (the two frame boxes) under the bar
   gutterAgain:'{g:Gutter}. You get 0, and you lose the next frame too. Watch your aim line.',   // every later gutter still says what it cost (Walt's frame 137 showed two boxes and no words)
   // the first win card, on its own rows (no word about game 2)
@@ -1749,7 +1755,7 @@ function frPlay(){const c=document.getElementById('frCover');if(c)c.hidden=true;
 // the opening goal screen (Josh, 19 December, 14:00): over the lane as the first run's game 1 opens, before anything else; once
 // seventh pass (Josh's script, 21:13: "maybe something like welcome to riverside lanes? The details about who they are don't matter to a new player at
 // this point. Then something like 'if you're ready to play, here's your first challenge' so the 60 points doesn't come out of nowhere"): two steps, her
-// portrait on each. Welcome to game 1's alley (Riverdale Lanes), then the lead-in over the goal; Next, Let's bowl. The run and its bosses wait for the
+// portrait on each. Welcome to game 1's alley (Riverdale Alley), then the lead-in over the goal; Next, Let's bowl. The run and its bosses wait for the
 // shop before the first boss. The first step carries "I've played before", which turns the guide off
 let FRGI=0;const FRGN=2;
 // eighth pass (Josh, 22:02: "The mechanic should also congratulate you big time after your first boss win"): over the first boss's win card, a sheet of her own
@@ -3275,11 +3281,11 @@ const PINS={
 };
 // powers go in a pin's three slots; text(n) is what n of them do together. c: the band's light and dark colour on the pin's neck
 const POWERS={
-  quick:{s:n=>n>1?`grows ${n} steps faster`:'grows faster',name:'Quick growth',cost:4,c:['#5ed67a','#23803c'],text:(n,b=2,cap=32)=>`Grows ×${b+n} each frame it’s left standing, not ×${b}${cap>64||n<2&&!BQOLD?'':', and can grow to 64, not 32'}.${n<2?' Knock it down big for more points.':''}`,more:'Twice on a pin, two steps faster, up to 64. Three times, three steps.'},
+  quick:{s:n=>n>1?`grows ${n} steps faster`:'grows faster',name:'Quick growth',cost:4,c:['#5ed67a','#23803c'],text:(n,b=2,cap=32)=>`Grows ×${b+n} each frame it’s left standing, not ×${b}${cap>64?'':n<2&&!BQOLD?', up to 32':', and can grow to 64, not 32'}.${n<2?' Knock it down big for more points.':''}`,more:'Twice on a pin, two steps faster, up to 64. Three times, three steps.'},
   head:{s:n=>`comes back at ${2+2*n}`,name:'Head start',cost:5,c:['#6aa8f0','#2a5a9a'],text:n=>`It always starts at ${2+2*Math.min(3,n)} instead of 1.`,more:'Level 2 starts at 6, level 3 at 8.'},
   spark:{s:n=>n>1?`+1 Mult within ${n} frames`:'+1 Mult on first frame',name:'Spark',cost:5,c:['#ff9a3a','#b8541a'],text:n=>n>1?`Knock this pin down in the first ${n} frames it’s up for +1 Mult. Works again each time it’s set back up.`:'Knock this pin down the first frame it’s up for +1 Mult. Works again each time it’s set back up.',more:'Two Sparks on one pin means it counts for its first 2 frames.'},   // the payoff first (tour pass, 5 December)
   lantern:{s:n=>'neighbours grow faster',name:'Lantern',cost:5,c:['#ffe85a','#c09a18'],text:n=>`While it stands, pins ${(n>1?REACH(n):'next to it')} grow one step faster (×2 becomes ×3).`,more:'More on a pin reaches further. Two Lanterns reaching one pin make it two steps faster.'},
-  slow:{s:n=>n>=3?'never advances':`advances every ${['','2nd','3rd'][n]} frame`,name:'Slow',cost:3,c:['#4cc4c8','#1f7a80'],text:n=>n>=3?'Never advances, so it can grow as big as it likes. Still grows every frame.':`Advances only every ${['','2nd','3rd'][n]} frame, so it grows longer before it reaches the red line.`,more:'Twice on a pin, every 3rd frame. Three times, never.'},
+  slow:{s:n=>n>=3?'never advances':`advances every ${['','2nd','3rd'][n]} frame`,name:'Slow',cost:3,c:['#4cc4c8','#1f7a80'],text:n=>n>=3?'Never advances, so it can grow to 32 without ever crossing. Still grows every frame.':`Advances only every ${['','2nd','3rd'][n]} frame, so it grows longer before it reaches the red line.`,more:'Twice on a pin, every 3rd frame. Three times, never.'},
   shield:{s:n=>`stands through ${n} hit${n>1?'s':''}`,name:'Shield',cost:4,c:['#f0f4fa','#8e98aa'],text:n=>`Takes ${n>1?n+' hits':'one hit'} without falling, and ${n>1?'those hits score':'that hit scores'} triple. The shield comes back every game.`,more:'Level 2 takes 2 hits, level 3 takes 3.'},
   bomb:{s:n=>['','knocks neighbours down','wider','widest'][Math.min(3,n)],name:'Bomb',cost:5,c:['#4a4a56','#16161c'],text:n=>`When it falls, pins ${(n>1?REACH(n):'next to it')} fall too${n>1||BQOLD?' and count 1½ times their value':''}.`,more:'More on a pin: reaches further.'},
   rent:{s:n=>`standing, +${['','½','all','1½×'][Math.min(3,n)]} its value`,name:'Rent',cost:4,c:['#b48aee','#5a2f8a'],text:n=>`Left standing while others fall, it scores ${['','half','all','1½ times'][Math.min(3,n)]} its value in points, at least +${TUNE.rentMin*Math.min(3,n)}. Crosses the red line free.`,more:''},
@@ -3822,7 +3828,7 @@ function scoreBall(fell,left,fresh){const cleared=left.length===0&&fell.length>0
   return{pts,m,score:Math.round(pts*m),strike,cleared,notes};}
 function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof CO!=='undefined'&&coachOn()&&CO.i===0&&!CO.log.length||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,n:runNo,diff:diffNow()>1?diffNow():undefined,anchor:ANCHORQ||undefined,fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
-function tgtOf(i){const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b;}
+function tgtOf(i){if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b;}
 function startGame(){run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   if(MEMO.has('start'))TAGP=true;run.tips=0;
   if(OPT.layout&&run.game>0)run.layout=run.nextLayout||randLayout();run.nextLayout=null;run.layoutPaid=0;
@@ -4652,7 +4658,7 @@ $('overGear').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('over').firstElementChild.addEventListener('click',e=>{if(!e.target.closest('button'))egSkip(e.currentTarget);});
 // a ball style this run earned (18 December): one line with the ball, under the records; tap it to choose your ball
 function overProg(pr){const P=$('overProg'),B=$('overBall'),ks=pr&&pr.styles||[];P.hidden=!ks.length;if(!ks.length){B.innerHTML='';return;}
-  const nm=ks.length===1?'New ball: '+STYLEBY[ks[0]].name:ks.length+' new balls';B.innerHTML=ks.slice(0,3).map(k=>`<img src="${styleIcon(k,7)}" alt="">`).join('')+`<span>${nm}</span>`;
+  const nm=ks.length===1?'New ball, '+STYLEBY[ks[0]].name:ks.length+' new balls';B.innerHTML=ks.slice(0,3).map(k=>`<img src="${styleIcon(k,7)}" alt="">`).join('')+`<span>${nm}</span>`;
   B.setAttribute('aria-label',(ks.length===1?nm:nm+': '+ks.map(k=>STYLEBY[k].name).join(', '))+'. Choose your ball');}
 $('overBall').addEventListener('click',()=>styleOpen());
 let oprog=null;
@@ -6469,7 +6475,7 @@ function peek(q){if(PEEK!==q)TAPS.lane++;ballCardOff();PEEK=q;const el=$('laneIn
   const below=Ybot+14+h<=st.height-4,left=Math.max(6,Math.min(st.width-w-6,X-w/2));
   el.style.left=left+'px';el.style.top=(below?Ybot+12:Ytop-12-h)+'px';const a=el.querySelector('.arw');a.className='arw '+(below?'up':'dn');a.style.left=(X-left)+'px';}
 function ladder(){const el=$('ladder');if(!el.hidden){el.hidden=true;return;}
-  el.innerHTML=Array.from({length:TARGETS.length/3},(_,L)=>L).map(L=>`<span>${[0,1,2].map(j=>{const i=L*3+j;return `<b class="${i<run.game?'won':i===run.game?'cur':''}${j===2?' boss':''}">${TARGETS[i]}</b>`;}).join('')}${bossImg(run.bosses[L])}</span>`).join('')
+  el.innerHTML=Array.from({length:TARGETS.length/3},(_,L)=>L).map(L=>`<span>${[0,1,2].map(j=>{const i=L*3+j;return `<b class="${i<run.game?'won':i===run.game?'cur':''}${j===2?' boss':''}">${i===0&&frT1()?frT1():TARGETS[i]}</b>`;}).join('')}${bossImg(run.bosses[L])}</span>`).join('')
     +`<div class="wall" role="img" aria-label="Bosses: ${Object.keys(BOSSES).map(k=>PROG.beat[k]?BOSSES[k].name+' beaten':PROG.met[k]?BOSSES[k].name+' met':'one not met').join(', ')}">${Object.keys(BOSSES).map(k=>{const st=PROG.beat[k]?'lit':PROG.met[k]?'met':'dark';return `<img class="${st}" src="${bossWallIcon(k,st)}" alt="">`;}).join('')}</div>`;el.hidden=false;}
 // a boss on the wall: a faint shape in the dark until met; its shape in chalk once met; its own colours once beaten
 function bossWallIcon(k,st){if(st==='lit')return bossIcon(k);const key='w'+st+k;if(GLYC[key])return GLYC[key];const t=mk(9,9),q=t.getContext('2d');
@@ -7817,7 +7823,7 @@ return{WEATHER,PALM,SINK,LAKE};})();
   const ID={lounge:LOUNGE,sunset:SUNSET,league:LEAGUE,lot:LOT,rain:NEONRAIN,machine:MACHINE,crt:CRT,tank:TANK,field:FIELD,town:TOWN,eclipse:ECLIPSE,orbit:ORBIT,beacon:ALLEY.WEATHER,palm:ALLEY.PALM,sinkhole:ALLEY.SINK,lake:ALLEY.LAKE};for(const k in ID)ID[k].id=k;
   // 15 December, 17:33 and 19:18 (Josh, labs/alley-names and alley-names-2): each backdrop is its own alley, named after a Toronto place; the boss card
   // reads "Champions of" it and the level's opening toast shows it. The backdrop keeps its own name (name) for the labs and the code.
-  const AL={lounge:'Harbord Lanes',sunset:'Riverdale Lanes',league:'College Lanes',lot:'Sherbourne Alley',rain:'Queen Street Alley',machine:'Junction Lanes',crt:'Liberty Lanes',tank:'Bremner Lanes',field:'Leslie Spit Lanes',town:'Bluffs Lanes',eclipse:'Downsview Lanes',orbit:'Tower Lanes',beacon:'Beacon Lanes',palm:'Allan Gardens Lanes',sinkhole:'Lower Bay Lanes',lake:'Cherry Beach Lanes'};for(const k in AL)ID[k].alley=AL[k];
+  const AL={lounge:'Harbord Alley',sunset:'Riverdale Alley',league:'College Alley',lot:'Sherbourne Alley',rain:'Queen Street Alley',machine:'Junction Alley',crt:'Liberty Alley',tank:'Bremner Alley',field:'Leslie Spit Alley',town:'Bluffs Alley',eclipse:'Downsview Alley',orbit:'Tower Alley',beacon:'Beacon Alley',palm:'Allan Gardens Alley',sinkhole:'Lower Bay Alley',lake:'Cherry Beach Alley'};for(const k in AL)ID[k].alley=AL[k];
   return{byId:ID,rec:['lounge','sunset','league'],night:['lot','rain','machine'],computer:['crt','tank','field'],arrival:['town','eclipse','orbit'],beacon:['beacon'],palm:['palm'],sinkhole:['sinkhole'],lake:['lake']};})();
 // one backdrop per level, from the run's seed (no draw from the run's random stream, so shops and bosses come out as before); ?looks=lounge,lot,crt,town forces them
 function pickLooks(rs){let q=null;try{q=new URLSearchParams(location.search).get('looks');}catch(e){}const f=q?q.split(','):[];   // a forced id goes to the first level of its set that is still free
@@ -8963,7 +8969,7 @@ if(FR.on){const by=id=>GS.find(s=>s.id===id),
       at:()=>GD.cur==='gutline'?aimFree():t7()},
     // (no aim-at-the-gutter fallback: the line above comes at the start of the ball after the keep-playing line, so nothing is left for it to catch;
     // a gutter before then shows its own card, which says the rule, and this line is skipped)
-    ownit={id:'ownit',open:true,req:['gutline'],dock:laneDock,done:goLane,say:FR_W.ownit,late:()=>!g0(),
+    ownit={id:'ownit',open:true,req:['gutline'],dock:laneDock,done:goLane,say:()=>total()<.8*run.target*g.frame/ballsLeftMax()?FR_W.ownitBehind:FR_W.ownit,late:()=>!g0(),   // behind pace: the way back (Josh, 20 December)
       at:()=>GD.cur==='ownit'?aimFree():g0()&&aimFree()&&!gutUp()&&(M().gutN!=null?TN()===M().gutN:t7())};
   // the first win card, on its rows: the game's pay, the frames not needed, the total, then Shop
   const wrow=c=>elR($('winPay').querySelector('.trow.'+c)),winUp=()=>onSheet('win')&&g0()&&!winTallying()&&since('win')>.8,
@@ -9033,12 +9039,23 @@ if(FR.on){const by=id=>GS.find(s=>s.id===id),
   pr.say=()=>{const q=prPick();return q&&q.qs?FR_W['pair'+q.qs]:FR_W.pair;};
   pr.hand=()=>{const q=prPick();return q&&q.i>=0?gDrag(q.j,q.i):null;};
   for(const x of [bossPin,bossGo])x.dock=shopDock;
-  GS.length=0;GS.push(ready,thr,strike,adv1,adv2,adv2b,red,red2,redout,adv3,keep,gutline,ownit,start,
+  // Josh's picks, 20 December (after five new players lost most of their games to gutters on pins by the edge)
+  // a red pin next to a gutter, the first time, before the throw: where to throw from
+  const edgePins=()=>redPins().filter(p=>Math.abs(p.x-180)>=2.5*34.5*LANEW),
+    edge={id:'edge',seq:true,open:true,dock:laneDock,done:'next',late:()=>run.game>=3,at:()=>GD.cur==='edge'?aimFree():aimFree()&&!gutUp()&&gLane()&&edgePins().length>0&&(gDone('redline')||GD.cur!=='redline'),
+      el:()=>{const P=edgePins();return P.length?P.map(pinSpot).concat(HPOS.ball?[laneR(HPOS.ball.X,HPOS.ball.Y,HPOS.ball.r+8)]:[]):null;},say:FR_W.edge},
+    // the hold-to-preview button: Game 2, after moving the ball, when a pin is a row from the red line
+    nearPins=()=>coachStanding().filter(p=>p.k===LK()-1&&p.v>1),
+    peek={id:'peek',open:true,dock:laneDock,late:()=>run.game>=2,at:()=>{if(GD.cur==='peek')return aimFree();const ok=run.game===1&&gDone('start')&&aimFree()&&!gutUp()&&gLane()&&nearPins().length>0;if(ok&&frHide('next'))frReveal('next');return ok&&!$('next').hidden;},
+      el:()=>[elR('next')].concat(nearPins().map(pinSpot)).filter(Boolean),hand:()=>{const r=elR('next');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>NHOLD||g.mode!=='aim',say:FR_W.peek},
+    // the first run's Run over: one line from her
+    lost={id:'lost',open:true,done:'next',late:()=>!frRun1(),at:()=>onSheet('over')&&frRun1(),dock:()=>{const b=$('overStop');const r=b&&b.getBoundingClientRect();return r&&r.height?Math.round(r.bottom+6):null;},el:()=>elR('overTitle'),say:FR_W.lost};   // over the rack and top pins, not the score
+  GS.length=0;GS.push(ready,thr,strike,adv1,adv2,adv2b,red,red2,redout,edge,adv3,keep,gutline,ownit,start,peek,lost,
     // a special pin of yours knocked down and back on the board (back row first, a random free spot: refill)
-    {id:'home',open:true,dock:laneDock,at:()=>{if(!gStep()&&GD.cur!=='home')GD.homeIt=null;if(gStep()&&!gX()&&!GD.homeIt){const p=g.step.pins.find(q=>q.fresh&&special(q.item)&&!isT(q.item,'plain'));if(p)GD.homeIt=p.item;}return(gStep()&&!gutUp()||GD.cur==='home'&&aimFree())&&!!homeAt();},el:()=>{const p=homeAt();return p?pinSpot(p):null;},say:FR_W.home,done:goLane},
+    // (Game 2's line on where knocked pins come back is now part of adv2, in Game 1: Josh, 20 December)
     {id:'zoom',open:true,dock:laneDock,at:()=>aimFree()&&!gutUp()&&zoomUp()&&new Set(coachStanding().map(p=>p.v)).size>1,el:()=>elR('zoomBtn'),say:FR_W.zoom,done:()=>!$('zoomView').hidden||g.ready||g.mode!=='aim'},
     win1,win2,win3,boss1,boss2,boss3,winBoss,claw1,claw2,claw3,shopwhy,buy,pin1,pin2,pin3,bossPin,bossGo,lv,pr);}
-const GNEED=GS.filter(s=>!s.free&&!['strikeTell','score','strike','timing','cap','home','undo','nogold'].includes(s.id)).map(s=>s.id);   // all done: the guide is over (score, strike told: when they come)
+const GNEED=GS.filter(s=>!s.free&&!['strikeTell','score','strike','timing','cap','home','undo','nogold','edge','peek','lost'].includes(s.id)).map(s=>s.id);   // all done: the guide is over (score, strike told: when they come)
 // the stacked counter: while the buy is due, two Slow pins; then a Slow pin until it's levelled; then a Quick growth pin until the pair
 function guideNeed(){return[];}   // 16 December, 23:43: the guide no longer stocks the counter with the pins it wants you to drop
 // the point the advance after a ball waits at, while a step that holds it is due
