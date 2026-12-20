@@ -54,7 +54,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
       const b=await R('#coach .ccap');const off=!b||b.t<0||b.t+b.h>H;if(off){bad++;console.log('  OFF SCREEN '+st.cur);}
       log.push(`[${st.cur}] ${t2}`);console.log(`  g${st.game+1} f${st.frame+1} ${st.cur}: ${t2}`);await shot(st.cur);}
     if(st.cur&&st.next){const b=await R('#coach .ccap');await click([b.l+b.w*0.35,b.t+b.h*0.5]);await sleep(450);continue;}   // a tap on the box itself (eighth pass)
-    if(st.toast&&st.mode!=='roll'){const r=await R('#toast');if(r){await click(mid(r));await sleep(400);continue;}}
+    if(st.toast&&st.mode!=='roll'){const r=await R('#toast');if(r){if(!sheets.has('gutcard'+st.frame)){sheets.add('gutcard'+st.frame);await sleep(500);await shot('gutter-card');}await click(mid(r));await sleep(400);continue;}}
     if(st.win){const k='win'+st.game;if(!sheets.has(k)&&!st.cur){await sleep(2600);sheets.add(k);await shot(k);continue;}
       if(st.cur&&!st.next){const s2=await e(c=>{const s=GS.find(x=>x.id===c);return s&&s.done!=='next';},st.cur);}
       if(!st.cur||['win3','boss3','winBoss'].includes(st.cur)){await sleep(300);await click(mid(await R('#winNext')));await sleep(900);}else await sleep(200);continue;}
@@ -84,6 +84,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
     if(st.mode==='aim'&&!st.ready&&await e(()=>!!g.toast&&g.toast!=='x'&&g.toastT>0)){await sleep(200);continue;}   // a person waits for the Game card to go
     if(st.mode==='aim'&&!st.ready){
       if(st.cur==='start'){const a=await e(()=>{const r=laneR(HPOS.ball.X,HPOS.ball.Y,1,1);return[r.l,r.t];});await drag(a,[a[0]+(W*0.1),a[1]]);await sleep(300);await shot('start-moved');continue;}
+      if(process.env.GUTFRAME&&st.game===0&&st.frame===+process.env.GUTFRAME){await e(()=>{g.ex=6;g.bend=-12;g.bx=(g.sx+6)/2-6;fixBend();});await sleep(150);await click(mid(await R('#throw')));await sleep(350);continue;}   // GUTFRAME=n: a gutter on game 1's frame n+1, to see the gutter card
       await e(()=>{let best=null,bs=-1e9;for(let ex=40;ex<=320;ex+=4)for(const bend of [0,-12,12]){const cp=g.pins.map(q=>Object.assign({},q)),cs=newSim(cp,makePath(g.sx,ex,bend),1,bend/90);let k=0;while(!cs.done&&k++<4000)tick(cs);
         if(cs.ball.gutter)continue;const d=cp.filter(q=>q.down);const v=d.reduce((a,q)=>a+q.v,0)+d.length*.01;if(v>bs){bs=v;best={ex,bend};}}if(best){g.ex=best.ex;g.bend=best.bend;g.bx=(g.sx+best.ex)/2+best.bend/2;fixBend();}});
       await sleep(150);await click(mid(await R('#throw')));await sleep(350);continue;}
