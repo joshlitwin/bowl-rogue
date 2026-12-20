@@ -25,7 +25,11 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
   await p.goto(lab+'?mute=1'+(process.env.QS||''),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await sleep(1200);
   const e=(f,...a)=>p.evaluate(f,...a);
   console.log(`\n== ${tag}  navigator.webdriver=${await e(()=>navigator.webdriver)}`);
+  const colons=new Map();   // every piece of text on screen with a colon in it (Josh's style: no colons in what players read), and where it was first seen
   const log=[];let n=0;const shot=async name=>{n++;const f=path.join(dir,String(n).padStart(2,'0')+'-'+name+'.png');await p.screenshot({path:f});
+    for(const t of await e(()=>{const out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode())){const v=x.nodeValue.replace(/\s+/g,' ').trim();
+      if(!/[A-Za-z0-9)]:(\s|$)/.test(v))continue;const el=x.parentElement;if(!el||el.closest('script,style,[hidden]'))continue;const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+      if(!r.width||!r.height||cs.visibility==='hidden'||+cs.opacity===0||r.bottom<0||r.top>innerHeight)continue;out.push(v.slice(0,120));}return out;}))if(!colons.has(t))colons.set(t,name);
     const sc=await e(()=>({sh:document.documentElement.scrollHeight,sw:document.documentElement.scrollWidth,ih:innerHeight,iw:innerWidth}));if(sc.sh>sc.ih+1||sc.sw>sc.iw+1){console.log('  SCROLLS at '+name);bad++;}return f;};
   const mid=r=>[r.l+r.w/2,r.t+r.h/2];
   const R=sel=>e(s=>{const el=document.querySelector(s);if(!el||el.hidden||!el.getClientRects().length)return null;const r=el.getBoundingClientRect();return r.width&&r.height?{l:r.left,t:r.top,w:r.width,h:r.height}:null;},sel);
@@ -50,7 +54,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
       const b=await R('#coach .ccap');const off=!b||b.t<0||b.t+b.h>H;if(off){bad++;console.log('  OFF SCREEN '+st.cur);}
       log.push(`[${st.cur}] ${t2}`);console.log(`  g${st.game+1} f${st.frame+1} ${st.cur}: ${t2}`);await shot(st.cur);}
     if(st.cur&&st.next){const b=await R('#coach .ccap');await click([b.l+b.w*0.35,b.t+b.h*0.5]);await sleep(450);continue;}   // a tap on the box itself (eighth pass)
-    if(st.toast&&st.mode!=='roll'){const r=await R('#toast');if(r){await click(mid(r));await sleep(400);continue;}}
+    if(st.toast&&st.mode!=='roll'){const r=await R('#toast');if(r){if(!sheets.has('gutcard'+st.frame)){sheets.add('gutcard'+st.frame);await sleep(500);await shot('gutter-card');}await click(mid(r));await sleep(400);continue;}}
     if(st.win){const k='win'+st.game;if(!sheets.has(k)&&!st.cur){await sleep(2600);sheets.add(k);await shot(k);continue;}
       if(st.cur&&!st.next){const s2=await e(c=>{const s=GS.find(x=>x.id===c);return s&&s.done!=='next';},st.cur);}
       if(!st.cur||['win3','boss3','winBoss'].includes(st.cur)){await sleep(300);await click(mid(await R('#winNext')));await sleep(900);}else await sleep(200);continue;}
@@ -80,6 +84,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
     if(st.mode==='aim'&&!st.ready&&await e(()=>!!g.toast&&g.toast!=='x'&&g.toastT>0)){await sleep(200);continue;}   // a person waits for the Game card to go
     if(st.mode==='aim'&&!st.ready){
       if(st.cur==='start'){const a=await e(()=>{const r=laneR(HPOS.ball.X,HPOS.ball.Y,1,1);return[r.l,r.t];});await drag(a,[a[0]+(W*0.1),a[1]]);await sleep(300);await shot('start-moved');continue;}
+      if(process.env.GUTFRAME&&st.game===0&&st.frame===+process.env.GUTFRAME){await e(()=>{g.ex=6;g.bend=-12;g.bx=(g.sx+6)/2-6;fixBend();});await sleep(150);await click(mid(await R('#throw')));await sleep(350);continue;}   // GUTFRAME=n: a gutter on game 1's frame n+1, to see the gutter card
       await e(()=>{let best=null,bs=-1e9;for(let ex=40;ex<=320;ex+=4)for(const bend of [0,-12,12]){const cp=g.pins.map(q=>Object.assign({},q)),cs=newSim(cp,makePath(g.sx,ex,bend),1,bend/90);let k=0;while(!cs.done&&k++<4000)tick(cs);
         if(cs.ball.gutter)continue;const d=cp.filter(q=>q.down);const v=d.reduce((a,q)=>a+q.v,0)+d.length*.01;if(v>bs){bs=v;best={ex,bend};}}if(best){g.ex=best.ex;g.bend=best.bend;g.bx=(g.sx+best.ex)/2+best.bend/2;fixBend();}});
       await sleep(150);await click(mid(await R('#throw')));await sleep(350);continue;}
@@ -88,6 +93,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
   if(!stopWhy)stopWhy='guard';
   console.log('  stop: '+stopWhy+(errs.length?'  PAGE ERRORS: '+errs.join(' | '):''));if(errs.length)bad++;
   const gd=await e(()=>GD?{done:GD.done,over:GD.over}:null);
-  fs.writeFileSync(path.join(dir,'lines.txt'),log.join('\n')+'\n\nstop: '+stopWhy+'\nguide done: '+JSON.stringify(gd)+'\n');
+  if(colons.size){console.log('  COLONS on screen:');for(const [t,w] of colons)console.log('    '+w+': '+t);}
+  fs.writeFileSync(path.join(dir,'lines.txt'),log.join('\n')+'\n\nstop: '+stopWhy+'\nguide done: '+JSON.stringify(gd)+'\n'+[...colons].map(([t,w])=>'colon at '+w+': '+t).join('\n')+'\n');
   await br.close();}
 console.log(bad?'\nproblems: '+bad:'\nno scroll, no box off screen, no page errors');process.exit(bad?1:0);})().catch(e=>{console.log('error: '+e.stack);process.exit(1);});
