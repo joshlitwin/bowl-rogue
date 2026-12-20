@@ -6,6 +6,11 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 - Every line has the picture Josh picked (`FR_PIC`, by guide step). To change one, edit `FR_PIC` and run `python3 tools/host-art/install.py`. The boxes show all of her at 64 px. A new guide step needs an entry in `FR_PIC`, or she shows as writing a note.
 - Checked with `tools/first-run-guide-auto.js` at both sizes (and the gutter card by hand). Not on a real phone.
 
+## 20 December: friends v8 from the first-run guide
+- `tools/release/build.js` now builds from `labs/first-run-guide/index.html` (`--src` for another). In the copy the guide's LSX uses Grown pins' key map (v7 saves carry over), its own first-run keys go to `tl-play-guide-…`, a device with any `tl-play-` key is not a new player, the lab's cover and Start over are hidden, To the cover goes to play/. `?tutorial=1` in the guide plays the first run under its own state (`&new=1` starts it over).
+- Checks: `node tools/release/check.js` (all pass; it now taps through the guide's intro, boss-win sheet and Next) and `PAGE=play/game/index.html node tools/first-run-guide-auto.js` (the release played fresh to game 4).
+- Open: the root cover's Play still opens Grown pins (Josh's own saves live there); whether the main game moves to the guide is his call.
+
 ## 19 December, night: first-run guide, eighth pass (Josh's 22:02 notes)
 - Built on branch `first-run-notes`, merged: the seven notes in `docs/decisions/tutorial-and-text.md` (last entry, "Built the same night"), all in `labs/first-run-guide/index.html`.
 - Check: `node tools/first-run-guide-auto.js [390x700 360x600]` plays the first run as a fresh phone (webdriver false, `?mute=1`, mouse input, aim set from the page's sim)

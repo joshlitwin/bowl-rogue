@@ -1531,10 +1531,13 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}try{if(new U
 // the player has got (FR.top, the furthest game index reached in any run) and by moments (the first win card, the first pin on the front row), never by
 // the guide, so Skip leaves them running quietly. Once a piece is shown it stays. ?fr=on forces a first run (?fr=off never); a driven browser or jsdom
 // (the bots, the tests) gets the full game unless ?fr=on, like the tips.
-var FR_KEY='tl-guide-fr',FR=(function(){var q=null,d=null,fresh=true;try{q=new URLSearchParams(location.search).get('fr');}catch(e){}
+// v8 (20 December): ?tutorial=1 (the friends cover's Tutorial, the menu's) plays this first run, under its own key; with &new=1 it starts over
+var FRTUT=false,FRNEW=false;try{FRTUT=new URLSearchParams(location.search).get('tutorial')==='1';FRNEW=new URLSearchParams(location.search).get('new')==='1';}catch(e){}
+var FR_KEY=FRTUT?'tl-guide-tutfr':'tl-guide-fr',FR=(function(){var q=null,d=null,fresh=true;try{q=new URLSearchParams(location.search).get('fr');}catch(e){}
   var auto=!/jsdom/i.test(navigator.userAgent||'')&&navigator.webdriver!==true;
   try{d=JSON.parse(localStorage.getItem(FR_KEY)||'null');for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('tl-guide-')===0&&k!==FR_KEY){fresh=false;break;}}}catch(e){}
   if(q==='off'||(!auto&&q!=='on'))return{on:false,top:99,seen:[],started:true};
+  if(FRTUT)return d&&!FRNEW&&typeof d==='object'&&Array.isArray(d.seen)?d:{on:true,top:0,seen:[],started:false};
   if(d&&typeof d==='object'&&Array.isArray(d.seen))return d;
   return fresh||q==='on'?{on:true,top:0,seen:[],started:false}:{on:false,top:99,seen:[],started:true};})();
 function frSave(){if(!FR.on)return;try{localStorage.setItem(FR_KEY,JSON.stringify(FR));}catch(e){}}
@@ -8225,7 +8228,9 @@ function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;
   if(FR.on){if(['controls','worth','growth','cap','onlane'].includes(k)||k==='strike'&&!o.draw)return false;o=Object.assign({},o,{line:''});}   // first run (Josh, 19 December): the guide says the few things that matter   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
   TIP=Object.assign({k,t:0,dur:2},o);tipKey=ballKey();tipMark(k);if(TIP.start)TIP.start();tipLine(TIP.line);return true;}
 function tipLine(s){const el=$('tipLine');el.textContent=s||'';el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
-    if(zr&&zr.width&&zr.top<cr.top+60){const L=cr.left-sr.left+4,R=zr.left-sr.left-6;el.style.left=Math.round(L+(R-L)/2)+'px';el.style.maxWidth=Math.round(R-L)+'px';}else{el.style.left='';el.style.maxWidth=Math.round(w-8)+'px';}}}   /* 16 December, 23:37 (Josh: the magnifier covered the tip's end): clear of the Look closer button on both sides, so a long line wraps */   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
+    if(zr&&zr.width&&zr.top<sr.top+64&&zr.bottom>sr.top){   /* 19 December (Josh: Yes): test the band a two-line tip takes; since 18 December the lane runs up under the bar, so the button sat just past the old 60 px test and covered the line's end */const L=cr.left-sr.left+4,R=zr.left-sr.left-6;el.style.left=Math.round(L+(R-L)/2)+'px';el.style.maxWidth=Math.round(R-L)+'px';}else{el.style.left='';el.style.maxWidth=Math.round(w-8)+'px';}}}   /* 16 December, 23:37 (Josh: the magnifier covered the tip's end): clear of the Look closer button on both sides, so a long line wraps */   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
+// 19 December: re-place the tip line whenever Look closer appears, hides or moves, so it never covers the line
+let TIPZK='';(function tipZoomLoop(){try{const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,zk=zr&&zr.width?Math.round(zr.left)+','+Math.round(zr.top):'-';if(zk!==TIPZK){TIPZK=zk;const el=$('tipLine');if(el&&!el.hidden&&el.textContent)tipLine(el.textContent);}}catch(e){}requestAnimationFrame(tipZoomLoop);})();
 function tipEnd(){if(!TIP)return;const T=TIP;TIP=null;tipLine('');if(T.end)T.end();}
 function tipTick(dt){if(!TIP)return;if(g.mode==='roll'||g.mode==='settle'){tipEnd();return;}if(sheetUp())return;TIP.t+=dt;if(TIP.tick)TIP.tick(TIP.t);if(TIP.dur&&TIP.t>=TIP.dur)tipEnd();}
 // (a touch no longer ends a lane tip: the line stays until the throw, 5 December tour pass. It sits over the back wall and takes no taps)
@@ -9049,7 +9054,7 @@ if(FR.on){const by=id=>GS.find(s=>s.id===id),
     peek={id:'peek',open:true,dock:laneDock,late:()=>run.game>=2,at:()=>{if(GD.cur==='peek')return aimFree();const ok=run.game===1&&gDone('start')&&aimFree()&&!gutUp()&&gLane()&&nearPins().length>0;if(ok&&frHide('next'))frReveal('next');return ok&&!$('next').hidden;},
       el:()=>[elR('next')].concat(nearPins().map(pinSpot)).filter(Boolean),hand:()=>{const r=elR('next');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>NHOLD||g.mode!=='aim',say:FR_W.peek},
     // the first run's Run over: one line from her
-    lost={id:'lost',open:true,done:'next',late:()=>!frRun1(),at:()=>onSheet('over')&&frRun1(),dock:()=>{const b=$('overStop');const r=b&&b.getBoundingClientRect();return r&&r.height?Math.round(r.bottom+6):null;},el:()=>elR('overTitle'),say:FR_W.lost};   // over the rack and top pins, not the score
+    lost={id:'lost',open:true,done:'next',late:()=>!frRun1(),at:()=>onSheet('over')&&frRun1(),dock:()=>6,say:FR_W.lost};   /* no ring: a ring on the title kept her box below it, over the score */   // at the top of the screen, over the frame boxes: the Run over card's own buttons (New run, Share) stay clear (v8 check: it covered Share)
   GS.length=0;GS.push(ready,thr,strike,adv1,adv2,adv2b,red,red2,redout,edge,adv3,keep,gutline,ownit,start,peek,lost,
     // a special pin of yours knocked down and back on the board (back row first, a random free spot: refill)
     // (Game 2's line on where knocked pins come back is now part of adv2, in Game 1: Josh, 20 December)

@@ -69,7 +69,11 @@ async function playUntil(p,until,at,ms=240000,onStep,stopIf){const t0=Date.now()
   while(Date.now()-t0<ms){const s=await state(p);if(onStep)await onStep(s);if(stopIf&&await stopIf(s))return 'stop';
     const hit=s.sheets.find(x=>until.includes(x));if(hit){await wait(1800);return hit;}
     if(s.sheets.includes('lenSheet')){if(s.coach)await tap(p,'#coach .cskip');await tap(p,'#lenGo');await wait(800);continue;}   /* 18 December, 16:34: every run is six bosses; the sheet has no length, Start starts */
-    if(s.coach){await tap(p,'#coach .cskip');await wait(400);continue;}
+    // v8, the first-run guide: its intro and boss-win sheets, and her lines (Next on a read line; a line that asks for something just waits for the play)
+    if(s.sheets.includes('frGoal')){await tap(p,'#frGoalGo');await wait(700);continue;}
+    if(s.sheets.includes('frCheer')){await tap(p,'#frCheerGo');await wait(700);continue;}
+    if(s.coach){if(await visible(p,'#coach .cnext:not([hidden])')){await tap(p,'#coach .cnext');await wait(450);continue;}
+      if(await visible(p,'#coach .cskip:not([hidden])')){await tap(p,'#coach .cskip');await wait(400);continue;}}
     if(s.sheets.includes('intro')){await wait(800);await tap(p,'#introGo');await wait(800);continue;}
     if(s.sheets.includes('win')){await wait(2500);await tap(p,'#winNext');await wait(1200);continue;}
     if(s.sheets.length){const k=s.sheets.join(',');if(k!==last){last=k;console.log('  (waiting with '+k+' open)');}await wait(500);continue;}

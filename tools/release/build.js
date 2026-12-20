@@ -28,7 +28,7 @@ const RELEASE_URL='https://joshlitwin.github.io/bowl-rogue/play/';   // the cove
 const PREFIX='tl-play-';   // every key the release keeps is stored as tl-play-<the game's own key>
 
 const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);if(i<0)return null;const v=argv[i+1];argv.splice(i,2);return v;};
-const outArg=opt('--out'),fbArg=opt('--feedback');const version=argv[0];
+const outArg=opt('--out'),fbArg=opt('--feedback'),srcArg=opt('--src');const version=argv[0];
 if(!version||!/^[\w.-]{1,16}$/.test(version)){console.log('usage: node tools/release/build.js <version, e.g. v1> [--out DIR] [--feedback URL]');process.exit(1);}
 const OUT=outArg?path.resolve(outArg):path.join(root,'play');
 // What's new (19 December, Josh: "start adding a changelog notification when we push updates to the friends page"): the notes are in tools/release/changelog.json,
@@ -39,7 +39,8 @@ const CHANGELOG=(()=>{const f=path.join(__dirname,'changelog.json');let L;try{L=
   if(!L.some(e=>e.version===version)){console.error(`release build: no changelog entry for ${version}. Add {"version":"${version}","date":"YYYY-MM-DD","lines":["…"]} to tools/release/changelog.json (what's new for players, in plain words), then build again.`);process.exit(1);}
   return L.slice(0,L.findIndex(e=>e.version===version)+1);})();   // this version and the ones before it, oldest first
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
-const SRC=path.join(root,'labs/grown-pins/index.html'),GAME=path.join(OUT,'game');
+// the game: since v8 the first-run guide (labs/first-run-guide/; Josh, 20 December: "this guide" for the main game and friends v8). --src labs/grown-pins/index.html builds the old way
+const SRCREL=srcArg||'labs/first-run-guide/index.html',SRC=path.join(root,SRCREL),GAME=path.join(OUT,'game');
 let s=fs.readFileSync(SRC,'utf8');
 const need=(cond,msg)=>{if(!cond)throw new Error('release build: '+msg+' (the game file changed; look at tools/release/build.js)');};
 const count=(str,sub)=>str.split(sub).length-1;
@@ -49,7 +50,30 @@ s=s.replace(/<!--TL-RELEASE-[A-Z]+-START-->[\s\S]*?<!--TL-RELEASE-[A-Z]+-END-->\
 
 // ---- 1. own save keys. The game reaches storage in one place (LSX, which maps advten-… to advten-grown-…); the copy hands it TL_STORE instead,
 // which reads and writes PREFIX + key. If the game ever touches storage anywhere else the build stops rather than ship a release that shares keys.
-need(count(s,'localStorage')===1&&count(s,'S=window.localStorage;')===1,'expected exactly one localStorage use, LSX\'s S=window.localStorage;');
+// The first-run guide (v8 on) keeps its own keys under tl-guide-: the run, records and progress through LSX, and its first-run state (FR) and a few
+// switches straight in localStorage. In the release, LSX maps keys as Grown pins does (advten-… to advten-grown-…), so a friend's v7 run, records and
+// balls carry over under tl-play-advten-grown-…; the first-run state goes to tl-play-guide-…; and a device that already holds any tl-play- key
+// (a friend who played v7) is not a new player, so the first run is for new friends only. Its own cover and Start over are hidden (the release has its cover).
+const GUIDE=s.includes("var FR_KEY=FRTUT?'tl-guide-tutfr':'tl-guide-fr'");
+if(GUIDE){
+  const LSXM="var m=function(k){k=String(k);return k.indexOf('tl-guide-')===0?k:'tl-guide-'+(k.indexOf('advten-')===0?k.slice(7):k);};";
+  need(count(s,LSXM)===1,"the guide's LSX key map not found once");
+  s=s.replace(LSXM,"var m=function(k){return typeof k==='string'&&k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k;};   /* release: Grown pins' keys */");
+  const FRESH="if(k&&k.indexOf('tl-guide-')===0&&k!==FR_KEY){fresh=false;break;}";
+  need(count(s,FRESH)===1,'the first-run fresh-device test not found once');
+  s=s.replace(FRESH,"if(k&&k.indexOf("+JSON.stringify(PREFIX)+")===0&&k.indexOf("+JSON.stringify(PREFIX+'guide-')+")!==0&&k!=="+JSON.stringify(PREFIX+'probe')+"){fresh=false;break;}");
+  const n0=count(s,"'tl-guide-");s=s.split("'tl-guide-").join("'"+PREFIX+"guide-");need(n0>=4,'expected the guide\'s tl-guide- keys');
+  need(count(s,"localStorage.setItem('tl-frnext',v);else v=localStorage.getItem('tl-frnext');")===1,'the Next look switch not found');
+  s=s.replace("localStorage.setItem('tl-frnext',v);else v=localStorage.getItem('tl-frnext');","localStorage.setItem('"+PREFIX+"frnext',v);else v=localStorage.getItem('"+PREFIX+"frnext');");
+  need(count(s,'function frCoverOn(){')===1,'frCoverOn not found');
+  s=s.replace('function frCoverOn(){','function frCoverOn(){return false;   /* release: its own cover (play/) */\n');
+  const left=(s.match(/localStorage/g)||[]).length;   // every use left: LSX's one, and the guide's own on tl-play-guide- keys and the fresh test
+  need(!/'tl-guide-/.test(s),'a tl-guide- key is left');
+  need(count(s,'S=window.localStorage;')===1,"expected LSX's S=window.localStorage;");
+  need(left<=13,'more localStorage uses than the guide had ('+left+')');
+}else{
+  need(count(s,'localStorage')===1&&count(s,'S=window.localStorage;')===1,'expected exactly one localStorage use, LSX\'s S=window.localStorage;');
+}
 need(!/sessionStorage|indexedDB|document\.cookie/.test(s),'the game now uses sessionStorage, indexedDB or cookies');
 s=s.replace('S=window.localStorage;','S=window.TL_STORE;');
 
@@ -66,8 +90,13 @@ s=s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n?/g,'');
 need(!/fonts\.(googleapis|gstatic)\.com/.test(s),'a Google Fonts reference is left');
 need(!/(href|src)="\.\.\/\.\.\/(?!assets\/)/.test(s),'a ../../ link other than ../../assets/ is left in the markup');
 // the menu's To the cover: the release's own cover (play/), one folder up, not the live cover two up
+if(GUIDE){   // the guide's To the cover opens its own cover sheet: in the release it goes to play/
+  const MC="$('menuSheet').hidden=true;$('frFresh').hidden=!frPlayed();$('frCover').hidden=false;});";
+  need(count(s,MC)===1,"the guide's To the cover not found once");
+  s=s.replace(MC,"location.href=new URL('../',location.href).href;});");
+}else{
 need(count(s,"location.href=new URL('../../',location.href).href;")===1,"To the cover's new URL('../../') not found once");
-s=s.replace("location.href=new URL('../../',location.href).href;","location.href=new URL('../',location.href).href;");
+s=s.replace("location.href=new URL('../../',location.href).href;","location.href=new URL('../',location.href).href;");}
 
 // ---- 3. fonts: the files the game asks Google for (Fugaz One 400; Jost 400, 500, 700), latin and latin-ext like Google's own CSS
 const FAM=[['fugaz-one','Fugaz One',[400]],['jost','Jost',[400,500,700]]];const faces=[];   // each face: [family, weight, the CSS with the path from play/]
@@ -90,7 +119,7 @@ fs.writeFileSync(path.join(OUT,'manifest.webmanifest'),JSON.stringify(man,null,2
 // ---- 5. the head block: version, query parameters dropped, the prefixed store, storage events translated, fonts, hidden lab traces
 const HEAD=`<!--TL-RELEASE-HEAD-START-->
 <script>
-// Temperance Lanes release ${version}: added by tools/release/build.js; the game below is labs/grown-pins/index.html unchanged except where the build says
+// Temperance Lanes release ${version}: added by tools/release/build.js; the game below is ${SRCREL} unchanged except where the build says
 window.TL_VERSION=${JSON.stringify(version)};
 // no other query parameter reaches the game (every other ?switch in it is for labs and tests): the address is cleaned before any game script reads it
 // the cover's links pass ?tutorial=1 and ?new=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
@@ -109,6 +138,8 @@ window.TL_STORE=(function(){var L=null;try{L=window.localStorage;L.getItem('${PR
 ${faceCss('../')}
 /* lab traces: the Results log and Log buttons, the All pins lab and its Log, the Look closer log, the Pair look switch */
 #overLog,#rackLog,#apLog,#dlabLog,#menuSheet .aprow,#menuSheet .zmodes,#zoomLogBtn,#rackAll{display:none!important}
+/* the first-run lab's own cover and Start over (the release has its own cover) */
+#frCover,#menuFresh,#menuSheet .row:has(#menuFresh){display:none!important}
 /* the release's own bits */
 .tlrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;min-height:20px}
 .tlrow a,.tlrow button.tllink{font:500 14px/1.2 var(--body);color:var(--chalk);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:4px 0;min-height:0;box-shadow:none}
@@ -191,8 +222,8 @@ fs.mkdirSync(path.join(OUT,'img'),{recursive:true});fs.copyFileSync(path.join(ro
 
 // ---- 8. write
 fs.mkdirSync(GAME,{recursive:true});fs.writeFileSync(path.join(GAME,'index.html'),s);fs.writeFileSync(path.join(OUT,'index.html'),cover);
-let commit='unknown',dirty=false;try{commit=execSync('git rev-parse HEAD',{cwd:root}).toString().trim();dirty=!!execSync('git status --porcelain -- labs/grown-pins/index.html',{cwd:root}).toString().trim();}catch(e){}
-const rel={version,source:'labs/grown-pins/index.html',cover:'tools/release/cover.html',game:'game/',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null};
+let commit='unknown',dirty=false;try{commit=execSync('git rev-parse HEAD',{cwd:root}).toString().trim();dirty=!!execSync('git status --porcelain -- '+SRCREL,{cwd:root}).toString().trim();}catch(e){}
+const rel={version,source:SRCREL,cover:'tools/release/cover.html',game:'game/',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null};
 fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify(rel,null,2)+'\n');
 console.log(`wrote ${path.relative(root,OUT)||OUT}/index.html (the cover, ${Math.round(cover.length/1024)} KB) and game/index.html (${Math.round(s.length/1024)} KB), ${faces.length} font faces, release.json: ${version} from ${commit.slice(0,7)}${dirty?' (game file has uncommitted changes)':''}`);
 // 18 December: the cover's picture was git-ignored (the repo ignores *.png outside listed folders) and never reached Pages. Stop the build if any file it wrote would be left out of a commit.
