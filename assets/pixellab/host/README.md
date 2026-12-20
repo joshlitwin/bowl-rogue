@@ -1,6 +1,6 @@
 # PixelLab: the first-run host (19 December 2026)
 
-The pinsetter mechanic who keeps notes on the pins (Josh's picks, `labs/host-picks/` round 2), as a 64x64 bust for the first-run guide. Picked on `labs/host-art/`: frame 10, mustard cap, writing a note. It is in the first-run guide (`FR_HOST`, head `[14,7,40]`), not in Grown pins. The brief is `PROMPT.md`.
+The pinsetter mechanic who keeps notes on the pins (Josh's picks, `labs/host-picks/` round 2), as a 64x64 bust for the first-run guide. Picked on `labs/host-art/`: frame 10, mustard cap, writing a note. She is in the first-run guide, not in Grown pins. The brief is `PROMPT.md`.
 
 ## Calls
 Balance 778 generations before, 768 after the portraits and 758 after the poses (Tier 1, resets 13 January 2027).
@@ -27,7 +27,7 @@ The other twelve are on the page as small pictures he can ask for. The sheet is 
 - `reduced/`: 24 colours at most, and the near-black outline PixelLab drew made #2a160e (`tools/host-art/prep.py`). That is more colours than the gear's 8; at 16 the grey hair turned green. `counts.json` has the counts.
 
 ## Notes
-- The guide's slot is `FR_HOST` in `labs/first-run-guide/index.html`: the whole sprite at 96 px on the goal screen, a head square at 40 px in the tip boxes and the gutter card. `size` is 64. Head squares, 40 sprite pixels a side so they draw at exactly 1x: 00 `[9,6,40]`, 06 `[10,4,40]`, 09 `[17,7,40]`, 15 `[9,8,40]` (`tools/host-art/heads.json`).
+- Until 20 December the guide's slot was `FR_HOST`: the whole sprite at 96 px on the goal screen, a head square at 40 px in the tip boxes and the gutter card. Now `FR_PIC` and `FR_FACE` hold a picture a line, and the boxes show the whole sprite at 64 px without its empty edges. Head squares, 40 sprite pixels a side so they draw at exactly 1x: 00 `[9,6,40]`, 06 `[10,4,40]`, 09 `[17,7,40]`, 15 `[9,8,40]` (`tools/host-art/heads.json`).
 - 64 px at 96 CSS px is 1.5x, so the goal screen is exact on 2x screens and slightly uneven on 1x and 3x ones.
 - The picks page shows real screenshots of the guide with each portrait in that slot (`tools/host-art/shots.js`).
 - Frame 00 has no hand on the notebook. The tape measure came out only on 05 and 14.
@@ -38,7 +38,7 @@ The other twelve are on the page as small pictures he can ask for. The sheet is 
 Pose 14 came back with a bare shoulder where the shirt should be. `tools/host-art/prep.py` paints the sleeve and collar in the shirt's own greens; `raw/` keeps the frame as it came.
 
 ## Script
-`script/raw/` and `script/reduced/`, `line-00`..`line-15` (20 December): faces for the final first-run lines, drawn the same way as the poses (the picked portrait as the only style image) with "a kind, warm, welcoming" woman in the shared description. Josh: "avoid grimaces and snarls etc unless it's absolutely appropriate... She's a kind person, not a grouch". Moments, lines and names are in `tools/host-art/lines.json`. Picks page: `labs/host-lines/`; none is in the guide.
+`script/raw/` and `script/reduced/`, `line-00`..`line-15` (20 December): faces for the final first-run lines, drawn the same way as the poses (the picked portrait as the only style image) with "a kind, warm, welcoming" woman in the shared description. Josh: "avoid grimaces and snarls etc unless it's absolutely appropriate... She's a kind person, not a grouch". Moments, lines and names are in `tools/host-art/lines.json`. Picks page: `labs/host-lines/`. The picked ones are in the guide (20 December): `FR_PIC` says which picture goes with which line, and `tools/host-art/install.py` embeds them.
 
 00, 02 and 08 came back with gritted teeth or a glum mouth; `prep.py` gives them a smile from frames 09 and 14.
 It also cleans a stray sliver off 13 and a white edge off 07.
