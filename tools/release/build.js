@@ -62,8 +62,6 @@ if(GUIDE){   // since 20 December the guide keeps Grown pins' keys itself (advte
   s=s.replace(FRESH,"if(k&&k.indexOf("+JSON.stringify(PREFIX)+")===0&&k.indexOf("+JSON.stringify(PREFIX+'guide-')+")!==0&&k!=="+JSON.stringify(PREFIX+'probe')+"){fresh=false;break;}");
   need(count(s,"var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',")===1,'the first-run keys not found');
   s=s.replace("var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',","var FR_KEY=FRTUT?'"+PREFIX+"guide-tutfr':'"+PREFIX+"guide-fr',");   // the same keys as v8 (tl-play-guide-…), so a friend's first run carries on
-  need(count(s,"localStorage.setItem('tl-frnext',v);else v=localStorage.getItem('tl-frnext');")===1,'the Next look switch not found');
-  s=s.replace("localStorage.setItem('tl-frnext',v);else v=localStorage.getItem('tl-frnext');","localStorage.setItem('"+PREFIX+"frnext',v);else v=localStorage.getItem('"+PREFIX+"frnext');");
   const left=(s.match(/localStorage/g)||[]).length;   // every use left: LSX's one, and the guide's own on tl-play-guide- keys and the fresh test
   need(!/'advten-grown-(tut)?fr'/.test(s),'a first-run key is left unmapped');
   need(count(s,'S=window.localStorage;')===1,"expected LSX's S=window.localStorage;");
