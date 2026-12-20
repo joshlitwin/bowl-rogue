@@ -39,6 +39,7 @@ for(const [W,H] of [[390,700],[360,600]]){
       if(await vis('intro')){await ev("document.getElementById('introGo').click()");await sleep(500);continue;}
       if(await ev("g.mode==='aim'")){await ev(THROW);await sleep(2600);continue;}
       await sleep(400);}return false;};
+  if(process.env.COV)await p.coverage.startJSCoverage({resetOnNavigation:false,includeRawScriptCoverage:true});
   await p.goto('file://'+PAGE+'?mute=1&fr=off&tips=off&guide=off&new=1',{waitUntil:'load'});await ev('document.fonts.ready');await sleep(1500);
   if(await vis('lenSheet'))await ev("document.getElementById('lenGo').click()");await sleep(800);
   await shot('game1-open');
@@ -54,4 +55,4 @@ for(const [W,H] of [[390,700],[360,600]]){
   await ev("document.getElementById('zoomBtn')&&document.getElementById('zoomBtn').click()");await sleep(1200);await shot('magnifier');await ev("document.getElementById('zoomBtn')&&document.getElementById('zoomBtn').click()");await sleep(600);
   await play(async()=>await ev("run.game>=2&&g.mode==='aim'&&g.frame===0&&!document.querySelector('.sheet:not([hidden])')"));await shot('boss-game');
   await ev("run.target=1e9");await play(async()=>await vis('over'));await sleep(3000);await shot('run-over');
-  console.log(W+'x'+H,n,'shots, page errors',errs.length,errs.slice(0,2).join(' | '));await b.close();}})();
+  console.log(W+'x'+H,n,'shots, page errors',errs.length,errs.slice(0,2).join(' | '));if(process.env.COV){const cov=await p.coverage.stopJSCoverage();const out=[];for(const e of cov){if(!e.rawScriptCoverage)continue;for(const f of e.rawScriptCoverage.functions)if(f.functionName)out.push([f.functionName,f.ranges[0].count]);}require('fs').mkdirSync(process.env.COV,{recursive:true});require('fs').writeFileSync(require('path').join(process.env.COV,'shots-'+W+'x'+H+'.json'),JSON.stringify(out));}await b.close();}})();
