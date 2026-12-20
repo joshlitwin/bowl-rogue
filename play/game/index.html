@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <!--TL-RELEASE-HEAD-START-->
 <script>
-// Temperance Lanes release v9: added by tools/release/build.js; the game below is labs/first-run-guide/index.html unchanged except where the build says
-window.TL_VERSION="v9";
+// Temperance Lanes release v10: added by tools/release/build.js; the game below is labs/first-run-guide/index.html unchanged except where the build says
+window.TL_VERSION="v10";
 // no other query parameter reaches the game (every other ?switch in it is for labs and tests): the address is cleaned before any game script reads it
 // the cover's links pass ?tutorial=1 and ?new=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
 (function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
@@ -516,6 +516,18 @@ img.gl.boss.big{width:36px;height:36px}
 /* ball styles (18 December): the picker (five across, no scroll at 360x600), its button in the New run sheet, and the run-over line for a new one */
 #styleSheet{z-index:4}
 #styleGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+/* Unlocks (20 December): one row a boss, the pieces small; a dark row opens with its boss */
+#unlockGrid{display:grid;gap:3px}
+.ulrow{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.22)}
+.ulrow>b{flex:none;width:52px;font:400 12px/1.1 var(--display);color:var(--chalk)}.ulrow.lk>b{color:var(--dim)}
+.ulrow>div{display:flex;flex-wrap:wrap;gap:1px;min-width:0}
+.ul{flex:none;width:22px;height:32px;padding:0;border:2px solid transparent;border-radius:4px;background:none;display:flex;align-items:center;justify-content:center}
+.ul img{display:block;max-width:18px;max-height:26px;image-rendering:pixelated}.ul.gear img{width:18px;height:18px}
+.ulrow.lk .ul img{filter:brightness(0);opacity:.45}
+.ul.on{border-color:var(--accent)}
+#unlockLine .rmap{display:none}#unlockLine .rch{text-decoration:none}
+#unlockLine{min-height:52px;margin:6px 2px 0;font:400 13px/1.25 var(--body);color:var(--dim)}#unlockLine b{color:var(--chalk)}
+#menuReset.warn{border-color:var(--go);color:var(--go)}
 #styleGrid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:5px 1px 3px;border-radius:8px;border:2px solid transparent;background:rgba(0,0,0,.22);color:var(--dim)}
 #styleGrid button.on{border-color:var(--accent);background:rgba(216,106,40,.16)}
 #styleGrid button.pk{border-color:var(--dim)}
@@ -886,6 +898,7 @@ body:not([data-stage="rec"]) .eg .nextgo{box-shadow:inset 0 0 0 2px var(--dim)}
 .eg .ballt .tfly{position:absolute;left:-6px;top:-15px;font-style:normal;color:var(--coin);font-family:var(--num);font-weight:500;font-size:12px;line-height:1;white-space:nowrap;opacity:0;animation:tipFly .6s steps(6) both}
 @keyframes tipFly{0%{opacity:0;transform:translateY(6px)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 .eg .wnote{margin:0;font-family:var(--body);font-size:13px;font-weight:400;line-height:1.2;color:var(--chalk);text-align:center}
+.eg .wnote:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;text-align:left}.wnote .thost{flex:none;width:30px;height:30px;image-rendering:pixelated}   /* her face beside the card's line (20 December) */
 /* Build recap: the score line, the ten balls as a score sheet, the pieces that did the work */
 .eg .sline{flex:none;display:flex;flex-direction:column;gap:7px;padding:8px 10px 9px;border-radius:6px;background:var(--ink)}
 .eg .sline .top{display:flex;align-items:baseline;gap:8px}
@@ -1746,7 +1759,14 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="shead"><h2>Menu</h2></div>
   <div class="sndopts"><button id="sndFx" type="button" aria-pressed="true"><i></i><span>Sound</span><b>On</b></button><button id="sndMus" type="button" aria-pressed="true"><i></i><span>Music</span><b>On</b></button><button id="guideTgl" type="button" aria-pressed="true" hidden><i></i><span>Guide</span><b>On</b></button></div>
   <div class="row"><button id="menuNew" type="button">New run</button><button id="menuCover" type="button">To the cover</button></div>
+  <div class="row"><button id="menuUnlocks" type="button">Unlocks</button><button id="menuReset" type="button">Reset progress</button></div>
   <div class="row"><button class="main" id="menuDone" type="button">Done</button></div>
+</div></div>
+<div class="sheet" id="unlockSheet" hidden><div class="box">
+  <div class="shead"><h2>Unlocks</h2><b class="chip" id="unlockN"></b></div>
+  <div id="unlockGrid"></div>
+  <p id="unlockLine" aria-live="polite"></p>
+  <div class="row"><button id="unlockBalls" type="button">Ball looks</button><button class="main" id="unlockDone" type="button">Done</button></div>
 </div></div>
 <div class="sheet" id="intro" hidden><div class="box">
   <div class="shead"><h2 id="introName"></h2><b class="chip" id="introCash"></b></div>
@@ -4016,7 +4036,8 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
   if(p.toll>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Fare</span></span><i class="cs">${Array.from({length:p.toll},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.toll}</b></div>`;t+=200+p.toll*60;}
   h+=`<div class="trow sum rv flash" data-at="${t}"><span class="tl">Paid</span><b>+$${tot}</b></div>`;
   const P=$('winPay');P.innerHTML=h;P.setAttribute('aria-label',`+$${p.base} for the win, +$${p.extra} for frames left${p.toll?`, +$${p.toll} fare`:''}${p.jar?`, +$${p.jar} tip jar`:''}`);
-  {const nt=$('winNote'),show=p.left>0&&!tipSeen('earlyend')&&!(typeof FR!=='undefined'&&FR.on&&run.game===0&&typeof guideOn==='function'&&guideOn())&&(typeof FR!=='undefined'&&FR.on||!(typeof frHide==='function'&&frHide('track')));nt.hidden=!show;if(show){nt.innerHTML=nz('You hit the target early. Each frame you didn’t need pays $1, up to $4.');tipMark('earlyend');}}
+  {const nt=$('winNote'),op=run.opened;if(op){delete run.opened;const w=n=>n===1?'one':String(n),tx='Beating that boss opened '+[op.pins?w(op.pins)+' new pin'+(op.pins>1?'s':''):'',op.gear?w(op.gear)+' piece'+(op.gear>1?'s':'')+' of gear':''].filter(Boolean).join(' and ')+' in the shop.';
+    nt.innerHTML='<i class="thost" aria-hidden="true" style="'+frHostMini('opened',tx)+'"></i><span>'+nz(tx)+'</span>';nt.hidden=false;}else{const show=p.left>0&&!tipSeen('earlyend')&&!(typeof FR!=='undefined'&&FR.on&&run.game===0&&typeof guideOn==='function'&&guideOn())&&(typeof FR!=='undefined'&&FR.on||!(typeof frHide==='function'&&frHide('track')));nt.hidden=!show;if(show){const tx='You hit the target early. Each frame you didn’t need pays $1, up to $4.';nt.innerHTML='<i class="thost" aria-hidden="true" style="'+frHostMini('earlyend',tx)+'"></i><span>'+nz(tx)+'</span>';tipMark('earlyend');}}}   /* her face on the card's lines (Josh, 20 December: the mechanic is the only teacher) */
   // the cash chip steps up a dollar at a time once the total lands
   const ch=$('winCash'),c0=run.cash,tc=t+150;   // from the new total: counting up from the old one read as $0 earned while the top bar already showed the new cash (playtest round 3)
   ch.textContent='$'+run.cash;ch.dataset.count=run.cash;ch.dataset.from=c0;ch.dataset.pre='$';ch.dataset.cat=tc;ch.dataset.dur=Math.max(1,(tot-1)*40);ch.dataset.bump=Array.from({length:tot},(_,i)=>tc+i*40).join(',');
@@ -4084,7 +4105,7 @@ const PRIZEKIND={pin:'Pin',pow:'Power',ball:'Ball',gear:'Gear'};
 const CLAWNOL2=['head','fuse','runaway','kick','respot'];   // 12 December (Ines, Theo): Kickback's level is only physics, Re-spot's L2 skips the return worth; neither is a prize worth its level
 // Doubles at L2 repeats points rules: only a prize when you own a pin whose rule it can repeat
 const clawL2ok=k=>!CLAWNOL2.includes(k)&&(k!=='doubles'||typeof run!=='undefined'&&run&&(run.rack||[]).some(it=>Object.values(DBLN).some(t=>t!=='doubles'&&isT(it,t))));
-function rollPrizes(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&!(typeof frRun1==='function'&&frRun1()&&!FR_SIMPLE.includes(k))),w=k=>Math.pow(PINS[k].cost,1.6)*(PINS[k].tier==='r'?2:1);
+function rollPrizes(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)&&!(typeof frRun1==='function'&&frRun1()&&!FR_SIMPLE.includes(k))),w=k=>Math.pow(PINS[k].cost,1.6)*(PINS[k].tier==='r'?2:1);
   const pick=a=>{const tot=a.reduce((x,k)=>x+w(k),0);let r=rng()*tot;for(const k of a){r-=w(k);if(r<=0)return k;}return a[a.length-1];};
   const out=[],rares=pool.filter(k=>PINS[k].tier==='r');if(rares.length)out.push(pick(rares));
   while(out.length<NPRIZE){const a=pool.filter(k=>!out.includes(k));if(!a.length)break;out.push(pick(a));}
@@ -4316,7 +4337,7 @@ $('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took){clawGrab(
 // ?fcap=rise (12 December, Josh: "open to trying" with the bots first): the $1-a-frame-left bonus stops at $4, $5, $6, $7 by level (today $4 at every level)
 function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target,final=run.game===TARGETS.length-1;sndEnd(won,final,t);
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
-  if(won&&BOSS)progMark('beat',lvlBoss(run.game));
+  if(won&&BOSS){const b0=bossesBeaten();progMark('beat',lvlBoss(run.game));if(!PROGOFF&&!KIT&&bossesBeaten()>b0&&b0<6){const a=openNow(b0),b=openNow(b0+1);run.opened={pins:b.pin.length-a.pin.length,gear:b.gear.length-a.gear.length};}}
   for(const it of run.rack)if(isT(it,'holdover')){const p=won&&g.pins.find(q=>q.item===it&&!q.down&&!q.gone&&!q.broke);it.hld=p?Math.min([0,32,48,64][lvOf(it,'holdover')],p.v):0;}   // Holdover: its value if it stands when the game is won
   if(won&&BOSS&&!final&&!(typeof frClawOff==='function'&&frClawOff()))run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};   // Grown pins: the prize claw is back, pins only
   if(won&&!final){const extra=Math.min(([4,5,6,7][Math.min(3,lvOfGame(run.game))]),g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=PAY[run.game%3]+extra+jar;   // Tip jar (gear): +$1 for every $5 you held, up to $4
@@ -5052,7 +5073,7 @@ const TIERS={c:{name:'Common',p:.6},u:{name:'Uncommon',p:.3},r:{name:'Rare',p:.1
 // all five random (Josh, 11 December); ?owned=on keeps one a type already on your rack
 const TIERW={c:3,u:1,r:.5},tierW=k=>TIERW[PINS[k].tier||'c']||1;
 function pickW(a){const tot=a.reduce((x,k)=>x+tierW(k),0);let r=rng()*tot;for(const k of a){r-=tierW(k);if(r<=0)return k;}return a[a.length-1];}
-function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
+function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
   const own=[...new Set(run.rack.flatMap(it=>rulesOf(it).map(r=>r.k)))].filter(k=>pool.includes(k)),out=[];
   
   while(out.length<5&&pool.length){const k=pickW(pool);out.push(k);pool.splice(pool.indexOf(k),1);}
@@ -8063,7 +8084,17 @@ const recsShown=r=>!(r&&r.fam&&PINSQ);
 // records for a run length: four bosses keep P.rec (as before 3 December); six and eight keep their own in P.recs
 function recOf(P,n){if(!(n>4))return P.rec;P.recs=P.recs||{};return P.recs[n]=Object.assign({game:0,ball:0,run:0},P.recs[n]);}
 // the shop's pools (null: everything), used by every roll and by the trays. The new pins are open from the start (3 December: the families are the main game); the rest follow the track
-function gate(){return null;}   // nothing is locked (18 December)
+// Pieces open as bosses fall (Josh, 20 December, 16:37: "You should unlock gear and more pin options as you complete milestones"; his picks: each boss
+// beaten for the first time opens the next batch; a new player's shop holds the first run's pins and no gear). The rest of the pins, commons first, and
+// all the gear are split into six batches, one a boss. Bots, build attempts (?kit=) and ?progress=off see everything, as before.
+const OPEN0=FR_SIMPLE.slice();let OPENP=null;
+function openPlan(){if(OPENP)return OPENP;const tn={c:0,u:1,r:2},split=(a,n)=>Array.from({length:n},(_,i)=>a.slice(Math.round(i*a.length/n),Math.round((i+1)*a.length/n)));
+  const pins=Object.keys(PINS).filter(k=>k!=='plain'&&!PINS[k].gone&&!OPEN0.includes(k)).sort((a,b)=>(tn[PINS[a].tier||'c']-tn[PINS[b].tier||'c'])||(PINS[a].cost-PINS[b].cost));
+  return OPENP={pin:split(pins,6),gear:split(Object.keys(GEAR).filter(k=>!GEAR[k].gone),6)};}
+const bossesBeaten=()=>Object.keys(PROG.beat||{}).filter(k=>PROG.beat[k]).length;
+function openNow(n){n=Math.min(6,n==null?bossesBeaten():n);const P=openPlan();return{pin:OPEN0.concat(...P.pin.slice(0,n)),gear:[].concat(...P.gear.slice(0,n))};}
+function gate(){if(PROGOFF||KIT)return null;const o=openNow();return{pin:o.pin,gear:o.gear,ball:Object.keys(BALLOFFERS),pow:Object.keys(POWERS),reroll:true};}
+const pinOpen=k=>{const gt=gate();return!gt||gt.pin.includes(k);};
 function tipsShopVisit(){if(TIPS.off)return;TIPS.shops++;tipsSave();}
 // All pieces, in the rack sheet's header: opens the whole shop from the next roll on (Reroll, or the next shop); progress keeps counting underneath
 function allBtn(){$('rackTitle').parentNode.classList.toggle('two',!TIPS.off);}   /* the Pair look lab button went 20 December; the header keeps its tighter look with Tips again */
@@ -8459,7 +8490,7 @@ function guideShow(s){$('coach').classList.toggle('fr',!!FR.on);const ov=$('coac
 // 12 December (Rio, Walt, Priya): in the guide's shop steps every pin can be tapped and read; only the lit one lifts
 function guideLift(k,i){if(!guideOn()||!GD.cur||onSheet('shop'))return true;   // 12 December, 17:22 (Josh, from Rio): a guide step never blocks another buy
 const s=GS.find(x=>x.id===GD.cur);if(s&&s.lift)return s.lift(k,i);if(!s||!s.src)return true;const a=s.src();return!!a&&a.k===k&&a.i===i;}
-function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','frGoal','frCheer','menuSheet'].some(id=>$(id)&&!$(id).hidden)){guideHide();return;}   /* sixth pass: and the Menu (Guide On waits for Done) */   /* 17 December (Josh: fix it): on a first visit the guide's first box sat over the New run sheet and blocked it until Skip; the guide now waits until the sheet is closed */coachSheets();const now=performance.now();if(g.mode==='roll'&&g.err)GD.drift=1;
+function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','frGoal','frCheer','menuSheet','unlockSheet','styleSheet'].some(id=>$(id)&&!$(id).hidden)){guideHide();return;}   /* sixth pass: and the Menu (Guide On waits for Done) */   /* 17 December (Josh: fix it): on a first visit the guide's first box sat over the New run sheet and blocked it until Skip; the guide now waits until the sheet is closed */coachSheets();const now=performance.now();if(g.mode==='roll'&&g.err)GD.drift=1;
   for(const s of GS)if(!gDone(s.id)&&s.late&&s.late()&&GD.cur!==s.id)gMark(s,s.done!=='next'&&s.done()?'':'late');   // done another way (the drop landed while its box was down): done
   if(GNEED.every(gDone)&&!GD.cur||run.game>=6){guideEnd(false);return;}   // eighth pass: the last line stays up until it's done (a first-run line counts as done once shown, so the pair line, the last, went as it came)
   let s=GD.cur?GS.find(x=>x.id===GD.cur):null;
@@ -8526,6 +8557,30 @@ function styleRender(){const cur=styleNow(),have=new Set(PROG.styles||[]);
     return `<button type="button" role="radio" aria-checked="${on}" data-k="${o.id}" class="${on?'on':''}${STYLENEW.includes(o.id)?' new':''}${!got&&STYLEPEEK===o.id?' pk':''}" aria-label="${got?o.name:o.name+', locked: '+o.ms}"><img src="${styleIcon(o.id,9,!got)}" alt=""><small>${got?o.name:o.sh}</small></button>`;}).join('');
   const p=STYLEPEEK&&STYLEBY[STYLEPEEK],o=p||STYLEBY[cur],c=p&&p.n?p.n(PROG):null;
   $('styleLine').innerHTML=p?`<b>${p.name}</b> · ${p.ms}${c?` · ${n0(Math.min(c[0],c[1]))} so far`:''}`:`<b>${o.name}</b>`;}
+// ---------- Unlocks and Reset progress, in the Menu (Josh, 20 December, 17:14: "Need a way in settings to reset progress and also a page to see all the
+// unlocks you have earned") ----------
+// Unlocks: the pieces a new player starts with, then each boss's batch (openPlan), opened ones in colour, the rest dark until their boss is beaten.
+// A tap on a piece says what it is (an opened one) or when it opens.
+function unlockOpen(){const n=PROGOFF||KIT?6:Math.min(6,bossesBeaten()),P=openPlan(),rows=[{lab:'Start',pin:OPEN0,gear:[],at:0}].concat(P.pin.map((a,i)=>({lab:(i+1)+(i?' bosses':' boss'),pin:a,gear:P.gear[i],at:i+1})));
+  let open=0,all=0;const pic=(kind,k)=>kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,22);
+  $('unlockGrid').innerHTML=rows.map(r=>{const on=r.at<=n;return `<div class="ulrow${on?'':' lk'}"><b>${r.lab}</b><div>${r.pin.map(k=>['pin',k]).concat(r.gear.map(k=>['gear',k])).map(([kind,k])=>{all++;if(on)open++;
+    return `<button type="button" class="ul ${kind}" data-kind="${kind}" data-k="${k}" data-at="${r.at}" aria-label="${on?(kind==='pin'?PINS[k].name:GEAR[k].name):'Locked'}"><img src="${pic(kind,k)}" alt=""></button>`;}).join('')}</div></div>`;}).join('');
+  $('unlockN').textContent=open+' of '+all;$('unlockLine').innerHTML=n>=6?'Every piece is open.':'Beat a boss you haven’t beaten to open the next row.';$('unlockSheet').hidden=false;}
+$('unlockGrid').addEventListener('click',e=>{const b=e.target.closest('button.ul');if(!b)return;const n=PROGOFF||KIT?6:Math.min(6,bossesBeaten()),at=+b.dataset.at,k=b.dataset.k,pin=b.dataset.kind==='pin';
+  $('unlockGrid').querySelectorAll('button.ul.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  $('unlockLine').innerHTML=at<=n?`<b>${pin?PINS[k].name:GEAR[k].name}</b> ${rich(pin?PINS[k].text(1):GEAR[k].text)}`:`Opens when you have beaten ${at} boss${at>1?'es':''}.`;});
+$('unlockDone').addEventListener('click',()=>{$('unlockSheet').hidden=true;});
+$('unlockBalls').addEventListener('click',()=>{$('unlockSheet').hidden=true;styleOpen();});
+$('menuUnlocks').addEventListener('click',()=>{$('menuSheet').hidden=true;unlockOpen();});
+// Reset progress: two taps (the first asks), then the phone is a new player again: bosses beaten, unlocks, ball looks, records, the run and the tips all go,
+// and the first run starts. Sound and difficulty stay.
+let RESETASK=false;
+$('menuReset').addEventListener('click',e=>{const b=e.currentTarget;if(!RESETASK){RESETASK=true;b.textContent='Tap again to reset';b.classList.add('warn');return;}
+  try{for(const k of [PROG_KEY,SAVE,'advten-save','advten-len6-save','advten-len8-save','advten-guide','advten-tut-guide',TIPS_KEY,'advten-gutline'])LSX.removeItem(k);}catch(_){}
+  try{localStorage.removeItem(FR_KEY);}catch(_){}
+  try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running (a save at the ball, the guide) writes a key back before the reload
+  location.replace(location.pathname);});
+$('menuDone').addEventListener('click',()=>{RESETASK=false;const b=$('menuReset');b.textContent='Reset progress';b.classList.remove('warn');});
 function styleOpen(){STYLEPEEK=null;STYLENEW=(PROG.styleNew||[]).slice();styleRender();$('styleSheet').hidden=false;
   if(STYLENEW.length){PROG.styleNew=[];progSave();}}   // seen: the dots go once the picker has shown them
 $('styleGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
