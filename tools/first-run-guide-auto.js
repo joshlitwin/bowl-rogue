@@ -22,6 +22,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
   const p=(await br.pages())[0]||await br.newPage();await p.setViewport({width:W,height:H,deviceScaleFactor:2,hasTouch:false,isMobile:false});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));const css=fontCss();await p.setRequestInterception(true);
   p.on('request',r=>{try{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();}catch(e){}});
+  if(process.env.COV)await p.coverage.startJSCoverage({resetOnNavigation:false,includeRawScriptCoverage:true});
   await p.goto(lab+'?mute=1'+(process.env.QS||''),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await sleep(1200);
   const e=(f,...a)=>p.evaluate(f,...a);
   console.log(`\n== ${tag}  navigator.webdriver=${await e(()=>navigator.webdriver)}`);
@@ -95,5 +96,5 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
   const gd=await e(()=>GD?{done:GD.done,over:GD.over}:null);
   if(colons.size){console.log('  COLONS on screen:');for(const [t,w] of colons)console.log('    '+w+': '+t);}
   fs.writeFileSync(path.join(dir,'lines.txt'),log.join('\n')+'\n\nstop: '+stopWhy+'\nguide done: '+JSON.stringify(gd)+'\n'+[...colons].map(([t,w])=>'colon at '+w+': '+t).join('\n')+'\n');
-  await br.close();}
+if(process.env.COV){const cov=await p.coverage.stopJSCoverage();const out=[];for(const e of cov){if(!e.rawScriptCoverage)continue;for(const f of e.rawScriptCoverage.functions)if(f.functionName)out.push([f.functionName,f.ranges[0].count]);}require('fs').mkdirSync(process.env.COV,{recursive:true});require('fs').writeFileSync(require('path').join(process.env.COV,'auto-'+tag+'.json'),JSON.stringify(out));}  await br.close();}
 console.log(bad?'\nproblems: '+bad:'\nno scroll, no box off screen, no page errors');process.exit(bad?1:0);})().catch(e=>{console.log('error: '+e.stack);process.exit(1);});
