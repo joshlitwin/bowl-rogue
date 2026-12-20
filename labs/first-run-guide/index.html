@@ -2199,7 +2199,7 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
     if(fell.length===1&&isT(fell[0].item,'king')&&!fell[0].gfall){const v=Math.min([0,60,120,200][lvOf(fell[0].item,'king')],left.reduce((a,p)=>a+p.v,0));if(v){pts+=v;notes.push('Kingpin +'+v);paid.push({k:'king',p:fell[0],n:v,pins:left.slice(),rk:'king'});}}
     {const b=bestOf(left.filter(p=>isT(p.item,'spare')).map(q=>{const L=fell.filter(p=>p.v===2||p.v===4);return{src:q,pins:L,n:L.reduce((a,p)=>a+p.v,0)*[0,3,4,5][lvOf(q.item,'spare')]};}));if(b&&b.n){pts+=b.n;notes.push('Spare change +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins,fx:'spare',rk:'spare'});}}   // Spare change: standing, fallen 2s and 4s score 4 times (5, 6); one counts
     if(left.length===1&&isT(left[0].item,'wreath')){const a=fell.reduce((x,p)=>x+p.v,0)*lvOf(left[0].item,'wreath');if(a){pts+=a;notes.push('Wreath +'+a);paid.push({k:'crowd',p:left[0],n:a,pins:fell.slice(),fx:'wreath',rk:'wreath'});}}   // Wreath: the only pin left standing, every pin that fell scores twice (3, 4 times)
-    if(gear.headline){const b=bestOf(fell.filter(p=>!p.gfall).map(p=>({src:p,n:p.v})));if(b&&b.n){pts+=b.n;notes.push('Headliner +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[]});}}}   // Headliner (gear, 11 December, evening): the best pin a ball knocks down counts twice   // Kingpin: knocked down alone, standing pins add their value, up to +60 (120, 200)
+    if(gear.headline){const b=bestOf(fell.filter(p=>!p.gfall).map(p=>({src:p,n:p.v})));if(b&&b.n){const n=Math.min(32,b.n);pts+=n;notes.push('Headliner +'+n);paid.push({k:'crowd',p:b.src,n,pins:[]});}}}   // Headliner (gear, 11 December, evening): the best pin a ball knocks down counts twice; the extra stops at 32 (Josh, 20 December, 18:16: "cap it")   // Kingpin: knocked down alone, standing pins add their value, up to +60 (120, 200)
   if(strike){
     {const b=bestOf(fell.filter(p=>isT(p.item,'crown')&&p.v>=8).map(p=>({src:p,n:p.v*(1+lvOf(p.item,'crown'))})));if(b){pts+=b.n;notes.push('Crown +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[],rk:'crown'});}}   // Crown: on a strike, worth 8 or more (16 until 19 December: it fired 0 times in 64 bot games), it scores 3 times its value (4, 5); one counts
     }   // ?strike=twice: every pin counts twice
@@ -3452,7 +3452,7 @@ const GEAR={
   deepnet:{name:'Catcher’s mitt',cost:7,b:'ripen',per:3,text:'The first 3 pins to cross the red line each game cost nothing.'},
   guard:{name:'Gutter guard',cost:5,b:'ripen',text:'A gutter ball costs one frame, not two.'},   // 16 December, 22:34 (Josh: "maybe there should be a gear where Gutter balls don't carry that penalty")
   // the growth-era gear (11 December, evening, Josh: gear "kinda weak now"): a harvest payoff, a higher limit, and two that work on the shop
-  headline:{name:'Headliner',cost:9,b:'harvest',text:'The best pin each ball knocks down counts twice.'},
+  headline:{name:'Headliner',cost:9,b:'harvest',text:'The best pin each ball knocks down counts twice, for up to 32 extra.'},
   night:{name:'Night shift',cost:8,b:'ripen',text:'From frame 6 on, every pin grows one step faster (×2 becomes ×3).'},   // (High ceiling, a plain limit of 64, was tried first: the bots' pins never reached 32 to use it)
   jar:{name:'Tip jar',cost:6,text:'After each game you win, get $1 for every $5 you have, up to $4.'},
   punch:{name:'Punch card',cost:5,text:'Your first reroll in each shop is free.'},
