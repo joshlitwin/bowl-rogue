@@ -3,7 +3,7 @@
 // after choosing Masters, and with Back (from the menu); reports whether the sheet scrolls. Headless Chrome, mouse clicks only: nothing here tests real touch input.
 // usage: node tools/newrun-start-shots.js   env: OUT (default marketing/release-check/newrun-six), PUPPETEER, FONTS
 const fs=require('fs'),path=require('path');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const ROOT=path.join(__dirname,'..'),GAME='file://'+path.join(ROOT,'labs/grown-pins/index.html');
+const ROOT=path.join(__dirname,'..'),GAME='file://'+path.join(ROOT,'labs/archive/grown-pins/index.html');
 const OUT=process.env.OUT||path.join(ROOT,'marketing/release-check/newrun-six');fs.mkdirSync(OUT,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';

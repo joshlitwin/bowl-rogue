@@ -1,4 +1,4 @@
-// The Grown pins lab's guided first run (labs/grown-pins/, 11 December; docs/design/grown/guide.md), played in headless Chrome with mouse input:
+// The Grown pins lab's guided first run (labs/archive/grown-pins/, 11 December; docs/design/grown/guide.md), played in headless Chrome with mouse input:
 // the Tutorial (?tutorial=1&new=1) from the first box to the guide's end, at 390x700 and 360x600. Every step it meets is checked:
 //  - while a box is up, a touch outside its lit spot lands on the blocker, and one inside reaches the game (the lock);
 //  - the step's action, done with the mouse through the hole (drag the ring, READY, THROW, drag the diamond and the ball, drag a counter pin onto
@@ -10,7 +10,7 @@
 // usage: node tools/grown-guide-test.js [390x700|360x600 ...]
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),lab='file://'+path.join(root,'labs/grown-pins/index.html');
+const root=path.join(__dirname,'..'),lab='file://'+path.join(root,'labs/archive/grown-pins/index.html');
 const out=path.resolve(process.env.OUT||'/tmp/grown-guide/shots');fs.mkdirSync(out,{recursive:true});
 let fails=0;const ok=(m,c)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++;};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

@@ -146,7 +146,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
 
   // ---- 2. a run at 390x700, iPhone Safari user agent
   {const {b,p,log}=await browser('run-390',{w:390,h:700,ua:UA_IPHONE});
-    await p.goto(base()+'labs/grown-pins/',{waitUntil:'load'});await wait(2500);   // the live game, so it has keys of its own
+    await p.goto(base()+'labs/first-run-guide/',{waitUntil:'load'});await wait(2500);   // the live game, so it has keys of its own
     await p.evaluate(()=>localStorage.setItem('advten-grown-sentinel','live game data'));
     const before=await p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])));
     await p.goto(base()+'play-test/game/?droplab=1&diff=5&debug=1',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1200);

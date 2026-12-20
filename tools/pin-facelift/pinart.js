@@ -2,7 +2,7 @@
 // PixelLab sprite (assets/pixellab/pin-facelift/ship.json, packed by tools/pin-facelift/ship-data.py): the 9x18 lane sprite on the lane
 // (standing and fallen) and the counter sprite wherever the game draws a big pin (counter, rack, card, Look closer, prize counter).
 // Pairs: see PAIRLOOK below.
-// Injected into labs/grown-pins/index.html by tools/pin-facelift/ship.js; nothing else in the game is changed.
+// Injected into labs/archive/grown-pins/index.html by tools/pin-facelift/ship.js; nothing else in the game is changed.
 (() => {
   // 17 December (Josh, 11:48: "when I logged in pins are in the old style - do we need to remove those styles"): the old code-drawn pins are gone for good;
   // ?pins=old no longer exists, and a phone that kept it from the labs page forgets it here

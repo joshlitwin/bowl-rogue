@@ -5,7 +5,7 @@ usage: python3 tools/pin-facelift/r5-gear.py && python3 tools/pin-facelift/r5-sh
 """
 import json, os, re, io, base64
 from PIL import Image
-ROOT = os.path.join(os.path.dirname(__file__), '..', '..'); GAME = os.path.join(ROOT, 'labs/grown-pins/index.html')
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..'); GAME = os.path.join(ROOT, 'labs/archive/grown-pins/index.html')
 G = json.load(open(os.path.join(ROOT, 'assets/pixellab/round5-art/gear.json')))
 s = open(GAME).read()
 # the gear: replace the "guard" entry at the start of ART.gear

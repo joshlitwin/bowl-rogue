@@ -9,7 +9,7 @@ const NEW = ['holdover', 'spare', 'wreath', 'arrow', 'split', 'plate', 'duckpin'
 const C = Object.fromEntries(Object.entries(R.alts).filter(([k]) => NEW.includes(k.split('~')[0])).map(([k, v]) => [k, { shop: v.shop, l9: v.l9 }]));
 const G = JSON.parse(fs.readFileSync(path.join(root, 'assets/pixellab/round5-art/gear.json'), 'utf8'));   // written by tools/pin-facelift/r5-gear.py
 const NEAR = JSON.parse(fs.readFileSync(path.join(root, 'assets/pixellab/round5-art/near.json'), 'utf8'));
-let s = fs.readFileSync(path.join(root, 'labs/grown-pins/index.html'), 'utf8');
+let s = fs.readFileSync(path.join(root, 'labs/archive/grown-pins/index.html'), 'utf8');
 const n = s.split('advten-grown-').length - 1; s = s.split('advten-grown-').join('advten-r5art-');
 s = s.replace(/<title>[^<]*<\/title>/, '<title>Round 5 art · Temperance Lanes</title>');
 // the Gutter guard takes as gear of their own (guard~g-NN) in the page's PixelLab gear, so the game draws them at every size it draws gear

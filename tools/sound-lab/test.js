@@ -9,7 +9,7 @@
 const path=require('path'),fs=require('fs');
 let puppeteer;try{puppeteer=require('puppeteer');}catch(e){puppeteer=require('/opt/npm-tools/node_modules/puppeteer');}
 const arg=k=>{const i=process.argv.indexOf(k);return i>0?process.argv[i+1]:null;};const shots=arg('--shots');
-const root=path.resolve(__dirname,'../..'),FILE=path.join(root,'labs/sound/index.html'),GAME=path.join(root,'labs/grown-pins/index.html');
+const root=path.resolve(__dirname,'../..'),FILE=path.join(root,'labs/sound/index.html'),GAME=path.join(root,'labs/archive/grown-pins/index.html');
 let fails=0;const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails++;};
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return '';const f=(pkg,file,fam,w)=>{const p=path.join(FONTS,pkg,'files',file);return fs.existsSync(p)?`@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(p).toString('base64')}) format('woff2');}`:'';};
@@ -17,7 +17,7 @@ function fontCss(){if(!fs.existsSync(FONTS))return '';const f=(pkg,file,fam,w)=>
 // 1. the block and the picks, from the files
 const lab=fs.readFileSync(FILE,'utf8'),game=fs.readFileSync(GAME,'utf8');
 const blk=s=>s.slice(s.indexOf('//SND-START'),s.indexOf('//SND-END'));
-ok(blk(lab)===blk(game),'the Sound Lab\'s sound block is the game\'s (labs/grown-pins/index.html), byte for byte');
+ok(blk(lab)===blk(game),'the Sound Lab\'s sound block is the game\'s (labs/archive/grown-pins/index.html), byte for byte');
 const gameUse=JSON.parse(game.slice(game.indexOf('//SND-END')).match(/SND\.use\((\{.*?\})\)/)[1]);
 const called=[...new Set([...game.slice(game.indexOf('//SND-END')).matchAll(/SND\.([a-zA-Z]+)\(/g)].map(m=>m[1]))];
 (async()=>{

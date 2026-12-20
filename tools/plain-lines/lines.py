@@ -1,5 +1,5 @@
 # Plain-language audit, 17 December 2026 (Josh, 07:37: "run the same kind of plain language audit that we did on the rules before ... make sure it's all
-# in plain language that a new user can understand"). Text taken from labs/grown-pins/index.html at main 7221f8d. Ids are the game's own keys:
+# in plain language that a new user can understand"). Text taken from labs/archive/grown-pins/index.html at main 7221f8d. Ids are the game's own keys:
 # guide:<GUIDEW key>, tip:<TIPW key>, coach:<COACHV key>, how:<n>, shop:<line>, pin:<PINS key>, gear:<GEAR key>, boss:<BOSSUI key>.
 # v: change | minor | fine. Fine lines are listed in the audit, not asked. t today, p Plain (closest to today: one word for a pin's number, "value";
 # Growth said as ×N), s Spoken (how a friend at the alley would say it). x: sample values for placeholders.

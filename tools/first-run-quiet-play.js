@@ -1,4 +1,4 @@
-// Play the quiet first-run lab (labs/first-run-quiet/) live, as a phone with no save sees it: Chrome is started with navigator.webdriver false
+// Play the quiet first-run lab (labs/archive/first-run-quiet/) live, as a phone with no save sees it: Chrome is started with navigator.webdriver false
 // (--disable-blink-features=AutomationControlled), so the game's tips and first-run behaviour are on, as they are on a real phone.
 // One Chrome stays open between calls (the needle runs in real time). Screen 390 x 700 CSS px (or W H after start), screenshots at 2x.
 //
@@ -18,7 +18,7 @@
 // State: /tmp/quietplay/ (outside the repo).
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process'),http=require('http');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const PAGE='file://'+path.join(__dirname,'..','labs/first-run-quiet/index.html');
+const PAGE='file://'+path.join(__dirname,'..','labs/archive/first-run-quiet/index.html');
 const OUT=path.join(__dirname,'..','marketing/release-check/first-run/first-run-quiet');
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const [cmd,...args]=process.argv.slice(2);

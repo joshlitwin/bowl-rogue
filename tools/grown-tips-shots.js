@@ -1,4 +1,4 @@
-// Screenshots of the Grown pins lab's first-time tips (labs/grown-pins/, 11 December; docs/design/grown/tutorial.md) at 390x700 and 360x600:
+// Screenshots of the Grown pins lab's first-time tips (labs/archive/grown-pins/, 11 December; docs/design/grown/tutorial.md) at 390x700 and 360x600:
 // each lane tip on the lane it teaches (the controls line and the needle line on ball 1, the advance with its x2s, the number over a pin, the red line,
 // the first strike as it happens, the strike told, Growth above 2, the limit, a pin with a rule), and each shop tip with its ghost drag mid-flight
 // and the chip pulsing on its target (buy, level up, pair, merge your own, replace a pair, the prize platform), and the first real hold's chips.
@@ -7,7 +7,7 @@
 // The drags are mouse events through puppeteer, not real touch input.
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),lab=path.join(root,'labs/grown-pins/index.html');
+const root=path.join(__dirname,'..'),lab=path.join(root,'labs/archive/grown-pins/index.html');
 const out=path.resolve(root,process.env.OUT||'/tmp/grown-tips/shots');fs.mkdirSync(out,{recursive:true});
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;

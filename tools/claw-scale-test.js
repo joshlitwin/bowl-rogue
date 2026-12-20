@@ -7,7 +7,7 @@
 // Mouse events only; nothing here tests real touch input.
 // usage: node tools/claw-scale-test.js   env: PUPPETEER
 const path=require('path');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const lab='file://'+path.join(__dirname,'../labs/grown-pins/index.html');
+const lab='file://'+path.join(__dirname,'../labs/archive/grown-pins/index.html');
 let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+JSON.stringify(x):''));if(!c)fails++;};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CASES=[];for(const [w,h] of [[390,700],[360,600]])for(const s of [2,3,5,6])CASES.push({w,h,s,phone:true});
 CASES.push({w:216,h:384,s:5},{w:180,h:320,s:6});

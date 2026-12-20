@@ -3,7 +3,7 @@
 // usage: python3 tools/pin-facelift/round2.py && node tools/pin-facelift/build2.js
 const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '../..');
 const R = JSON.parse(fs.readFileSync(path.join(root, 'assets/pixellab/pin-facelift/round2.json'), 'utf8'));
-let s = fs.readFileSync(path.join(root, 'labs/grown-pins/index.html'), 'utf8');
+let s = fs.readFileSync(path.join(root, 'labs/archive/grown-pins/index.html'), 'utf8');
 const n = s.split('advten-grown-').length - 1; s = s.split('advten-grown-').join('advten-pf2-');
 s = s.replace(/<title>[^<]*<\/title>/, '<title>Pin facelift, round 2 · Temperance Lanes</title>');
 const inj = `<script>window.PF2=${JSON.stringify(R)};</script>\n<script>\n${fs.readFileSync(path.join(__dirname, 'mock2.js'), 'utf8')}</script>\n`;

@@ -8,7 +8,7 @@ const src = ['mocks.js', 'sized.js'].map(f => fs.readFileSync(path.join(__dirnam
 (async () => {
   const b = await pp.launch({ args: ['--no-sandbox'], executablePath: exe, headless: true }); const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
   await p.setViewport({ width: 390, height: 700, deviceScaleFactor: 1 });
-  await p.goto('file://' + root + '/labs/grown-pins/index.html?new=1'); await new Promise(r => setTimeout(r, 900));
+  await p.goto('file://' + root + '/labs/archive/grown-pins/index.html?new=1'); await new Promise(r => setTimeout(r, 900));
   const urls = await p.evaluate(async (src, look) => {
     eval(src); run.claw = { prizes: [{ kind: 'pin', t: 'crown', lv: 1 }], shook: false, took: null, placed: false, done: false }; showClaw();
     await new Promise(r => setTimeout(r, 300)); cancelAnimationFrame(clawRAF);

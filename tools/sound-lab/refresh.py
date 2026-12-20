@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Rebuild labs/sound/index.html from the game's sounds (13 December 2026; Josh: "Pls refresh sound lab based on the sounds in the game today").
-The page keeps its head and styles; its sound block is the game's (labs/grown-pins/index.html, //SND-START to //SND-END), followed by the game's
+The page keeps its head and styles; its sound block is the game's (labs/archive/grown-pins/index.html, //SND-START to //SND-END), followed by the game's
 own picks, levels and trims, then the lab (tools/sound-lab/lab.js). Re-run after the game's sounds change:  python3 tools/sound-lab/refresh.py"""
 import re, pathlib
 root = pathlib.Path(__file__).resolve().parents[2]
-lab_p, game_p = root/'labs/sound/index.html', root/'labs/grown-pins/index.html'
+lab_p, game_p = root/'labs/sound/index.html', root/'labs/archive/grown-pins/index.html'
 lab, game = lab_p.read_text(), game_p.read_text()
 head = lab[:lab.index('//SND-START')]
 a = game.index('//SND-START'); b = game.index('//SND-END') + len('//SND-END')
@@ -13,7 +13,7 @@ after = game[b:b+20000]
 use = re.search(r'SND\.use\(\{.*?\}\)', after, re.S).group(0)
 vol = re.search(r'SND\.setVolume\(\{[^)]*\}\);', after).group(0)
 trim = re.search(r'Object\.assign\(SND\.trim,\{.*?\}\);', after, re.S).group(0)
-setup = '// the game\'s picks, levels and trims (copied from labs/grown-pins/index.html by tools/sound-lab/refresh.py)\n' + use + ';\n' + vol + '\n' + trim + '\n'
+setup = '// the game\'s picks, levels and trims (copied from labs/archive/grown-pins/index.html by tools/sound-lab/refresh.py)\n' + use + ';\n' + vol + '\n' + trim + '\n'
 js = (root/'tools/sound-lab/lab.js').read_text().replace('/*GAME-SETUP*/', setup)
 css = """.cand span{flex:1;min-width:0}
 .cand em{flex:none;font:500 11px/1 var(--num);font-style:normal;letter-spacing:.05em;text-transform:uppercase;color:var(--coin);border:1.5px solid var(--coin);border-radius:3px;padding:3px 5px}

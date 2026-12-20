@@ -13,7 +13,7 @@ const data = 'data:image/png;base64,' + fs.readFileSync(part).toString('base64')
   for (const [w, h] of [[390, 700], [360, 600]]) {
     const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
     await p.setViewport({ width: w, height: h, deviceScaleFactor: 2 });
-    await p.goto('file://' + root + '/labs/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
+    await p.goto('file://' + root + '/labs/archive/grown-pins/index.html?new=1&looks=sunset'); await new Promise(r => setTimeout(r, 900));
     const miss = await p.evaluate(async (src, look, data) => {
       eval(src); const im = new Image(); await new Promise(r => { im.onload = r; im.src = data; });
       const F = SIZED[look]; let s = clawDraw.toString(); const miss = [];

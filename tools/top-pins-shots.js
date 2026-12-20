@@ -1,4 +1,4 @@
-// Screenshots for the top pins (18 December) and the boss cards, main game (labs/grown-pins/), headless Chrome at 390x700 and 360x600 (and 360x640,
+// Screenshots for the top pins (18 December) and the boss cards, main game (labs/archive/grown-pins/), headless Chrome at 390x700 and 360x600 (and 360x640,
 // the size of Josh's report for the boss card). Staged by the script, not played: the run's top pins are set directly (the names of Josh's run 22 pairs,
 // with made-up figures; plus the longest name the game can make), Run over gets records and new pieces so it is as full as it gets.
 // Each shot is checked: the page does not scroll, the sheet's box does not scroll, no button or text runs outside the screen or its box,
@@ -9,7 +9,7 @@
 // every boss and at every level's alley, the shop's boss card, the win card's next boss opened, Run over's "Stopped by" opened, the lane's boss badge.
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),lab=path.join(root,'labs/grown-pins/index.html');
+const root=path.join(__dirname,'..'),lab=path.join(root,'labs/archive/grown-pins/index.html');
 const out=path.resolve(root,process.env.OUT||'marketing/release-check/top-pins');fs.mkdirSync(out,{recursive:true});
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;

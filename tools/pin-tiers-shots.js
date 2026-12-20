@@ -13,7 +13,7 @@ const CASES={counter:SHOP,'rake-card':SHOP+`;setTimeout(()=>ctap('pin',1),300)`,
 srv.listen(0,'127.0.0.1',async()=>{const port=srv.address().port;const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--hide-scrollbars']});let bad=0;
   for(const [name,js] of Object.entries(CASES))for(const [w,h] of [[390,700],[360,600]]){const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2,isMobile:true,hasTouch:true});
     const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-    await p.goto(`http://127.0.0.1:${port}/labs/grown-pins/?len=6`,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await new Promise(r=>setTimeout(r,800));
+    await p.goto(`http://127.0.0.1:${port}/labs/archive/grown-pins/?len=6`,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await new Promise(r=>setTimeout(r,800));
     const er=await p.evaluate('try{'+D_+js+';null}catch(e){String(e.stack)}');if(er)errs.push(er);await new Promise(r=>setTimeout(r,1100));
     const chk=await p.evaluate(()=>{const o=[];if(document.documentElement.scrollHeight>innerHeight+1)o.push('page scrolls');const i=document.getElementById('shopInfo');
       if(i&&!i.hidden){const r=i.getBoundingClientRect();if(r.bottom>innerHeight+1||r.top<-1)o.push('card off screen');o.push('card: '+i.querySelector('h3').textContent.trim()+' / '+(i.querySelector('p')||{}).textContent);}

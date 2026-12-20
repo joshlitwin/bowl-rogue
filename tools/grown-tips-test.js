@@ -1,13 +1,13 @@
-// Grown pins lab (labs/grown-pins/): the first-time tips, rewritten for growth on 11 December (docs/design/grown/tutorial.md). Under jsdom.
+// Grown pins lab (labs/archive/grown-pins/): the first-time tips, rewritten for growth on 11 December (docs/design/grown/tutorial.md). Under jsdom.
 // Each lane tip and each shop tip fires at its moment and only once; the shop shows each tip that applies, one after another; ?tips=off (and a driven browser without ?tips=on)
 // silences them; Tips again plays them again; no tip line (nor the walkthrough's lines, the scoring help or the lane hint) speaks of Mult, powers, the
 // dish or copies; the walkthrough never starts; a whole run with the tips on plays through without a page error.
 // Touch input is not covered: the shop's drops are the shop's verbs called directly, the ghost drag is checked as started, not seen.
 // usage: node tools/grown-tips-test.js
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
-const html=fs.readFileSync(require('path').join(__dirname,'../labs/grown-pins/index.html'),'utf8');const errs=[];
+const html=fs.readFileSync(require('path').join(__dirname,'../labs/archive/grown-pins/index.html'),'utf8');const errs=[];
 function open(qs,store){const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,500)));
-  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/'+(qs||''),beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/archive/grown-pins/'+(qs||''),beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);}});
   const ev=s=>dom.window.eval(s);ev.store=()=>{const o={},S=dom.window.localStorage;for(let i=0;i<S.length;i++)o[S.key(i)]=S.getItem(S.key(i));return o;};return ev;}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+x:''));if(!c)fails++;};
 // in the page: every tip seen but the ones named (and every boss badge), nothing up

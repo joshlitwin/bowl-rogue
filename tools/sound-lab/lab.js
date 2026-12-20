@@ -1,6 +1,6 @@
 // ---------------- the lab: a picker, one sound at a time, starting from the game's sounds ----------------
 // Refreshed 13 December 2026 (Josh: "Pls refresh sound lab based on the sounds in the game today"): the sound block above is the game's own
-// (labs/grown-pins/index.html, between //SND-START and //SND-END), with the game's picks, levels and band. Every event the game plays is here,
+// (labs/archive/grown-pins/index.html, between //SND-START and //SND-END), with the game's picks, levels and band. Every event the game plays is here,
 // its sound in the game marked "in the game" and played first; the other candidates are the ones the block still has. Built by
 // tools/sound-lab/refresh.py: re-run it after the game's sounds change.
 const $=id=>document.getElementById(id);

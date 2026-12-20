@@ -1,5 +1,5 @@
 // Prize counter mock (14 December): the Boardwalk booth on the working claw game, drawn on the booth's own pixel grid.
-// Injected into a copy of labs/grown-pins/index.html by tools/machine-mocks/counter-build.js. The game's claw logic (clawStep, prizes,
+// Injected into a copy of labs/archive/grown-pins/index.html by tools/machine-mocks/counter-build.js. The game's claw logic (clawStep, prizes,
 // controls, timing, saves) is untouched; only clawDraw and the case's tap are replaced. Everything is drawn into a small canvas at the
 // booth's resolution (one booth pixel = one art pixel) and scaled up by a whole number of screen pixels, so the claw, prizes and booth match.
 (() => {

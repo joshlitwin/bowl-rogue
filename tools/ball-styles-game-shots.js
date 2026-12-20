@@ -3,7 +3,7 @@
 // The page is told it is not automated (navigator.webdriver false) so the New run sheet shows as it does on a phone. Mouse clicks only: no real touch.
 // usage: node tools/ball-styles-game-shots.js   env: OUT (default marketing/release-check/ball-styles-game), PUPPETEER
 const fs=require('fs'),path=require('path');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const ROOT=path.join(__dirname,'..'),GAME='file://'+path.join(ROOT,'labs/grown-pins/index.html');
+const ROOT=path.join(__dirname,'..'),GAME='file://'+path.join(ROOT,'labs/archive/grown-pins/index.html');
 const OUT=process.env.OUT||path.join(ROOT,'marketing/release-check/ball-styles-game');fs.mkdirSync(OUT,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // the game's Google Fonts, served from a local @fontsource install when there is one (FONTS; as the trailer captures do), else the fallback faces

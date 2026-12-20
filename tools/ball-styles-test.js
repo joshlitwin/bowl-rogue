@@ -1,5 +1,5 @@
 // Ball styles in the game (18 December; Josh: ball styles "would replace the unlocks we had previously"; the looks and milestones of labs/ball-styles/
-// round 2, "Use the proposals"). Through the game's own code (labs/grown-pins/) under jsdom with @napi-rs/canvas:
+// round 2, "Use the proposals"). Through the game's own code (labs/archive/grown-pins/) under jsdom with @napi-rs/canvas:
 // - the twenty styles and their milestones are the lab's STYLES as written (the five Josh said No to are gone), and each milestone turns on at its threshold
 //   from a progress object; an older advten-progress earns what it already has on first load (once), a fresh one writes nothing until it has to
 // - the game's runs count progress (runs, wins, levels, bosses met and beaten, lifetime totals, records) and a run's end hands back the styles it earned;
@@ -11,12 +11,12 @@
 // - the drawings: every style drawn by the game is pixel for pixel the lab's drawing (several sizes, still and rolling)
 // Taps are jsdom clicks; real touch input is not covered. usage: node tools/ball-styles-test.js
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs'),path=require('path');
-const ROOT=path.join(__dirname,'..'),GAMEHTML=fs.readFileSync(path.join(ROOT,'labs/grown-pins/index.html'),'utf8');
+const ROOT=path.join(__dirname,'..'),GAMEHTML=fs.readFileSync(path.join(ROOT,'labs/archive/grown-pins/index.html'),'utf8');
 const errs=[];let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&&!c?'  '+x:''));if(!c)fails++;};const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // a seeded Math.random, so two pages play the same run
 const SEED=`(function(){let a=12345;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})();`;
 function open(store,qs,html,pre){const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,400)));
-  const dom=new JSDOM(html||GAMEHTML,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/grown-pins/'+(qs||''),
+  const dom=new JSDOM(html||GAMEHTML,{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/archive/grown-pins/'+(qs||''),
     beforeParse(w){for(const [k,v] of Object.entries(store||{}))w.localStorage.setItem(k,v);if(pre)w.eval(pre);}});
   const ev=s=>dom.window.eval(s);ev.J=s=>JSON.parse(ev('JSON.stringify('+s+')'));
   ev.store=()=>{const o={},S=dom.window.localStorage;for(let i=0;i<S.length;i++)o[S.key(i)]=S.getItem(S.key(i));return o;};ev.close=()=>dom.window.close();return ev;}

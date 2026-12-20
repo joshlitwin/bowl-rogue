@@ -68,7 +68,7 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
   const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');const {DRIVE}=require('./counter-lib.js');
   const br=await puppeteer.launch({args:['--no-sandbox','--allow-file-access-from-files']});
   for(const qs of ['?guide=off&drop=foot','?guide=off&drop=finger']){const p=await br.newPage();await p.setViewport({width:390,height:700});const errs=[];p.on('pageerror',x=>errs.push(x.message));
-    await p.goto('file://'+path.join(__dirname,'../labs/grown-pins/index.html')+qs);await new Promise(r=>setTimeout(r,400));await p.evaluate(DRIVE);
+    await p.goto('file://'+path.join(__dirname,'../labs/archive/grown-pins/index.html')+qs);await new Promise(r=>setTimeout(r,400));await p.evaluate(DRIVE);
     const out=await p.evaluate(async()=>{newRun(1);run.cash=99;rollOffers();showShop();await new Promise(r=>setTimeout(r,400));const res={};
       for(const [tgt,dy] of [[4,'foot'],[1,'foot'],[7,'foot'],[0,'foot'],[4,'body']]){const before=run.rack.map(it=>JSON.stringify(it)),s=COUNTER.at('spot',tgt),y=dy==='foot'?s.t+s.h+16:s.t+s.h*.4;
         cdrag('pin',0,['xy',Math.round(s.l+s.w/2),Math.round(y)]);await new Promise(r=>setTimeout(r,80));res[tgt+dy]=run.rack.map((it,i)=>JSON.stringify(it)!==before[i]?i:-1).filter(i=>i>=0).join();
@@ -84,7 +84,7 @@ let fails=0;const ok=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined&
     ok('no page errors in Chrome '+qs,!errs.length,errs.join(' | '));await p.close();}
   // ---- Drop lab 2 (?droplab=1): five modes, each logs a hit when the drop lands on the marked pin; the run's save is never written ----
   {const p=await br.newPage();await p.setViewport({width:390,height:700});const errs=[];p.on('pageerror',x=>errs.push(x.message));
-    await p.goto('file://'+path.join(__dirname,'../labs/grown-pins/index.html')+'?droplab=1&guide=off&tips=off');await new Promise(r=>setTimeout(r,800));await p.evaluate(DRIVE);
+    await p.goto('file://'+path.join(__dirname,'../labs/archive/grown-pins/index.html')+'?droplab=1&guide=off&tips=off');await new Promise(r=>setTimeout(r,800));await p.evaluate(DRIVE);
     const save0=await p.evaluate(()=>localStorage.getItem('advten-grown-save'));
     for(const m of ['foot','finger','snap','snapf','high']){await p.evaluate(m=>document.querySelector(`#dlabBar [data-m="${m}"]`).click(),m);
       await p.evaluate(m=>{const t=DLAB.target(),s=COUNTER.at('spot',t);const y=m==='finger'||m==='snapf'?s.t+s.h*.5:m==='high'?s.t+s.h+64:s.t+s.h+16;cdrag('pin',0,['xy',Math.round(s.l+s.w/2),Math.round(y)]);},m);await new Promise(r=>setTimeout(r,1200));}

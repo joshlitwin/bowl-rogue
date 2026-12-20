@@ -6,14 +6,14 @@
 // Served over local HTTP; the cut is a clean early end of the page. usage: node tools/old-pins-shots.js   env: PUPPETEER
 const fs=require('fs'),path=require('path'),http=require('http'),{execSync}=require('child_process');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..'),OUT=path.join(root,'marketing/release-check/old-pins');fs.mkdirSync(OUT,{recursive:true});
-const NOW=fs.readFileSync(path.join(root,'labs/grown-pins/index.html')),V5=execSync('git show 877631e:labs/grown-pins/index.html',{cwd:root,maxBuffer:1<<26});
+const NOW=fs.readFileSync(path.join(root,'labs/archive/grown-pins/index.html')),V5=execSync('git show 877631e:labs/archive/grown-pins/index.html',{cwd:root,maxBuffer:1<<26});
 const gearCut=B=>{const S=B.toString('utf8'),i=S.indexOf('// Preview (14 December): the PixelLab gear icons');return Buffer.byteLength(S.slice(0,S.lastIndexOf('<script>',i)),'utf8');};
 let page=NOW,cut=null;
 const srv=http.createServer((req,res)=>{const u=decodeURIComponent(req.url.split('?')[0]);
-  if(u==='/labs/grown-pins/index.html'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(cut!=null?page.subarray(0,cut):page);return;}
+  if(u==='/labs/archive/grown-pins/index.html'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(cut!=null?page.subarray(0,cut):page);return;}
   const f=path.join(root,u);if(f.startsWith(root)&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200);res.end(fs.readFileSync(f));return;}res.writeHead(404);res.end();});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-(async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${srv.address().port}/labs/grown-pins/index.html?guide=off`;
+(async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${srv.address().port}/labs/archive/grown-pins/index.html?guide=off`;
   const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});
   for(const [w,h] of [[390,700],[360,600]]){
     for(const [name,pg,c] of [['before',V5,gearCut(V5)],['after',NOW,null],['after-cut',NOW,gearCut(NOW)]]){page=pg;cut=c;

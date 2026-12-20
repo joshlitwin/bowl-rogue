@@ -1,4 +1,4 @@
-// Screenshots of the Grown pins lab (labs/grown-pins/) at 390x700 and 360x600: the shop with grown pins and rares on the rack, a shop pin held over
+// Screenshots of the Grown pins lab (labs/archive/grown-pins/) at 390x700 and 360x600: the shop with grown pins and rares on the rack, a shop pin held over
 // a one-rule pin (Pair), a pair (Replace pair) and its own rule (Level up), the prize claw (its five pins, then placing one with the readout chips),
 // the lane with grown pins, the score callout mid-flight and landed, the worth labels rolling up as the pins advance, and the win card.
 // Each shot is checked: the page does not scroll, the shop's card and the lane card stay on screen.
@@ -6,7 +6,7 @@
 // The drag is mouse events through puppeteer, not real touch input.
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),lab=process.env.PAGE?path.resolve(root,process.env.PAGE):path.join(root,'labs/grown-pins/index.html');   // PAGE=labs/spray-can-run/index.html shoots the Spray Can Street copy
+const root=path.join(__dirname,'..'),lab=process.env.PAGE?path.resolve(root,process.env.PAGE):path.join(root,'labs/archive/grown-pins/index.html');   // PAGE=labs/spray-can-run/index.html shoots the Spray Can Street copy
 const out=path.resolve(root,process.env.OUT||'/tmp/grown-lab/shots');fs.mkdirSync(out,{recursive:true});
 const FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 function fontCss(){if(!fs.existsSync(FONTS))return null;const f=(pkg,file,fam,w)=>`@font-face{font-family:'${fam}';font-weight:${w};font-style:normal;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS,pkg,'files',file)).toString('base64')}) format('woff2');}`;

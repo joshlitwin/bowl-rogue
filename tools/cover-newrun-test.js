@@ -9,7 +9,7 @@ for(const [w,h] of [[390,700],[360,600]]){const p=await b.newPage();await p.setV
  await p.setRequestInterception(true);p.on('request',r=>{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();});
  const errs=[];p.on('pageerror',e=>errs.push(String(e)));
  // a real save at game 6, made by the game itself
- await p.goto("file://"+root+"/labs/grown-pins/index.html",{waitUntil:"load"});await new Promise(r=>setTimeout(r,300));await p.evaluate("run.game=5;run.cash=23;saveRun('shop');");
+ await p.goto("file://"+root+"/labs/archive/grown-pins/index.html",{waitUntil:"load"});await new Promise(r=>setTimeout(r,300));await p.evaluate("run.game=5;run.cash=23;saveRun('shop');");
  const shot=async n=>{await p.evaluate(()=>document.fonts.ready);await new Promise(r=>setTimeout(r,500));await p.screenshot({path:path.join(out,`cover-${n}-${w}x${h}.png`)});};
  await p.goto('file://'+root+'/index.html');await shot('saved');
  const sc=await p.evaluate(()=>document.documentElement.scrollHeight>innerHeight+1);
