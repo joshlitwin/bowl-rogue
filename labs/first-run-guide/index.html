@@ -3049,8 +3049,9 @@ const POWERS={
   pull:{s:n=>'falls, neighbours back 2 rows',name:'Pull back',cost:4,c:['#e0a870','#8a5a2a'],text:n=>`When it falls, standing pins ${(n>1?REACH(n):'next to it')} go back two rows.`,more:'More on a pin: reaches further.'}
 };
 // Pair lab: each power (Untouched aside) is a pin whose levels are its old copies: Lantern L2 is two Lanterns on one pin. Crowd and Savings aren't sold
-for(const k of PWRULE){const P=POWERS[k];PINS[k]={tier:'c',rule:1,name:P.name+' pin',cost:P.cost,text:(l=1)=>P.text(Math.min(3,l))};}
-PINS.head.tier='u';PINS.pull.tier='u';PINS.pull.cost=6;   // Josh, 13 December: "Kill this pin" (Rent): never offered; a save holding one still loads and it still works
+for(const k of PWRULE){if(k==='spark'||k==='rent')continue;   /* retired (Spark into Target, Rent killed 13 December); gone from the code 20 December */
+  const P=POWERS[k];PINS[k]={tier:'c',rule:1,name:P.name+' pin',cost:P.cost,text:(l=1)=>P.text(Math.min(3,l))};}
+PINS.head.tier='u';PINS.pull.tier='u';PINS.pull.cost=6;
    // Grown pins: Spark merged into Target; Head start uncommon (it was the loop's seed); Pull back uncommon $6 (Josh, 19 December, from Mara's tier audit)
 // a rule leaves a pin (a Fading half wears out): the other half stays, as a one-rule pin
 function dropRule(it,k){if(it.t2===k){delete it.t2;delete it.lv2;return;}if(it.t===k){if(it.t2){it.t=it.t2;it.lv=it.lv2||1;delete it.t2;delete it.lv2;}else{it.t='plain';it.lv=1;}}}
@@ -8048,7 +8049,8 @@ function saveRun(screen){if(!run||!g||LOCKED)return;try{
 function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch(e){}
   if(!d||d.v!==1||!d.run||!Array.isArray(d.run.rack))return false;
   if(KIT&&d.run.kit!==KIT)return false;   // Josh, 10 December: every build attempt shares one save, so opening another kit picked up the last kit's run
-  try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];});moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
+  try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];if(it.t2&&!PINS[it.t2]){delete it.t2;delete it.lv2;}if(!PINS[it.t]){if(it.t2){it.t=it.t2;it.lv=it.lv2||1;delete it.t2;delete it.lv2;}else{it.t='plain';it.lv=1;}}});   /* a pin retired from the code (20 December) comes back plain */
+    if(run.gear)for(const k of Object.keys(run.gear))if(!GEAR[k])delete run.gear[k];moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
     const keep={tips:run.tips,seen:run.seen,offerNote:run.offerNote,rs:run.rs};TIPHOLD=true;startGame();TIPHOLD=false;Object.assign(run,keep);
     if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;BOSS.sign=(d.boss.posts||[]).find(o=>o.sign)||null;}
     const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,homeUsed:!!q.homeUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,misses:q.misses||0,heldM:q.heldM||0,saved:q.saved||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine,gutN:q.gutN||0,open:q.open||0,respotUsed:q.respotUsed||0,burnt:new Set((q.burnt||[]).map(i=>run.rack[i]).filter(Boolean)),rake1:new Set((q.rake1||[]).map(i=>run.rack[i]).filter(Boolean))});
