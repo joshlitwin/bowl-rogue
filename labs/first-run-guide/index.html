@@ -479,6 +479,18 @@ img.gl.boss.big{width:36px;height:36px}
 /* ball styles (18 December): the picker (five across, no scroll at 360x600), its button in the New run sheet, and the run-over line for a new one */
 #styleSheet{z-index:4}
 #styleGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+/* Unlocks (20 December): one row a boss, the pieces small; a dark row opens with its boss */
+#unlockGrid{display:grid;gap:3px}
+.ulrow{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.22)}
+.ulrow>b{flex:none;width:52px;font:400 12px/1.1 var(--display);color:var(--chalk)}.ulrow.lk>b{color:var(--dim)}
+.ulrow>div{display:flex;flex-wrap:wrap;gap:1px;min-width:0}
+.ul{flex:none;width:22px;height:32px;padding:0;border:2px solid transparent;border-radius:4px;background:none;display:flex;align-items:center;justify-content:center}
+.ul img{display:block;max-width:18px;max-height:26px;image-rendering:pixelated}.ul.gear img{width:18px;height:18px}
+.ulrow.lk .ul img{filter:brightness(0);opacity:.45}
+.ul.on{border-color:var(--accent)}
+#unlockLine .rmap{display:none}#unlockLine .rch{text-decoration:none}
+#unlockLine{min-height:52px;margin:6px 2px 0;font:400 13px/1.25 var(--body);color:var(--dim)}#unlockLine b{color:var(--chalk)}
+#menuReset.warn{border-color:var(--go);color:var(--go)}
 #styleGrid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:5px 1px 3px;border-radius:8px;border:2px solid transparent;background:rgba(0,0,0,.22);color:var(--dim)}
 #styleGrid button.on{border-color:var(--accent);background:rgba(216,106,40,.16)}
 #styleGrid button.pk{border-color:var(--dim)}
@@ -1710,7 +1722,14 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="shead"><h2>Menu</h2></div>
   <div class="sndopts"><button id="sndFx" type="button" aria-pressed="true"><i></i><span>Sound</span><b>On</b></button><button id="sndMus" type="button" aria-pressed="true"><i></i><span>Music</span><b>On</b></button><button id="guideTgl" type="button" aria-pressed="true" hidden><i></i><span>Guide</span><b>On</b></button></div>
   <div class="row"><button id="menuNew" type="button">New run</button><button id="menuCover" type="button">To the cover</button></div>
+  <div class="row"><button id="menuUnlocks" type="button">Unlocks</button><button id="menuReset" type="button">Reset progress</button></div>
   <div class="row"><button class="main" id="menuDone" type="button">Done</button></div>
+</div></div>
+<div class="sheet" id="unlockSheet" hidden><div class="box">
+  <div class="shead"><h2>Unlocks</h2><b class="chip" id="unlockN"></b></div>
+  <div id="unlockGrid"></div>
+  <p id="unlockLine" aria-live="polite"></p>
+  <div class="row"><button id="unlockBalls" type="button">Ball looks</button><button class="main" id="unlockDone" type="button">Done</button></div>
 </div></div>
 <div class="sheet" id="intro" hidden><div class="box">
   <div class="shead"><h2 id="introName"></h2><b class="chip" id="introCash"></b></div>
@@ -8434,7 +8453,7 @@ function guideShow(s){$('coach').classList.toggle('fr',!!FR.on);const ov=$('coac
 // 12 December (Rio, Walt, Priya): in the guide's shop steps every pin can be tapped and read; only the lit one lifts
 function guideLift(k,i){if(!guideOn()||!GD.cur||onSheet('shop'))return true;   // 12 December, 17:22 (Josh, from Rio): a guide step never blocks another buy
 const s=GS.find(x=>x.id===GD.cur);if(s&&s.lift)return s.lift(k,i);if(!s||!s.src)return true;const a=s.src();return!!a&&a.k===k&&a.i===i;}
-function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','frGoal','frCheer','menuSheet'].some(id=>$(id)&&!$(id).hidden)){guideHide();return;}   /* sixth pass: and the Menu (Guide On waits for Done) */   /* 17 December (Josh: fix it): on a first visit the guide's first box sat over the New run sheet and blocked it until Skip; the guide now waits until the sheet is closed */coachSheets();const now=performance.now();if(g.mode==='roll'&&g.err)GD.drift=1;
+function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','frGoal','frCheer','menuSheet','unlockSheet','styleSheet'].some(id=>$(id)&&!$(id).hidden)){guideHide();return;}   /* sixth pass: and the Menu (Guide On waits for Done) */   /* 17 December (Josh: fix it): on a first visit the guide's first box sat over the New run sheet and blocked it until Skip; the guide now waits until the sheet is closed */coachSheets();const now=performance.now();if(g.mode==='roll'&&g.err)GD.drift=1;
   for(const s of GS)if(!gDone(s.id)&&s.late&&s.late()&&GD.cur!==s.id)gMark(s,s.done!=='next'&&s.done()?'':'late');   // done another way (the drop landed while its box was down): done
   if(GNEED.every(gDone)&&!GD.cur||run.game>=6){guideEnd(false);return;}   // eighth pass: the last line stays up until it's done (a first-run line counts as done once shown, so the pair line, the last, went as it came)
   let s=GD.cur?GS.find(x=>x.id===GD.cur):null;
@@ -8501,6 +8520,30 @@ function styleRender(){const cur=styleNow(),have=new Set(PROG.styles||[]);
     return `<button type="button" role="radio" aria-checked="${on}" data-k="${o.id}" class="${on?'on':''}${STYLENEW.includes(o.id)?' new':''}${!got&&STYLEPEEK===o.id?' pk':''}" aria-label="${got?o.name:o.name+', locked: '+o.ms}"><img src="${styleIcon(o.id,9,!got)}" alt=""><small>${got?o.name:o.sh}</small></button>`;}).join('');
   const p=STYLEPEEK&&STYLEBY[STYLEPEEK],o=p||STYLEBY[cur],c=p&&p.n?p.n(PROG):null;
   $('styleLine').innerHTML=p?`<b>${p.name}</b> · ${p.ms}${c?` · ${n0(Math.min(c[0],c[1]))} so far`:''}`:`<b>${o.name}</b>`;}
+// ---------- Unlocks and Reset progress, in the Menu (Josh, 20 December, 17:14: "Need a way in settings to reset progress and also a page to see all the
+// unlocks you have earned") ----------
+// Unlocks: the pieces a new player starts with, then each boss's batch (openPlan), opened ones in colour, the rest dark until their boss is beaten.
+// A tap on a piece says what it is (an opened one) or when it opens.
+function unlockOpen(){const n=PROGOFF||KIT?6:Math.min(6,bossesBeaten()),P=openPlan(),rows=[{lab:'Start',pin:OPEN0,gear:[],at:0}].concat(P.pin.map((a,i)=>({lab:(i+1)+(i?' bosses':' boss'),pin:a,gear:P.gear[i],at:i+1})));
+  let open=0,all=0;const pic=(kind,k)=>kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,22);
+  $('unlockGrid').innerHTML=rows.map(r=>{const on=r.at<=n;return `<div class="ulrow${on?'':' lk'}"><b>${r.lab}</b><div>${r.pin.map(k=>['pin',k]).concat(r.gear.map(k=>['gear',k])).map(([kind,k])=>{all++;if(on)open++;
+    return `<button type="button" class="ul ${kind}" data-kind="${kind}" data-k="${k}" data-at="${r.at}" aria-label="${on?(kind==='pin'?PINS[k].name:GEAR[k].name):'Locked'}"><img src="${pic(kind,k)}" alt=""></button>`;}).join('')}</div></div>`;}).join('');
+  $('unlockN').textContent=open+' of '+all;$('unlockLine').innerHTML=n>=6?'Every piece is open.':'Beat a boss you haven’t beaten to open the next row.';$('unlockSheet').hidden=false;}
+$('unlockGrid').addEventListener('click',e=>{const b=e.target.closest('button.ul');if(!b)return;const n=PROGOFF||KIT?6:Math.min(6,bossesBeaten()),at=+b.dataset.at,k=b.dataset.k,pin=b.dataset.kind==='pin';
+  $('unlockGrid').querySelectorAll('button.ul.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  $('unlockLine').innerHTML=at<=n?`<b>${pin?PINS[k].name:GEAR[k].name}</b> ${rich(pin?PINS[k].text(1):GEAR[k].text)}`:`Opens when you have beaten ${at} boss${at>1?'es':''}.`;});
+$('unlockDone').addEventListener('click',()=>{$('unlockSheet').hidden=true;});
+$('unlockBalls').addEventListener('click',()=>{$('unlockSheet').hidden=true;styleOpen();});
+$('menuUnlocks').addEventListener('click',()=>{$('menuSheet').hidden=true;unlockOpen();});
+// Reset progress: two taps (the first asks), then the phone is a new player again: bosses beaten, unlocks, ball looks, records, the run and the tips all go,
+// and the first run starts. Sound and difficulty stay.
+let RESETASK=false;
+$('menuReset').addEventListener('click',e=>{const b=e.currentTarget;if(!RESETASK){RESETASK=true;b.textContent='Tap again to reset';b.classList.add('warn');return;}
+  try{for(const k of [PROG_KEY,SAVE,'advten-save','advten-len6-save','advten-len8-save','advten-guide','advten-tut-guide',TIPS_KEY,'advten-gutline'])LSX.removeItem(k);}catch(_){}
+  try{localStorage.removeItem(FR_KEY);}catch(_){}
+  try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running (a save at the ball, the guide) writes a key back before the reload
+  location.replace(location.pathname);});
+$('menuDone').addEventListener('click',()=>{RESETASK=false;const b=$('menuReset');b.textContent='Reset progress';b.classList.remove('warn');});
 function styleOpen(){STYLEPEEK=null;STYLENEW=(PROG.styleNew||[]).slice();styleRender();$('styleSheet').hidden=false;
   if(STYLENEW.length){PROG.styleNew=[];progSave();}}   // seen: the dots go once the picker has shown them
 $('styleGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
