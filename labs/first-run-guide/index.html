@@ -5283,7 +5283,6 @@ function gearUsed(k){return k==='net'?(g.netUsed?1:0):k==='home'?(g.homeUsed?1:0
 const PICU={};
 function picOf(sp,id){return PICU[id]||(PICU[id]=sp.cv.toDataURL());}
 const pinPic=(it,H)=>{const big=!!H;H=H||24;const pw=pwOf(it),k=kindOf(it),sp=bigPin(H,k,pw,{slots:pw.length>0});return `<img class="bp" src="${picOf(sp,'p'+H+k+(it&&it.t2?PAIRLOOK:'')+pw.join())}" alt=""${big?` style="width:${sp.w*ART}px;height:${sp.h*ART}px"`:''}>`;};
-const pwPic=k=>{const id='wring'+k;if(!PICU[id]){const t=mk(24,20);drawPowerArt(t.getContext('2d'),24,20,k);PICU[id]=t.toDataURL();}return `<img class="bp" src="${PICU[id]}" alt="" style="width:48px;height:40px">`;};
 let FULL=null;   // the pin a power was just tapped onto while all three slots were full
 function pinInfo(i,H){const t=itemInfo(run.rack[i],H);if(FULL!==i)return t;const j=t.lastIndexOf('</div>');return t.slice(0,j)+'<p class="now">All three slots are full.</p>'+t.slice(j);}
 function itemInfo(it,H,tag){const R=rulesOf(it);if(R.length<2)return `${pinPic(it,H)}${iconPic(it)}<div><h3>${R.length?short(PINS[it.t].name):'Plain'}${R.length&&R[0].lv>1?` <b class="lvl" aria-label="level ${R[0].lv}">L${R[0].lv}</b>`:''}${tag||''}</h3><p>${rich(pinText(it.t,LVL(it)))}${famCount(it)}</p></div>`;
@@ -5302,8 +5301,6 @@ const pinText=(t,lv)=>lv>1&&LVTXT[t]?LVTXT[t](Math.min(3,lv)):PINS[t].text(1);
 // a scaling pin's count so far this run
 const famCount=it=>it&&isT(it,'rookie')&&it.rk>1?`<br>Comes back worth ${it.rk} this game.`:!it||!it.xp?'':isT(it,'veteran')?`<br>Comes back worth ${Math.min(lvCap(it),1+it.xp)}.`:isT(it,'trophy')?`<br>Now +${Math.min(4+LVL(it),Math.floor(it.xp/4))} Mult (${it.xp} strike${it.xp>1?'s':''}).`:isT(it,'fading')?`<br>${TUNE.fadeUses-it.xp} fall${TUNE.fadeUses-it.xp>1?'s':''} left.`:isT(it,'grudge')?`<br>Now +${Math.min(lvCap(it),it.xp)}.`:isT(it,'furnace')?`<br>Starts at ${Math.min(lvCap(it),1+2*it.xp)}.`:'';   // a Shield, Bomb or Fare pin carrying its own power: the power's line says all of it, so the type's line is left out
 // one power across the rack: its rule, and which pins hold it
-function powInfo(k){const on=run.rack.map((it,i)=>[i,pwCount(it,k)]).filter(a=>a[1]);
-  return `${pwPic(k)}<div><h3>${POWERS[k].name}<small>${on.length?'pin'+(on.length>1?'s ':' ')+on.map(([i,n])=>(i+1)+(n>1?' '+TIMES(n):'')).join(', '):''}</small></h3><p>${rich(POWERS[k].text(1))} <small class="ag">${POWERS[k].more}</small></p></div>`;}
 // a boss in the info strip
 function condInfo(k){return `${condImg(k,'big')}<div><h3>${CONDS[k].name}<small>Next game</small></h3><p>${CONDS[k].rule}</p></div>`;}
 // the run's four bosses, drawn at run start, all shown from the first shop so a build can plan for them: beaten ones dim, the next one ringed, tap one for its rule
@@ -5311,7 +5308,6 @@ function bossRow(gi){const nl=Math.floor(gi/3);return `<span class="bosses" role
 function bossInfo(k,gi){return `${bossImg(k,'big')}<div><h3>${BOSSES[k].name}<small>Boss · game ${gi+1}</small></h3><p>${bossRule(k)}</p></div>`;}
 // three slots as three bands: filled in the power's colours and pattern, empty as outlines
 // a built pin's powers, each with what it adds up to on this pin
-const TIMES=n=>n===2?'twice':n+' times';   // copies of a power on one pin, in the words of its card (“Twice on a pin”): “Spark ×2” read as double power (playtest, 5 December)
 // on a pin's card, each power's first line only (tour pass, 5 December: three powers made three paragraphs); its band, tapped, has the rest. The trailing
 // sentences cut are the ones about when it resets or a cap across pins. A Shield, Bomb or Fare pin carrying its own power keeps the whole line (it is the pin's only line)
 // an offer's rule, read from the rules now (an offer saved in an older shop keeps its card, not its old wording)
@@ -5753,7 +5749,7 @@ function swapStep(sw,go){clearTimeout(sw.tm);const dx=sw.to.x-sw.from.x,dy=sw.to
 // cover should stay open as long as the item in the case is selected"); shut again once it is back in the case and its card is closed
 function glass(on){const g0=SH.querySelector('#gGlass');if(!g0)return;clearTimeout(glass.tm);if(on)g0.classList.add('open');else glass.tm=setTimeout(()=>{const g1=SH.querySelector('#gGlass');if(g1&&!(D&&D.k==='gear')&&!(CARDK&&CARDK.k==='gear'))g1.classList.remove('open');},320);}
 function up(e){const d=D;if(!d||e.pointerId!==d.pid)return;D=null;d.el.classList.remove('press');if(d.k==='gear')glass(false);
-  if(!d.on){if(TAPM()&&tapTap(d))return;if(d.k!=='ring')showCard(d);else ringRead(d);return;}
+  if(!d.on){if(TAPM()&&tapTap(d))return;showCard(d);return;}
   const tEnd=performance.now();
   if(e.type==='pointercancel'){back(d,tEnd,true);return;}
   if(WORDCHIPS()&&d.tgt&&!d.tgt.bad&&d.k==='rack'&&d.tgt.verb==='Trade places'){drop(d,tEnd);return;}   // 16 December, 20:18 (Josh: swapping pins "doesn't need the confirm modal")
@@ -5857,7 +5853,7 @@ function back(d,tEnd,cancel,then,stay){const t=d.tgt;T.kind='return';T.start=tEn
   if(t&&t.bad==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);}}
 // the drop's state change, through the shop's verbs (they keep the stats, the log line and the save); returns why not, or null
 function commit(d,t){
-  if(t.kind==='spot'){if(d.k==='pin')return shopPlacePin(d.i,t.i);if(d.k==='pow')return shopFitPow(d.i,t.i);if(d.k==='ring')return shopMovePow(d.i,d.ringJ,t.i);if(d.k==='rack')return t.merge?shopRackPair(d.i,t.i):shopSwap(d.i,t.i);}
+  if(t.kind==='spot'){if(d.k==='pin')return shopPlacePin(d.i,t.i);if(d.k==='rack')return t.merge?shopRackPair(d.i,t.i):shopSwap(d.i,t.i);}
   else if(t.kind==='slot'){t.at=gearSlot();return d.k==='ball'?shopBuyBall(d.i):shopBuyGear(offerOf(d));}
   return'none';}
 // ---------- a piece's card (tap), over the counter: the game's words for it ----------
@@ -5884,7 +5880,7 @@ function showCard(d,quiet){reachLight(null);let h='';const it=d.k==='rack'?run.r
   CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};glass(d.k==='gear');cardSpot(d.k);reachLight(d);
   CARD.querySelector('.x').addEventListener('click',()=>{hideCard();if(TAPS2)tapClear();});
   {const b=CARD.querySelector('.psell');if(b)b.addEventListener('click',()=>{const i=d.i,v=pinSellVal(run.rack[i]);if(shopSellPin(i))return;SND.sell({value:v});DUPE=null;hideCard();render();});}
-  if(d.k==='rack'&&RSEL&&RSEL.i===d.i)ringReopen(RSEL.i,RSEL.j);else RSEL=null;}
+}
 function pwNames(it){const c={};pwOf(it).forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>POWERS[k].name+(c[k]>1?' ×'+c[k]:'')).join(' · ');}
 let RSEL=null;   // the ring read on an open pin card, kept when the card is drawn again (a relayout redraws it)
 function ringReopen(i,j){const e=CARD.querySelector(`.rings .pc[data-j="${j}"]`);if(e)ringRead({i,ringJ:j,ringK:e.dataset.ring});}
@@ -6010,12 +6006,6 @@ function shopRackPair(a,b){const m=(rackMerge(a,b));if(!m)return'none';if(run.ca
 const pinSellVal=it=>rulesOf(it).reduce((a,r)=>a+Math.ceil(PINS[r.k].cost*r.lv/2),0);
 function shopSellPin(i){const it=run.rack[i];if(!it||!rulesOf(it).length)return'none';
   shopSnap();const v=pinSellVal(it),was=ruleTag(it);run.rack[i]=newItem('plain');run.cash+=v;famSold();run.bought=true;tipsChanged(i);run.seen.push('sold '+was+' +$'+v+' at '+(i+1));shopDone();return null;}
-function shopFitPow(oi,i){const o=shopOffer(run.powOffers,oi),it=run.rack[i];if(!o||!it)return'none';if(o.bought)return'gone';if(pwOf(it).length>=3)return'full';if(run.cash<o.cost)return'cash';
-  shopSnap();run.cash-=o.cost;it.pw=pwOf(it).concat(o.t);o.bought=true;run.bought=true;pstat(pkey('pow',o.t),'b');progSave();tipsChanged(i);SHOPTIP=null;
-  run.seen.push('bought '+o.name+' $'+o.cost+' on '+SLOTN[i]);shopDone();return null;}
-function shopMovePow(from,j,to){const a=run.rack[from],b=run.rack[to],k=a&&pwOf(a)[j],c=moveCost();if(!k||!b||from===to)return'none';if(pwOf(b).length>=3)return'full';if(run.cash<c)return'cash';
-  shopSnap();a.pw=pwOf(a).filter((_,n)=>n!==j);b.pw=pwOf(b).concat(k);run.cash-=c;run.moves=(run.moves||0)+1;run.bought=true;tipsChanged(from);tipsChanged(to);
-  run.seen.push('moved '+POWERS[k].name+' from '+SLOTN[from]+' to '+SLOTN[to]+' $'+c);shopDone();return null;}
 function shopSellPow(i,j){const it=run.rack[i],k=it&&pwOf(it)[j];if(!k)return'none';
   shopSnap();it.pw=pwOf(it).filter((_,n)=>n!==j);const v=sellVal(k);run.cash+=v;famSold();run.bought=true;pstat(pkey('pow',k),'s');progSave();tipsChanged(i);
   run.seen.push('sold '+POWERS[k].name+' from '+SLOTN[i]+' +$'+v);shopDone();return null;}
@@ -6053,7 +6043,7 @@ function showRack(){const m=$('rackMsg');$('rackCash').textContent='$'+run.cash;
   pe.querySelectorAll('.pwchip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;rpw=rpw===k?null:k;rsel=null;rgsel=null;showRack();}));
   drawGear($('rackGear'),k=>{rgsel=rgsel===k?null:k;rsel=null;rpw=null;showRack();},rgsel,true);
   m.className='strip'+(rsel===null&&!rgsel&&!rpw?' tally':'');
-  $('rackSheet').classList.toggle('reading',rsel!==null);m.innerHTML=rsel!==null?pinInfo(rsel):rgsel?gearInfo(rgsel):rpw?powInfo(rpw):'<span>Pins double each frame</span><span><i>Strike</i>'+(('back worth 2'))+'</span>';}   // 11 December: shorter, so the Strike label shows at 360 wide too
+  $('rackSheet').classList.toggle('reading',rsel!==null);m.innerHTML=rsel!==null?pinInfo(rsel):rgsel?gearInfo(rgsel):'<span>Pins double each frame</span><span><i>Strike</i>'+(('back worth 2'))+'</span>';}   // 11 December: shorter, so the Strike label shows at 360 wide too
 function openBuild(){allBtn();rsel=null;rgsel=null;rpw=null;newAsk=false;$('rackNew').textContent='New run';tipsAsk=false;$('rackTips').textContent='Tips again';$('rackTips').classList.remove('ask');$('rackTips').hidden=TIPS.off;showRack();}
 $('rackBtn').addEventListener('click',openBuild);
 $('clawRack').addEventListener('click',openBuild);   // Josh, 17 December, 09:49: "when you're in the prize machine screen, you should be able to view your rack to remember what you have"
@@ -8850,8 +8840,10 @@ const chip=document.createElement('button');chip.type='button';chip.id='zoomLook
 chip.addEventListener('pointerdown',e=>e.stopPropagation());chip.addEventListener('pointerup',e=>e.stopPropagation());
 chip.addEventListener('click',e=>{e.stopPropagation();MODE=LOOKS[(LOOKS.indexOf(MODE)+1)%LOOKS.length];READ.mode=MODE;try{LSX.setItem('advten-zoomlook',MODE);}catch(_){ }setChip();});
 (function tick(){try{const Zon=!!(window.ZOOM&&ZOOM.on&&g),aim=Zon&&g.mode==='aim';let on=false,hd=false,op=1;
-  if(Zon){{on=true;hd=false;READ.tags=true;drawSoft();}}
-  READ.tagsOff=Zon&&true;hz.hidden=!on;hz.style.opacity=on?op:'';READ.hd=hd;chip.hidden=!(Zon&&ZOOM.settled)||!!window.NO_LOOK_CHIP;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
+  if(Zon){if(MODE==='pixel'){on=true;hd=true;drawPix();}
+    else if(MODE==='sharp'){on=true;const v=ZOOM.view(),z=ZOOM.target();op=z&&LW>z.w?Math.max(0,Math.min(1,(LW-v.w)/(LW-z.w))):1;hd=ZOOM.settled;drawSharp();}
+    else if(MODE==='soft'){on=true;hd=false;READ.tags=true;drawSoft();}}
+  READ.tagsOff=Zon&&MODE==='soft';hz.hidden=!on;hz.style.opacity=on?op:'';READ.hd=hd;chip.hidden=!(Zon&&ZOOM.settled)||!!window.NO_LOOK_CHIP;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
 // a tap on a pin in the view: its card wears the pin's mark too
 zv.addEventListener('pointerup',e=>{const cx=e.clientX,cy=e.clientY;setTimeout(()=>{const inf=zv.querySelector('.zinfo');if(!inf||inf.hidden||!ZOOM.on)return;
   const r=zc.getBoundingClientRect(),v=ZOOM.view(),pin=pinAt({x:v.x+(cx-r.left)/r.width*v.w,y:v.y+(cy-r.top)/r.height*v.h}),m=pin&&markOf(pin.item);inf.style.borderColor=m?MK[m]:'';},0);});
