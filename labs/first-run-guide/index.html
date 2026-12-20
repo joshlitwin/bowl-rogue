@@ -1375,11 +1375,12 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=functi
 var FRTUT=false,FRNEW=false;try{FRTUT=new URLSearchParams(location.search).get('tutorial')==='1';FRNEW=new URLSearchParams(location.search).get('new')==='1';}catch(e){}
 var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',FR=(function(){var q=null,d=null,fresh=true;try{q=new URLSearchParams(location.search).get('fr');}catch(e){}
   var auto=!/jsdom/i.test(navigator.userAgent||'')&&navigator.webdriver!==true;
-  try{d=JSON.parse(localStorage.getItem(FR_KEY)||'null');for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('advten-grown-')===0&&k!=='advten-grown-fr'&&k!=='advten-grown-tutfr'){fresh=false;break;}}}catch(e){}
+  try{d=JSON.parse(localStorage.getItem(FR_KEY)||'null');fresh=!localStorage.getItem('advten-grown-progress');}catch(e){}   /* 20 December, 16:35 (Josh: only the new guide should exist): a phone that has never reached a shop or finished a run is new, whatever else it holds */
   if(q==='off'||(!auto&&q!=='on'))return{on:false,top:99,seen:[],started:true};
   if(FRTUT)return d&&!FRNEW&&typeof d==='object'&&Array.isArray(d.seen)?d:{on:true,top:0,seen:[],started:false};
   if(d&&typeof d==='object'&&Array.isArray(d.seen))return d;
-  return fresh||q==='on'?{on:true,top:0,seen:[],started:false}:{on:false,top:99,seen:[],started:true};})();
+  if(fresh||q==='on'){try{LSX.removeItem('advten-guide');LSX.removeItem('advten-len6-save');}catch(e){}return{on:true,top:0,seen:[],started:false};}   /* a first game started before (the old walkthrough) starts over as the first run */
+  return{on:false,top:99,seen:[],started:true};})();
 function frSave(){if(!FR.on)return;try{localStorage.setItem(FR_KEY,JSON.stringify(FR));}catch(e){}}
 frSave();
 let FRCHT=0,FRSXG=null,FRSX0=0;   // eighth pass: frCheerTick's timer; frTick's watch on the ball's start spot
