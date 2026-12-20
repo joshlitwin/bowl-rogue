@@ -3,7 +3,7 @@
 // The screen is 390 x 700 CSS px; screenshots are saved at 2x (780 x 1400).
 //
 // usage: node tools/grown-play.js <player> <command> [args]
-//   start                 open the Tutorial (?tutorial=1&new=1: the guided first run, inside a real run), fresh, wait 1.5 s, screenshot
+//   start                 open the Tutorial (?tutorial=1&new=1&fr=on: the guided first run, inside a real run; fr=on because the game turns the first run off in a driven browser), fresh, wait 1.5 s, screenshot
 //   start phone           open the page the way a phone does on a first visit: a fresh device, plain URL (no ?tutorial), and the page told it is
 //                         not a driven browser (navigator.webdriver false), so Play, the guide, the tips and the New run sheet behave as for a real
 //                         player. Without it the game turns its tips and guide off in any automated browser (19 December: Walt's "untaught" game 1)
@@ -56,7 +56,7 @@ const up=()=>new Promise(r=>{http.get(`http://127.0.0.1:${port}/json/version`,s=
   if(cmd==='start'){const css=fontCss();await p.setRequestInterception(true);
     p.on('request',r=>{try{const u=r.url();if(u.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(u))return r.respond({status:404,body:''});r.continue();}catch(e){}});
     fs.writeFileSync(MODEF,PHONE?'phone\n':'tutorial\n');console.log('playing as '+MODE);
-    await p.goto(PAGE+(PHONE?'':'?tutorial=1&new=1'),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);}
+    await p.goto(PAGE+(PHONE?'':'?tutorial=1&new=1&fr=on'),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);}
   else if(cmd==='newrun'){const dn=args.find(x=>/^[1-5]$/.test(x));await p.goto(PAGE+'?new=1&progress='+(args.includes('all')?'off':'on')+(dn?'&diff='+dn:''),{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);}
   else if(cmd==='log'){console.log('played as '+MODE);console.log(await p.evaluate(()=>logText()));b.disconnect();process.exit(0);}
   else if(cmd==='tap'){for(let i=0;i+1<args.length;i+=2){await p.mouse.click(+args[i],+args[i+1]);await wait(500);}}

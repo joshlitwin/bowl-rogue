@@ -984,20 +984,11 @@ body:not([data-stage="rec"]) .eg .nextgo{box-shadow:inset 0 0 0 2px var(--dim)}
 #ladder .wall img.lit{box-shadow:0 0 0 2px var(--go),0 0 6px 1px rgba(255,216,102,.55)}
 /* the "All pieces" switch in the rack sheet's header */
 /* Lab pieces: a list of switches, each with the piece's picture, name and what it does */
-#labList{flex:1 1 auto;min-height:0;display:grid;gap:3px;align-content:start}
-#labList button{display:flex;align-items:center;gap:8px;min-height:38px;padding:2px 8px;border:2px solid var(--dim);border-radius:6px;background:var(--panel);color:var(--dim);text-align:left}
-#labList button.on{border-color:var(--chalk);color:var(--chalk)}
-#labList .pic{flex:none;width:28px;height:30px;overflow:visible;display:grid;place-items:center}#labList .pic img{image-rendering:pixelated;height:28px;width:auto}#labList .pic img.gear{width:24px;height:24px}#labList .pic canvas,#labList .pic img.bd{width:26px;height:auto}
-#labList .tx{flex:1;min-width:0;display:grid;gap:1px}#labList b{font:400 13px/1.1 var(--display)}#labList small{font:12px/1.2 var(--body);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#labList i{flex:none;width:30px;height:16px;border-radius:8px;background:var(--ink);box-shadow:inset 0 0 0 2px currentColor;position:relative}#labList i::after{content:"";position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:5px;background:currentColor}
-#labList button.on i{background:var(--accent)}#labList button.on i::after{left:17px;background:var(--ink)}
-@media (max-height:640px){#labList button{min-height:34px}}
-#rackAll{flex:none;display:flex;align-items:center;gap:5px;padding:4px 7px;border:2px solid var(--dim);border-radius:4px;background:transparent;color:var(--dim);font:400 12px/1 var(--display);white-space:nowrap}
-#rackAll i{width:10px;height:10px;border:2px solid currentColor;border-radius:2px}
-#rackAll[aria-pressed="true"]{color:var(--chalk);border-color:var(--chalk)}#rackAll[aria-pressed="true"] i{background:var(--accent);border-color:var(--accent)}
-#rackTips{margin-left:auto}#rackTips[hidden]+#rackAll{margin-left:auto}#rackTips.ask+#rackAll{display:none}#rackTips+#rackAll{margin-left:0}
+
+@media (max-height:640px){}
+#rackTips{margin-left:auto}
 /* with Tips again showing too, both buttons and the title tighten to stay on one line */
-#rackSheet .shead.two{gap:6px}#rackSheet .shead.two #rackTips,#rackSheet .shead.two #rackAll{padding:4px 5px;font-size:11px}#rackSheet .shead.two #rackAll{gap:4px}#rackSheet .shead.two #rackAll i{width:9px;height:9px}
+#rackSheet .shead.two{gap:6px}#rackSheet .shead.two #rackTips{padding:4px 5px;font-size:11px}
 @media (max-width:380px){#rackSheet .shead.two h2{font-size:17px;letter-spacing:.02em}}
 /* the walkthrough (tutorial mode): a dimmed screen with one thing lit, a short line, a ghost touch; taps reach the game unless the step is look-only */
 #coach{position:fixed;inset:0;z-index:50}
@@ -1369,9 +1360,7 @@ addEventListener('load',()=>{try{
 // Grown pins lab (10 December, night; docs/design/grown/): every key this page keeps is its own. advten-… is read and written as advten-grown-…, so the game's
 // save (advten-save), log and progress and the Pair lab's (advten-pair-…) are never touched; the run is advten-grown-save, a build attempt advten-grown-kit-save
 var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=function(k){return typeof k==='string'&&k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k;};   /* 20 December (one game): the game keeps Grown pins' keys, so a run, records and balls from Grown pins carry over */
-  // Drop lab 2 (?droplab=1): the page reads your run but writes nothing of it (no save, no records, no switches); only its own advten-droplab-… keys
-  var DL=false;try{DL=new URLSearchParams(location.search).get('droplab')==='1';}catch(e){}var w=function(k){return !DL||String(k).indexOf('advten-droplab')===0;};
-  return{getItem:function(k){return S?S.getItem(m(k)):null;},setItem:function(k,v){if(S&&w(k))S.setItem(m(k),v);},removeItem:function(k){if(S&&w(k))S.removeItem(m(k));},key:m,lab:DL};})();
+  return{getItem:function(k){return S?S.getItem(m(k)):null;},setItem:function(k,v){if(S)S.setItem(m(k),v);},removeItem:function(k){if(S)S.removeItem(m(k));},key:m};})();
 </script>
 <script>
 // ---------- First run: the guide reveals the game (labs/first-run-guide/, 19 December; Josh's Yes pick on labs/first-run-picks/) ----------
@@ -1705,7 +1694,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="shead"><h2>Your ball</h2></div><div id="styleGrid" role="radiogroup" aria-label="Ball style"></div><p id="styleLine" aria-live="polite"></p><div class="row"><button class="main" id="styleDone" type="button">Done</button></div>
 </div></div>
 <div class="sheet" id="rackSheet" hidden><div class="box">
-  <div class="shead"><h2 id="rackTitle"></h2><button id="rackTips" type="button">Tips again</button><button id="rackAll" type="button">Pair look</button><b class="chip" id="rackCash"></b></div>
+  <div class="shead"><h2 id="rackTitle"></h2><button id="rackTips" type="button">Tips again</button><b class="chip" id="rackCash"></b></div>
   <div class="bgrid"><div id="rackGrid"></div><div class="shelf" id="rackGear"></div></div>
   <div class="btot" id="rackPows"></div>
   <div class="strip" id="rackMsg" aria-live="polite"></div>
@@ -1716,11 +1705,6 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="sndopts"><button id="sndFx" type="button" aria-pressed="true"><i></i><span>Sound</span><b>On</b></button><button id="sndMus" type="button" aria-pressed="true"><i></i><span>Music</span><b>On</b></button><button id="guideTgl" type="button" aria-pressed="true" hidden><i></i><span>Guide</span><b>On</b></button></div>
   <div class="row"><button id="menuNew" type="button">New run</button><button id="menuCover" type="button">To the cover</button></div>
   <div class="row"><button class="main" id="menuDone" type="button">Done</button></div>
-</div></div>
-<div class="sheet" id="labSheet" hidden><div class="box">
-  <div class="shead"><h2>Pair look</h2></div>
-  <div class="labl" id="labList"></div>
-  <div class="row"><button class="main" id="labDone" type="button">Done</button></div>
 </div></div>
 <div class="sheet" id="intro" hidden><div class="box">
   <div class="shead"><h2 id="introName"></h2><b class="chip" id="introCash"></b></div>
@@ -3830,12 +3814,9 @@ function chip(n){const w=n.split(' '),k=NK[w[0]],v=/^[+×]/.test(w[w.length-1])?
 // foot: the rack pin whose foot is nearest the held pin's foot. finger: the pin under the finger (9 December). snap: foot, but the target only changes when the held
 // pin is clearly nearer another, and the held pin fades so the new pin standing in the spot is what you see. high: foot, with the held pin carried well above the
 // thumb. tap: tap a shop pin, tap one of yours to see what it does, tap it again to place (dragging works as foot).
-const DROPMODES=['foot','finger','snap','snapf','high','tap','pick','picktap'];   // pick, picktap (14 December, 21:43; Josh: "Yes" to a pick-and-place lab): tap a piece, tap where it goes (a second tap does it); pick also drags, dropping under the finger; picktap never drags   // snapf (12 December, evening; four of the five new players aim with the finger): Snap, measured from the finger, not the held pin's foot
 const CHIPW={lv:'level up',pr:'pair',rp:'replaces both'},CHIPV={lv:'Level up',pr:'Pair',rp:'Replace'};
-let DROPMODE='pick';   // 15 December, 08:16 (Josh: "Yes" to the pick-and-place shop in the game): Tap or drag, with a confirm on the card; a new key, so an older lab pick doesn't carry over   // 12 December, 16:35 (Josh, from Drop lab 2): Snap
-let DROPFINGER=DROPMODE==='finger'||DROPMODE==='pick';
-const TAPM=()=>DROPMODE==='tap'||DROPMODE==='pick'||DROPMODE==='picktap',WORDCHIPS=()=>DROPMODE==='pick'||DROPMODE==='picktap';
-function setDropMode(m){if(!DROPMODES.includes(m))return;DROPMODE=m;DROPFINGER=m==='finger'||m==='pick';if(typeof COUNTER!=='undefined'&&COUNTER.tapClear)COUNTER.tapClear();}
+let DROPFINGER=(true);
+const TAPM=()=>true,WORDCHIPS=()=>true;
 function ballBreak(o){const P=[];if(o.nPins){P.push(`<span>${o.nPins===1?'1 pin':o.nPins+' pins'} <b>${o.pinSum}</b></span>`);}
   for(const n of (o.notes||[]).slice(0,o.nScore==null?99:o.nScore)){{const c=/^(.+?) ~(\d+)$/.exec(n);if(c){P.push(`<span class="cut">${BOSS?bossImg(lvlBoss(run.game)):''}<s>${c[1]} +${c[2]}</s></span>`);continue;}}const q=/^(.+?) ([+−-])(\$?)(\d+)$/.exec(n);if(!q||q[3])continue;P.push(`<span>${q[1]} <b${q[2]==='+'?'':' class="neg"'}>${q[2]==='+'?'+':'−'}${q[4]}</b></span>`);}
   for(const n of (o.notes||[]))if(/^(Gutter guard: frame kept|Gutter pin: frame kept|Edge: frame kept|Rake|Spare change fell)$/.test(n))P.push(`<span class="ev">${n}</span>`);   /* round 5 picks: what fired, said */
@@ -5017,9 +4998,6 @@ const lvPips=(lv,cls)=>`<i class="lp${cls?' '+cls:''}" aria-label="level ${lv}">
 const ruleName=it=>rulesOf(it).map(r=>short(PINS[r.k].name)).join(' + ')||'Plain';
 const ruleTag=it=>rulesOf(it).map(r=>short(PINS[r.k].name)).join('+')||'Plain';
 // the pair look switched: every pair sprite is drawn again
-function pairLookSet(v){PAIRLOOK=v==='band'?'band':'split';try{LSX.setItem('advten-pairlook',PAIRLOOK);}catch(e){}
-  for(const k in PCACHE)if(k.includes('+'))delete PCACHE[k];for(const k in PICU)if(k.includes('+'))delete PICU[k];if(typeof ICON!=='undefined')for(const k in ICON)if(k.includes('+'))delete ICON[k];
-  for(const n in THEME){const o=THEME[n];if(o&&o.pins)for(const k in o.pins)if(k.includes('+'))delete o.pins[k];}}   // the plain pin is 'p5' to bigPin, as kindOf says
 const counterBall=k=>{const lk=lookId(k),id='cb'+k+'|'+lk;if(PICU[id])return PICU[id];const c=mk(21,21);c.getContext('2d').drawImage(BALLART.get(lk,10),0,0);return PICU[id]=c.toDataURL();};
 const short=n=>n.replace(' pin','');
 // 16 December, 22:35 (Josh: "audit any time a pin says next to it and be clear about what that means"): every reach a card names gets a little map of the
@@ -5668,7 +5646,7 @@ function lift(){SHOPTIP=null;tipOff();const d=D,el=d.el,im=el.querySelector('img
   put(d.rx,d.ry);if(still){d.lifted=true;const f=follow(d.px,d.py);put(f.x,f.y);}else requestAnimationFrame(step);}
 // the held piece is drawn a little above the finger so the finger doesn't hide it: a pin's base 16 px up, a ring, ball or gear just clear of the
 // fingertip. Where it lands is what is under the finger itself (Josh, 9 December, from the drop lab: "Lands under your finger")
-const liftOf=d=>d.hot==='base'?(DROPMODE==='high'?LIFTHI:LIFT):LIFTC;
+const liftOf=d=>d.hot==='base'?((LIFT)):LIFTC;
 function follow(x,y){const d=D;return{x:Math.round(x-d.w/2),y:Math.round(y-liftOf(d)-(d.hot==='base'?d.h:d.h/2))};}
 function put(x,y){HELD.style.transform=`translate(${x}px,${y}px)`;D.hx=x;D.hy=y;
   const hx=x+D.w/2,hy=D.hot==='base'?y+D.h:y+D.h/2;HSH.style.transform=`translate(${Math.round(hx-D.shw/2)}px,${Math.round(hy-D.shh/2)}px)`;}
@@ -5726,12 +5704,8 @@ function footNear(x,y,ok){let best=null,bd=1.8;for(let i=0;i<L.spots.length;i++)
 function pickSpot(){const x=D.px,y=D.py;
   for(const s of SP)if(s.rect&&inR(s.rect,x,y))return s;
   const ok=new Set(SP.filter(s=>s.kind==='spot').map(s=>s.i));let i;
-  if((DROPMODE==='pick')){const dd=j=>{const s=L.spots[j];return Math.hypot((x-s.x)/36,(y-(s.y-PHT*.45))/22);};let c=null,cd=2.2;for(const j of ok){if(!L.spots[j]||!run.rack[j])continue;const v=dd(j);if(v<cd){cd=v;c=j;}}
-    const o=D.snapI;i=o!=null&&ok.has(o)&&dd(o)<2.7&&(c==null||c===o||cd>dd(o)*.72)?o:c;D.snapI=i;}   // nearest pin middle, held until another is clearly nearer
-  else if(DROPFINGER||D.hot!=='base')i=pinUnder(x,y,i=>ok.has(i));
-  else if(DROPMODE==='snap'||DROPMODE==='snapf'){const fy=DROPMODE==='snap'?y-LIFT:y+40,dd=j=>Math.hypot((x-L.spots[j].x)/36,(fy-L.spots[j].y)/22),c=footNear(x,fy,i=>ok.has(i)),o=D.snapI;
-    i=o!=null&&ok.has(o)&&dd(o)<2.4&&(c==null||c===o||dd(c)>dd(o)*.7)?o:c;D.snapI=i;}   // hold the target until another pin is clearly nearer
-  else i=footNear(x,y-liftOf(D),i=>ok.has(i));return i==null?null:SP.find(s=>s.kind==='spot'&&s.i===i);}
+  {const dd=j=>{const s=L.spots[j];return Math.hypot((x-s.x)/36,(y-(s.y-PHT*.45))/22);};let c=null,cd=2.2;for(const j of ok){if(!L.spots[j]||!run.rack[j])continue;const v=dd(j);if(v<cd){cd=v;c=j;}}
+    const o=D.snapI;i=o!=null&&ok.has(o)&&dd(o)<2.7&&(c==null||c===o||cd>dd(o)*.72)?o:c;D.snapI=i;}return i==null?null:SP.find(s=>s.kind==='spot'&&s.i===i);}
 // what a drop on s does, by the game's rules: verb, price, whether it can't (too little cash, a full pin, a level-3 copy)
 function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
   if(s.kind==='spot'){const it=run.rack[s.i];
@@ -5745,13 +5719,13 @@ function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
   if(!t.bad&&t.c>0&&run.cash<t.c)t.bad='cash';
   t.label=t.full?'No room':t.bad==='top'?'Already top level':t.bad==='xp'?'These two don’t pair':t.price==null?t.verb:t.verb+' · '+t.price;return t;}
 function move(e){const d=D;if(!d||e.pointerId!==d.pid)return;const t0=performance.now();d.px=e.clientX-OX;d.py=e.clientY-OY;
-  if(!d.on){if(Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;if(DROPMODE==='picktap')return;if(TAPS2&&TAPM())tapClear();if(typeof guideLift==='function'&&!guideLift(d.k,d.i)){if(!d.nudged){d.nudged=1;guideNudge();}return;}lift();}   // the guide's shop steps: only the lit piece lifts; the others can still be tapped and read
+  if(!d.on){if(Math.hypot(d.px-d.x0,d.py-d.y0)<6)return;if(TAPS2&&TAPM())tapClear();if(typeof guideLift==='function'&&!guideLift(d.k,d.i)){if(!d.nudged){d.nudged=1;guideNudge();}return;}lift();}   // the guide's shop steps: only the lit piece lifts; the others can still be tapped and read
   else if(d.lifted){const f=follow(d.px,d.py);put(f.x,f.y);}
-  const s=pickSpot();if((s||null)!==(d.tgt?d.tgt.s:null)){d.tgt=judge(s);d.changes++;preview(d.tgt);if((DROPMODE==='pick')&&d.lifted&&s&&s.kind==='spot')try{SND.tap();}catch(_){}}
-  if((DROPMODE==='pick')&&d.lifted&&HELD){const sn=d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad?L.spots[d.tgt.i]:null;   // the held piece sits on its target: a pin stands in the spot, a power on the pin's body
+  const s=pickSpot();if((s||null)!==(d.tgt?d.tgt.s:null)){d.tgt=judge(s);d.changes++;preview(d.tgt);if((d.lifted)&&s&&s.kind==='spot')try{SND.tap();}catch(_){}}
+  if((d.lifted)&&HELD){const sn=d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad?L.spots[d.tgt.i]:null;   // the held piece sits on its target: a pin stands in the spot, a power on the pin's body
     if(sn){HELD.classList.add('snapon');clearTimeout(HELD.snapT);HELD.snapT=0;put(Math.round(sn.x-d.w/2),Math.round(d.hot==='base'?sn.y-d.h:sn.y-PHT*.45-d.h/2));}
     else if(HELD.classList.contains('snapon')&&!HELD.snapT)HELD.snapT=setTimeout(()=>{HELD.classList.remove('snapon');HELD.snapT=0;},90);}
-  if(HELD)HELD.classList.toggle('snapdim',(DROPMODE==='snap'||DROPMODE==='snapf'||(DROPMODE==='pick')&&d.lifted)&&!!d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad);
+  if(HELD)HELD.classList.toggle('snapdim',((d.lifted))&&!!d.tgt&&d.tgt.kind==='spot'&&!d.tgt.bad);
   else if(!d.tgt&&d.on){const tx=idleText(d);if(tx!==d.idle){d.idle=tx;readout(null,tx);}}
   const dt=performance.now()-t0;PM.n++;if(dt>PM.max)PM.max=dt;}
 // what the target shows, the same frame it changes
@@ -5952,7 +5926,7 @@ function tipShow(t){tipOff();if(SH.hidden||D||!L||!t)return;TIPON=t;
    // 12 December, 16:35 (Josh, from Walt, Rio, Kai): the first time each badge shows, one of them says what it means
 function chipNew(){for(const c of ['lv','pr','rp']){const es=SH.querySelectorAll('.hchip.'+c+':not(.tipc)');if(!es.length||tipSeen('chip:'+c))continue;tipMark('chip:'+c);es.forEach(e=>e.classList.add('tipc'));}}
 // ---------- wiring ----------
-const above=()=>['log','rackSheet','labSheet','lenSheet','elsewhere'].some(id=>$(id)&&!$(id).hidden);
+const above=()=>['log','rackSheet','lenSheet','elsewhere'].some(id=>$(id)&&!$(id).hidden);
 document.addEventListener('pointerdown',e=>{if(SH.hidden||above())return;const el=e.target.closest('.pc');
   if(!el||!SH.contains(el)){if(!CARD.hidden&&!e.target.closest('#shopInfo')&&!e.target.closest('#shopResult button'))hideCard();if(TAPS2&&!e.target.closest('#shopInfo')&&!e.target.closest('button'))tapClear();return;}down(e);});
 addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
@@ -8105,15 +8079,10 @@ function gate(){if(progAll()||famRun()&&PINSQ)return null;const of=(kind,keys)=>
   return{pow:of('pow',Object.keys(POWERS)),pin:Object.keys(PINS).filter(k=>PINS[k].fam||isOpen('pin',k)),ball:of('ball',Object.keys(BALLOFFERS)),gear:of('gear',Object.keys(GEAR)),reroll:isOpen('shop','reroll')};}
 function tipsShopVisit(){if(TIPS.off)return;TIPS.shops++;tipsSave();}
 // All pieces, in the rack sheet's header: opens the whole shop from the next roll on (Reroll, or the next shop); progress keeps counting underneath
-function allBtn(){const b=$('rackAll');b.parentNode.classList.toggle('two',!TIPS.off);b.setAttribute('aria-label','Lab pieces: switch them on or off');}
+function allBtn(){$('rackTitle').parentNode.classList.toggle('two',!TIPS.off);}   /* the Pair look lab button went 20 December; the header keeps its tighter look with Tips again */
 // Lab pieces: the ten this lab adds, each on or off for the shop from the next roll on
 // one line each for the Lab pieces list (the full rule shows in the shop and on the pin); the list has room for one line a piece at 360x600
-function labSheet(){const ex={t:'runner',lv:1,t2:'fuse',lv2:1},row=(v,nm,tx)=>{const was=PAIRLOOK;pairLookSet(v);const sp=bigPin(26,'huddle+bomb',[]),pic=`<img src="${sp.cv.toDataURL()}" alt="">`;pairLookSet(was);return `<button type="button" role="switch" aria-checked="${PAIRLOOK===v}" data-look="${v}" class="${PAIRLOOK===v?'on':''}"><span class="pic">${pic}</span><span class="tx"><b>${nm}</b><small>${tx}</small></span><i></i></button>`;};
-  $('labList').innerHTML=row('split','Split body','Head and neck one rule, belly the other.')+row('band','Body and band','The first rule, a wide band of the second.');
-  $('labList').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pairLookSet(b.dataset.look);labSheet();if(!$('rackSheet').hidden)showRack();COUNTER.render();}));
-  $('labSheet').hidden=false;}
-$('labDone').addEventListener('click',()=>{$('labSheet').hidden=true;});
-$('rackAll').addEventListener('click',labSheet);
+
 
 // --- Tips again, in the Your build sheet: a second tap confirms; every moment (and the first-shop gating) plays again ---
 let tipsAsk=false;
@@ -8585,74 +8554,6 @@ try{LSX.setItem('advten-tab',TAB);}catch(e){}
 window.addEventListener('storage',e=>{if(e.key===LSX.key('advten-tab')&&e.newValue&&e.newValue!==TAB)lockOut();});
 $('playHere').addEventListener('click',()=>location.reload());
 </script>
-<div class="sheet" id="dlabSheet" hidden><div class="box">
-  <h2>Drop lab log</h2>
-  <p id="dlabSum"></p>
-  <textarea id="dlabText" readonly rows="9" aria-label="Drop lab log" style="width:100%;font:400 12px/1.3 var(--body);font-variant-numeric:tabular-nums;background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:8px;-webkit-user-select:text;user-select:text;white-space:pre;overflow:auto"></textarea>
-  <div class="row"><button id="dlabClear" type="button">Clear</button><button id="dlabCopy" type="button">Copy</button><button class="main" id="dlabDone" type="button">Done</button></div>
-</div></div>
-<i id="dlabT" hidden><b></b><u></u></i>
-<style>
-body.dlab #scFoot>button{display:none!important}
-#dlabBar{display:flex;gap:4px;width:100%}
-#dlabBar button{flex:1;min-width:0;height:100%;padding:0 2px;border-radius:8px;border:2px solid var(--dim);background:var(--ink);color:var(--chalk);font:500 11px/1.05 var(--body);white-space:normal;overflow-wrap:anywhere}
-#dlabBar button.on{border-color:var(--accent);background:var(--accent);color:var(--ink)}
-#dlabBar button.lg{flex:.8;color:var(--dim)}
-#dlabT{position:fixed;left:0;top:0;z-index:95;pointer-events:none}
-#dlabT b{position:absolute;width:44px;height:16px;margin:-8px 0 0 -22px;border:3px solid #ffd866;border-radius:50%;box-shadow:0 0 6px #ffd866;animation:dlabP .8s ease-in-out infinite}
-#dlabT u{position:absolute;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:11px solid #ffd866;filter:drop-shadow(0 1px 0 #000)}
-@keyframes dlabP{50%{transform:scale(1.18);opacity:.6}}
-</style>
-<script>
-// ---------- Drop lab 2 (12 December, 15:59; Josh: "I need another pin move / drop lab because it's still very hard to control and be precise") ----------
-// ?droplab=1: the shop with ten plain pins and $999; a gold ring and arrow mark a pin; drag (or tap) a shop pin onto it. Each try is logged, undone, and a new pin
-// is marked. Five ways a drop finds its pin (DROPMODES), one button each. The finger's end point against the marked pin's foot is logged too (dx, dy, px).
-// Your run is read but nothing is written: no save, no records, no switches (LSX.lab).
-if(LSX.lab){(function(){
-  const MODES=[['foot','Pin’s foot','Lands where the held pin’s foot is'],['finger','Finger','Lands on the pin under your finger'],['snap','Snap','Snaps to the nearest pin'],['snapf','Snap at finger','Snaps to the pin nearest your finger'],
-    ['high','High lift','Held high, lands at its foot'],['tap','Tap, tap','Tap a shop pin, then yours twice']];
-  const KEY='advten-droplab-log',ML='advten-droplab-mode';let LOG=[];try{LOG=JSON.parse(LSX.getItem(KEY)||'[]');}catch(e){}
-  let mode=LSX.getItem(ML)||DROPMODE;if(!DROPMODES.includes(mode))mode='foot';setDropMode(mode);
-  let tgt=null,snap=null,tr=null,busy=false,n=LOG.length;
-  document.body.classList.add('dlab');
-  const bar=document.createElement('div');bar.id='dlabBar';bar.innerHTML=MODES.map(([k,nm])=>`<button type="button" data-m="${k}">${nm}</button>`).join('')+'<button type="button" class="lg" id="dlabLog">Log</button>';
-  $('scFoot').appendChild(bar);
-  const say=t=>{const s=$('scSign');if(s){s.hidden=false;s.textContent=t;}const l=$('scLabel');if(l)l.hidden=true;$('scHead').classList.remove('held');};
-  const marks=()=>bar.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
-  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dlabLog'){openLog();return;}mode=b.dataset.m;setDropMode(mode);LSX.setItem(ML,mode);marks();say(MODES.find(m=>m[0]===mode)[2]);});
-  const score=()=>{const L=LOG.filter(r=>r.m===mode);return L.filter(r=>r.hit).length+'/'+L.length;};
-  function setup(){run.cash=999;run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));run.claw=null;run.prize=null;rollOffers();(run.pinOffers||[]).forEach(o=>o.cost=1);
-    $('claw').hidden=true;$('win').hidden=true;showShop();}
-  function next(){let i;do{i=Math.floor(Math.random()*10);}while(i===tgt);tgt=i;snap=JSON.stringify(run.rack);busy=false;}
-  function foot(i){const a=COUNTER.at('spot',i);return a?{x:a.l+a.w/2,y:a.t+a.h,top:a.t}:null;}
-  (function mark(){const el=$('dlabT');const f=!$('shop').hidden&&$('dlabSheet').hidden&&tgt!=null&&foot(tgt);el.hidden=!f;
-    if(f){el.querySelector('b').style.left=f.x+'px';el.querySelector('b').style.top=f.y+'px';const u=el.querySelector('u');u.style.left=f.x+'px';u.style.top=(f.top-16)+'px';}
-    const c=$('shopCash');if(c&&!$('shop').hidden&&c.textContent!==score())c.textContent=score();requestAnimationFrame(mark);})();
-  addEventListener('pointerdown',e=>{if($('shop').hidden||busy)return;const el=e.target.closest&&e.target.closest('#shop .pc');if(!el)return;
-    if(el.dataset.k==='pin'&&!tr)tr={t0:performance.now(),x0:e.clientX,y0:e.clientY,drag:false};if(tr&&el.dataset.k==='pin'&&mode==='tap')tr.t0=tr.t0||performance.now();},true);
-  addEventListener('pointermove',e=>{if(tr&&Math.hypot(e.clientX-tr.x0,e.clientY-tr.y0)>8)tr.drag=true;},{passive:true,capture:true});
-  addEventListener('pointerup',e=>{if(!tr||busy)return;const up={x:e.clientX,y:e.clientY,t:performance.now()};setTimeout(()=>check(up),320);},true);
-  function check(up){if(busy||!tr)return;const now=JSON.stringify(run.rack);let landed=null;
-    if(now!==snap){const a=JSON.parse(snap),b=run.rack;landed=b.findIndex((it,i)=>JSON.stringify(it)!==JSON.stringify(a[i]));}
-    else if(!(tr.drag&&mode!=='tap'||tr.drag))return;   // a tap that only picked or looked: keep waiting
-    const f=foot(tgt)||{x:0,y:0};const r={n:++n,m:mode,target:tgt+1,landed:landed==null||landed<0?0:landed+1,hit:landed===tgt,ms:Math.round(up.t-tr.t0),drag:tr.drag?1:0,dx:Math.round(up.x-f.x),dy:Math.round(up.y-f.y),at:new Date().toTimeString().slice(0,8)};
-    LOG.push(r);LSX.setItem(KEY,JSON.stringify(LOG.slice(-500)));tr=null;busy=true;say(r.hit?'Hit':r.landed?'Missed, it went to another pin':'Missed, it went back');
-    setTimeout(()=>{if(landed!=null&&landed>=0){const u=$('shopUndo');if(!u.disabled)u.click();}if(COUNTER.tapClear)COUNTER.tapClear();
-      if(JSON.stringify(run.rack)!==snap){run.rack=JSON.parse(snap);COUNTER.render();}next();say(MODES.find(m=>m[0]===mode)[2]);},650);}
-  function text(){const head='Temperance Lanes, Drop lab 2 (labs/grown-pins/?droplab=1, 12 December). The shop with ten plain pins; a gold ring marks a pin; drag a shop pin onto it (Tap, tap: tap a shop pin, then the pin twice). '
-      +'Modes: '+MODES.map(m=>m[1]+' = '+m[2]).join('; ')+'. target and landed are rack pins numbered 1 (head pin) to 10; landed 0 = went back. dx, dy: where the finger let go against the marked pin’s foot, in screen px (dy < 0 is above the foot).';
-    const sum=MODES.map(([k,nm])=>{const L=LOG.filter(r=>r.m===k);if(!L.length)return null;const ms=L.map(r=>r.ms).sort((a,b)=>a-b);return `${nm}: ${L.filter(r=>r.hit).length} of ${L.length} hit, median ${ms[ms.length>>1]} ms`;}).filter(Boolean);
-    return [head,'',...sum,'','n,mode,target,landed,hit,ms,drag,dx,dy,time',...LOG.map(r=>[r.n,r.m,r.target,r.landed,r.hit?1:0,r.ms,r.drag,r.dx,r.dy,r.at].join(','))].join('\n');}
-  function openLog(){$('dlabText').value=text();$('dlabSum').textContent=MODES.map(([k,nm])=>{const L=LOG.filter(r=>r.m===k);return L.length?`${nm} ${L.filter(r=>r.hit).length}/${L.length}`:null;}).filter(Boolean).join(' · ')||'No tries yet.';$('dlabSheet').hidden=false;}
-  $('dlabDone').addEventListener('click',()=>$('dlabSheet').hidden=true);
-  $('dlabClear').addEventListener('click',()=>{LOG=[];n=0;LSX.setItem(KEY,'[]');openLog();});
-  $('dlabCopy').addEventListener('click',()=>{const t=text();const ok=()=>{$('dlabCopy').textContent='Copied';setTimeout(()=>$('dlabCopy').textContent='Copy',1200);};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>{$('dlabText').select();document.execCommand('copy');ok();});else{$('dlabText').select();document.execCommand('copy');ok();}});
-  setup();marks();next();say(MODES.find(m=>m[0]===mode)[2]);
-  window.DLAB={log:()=>LOG,target:()=>tgt,mode:()=>mode};
-})();}
-</script>
-
 <script>
 // Lane zoom lab, round 3 (13 December, 16:07; Josh: "I would rather the Zoom be more of a zoom in as if a camera was on the lane and moved towards
 // the pins rather than a top down view, which is a bit disorienting"). Injected into labs/lane-zoom/index.html by build.js.
@@ -9294,6 +9195,7 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
   //   badge   the first type, with a round badge on the belly cut from the second
   // the counter sprite gets a 1px seam where the two meet (on the 9x18 lane sprite a seam would eat the picture), except in halves on the lane
   const LOOKS = ['halves', 'collar', 'cap', 'badge'];
+  let PAIRLOOK = 'cap'; /* Josh, 16 December 00:31: pairs as Head and body */
    /* Josh, 16 December 00:31: pairs as Head and body */
   const at = (I, u, v, inset) => {   // the pixel at (u across its own row, v down its own height) of a sprite, kept off its outline
     const ys = Math.min(I.height - 1, Math.max(0, Math.round(v * (I.height - 1)))), [s0, s1] = ext(I, ys); if (s0 < 0) return null;
