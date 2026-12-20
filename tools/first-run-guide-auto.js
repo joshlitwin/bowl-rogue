@@ -10,7 +10,7 @@
 // first shop's second pin too, so the shop after the first boss levels the Slow pin and pairs Quick growth onto it; DEBUG=1 prints a little more)
 const fs=require('fs'),path=require('path');
 const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
-const root=path.join(__dirname,'..'),lab='file://'+path.join(root,'labs/first-run-guide/index.html');
+const root=path.join(__dirname,'..'),lab='file://'+path.resolve(root,process.env.PAGE||'labs/first-run-guide/index.html');   // PAGE=play/game/index.html plays the friends release
 const OUT=path.resolve(process.env.OUT||'/tmp/frauto'),FONTS=process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const sizes=(process.argv.slice(2).length?process.argv.slice(2):['390x700','360x600']).map(s=>s.split('x').map(Number));
