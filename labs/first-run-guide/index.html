@@ -642,6 +642,8 @@ img.przghost.ok{opacity:1;filter:drop-shadow(0 0 3px #ffd866) drop-shadow(0 6px 
 #claw .hchip{position:absolute;z-index:40;transform:translate(-50%,-100%);pointer-events:none;font:700 12px/1 var(--num);font-style:normal;padding:3px 6px 4px;border-radius:9px;white-space:nowrap;box-shadow:0 0 0 2px rgba(20,10,6,.85),0 2px 0 rgba(0,0,0,.4)}#claw .hchip.lv{background:#ffd866;color:#2a160e}#claw .hchip.pr{background:#3ec8c0;color:#06201e;font-size:15px;padding:1px 7px 2px}#claw .hchip.rp{background:#ff8a3c;color:#2a0e04;font-size:14px;padding:2px 6px 3px}#claw .hchip.on{transform:translate(-50%,-100%) scale(1.3)}#claw .rd .hchip{position:static;display:inline-block;transform:none;vertical-align:1px;margin-right:2px}   /* Grown pins: the claw drop readouts */
 /* ---- first-time tips (advten-tips): one short line over the lane, pulses on things that already exist ---- */
 .tipline{position:absolute;left:50%;top:2px;transform:translateX(-50%);max-width:92%;padding:4px 9px 5px;background:var(--ink);color:var(--chalk);border:2px solid var(--coin);border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.5);font:500 14px/1.2 var(--body);width:max-content;text-align:center;pointer-events:none}
+.tipline:not([hidden]){display:flex;align-items:center;gap:7px}
+.tipline .thost{flex:none;width:30px;height:30px;margin:-3px 0 -4px -6px;image-rendering:pixelated}   /* her face beside a lane tip (20 December) */
 .tipline[hidden]{display:none}
 #bossBtn.tip{animation:tipPulse .6s steps(2) 4}
 @keyframes tipPulse{50%{box-shadow:0 0 0 3px var(--coin)}}
@@ -1088,7 +1090,8 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shopRead.gold #scLabel .poor{color:#8a2a10}
 #shopRead.full #scLabel .vb{color:var(--dim)}
 /* Grown pins, 11 December: a first-time shop tip takes the top bar until the first touch (one short line; two at most on a narrow phone) */
-#shopRead.tip{box-shadow:inset 0 0 0 2px var(--coin);white-space:normal}#shopRead.tip #scSign{font:500 15px/1.1 var(--body);text-align:center;overflow:visible;white-space:normal}
+#shopRead.tip{box-shadow:inset 0 0 0 2px var(--coin);white-space:normal}
+#scHost{display:none}#shopRead.tip #scHost{display:block;flex:none;width:30px;height:30px;margin:0 2px 0 -2px;image-rendering:pixelated}   /* her face beside a shop tip */#shopRead.tip #scSign{font:500 15px/1.1 var(--body);text-align:center;overflow:visible;white-space:normal}
 #shop .hchip.tipc{animation:chipTip .5s steps(2) 6}#shop .hchip.tipg{z-index:83}   /* a tip's chip shows over its ghost pin */
 @keyframes chipTip{50%{transform:translate(-50%,-100%) scale(1.35)}}
 #shopCash{position:relative;align-self:center;flex:none;text-align:center;font:500 20px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accent);padding:5px 9px 6px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
@@ -1566,6 +1569,7 @@ const frPic=(id,x)=>{const p=FR_PIC[id],k=typeof p==='function'?p(String(x||''))
 // fists start higher, 62 by 61), standing on the box's bottom edge (Josh, 09:16: "the picture is sometimes a bit too small so it cuts off some of the detail")
 function frHostWin(k){const tall=k==='11'||k==='12',x=tall?2:5,y=tall?3:9;return 'width:'+(64-x)+'px;height:'+(64-y)+'px;background-image:url('+FR_FACE[k]+');background-size:64px 64px;background-position:-'+x+'px -'+y+'px';}
 function frHostSet(el,id,x){if(!el)return;const k=frPic(id,x);if(el.dataset.on===k)return;if(el.tagName==='IMG')el.src=FR_FACE[k];else{el.setAttribute('style',frHostWin(k));el.classList.toggle('tall',k==='11'||k==='12');}el.dataset.on=k;}
+function frHostMini(id,x){const k=frPic(id,x);return 'background-image:url('+FR_FACE[k]+');background-size:64px 64px;background-position:-18px -9px';}   // Josh, 20 December: the mechanic is the only teacher, so every tip line shows her
 function frHostImg(id){return '<i class="fhost" style="'+frHostWin(frPic(id))+'"></i>';}
 const FRMK={v:'v',r:'r',$:'m',g:'g',t:'t',u:'u'};
 function frMark(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]).replace(/\{([vr$gtu]):([^{}]*)\}/g,(m,k,w)=>'<span class="fk fk-'+FRMK[k]+'">'+w+'</span>');}
@@ -1675,7 +1679,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
 </div></div>
 <div class="sheet" id="shop" hidden><div class="box">
   <i id="scBox"></i>
-  <div id="scHead"><div id="scStrip"><div id="shopResult"></div><div id="shopRead" aria-live="polite"><span id="scSign"></span><span id="scLabel" hidden></span></div></div><b id="shopCash"></b></div>
+  <div id="scHead"><div id="scStrip"><div id="shopResult"></div><div id="shopRead" aria-live="polite"><i id="scHost" class="thost" aria-hidden="true"></i><span id="scSign"></span><span id="scLabel" hidden></span></div></div><b id="shopCash"></b></div>
   <div id="shopMsg" hidden></div>
   <div id="scScene"><canvas id="scWin" aria-hidden="true"></canvas><i id="scDim"></i><i id="scFront"></i><i id="scLedge"></i><canvas id="scTroph" aria-hidden="true"></canvas><i id="scSlab"></i></div>
   <div id="scChrome"></div>
@@ -3884,7 +3888,7 @@ function resolve(){const hold0=total()+((g.live||0)),live0=g.live||0;g.live=0;g.
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
   {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,foulX:!!(st&&st.foulX),swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=(o.pts>0)?tallyHtml(o):cardHtml(o);g.tally=(o.pts>0)?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
-  g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl">'+TIPW.gutter2+'</p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
+  g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(TIPW.gutter2)+'</span></p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane,top:topLine(run)});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
@@ -4115,6 +4119,13 @@ function prizeInfo(o){const pic=o.kind==='pin'?`<img class="pinpic" src="${prize
 function clawTap(e){if(!CL||CL.mode!=='idle'||run.claw.took)return;const r=$('clawCase').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CW,y=(e.clientY-r.top)/r.height*CH2;
   if(y<CTOP||y>FYF+4)return;let best=null,bd=30;CL.items.forEach((it,i)=>{if(it.out)return;const d=Math.abs(x-zx(it.x,it.z));if(d<bd){bd=d;best=i;}});
   if(best!==null&&best!==CL.sel){CL.sel=best;CL.pickT=CL.t;clawUI();}}
+// Josh, 20 December ("When text has more space, it can increase text size a bit"): a card with a fixed height and room to spare shows its words a little
+// bigger, up to 1.3 times, never past the card and never cutting a name short. The prize machine's card keeps one height (17 December), so a short rule
+// left most of it empty.
+function roomText(el){if(!el||!el.clientHeight)return;const d=el.querySelector(':scope > div');if(!d)return;d.style.zoom='';if(el.scrollHeight>el.clientHeight+1)return;
+  const cut=()=>[...d.querySelectorAll('h3')].some(h=>h.scrollWidth>h.clientWidth+1),cut0=cut();
+  for(let z=1.3;z>1.001;z=Math.round((z-.05)*100)/100){d.style.zoom=z;if(el.scrollHeight<=el.clientHeight+1&&(cut0||!cut()))return;}d.style.zoom='';}
+{const m=document.getElementById('clawMsg');if(m&&window.MutationObserver){let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;roomText(m);});};new MutationObserver(go).observe(m,{childList:true,subtree:true,characterData:true});addEventListener('resize',go);}}
 function clawPick(i){if(!CL||CL.mode!=='idle'||run.claw.took)return;CL.sel=i;CL.pickT=CL.t;clawUI();}
 function clawGrab(){if(!CL||CL.mode!=='idle'||CL.sel===null)return;CL.mode='grab';CL.phase='move';sndClawGo();CL.target=CL.items[CL.sel];clawUI();}
 function clawShakeIt(){const C=run.claw;if(!CL||C.shook||CL.mode!=='idle'||C.took)return;C.shook=true;SND.clawShake();CL.mode='shake';CL.shake=.5;CL.sel=null;
@@ -5872,7 +5883,7 @@ function tipFrom(t){const [k,j]=t.from;if(k==='rack'){const s=L.spots[j],it=run.
   const o=run.pinOffers[j];if(!o)return null;if(j===5)return L.prizeX==null?null:{src:counterPin(o.t,[]),x:L.prizeX-PW/2,y:L.prizeTop+Math.round(PHT*PZS)-PHT};
   return{src:counterPin(o.t,[]),x:L.pinX[j]-PW/2,y:L.pinTop};}
 function tipShow(t){tipOff();if(SH.hidden||D||!L||!t)return;TIPON=t;
-  HEAD.classList.add('held');LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=t.line;RO.className='tip';SIGN.style.fontSize='';
+  HEAD.classList.add('held');LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=t.line;RO.className='tip';{const hf=$('scHost');if(hf)hf.setAttribute('style',frHostMini('tip',t.line));}SIGN.style.fontSize='';
   {let fs=15;while(fs>11&&(SIGN.scrollHeight>RO.clientHeight-2||SIGN.scrollWidth>RO.clientWidth))SIGN.style.fontSize=(fs-=.5)+'px';}   // a line too long for a narrow bar takes a smaller type (as fitLabel)
   const play=()=>{if(D||SH.hidden||TIPON!==t)return;const a=tipFrom(t),s=L.spots[t.to],el=rackEl(t.to);if(!a||!s)return;
     let ch=null;if(t.chip&&el){ch=document.createElement('i');ch.className='hchip tipc tipg '+t.chip[0];ch.textContent=t.chip[1];ch.setAttribute('aria-hidden','true');
@@ -7790,7 +7801,7 @@ const sheetUp=()=>['win','shop','rackSheet','menuSheet','log','intro','over'].so
 function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;
   if(FR.on){if(['controls','worth','growth','cap','onlane'].includes(k)||k==='strike'&&!o.draw)return false;o=Object.assign({},o,{line:''});}   // first run (Josh, 19 December): the guide says the few things that matter   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
   TIP=Object.assign({k,t:0,dur:2},o);tipKey=ballKey();tipMark(k);if(TIP.start)TIP.start();tipLine(TIP.line);return true;}
-function tipLine(s){const el=$('tipLine');el.textContent=s||'';el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
+function tipLine(s){const el=$('tipLine');el.textContent=s||'';if(s){const f=document.createElement('i');f.className='thost';f.setAttribute('aria-hidden','true');f.setAttribute('style',frHostMini('tip',s));el.prepend(f);}el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
     if(zr&&zr.width&&zr.top<sr.top+64&&zr.bottom>sr.top){   /* 19 December (Josh: Yes): test the band a two-line tip takes; since 18 December the lane runs up under the bar, so the button sat just past the old 60 px test and covered the line's end */const L=cr.left-sr.left+4,R=zr.left-sr.left-6;el.style.left=Math.round(L+(R-L)/2)+'px';el.style.maxWidth=Math.round(R-L)+'px';}else{el.style.left='';el.style.maxWidth=Math.round(w-8)+'px';}}}   /* 16 December, 23:37 (Josh: the magnifier covered the tip's end): clear of the Look closer button on both sides, so a long line wraps */   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
 // 19 December: re-place the tip line whenever Look closer appears, hides or moves, so it never covers the line
 let TIPZK='';(function tipZoomLoop(){try{const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,zk=zr&&zr.width?Math.round(zr.left)+','+Math.round(zr.top):'-';if(zk!==TIPZK){TIPZK=zk;const el=$('tipLine');if(el&&!el.hidden&&el.textContent)tipLine(el.textContent);}}catch(e){}requestAnimationFrame(tipZoomLoop);})();
