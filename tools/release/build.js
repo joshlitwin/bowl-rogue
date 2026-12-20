@@ -59,7 +59,7 @@ if(GUIDE){   // since 20 December the guide keeps Grown pins' keys itself (advte
   need(count(s,"var m=function(k){return typeof k==='string'&&k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k;};")===1,"the game's LSX key map not found once");
   const FRESH="if(k&&k.indexOf('advten-grown-')===0&&k!=='advten-grown-fr'&&k!=='advten-grown-tutfr'){fresh=false;break;}";
   need(count(s,FRESH)===1,'the first-run fresh-device test not found once');
-  s=s.replace(FRESH,"if(k&&k.indexOf("+JSON.stringify(PREFIX)+")===0&&k.indexOf("+JSON.stringify(PREFIX+'guide-')+")!==0&&k!=="+JSON.stringify(PREFIX+'probe')+"){fresh=false;break;}");
+  s=s.replace(FRESH,"if(k&&k.indexOf("+JSON.stringify(PREFIX)+")===0&&k.indexOf("+JSON.stringify(PREFIX+'guide-')+")!==0&&k.indexOf("+JSON.stringify(PREFIX+'release-')+")!==0&&k!=="+JSON.stringify(PREFIX+'probe')+"){fresh=false;break;}");   // the cover's own keys (release-news-seen, release-a2hs) don't make a device played (20 December: a new friend who came in through the cover got the old walkthrough)
   need(count(s,"var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',")===1,'the first-run keys not found');
   s=s.replace("var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',","var FR_KEY=FRTUT?'"+PREFIX+"guide-tutfr':'"+PREFIX+"guide-fr',");   // the same keys as v8 (tl-play-guide-…), so a friend's first run carries on
   const left=(s.match(/localStorage/g)||[]).length;   // every use left: LSX's one, and the guide's own on tl-play-guide- keys and the fresh test
