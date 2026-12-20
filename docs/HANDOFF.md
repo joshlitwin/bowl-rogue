@@ -2,6 +2,10 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
+## 20 December: the host's pictures are in the first-run guide
+- Every line has the picture Josh picked (`FR_PIC`, by guide step). To change one, edit `FR_PIC` and run `python3 tools/host-art/install.py`. The boxes show all of her at 64 px. A new guide step needs an entry in `FR_PIC`, or she shows as writing a note.
+- Checked with `tools/first-run-guide-auto.js` at both sizes (and the gutter card by hand). Not on a real phone.
+
 ## 19 December, night: first-run guide, eighth pass (Josh's 22:02 notes)
 - Built on branch `first-run-notes`, merged: the seven notes in `docs/decisions/tutorial-and-text.md` (last entry, "Built the same night"), all in `labs/first-run-guide/index.html`.
 - Check: `node tools/first-run-guide-auto.js [390x700 360x600]` plays the first run as a fresh phone (webdriver false, `?mute=1`, mouse input, aim set from the page's sim)
