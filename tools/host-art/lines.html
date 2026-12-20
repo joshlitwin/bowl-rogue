@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The mechanic’s faces for the script · Temperance Lanes</title>
+<meta name="robots" content="noindex">
+<!-- built by tools/host-art/build-lines.py from tools/host-art/lines.html: edit that, not this -->
+<style>
+/*SHARED*/
+.big{display:block;width:192px;height:192px;margin:8px auto 10px;background:var(--card);border-radius:6px}
+/* the guide's own tip box, at its own size */
+.ccap{display:flow-root;max-width:384px;margin:0 auto;background:#1d100a;color:#f3e2b8;border:2px solid #ffd866;border-radius:8px;padding:7px 10px 7px 11px;box-shadow:0 4px 0 rgba(0,0,0,.5);font:500 15px/1.32 Jost,sans-serif}
+.ccap i{float:left;margin:1px 9px 0 -3px;border-radius:4px;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
+.ccap.head i{width:40px;height:40px;background-size:64px 64px;background-position:-14px -7px}
+.ccap.whole{display:flex;align-items:flex-end;gap:9px;padding-bottom:0}
+.ccap.whole i{float:none;flex:none;width:64px;height:64px;margin:0 0 0 -3px;background-size:64px 64px}
+.ccap.whole .t{align-self:center;padding-bottom:7px}
+.gsub{margin:-4px 0 12px}
+.take h3{margin-top:0}
+.sheet{max-width:300px;margin:0 auto;background:#3a1f18;border:2px solid #5a3628;border-radius:8px;padding:14px 16px 16px;text-align:center;color:#f3e2b8;font:500 16px/1.35 Jost,sans-serif}
+.sheet img{display:block;width:96px;height:96px;margin:0 auto 6px;image-rendering:pixelated;image-rendering:crisp-edges}
+.sheet b{display:block;font-size:22px;line-height:1.2;margin-bottom:6px}
+u{text-decoration-style:double;text-underline-offset:3px}
+.fk-v{color:#ffd866}.fk-r{color:#ff6a52}.fk-m{color:#3fd67a}.fk-g{color:#ff4a32}.fk-t{color:#d86a28}
+</style></head><body>
+<h1>The mechanic’s faces for the script</h1>
+<p class="lead">20 December 2026. Sixteen new drawings, made for your final lines. Two or three tries for each moment.</p>
+<p class="q">Pick one for each moment. The box under each drawing is the guide’s own, at its real size. Then Copy log and paste it back.</p>
+<div class="set"><div class="sw" id="fit"><button type="button" data-k="head">Head only, as now</button><button type="button" data-k="whole">All of her</button></div></div>
+<div id="cards"></div>
+<h2>Results log</h2>
+<div id="log"></div>
+<a class="back" href="../">Back to labs</a>
+<div class="bar"><button id="show" type="button">Show log</button><button id="copy" type="button">Copy log</button></div>
+<script>
+{
+const GROUPS=/*POSES*/[],POSES=GROUPS.flatMap(g=>g[2]);   // group, where else it goes, [file, name, art, the line's words as the guide marks them up, the card's title]
+const REASONS=['Too cute','Doesn’t look like her','Not kind enough','Too much','Hard to read small','Wrong mood for the line','Love it'];
+const KEY='host-lines-r1',LABEL='The mechanic’s faces for the script',$=i=>document.getElementById(i);
+const FITS={head:'Head only, as now',whole:'All of her'};
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+for(const [gn,gs,items] of GROUPS){const h=document.createElement('h2');h.textContent=gn;$('cards').appendChild(h);if(gs){const p=document.createElement('p');p.className='who gsub';p.textContent=gs;$('cards').appendChild(p);}
+for(const [f,k,art,line,title] of items){const el=document.createElement('section');el.className='take';
+ el.innerHTML=`<h3>${k}</h3><img class="big" src="${art}" alt="${k}">${title?`<div class="sheet"><img src="${art}" alt=""><b>${title}</b>${line}</div>`:`<div class="ccap"><i style="background-image:url(${art})"></i><span class="t">${line}</span></div>`}
+ <div class="btns">${['Yes','Maybe','No'].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('')}</div>
+ <div class="chips">${REASONS.map(r=>`<button type="button" data-r="${r}">${r}</button>`).join('')}</div>
+ <textarea aria-label="Note on ${k}" placeholder="Note (optional)"></textarea>`;
+ $('cards').appendChild(el);const ta=el.querySelector('textarea');ta.value=S['note:'+k]||'';
+ const marks=()=>el.querySelectorAll('button').forEach(b=>{const on=b.dataset.v?S[k]===b.dataset.v:(S['r:'+k]||[]).includes(b.dataset.r);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});marks();
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v)S[k]=S[k]===b.dataset.v?undefined:b.dataset.v;
+  else{const a=S['r:'+k]||[],r=b.dataset.r;S['r:'+k]=a.includes(r)?a.filter(x=>x!==r):a.concat(r);}
+  save();marks();render();});
+ ta.addEventListener('input',()=>{S['note:'+k]=ta.value;save();render();});}}
+function draw(){const m=S.fit||'head';document.querySelectorAll('.ccap').forEach(c=>c.className='ccap '+m);document.querySelectorAll('#fit button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m));}
+$('fit').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=[...document.querySelectorAll('.take')].find(t=>t.getBoundingClientRect().bottom>120)||document.querySelector('.take'),y=c.getBoundingClientRect().top;S.fit=b.dataset.k;save();draw();render();scrollBy(0,c.getBoundingClientRect().top-y);};
+function logText(){const d=new Date(),p=n=>String(n).padStart(2,'0'),L=[`${LABEL} (${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())})`];
+ if(S.fit)L.push('  Tip box last shown · '+FITS[S.fit]);
+ for(const [f,k] of POSES){const r=S['r:'+k]||[],n=(S['note:'+k]||'').trim();if(!S[k]&&!r.length&&!n)continue;
+  L.push(`  ${S[k]||'Not marked'} · ${k} [${f[0]==='p'?'pose-'+f.slice(1):'line-'+f}]${r.length?' ('+r.join(', ')+')':''}`);if(n)L.push('    Note · '+n);}
+ if(L.length===1)L.push('  No marks yet');return L.join('\n');}
+const render=()=>{$('log').textContent=logText()};draw();render();
+$('show').onclick=()=>{const on=$('log').style.display!=='block';$('log').style.display=on?'block':'none';if(on)$('log').scrollIntoView({block:'center'});};
+$('copy').onclick=async()=>{render();const b=$('copy');try{await navigator.clipboard.writeText(logText());b.textContent='Copied';}catch(e){$('log').style.display='block';const r=document.createRange();r.selectNodeContents($('log'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Select and copy';}setTimeout(()=>b.textContent='Copy log',1500);};
+}
+</script></body></html>

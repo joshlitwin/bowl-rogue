@@ -44,3 +44,28 @@ if glob.glob(P14):
             if (h in LIGHT or h in MID) and edge >= 0:
                 im.putpixel((x, y), G['fold'] if edge == 0 else G['light'])
     im.save(P14)
+
+# Script expressions (poses for the final lines): three mouths came back gritted or glum. She is kind, so they get a mouth from another frame of the
+# same sheet (every head sits on the same pixels): 00 the open smile of 09, 02 and 08 the closed smile of 14. raw/ keeps the frames as they came.
+for to, src in (('00', '09'), ('02', '14'), ('08', '14')):
+    T, F = H + f'reduced/line-{to}.png', H + f'reduced/line-{src}.png'
+    if glob.glob(T) and glob.glob(F):
+        im = Image.open(T).convert('RGBA')
+        box = (31, 34, 40, 39)
+        im.paste(Image.open(F).convert('RGBA').crop(box), box)
+        im.save(T)
+
+# Two stray scraps on that sheet: a sliver of the next frame on 13, and a white cuff edge under the wrist on 07.
+for f in ('07', '13'):
+    P = H + f'reduced/line-{f}.png'
+    if glob.glob(P):
+        im = Image.open(P).convert('RGBA')
+        if f == '13':
+            im.paste((0, 0, 0, 0), (0, 0, 8, 24))
+        else:
+            for y in range(58, 64):
+                for x in range(40, 64):
+                    p = im.getpixel((x, y))
+                    if p[3] and min(p[:3]) > 180:
+                        im.putpixel((x, y), im.getpixel((x, y - 2)) if min(im.getpixel((x, y - 2))[:3]) <= 180 else im.getpixel((x, 60)))
+        im.save(P)
