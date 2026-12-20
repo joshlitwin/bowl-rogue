@@ -124,7 +124,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     const back=p.url();const c=await cover(p),btn=await p.evaluate(()=>document.getElementById('play').textContent.trim());
     const f=path.join(COVERSHOTS,'cover-390x700-continue.png');await p.screenshot({path:f});
     say(back.endsWith('/play-test/')?'PASS':'FAIL','the game menu\'s To the cover goes to the release\'s cover: '+back);
-    say(/^Continue · game 1 of \d+$/.test(btn)&&!c.scroll?'PASS':'FAIL',`cover with a run saved (save keys: ${key}): Play says "${btn}", ${c.scroll?'SCROLLS':'no scroll'}. ${f}`);
+    say(/^Continue( · \d+ boss(es)? beaten)?$/.test(btn)&&!c.scroll?'PASS':'FAIL',`cover with a run saved (save keys: ${key}): Play says "${btn}", ${c.scroll?'SCROLLS':'no scroll'}. ${f}`);
     await tap(p,'#fresh');await wait(500);const ask=await p.evaluate(()=>[document.getElementById('fresh').textContent,location.pathname]);
     say(ask[0]==='Drop this run?'&&ask[1].endsWith('/play-test/')?'PASS':'FAIL',`New run with a run saved first asks: "${ask[0]}" (still on ${ask[1]})`);
     await p.goto(base()+'play-test/game/?tutorial=1&new=1&diff=5&debug=1',{waitUntil:'load'});await wait(1500);
