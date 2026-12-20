@@ -57,3 +57,4 @@
 
 - **The mechanic is the only teacher** (20 Dec, 15:30): "Also check if any tutorial notes anywhere don't have a picture associated to them. Our mechanic is the only teacher across the whole game." Every tip line shows her face.
 - **Words grow into spare room** (20 Dec, 15:29): "When text has more space, it can increase text size a bit." A fixed-height card with room shows its words a little bigger (up to 1.3 times), never past the card.
+- **Only the new guide** (20 Dec, 16:35): "That old tutorial should be out of the game, only the new guide tutorial should exist." A phone with no progress gets the first run, whatever else it holds.
