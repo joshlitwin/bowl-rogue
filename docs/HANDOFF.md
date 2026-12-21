@@ -2,6 +2,12 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
+## 21 December: where things stand
+- **Friends v12** is live (`play/`): v10 pieces open as bosses fall, Unlocks and Reset progress in the Menu; v11 the unlocks showcase at the end of a run (Run over and League champions) in place of her line on the boss win card, and Headliner capped (the extra stops at 32 a ball); v12 a little trophy on each difficulty won (`PROG.diffWins`).
+- Headliner is still the strongest gear in the middle of a run (bot, game 4: +27% plain, +16% built; the cap only bites past 32). Next step if it still feels strong: the best pin counts one and a half times.
+- Offered, not asked for yet: a "New version ready" button when an update goes live (Josh's phone kept an old copy through a long run).
+- Josh won all 18 on House (8,411) on 20 December, on an old copy, so his progress has every piece open.
+
 ## 20 December, evening: only the new guide; pieces open as bosses fall
 - Josh saw the old walkthrough in the friends build (v8): the friends cover writes `tl-play-release-news-seen`, so a new friend coming in through it looked "played" and got the old walkthrough. Now a phone is new if it has no progress key (it has never reached a shop or finished a run); an old walkthrough's half game is cleared and the first run starts. Friends **v9** built from the cleaned game (no old walkthrough in it at all). `tools/release/cover-first-run-test.js` checks it through both covers.
 - **Pieces open as bosses fall** (live for friends in v10, with the Menu's Unlocks page and Reset progress, 17:14): a new player's shop holds the first run's ten pins and no gear; each boss beaten for the first time opens one of six batches (pins commons first, then uncommons, then rares; gear spread over all six). The boss win card says what opened, with her face. Josh's own phone opens as many batches as the bosses his progress has beaten.
