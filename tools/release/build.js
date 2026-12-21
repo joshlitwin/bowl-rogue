@@ -25,7 +25,7 @@ const root=path.join(__dirname,'..','..');
 
 // ---- settings Josh may change ----
 const FEEDBACK_URL='';   // the notes form; empty hides every Send notes link. The word VERSION in it becomes the version (a Google Form's prefilled answer); without it the version is added as ?v=<version>
-const COUNTER='';   // the GoatCounter code (the CODE in CODE.goatcounter.com); empty: the release counts nothing and asks no other site for anything
+const COUNTER='openchannel';   // the GoatCounter code (the CODE in CODE.goatcounter.com); empty: the release counts nothing and asks no other site for anything
 const RELEASE_URL='https://joshlitwin.github.io/bowl-rogue/play/';   // the cover: the link in the share text and og:url
 const PREFIX='tl-play-';   // every key the release keeps is stored as tl-play-<the game's own key>
 
@@ -160,8 +160,8 @@ if(!C){let old=true;try{old=!!TL_STORE.getItem('advten-grown-progress');}catch(e
 const keep=()=>{try{TL_STORE.setItem(KEY,JSON.stringify(C));}catch(e){}};
 const count=(k,title)=>{if(C.sent[k])return;C.sent[k]=1;keep();const i=new Image();i.referrerPolicy='no-referrer';
   i.src='https://'+CODE+'.goatcounter.com/count?p='+encodeURIComponent(k)+'&t='+encodeURIComponent(title)+'&e=true&rnd='+Math.random().toString(36).slice(2);};
-const mark=(k,title)=>{if(C.fresh)count(C.v+'-'+k,C.v+' '+title);};   // a new player stays under the version they started on, so one version's numbers add up
-if(C.fresh)mark('1-opened','new player opened the game');else count(V+'-returning',V+' returning player');keep();
+const mark=(k,title)=>{if(C.fresh)count('temperance-'+C.v+'-'+k,'Temperance Lanes '+C.v+', '+title);};   // a new player stays under the version they started on, so one version's numbers add up
+if(C.fresh)mark('1-opened','new player opened the game');else count('temperance-'+V+'-returning','Temperance Lanes '+V+', returning player');keep();
 const save0=saveRun,end0=endGame;
 saveRun=function(){const r=save0.apply(this,arguments);try{if(run&&run.tot&&run.tot.balls){mark('2-first-ball','threw a first ball');
   if(!C.ended&&run.game===2)mark('5-first-boss-reached','reached the first boss');

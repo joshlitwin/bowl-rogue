@@ -4,9 +4,9 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 
 ## 21 December, evening: notes, counts, New version ready, marketing round 5
 - **In the game** (your copy, and the friends copy from v13): the New version ready button. `tools/version-stamp.js` writes the game's hash into the page and `version.json`; `npm test` fails if it is out of date.
-- **Friends v13 is ready to build, not built.** It waits on two things from Josh: the Google Form link (`FEEDBACK_URL`; put the word VERSION where a prefilled answer goes) and the GoatCounter code (`COUNTER`), both at the top of `tools/release/build.js`. Its What's new lines are drafted in `changelog.json` for his OK.
+- **Friends v13 is ready to build, not built.** It waits on the Google Form link from Josh (`FEEDBACK_URL` at the top of `tools/release/build.js`; put the word VERSION where a prefilled answer goes). The GoatCounter code is in (`openchannel`). Its What's new lines are drafted in `changelog.json` for his OK.
 - Checked by serving a v13 build at its real address in headless Chrome and playing the first run at both sizes: each milestone sent once, the notes link carries the version, the update button reloads to the same win card and money. Not on a real phone, and not against the real GoatCounter.
-- **Waiting on Josh:** marks on `marketing/picks/round-5/`, and how openchannel.studio is connected (docs/decisions/marketing.md).
+- **Waiting on Josh:** marks on `marketing/picks/round-5/`, and the domain settings for openchannel.studio (GitHub Pages, then name.com). When it works, merge the `forward-to-openchannel` branch of joshlitwin.github.io.
 
 ## 21 December: where things stand
 - **Friends v12** is live (`play/`): v10 pieces open as bosses fall, Unlocks and Reset progress in the Menu; v11 the unlocks showcase at the end of a run (Run over and League champions) in place of her line on the boss win card, and Headliner capped (the extra stops at 32 a ball); v12 a little trophy on each difficulty won (`PROG.diffWins`).
