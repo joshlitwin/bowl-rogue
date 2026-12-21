@@ -26,6 +26,7 @@ Read `docs/decisions/` first: one short file per area with Josh's standing decis
 - `npm run first-run` plays the first run as a fresh phone at 390x700 and 360x600 (`tools/first-run-guide-auto.js`); `npm run release-check` checks `play/`; `npm run shots` takes the same screenshots every time (`tools/game-shots.js`, `--diff A B` compares two sets); `npm run bot` is the balance bot.
 - For a change that must not change the game (a cleanup): save `tools/game-trace.js` output first, then `sh tools/game-check.sh DIR` after (see its header).
 - Scripts for settled labs are in `tools/archive/` (they still find their files from there).
+- After any change to the game file, run `node tools/version-stamp.js` before the commit: it stamps the page and `version.json` for the New version ready button, and `npm test` fails when they differ.
 - For layout, screenshot with headless Chrome at both phone sizes and look at the result.
 - Nothing here has automated coverage of real touch input; say so when reporting.
 

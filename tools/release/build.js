@@ -18,17 +18,19 @@
 // usage: node tools/release/build.js <version> [--out DIR] [--feedback URL]   (the version needs its entry in tools/release/changelog.json)
 //   node tools/release/build.js v1                      writes play/ (index.html the cover, game/index.html the game)
 //   --out DIR       write somewhere else (the checks build a throwaway copy)
+//   --counter CODE  overrides COUNTER for this build only
 //   --feedback URL  overrides FEEDBACK_URL for this build only (the constant below stays the default)
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
 const root=path.join(__dirname,'..','..');
 
 // ---- settings Josh may change ----
-const FEEDBACK_URL='';   // the notes form; empty hides every Send notes link. The version is added as ?v=<version>
+const FEEDBACK_URL='';   // the notes form; empty hides every Send notes link. The word VERSION in it becomes the version (a Google Form's prefilled answer); without it the version is added as ?v=<version>
+const COUNTER='';   // the GoatCounter code (the CODE in CODE.goatcounter.com); empty: the release counts nothing and asks no other site for anything
 const RELEASE_URL='https://joshlitwin.github.io/bowl-rogue/play/';   // the cover: the link in the share text and og:url
 const PREFIX='tl-play-';   // every key the release keeps is stored as tl-play-<the game's own key>
 
 const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);if(i<0)return null;const v=argv[i+1];argv.splice(i,2);return v;};
-const outArg=opt('--out'),fbArg=opt('--feedback'),srcArg=opt('--src');const version=argv[0];
+const outArg=opt('--out'),fbArg=opt('--feedback'),ctArg=opt('--counter'),srcArg=opt('--src');const version=argv[0];
 if(!version||!/^[\w.-]{1,16}$/.test(version)){console.log('usage: node tools/release/build.js <version, e.g. v1> [--out DIR] [--feedback URL]');process.exit(1);}
 const OUT=outArg?path.resolve(outArg):path.join(root,'play');
 // What's new (19 December, Josh: "start adding a changelog notification when we push updates to the friends page"): the notes are in tools/release/changelog.json,
@@ -145,14 +147,38 @@ need(count(s,'<meta charset="utf-8">')===1,'no <meta charset="utf-8">');
 s=s.replace('<meta charset="utf-8">','<meta charset="utf-8">\n'+HEAD);
 
 // ---- 6. the body block: Share, Send notes, the version mark, the Add to Home Screen line
-const fb=fbArg!==null?fbArg:FEEDBACK_URL;
+const fb=fbArg!==null?fbArg:FEEDBACK_URL,counter=ctArg!==null?ctArg:COUNTER;need(/^[a-z0-9-]*$/.test(counter),'the GoatCounter code is letters, digits and hyphens');
+// Milestone counts (Josh, 21 December: "Analytics plan seems good"). Seven milestones of a new player, each sent once per device, named with the version;
+// no names, no ids, no cookies. Someone who had played before counts once a version as returning, and is left out of the new-player numbers.
+const COUNTS=`
+<script>
+(function(){
+const CODE=${JSON.stringify(counter)},V=window.TL_VERSION,KEY='release-counts';
+if(navigator.webdriver||location.hostname!==${JSON.stringify(new URL(RELEASE_URL).hostname)}||typeof TUT!=='undefined'&&TUT)return;
+let C=null;try{C=JSON.parse(TL_STORE.getItem(KEY)||'null');}catch(e){}
+if(!C){let old=true;try{old=!!TL_STORE.getItem('advten-grown-progress');}catch(e){}C={fresh:!old,v:V,sent:{},ended:null};}
+const keep=()=>{try{TL_STORE.setItem(KEY,JSON.stringify(C));}catch(e){}};
+const count=(k,title)=>{if(C.sent[k])return;C.sent[k]=1;keep();const i=new Image();i.referrerPolicy='no-referrer';
+  i.src='https://'+CODE+'.goatcounter.com/count?p='+encodeURIComponent(k)+'&t='+encodeURIComponent(title)+'&e=true&rnd='+Math.random().toString(36).slice(2);};
+const mark=(k,title)=>{if(C.fresh)count(C.v+'-'+k,C.v+' '+title);};   // a new player stays under the version they started on, so one version's numbers add up
+if(C.fresh)mark('1-opened','new player opened the game');else count(V+'-returning',V+' returning player');keep();
+const save0=saveRun,end0=endGame;
+saveRun=function(){const r=save0.apply(this,arguments);try{if(run&&run.tot&&run.tot.balls){mark('2-first-ball','threw a first ball');
+  if(!C.ended&&run.game===2)mark('5-first-boss-reached','reached the first boss');
+  if(C.ended&&!run.done&&!run.end)mark('7-second-run','started a second run');}}catch(e){}return r;};
+endGame=function(){let won=false,gi=-1;try{won=total()>=run.target;gi=run.game;}catch(e){}const r=end0.apply(this,arguments);try{
+  if(!C.ended){if(gi===0)mark(won?'3-game-1-won':'4-game-1-lost',won?'won Game 1':'lost Game 1');
+    if(gi===2)mark(won?'6-first-boss-beaten':'6-first-boss-lost',won?'beat the first boss':'lost to the first boss');
+    if(!won||gi===TARGETS.length-1){C.ended=1;keep();}}}catch(e){}return r;};
+})();
+</script>`;
 const BODY=`<!--TL-RELEASE-BODY-START-->
 <script>
 (function(){
 const FEEDBACK_URL=${JSON.stringify(fb)};   // the notes form; empty: no Send notes link anywhere
 const RELEASE_URL=${JSON.stringify(RELEASE_URL)};
 const V=window.TL_VERSION,el=id=>document.getElementById(id);
-const notesHref=()=>FEEDBACK_URL?FEEDBACK_URL+(FEEDBACK_URL.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(V):'';
+const notesHref=()=>!FEEDBACK_URL?'':FEEDBACK_URL.indexOf('VERSION')>=0?FEEDBACK_URL.split('VERSION').join(encodeURIComponent(V)):FEEDBACK_URL+(FEEDBACK_URL.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(V);
 const notesLink=()=>{const a=document.createElement('a');a.className='tlnotes';a.textContent='Send notes';a.target='_blank';a.rel='noopener';
   const h=notesHref();if(h)a.href=h;else a.hidden=true;return a;};
 // the share text: game, difficulty, how far, the run total, one mark per game played, the link. Nothing about the player.
@@ -196,7 +222,7 @@ const shareBtn=id=>{const b=document.createElement('button');b.type='button';b.i
       bar.querySelector('button').addEventListener('click',()=>{bar.remove();off.disconnect();});document.body.appendChild(bar);};
     const obs=new MutationObserver(()=>{const on=ends.find(e=>!e.hidden);if(on)show(on);});ends.forEach(e=>obs.observe(e,{attributes:true,attributeFilter:['hidden']}));}}
 })();
-</script>
+</script>${counter?COUNTS:''}
 <!--TL-RELEASE-BODY-END-->
 `;
 need(count(s,'</body>')===1,'expected one </body>');
@@ -211,7 +237,7 @@ fs.mkdirSync(path.join(OUT,'img'),{recursive:true});fs.copyFileSync(path.join(ro
 // ---- 8. write
 fs.mkdirSync(GAME,{recursive:true});fs.writeFileSync(path.join(GAME,'index.html'),s);fs.writeFileSync(path.join(OUT,'index.html'),cover);
 let commit='unknown',dirty=false;try{commit=execSync('git rev-parse HEAD',{cwd:root}).toString().trim();dirty=!!execSync('git status --porcelain -- '+SRCREL,{cwd:root}).toString().trim();}catch(e){}
-const rel={version,source:SRCREL,cover:'tools/release/cover.html',game:'game/',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null};
+const rel={version,source:SRCREL,cover:'tools/release/cover.html',game:'game/',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null,counter:counter||null};
 fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify(rel,null,2)+'\n');
 console.log(`wrote ${path.relative(root,OUT)||OUT}/index.html (the cover, ${Math.round(cover.length/1024)} KB) and game/index.html (${Math.round(s.length/1024)} KB), ${faces.length} font faces, release.json: ${version} from ${commit.slice(0,7)}${dirty?' (game file has uncommitted changes)':''}`);
 // 18 December: the cover's picture was git-ignored (the repo ignores *.png outside listed folders) and never reached Pages. Stop the build if any file it wrote would be left out of a commit.

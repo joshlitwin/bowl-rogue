@@ -9212,5 +9212,32 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
   document.documentElement.classList.remove('tlwait');})();
 </script>
 <!--PAGE-WHOLE-END-->
+<!--NEW-VERSION-START-->
+<style>
+#newVer,#newVerMenu{font:400 16px/1 var(--display);color:var(--ink);background:var(--coin);border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:0 16px}
+#newVer{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));z-index:60;white-space:nowrap;box-shadow:0 0 0 2px var(--coin)}
+#newVer[hidden],#newVerRow[hidden]{display:none}
+#newVerMenu{width:100%}
+</style>
+<script>
+// New version ready (Josh, 21 December: "add new version button"; his phone kept an old copy through a long run). This page knows which version it is:
+// TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
+// site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
+// the shop are saved, so the run carries on.
+window.TL_BUILD='0ae64f65bc';
+(function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
+  const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
+  const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
+  const btn=id=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent='New version ready';b.addEventListener('click',go);return b;};
+  const bar=btn('newVer');bar.hidden=true;document.body.appendChild(bar);
+  const row=document.createElement('div');row.className='row';row.id='newVerRow';row.hidden=true;row.appendChild(btn('newVerMenu'));$id('menuDone').parentNode.before(row);
+  const show=()=>{row.hidden=!ready;bar.hidden=!ready||$id('win').hidden||!$id('menuSheet').hidden||!$id('coach').hidden;};
+  const check=()=>{show();if(ready||document.hidden||Date.now()-last<60000)return;last=Date.now();
+    fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const v=d&&(window.TL_VERSION?d.version:d.build);if(v&&v!==mine){ready=true;show();}}).catch(()=>{});};
+  const o=new MutationObserver(check);['win','menuSheet','coach'].forEach(i=>o.observe($id(i),{attributes:true,attributeFilter:['hidden']}));
+  document.addEventListener('visibilitychange',check);check();
+})();
+</script>
+<!--NEW-VERSION-END-->
 </body>
 </html>

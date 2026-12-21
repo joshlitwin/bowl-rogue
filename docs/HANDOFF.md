@@ -2,10 +2,15 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
+## 21 December, evening: notes, counts, New version ready, marketing round 5
+- **In the game** (your copy, and the friends copy from v13): the New version ready button. `tools/version-stamp.js` writes the game's hash into the page and `version.json`; `npm test` fails if it is out of date.
+- **Friends v13 is ready to build, not built.** It waits on two things from Josh: the Google Form link (`FEEDBACK_URL`; put the word VERSION where a prefilled answer goes) and the GoatCounter code (`COUNTER`), both at the top of `tools/release/build.js`. Its What's new lines are drafted in `changelog.json` for his OK.
+- Checked by serving a v13 build at its real address in headless Chrome and playing the first run at both sizes: each milestone sent once, the notes link carries the version, the update button reloads to the same win card and money. Not on a real phone, and not against the real GoatCounter.
+- **Waiting on Josh:** marks on `marketing/picks/round-5/`, and how openchannel.studio is connected (docs/decisions/marketing.md).
+
 ## 21 December: where things stand
 - **Friends v12** is live (`play/`): v10 pieces open as bosses fall, Unlocks and Reset progress in the Menu; v11 the unlocks showcase at the end of a run (Run over and League champions) in place of her line on the boss win card, and Headliner capped (the extra stops at 32 a ball); v12 a little trophy on each difficulty won (`PROG.diffWins`).
-- Headliner is still the strongest gear in the middle of a run (bot, game 4: +27% plain, +16% built; the cap only bites past 32). Next step if it still feels strong: the best pin counts one and a half times.
-- Offered, not asked for yet: a "New version ready" button when an update goes live (Josh's phone kept an old copy through a long run).
+- Headliner is still the strongest gear in the middle of a run (bot, game 4: +27% plain, +16% built; the cap only bites past 32). Josh, 21 December: keep it as it is.
 - Josh won all 18 on House (8,411) on 20 December, on an old copy, so his progress has every piece open.
 
 ## 20 December, evening: only the new guide; pieces open as bosses fall
