@@ -1,7 +1,6 @@
 // Checks the living cover (assets/cover/alive.js) in headless Chrome on its own virtual clock, both covers.
 //   node tools/cover-alive-test.js [--friends DIR]     DIR: a built release to check too (its index.html; assets/ beside it)
-// Checks: the scripts run without errors; the two covers hold the same scene; every set piece runs to its end and leaves no pixel behind (the canvas after it is the same as one
-// drawn afresh); only the picture's own colours are used; no light changes more than three times a second; nothing scrolls; the car stays away where Play covers the lot; still under
+// Checks: the scripts run without errors; the two covers hold the same scene; nothing is left behind (the canvas after a while is the same as one drawn afresh); only the picture's own colours are used; no light changes more than three times a second; nothing scrolls; the lot is still; still under
 // prefers-reduced-motion and on ?card; the clock stops while the tab is hidden; without the scene's sheet the old cover shows.
 const fs=require('fs'),path=require('path'),http=require('http');const puppeteer=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
 const root=path.join(__dirname,'..'),fi=process.argv.indexOf('--friends'),FR=fi>0?path.resolve(process.argv[fi+1]):null;let bad=0;
@@ -22,9 +21,7 @@ const serve=dir=>new Promise(r=>{const s=http.createServer((q,a)=>{let f=path.jo
   for(const[name,url]of pages)for(const[w,h]of[[390,700],[360,600],[390,844],[430,932],[1280,800]]){
     console.log(`${name}, ${w}x${h}`);const p=await open(url,w,h);
     ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth),'one screen, no scroll');
-    for(const n of['walkin','walkout','leave','arrive']){
-      await p.evaluate(n=>{COVERALIVE.step(0);COVERALIVE.play(n);},n);await p.evaluate(()=>COVERALIVE.step(24000));const a=await lower(p);
-      await p.evaluate(()=>dispatchEvent(new Event('resize')));await wait(200);const b=await lower(p);let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;ok(d===0,n+' leaves nothing behind',d+' pixels');}
+    await p.evaluate(()=>COVERALIVE.step(24000));const a=await lower(p);await p.evaluate(()=>dispatchEvent(new Event('resize')));await wait(200);const b=await lower(p);let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;ok(d===0,'nothing left behind',d+' pixels');
     ok(!p.errs.length,'no script errors',p.errs[0]);await p.close();}
   // four minutes: which pieces come, how often, colours, how quickly any pixel changes
   for(const[w,h]of[[390,700],[360,600]]){const p=await open(S.url+'/index.html',w,h);
@@ -37,8 +34,8 @@ const serve=dir=>new Promise(r=>{const s=http.createServer((q,a)=>{let f=path.jo
         for(const i of ch)if(i<108*192&&++win[i]>worst)worst=win[i];if(q.length>12)for(const i of q.shift())if(i<108*192)win[i]--;was=is;}
       return{foreign,worst,mean:Math.round(changed/2880)};});
     ok(r.foreign===0,`${w}x${h}, four minutes: only the picture's colours`,r.foreign);ok(r.worst<=3,'no spot on the sign or lake changes more than three times in a second',r.worst);console.log('       on average '+r.mean+' pixels change at each step');await p.close();}
-  // where Play covers the lot, the car never moves: its corner of the lot stays as it was
-  {const p=await open(S.url+'/index.html',360,600);const moved=await p.evaluate(()=>{const g=document.getElementById('scene').getContext('2d'),f=()=>g.getImageData(4,246,44,20).data.join();COVERALIVE.step(0);const a=f();for(let i=0;i<300;i++){COVERALIVE.step(1000);if(f()!==a)return i;}return-1;});ok(moved===-1,'360x600: no car behind Play in five minutes',moved);await p.close();}
+  // the lot is still: from the brick under the windows down, nothing moves in five minutes
+  for(const[w,h]of[[390,700],[430,932]]){const p=await open(S.url+'/index.html',w,h);const moved=await p.evaluate(()=>{const c=document.getElementById('scene'),y=COVERALIVE.at().y0+227,g=c.getContext('2d'),f=()=>g.getImageData(0,y,c.width,c.height-y).data.join();COVERALIVE.step(0);const a=f();for(let i=0;i<300;i++){COVERALIVE.step(1000);if(f()!==a)return i;}return-1;});ok(moved===-1,`${w}x${h}: the lot is still for five minutes`,moved);await p.close();}
   const shot=p=>p.evaluate(()=>document.getElementById('scene').toDataURL());
   {const p=await open(S.url+'/index.html',390,700,{reduced:true});const a=await shot(p);await wait(2500);ok(a===await shot(p),'reduced motion: still');
     await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);await wait(1500);ok(a!==await shot(p),'and moving once it is switched off');await p.close();}
@@ -48,6 +45,6 @@ const serve=dir=>new Promise(r=>{const s=http.createServer((q,a)=>{let f=path.jo
     await p.evaluate(()=>{window.HID=false;document.dispatchEvent(new Event('visibilitychange'));});await wait(1500);ok(b!==await shot(p),'and on again when shown');
     const m0=await p.metrics();await wait(5000);const m1=await p.metrics();ok((m1.ScriptDuration-m0.ScriptDuration)/5<.1,'script time per second of cover',((m1.ScriptDuration-m0.ScriptDuration)/5*1000).toFixed(1)+' ms');await p.close();}
   {const p=await open(S.url+'/index.html',390,700,{pre:()=>{const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');let n=0;Object.defineProperty(HTMLImageElement.prototype,'src',{set(v){d.set.call(this,++n===1&&window.NOPIC?'data:image/png;base64,AAAA':window.NOSHEET&&v.length<12000?'data:image/png;base64,AAAA':v);},get(){return d.get.call(this);}});window.NOSHEET=true;}});
-    ok(!p.errs.length&&await p.evaluate(()=>COVERALIVE.play('walkin')===false&&document.getElementById('scene').width>0),'without the sheet: the old cover, no errors',p.errs[0]);await p.close();}
+    ok(!p.errs.length&&await p.evaluate(()=>!COVERALIVE.at()&&document.getElementById('scene').width>0),'without the sheet: the old cover, no errors',p.errs[0]);await p.close();}
   S.close();if(F)F.close();await browser.close();console.log(bad?bad+' FAILED':'all pass');process.exit(bad?1:0);
 })();
