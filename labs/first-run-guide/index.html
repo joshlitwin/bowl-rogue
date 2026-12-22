@@ -1393,6 +1393,7 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=functi
 // v8 (20 December): ?tutorial=1 (the friends cover's Tutorial, the menu's) plays this first run, under its own key; with &new=1 it starts over
 var FRTUT=false,FRNEW=false;try{FRTUT=new URLSearchParams(location.search).get('tutorial')==='1';FRNEW=new URLSearchParams(location.search).get('new')==='1';}catch(e){}
 var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',FR=(function(){var q=null,d=null,fresh=true;try{q=new URLSearchParams(location.search).get('fr');}catch(e){}
+  try{if(new URLSearchParams(location.search).get('tonight')==='1')return{on:false,top:99,seen:[],started:true};}catch(e){}   // tonight's league is nobody's first run: the same shops, targets and gear for every phone; the first run's own state is left as it is
   var auto=!/jsdom/i.test(navigator.userAgent||'')&&navigator.webdriver!==true;
   try{d=JSON.parse(localStorage.getItem(FR_KEY)||'null');fresh=!localStorage.getItem('advten-grown-progress');}catch(e){}   /* 20 December, 16:35 (Josh: only the new guide should exist): a phone that has never reached a shop or finished a run is new, whatever else it holds */
   if(q==='off'||(!auto&&q!=='on'))return{on:false,top:99,seen:[],started:true};
@@ -8050,7 +8051,7 @@ function progMoved(P){const ps=P.ps||{};let n=0;for(const old in MOVED){const a=
 (function progLoad(){if(TUT)return;try{const d=JSON.parse(LSX.getItem(PROG_KEY)||'null');if(d&&d.v===1){PROG=Object.assign(PROG0(),d);PROG.tot=Object.assign(PROG0().tot,d.tot);PROG.rec=Object.assign(PROG0().rec,d.rec);if(progMoved(PROG))progSave();
   if(!Array.isArray(d.styles)){styleSync(PROG);progSave();}}}catch(e){}})();   // 18 December: a store from before ball styles earns what its progress already has, on first load
 if(!Array.isArray(PROG.styles))styleSync(PROG);   // a fresh store: the three free styles (in memory; nothing is written until the store is)
-function progSave(){if(TUT)return;try{LSX.setItem(PROG_KEY,JSON.stringify(PROG));}catch(e){}}
+function progSave(){if(TUT||tnOn())return;try{LSX.setItem(PROG_KEY,JSON.stringify(PROG));}catch(e){}}
 // pieces, counted across runs for balancing (shown only in the log): shops each was offered in, times bought, games it was in your build, and how many of those were won
 function pkey(kind,t){return kind+':'+t;}
 function pstat(key,f){const s=PROG.ps||(PROG.ps={}),o=s[key]||(s[key]={o:0,b:0,g:0,w:0});o[f]=(o[f]||0)+1;}
@@ -9325,7 +9326,7 @@ window.TL_LEAGUE=window.TL_LEAGUE||'';
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='c14bf775c7';
+window.TL_BUILD='b648a1ae7e';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
