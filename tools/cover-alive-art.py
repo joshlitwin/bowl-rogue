@@ -173,8 +173,12 @@ art('bowl4','''
 ..bb....b...
 .bb.....bb..
 ''',101,212)
-BK=['.rrr.','.rrr.','.rrr.','..r..','.rrrr','rrrrr','rrrrr','rrrrr','rrrrr','.rrr.','.rrr.']
-art('back0','\n'.join(BK));BK[7]='rrrr.';BK[8]='.rrrr';art('back1','\n'.join(BK))
+B5=[q[:] for q in B0]   # the same, holding the ball in front of the chest
+for q in(5,6):
+    for x in(0,1):B5[q][x]='K'
+add('bowl5',B5,104,212)
+BK=['.ggg.','.ggg.','.ggg.','.rrr.','rrrrr','rrrrr','rrrrr','.rrr.','.rrr.','.r.r.','.r.r.','.r.r.']
+art('back0','\n'.join(BK));BK[9:]=['.rrr.','.r.rr','rr..r'];art('back1','\n'.join(BK))
 
 # the car, larger by steps: smoothed up four times (Scale2x twice), then sampled down to size
 def s2x(g):
@@ -190,8 +194,10 @@ def s2x(g):
     return o
 c4=s2x(s2x(car))
 K=[round(1+i*.04,2) for i in range(13)]
+# the light of the windows stays with the building: away from it the car's bright edges go dull. It comes back from the front end, sizes 3, 2, then the whole car
+LITE=dict(l='v',m='c',c='e',Y='T',v='T');DULL=dict(l='e',m='e',c='e',Y='e',v='t',T='t',p='e');LEAD={2:.5,3:.78}
 VX,VY=360,175   # where the parking lines and the car point: everything in the lot shrinks toward it
-for i,k in enumerate(K):
+for i,k in [('0m',1),('0h',1.02)]+list(enumerate(K)):
     if i==0:   # parked, it is the picture itself: the car and every pixel the empty lot changed
         add('car0',[[car[y-CY][x-CX] if 0<=x-CX<CW and car[y-CY][x-CX] else src[y][x] if pl[y][x]!=src[y][x] else None for x in range(CX-8,CX+64)] for y in range(CY,CY+CH_)],CX-8,CY);continue
     x0=VX+k*(CX-VX);y0=VY+k*(CY-VY);X0,Y0=int(x0//1),int(y0//1);w=int(CW*k)+2;h=int(CH_*k)+2;g=[]
@@ -199,12 +205,10 @@ for i,k in enumerate(K):
         r=[]
         for x in range(w):
             u=((X0+x+.5)-x0)/k*4;v=((Y0+y+.5)-y0)/k*4
-            r.append(c4[int(v)][int(u)] if 0<=u<4*CW and 0<=v<4*CH_ else None)
+            ch=c4[int(v)][int(u)] if 0<=u<4*CW and 0<=v<4*CH_ else None
+            r.append((LITE if i in('0h',1) or i in LEAD and u>=4*CW*LEAD[i] else DULL).get(ch,ch) if ch and i!='0m' else ch)
         g.append(r)
-    # the light of the windows stays with the building: away from it the car's bright edges go dull
-    M=dict(l='v',m='c',c='e',Y='T',v='T') if i==1 else dict(l='e',m='e',c='e',Y='e',v='t',T='t',p='e')
-    if i>=1:g=[[M.get(ch,ch) if ch else ch for ch in r] for r in g]
-    add('car%d'%i,g,X0,Y0)
+    add('car%s'%i,g,X0,Y0)
 
 # the doors: left leaf 134..140, right leaf 142..148, rows 215..234. The leaf swings in; the room shows behind it
 def door(side,opened):
@@ -216,7 +220,7 @@ def door(side,opened):
             q=x if side=='L' else 6-x
             if q<lw:ch='g' if q==lw-1 else 'T' if q==0 or y==y1-1 else 'Y'
             else:   # the room: lit wall, the counter, the floor
-                ch='v' if y<217 else 'T' if y<224 else 'g' if y==224 else 'L' if y<227 else 'O'
+                ch='l' if y<217 else 'v' if y<224 else 'g' if y==224 else 'L' if y<227 else 'T' if y<231 else 'o'
             r.append(ch)
         g.append(r)
     add('door%s%d'%(side,2 if opened else 1),g,x0,215)
@@ -224,7 +228,16 @@ for s in'LR':door(s,0);door(s,1)
 
 # ---- people on the lot. J jacket, S its shade, H hair, F face or hand, Q trousers, B shoes, Z bag: coloured when drawn ---------------
 def walker(pre,side,back,front):
-    for i,t in enumerate(side):art(pre+'s%d'%i,t)
+    for i,t in enumerate(side):
+        q=t.strip('\n').split('\n')
+        art(pre+'s%d'%i,'\n'.join(q[:12]+[q[11]]+q[12:] if i%2 else q))   # the head comes up a pixel as the legs pass
+    # standing still: both shoes down; and (from behind) a hand up on the door
+    for w,t in(('b',back),('f',front)):
+        q=t[0].strip('\n').split('\n');n=11 if pre=='m' else 15;h=q[:10]+[q[10].replace('F','.') if pre=='m' else q[10].replace('F','.')]+q[11:n]
+        h[9]='F'+h[9][1:5]+'F';legs=['.QQQQ.','.QQQQ.','.QQ.QQ','.QQ.QQ','.QQ.QQ','.QQ.QQ','.BB.BB'] if pre=='m' else ['.QQ.QQ','.QQ.QQ','.BB.BB']
+        art(pre+w+'2','\n'.join(h+legs))
+        if w=='b':
+            h=[l+'.' for l in h];h[9]=h[9][:5]+'..';h[8]=h[8][:5]+'..';h[7]=h[7][:5]+'JF';h[6]=h[6][:5]+'JJ';art(pre+'b3','\n'.join(h+[l+'.' for l in legs]))
     for i,t in enumerate(back):art(pre+'b%d'%i,t)
     for i,t in enumerate(front):art(pre+'f%d'%i,t)
 walker('m',['''

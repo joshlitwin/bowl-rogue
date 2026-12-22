@@ -18,7 +18,7 @@ const serve=dir=>new Promise(r=>{const s=http.createServer((q,a)=>{let f=path.jo
   const S=await serve(root),pages=[['your cover',S.url+'/index.html']];let F=null;
   if(FR){F=await serve(path.dirname(FR));pages.push(['friends cover',F.url+'/'+path.basename(FR)+'/index.html']);}
   // the canvas from the lake down (everything that moves but the sign, the sky and the title), as numbers
-  const lower=p=>p.evaluate(()=>{const c=document.getElementById('scene'),y0=c.height<344?0:Math.floor((c.height-344)/2),y=y0+194,d=c.getContext('2d').getImageData(0,y,c.width,c.height-y).data;return Array.from(new Uint32Array(d.buffer));});
+  const lower=p=>p.evaluate(()=>{const c=document.getElementById('scene'),y=COVERALIVE.at().y0+194,d=c.getContext('2d').getImageData(0,y,c.width,c.height-y).data;return Array.from(new Uint32Array(d.buffer));});
   for(const[name,url]of pages)for(const[w,h]of[[390,700],[360,600],[390,844],[430,932],[1280,800]]){
     console.log(`${name}, ${w}x${h}`);const p=await open(url,w,h);
     ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth),'one screen, no scroll');
@@ -28,7 +28,7 @@ const serve=dir=>new Promise(r=>{const s=http.createServer((q,a)=>{let f=path.jo
     ok(!p.errs.length,'no script errors',p.errs[0]);await p.close();}
   // four minutes: which pieces come, how often, colours, how quickly any pixel changes
   for(const[w,h]of[[390,700],[360,600]]){const p=await open(S.url+'/index.html',w,h);
-    const r=await p.evaluate(()=>{const c=document.getElementById('scene'),g=c.getContext('2d'),W=c.width,H=c.height,x0=Math.floor((W-192)/2),y0=H<344?0:Math.floor((H-344)/2),PALETTE=new Set();
+    const r=await p.evaluate(()=>{const c=document.getElementById('scene'),g=c.getContext('2d'),W=c.width,H=c.height,x0=Math.floor((W-192)/2),y0=COVERALIVE.at().y0,PALETTE=new Set();
       {const k=document.createElement('canvas');k.width=192;k.height=344;const q=k.getContext('2d');q.drawImage(COVERART,0,0);new Uint32Array(q.getImageData(0,0,192,344).data.buffer).forEach(v=>PALETTE.add(v));}
       const px=()=>new Uint32Array(g.getImageData(x0<0?0:x0,y0+84,Math.min(W,192),197).data.buffer).slice();COVERALIVE.step(0);let was=px(),foreign=0,worst=0,changed=0;const n=was.length,win=new Uint8Array(n),q=[];
       for(let t=0;t<240*12;t++){COVERALIVE.step(1000/12+.001);const is=px(),ch=[];for(let i=0;i<n;i++)if(is[i]!==was[i]){ch.push(i);if(!PALETTE.has(is[i]))foreign++;}
