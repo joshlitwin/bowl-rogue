@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc  the script may only touch the Sheet it belongs to */
 // The board for Tonight's league (Temperance Lanes), kept in the Google Sheet this script belongs to. One row a night for each device; the first score counts.
 // Set up: see README.md beside this file. To take a score off the board, delete its row in the Sheet.
 // GET  ?night=2026-12-21&id=<device>            the night's board
