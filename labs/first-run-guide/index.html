@@ -7699,7 +7699,7 @@ function fxRoll(s){if(!s||!s.ev||!s.ev.length)return;SND.power();const by=new Ma
     else if(e.k==='clank')fxAdd('clank',{p:e.p,dur:.3});
     else{const o=by.get(e.p);if(!o||RANK[e.k]>RANK[o.k])by.set(e.p,e);}}
   for(const e of by.values()){const p=e.p;
-    if(e.k==='bomb')fxAdd('bomb',{x:e.x,y:e.y,reach:e.reach,hit:e.hit,dur:.32});
+    if(e.k==='bomb')fxAdd('bomb',{x:e.x,y:e.y,reach:e.reach,hit:e.hit,dur:.62});
     else if(e.k==='fare')fxAdd('fare',{x:p.x,y:p.y,n:e.n,dur:.45});
     else if(e.k==='spark')fxAdd('spark',{x:p.x,y:p.y,dur:.3});
     else fxAdd('glass',{x:p.x,y:p.y,dur:.3});}}
@@ -7760,6 +7760,19 @@ let fxCoinCv=null;const fxCoin=()=>fxCoinCv||(fxCoinCv=sprite(COIN,{'#':'#b06c10
 const CROWNG=['y..y..y','yy.y.yy','yyyyyyy','yyyyyyy'];let fxCrownCv=null;const fxCrown=()=>fxCrownCv||(fxCrownCv=sprite(CROWNG,{y:'#ffd866'}));
 // the value label's colours while an effect is on the pin (drawPin asks): the label turns the power's colour, so the number and the power read as one thing
 function fxTint(p){for(const f of g.fx||[])if(f.tint&&f.p===p&&f.t>=0){if(f.k==='blink'&&!still&&(f.t<.08||f.t>.3))continue;return f.col;}return null;}
+// the Bomb's blast (Josh, 22 December: "Bomb blast change would be good"; viewers of the trailer had read the two thin rings as "onion rings, not an explosion").
+// A fireball that fills just the ground the Bomb reaches: puffs burst out from the middle, burn from white through gold and red down to smoke, and lift away. A thin
+// ring shows the reach for its first moment. With three or more Bombs going at once each has fewer puffs, so the lane stays readable. Drawing only: nothing here is random.
+const BLASTC=[[.1,'#fffbe0','#ffe07a','#ffb52e'],[.3,'#ffe07a','#ffb02e','#f0701c'],[.5,'#ffb02e','#f0641c','#b8341a'],[.7,'#e0562a','#8e2e1c','#54201a'],[9,'#7a6660','#54443f','#382c2a']];
+function fxDisc(X,Y,r,col){for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r+r*.6-y*y));if(w>=0)px(c,X-w,Y+y,w*2+1,1,col);}}
+function fxBlast(cm,f,X,Y){const t=still?.12:f.t,ax=cm.proj(f.x+f.reach,f.y),ay=cm.proj(f.x,f.y+f.reach),R=Math.max(6,Math.abs(ax.X-X)),V=Math.max(4,Math.abs(ay.Y-Y)),a0=c.globalAlpha,many=(g.fx||[]).filter(q=>q.k==='bomb').length>2,n=many?7:14;
+  if(t<.16)fxFloor(cm,f.x,f.y,f.reach*ease(Math.min(1,t/.12)),t<.08?'#ffe07a':f.col);
+  const P=[];for(let i=0;i<n;i++){const h=Math.abs(Math.sin((i+1)*12.9898+f.x)*43758.5453)%1,at=i?.015+.05*h:0,u=(t-at)/(.34+.24*h);if(u<0||u>=1)continue;
+    const an=i/(n-1)*6.28319+h*.5,d=i?(i%2?.72:.4)+.12*h:0,o=ease(Math.min(1,u*3.2)),sz=(i?(i%2?.17:.27)+.08*h:.4)*R*(u<.22?.45+.55*u/.22:1-.8*((u-.22)/.78)**1.2);
+    P.push([Math.round(X+Math.cos(an)*d*R*o),Math.round(Y-2+Math.sin(an)*d*V*o-(i%2?2:5)*o-10*u*u),Math.max(1,Math.round(sz)),u]);}
+  P.sort((a,b)=>a[1]-b[1]);
+  for(const [x,y,r,u] of P){const C=BLASTC.find(q=>u<q[0]);c.globalAlpha=a0*(u>.72?Math.max(0,(1-u)/.28):1);fxDisc(x,y,r,C[3]);if(r>1)fxDisc(x-(r>4?1:0),y-1,Math.round(r*.78),C[2]);if(r>2)fxDisc(x-Math.round(r*.2),y-Math.round(r*.3),Math.round(r*.45),C[1]);}
+  c.globalAlpha=a0;if(!still&&t>.06&&t<.45&&!many)for(let i=0;i<6;i++){const h=Math.abs(Math.sin((i+3)*78.233)*43758.5453)%1,an=i*1.047+h,x=Math.round(X+Math.cos(an)*(R*.75+R*1.6*t)),y=Math.round(Y-4+Math.sin(an)*V*.6-(46+30*h)*t+150*t*t);px(c,x,y,t<.25?2:1,t<.25?2:1,t<.2?'#ffe07a':'#f0641c');}}
 function fxUnder(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),A=fxAt(cm,f),{X,Y,lane}=A;c.globalAlpha=fxA(f);
     if(f.k==='runner'){const p=f.p,q0=cm.proj(p.x,f.y0),Y0=Math.round(q0.Y),K=pinKey(o,p.kind,p.item);   // speed lines from the spot it left to its foot, either side of it, and a fading copy of it on that spot
       if(o.pins[K]&&Y-Y0>3){c.globalAlpha=.4*fxA(f)*(1-u);drawPinUp(o,cm,K,Math.round(q0.X),Y0);c.globalAlpha=fxA(f);}
@@ -7773,8 +7786,8 @@ function fxOver(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),
     if(k==='shield'){const top=Y-A.hy,i=Math.min(2,f.left),R=5+2*i;   // the arc that broke: the outermost one that was drawn
       if(u<.4){for(let dx=-R;dx<=R;dx++)px(c,X+dx,top-2-shArc(i,dx),1,4,FXE);for(let dx=-R;dx<=R;dx++)px(c,X+dx,top-1-shArc(i,dx),1,2,'#ffffff');}
       else{const v=(u-.4)/.6;for(const dx of [-R,-2,2,R]){pxe(Math.round(X+dx+Math.sign(dx)*(3+Math.abs(dx))*v*1.3),Math.round(top-shArc(i,dx)-9*v+7*v*v),2,1,f.col);}}}
-    else if(k==='bomb'){const g0=still?1:Math.min(1,f.t/.2);fxFloor(cm,f.x,f.y,f.reach*ease(g0)+3,FXE);fxFloor(cm,f.x,f.y,f.reach*ease(g0),f.col);
-      if(!still&&f.t<.06){pxe(X-1,cy-1,3,3,'#ffffff');for(const q of f.hit||[]){if(q.gone)continue;const a=cm.proj(q.x,q.y),K=pinKey(o,q.kind,q.item),img=o.pins[K+(q.down?(Math.cos(q.ang)<0?'l':'r'):'')];if(img)c.drawImage(fxWhite(img),Math.round(a.X)-(q.down?9:4),Math.round(a.Y)-(q.down?(lane?7:4):(lane?17:12)));}}}
+    else if(k==='bomb'){fxBlast(cm,f,X,Y);
+      if(!still&&f.t<.06){for(const q of f.hit||[]){if(q.gone)continue;const a=cm.proj(q.x,q.y),K=pinKey(o,q.kind,q.item),img=o.pins[K+(q.down?(Math.cos(q.ang)<0?'l':'r'):'')];if(img)c.drawImage(fxWhite(img),Math.round(a.X)-(q.down?9:4),Math.round(a.Y)-(q.down?(lane?7:4):(lane?17:12)));}}}
     else if(k==='spark'){const r=3+7*u;for(let i=0;i<6;i++){const a=i*1.0472+.5236;pxe(Math.round(X+Math.cos(a)*r)-(u<.5?1:0),Math.round(cy+Math.sin(a)*r*.8)-(u<.5?1:0),u<.5?2:1,u<.5?2:1,u<.25?'#ffffff':f.col);}}
     else if(k==='fare'){const y=Math.round(Y-A.hy-4-10*ease(u)),w=still?7:[7,5,3,1,3,5,7][Math.floor(f.t*24)%7],x=X+6;c.imageSmoothingEnabled=false;px(c,x+Math.floor((7-w)/2)-1,y,w+2,7,FXE);c.drawImage(fxCoin(),x+Math.floor((7-w)/2),y,w,7);tipTxt(String(f.n),x+11,y+1,f.col,FXE);}
     else if(k==='glass'){for(let i=0;i<5;i++){const a=-2.6+i*.52,d=4+10*u;pxe(Math.round(X+Math.cos(a)*d),Math.round(cy+Math.sin(a)*d*.8+8*u*u),i%2?1:2,i%2?2:1,i%2?'#ffffff':f.col);}}
@@ -9347,7 +9360,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='73198f32c7';
+window.TL_BUILD='8b8c7a33a7';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

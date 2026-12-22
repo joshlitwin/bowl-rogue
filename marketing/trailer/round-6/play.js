@@ -7,7 +7,7 @@
 process.env.SNAP=process.env.SNAP||'/tmp/snap4';
 const fs=require('fs'),path=require('path'),L=require('../v1/lib.js');
 const seed=+process.argv[2]||1,MAXG=+process.argv[3]||18,OUT=process.env.OUT||'/tmp/r6',FILM=(process.env.FILM||'').split(',').filter(Boolean);
-const VP={width:360,height:640,deviceScaleFactor:2,isMobile:true,hasTouch:true};
+const VP={width:360,height:640,deviceScaleFactor:+process.env.DSF||2,isMobile:true,hasTouch:true};
 const LIKE=(process.env.LIKE||'bomb,quick,crown,king,tall,glass,echo,mirror,lantern,sleeper,huddle,target,duckpin,twin,pennant,veteran').split(',');
 (async()=>{const b=await L.browser();const p0=L.openPage;
   const p=await b.newPage();await p.close();
