@@ -8,13 +8,13 @@ W,H=1080,1920;GH=1656;GW=GH*1080//1920;X=(W-GW)//2;Y=H-GH
 BG=(13,8,18);CREAM=(255,239,205);GOLD=(255,206,84)
 # folder, first frame, last frame, caption (lines; *word* is gold)
 DOUBLE=["The pins you miss *advance*","and are worth *double*."]
-SIX=["Beat all *six bosses*","to win the run."]
+UP=["The score to beat","keeps *going up*."]
+SIX=["Beat all *six bosses*","to win."]
 CUT=[('g1f3',8,125,["It’s bowling,","with a *score to beat*."]),
      ('g1f3',125,156,DOUBLE),('g1f4',22,150,DOUBLE),
      ('shop3',0,64,["Between games, you","buy *special pins*."]),
-     ('g5f3',22,122,["The *Bomb* takes the pins","beside it down too."]),
-     ('g18f5',44,172,["In the last game, the","score to beat is *990*."]),
-     ('g18f8',4,128,["It’s the last frame","against the *last boss*."]),
+     ('g5f3',22,122,["Every pin does","*something different*."]),
+     ('g18f5',44,172,UP),('g18f8',4,128,UP),
      ('g18f8',128,222,SIX),('champ',30,72,SIX),
      ('cover',0,66,["It’s *free*, and it plays","in your browser."])]
 f=ImageFont.truetype(FONT,70)
