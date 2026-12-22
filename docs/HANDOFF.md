@@ -7,7 +7,8 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 - **Checked** in headless Chrome at both sizes against a local copy of the board: the whole run, reload mid-run, posting, ranking, the board being down, the same shops on a second play, the ordinary save and progress untouched. Not on a real phone, and not against Google.
 - **The cover moves** (assets/cover/alive.js, inlined in both covers by `node tools/cover-sync.js`; checks in `tools/cover-alive-test.js`). Friends get it with v13.
 - **League board is live** (21 December, 21:29, Josh deployed it): the Sheet Temperance Lanes league in his personal Google account, script limited to that Sheet (`@OnlyCurrentDoc`). Its address is in `window.TL_LEAGUE`. Checked from his Chrome against Google: read, post, first score kept, wrong night and odd score refused, no device ids sent out; each call takes about 2.5 to 3 seconds. Not yet played end to end on a phone.
-- **Waiting on Josh:** the Google Form link, the three v13 lines and the league line in `changelog.json`, openchannel.studio's settings. Foul line, Last stand, Burner and Forfeit are reined in (docs/playtests/2026-12-21-tournament/).
+- **Notes form is built, not published** (21 December, 22:45): Temperance Lanes notes in Josh's personal Google account, eight tap questions, three written, an optional contact line and the version. `FEEDBACK_URL` in `tools/release/build.js` has its link; the version fills in (entry.110107969). It only accepts answers once he says to publish it.
+- **Waiting on Josh:** publishing the notes form, the three v13 lines and the league line in `changelog.json`, openchannel.studio's settings. Foul line, Last stand, Burner and Forfeit are reined in (docs/playtests/2026-12-21-tournament/).
 - **Tournament:** `tools/tournament/` (audit.js, evolve.js). Results in `docs/playtests/2026-12-21-tournament/`.
 
 ## 21 December, evening: notes, counts, New version ready, marketing round 5

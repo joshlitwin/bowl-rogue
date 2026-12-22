@@ -24,7 +24,7 @@ const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
 const root=path.join(__dirname,'..','..');
 
 // ---- settings Josh may change ----
-const FEEDBACK_URL='';   // the notes form; empty hides every Send notes link. The word VERSION in it becomes the version (a Google Form's prefilled answer); without it the version is added as ?v=<version>
+const FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSf-GfDsVGoB20h_7wxB-xa5Wf0JPgGbBYkQaxyR3XR7PdsMZA/viewform?usp=pp_url&entry.110107969=VERSION';   // the notes form; empty hides every Send notes link. The word VERSION in it becomes the version (a Google Form's prefilled answer); without it the version is added as ?v=<version>
 const COUNTER='openchannel';   // the GoatCounter code (the CODE in CODE.goatcounter.com); empty: the release counts nothing and asks no other site for anything
 const RELEASE_URL='https://joshlitwin.github.io/bowl-rogue/play/';   // the cover: the link in the share text and og:url
 const PREFIX='tl-play-';   // every key the release keeps is stored as tl-play-<the game's own key>
