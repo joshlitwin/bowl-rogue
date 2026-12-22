@@ -107,7 +107,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     if(w>=900)await p.setViewport({width:w,height:h,deviceScaleFactor:1,isMobile:false,hasTouch:false});
     await p.goto(base()+'play/',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);
     const c=await cover(p),f=path.join(COVERSHOTS,`cover-${w}x${h}.png`);await p.screenshot({path:f});
-    const want=['Play -> game/','Tutorial -> game/?tutorial=1&new=1','New run -> game/?new=1','League -> game/?tonight=1'];
+    const want=['Play -> game/','LeagueNew today -> game/?tonight=1','Tutorial -> game/?tutorial=1&new=1','New run -> game/?new=1'];
     say(!c.scroll&&c.onScreen&&JSON.stringify(c.links)===JSON.stringify(want)&&!/labs?/i.test(c.text)?'PASS':'FAIL',`cover ${w}x${h}: ${c.scroll?'SCROLLS':'no scroll'}, everything ${c.onScreen?'on screen':'NOT on screen'}, ${c.gap}px between the pitch and the buttons; links [${c.links.join(' | ')}]; text "${c.text}". ${f}`);
     const ext=log.requests.filter(u=>!u.startsWith(`http://127.0.0.1:${PORT}/`)&&!u.startsWith('data:')&&!u.startsWith('blob:'));
     say(ext.length||log.errors.length||log.console.length?'FAIL':'PASS',`cover ${w}x${h}: requests outside the site ${ext.length?ext.join(', '):'none'} (fonts: ${log.requests.filter(u=>u.endsWith('.woff2')).map(u=>u.split('/').pop()).join(', ')}); errors ${[...log.errors,...log.console].join(' | ')||'none'}`);
@@ -124,7 +124,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     const back=p.url();const c=await cover(p),btn=await p.evaluate(()=>document.getElementById('play').textContent.trim());
     const f=path.join(COVERSHOTS,'cover-390x700-continue.png');await p.screenshot({path:f});
     say(back.endsWith('/play-test/')?'PASS':'FAIL','the game menu\'s To the cover goes to the release\'s cover: '+back);
-    say(/^Continue( · \d+ boss(es)? beaten)?$/.test(btn)&&!c.scroll?'PASS':'FAIL',`cover with a run saved (save keys: ${key}): Play says "${btn}", ${c.scroll?'SCROLLS':'no scroll'}. ${f}`);
+    say(/^Continue( ?\d+ boss(es)? beaten)?$/.test(btn)&&!c.scroll?'PASS':'FAIL',`cover with a run saved (save keys: ${key}): Play says "${btn}", ${c.scroll?'SCROLLS':'no scroll'}. ${f}`);
     await tap(p,'#fresh');await wait(500);const ask=await p.evaluate(()=>[document.getElementById('fresh').textContent,location.pathname]);
     say(ask[0]==='Drop this run?'&&ask[1].endsWith('/play-test/')?'PASS':'FAIL',`New run with a run saved first asks: "${ask[0]}" (still on ${ask[1]})`);
     await p.goto(base()+'play-test/game/?tutorial=1&new=1&diff=5&debug=1',{waitUntil:'load'});await wait(1500);
@@ -181,7 +181,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
       // the menu: Send notes and the version mark
       await p.evaluate(()=>{document.getElementById('over').hidden=true;document.getElementById('menuSheet').hidden=false;});await wait(400);
       const mf=await shot(p,'menu-390x700');const mt=await p.evaluate(()=>[...document.querySelectorAll('#menuSheet button,#menuSheet a,#menuSheet .tlver')].filter(e=>e.offsetParent).map(e=>e.textContent.trim()));
-      const MENU_OK=['Sound','Music','On','Off','New run','To the cover','Unlocks','Reset progress','Done','Send notes','Share game log',VERSION]   /* Unlocks and Reset progress since v10 (Josh, 20 December) */,odd=mt.filter(t=>!MENU_OK.some(k=>t===k||t.replace(/(On|Off)$/,'')===k));
+      const MENU_OK=['Sound','Music','On','Off','New run','Main menu','Unlocks','Reset progress','Done','Send notes','Share game log',VERSION]   /* Unlocks and Reset progress since v10 (Josh, 20 December) */,odd=mt.filter(t=>!MENU_OK.some(k=>t===k||t.replace(/(On|Off)$/,'')===k));
       say(mt.includes(VERSION)&&mt.includes('Send notes')&&!odd.length?'PASS':'FAIL',`menu shows [${mt.join(' | ')}]${odd.length?'; not expected in the release: '+odd.join(', '):''} (Run over hidden by the check to open it). ${mf}`);
       await p.evaluate(()=>{document.getElementById('menuSheet').hidden=true;document.getElementById('over').hidden=false;});}
     // the rack sheet: no Log or Pair look

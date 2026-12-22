@@ -50,7 +50,16 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 .play small{font:500 13px/1 var(--num);letter-spacing:.03em}
 .league{flex:3 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-decoration:none;font:400 min(19px,5.2vw)/1 var(--display);letter-spacing:.04em;color:#ffd866;background:#2a160e;border:var(--px) solid var(--ink);
   box-shadow:inset 0 0 0 var(--px) #c98a2e,0 0 0 var(--px) #2a160e;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.league:hover,.league:focus-visible{background:#3a2012}
+/* League's three looks (Josh, 22 December: "league should have a marker or look when it's unplayed on a day and then a different treatment when it's been played already that day"):
+   not played today, lit, with a red marker; partway through, lit, with its game; played, dark, with the score that counted */
+.league{position:relative;flex-direction:column;gap:4px}
+.league small{font:500 13px/1 var(--num);letter-spacing:.03em;color:#f3e2c0;white-space:nowrap}
+.league[data-s=new],.league[data-s=part]{color:#ffe28a;background:#5a3410;box-shadow:inset 0 0 0 var(--px) #ffc83d,0 0 0 var(--px) #2a160e}
+.league[data-s=new]::after{content:"";position:absolute;top:calc(var(--px)*-3);right:calc(var(--px)*-3);width:calc(var(--px)*6);height:calc(var(--px)*6);background:#ff5a3c;box-shadow:0 0 0 var(--px) #1d100a}
+.league[data-s=done]{color:#b89a72;background:#1d100a;box-shadow:inset 0 0 0 var(--px) #5a3a24,0 0 0 var(--px) #2a160e}
+.league[data-s=done] small{color:#d9bd92}
+.tick{width:9px;height:8px;margin:0 5px 0 0;vertical-align:-1px;shape-rendering:crispEdges}
+.league:hover,.league:focus-visible{background:#6b4016}
 .league:focus-visible{outline:var(--px) solid #ffd866;outline-offset:var(--px)}
 .league:active{transform:translateY(var(--px))}
 .play:focus-visible,.play:hover{background:#e84a32}
@@ -84,6 +93,13 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 try{const P=JSON.parse(localStorage.getItem('advten-grown-progress')||'null'),r=P&&P.rec;if(r&&r.game){const e=document.getElementById('rec');
   e.innerHTML=[['Game',r.game],['Ball',r.ball],['Run',r.run]].map(([l,v])=>`<span><small>${l}</small><b>${v}</b></span>`).join('');
   e.setAttribute('aria-label',`Records: furthest game ${r.game}, best ball ${r.ball}, best run ${r.run}`);e.setAttribute('role','img');e.hidden=false;}}catch(e){}
+// League's button: played today or not. The night runs from 5 in the morning, Toronto time, as in the game (tnNight, tnStore); its first run is the one that counts
+const leagueLook=get=>{const b=document.getElementById('tonight');let s='new',t='New today';try{const p={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()-5*3600e3)))p[x.type]=x.value;
+  const k=p.year+'-'+p.month+'-'+p.day,D=JSON.parse(get('advten-grown-tonight')||'null'),R=D&&D.nights&&D.nights[k],v=JSON.parse(get('advten-grown-tonight-save')||'null'),r=v&&v.run;
+  if(R){s='done';t='<svg class="tick" viewBox="0 0 9 8" aria-hidden="true"><path d="M8 0h1v2H8v1H7v1H6v1H5v1H4v1H3v1H2V7H1V6H0V4h1v1h1v1h1V5h1V4h1V3h1V2h1V1h1z" fill="currentColor"/></svg>'+Number(R.p||0).toLocaleString('en-CA');}
+  else if(r&&r.night===k&&!r.done&&r.tot&&r.tot.balls){s='part';t='Game '+(Math.min(2,r.game+(['win','shop','claw'].includes(v.screen)?1:0))+1)+' of 3';}}catch(e){}
+  b.dataset.s=s;b.innerHTML='League<small>'+t+'</small>';b.setAttribute('aria-label','League, '+(s==='new'?'not played today':s==='part'?t:'played today, '+b.querySelector('small').textContent+' points'));};
+{const see=()=>leagueLook(k=>localStorage.getItem(k));see();document.addEventListener('visibilitychange',()=>{if(!document.hidden)see();});addEventListener('pageshow',e=>{if(e.persisted)see();});}
 // a run in progress (saved by the game at each ball and in the shop): the button says where it stands
 // 17 December (Josh: "Cover always says continue game 7 of 12 even when I'm playing a game of 18 and I'm in game 11"): Play opens the game with no ?len, which saves under
 // advten-grown-len6-save whatever length the run is; advten-grown-save is an old four-boss run from before six bosses became the default (14 December)
