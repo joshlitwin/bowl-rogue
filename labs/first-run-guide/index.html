@@ -2039,9 +2039,10 @@ const growthOf=(p,pins)=>{const t=ptOf(p),up=pins.filter(q=>!q.down&&!q.broke);l
 // Rush (gear): a pin that advanced this ball grows a second time. "Grows once more" (Target, Burner, Sleeper, Open frame): one extra growth however many ask (a pin grows at most twice a frame),
 // except Burner's, which is two extra growths since 19 December (xg2: three growths that frame)
 // A pin that came back worth more than 1 only doubles on its first frame back (the Head start guard)
+// Forfeit's step is for a pin's one growth a frame; an extra growth (Rush, Burner, Target, Sleeper, Open frame) goes at the pin's own speed (`again`, 21 December: with Burner it ran away)
 let G2=null;   // pins that grew twice this frame (12 December, Theo: Fuse counts as a growth, so it skips them)
-const gv=(p,k,gear,ctx,lx,stand)=>{let v=grow(p,k,gear,lx,ctx);const v1=v,rushed=!!(ctx&&ctx.rush&&(k>p.k||stand));if(rushed)v=grow(Object.assign({},p,{v}),k,gear,lx,ctx);
-  else if(ctx&&ctx.xg&&ctx.xg.has(p)){if(v>p.v)p._g1=v;v=grow(Object.assign({},p,{v}),k,gear,lx,ctx);if(ctx.xg2&&ctx.xg2.has(p))v=grow(Object.assign({},p,{v}),k,gear,lx,ctx);}
+const gv=(p,k,gear,ctx,lx,stand)=>{const again=ctx&&ctx.forf?Object.assign({},ctx,{forf:0}):ctx;let v=grow(p,k,gear,lx,ctx);const v1=v,rushed=!!(ctx&&ctx.rush&&(k>p.k||stand));if(rushed)v=grow(Object.assign({},p,{v}),k,gear,lx,again);
+  else if(ctx&&ctx.xg&&ctx.xg.has(p)){if(v>p.v)p._g1=v;v=grow(Object.assign({},p,{v}),k,gear,lx,again);if(ctx.xg2&&ctx.xg2.has(p))v=grow(Object.assign({},p,{v}),k,gear,lx,again);}
   if(G2&&v>v1&&v1>p.v)G2.add(p.item);
   return v;};   // Josh, 11 December: the ×2 limit on a returned pin's first growth is off (?rb=on); the cap of 8 on return worth stays
 const LINEY=()=>ADV.BACKY+LK()*ADV.STEP+30;
@@ -2109,7 +2110,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   // grows once more: Target (the ball knocks it down first), Burner (the first time it falls in a game), Sleeper (left standing when pins fall), Open frame (each frame that isn't a strike)
   const xg=new Set();
   for(const t of fell)if(isT(t.item,'target')&&t.by==='ball'&&t.ord===1)for(const q of left)if(spotNear(t,q,REACHU(lvOf(t.item,'target'))))xg.add(q);
-  const xg2=new Set();for(const b of fell)if(isT(b.item,'burner')&&!b.gfall&&!(ctx.burnt0&&ctx.burnt0.has(b.item))){const l=lvOf(b.item,'burner')+TUNE.burnReach;for(const q of left)if(l>=3||spotNear(b,q,REACHU(l+1))){xg.add(q);if(TUNE.burnX>1)xg2.add(q);}}
+  const xg2=new Set();for(const b of fell)if(isT(b.item,'burner')&&!b.gfall&&!(ctx.burnt0&&ctx.burnt0.has(b.item))){const l=lvOf(b.item,'burner')+TUNE.burnReach;for(const q of left){const by=spotNear(b,q,REACHU(l+1));if(by||l>=3){xg.add(q);if(by&&TUNE.burnX>1)xg2.add(q);}}}   // 21 December (Josh: "Yes to the changes"): at level 3 the second extra growth stays in the wide ring; the rest of the rack gets one
   if(hit)for(const q of left)if(isT(q.item,'sleeper'))xg.add(q);
   if(!strike0)for(const o of left.concat(fell))if(isT(o.item,'openf'))for(const q of left)if(spotNear(o,q,REACHU(lvOf(o.item,'openf'))))xg.add(q);
   for(const a of left)if(isT(a.item,'arrow')){const r=lvOf(a.item,'arrow')-1;for(const q of left)if(q!==a&&Math.abs(q.c-a.c)<=r)xg.add(q);}   // Arrow: pins in its column (and the next one or two) grow once more
@@ -2192,7 +2193,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
 // what one ball is worth (Grown pins: no Mult): the worth of the pins it knocks down, plus what pins add. One of each pin counts on a ball (bestOf)
 // Misses (Josh's pick, 12 December: "Again this is a try it"): a ball that knocks nothing down advances the board two rows (it still grows once). ?miss=grow keeps
 // 11 December's one row (saved in advten-miss; ?miss=two goes back).
-const FOULCAP=[0,150,225,300];
+const FOULCAP=[0,75,110,150];
 const DBLN={'Spare change':'spare','Echo':'echo','Charity':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield','Foul line':'foul','Share':'messenger','Wreath':'wreath'};   // Doubles: the notes it can repeat, by the pin they name
 function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);
   const strike=fell.length>0&&(left.length===0||!!(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0)||!!TUNE.shieldStrike&&left.every(p=>p.saved));let cash=0,gutPaid=false;
@@ -3046,7 +3047,7 @@ const PINS={
   veteran:{fam:1,tier:'u',name:'Veteran pin',cost:5,text:(l=1)=>`Each time it falls, it comes back worth 1 more for the rest of the run, up to ${5+l}.`},
   pennant:{fam:1,tier:'r',name:'Pennant pin',cost:8,text:(l=1)=>`While it stands, pins ${l>1?REACH(l):'next to it'} grow one step faster for each boss you’ve beaten this run, up to 3 steps (×2 becomes ×5).`},
   fuse:{fam:1,tier:'u',name:'Fuse pin',cost:6,text:(l=1)=>`It crosses the red line without costing you. If you knocked pins down that frame, every standing pin ${['','doubles','triples','quadruples'][l]} too, up to its limit.`},
-  burner:{fam:1,tier:'u',name:'Burner pin',cost:4,text:(l=1)=>`The first time you knock it down each game, ${l>2?'every standing pin grows':'the standing pins '+REACH(l+1)+' grow'} two extra times. Then it’s gone till the next game.`},   // Josh, 19 December ("keep burner but better benefit"): two extra growths, was one (bot, mid rack: +31 over plain, was −31)
+  burner:{fam:1,tier:'u',name:'Burner pin',cost:4,text:(l=1)=>`The first time you knock it down each game, the standing pins ${REACH(l+1)} grow two extra times${l>2?', and every other standing pin grows one extra time':''}. Then it’s gone till the next game.`},   // Josh, 19 December ("keep burner but better benefit"): two extra growths, was one (bot, mid rack: +31 over plain, was −31)
   gutter:{fam:1,tier:'u',name:'Gutter pin',cost:5,text:(l=1)=>`A gutter ball costs one frame, not two. On your first two each game, it falls anyway, and the standing pins ${(l>1?REACH(l):'next to it')} score their value.`},
   target:{fam:1,tier:'c',name:'Target pin',cost:4,text:(l=1)=>`If the ball hits it first, the pins left standing ${(l>1?REACH(l):'next to it')} grow an extra time.`},
   landslide:{fam:1,tier:'u',name:'Landslide pin',cost:5,text:(l=1)=>`When it falls with 5 or more other pins, they all come back worth ${1+l}.`},
@@ -3064,7 +3065,7 @@ const PINS={
   // the twelve rares (ported from the game, reworked for growth) and their starters
   breakaway:{fam:1,tier:'r',name:'Parachute pin',cost:8,text:(l=1)=>`While it stands, pins that cross the red line cost nothing and come back worth half what they crossed at, up to ${4+4*l}.`},
   prize:{fam:1,tier:'r',name:'Prize fund pin',cost:8,text:(l=1)=>`While it stands, every pin’s limit goes up 8 for each $5 you’re holding, up to ${32*l} more.`},   // 17 December (Josh): late money keeps paying (was 32, 48, 64)
-  forfeit:{fam:1,tier:'r',name:'Forfeit pin',cost:7,text:(l=1)=>l<2?'When it falls, it’s out for the game, and every pin grows one step faster for the rest of it (×2 becomes ×3).':`When it falls, it’s out for the game. For the rest of it, every pin grows one step faster for each pin out of the game, up to ${l} steps.`},
+  forfeit:{fam:1,tier:'r',name:'Forfeit pin',cost:7,text:(l=1)=>l<2?'When it falls, it’s out for the game, and every pin grows one step faster for the rest of it (×2 becomes ×3). Extra growths in a frame stay at the usual speed.':`When it falls, it’s out for the game. For the rest of it, every pin grows one step faster for each pin out of the game, up to ${l} steps. Extra growths in a frame stay at the usual speed.`},
   doubles:{fam:1,tier:'r',name:'Doubles pin',cost:9,text:(l=1)=>`Knock it down and it repeats the best ${l>1?l+' bonuses other pins':'bonus another pin'} gave you that ball, up to ${TUNE.dblCap[Math.min(3,l)]}${l>1?' each':''}.`},   // Josh, 19 December: rare pins' bonuses too, each repeat up to 48 (72, 96)
   channel:{fam:1,tier:'u',name:'Lucky pin',cost:5,text:(l=1)=>(`While it’s up, your first ${l>1?'two total misses':'total miss'} each game ${l>1?'are':'is'} forgiven. Pins grow but don’t move up.${l>2?' On those, pins in the front row go back a row.':''}`)},
   dwood:{fam:1,tier:'r',name:'Piggy bank pin',cost:8,text:(l=1)=>`While it stands, pins that cross the red line cost nothing and add ${['','their value','twice their value','three times their value'][l]} to this one, up to 128.`},   // Josh, 19 December: rare $8 again (uncommon $6 for the morning) and its crossings are free, as under Parachute
@@ -9344,7 +9345,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='4fcf5491ef';
+window.TL_BUILD='fbe4642fc9';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
