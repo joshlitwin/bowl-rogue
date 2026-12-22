@@ -31,6 +31,32 @@ Taking one piece out of the $68 build (3,842 in this set): Last stand 875, Lucky
 
 **Still far over its target after the fix:** a $70 build with no Last stand, Burner 3 with Forfeit, Tall, Foul line with Fuse, Encore and Headliner, averages 1,529 against 340 at game 10 (8 games). Taking one piece out: Burner 570, Forfeit 676, Foul line 1,000, Tall 1,018, Headliner 1,131. So Burner with Forfeit carries it. Not changed; Josh's call.
 
+## Second round, after the Foul line fix (21 December, 21:15: "Yes let's rein it in. Let me know the top five offenders so we can decide")
+Three more groups bred at $70 for game 10 (target 340): one free, one without Burner and Forfeit, one without those and Foul line (`BAN=foul,burner node tools/tournament/evolve.js ...`). About 1,900 games, `evolve-after-foul-fix.jsonl`. Best builds, each taken apart over 6 games (8 for the Burner build):
+
+| Build | Whole | Without the piece that carries it |
+|---|---|---|
+| Forfeit, Foul line 2, Piggy bank with Edge, Charity, Runner, Rush, Last stand, Light pins | 1,774 | Foul line 673, Forfeit 1,020, Rush 1,109, Last stand 1,277 |
+| Burner 3 with Forfeit, Foul line with Fuse, Encore, Tall, Turkey, Spare change, Headliner | 1,529 | Burner 570, Forfeit 676, Foul line 1,000, Tall 1,018 |
+| Lantern with Slow, Doubles with Collection plate, Fading, Foul line 2, Gutter guard, Overtime, Last stand | 1,119 | Foul line 376, Last stand 590, Lantern 831, Doubles 882 |
+| Glass, Head start, Holdover, Duckpin, Rake, Doubles with Encore, Headliner, Overtime, Night shift | 1,036 | Encore 574, Night shift 795, Overtime 826 |
+
+**Five offenders:** Foul line, Burner with Forfeit, Last stand (beside Foul line), Rush (beside Forfeit or Foul line; alone it hurts), Encore.
+
+Fixes tried in memory, 8 games each (nothing in the game until Josh picks):
+
+| | Burner build | Rush build | Plate build | Encore build | Ordinary rack with Forfeit | with Foul line |
+|---|---|---|---|---|---|---|
+| Today | 1,577 | 1,740 | 1,126 | 964 | 442 | 517 |
+| Burner 3 reaches a wide ring, not every pin | 1,356 | 1,740 | 1,126 | 964 | 442 | 517 |
+| Forfeit's step skips the extra growths Burner and Rush give | 1,359 | 1,726 | 1,126 | 964 | 416 | 517 |
+| Both of those | 1,206 | 1,726 | 1,126 | 964 | 416 | 517 |
+| Foul line stops at 75, 110, 150 | 1,230 | 1,225 | 1,099 | 964 | 442 | 471 |
+| Foul line stops at 75, 110, 150, and Forfeit skips extra growths | 1,155 | 1,193 | 1,099 | 964 | 416 | 471 |
+| Forfeit lasts three frames | 1,259 | 1,328 | 1,126 | 964 | 349 | 517 |
+
+The same ordinary rack with none of them scores 334. Three frames makes Forfeit worth nothing to an ordinary player. With no offender in the pool the bots still reach about 1,000 at this price, so that is their ceiling, not a broken build.
+
 ## Gear on an ordinary rack (four pins, 286 points a game)
 Headliner +96%, Hothouse +24%, Gutter guard +16%, Night shift +13%, Light pins +11%, Overtime +9%, Seed bag and Last stand +6%; Rebound and Heavy pins 0; Catcher's mitt −9%; Rush −22%. The errors are 3 to 11 points. Headliner adds about its cap (32) on nearly every ball, so it is huge on a small build and minor on a big one. Josh, the same day: "Keep headliner as it is."
 
