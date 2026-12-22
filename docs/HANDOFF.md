@@ -5,6 +5,8 @@ Written 29 November 2026, last updated 9 December (the four alley looks in the g
 ## 21 December, night: tonight's league, and the build tournament
 - **League:** `?tonight=1` in the game (cover link League: always on Josh's cover, on the friends cover once someone has played; `node tools/league/same.js` checks that every phone is dealt the same). Code: `tnOn`, `tnDraw` and the other `tn` functions in the game, its sheet between the TONIGHT markers, the board in `tools/league/` (set-up steps in its README). `window.TL_LEAGUE` is empty until Josh makes the Sheet; without it the league plays and shares, with no board.
 - **Checked** in headless Chrome at both sizes against a local copy of the board: the whole run, reload mid-run, posting, ranking, the board being down, the same shops on a second play, the ordinary save and progress untouched. Not on a real phone, and not against Google.
+- **The cover moves** (assets/cover/alive.js, inlined in both covers by `node tools/cover-sync.js`; checks in `tools/cover-alive-test.js`). Friends get it with v13.
+- **Waiting on Josh:** the league's Google Sheet, the Google Form link, the three v13 lines and the league line in `changelog.json`, marks on marketing round 5, openchannel.studio's settings, and which fix he wants for Foul line with Last stand (docs/playtests/2026-12-21-tournament/).
 - **Tournament:** `tools/tournament/` (audit.js, evolve.js). Results in `docs/playtests/2026-12-21-tournament/`.
 
 ## 21 December, evening: notes, counts, New version ready, marketing round 5
