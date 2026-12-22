@@ -3937,7 +3937,7 @@ function resolve(){const hold0=total()+((g.live||0)),live0=g.live||0;g.live=0;g.
   {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,foulX:!!(st&&st.foulX),swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=(o.pts>0)?tallyHtml(o):cardHtml(o);g.tally=(o.pts>0)?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
   g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(TIPW.gutter2)+'</span></p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
-  fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));
+  fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));fxMoments(fellB,leftB,st,r,burnt0);
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane,top:topLine(run)});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
   g.last=g.trail;g.sim=null;
@@ -7748,6 +7748,15 @@ function fxAdvance(left,st,ctx){const gear=ctx.gear||{},now=p=>st.kept.find(q=>q
   for(const q of st.pins)if(q.mirrored)fxAdd('head',{p:q,t:-.5,dur:.4,tint:1,col:FXC.mirror});
   // Huddle: pins came back into its group (a strike that Home rack resets sets the rack instead)
   if(!st.homeUsed)for(const h of st.pins){if(!isT(h.item,'huddle')||h.stand)continue;if(st.fresh.some(q=>q!==h&&Math.hypot(q.x-h.x,pinY(q)-pinY(h))<=90))fxAdd('huddle',{p:h,t:-.45,dur:.35});}}
+// the pins' own moments, round 2 (22 December, Josh: "Do other pins need upgraded animations?"): each effect below replaces a number or a small mark the pin shared with others
+function fxMoments(fell,left,st,r,burnt0){const now=p=>st&&st.kept.find(q=>q.item===p.item),hits=fell.filter(p=>!p.gfall);
+  for(const q of r.paid||[])if(q.rk==='crown')fxAdd('royal',{x:colX(q.p.c),y:pinY(q.p),t:-.05,dur:.95});   // Crown: a crown drops onto its spot and shines
+  if(!st)return;
+  for(const b of hits)if(isT(b.item,'burner')&&!burnt0.has(b.item)){const l=lvOf(b.item,'burner')+TUNE.burnReach;for(const p of left){const q=now(p);if(q&&q.v>p.v&&(l>=3||spotNear(b,p,REACHU(l+1))))fxAdd('burn',{from:{x:colX(b.c),y:pinY(b)},p:q,dur:1.05,seed:q.x});}}   // Burner: fire runs along the floor to each pin it grows, and they burn
+  if(st.raked){const L=g.fx.filter(f=>f.k==='pull');g.fx=g.fx.filter(f=>!L.includes(f));fxAdd('rake',{x:180,y:Math.max(...left.map(p=>p.y),110),y1:rowY(0),dur:.8});}   // Rake: a rake as wide as the lane drags them back
+  if(st.respot)st.fresh.forEach(p=>{if(p.rsp)fxAdd('respot',{x:p.x,y:rowY(p.k),pin:{kind:p.kind,item:p.item},t:-.04*(4-p.k),dur:.75});});   // Re-spot: each pin's outline lights on the spot it left, then it is standing there again
+  for(const F of hits)if(isT(F.item,'forfeit')){const X=colX(F.c),Y=pinY(F);fxAdd('forfeit',{x:X,y:Y,dur:1.1});for(const q of st.kept)fxAdd('wave',{p:q,t:-.3-Math.hypot(q.x-X,q.y-Y)/600,dur:.4,tint:1,col:'#f4f0e4'});}   // Forfeit: a white flag goes up where it fell, and a wave passes over every standing pin
+  for(const p of left){const q=now(p);if(q&&q.v>p.v&&pennant(p,left))fxAdd('flag',{p:q,t:-.12,dur:.9,tint:1,col:'#8cc0ff'});}}   // Pennant: a little pennant flies over each pin it speeds up
 // drawing. u runs 0..1 over the effect; with motion reduced each one holds its last frame for its length
 const fxU=f=>still?1:clamp(f.t/f.dur,0,1),fxA=f=>still?1:f.t>f.dur*.75?Math.max(0,(f.dur-f.t)/(f.dur*.25)):1;
 function fxAt(cm,f){const s=f.p||f,q=cm.proj(s.x,s.y),lane=cm.id==='lane';return{X:Math.round(q.X),Y:Math.round(q.Y),lane,hy:lane?17:12,cy:Math.round(q.Y)-(lane?8:3),ty:Math.round(q.Y)-(lane?24:19)};}
@@ -7811,7 +7820,27 @@ function fxOver(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),
 const HEART=['.r.r.','rrrrr','rrrrr','.rrr.','..r..'];let fxHeartCv=null;const fxHeart=()=>fxHeartCv||(fxHeartCv=sprite(HEART,{r:'#ff7aa0'}));
 function fxArc(cm,from,to,u,h,lane){const a=cm.proj(from.x,from.y),b=cm.proj(to.x,to.y),ya=a.Y-(lane?14:9),yb=b.Y-(lane?20:14);return{X:Math.round(a.X+(b.X-a.X)*u),Y:Math.round(ya+(yb-ya)*u-Math.sin(Math.PI*u)*h)};}
 function fxSprite(im,X,Y,w,h){c.imageSmoothingEnabled=false;px(c,X-1,Y-1,w+2,h+2,FXE);c.drawImage(im,X,Y,w,h);}
+const RCROWN=['w.....w.....w','y.....y.....y','yy...yyy...yy','yyy.yywyy.yyy','ywyyyywyyyyyo','yyyyyyyyyyyyo','orroybbboyrro','ooooooooooooo'];let fxRCv=null;const fxRCrown=()=>fxRCv||(fxRCv=sprite(RCROWN,{y:'#ffd040',w:'#fff6c8',r:'#e04848',b:'#4a9ae8',o:'#b87a10'}));
+const FXD=new WeakMap();function fxDark(img){let w=FXD.get(img);if(!w){w=mk(img.width,img.height);const q=w.getContext('2d');if(q){q.drawImage(img,0,0);q.globalCompositeOperation='source-in';q.fillStyle=FXE;q.fillRect(0,0,w.width,w.height);}FXD.set(img,w);}return w;}
+// one small flame, h high, standing on X,Y; fr picks its shape
+function fxFlame(X,Y,h,fr){const w=[5,5,3,3,1,1];for(let i=0;i<h;i++){const u=i/h,ww=Math.max(1,Math.round((1-u)*5)),dx=u>.4?((fr+i)%2?1:-1)*(u>.7?1:0):0;px(c,X-Math.floor(ww/2)+dx,Y-i,ww,1,u<.4?'#ff8a1e':u<.75?'#f0561c':'#c8301a');}if(h>3)px(c,X-1,Y-Math.floor(h*.35),3,Math.ceil(h*.35),'#ffc83a');if(h>6)px(c,X,Y-1,1,2,'#fff2b0');}
 const PFXDRAW={
+  royal(o,cm,f,u,A){const X=A.X,H=A.lane?13:9,d=u<.22?ease(u/.22):1,by=u>=.22&&u<.34?-2:0,y=Math.round(A.Y-H-(1-d)*26)+by;
+    if(u>.2)for(let i=0;i<8;i++){const a=i*.7854+u*1.1,r0=12+Math.round(3*u),r1=r0+Math.round(12*Math.sin(Math.PI*clamp((u-.2)/.8,0,1)));plotLine(c,Math.round(X+Math.cos(a)*r0),Math.round(y+2+Math.sin(a)*r0*.8),Math.round(X+Math.cos(a)*r1),Math.round(y+2+Math.sin(a)*r1*.8),i%2?'#ffd040':'#fff2b0');}
+    c.imageSmoothingEnabled=false;for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])c.drawImage(fxDark(fxRCrown()),X-6+dx,y+dy);c.drawImage(fxRCrown(),X-6,y);if(u>.3){const gx=Math.floor((u-.3)/.25*13);if(gx<13)px(c,X-6+gx,y+4,1,3,'#ffffff');}},
+  burn(o,cm,f,u,A){const t=still?.6:u,fr=Math.floor(f.t*14+f.seed);if(t<.34){const v=ease(t/.34);for(let j=0;j<4;j++){const w=v-j*.13;if(w<=0)continue;const q=cm.proj(f.from.x+(f.p.x-f.from.x)*w,f.from.y+(f.p.y-f.from.y)*w);fxFlame(Math.round(q.X),Math.round(q.Y)+1,6-j,fr+j);}}
+    else{const v=(t-.34)/.66,h=Math.round((A.lane?10:7)*Math.min(1,v*5)*(v>.7?(1-v)/.3:1));if(h>0){fxFlame(A.X-4,A.Y+1,h-1,fr);fxFlame(A.X+4,A.Y+1,h,fr+1);fxFlame(A.X,A.Y+2,Math.max(1,h-3),fr+2);}}},
+  rake(o,cm,f,u,A){const v=still?1:ease(clamp((f.t)/.36,0,1)),y=f.y+14+(f.y1+18-f.y-14)*v,a=cm.proj(20,y),b=cm.proj(340,y),X0=Math.round(a.X),X1=Math.round(b.X),Y=Math.round(a.Y);if(f.t>.5)c.globalAlpha=clamp((.8-f.t)/.3,0,1);
+    const mx=Math.round((X0+X1)/2);px(c,mx-2,Y,5,Math.max(0,300-Y),FXE);px(c,mx-1,Y,3,Math.max(0,300-Y),'#a8703a');px(c,mx-1,Y,1,Math.max(0,300-Y),'#d09a5a');
+    if(v<1)for(let x=X0+4;x<X1;x+=9)plotLine(c,x,Y+4,x,Y+9+((x*7)%5),'rgba(90,50,20,.5)');
+    for(let x=X0;x<=X1;x+=5){px(c,x-1,Y-6,3,7,FXE);px(c,x,Y-5,1,6,'#d8dde6');}px(c,X0-1,Y-1,X1-X0+3,5,FXE);px(c,X0,Y,X1-X0+1,3,'#a8703a');px(c,X0,Y,X1-X0+1,1,'#d09a5a');c.globalAlpha=1;},
+  respot(o,cm,f,u,A){const K=pinKey(o,f.pin.kind,f.pin.item),im=o.pins[K]||o.pins.p5,H=A.lane?17:12;if(u<.5){c.globalAlpha=u<.12?u/.12:.95;const sh=Math.round((1-ease(Math.min(1,u/.3)))*5);if(im)c.drawImage(fxWhite(im),A.X-4,A.Y-H-sh);}
+    else if(im){c.globalAlpha=.95*(1-(u-.5)/.5);c.drawImage(fxWhite(im),A.X-4,A.Y-H);}
+    c.globalAlpha=fxA(f);const r=11-Math.round(7*ease(Math.min(1,u/.45)));if(u<.6)ring2(A.X,A.Y+1,r,Math.max(1,Math.round(r*.4)),'#6ee08a');},
+  forfeit(o,cm,f,u,A){const up=ease(Math.min(1,u/.22)),h=Math.round(24*up),X=A.X,Y=A.Y;px(c,X-1,Y-h,3,h+1,FXE);px(c,X,Y-h,1,h,'#d8c8a0');if(h>10){for(let i=0;i<15;i++){const w=Math.round(Math.sin(f.t*13-i*.7)*(1+i*.1));px(c,X+1+i,Y-h+w-1,1,10,FXE);}for(let i=0;i<14;i++){const w=Math.round(Math.sin(f.t*13-i*.7)*(1+i*.1));px(c,X+1+i,Y-h+w,1,8,(i+Math.floor(f.t*8))%6<2?'#d4d0c4':'#fbf8ee');}}
+    if(u<.55){c.globalAlpha=.8*(1-u/.55);fxFloor(cm,f.x,f.y,20+230*ease(u/.55),'#fbf8ee');}c.globalAlpha=1;},
+  wave(o,cm,f,u,A){},
+  flag(o,cm,f,u,A){const y=A.ty-3-Math.round(3*ease(Math.min(1,u*4))),X=A.X+3;for(const e of [1,0])for(let i=0;i<9;i++){const w=Math.round(Math.sin(f.t*14-i*.8)*.8),h=Math.max(1,5-Math.floor(i/2));if(e)px(c,X+i,y-5+w+Math.floor((5-h)/2)-1,2,h+2,FXE);else px(c,X+i,y-5+w+Math.floor((5-h)/2),1,h,i<3?'#e8f2ff':'#4a90e8');}px(c,X-2,y-7,3,9,FXE);px(c,X-1,y-6,1,8,'#ffd866');},
   gift(o,cm,f,u,A){if(u<.8){const q=fxArc(cm,f.from,f.p,ease(u/.8),12,A.lane);c.imageSmoothingEnabled=false;c.drawImage(fxHeart(),q.X-2,q.Y-2);}
     else tipTxt('+'+f.v,A.X,A.ty-6-Math.round(4*(u-.8)/.2),f.col,FXE);},
   coins(o,cm,f,u,A){for(let j=0;j<2;j++){const v=clamp((u-j*.18)/.82,0,1);if(v<=0||v>=1)continue;const q=fxArc(cm,f.from,f.p,ease(v),16,A.lane);fxSprite(fxCoin(),q.X-2,q.Y-2,5,5);}},
@@ -9360,7 +9389,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='8b8c7a33a7';
+window.TL_BUILD='4bc1a0d8a2';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
