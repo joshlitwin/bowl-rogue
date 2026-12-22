@@ -3,7 +3,7 @@
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
 
-**Open with Josh, 22 December:** the captioned trailer and its words (`marketing/trailer/round-6/`), then sound for it and swapping out the 34 s one on openchannel.studio; whether friends get the new Bomb blast (would be v15; friends are on v14). openchannel.studio is live and the notes form is live and emails him; older lines below that say otherwise are out of date.
+**Open with Josh, 22 December:** his marks on `labs/pin-animations/` (drafts on branch `pin-animations`; friends v15 waits for that round and carries the Bomb blast too); the captioned trailer's second pass (`marketing/trailer/round-6/`), then sound for it and swapping out the 34 s one on openchannel.studio. openchannel.studio is live and the notes form is live and emails him; older lines below that say otherwise are out of date.
 
 ## 21 December, night: tonight's league, and the build tournament
 - **League:** `?tonight=1` in the game (cover link League: always on Josh's cover, on the friends cover once someone has played; `node tools/league/same.js` checks that every phone is dealt the same). Code: `tnOn`, `tnDraw` and the other `tn` functions in the game, its sheet between the TONIGHT markers, the board in `tools/league/` (set-up steps in its README). With `window.TL_LEAGUE` empty the league plays and shares, with no board.
