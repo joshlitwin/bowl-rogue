@@ -64,3 +64,6 @@ Josh picked take A for all seven pins compared in `labs/pin-ab/`. Same recipe as
 | v (after the reviews) | `484177fd-1621-4518-bd72-eb240c5c7592` | pins that read as bottles, sacks or piles, redrawn "never a bottle, no cork": Rake, Quick growth, Landslide, Fare, Prize fund, Forfeit, Piggy bank, Charity, Twin, Fading (blue), Survivor, Runaway, Encore, Bench, Kingpin, Fading (smoke) | 10 |
 
 50 generations in all. Which frame each type uses: `tools/pin-facelift/round2.py` (`PICK`). Sprites: `sprites/r2/`, `round2.json`.
+
+## Pin polish (21 December)
+One sheet, `10cd4eae-286c-4fd6-9117-6dba6c20ebbd`, 16 frames, 10 generations, made in Josh's Chrome with `material/raw/runner-a.png` as the style image: four each of Edge (blow-up tubes), Rake (raked sand), Quick growth (bamboo), Kickback (spring). `polish/raw/` holds a 22-wide crop read from a screenshot, so colours are a hair off and the widest pins lose their last column; take the originals from PixelLab before anything ships.

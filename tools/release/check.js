@@ -181,7 +181,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
       // the menu: Send notes and the version mark
       await p.evaluate(()=>{document.getElementById('over').hidden=true;document.getElementById('menuSheet').hidden=false;});await wait(400);
       const mf=await shot(p,'menu-390x700');const mt=await p.evaluate(()=>[...document.querySelectorAll('#menuSheet button,#menuSheet a,#menuSheet .tlver')].filter(e=>e.offsetParent).map(e=>e.textContent.trim()));
-      const MENU_OK=['Sound','Music','On','Off','New run','To the cover','Unlocks','Reset progress','Done','Send notes',VERSION]   /* Unlocks and Reset progress since v10 (Josh, 20 December) */,odd=mt.filter(t=>!MENU_OK.some(k=>t===k||t.replace(/(On|Off)$/,'')===k));
+      const MENU_OK=['Sound','Music','On','Off','New run','To the cover','Unlocks','Reset progress','Done','Send notes','Share game log',VERSION]   /* Unlocks and Reset progress since v10 (Josh, 20 December) */,odd=mt.filter(t=>!MENU_OK.some(k=>t===k||t.replace(/(On|Off)$/,'')===k));
       say(mt.includes(VERSION)&&mt.includes('Send notes')&&!odd.length?'PASS':'FAIL',`menu shows [${mt.join(' | ')}]${odd.length?'; not expected in the release: '+odd.join(', '):''} (Run over hidden by the check to open it). ${mf}`);
       await p.evaluate(()=>{document.getElementById('menuSheet').hidden=true;document.getElementById('over').hidden=false;});}
     // the rack sheet: no Log or Pair look
