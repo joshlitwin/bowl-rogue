@@ -486,12 +486,13 @@ img.gl.boss.big{width:36px;height:36px}
 .newp>div{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.newp i{display:flex;align-items:center;justify-content:center;width:20px;height:30px}
 .newp img{max-width:18px;max-height:26px;image-rendering:pixelated}.newp i.gear img{width:18px;height:18px}
 .newp small{font:400 12px/1.2 var(--body);color:var(--dim)}
+.newp .lgu{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center;margin:1px 0 3px;text-align:left}.newp .lgu img{grid-row:1/3;width:27px;height:27px;max-width:none;max-height:none}.newp .lgu b{font:400 17px/1.1 var(--display);color:var(--chalk)}.newp .lgu span{font:400 12px/1.2 var(--body);color:var(--dim)}
 .newp.many i{width:14px;height:21px}.newp.many img{max-width:12px;max-height:19px}.newp.many i.gear img{width:13px;height:13px}   /* a first win that opens many batches at once */
 .ulrow{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.22)}
 .ulrow>b{flex:none;width:52px;font:400 12px/1.1 var(--display);color:var(--chalk)}.ulrow.lk>b{color:var(--dim)}
 .ulrow>div{display:flex;flex-wrap:wrap;gap:1px;min-width:0}
 .ul{flex:none;width:22px;height:32px;padding:0;border:2px solid transparent;border-radius:4px;background:none;display:flex;align-items:center;justify-content:center}
-.ul img{display:block;max-width:18px;max-height:26px;image-rendering:pixelated}.ul.gear img{width:18px;height:18px}
+.ul img{display:block;max-width:18px;max-height:26px;image-rendering:pixelated}.ul.gear img,.ul.league img{width:18px;height:18px}
 .ulrow.lk .ul img{filter:brightness(0);opacity:.45}
 .ul.on{border-color:var(--accent)}
 #unlockLine .rmap{display:none}#unlockLine .rch{text-decoration:none}
@@ -1627,7 +1628,13 @@ function frGoalStep(){const el=document.getElementById('frGoal');frHostSet(docum
 function frGoalGo(){const el=document.getElementById('frGoal');if(!el||el.hidden)return;if(FRGI<FRGN-1){FRGI++;frGoalStep();return;}
   el.hidden=true;frReveal('goalscreen');if(g&&g.toast&&g.toast!=='x')g.toastT=0;}   // the game's own opening card says the target again: the screen just said it
 function frGoalOff(){const el=document.getElementById('frGoal');if(!el||el.hidden)return;el.hidden=true;frReveal('goalscreen');if(g&&g.toast&&g.toast!=='x')g.toastT=0;
-  if(typeof guideEnd==='function')guideEnd(true);}
+  if(typeof guideEnd==='function')guideEnd(true);
+  // 22 December (Josh: "you still get the limited game (that only has 2 pins in the first shop for example), but you should just get a regular seeded game based on the pins you have unlocked"):
+  // the whole first run goes, not only her lines: nothing hidden, no first-time tips, and a new run with its own seed, the usual targets and a shop from what is unlocked. From the Tutorial, the main game
+  try{localStorage.setItem('advten-grown-fr',JSON.stringify({on:false,top:99,seen:[],started:true}));}catch(e){}
+  if(typeof TIPW!=='undefined'&&!TIPS.off){for(const k in TIPW)TIPS.seen[k]=1;tipsSave();}
+  if(FRTUT){try{localStorage.removeItem(FR_KEY);}catch(e){}const q=new URLSearchParams(location.search);q.delete('tutorial');q.set('new','1');location.href=location.pathname+'?'+q;return;}   // new=1: the Tutorial keeps its run in the same save, and no ball of it has been bowled
+  Object.assign(FR,{on:false,top:99,seen:[],started:true});newRun();}
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalOff'))frGoalOff();});
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalGo'))frGoalGo();});
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frCheerGo'))frCheerOff();});
@@ -4327,7 +4334,7 @@ $('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took){clawGrab(
 // ?fcap=rise (12 December, Josh: "open to trying" with the bots first): the $1-a-frame-left bonus stops at $4, $5, $6, $7 by level (today $4 at every level)
 function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target||!!run.night,final=run.game===TARGETS.length-1;if(run.night){(run.nsc=run.nsc||[])[run.game]=t;}sndEnd(won,final,t);
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
-  if(won&&BOSS){const b0=bossesBeaten();progMark('beat',lvlBoss(run.game));if(!PROGOFF&&!KIT&&bossesBeaten()>b0&&b0<6){const a=openNow(b0),b=openNow(b0+1);run.unlocked=(run.unlocked||[]).concat(b.pin.filter(k=>!a.pin.includes(k)).map(k=>['pin',k]),b.gear.filter(k=>!a.gear.includes(k)).map(k=>['gear',k]));}}   // shown at the end of the run (Josh, 17:42: "an end of the run unlocks showcase")
+  if(won&&BOSS){const b0=bossesBeaten();progMark('beat',lvlBoss(run.game));if(!PROGOFF&&!KIT&&bossesBeaten()>b0&&b0<6){const a=openNow(b0),b=openNow(b0+1);run.unlocked=(run.unlocked||[]).concat(b0||Object.keys(tnStore().nights).length?[]:[['league','league']],b.pin.filter(k=>!a.pin.includes(k)).map(k=>['pin',k]),b.gear.filter(k=>!a.gear.includes(k)).map(k=>['gear',k]));}}   // shown at the end of the run (Josh, 17:42: "an end of the run unlocks showcase")
   for(const it of run.rack)if(isT(it,'holdover')){const p=won&&g.pins.find(q=>q.item===it&&!q.down&&!q.gone&&!q.broke);it.hld=p?Math.min([0,32,48,64][lvOf(it,'holdover')],p.v):0;}   // Holdover: its value if it stands when the game is won
   if(won&&BOSS&&!final&&!run.night&&!(typeof frClawOff==='function'&&frClawOff()))run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};   // Grown pins: the prize claw is back, pins only
   if(won&&!final){const hit=run.night&&t>=run.target?TN_HIT:0,extra=run.night?0:Math.min(([4,5,6,7][Math.min(3,lvOfGame(run.game))]),g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=(run.night?TN_PAY:PAY[run.game%3])+extra+jar+hit;   // Tip jar (gear): +$1 for every $5 you held, up to $4
@@ -5066,10 +5073,12 @@ const TIERW={c:3,u:1,r:.5},tierW=k=>TIERW[PINS[k].tier||'c']||1;
 function pickW(a){const tot=a.reduce((x,k)=>x+tierW(k),0);let r=rng()*tot;for(const k of a){r-=tierW(k);if(r<=0)return k;}return a[a.length-1];}
 // the end of a run: the pieces its boss wins opened, shown with their pictures (Josh, 20 December, 17:42: "Could this not be tutorial and instead be an end
 // of the run unlocks showcase?"); a tap on one reads it in the Unlocks page's words
-function newShow(id,at){const el=$(id),U=(run&&run.unlocked)||[];el.hidden=!U.length;if(!U.length){el.innerHTML='';return;}
+// the league's picture: a small gold cup
+const CUPI=['yyyyyyyyy','y.yywyo.y','y.yywyo.y','.yyywyoy.','...yyo...','....y....','...yyo...','..yyyoo..'];let cupURL='';const cupIcon=()=>cupURL||(cupURL=sprite(CUPI,{y:'#ffc83a',w:'#fff2b0',o:'#b87a10'}).toDataURL());
+function newShow(id,at){const el=$(id),A=(run&&run.unlocked)||[],LG=A.some(u=>u[0]==='league'),U=A.filter(u=>u[0]!=='league');el.hidden=!A.length;if(!A.length){el.innerHTML='';return;}
   const np=U.filter(u=>u[0]==='pin').length,ng=U.length-np,w=(n,a,b)=>n?n+' '+(n>1?b:a):'';
-  el.className='newp rv'+(U.length>24?' many':'');el.dataset.at=at;el.innerHTML=`<span class="lb">Unlocked this run</span><div>${U.map(([kind,k])=>`<i class="${kind}" title="${kind==='pin'?PINS[k].name:GEAR[k].name}"><img src="${kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,20)}" alt=""></i>`).join('')}</div><small>${[w(np,'new pin','new pins'),w(ng,'piece of gear','pieces of gear')].filter(Boolean).join(' and ')} in the shop</small>`;
-  el.setAttribute('aria-label','Unlocked this run: '+U.map(([kind,k])=>kind==='pin'?PINS[k].name:GEAR[k].name).join(', '));}
+  el.className='newp rv'+(U.length>24?' many':'');el.dataset.at=at;el.innerHTML=`<span class="lb">Unlocked this run</span>${LG?`<p class="lgu"><img src="${cupIcon()}" alt=""><b>League unlocked</b><span>A new one every day, on the main menu</span></p>`:''}<div>${U.map(([kind,k])=>`<i class="${kind}" title="${kind==='pin'?PINS[k].name:GEAR[k].name}"><img src="${kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,20)}" alt=""></i>`).join('')}</div><small>${[w(np,'new pin','new pins'),w(ng,'piece of gear','pieces of gear')].filter(Boolean).join(' and ')} in the shop</small>`;
+  el.setAttribute('aria-label','Unlocked this run: '+(LG?'League, ':'')+U.map(([kind,k])=>kind==='pin'?PINS[k].name:GEAR[k].name).join(', '));}
 function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
   const own=[...new Set(run.rack.flatMap(it=>rulesOf(it).map(r=>r.k)))].filter(k=>pool.includes(k)),out=[];
   
@@ -5092,9 +5101,16 @@ const lvOfGame=n=>Math.floor(n/3);   // the level (0-based) of game index n
 // three uncommon, four common), the dearest on the counter top and the rest on a second shelf below. No gear, no reroll. Between games the same ten are back
 // in stock, one of each a visit, so a second copy levels a pin up.
 const TN_MIX=['r','r','r','u','u','u','c','c','c','c'];
-function tnStock(){if(!run.stock){const rs=run.rs;run.rs=tnHash(run.night+'|stock');const all=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)),out=[];
+// 22 December, 13:27 (Josh: "instead of the same pins showing up each time in the shop, which guarantees that you'll be able to level up the ones you choose there should be new pins that
+// come out and randomly you could get a double but that should not be the automatic behaviour"): each of the three shops draws its own ten, the same ten for everyone; a pin comes back only
+// by luck. The same day, on pins that make no sense here ("pennant has basically no value in league because you haven't beaten any bosses"): Pennant (the league's only boss is its last
+// game) and Furnace (it lives on selling pins, and there are two shops to sell in) are never dealt, and Holdover not in the last shop (no game comes after it).
+// All of it from the night of 23 December, so nobody's shop changed partway through a night
+const TN_FRESH='2026-12-23',TN_OUT=['pennant','furnace'],TN_OUTLAST=['holdover'];
+const tnFresh=()=>(run&&run.night||tnNight())>=TN_FRESH;
+function tnStock(){const at=tnFresh()?(run.opening?'open':'after '+run.game):'';if(!run.stock||(run.stockAt||'')!==at){const rs=run.rs;run.rs=tnHash(run.night+'|stock'+(at&&'|'+at));const no=at?TN_OUT.concat(run.game>=1&&!run.opening?TN_OUTLAST:[]):[],all=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&!no.includes(k)),out=[];
     for(const t of TN_MIX){const a=all.filter(k=>PINS[k].tier===t&&!out.includes(k));if(a.length)out.push(a[Math.floor(rng()*a.length)]);}
-    run.rs=rs;run.stock=out.sort((a,b)=>PINS[b].cost-PINS[a].cost||(a<b?-1:1));}
+    run.rs=rs;run.stockAt=at;run.stock=out.sort((a,b)=>PINS[b].cost-PINS[a].cost||(a<b?-1:1));}
   run.pinOffers=run.stock.map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));
   run.powOffers=[];run.ballOffers=[];run.gearOffer=null;run.gearOffer2=null;composeOffers();}
 function rollOffers(){if(run.night)return tnStock();const gt=gate();if(run.game%3===2)run.ballStock=[];
@@ -8045,7 +8061,7 @@ const TIPS={seen:{},shops:0,off:false},TIPN={};let TIPLOG=[],TIP=null,tipKey='',
   if(d&&d.seen)TIPS.seen=d.seen;if(d&&d.shops)TIPS.shops=d.shops;
   // Grown pins (11 December): the tips are rewritten for growth and the shop's drags (docs/design/grown/tutorial.md) and on; ?tips=off skips them,
   // ?tips=reset plays them again (as Tips again in Your build does). Under jsdom or a driven browser (the bots, the tests' whole runs) they are off unless ?tips=on.
-  TIPS.off=q==='off'||(!TUT&&q!=='on'&&q!=='reset'&&(/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true));
+  TIPS.off=q==='off'||tnOn()||(!TUT&&q!=='on'&&q!=='reset'&&(/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true));
   if(q==='reset'||(TUT&&TQ.get('new')==='1')){TIPS.seen={};TIPS.shops=0;tipsSave();}})();
 function tipsSave(){if(TIPS.off)return;try{LSX.setItem(TIPS_KEY,JSON.stringify({seen:TIPS.seen,shops:TIPS.shops}));}catch(e){}
   if(TUT)try{const d=JSON.parse(LSX.getItem('advten-tips')||'null')||{seen:{},shops:0};d.seen=Object.assign({},d.seen||{},TIPS.seen);d.shops=Math.max(d.shops||0,TIPS.shops);LSX.setItem('advten-tips',JSON.stringify(d));}catch(e){}}   // 12 December (Sol): what the Tutorial taught counts as seen in a new run too
@@ -8298,6 +8314,9 @@ function openPlan(){if(OPENP)return OPENP;const tn={c:0,u:1,r:2},split=(a,n)=>Ar
   return OPENP={pin:split(pins,6),gear:split(Object.keys(GEAR).filter(k=>!GEAR[k].gone),6)};}
 const bossesBeaten=()=>Object.keys(PROG.beat||{}).filter(k=>PROG.beat[k]).length;
 function openNow(n){n=Math.min(6,n==null?bossesBeaten():n);const P=openPlan();return{pin:OPEN0.concat(...P.pin.slice(0,n)),gear:[].concat(...P.gear.slice(0,n))};}
+// the league opens with the first boss beaten in the main game (22 December, Josh: "league should probably not unlock until you beat your first boss in the main game"). Whoever has
+// already bowled in it keeps it. The cover's League button asks the same two things (index.html, tools/release/cover.html)
+const leagueOpen=()=>PROGOFF||bossesBeaten()>0||Object.keys(tnStore().nights).length>0;
 function gate(){if(PROGOFF||KIT)return null;const o=openNow();return{pin:o.pin,gear:o.gear,ball:Object.keys(BALLOFFERS),pow:Object.keys(POWERS),reroll:true};}
 const pinOpen=k=>{const gt=gate();return!gt||gt.pin.includes(k);};
 function tipsShopVisit(){if(TIPS.off)return;TIPS.shops++;tipsSave();}
@@ -8769,14 +8788,14 @@ function styleRender(){const cur=styleNow(),have=new Set(PROG.styles||[]);
 // unlocks you have earned") ----------
 // Unlocks: the pieces a new player starts with, then each boss's batch (openPlan), opened ones in colour, the rest dark until their boss is beaten.
 // A tap on a piece says what it is (an opened one) or when it opens.
-function unlockOpen(){const n=PROGOFF||KIT?6:Math.min(6,bossesBeaten()),P=openPlan(),rows=[{lab:'Start',pin:OPEN0,gear:[],at:0}].concat(P.pin.map((a,i)=>({lab:(i+1)+(i?' bosses':' boss'),pin:a,gear:P.gear[i],at:i+1})));
-  let open=0,all=0;const pic=(kind,k)=>kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,22);
-  $('unlockGrid').innerHTML=rows.map(r=>{const on=r.at<=n;return `<div class="ulrow${on?'':' lk'}"><b>${r.lab}</b><div>${r.pin.map(k=>['pin',k]).concat(r.gear.map(k=>['gear',k])).map(([kind,k])=>{all++;if(on)open++;
-    return `<button type="button" class="ul ${kind}" data-kind="${kind}" data-k="${k}" data-at="${r.at}" aria-label="${on?(kind==='pin'?PINS[k].name:GEAR[k].name):'Locked'}"><img src="${pic(kind,k)}" alt=""></button>`;}).join('')}</div></div>`;}).join('');
+function unlockOpen(){const n=PROGOFF||KIT?6:Math.min(6,bossesBeaten()),P=openPlan(),rows=[{lab:'Start',pin:OPEN0,gear:[],at:0}].concat(P.pin.map((a,i)=>({lab:(i+1)+(i?' bosses':' boss'),pin:a,gear:P.gear[i],lg:!i,at:i+1})));
+  let open=0,all=0;const pic=(kind,k)=>kind==='league'?cupIcon():kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,22);
+  $('unlockGrid').innerHTML=rows.map(r=>{const on=r.at<=n;return `<div class="ulrow${on?'':' lk'}"><b>${r.lab}</b><div>${(r.lg?[['league','league']]:[]).concat(r.pin.map(k=>['pin',k])).concat(r.gear.map(k=>['gear',k])).map(([kind,k])=>{all++;if(on)open++;
+    return `<button type="button" class="ul ${kind}" data-kind="${kind}" data-k="${k}" data-at="${r.at}" aria-label="${on?(kind==='league'?'League':kind==='pin'?PINS[k].name:GEAR[k].name):'Locked'}"><img src="${pic(kind,k)}" alt=""></button>`;}).join('')}</div></div>`;}).join('');
   $('unlockN').textContent=open+' of '+all;$('unlockLine').innerHTML=n>=6?'Every piece is open.':'Beat a boss you haven’t beaten to open the next row.';$('unlockSheet').hidden=false;}
 $('unlockGrid').addEventListener('click',e=>{const b=e.target.closest('button.ul');if(!b)return;const n=PROGOFF||KIT?6:Math.min(6,bossesBeaten()),at=+b.dataset.at,k=b.dataset.k,pin=b.dataset.kind==='pin';
   $('unlockGrid').querySelectorAll('button.ul.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  $('unlockLine').innerHTML=at<=n?`<b>${pin?PINS[k].name:GEAR[k].name}</b> ${rich(pin?PINS[k].text(1):GEAR[k].text)}`:`Opens when you have beaten ${at} boss${at>1?'es':''}.`;});
+  $('unlockLine').innerHTML=at<=n&&k==='league'?'<b>League</b> Three games against everyone else, with the same shops for all of you. There is a new one every day on the main menu.':at<=n?`<b>${pin?PINS[k].name:GEAR[k].name}</b> ${rich(pin?PINS[k].text(1):GEAR[k].text)}`:`Opens when you have beaten ${at} boss${at>1?'es':''}.`;});
 $('unlockDone').addEventListener('click',()=>{$('unlockSheet').hidden=true;});
 $('unlockBalls').addEventListener('click',()=>{$('unlockSheet').hidden=true;styleOpen();});
 $('menuUnlocks').addEventListener('click',()=>{$('menuSheet').hidden=true;unlockOpen();});
@@ -9480,6 +9499,7 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 // which keeps one score a night for each device; with no address the league still plays, and friends compare what they share.
 window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/s/AKfycbx6tVdWMQlnw9mC90cS4VxUGDZUfUpAhOaIOLF7TeYg2KTt2b53Mdd4xGkn4WXEx1QF/exec':window.TL_LEAGUE;
 (function(){if(typeof KIT==='undefined'||KIT!=='tonight'){window.tnOpen=window.tnEnd=()=>{};return;}
+  if(!leagueOpen()&&!(run&&run.tot&&run.tot.balls)){window.tnOpen=window.tnEnd=()=>{};location.replace(new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]);return;}   // locked: the main menu says how to open it
   const el=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>Number(n||0).toLocaleString('en-CA');
   const day=(k,o)=>new Intl.DateTimeFormat('en-CA',Object.assign({timeZone:'UTC'},o)).format(new Date(k+'T12:00:00Z'));
   const LINK=new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0],SHOW=5;
@@ -9500,7 +9520,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     call(post?{night:k,id:me(),name:R.name,s:R.s,build:R.build,v:window.TL_VERSION||'live'}:null,k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;board=d;state='';if(post){const D=tnStore();if(D.nights[k]){D.nights[k].sent=1;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}}}draw();}).catch(()=>{state='fail';draw();});};
   const draw=()=>{const k=tnNight(),R=tnStore().nights[k],B=el('tnBoard'),rows=board&&board.rows||[],bk=run.bosses[0];
     el('tnDay').textContent=day(k,{weekday:'short',day:'numeric'}).replace('.','');
-    el('tnSay').textContent=R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.'):'You have $'+TN_CASH+' and ten pins to choose from. Build your rack, then bowl three whole games. The same shop is open between games, and your three scores add up.';
+    el('tnSay').textContent=R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.'):'You have $'+TN_CASH+' and ten pins to choose from. Build your rack, then bowl three whole games. '+(tnFresh()?'A shop with new pins opens':'The same shop is open')+' between games, and your three scores add up.';
     el('tnMe').hidden=!R;if(R)el('tnMe').innerHTML='<span>'+R.s.map(num).join(' + ')+'</span><b>'+num(R.p)+'</b>';
     el('tnName').hidden=!(R&&!R.name&&TL_LEAGUE);
     el('tnBossRow').hidden=!!R;if(!R)el('tnBossRow').innerHTML=bossImg(bk,'big')+'<span><b>'+esc(BOSSES[bk].name)+'</b>'+BOSSUI[bk].rule+'</span>';
@@ -9508,7 +9528,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     B.innerHTML=rows.length?show.map(i=>'<button type="button" class="tr'+(rows[i].me?' me':'')+(i===0?' first':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+esc(rows[i].name)+'</span><b>'+num(rows[i].p)+'</b></button>').join('')
       :'<div class="msg">'+(state==='load'?'Reading the board.':state==='fail'?'The board could not be reached. Your score is safe and will be posted next time you open the league.':'Nobody has posted a score tonight.')+'</div>';
     const O=el('tnBuild'),x=rows[open];O.hidden=!(x&&R);if(x&&R)O.innerHTML='<div class="bt"><span>'+esc(x.name)+'</span><small>'+(x.s||[]).map(num).join(' + ')+'</small></div><div class="bl">'+(esc(buildText(x.build))||'Ten plain pins')+'</div>';
-    el('tnNote').textContent=R?(rows.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Everyone gets the same ten pins. Only your first run each night counts, and leaving it early counts too.';
+    el('tnNote').textContent=R?(rows.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Everyone gets the same '+(tnFresh()?'shops':'ten pins')+'. Only your first run each night counts, and leaving it early counts too.';
     el('tnShare').hidden=!R;el('tnGo').textContent=R?'Practice':'Start';};
   window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;draw();el('tnSheet').hidden=false;load();};
   window.tnEnd=()=>{clearSave();if(run.tnCount)return tnOpen();   // practice: its score, beside the one that counted
@@ -9536,7 +9556,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='1d8ceb47e5';
+window.TL_BUILD='73c9a4b8bf';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
