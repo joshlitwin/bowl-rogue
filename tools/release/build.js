@@ -114,8 +114,8 @@ const HEAD=`<!--TL-RELEASE-HEAD-START-->
 // Temperance Lanes release ${version}: added by tools/release/build.js; the game below is ${SRCREL} unchanged except where the build says
 window.TL_VERSION=${JSON.stringify(version)};
 // no other query parameter reaches the game (every other ?switch in it is for labs and tests): the address is cleaned before any game script reads it
-// the cover's links pass ?tutorial=1 and ?new=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
-(function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
+// the cover's links pass ?tutorial=1, ?new=1 and ?tonight=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
+(function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new','tonight'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
   var t=k.toString();history.replaceState(history.state,'',location.pathname+(t?'?'+t:'')+location.hash);}}catch(e){}})();
 // the release's own storage: every key is kept as ${PREFIX}<key>, so the live game on this site (advten-…) is never read or written
 window.TL_STORE=(function(){var L=null;try{L=window.localStorage;L.getItem('${PREFIX}probe');}catch(e){L=null;}var P=${JSON.stringify(PREFIX)},M={};
@@ -154,7 +154,7 @@ const COUNTS=`
 <script>
 (function(){
 const CODE=${JSON.stringify(counter)},V=window.TL_VERSION,KEY='release-counts';
-if(navigator.webdriver||location.hostname!==${JSON.stringify(new URL(RELEASE_URL).hostname)}||typeof TUT!=='undefined'&&TUT)return;
+if(navigator.webdriver||location.hostname!==${JSON.stringify(new URL(RELEASE_URL).hostname)}||typeof TUT!=='undefined'&&TUT||typeof KIT!=='undefined'&&KIT)return;
 let C=null;try{C=JSON.parse(TL_STORE.getItem(KEY)||'null');}catch(e){}
 if(!C){let old=true;try{old=!!TL_STORE.getItem('advten-grown-progress');}catch(e){}C={fresh:!old,v:V,sent:{},ended:null};}
 const keep=()=>{try{TL_STORE.setItem(KEY,JSON.stringify(C));}catch(e){}};
@@ -182,7 +182,7 @@ const notesHref=()=>!FEEDBACK_URL?'':FEEDBACK_URL.indexOf('VERSION')>=0?FEEDBACK
 const notesLink=()=>{const a=document.createElement('a');a.className='tlnotes';a.textContent='Send notes';a.target='_blank';a.rel='noopener';
   const h=notesHref();if(h)a.href=h;else a.hidden=true;return a;};
 // the share text: game, difficulty, how far, the run total, one mark per game played, the link. Nothing about the player.
-function shareText(){try{
+function shareText(){if(window.TN_text){const t=window.TN_text();if(t)return t;}try{
   const E=run.end||{},N=TARGETS.length,won=!!E.won,gi=Math.min(run.game,N-1),gamesWon=won?N:run.game;
   let D='';try{D=diffOf(run).name;}catch(e){}
   let alley='';try{alley=alleyOf(gi);}catch(e){}

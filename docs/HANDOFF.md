@@ -2,6 +2,11 @@
 
 Written 29 November 2026, last updated 9 December (the four alley looks in the game), for a new session that has none of the earlier conversation. Read `CLAUDE.md` (Josh's rules) and `docs/STATE.md` (what the game is, the studies, the picks) first; this file is only what those do not say: how the work is being run, what is in flight, and what comes next.
 
+## 21 December, night: tonight's league, and the build tournament
+- **League:** `?tonight=1` in the game (cover link League, shown once someone has played). Code: `tnOn`, `tnDraw` and the other `tn` functions in the game, its sheet between the TONIGHT markers, the board in `tools/league/` (set-up steps in its README). `window.TL_LEAGUE` is empty until Josh makes the Sheet; without it the league plays and shares, with no board.
+- **Checked** in headless Chrome at both sizes against a local copy of the board: the whole run, reload mid-run, posting, ranking, the board being down, the same shops on a second play, the ordinary save and progress untouched. Not on a real phone, and not against Google.
+- **Tournament:** `tools/tournament/` (audit.js, evolve.js). Results in `docs/playtests/2026-12-21-tournament/`.
+
 ## 21 December, evening: notes, counts, New version ready, marketing round 5
 - **In the game** (your copy, and the friends copy from v13): the New version ready button. `tools/version-stamp.js` writes the game's hash into the page and `version.json`; `npm test` fails if it is out of date.
 - **Friends v13 is ready to build, not built.** It waits on the Google Form link from Josh (`FEEDBACK_URL` at the top of `tools/release/build.js`; put the word VERSION where a prefilled answer goes). The GoatCounter code is in (`openchannel`). Its What's new lines are drafted in `changelog.json` for his OK.

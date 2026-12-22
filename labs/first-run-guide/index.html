@@ -1809,7 +1809,7 @@ const CONDS={
 const CONDK=Object.keys(CONDS).filter(k=>k!=='warm'),condIcons={};   // Josh, 12 December, 13:23: Warm start dropped (?warm=on brings it back); its rules stay so a saved run still loads
 function condIcon(k){return condIcons[k]||(condIcons[k]=sprite(CONDS[k].ic,{y:'#ffd866',g:'#5ac85a',w:'#fff8e8',r:'#e8452e',o:'#ff9a3a'}).toDataURL());}
 const condImg=(k,cls)=>`<img class="gl cond${cls?' '+cls:''}" src="${condIcon(k)}" alt="">`;
-function condFor(n){if(!run||n<=0||(typeof frCondOff==='function'&&frCondOff(n))||n%3===2||n>=TARGETS.length)return null;run.conds=run.conds||{};if(!(n in run.conds)){const prev=run.conds[n-1],pool=CONDK.filter(k=>k!==prev);run.conds[n]=pool[Math.floor(rng()*pool.length)];}return run.conds[n];}
+function condFor(n){if(!run||n<=0||(typeof frCondOff==='function'&&frCondOff(n))||n%3===2||n>=TARGETS.length)return null;run.conds=run.conds||{};if(!(n in run.conds)){const tnRs=run.rs;tnDraw('condition '+n);const prev=run.conds[n-1],pool=CONDK.filter(k=>k!==prev);run.conds[n]=pool[Math.floor(rng()*pool.length)];if(run.night)run.rs=tnRs;}return run.conds[n];}
 const cond=()=>!BOSS&&run&&run.cond||null;
 let BOSS=null;
 function startRange(){const vis=86*(851-G.SY)/212.5,a=Math.max(G.L+RB+2,180-vis+RB),b=Math.min(G.R-RB-2,180+vis-RB);   // on screen at the bowler's end (a wide lane runs past it)
@@ -2055,6 +2055,18 @@ function shuffle(a,rnd){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(
 // what stands in the way of a returning pin: pins and the boss's posts
 function blockers(pins){return pins.map(p=>({x:p.x,y:p.y,h:p.item&&isT(p.item,'huddle')})).concat(BOSS&&BOSS.posts?BOSS.posts.map(o=>({x:o.x,y:o.y,post:1})):[]);}
 // the run's own random stream (mulberry32, state in run.rs, saved with the run): a ball replayed after a reload draws the same pin returns and the same shop
+// Tonight's run (the nightly league, Josh, 21 December): ?tonight=1 plays the night's run, the same for everyone. The night is Toronto's date, turning over at
+// five in the morning. Josh, 19:13: "you get a certain amount of money and everyone is offered the same pins and you need to create a build and then play three
+// games (small, medium, boss) and the highest scores are ranked. You still get shops in between but everything is the same for everyone each day." So: TN_CASH and a
+// shop first, then three whole games (every frame is played; nobody is knocked out), the three totals added up. A game pays TN_PAY, and TN_HIT more when its target is
+// reached. Every game, shop and reroll has a draw of its own (tnDraw), so what is on offer never depends on how you bowled before it. Every piece is open, and
+// unlocks, records and the ordinary saved run are never touched.
+const TN_CASH=40,TN_PAY=8,TN_HIT=4;
+function tnOn(){try{const q=new URLSearchParams(location.search);return q.get('tonight')==='1'&&q.get('tutorial')!=='1';}catch(e){return false;}}
+function tnNight(){try{const q=new URLSearchParams(location.search).get('night');if(/^\d{4}-\d\d-\d\d$/.test(q||''))return q;}catch(e){}   // ?night=2026-12-25 for tests (the release drops it)
+  try{const p={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()-5*3600e3)))p[x.type]=x.value;return p.year+'-'+p.month+'-'+p.day;}catch(e){return new Date(Date.now()-10*3600e3).toISOString().slice(0,10);}}
+function tnHash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
+function tnDraw(what){if(typeof run!=='undefined'&&run&&run.night)run.rs=tnHash(run.night+'|'+(run.opening?'open':run.game)+'|'+what);}
 function rng(){if(typeof run==='undefined'||!run)return Math.random();if(run.rs===undefined)run.rs=(Math.random()*4294967296)>>>0;let t=(run.rs=(run.rs+0x6D2B79F5)>>>0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}
 // a returning pin's worth when a rule sets it (Huddle, Landslide, the strike, Fresh wood, Seed): the higher of that and its own (Head start, Veteran, Rookie, Furnace), Legacy's +N on top, never past 8
 const startV0=item=>{const L=item&&item.leg;if(!L)return startV(item);const o=Object.assign({},item);delete o.leg;return startV(o);};
@@ -2958,11 +2970,11 @@ const TBASE=[60,100,190,340,560,880,1350,2050],tLvl=b=>[1,1.25,1.5].map(x=>Math.
 const TGL=[[60,75,90],[100,125,165],[190,240,315],   // 12 December (Josh's pick): the boss at levels 2 and 3 asks ×1.65 of the level's base (was ×1.5: 150, 285)
   [340,425,480],[560,645,730],[760,875,990],[1030,1185,1340],[1400,1610,1820]];
    // the level-4 boss is 480 here (the game's 510 was out of reach for the bots with strikes seeding the board); ?boss4=510 for the game's
-const TGTS={4:[].concat(...TGL.slice(0,4))};TGTS[6]=[].concat(...TGL.slice(0,6));TGTS[8]=[].concat(...TGL);
+const TGTS={4:[].concat(...TGL.slice(0,4))};TGTS[6]=[].concat(...TGL.slice(0,6));TGTS[8]=[].concat(...TGL);TGTS[3]=[150,250,350];   // three: tonight's run
 // the stage of each level (an index into STAGES). Today's four (early evening, night, strange, stranger) and, since 9 December, the four alley looks Josh picked
 // (docs/design/alley-looks/): The Weather Beacon, The Palm House, The Sinkhole, The Lake Goes Out, each a whole level with its one big-window backdrop.
 // Eight levels: rec, beacon, night, computer, palm, sinkhole, arrival, lake. Six: rec, beacon, night, computer, then the Palm House OR the Sinkhole (from the run's seed, saved as run.lv), arrival.
-const LVST={4:[0,1,2,3],6:[0,4,1,2,5,3],8:[0,4,1,2,5,6,3,7]};
+const LVST={3:[0],4:[0,1,2,3],6:[0,4,1,2,5,3],8:[0,4,1,2,5,6,3,7]};
 // a run saved before 9 December has no run.lv: it keeps the stages it had (a longer run spent two levels in each of the four sets)
 const LVOLD={4:[0,1,2,3],6:[0,1,1,2,2,3],8:[0,0,1,1,2,2,3,3]};
 // 16 December, 20:54 (Josh: "start putting some higher difficulty levels in… score requirements that scale harder… I would love to have more of a challenge"): five
@@ -2999,7 +3011,7 @@ const VIEW=VIEWS.rack;   // the build view's name: one line, used for its headin
 // how a power looks when it isn't on a pin (?power=): ring, "Collar ring" — the band as a loose collar on a round token; swatch, "Band swatch" — a flat strip of the band like a fabric tag on a dark card
 // the tutorial and the walkthrough keep the first seven and their old level-1 four, so their fixed seed still draws the run the walkthrough was written for (Pin quota first)
 const BOSS7=['short','sweep','bolted','tentacle','quota','flat','cold'];
-function pickBosses(){const fixed=TUT,pool=fixed?BOSS7:Object.keys(BOSSES),n=TARGETS.length/3,a=fixed?['tentacle','quota','fine']:BOSSL1.slice(),first=a[Math.floor(rng()*a.length)],out=[first];let rest=pool.filter(k=>k!==first);
+function pickBosses(){const fixed=TUT,pool=fixed?BOSS7:Object.keys(BOSSES),n=TARGETS.length/3,a=fixed?['tentacle','quota','fine']:run.night?pool.slice():BOSSL1.slice(),first=a[Math.floor(rng()*a.length)],out=[first];let rest=pool.filter(k=>k!==first);
   while(out.length<n){if(!rest.length)rest=pool.filter(k=>!out.slice(-3).includes(k));out.push(rest.splice(Math.floor(rng()*rest.length),1)[0]);}return out;}   // a run never meets a boss twice while the pool lasts (fifteen; the tutorial's seven)
 const kindOf3=gi=>KINDS[gi%3],bossOf=gi=>gi%3===2?BOSSES[run.bosses[Math.floor(gi/3)]]:null;
 // values: the headpin 5, the 2 and 3 pins 3, the rest 2 (the five-pin colours and values, so the art and pins carry over)
@@ -3511,6 +3523,7 @@ const KITS={   // Pair lab: each kit starts with one pair on the rack (spot: [he
   lone:{name:'Lone hits',pins:{9:'king'},pows:{6:['tap']},gear:['split'],ball:'small'},
   strike:{name:'Strike',pins:{0:'crown',4:'crown'},pows:{},gear:['livewood'],ball:'reactive'},
   orchard:{name:'Orchard pieces in every shop',pins:{},pows:{},gear:[],offer:['lantern','quick','huddle','bomb'],normal:1},   // 16 December, 19:06 (Josh): a run where the Orchard pieces are on offer but nothing is given; two of the four in every shop
+  tonight:{name:'Tonight’s run',pins:{},pows:{},gear:[],normal:1},   // the nightly league (tnOn): saves on its own, no records, every piece open
   mix:{name:'Mixed rack',pins:{0:'encore',1:'anchor',2:'echo',3:'king',5:'crown',6:'burner',7:'runaway',8:'veteran',9:'pennant'},pows:{4:['spark'],5:['quick']},gear:[]}   // the pin-memory study (2 December): one of most kinds, so names have something to name
 };
 function kitApply(r,id){const K=KITS[id];r.kit=id;for(const i in K.pins){const p=K.pins[i];r.rack[i]=Array.isArray(p)?Object.assign(newItem(p[0]),p[1]?{t2:p[1],lv2:1}:{}):newItem(p);}for(const i in K.pows)r.rack[i].pw=K.pows[i].slice();for(const k of K.gear)r.gear[k]=true;if(K.ball){r.hook=K.ball;r.ball=K.ball;}r.seen.push('kit: '+K.name);}
@@ -3567,10 +3580,10 @@ function tick(s){stepSim(s,1/240);for(const p of s.pins){
       for(const q of s.pins){if(!q.down&&!q.bolt&&q.guard!==s&&!(q.item&&isT(q.item,'peg'))&&RD(q.x-ox,q.y-oy)<=reach){p.boom=(p.boom||0)+1;q.by='pin';q.blast=id;q.bsrc=p;q.bx=bn;q.ord=s.ord=(s.ord||0)+1;q.down=true;const dx=q.x-ox,dy=q.y-oy,d=Math.hypot(dx,dy)||1;q.vx=dx/d*160;q.vy=dy/d*160;hit.push(q);}}
       simEv(s,'bomb',p,{x:ox,y:oy,reach,hit});}}}}
 // what one ball is worth: points from the pins that fell, times Mult
-function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;run=null;const rs=(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
-  run={rs,n:runNo,diff:diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:L>4?L:undefined,lv:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();}
+function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;const tnPrev=run;run=null;if(tnOn())setRunLen(3);const tnN=tnOn()?tnNight():'';if(tnN&&typeof tnLeave==='function')tnLeave(tnPrev);const rs=tnN?tnHash(tnN):(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+  run={rs,night:tnN||undefined,n:runNo,diff:!tnN&&diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:tnN?3:L>4?L:undefined,opening:tnN?1:undefined,lv:tnN?[tnHash(tnN+'|alley')%8]:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:tnN?TN_CASH:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();if(run.night){g.mode='over';g.toastT=0;g.toast=null;toastEl.className='toast';rollOffers();}}
 function tgtOf(i){if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];return D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b;}
-function startGame(){run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
+function startGame(){tnDraw('game');run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   run.tips=0;
   run.nextLayout=null;run.layoutPaid=0;
   BOSS=bossOf(run.game);if(BOSS&&BOSS.sideBoss)BOSS.side=(run.game+(run.bosses||[]).length)%2?1:-1;else if(BOSS)delete BOSS.side;   // One side: a side each game, the same on reopening
@@ -3596,11 +3609,11 @@ $('introGo').addEventListener('click',closeIntro);
 $('introGo').addEventListener('click',()=>bossBand());
 // a rule shown over the lane for a few seconds (the boss badge)
 // frames left (counting this one) while the game is still open and the target not reached: 3, 2, 1; else 0
-function endLeft(){if((!g)||g.mode==='over'||(run.target>0&&total()>=run.target))return 0;const l=ballsLeftMax()-g.frame;return l>=1&&l<=3?l:0;}
+function endLeft(){if((!g)||g.mode==='over'||(run.target>0&&!run.night&&total()>=run.target))return 0;const l=ballsLeftMax()-g.frame;return l>=1&&l<=3?l:0;}
 function endWarn(){const l=endLeft();document.body.classList.toggle('end2',l===2);document.body.classList.toggle('end1',l===1);}
 // the last frame starts: a red card over the lane (what you still need) and a bell, once a game
 function lastFrameCard(){if(endLeft()!==1||g.lastWarned)return;g.lastWarned=true;const need=run.target-total();
-  ruleToast('Last frame',need>0?`need ${need}`:'');toastEl.classList.add('lastf');g.toastT=2.2;try{SND.last();}catch(e){}}
+  ruleToast('Last frame',run.night?(need>0?`${need} more pays $${TN_HIT}`:''):need>0?`need ${need}`:'');toastEl.classList.add('lastf');g.toastT=2.2;try{SND.last();}catch(e){}}
 function ruleToast(head,line,opened){g.toast='rule';g.toastHold=false;toastEl.className='toast wrap';toastEl.innerHTML=`<strong>${head}</strong>${line?`<b>${line}</b>`:''}`;g.toastT=3.4;}
 $('condBtn').addEventListener('click',()=>{const k=run.cond;if(k&&!BOSS)ruleToast(`${condImg(k)}${CONDS[k].name}`,CONDS[k].rule,true);});
 $('bossBtn').addEventListener('click',()=>{const k=lvlBoss(run.game),on=run.game%3===2;ruleToast(`${bossImg(k)}${BOSSES[k].name}`,(on?'':`Boss in game ${bossGame(run.game)+1}. `)+BOSSUI[k].rule,true);});
@@ -3628,7 +3641,7 @@ function bossDown(then){const k=lvlBoss(run.game),el=$('bossDown');let done=fals
 const WONCARD=1.2;   // how long a winning ball's score card shows before WON
 document.addEventListener('pointerdown',()=>{if(g&&g.mode==='over'&&g.wonAt&&g.endWait>g.wonAt)g.endWait=g.wonAt+.0001;},true);   // a touch while the winning ball's card shows: on to WON
 function gameWon(){tallyDone();const el=$('gameWon'),t=total();SND.win({over:t/Math.max(1,run.target)});g.wonSnd=1;
-  el.innerHTML=`<i class="sw"></i><div class="nm">${kindName(run.game)}</div><div class="st">Won</div><div class="sc"><b>${t}</b> / ${run.target}</div>`+
+  el.innerHTML=`<i class="sw"></i><div class="nm">${kindName(run.game)}</div><div class="st">${run.night?'Done':'Won'}</div><div class="sc"><b>${t}</b>${run.night?'':' / '+run.target}</div>`+
     Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2+.26,d=78+(i%3)*24;return `<i class="sp" style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;animation-delay:${200+(i%4)*35}ms"></i>`;}).join('');
   el.classList.add('on');el.onclick=()=>{if(g.endWait>0)g.endWait=.0001;};
   if(!stampClear(el))$('toast').classList.add('gone');}   // the last ball's score card sat on top of the score box (Josh, 3 December): now WON's words sit clear of it; with no room, it goes as before
@@ -3907,10 +3920,10 @@ function resolve(){const hold0=total()+((g.live||0)),live0=g.live||0;g.live=0;g.
   topScored(r,fell);famAfter(fell,r);
   let fellB=fell,leftB=left;if(!fell.length&&g.sim&&g.sim.ball&&g.sim.ball.gutter){const gp=left.filter(p=>isT(p.item,'gutter')&&(g.gutN||0)<=TUNE.gutterN||isT(p.item,'edge'));if(gp.length){gp.forEach(p=>{p.gfall=1;p.down=true;});fellB=gp;leftB=left.filter(p=>!p.gfall);}}   // Gutter harvest (4 December): a gutter ball fells every Gutter pin; they come back at the back
   const post0=BOSS&&BOSS.tent&&BOSS.posts&&BOSS.posts[0]?Object.assign({},BOSS.posts[0]):null;   // where the tentacle stood, so its advance can be drawn
-  const gkp=gut0&&!fell.length?gutKeep(left):null,burn=(!run.gear.guard)&&!gkp&&gut0&&!fell.length&&g.frame<ballsLeftMax()-1;if((run.gear.guard||gkp)&&gut0&&!fell.length&&g.frame<ballsLeftMax()-1)r.notes.push((run.gear.guard?'Gutter guard':isT(gkp.item,'gutter')?'Gutter pin':'Edge')+': frame kept');if(fellB.some(p=>!p.gfall&&isT(p.item,'spare')))r.notes.push('Spare change fell');   /* Josh, 17 December (round 5 picks): a line for each */let sofar=total()+r.score,last=g.frame+(burn?1:0)>=ballsLeftMax()-1||sofar>=run.target&&run.target>0,bctx=last?null:Object.assign(ruleCtx(r.strike),{burnt0,burn,rake1:rake10}),st=last?null:advance(leftB,fellB,null,g.frame+1,bctx);if(st&&st.respot){g.respotUsed=(g.respotUsed||0)+1;r.notes.push('Re-spot');}if(st&&st.fed)r.notes.push('Piggy bank +'+st.fed);if(st&&st.raked)r.notes.push('Rake');if(!fellB.some(p=>!p.gfall))g.misses=(g.misses||0)+1;if(st&&st.heldMiss)g.heldM=(g.heldM||0)+1;if(bctx&&bctx.brake){g.brakeUsed=true;r.notes.push('Brake');}g.brake=false;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}if(st&&st.homeUsed){g.homeUsed=true;r.notes.push('Home rack');}if(st&&st.tollUsed){g.tollUsed=(g.tollUsed||0)+st.tollUsed;r.notes.push('Catcher’s mitt');}if(bctx&&bctx.seed&&r.strike){g.seedUsed=(g.seedUsed||0)+1;r.notes.push('Seed');}
+  const gkp=gut0&&!fell.length?gutKeep(left):null,burn=(!run.gear.guard)&&!gkp&&gut0&&!fell.length&&g.frame<ballsLeftMax()-1;if((run.gear.guard||gkp)&&gut0&&!fell.length&&g.frame<ballsLeftMax()-1)r.notes.push((run.gear.guard?'Gutter guard':isT(gkp.item,'gutter')?'Gutter pin':'Edge')+': frame kept');if(fellB.some(p=>!p.gfall&&isT(p.item,'spare')))r.notes.push('Spare change fell');   /* Josh, 17 December (round 5 picks): a line for each */let sofar=total()+r.score,last=g.frame+(burn?1:0)>=ballsLeftMax()-1||sofar>=run.target&&run.target>0&&!run.night,bctx=last?null:Object.assign(ruleCtx(r.strike),{burnt0,burn,rake1:rake10}),st=last?null:advance(leftB,fellB,null,g.frame+1,bctx);if(st&&st.respot){g.respotUsed=(g.respotUsed||0)+1;r.notes.push('Re-spot');}if(st&&st.fed)r.notes.push('Piggy bank +'+st.fed);if(st&&st.raked)r.notes.push('Rake');if(!fellB.some(p=>!p.gfall))g.misses=(g.misses||0)+1;if(st&&st.heldMiss)g.heldM=(g.heldM||0)+1;if(bctx&&bctx.brake){g.brakeUsed=true;r.notes.push('Brake');}g.brake=false;if(st&&st.netUsed){g.netUsed=true;r.notes.push('Net');}if(st&&st.homeUsed){g.homeUsed=true;r.notes.push('Home rack');}if(st&&st.tollUsed){g.tollUsed=(g.tollUsed||0)+st.tollUsed;r.notes.push('Catcher’s mitt');}if(bctx&&bctx.seed&&r.strike){g.seedUsed=(g.seedUsed||0)+1;r.notes.push('Seed');}
   if(st){famBroke(st,r);topBroke(st);}if(st&&st.picked)r.notes.push('Pickpocket moved '+(PINS[st.picked.item.t]||{name:'pin'}).name.replace(/ pin$/,'')+' '+st.picked.v+' to '+st.picked.to);if(st&&st.shuffled)r.notes.push('Shuffle');if(st&&st.bared)r.notes.push('Bare rack: '+plural(st.bared,'pin')+' back at 1');if(st&&st.bcut)r.notes.push((BOSS.ceil?'Low ceiling':BOSS.cold?'Cold lane':'Flat rate')+': '+plural(st.bcut,'pin')+' held back');if(st&&st.pulled)r.notes.push('Pull back');
   const cost=st?st.cost:0,net=r.score-cost;
-  if(!last&&run.target>0&&total()+net>=run.target)last=true;   // a Runaway crossing the line can pay past the target after the advance: the game ends on this ball (Josh, 4 December: 262 of 250 and still a ball to throw)
+  if(!last&&run.target>0&&!run.night&&total()+net>=run.target)last=true;   // a Runaway crossing the line can pay past the target after the advance: the game ends on this ball (Josh, 4 December: 262 of 250 and still a ball to throw)
   {const T=runTot();T.pts+=net;T.pins+=fell.length;T.strikes+=r.strike?1:0;T.best=Math.max(T.best,net);T.balls++;}
   if(burn&&g.frames[g.frame+1])g.frames[g.frame+1].burn=1;   // the gutter's second frame, crossed out
   const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();f.pt=r.pts;f.sc=r.score;f.cs=cost;f.sw=st?st.swept.length:0;f.pv=fell.map(p=>p.v).sort((a,b)=>b-a);   /* round 5: the fallen pins' values, for the Game recap's frame card */   // the multiplier and the trigger notes ride with the ball, for the Game recap; points, score, cost and sweep too, so a tapped box can show its card
@@ -3924,7 +3937,7 @@ function resolve(){const hold0=total()+((g.live||0)),live0=g.live||0;g.live=0;g.
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane,top:topLine(run)});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
   g.last=g.trail;g.sim=null;
   // the game's last ball scores on the lane first (its pops, the toast and the score card's new total), then the win card or Run over (Josh, 2 December: it skipped scoring the last throw)
-  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame-(burn?1:0));board();setBtn();const won=total()>=run.target;
+  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame-(burn?1:0));board();setBtn();const won=total()>=run.target||!!run.night;
     // a win: the last ball's score card first (5 December playtests: WON covered it at once, so the winning ball's score went unseen), then WON over the lane
     // and the card 1.3 s later (a boss: half a second, then its own moment); a loss keeps the time to read the last ball. A touch moves on to WON
     const wait=still||BOTPAGE?0:won?Math.max(WONCARD,g.tally&&!g.tally.landed?g.tally.bar+.45:0)+(BOSS?.5:1.3):Math.min(2.4,Math.max(1.5,g.toastT+.3));g.wonAt=null;if(wait>0){g.endWait=wait;if(won&&!BOSS)g.wonAt=1.3;}else endGame();return;}
@@ -3995,14 +4008,15 @@ const meterWin=(score,target,t0,dur,atTick)=>{   // atTick: the bar starts full 
 const r=score>0?Math.min(1,target/score):1;return `<div class="meter" style="--tick:${(r*100).toFixed(1)}%;--t:${r.toFixed(4)};--fd:${dur}ms" role="img" aria-label="${score} against a target of ${target}"><i class="fill"${atTick?` style="--p:${(r*100).toFixed(1)}%"`:''} data-set="--p=100%" data-sat="${t0}"></i><i class="tick"></i></div>`;};
 function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(n),box=$('win').firstElementChild;{const T=$('toast');T.classList.remove('won');T.classList.add('gone');document.querySelectorAll('.flyn').forEach(e=>e.remove());}   // 12 December (Sol): the last ball's card stayed on top of the win card's title
   if(!p.balls)p.balls=gameBalls();if(p.toll==null)p.toll=run.tips||0;   // a save from before the recap: rebuilt from the score sheet
-  const used=p.balls.length,strikes=p.balls.filter(b=>b.x).length,tot=p.base+p.extra+p.toll+(p.jar||0),first=tipsWin();
-  box.classList.toggle('s-boss',!!bo);{const h=$('winTitle');h.textContent=bo?bo.name+' beaten':kindName(run.game)+' won';h.classList.toggle('long',h.textContent.length>17);}$('win').hidden=false;
+  const used=p.balls.length,strikes=p.balls.filter(b=>b.x).length,tot=p.base+p.extra+p.toll+(p.jar||0)+(p.hit||0),first=tipsWin();
+  box.classList.toggle('s-boss',!!bo);{const h=$('winTitle');h.textContent=bo?bo.name+' beaten':kindName(run.game)+(run.night?' done':' won');h.classList.toggle('long',h.textContent.length>17);}$('win').hidden=false;
   $('winPanel').innerHTML=`<div class="bigrow"><b class="num n${String(p.t).length>4?' long':''}" data-count="${p.t}" data-from="${Math.min(p.t,p.target)}" data-dur="700" data-cat="100">${p.target}</b><span class="tg"><span class="lb">Target</span><b class="num">${p.target}</b></span></div>
-    ${meterWin(p.t,p.target,100,700,true)}<div class="under"><span class="lb">${nz(plural(used,'frame')+(lostN()?' + '+lostN()+' lost':'')+(strikes?' · '+plural(strikes,'strike'):''))}</span><b class="tagb pop" data-at="820">+${p.t-p.target}</b></div>`;
+    ${meterWin(p.t,p.target,100,700,true)}<div class="under"><span class="lb">${nz(plural(used,'frame')+(lostN()?' + '+lostN()+' lost':'')+(strikes?' · '+plural(strikes,'strike'):''))}</span><b class="tagb pop${p.t<p.target?' bad':''}" data-at="820">${p.t<p.target?p.target-p.t+' short':'+'+(p.t-p.target)}</b></div>`;
   // one line per thing that paid: the game, the balls left ($1 each, four at most), fares collected during the game
   let t=880,h='';const gL=first?300:Math.min(110,Math.round(480/Math.max(1,p.left)));
   h+=`<div class="trow base rv" data-at="${t}"><span class="tl">${bo?bossImg(lvlBoss(run.game)):''}<span>${bo?bo.name:kindName(run.game)}</span></span><i class="cs">${Array.from({length:p.base},(_,i)=>`<span class="pop" data-at="${t+100+i*50}">${egCoin()}</span>`).join('')}</i><b>$${p.base}</b></div>`;t+=200+p.base*50;
-  if(p.left>0){h+=`<div class="trow balls rv" data-at="${t}"><span class="tl"><span>${nz(plural(p.left,'frame'))} left</span></span><i class="cs${p.left>7?' tight':''}">${Array.from({length:p.left},(_,i)=>i<p.extra?`<span class="ballt pays" data-at="${t+100+i*gL}">${egCoin()}${first?`<i class="tfly" aria-hidden="true" style="animation-delay:${t+100+i*gL}ms">+$1</i>`:''}</span>`:`<span class="ballt nopay"></span>`).join('')}</i><b>$${p.extra}</b></div>`;t+=200+p.extra*gL;}
+  if(p.hit>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Target reached</span></span><i class="cs">${Array.from({length:p.hit},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.hit}</b></div>`;t+=200+p.hit*60;}
+  if(p.left>0&&!run.night){h+=`<div class="trow balls rv" data-at="${t}"><span class="tl"><span>${nz(plural(p.left,'frame'))} left</span></span><i class="cs${p.left>7?' tight':''}">${Array.from({length:p.left},(_,i)=>i<p.extra?`<span class="ballt pays" data-at="${t+100+i*gL}">${egCoin()}${first?`<i class="tfly" aria-hidden="true" style="animation-delay:${t+100+i*gL}ms">+$1</i>`:''}</span>`:`<span class="ballt nopay"></span>`).join('')}</i><b>$${p.extra}</b></div>`;t+=200+p.extra*gL;}
   if(p.jar>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Tip jar</span></span><i class="cs">${Array.from({length:p.jar},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.jar}</b></div>`;t+=200+p.jar*60;}
   if(p.toll>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Fare</span></span><i class="cs">${Array.from({length:p.toll},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.toll}</b></div>`;t+=200+p.toll*60;}
   h+=`<div class="trow sum rv flash" data-at="${t}"><span class="tl">Paid</span><b>+$${tot}</b></div>`;
@@ -4029,7 +4043,7 @@ function winRecap(open){recapFrameOff();const S=$('winSheet'),W=$('winCard'),b=$
   egPlayWin(true);   // the card behind is finished: cash and lines at their end
   const balls=p.balls,used=balls.length,N=Math.max(10,used+p.left),two=N>10||balls.some(x=>String(x.n).length>3),cols=two?Math.ceil(N/2):N,gap=Math.min(300,Math.round(1500/Math.max(1,used))),t0=200,tEnd=t0+used*gap;
   let acc=0;const steps=balls.map((x,i)=>({from:acc,to:acc+=x.n,t:t0+i*gap})).filter(s=>s.to!==s.from),work=workOf(balls);
-  S.innerHTML=`<div class="sline"><div class="top"><b class="num n" data-steps='${JSON.stringify(steps)}' data-end="${p.t}">0</b><span class="of">/ ${p.target}</span><b class="tagb pop" data-at="${tEnd}">+${p.t-p.target}</b></div>${meterWin(p.t,p.target,t0,Math.max(200,(used-1)*gap))}</div>`
+  S.innerHTML=`<div class="sline"><div class="top"><b class="num n" data-steps='${JSON.stringify(steps)}' data-end="${p.t}">0</b><span class="of">/ ${p.target}</span><b class="tagb pop" data-at="${tEnd}">${p.t<p.target?p.target-p.t+' short':'+'+(p.t-p.target)}</b></div>${meterWin(p.t,p.target,t0,Math.max(200,(used-1)*gap))}</div>`
     +`<div class="frames${two?' two':''}" style="--cols:${cols}" role="img" aria-label="${plural(used,'frame')} bowled${lostN()?', '+lostN()+' lost to the gutter':''}, ${p.left} left">${Array.from({length:N},(_,i)=>{
       if(i>=used){const j=i-used;return `<div class="fr"><i class="mk">${j<p.extra?`<span class="pop" data-at="${tEnd+150+j*90}">${egCoin()}</span>`:'<i class="bdot out"></i>'}</i><b class="pt"></b></div>`;}
       const x=balls[i];return x.x?`<div class="fr used strike" data-at="${t0+i*gap}" data-i="${i}" role="button" tabindex="0" aria-label="Frame ${i+1}: ${x.n}, strike"><i class="mk"><i class="xm"></i></i><b class="pt">${x.n}</b></div>`:`<div class="fr used" data-i="${i}" role="button" tabindex="0" aria-label="Frame ${i+1}: ${x.n}"><i class="mk"><i class="bdot"></i></i><b class="pt">${x.n}</b></div>`;}).join('')}</div>`
@@ -4075,7 +4089,7 @@ const PRIZEKIND={pin:'Pin',pow:'Power',ball:'Ball',gear:'Gear'};
 const CLAWNOL2=['head','fuse','runaway','kick','respot'];   // 12 December (Ines, Theo): Kickback's level is only physics, Re-spot's L2 skips the return worth; neither is a prize worth its level
 // Doubles at L2 repeats points rules: only a prize when you own a pin whose rule it can repeat
 const clawL2ok=k=>!CLAWNOL2.includes(k)&&(k!=='doubles'||typeof run!=='undefined'&&run&&(run.rack||[]).some(it=>Object.values(DBLN).some(t=>t!=='doubles'&&isT(it,t))));
-function rollPrizes(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)&&!(typeof frRun1==='function'&&frRun1()&&!FR_SIMPLE.includes(k))),w=k=>Math.pow(PINS[k].cost,1.6)*(PINS[k].tier==='r'?2:1);
+function rollPrizes(){tnDraw('prizes '+(run.claw&&run.claw.shook?1:0));const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)&&!(typeof frRun1==='function'&&frRun1()&&!FR_SIMPLE.includes(k))),w=k=>Math.pow(PINS[k].cost,1.6)*(PINS[k].tier==='r'?2:1);
   const pick=a=>{const tot=a.reduce((x,k)=>x+w(k),0);let r=rng()*tot;for(const k of a){r-=w(k);if(r<=0)return k;}return a[a.length-1];};
   const out=[],rares=pool.filter(k=>PINS[k].tier==='r');if(rares.length)out.push(pick(rares));
   while(out.length<NPRIZE){const a=pool.filter(k=>!out.includes(k));if(!a.length)break;out.push(pick(a));}
@@ -4305,15 +4319,16 @@ $('clawShake').addEventListener('click',()=>{const C=run.claw;if(C&&C.took&&C.pl
 $('clawGo').addEventListener('click',()=>{const C=run.claw;if(!C.took){clawGrab();return;}if(!C.placed){if(C.sel!=null)clawPut(C.sel);return;}clawDone();});
 
 // ?fcap=rise (12 December, Josh: "open to trying" with the bots first): the $1-a-frame-left bonus stops at $4, $5, $6, $7 by level (today $4 at every level)
-function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target,final=run.game===TARGETS.length-1;sndEnd(won,final,t);
+function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target||!!run.night,final=run.game===TARGETS.length-1;if(run.night){(run.nsc=run.nsc||[])[run.game]=t;}sndEnd(won,final,t);
   for(const k of buildKeys()){pstat(k,'g');if(won)pstat(k,'w');}progSave();
   if(won&&BOSS){const b0=bossesBeaten();progMark('beat',lvlBoss(run.game));if(!PROGOFF&&!KIT&&bossesBeaten()>b0&&b0<6){const a=openNow(b0),b=openNow(b0+1);run.unlocked=(run.unlocked||[]).concat(b.pin.filter(k=>!a.pin.includes(k)).map(k=>['pin',k]),b.gear.filter(k=>!a.gear.includes(k)).map(k=>['gear',k]));}}   // shown at the end of the run (Josh, 17:42: "an end of the run unlocks showcase")
   for(const it of run.rack)if(isT(it,'holdover')){const p=won&&g.pins.find(q=>q.item===it&&!q.down&&!q.gone&&!q.broke);it.hld=p?Math.min([0,32,48,64][lvOf(it,'holdover')],p.v):0;}   // Holdover: its value if it stands when the game is won
-  if(won&&BOSS&&!final&&!(typeof frClawOff==='function'&&frClawOff()))run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};   // Grown pins: the prize claw is back, pins only
-  if(won&&!final){const extra=Math.min(([4,5,6,7][Math.min(3,lvOfGame(run.game))]),g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=PAY[run.game%3]+extra+jar;   // Tip jar (gear): +$1 for every $5 you held, up to $4
+  if(won&&BOSS&&!final&&!run.night&&!(typeof frClawOff==='function'&&frClawOff()))run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};   // Grown pins: the prize claw is back, pins only
+  if(won&&!final){const hit=run.night&&t>=run.target?TN_HIT:0,extra=run.night?0:Math.min(([4,5,6,7][Math.min(3,lvOfGame(run.game))]),g.left||0),jar=run.gear&&run.gear.jar?Math.min(4,Math.floor(Math.max(0,run.cash)/5)):0,earn=(run.night?TN_PAY:PAY[run.game%3])+extra+jar+hit;   // Tip jar (gear): +$1 for every $5 you held, up to $4
     run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;topBar();tipsShopVisit();rollOffers();
-    run.pay={t,target:run.target,extra,jar,earn,base:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
-  run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;const nx=won&&final&&!BOTPAGE?showChamp:showOver;if(won&&BOSS&&!still&&!BOTPAGE)bossDown(nx);else nx();}
+    run.pay={t,target:run.target,extra,jar,earn,hit,base:run.night?TN_PAY:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
+  if(run.night&&typeof tnLeave==='function')tnLeave(run,won);
+  run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;const nx=won&&final&&!BOTPAGE?showChamp:showOver;if(run.night)tnEnd();else if(won&&BOSS&&!still&&!BOTPAGE)bossDown(nx);else nx();}
 // Top pins (Josh, 18 December, 07:01: "their top three pins for that run and what they scored for them"): over the run, the points each
 // special pin earned, by its name as the game shows it (a pair is one pin: "Foul line + Parachute"): its own value when it falls on a ball that
 // scores, what its rules paid (scoreAdv tags each payout with the rule and the pin it came from), and a Runaway's points as it crosses.
@@ -4377,7 +4392,7 @@ function pieceImg([kind,k]){return kind==='pin'?`<img src="${iconOf(newItem(k))}
 function pieceInfo(key){const [kind,k]=key.split(':'),tag=['Pin','Power','Ball','Gear','Shop'][['pin','pow','ball','gear','shop'].indexOf(kind)];
   const text=kind==='pin'?PINS[k].text(1):kind==='pow'?POWERS[k].text(1):kind==='ball'?ballOf(k).text:kind==='gear'?GEAR[k].text:'New pins and powers in the shop, for a little cash.';
   return `${kind==='pin'?pinPic(newItem(k),36):pieceImg([kind,k])}<div><h3>${short(pieceName([kind,k]))}<small>${tag}</small></h3><p>${rich(text)}</p></div>`;}
-$('again').addEventListener('click',()=>{if(lenPickOn())askRun(false);else newRun();});
+$('again').addEventListener('click',()=>{if(run&&run.night)tnOpen();else if(lenPickOn())askRun(false);else newRun();});
 // League champions: shown once when the last game of a run is won, before the Build recap. The cup is the shop shelf's TROPHY drawn big;
 // one crest per boss of the run stamps in under it; then the run's three figures (records lit when new). Your rack opens the Build recap.
 const CUP=['..LLLLL..','H.GLGGD.H','H.GLGGD.H','.HGGGGDH.','..DGGGD..','...DGD...','....G....','....D....','..BBBBB..','..BBBBB..'];   // the shop shelf's TROPHY (that one lives in the shop's scope)
@@ -4397,7 +4412,7 @@ function showChamp(){if(typeof g!=='undefined'&&g){g.toast=null;g.toastT=0;}toas
   {const O=$('champTop'),h=topHtml(at+3*160+120);O.innerHTML=h;O.classList.add('rv');O.classList.remove('in');O.dataset.at=at+3*160+120;O.setAttribute('aria-label',h?'Top pins: '+topLine(run):'');}
   egPlay(box,false);fitEg(box);}
 $('champRack').addEventListener('click',()=>{egStop();$('champ').hidden=true;showOver();});
-$('champAgain').addEventListener('click',()=>{egStop();$('champ').hidden=true;if(lenPickOn())askRun(false);else newRun();});
+$('champAgain').addEventListener('click',()=>{egStop();$('champ').hidden=true;if(run&&run.night)tnOpen();else if(lenPickOn())askRun(false);else newRun();});
 $('champ').firstElementChild.addEventListener('click',e=>{if(!e.target.closest('button'))egSkip(e.currentTarget);});
 
 
@@ -5049,7 +5064,7 @@ function newShow(id,at){const el=$(id),U=(run&&run.unlocked)||[];el.hidden=!U.le
   const np=U.filter(u=>u[0]==='pin').length,ng=U.length-np,w=(n,a,b)=>n?n+' '+(n>1?b:a):'';
   el.className='newp rv'+(U.length>24?' many':'');el.dataset.at=at;el.innerHTML=`<span class="lb">Unlocked this run</span><div>${U.map(([kind,k])=>`<i class="${kind}" title="${kind==='pin'?PINS[k].name:GEAR[k].name}"><img src="${kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,20)}" alt=""></i>`).join('')}</div><small>${[w(np,'new pin','new pins'),w(ng,'piece of gear','pieces of gear')].filter(Boolean).join(' and ')} in the shop</small>`;
   el.setAttribute('aria-label','Unlocked this run: '+U.map(([kind,k])=>kind==='pin'?PINS[k].name:GEAR[k].name).join(', '));}
-function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
+function rollPins(){tnDraw('pins '+(run.rerolls||0));const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
   const own=[...new Set(run.rack.flatMap(it=>rulesOf(it).map(r=>r.k)))].filter(k=>pool.includes(k)),out=[];
   
   while(out.length<5&&pool.length){const k=pickW(pool);out.push(k);pool.splice(pool.indexOf(k),1);}
@@ -5066,7 +5081,7 @@ const gearOffers=()=>run?[run.gearOffer,run.gearOffer2].filter(Boolean):[];
 function composeOffers(){run.offers=(run.pinOffers||[]).concat(run.powOffers||[],run.ballOffers||[],gearOffers());}
 // a new shop: pins rolled; balls stay on the shelf for a level (two at a time, a bought one replaced) and the whole shelf restocks after each boss; one piece of gear, which also stays until it is bought or the boss is beaten (a bought one is replaced next shop). Reroll redraws both
 const lvOfGame=n=>Math.floor(n/3);   // the level (0-based) of game index n
-function rollOffers(){const gt=gate();if(run.game%3===2)run.ballStock=[];
+function rollOffers(){tnDraw('shop');const gt=gate();if(run.game%3===2)run.ballStock=[];
   if(gt)run.ballStock=run.ballStock.filter(k=>gt.ball.includes(k));
   run.ballOffers=[];
   const gear=Object.keys(GEAR).filter(k=>(!GEAR[k].rare||rng()<.35)&&gearFree(k)&&true&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
@@ -5547,7 +5562,7 @@ function warm(){const combos=new Set(run.rack.map(it=>pwOf(it).join(',')));
   const ks=new Set((run.powOffers||[]).filter(o=>!o.bought).map(o=>o.t));run.rack.forEach(it=>pwOf(it).forEach(k=>ks.add(k)));
   for(const it of run.rack){if(pwOf(it).length>=3)continue;for(const k of ks)wimg(counterPin(it.t,pwOf(it).concat(k)));}}
 // ---------- the top bar: the tally (score / target, Won), the next game's twist, the run's bosses; the cash ----------
-function header(){const p=run.pay,n=run.game+1,ck=condFor(n);
+function header(){const p=run.pay,n=n1(),ck=condFor(n);
   $('shopResult').innerHTML=(p?`<b>${p.t}<small> / ${p.target}</small></b><span><i>Won</i>+$${p.earn+(p.toll||0)}</span>`:'')
     +`<div class="rgt">${ck?`<button type="button" class="bchip cchip" id="shopCond" aria-label="Next game: ${CONDS[ck].name}">${condImg(ck)}</button>`:''}${bossRow(n)}</div>`;   // the twist and the bosses packed to the right end, so their sprites sit on whole pixels
   const R=$('shopResult');R.classList.remove('tight');if(R.scrollWidth>R.clientWidth)R.classList.add('tight');   // too long for the bar (a four-figure score): "Won" goes, as on a narrow phone
@@ -5559,7 +5574,7 @@ function render(anim){renderPieces(anim);warm();drawOv();drawTrophies();setCash(
   rb.classList.toggle('poor',run.cash<rc);rb.innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>${rc?'$'+rc:'Free'}</b> <i class="nx">next $${rerollAt(run.rerolls+1)}</i></span>`;rb.setAttribute('aria-label',`Reroll the shop, ${rc?'$'+rc:'free'}. The next reroll costs $${rerollAt(run.rerolls+1)}`);
   $('shopUndo').disabled=!SHOPUNDO;
   if(!skipAsk){const bo=bossOf(n1());$('shopNext').innerHTML=`<span class="nx">${bo?bossImg(lvlBoss(n1()))+bo.name:kindName(n1())}</span><span class="nr">reach <b>${tgtOf(n1())}</b><i class="tri"></i></span>`;fitLabel($('shopNext').querySelector('.nx'));}}
-const n1=()=>run.game+1;
+const n1=()=>run.game+(run.opening?0:1);
 // a whole new look: lay out again (the size, or which furniture stands, changed), the floor, the window, then the pieces
 function full(anim){const K=kit(),key=[BX.clientWidth,BX.clientHeight,K.gear,K.balls,!!(run&&run.gearOffer2),(run&&run.pinOffers||[]).filter((o,i)=>i<5&&o).length].join();   /* 17 December (Josh's screenshot): the cabinet's width follows the second gear offer; the key missed it, so a shop that gained one drew both in a one-wide case */if(key!==LKEY||!L){LKEY=key;layout();place();ROOMKEY='';}
   L.K=K;drawBg();drawRoom();render(anim);
@@ -5944,7 +5959,7 @@ $('shopReroll').addEventListener('click',()=>{if(ANIM)ANIM.finish();if(typeof TA
 $('shopNext').addEventListener('click',e=>{if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
   if(!run.bought)run.seen.push('bought nothing');
   const nb=[TAPS.shop&&TAPS.shop+' card tap'+(TAPS.shop>1?'s':''),NOTE.back&&NOTE.back+' drag'+(NOTE.back>1?'s':'')+' back',NOTE.poor&&NOTE.poor+' not enough cash',NOTE.undo&&NOTE.undo+' undo'+(NOTE.undo>1?'s':'')].filter(Boolean);if(nb.length)run.seen.push('shop: '+nb.join(', '));   // one short line a shop (Josh, 8 December)
-  TAPS.shop=0;pending=null;pick=null;sel=null;gsel=null;bsel=false;SHOPUNDO=null;run.game++;brkTick();startGame();if(run.game%3===0&&run.game>0)startFx(stageOf(run.game));if(BOSS)showIntro();});
+  TAPS.shop=0;pending=null;pick=null;sel=null;gsel=null;bsel=false;SHOPUNDO=null;if(run.opening)run.opening=0;else run.game++;brkTick();startGame();if(run.game%3===0&&run.game>0)startFx(stageOf(run.game));if(BOSS)showIntro();});
 let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(SH.hidden||(D&&D.on))return;const S=TAPS2&&{sel:TAPS2.sel,at:TAPS2.at};if(S)tapClear();LKEY='';full();if(!CARD.hidden&&CARDK)showCard(CARDK,true);if(S){const el=SH.querySelector(`.pc[data-k="${S.sel.k}"][data-i="${S.sel.i}"]`);if(el){TAPS2={sel:S.sel,el,at:S.at};el.classList.add('tapsel');if(S.at!=null)tapShow(S.sel,judgeFor(S.sel,S.at));}}},60);});/* 17 December (round 5): a re-layout keeps a tapped piece picked and its Buy or Place button up; it used to drop the button, so Buy vanished */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!SH.hidden&&L){fitTags();fitLabel($('shopNext').querySelector('.nx'));}});
 // the shop open or shut: the lane under it is hidden (and not drawn: loop), Undo and anything held go when it shuts
@@ -8057,6 +8072,13 @@ function progCommit(r,won){if(!r||r.done)return null;if(won&&!r.kit&&!r.lvl&&!r.
   return{styles,nb,was,this:{game:reached,ball:Math.max(0,t.best||0),run:Math.max(0,t.pts||0)},got,gained:Object.values(got).reduce((a,b)=>a+b,0)};}
 // the game (a Pin families run) counts records but doesn't show them on Run over or League champions, as before 18 December (open: Josh's 24 November "records shown on run-over")
 const recsShown=r=>!(r&&r.fam&&PINSQ);
+// the league's own store: each night's first run is the one that counts. A run counts from its first ball; leaving it (New run) counts what it had reached
+const TN_KEY='advten-tonight';
+function tnStore(){try{const d=JSON.parse(LSX.getItem(TN_KEY)||'null');if(d&&d.nights)return d;}catch(e){}return{nights:{}};}
+function tnLeave(r,won){if(!r||!r.night||r.tnDone||!(r.tot&&r.tot.balls))return;r.tnDone=1;const D=tnStore();if(D.nights[r.night])return;
+  const S=(r.nsc||[]).slice(0,3).map(x=>Math.round(x)||0);if(!won&&S.length<=r.game)S[r.game]=Math.round(r.tot.pts-S.reduce((a,b)=>a+(b||0),0))||0;   // left partway: what it had
+  D.nights[r.night]={p:S.reduce((a,b)=>a+b,0),s:S,done:!!won,build:{r:r.rack.map(it=>it.t==='plain'&&!it.t2?0:[it.t,it.lv||1].concat(it.t2?[it.t2,it.lv2||1]:[])),g:Object.keys(r.gear||{}).filter(k=>r.gear[k])}};r.tnCount=1;
+  const ks=Object.keys(D.nights).sort();while(ks.length>60)delete D.nights[ks.shift()];try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}}
 // records for a run length: four bosses keep P.rec (as before 3 December); six and eight keep their own in P.recs
 function recOf(P,n){if(!(n>4))return P.rec;P.recs=P.recs||{};return P.recs[n]=Object.assign({game:0,ball:0,run:0},P.recs[n]);}
 // the shop's pools (null: everything), used by every roll and by the trays. The new pins are open from the start (3 December: the families are the main game); the rest follow the track
@@ -8083,8 +8105,8 @@ let tipsAsk=false;
 $('rackTips').addEventListener('click',e=>{const b=e.currentTarget;if(!tipsAsk){tipsAsk=true;b.textContent='Replay all tips?';b.classList.add('ask');return;}
   tipsAsk=false;b.classList.remove('ask');b.textContent='Tips again';TIPS.seen={};TIPS.shops=0;tipsSave();TIPLOG.push('tips-again');tipEnd();tipKey='';SHOPTIPV='';$('rackSheet').hidden=true;tipsShop();});
 // ---------- save state: the run is kept at the start of each ball, on the win card and in the shop; opening the page picks it up there ----------
-const KITQ=new URLSearchParams(location.search).get('kit'),KIT=KITS[KITQ]?KITQ:null;
-const SAVE=KIT?'advten-kit-save':LENQ>4?'advten-len'+LENQ+'-save':'advten-save';   // Pair lab: stored as advten-pair-save, advten-pair-kit-save, advten-pair-len6-save (LSX)
+const KITQ=tnOn()?'tonight':new URLSearchParams(location.search).get('kit'),KIT=KITS[KITQ]?KITQ:null;
+const SAVE=KIT==='tonight'?'advten-tonight-save':KIT?'advten-kit-save':LENQ>4?'advten-len'+LENQ+'-save':'advten-save';   // Pair lab: stored as advten-pair-save, advten-pair-kit-save, advten-pair-len6-save (LSX)
 function clearSave(){try{LSX.removeItem(SAVE);}catch(e){}}
 function saveRun(screen){if(!run||!g||LOCKED)return;try{
   const pins=g.pins.filter(p=>!p.broke&&(run.rack.includes(p.item)||p.item&&p.item.duck&&!p.down)).map(p=>({c:p.c,k:p.k,v:p.v,stand:!!p.stand,i:p.item&&p.item.duck?-1:run.rack.indexOf(p.item),duck:p.item&&p.item.duck?1:undefined,shield:p.shield||0,w:p.w||0,b:p.b||0,wk:p.wk||0,cracked:!!p.cracked,hold:!!p.hold,rb:!!p.rb}));
@@ -8093,6 +8115,7 @@ function saveRun(screen){if(!run||!g||LOCKED)return;try{
     g:{phase:g.phase,frames:g.frames,frame:g.frame,chain:g.chain||0,netUsed:!!g.netUsed,homeUsed:!!g.homeUsed,tollUsed:g.tollUsed||0,seedUsed:g.seedUsed||0,misses:g.misses||0,heldM:g.heldM||0,saved:g.saved||0,brakeUsed:!!g.brakeUsed,brake:!!g.brake,holds:g.holds,call:g.call||0,heldN:g.heldN||0,breaks:g.breaks||0,rackBalls:g.rackBalls||0,sx:g.sx,ex:g.ex,bend:g.bend,left:g.left||0,lastLine:g.lastLine,gutN:g.gutN||0,open:g.open||0,respotUsed:g.respotUsed||0,burnt:g.burnt?[...g.burnt].map(it=>run.rack.indexOf(it)).filter(i=>i>=0):[],rake1:g.rake1?[...g.rake1].map(it=>run.rack.indexOf(it)).filter(i=>i>=0):[],pins}}));}catch(e){}}
 function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch(e){}
   if(!d||d.v!==1||!d.run||!Array.isArray(d.run.rack))return false;
+  if(KIT==='tonight'&&d.run.night!==tnNight()){if(typeof tnLeave==='function')tnLeave(d.run);return false;}   // last night's unfinished run is over
   if(KIT&&d.run.kit!==KIT)return false;   // Josh, 10 December: every build attempt shares one save, so opening another kit picked up the last kit's run
   try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];if(it.t2&&!PINS[it.t2]){delete it.t2;delete it.lv2;}if(!PINS[it.t]){if(it.t2){it.t=it.t2;it.lv=it.lv2||1;delete it.t2;delete it.lv2;}else{it.t='plain';it.lv=1;}}});   /* a pin retired from the code (20 December) comes back plain */
     if(run.gear)for(const k of Object.keys(run.gear))if(!GEAR[k])delete run.gear[k];moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
@@ -9212,6 +9235,84 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
   document.documentElement.classList.remove('tlwait');})();
 </script>
 <!--PAGE-WHOLE-END-->
+<!--TONIGHT-START-->
+<style>
+#tnSheet{z-index:30}#tnSheet .box{gap:10px}
+#tnSheet p{margin:0;font:500 16px/1.35 var(--body);color:var(--chalk)}#tnSheet p.q{font-size:14px;color:var(--dim)}
+#tnMe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--ink);border-radius:6px;font:400 15px/1.3 var(--body);color:var(--dim)}#tnMe[hidden]{display:none}
+#tnMe b{font:500 36px/1 var(--num);color:var(--coin)}
+#tnBossRow[hidden]{display:none}#tnBossRow:not([hidden]){display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--ink);border-radius:6px}#tnBossRow img{width:44px;height:44px;flex:none;image-rendering:pixelated}#tnBossRow span{font:400 14px/1.25 var(--body);color:var(--dim)}#tnBossRow b{display:block;font:400 16px/1.1 var(--display);color:var(--chalk)}
+#tnBoard{display:grid;gap:3px}#tnBoard[hidden]{display:none}
+#tnBoard .tr{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 12px;background:var(--ink);border:0;border-radius:4px;box-shadow:none;text-align:left;font:500 16px/1 var(--body);letter-spacing:0;color:var(--chalk)}
+#tnBoard .tr i{font:500 14px/1 var(--num);font-style:normal;color:var(--dim)}#tnBoard .tr b{font:500 18px/1 var(--num);color:var(--chalk)}
+#tnBoard .tr.me{box-shadow:inset 0 0 0 2px var(--coin)}#tnBoard .tr.first b{color:var(--coin)}
+#tnBoard .msg{padding:9px 12px;background:var(--ink);border-radius:4px;font:400 14px/1.3 var(--body);color:var(--dim)}
+#tnBuild{padding:10px;background:var(--ink);border-radius:6px}#tnBuild[hidden]{display:none}#tnBuild .bt{display:flex;justify-content:space-between;font:500 15px/1.2 var(--body);color:var(--chalk);margin-bottom:8px}#tnBuild .bt small{font:400 13px/1.2 var(--num);color:var(--dim)}
+#tnBuild .bl{font:400 14px/1.4 var(--body);color:var(--chalk)}
+#tnName{display:flex;gap:8px;align-items:center}#tnName[hidden]{display:none}#tnName input{flex:1;min-width:0;height:44px;padding:0 12px;border:2px solid var(--dim);border-radius:6px;background:var(--ink);color:var(--chalk);font:500 18px/1 var(--body)}
+#tnSheet .row button{min-width:0}
+#win .tagb.bad{background:var(--red);color:#fff8e8}
+</style>
+<div class="sheet" id="tnSheet" hidden><div class="box">
+  <div class="shead"><h2>Tonight’s league</h2><b class="chip" id="tnDay"></b></div>
+  <p id="tnSay"></p>
+  <div id="tnMe" hidden></div>
+  <form id="tnName" hidden><input id="tnNameIn" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="Your name for the league"><button class="main" type="submit">Post</button></form>
+  <div id="tnBossRow"></div>
+  <div id="tnBoard" hidden></div>
+  <div id="tnBuild" hidden></div>
+  <p class="q" id="tnNote"></p>
+  <div class="row"><button id="tnCover" type="button">Cover</button><button id="tnShare" type="button" hidden>Share</button><button class="main" id="tnGo" type="button"></button></div>
+</div></div>
+<script>
+// Tonight's league: its sheet before the first shop and after the third game, the night's board, and what Share says. The board lives at TL_LEAGUE (tools/league/),
+// which keeps one score a night for each device; with no address the league still plays, and friends compare what they share.
+window.TL_LEAGUE=window.TL_LEAGUE||'';
+(function(){if(typeof KIT==='undefined'||KIT!=='tonight'){window.tnOpen=window.tnEnd=()=>{};return;}
+  const el=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>Number(n||0).toLocaleString('en-CA');
+  const day=(k,o)=>new Intl.DateTimeFormat('en-CA',Object.assign({timeZone:'UTC'},o)).format(new Date(k+'T12:00:00Z'));
+  const LINK=new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0],SHOW=5;
+  const kept=(k,v)=>{const D=tnStore();if(v!==undefined){D[k]=v;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}}return D[k];};
+  const me=()=>{let i=kept('id');if(!i){i=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);kept('id',i);}return i;};
+  const pinN=k=>PINS[k]?PINS[k].name.replace(/ pin$/,''):'',buildText=b=>{if(!b)return '';const P=(b.r||[]).filter(Boolean).map(p=>pinN(p[0])+(p[1]>1?' '+p[1]:'')+(p[2]?' with '+pinN(p[2])+(p[3]>1?' '+p[3]:''):'')).filter(Boolean),G=(b.g||[]).filter(k=>GEAR[k]).map(k=>GEAR[k].name);return P.concat(G).join(', ');};
+  let board=null,state='',open=-1;
+  const text=()=>{const k=run&&run.night||tnNight(),R=tnStore().nights[k];if(!R)return '';const at=board&&board.rows?board.rows.findIndex(x=>x.me):-1;
+    return ['Temperance Lanes, tonight’s league',day(k,{weekday:'long',day:'numeric',month:'long'}),num(R.p)+' points'+(at>=0?', number '+(at+1)+' of '+board.rows.length:''),R.s.map(num).join(' + '),LINK].join('\n');};
+  window.TN_text=text;
+  const share=async b=>{const t=text(),was=b.textContent,say=x=>{b.textContent=x;setTimeout(()=>{b.textContent=was;},2000);};if(!t)return;
+    if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+    try{await navigator.clipboard.writeText(t);say('Copied');}catch(e){say('Could not copy');}};
+  // the board: read the night, or post this device's score (once a night; the board keeps the first). A post that fails is kept and tried again next time
+  const call=(body,k)=>{const q=body?{method:'POST',body:JSON.stringify(body)}:{},c=new AbortController(),t=setTimeout(()=>c.abort(),12000);   // a plain-text POST: no preflight
+    return fetch(TL_LEAGUE+(body?'':'?night='+k+'&id='+encodeURIComponent(me())),Object.assign(q,{signal:c.signal})).then(x=>x.json()).finally(()=>clearTimeout(t));};
+  const load=()=>{const k=tnNight(),R=tnStore().nights[k];if(!TL_LEAGUE)return;state='load';draw();const post=R&&R.name&&!R.sent;
+    call(post?{night:k,id:me(),name:R.name,s:R.s,build:R.build,v:window.TL_VERSION||'live'}:null,k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;board=d;state='';if(post){const D=tnStore();if(D.nights[k]){D.nights[k].sent=1;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}}}draw();}).catch(()=>{state='fail';draw();});};
+  const draw=()=>{const k=tnNight(),R=tnStore().nights[k],B=el('tnBoard'),rows=board&&board.rows||[],bk=run.bosses[0];
+    el('tnDay').textContent=day(k,{weekday:'short',day:'numeric'}).replace('.','');
+    el('tnSay').textContent=R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.'):'You start with $'+TN_CASH+' and a shop. Build your rack, then bowl three whole games. Your three scores add up. Everyone gets the same shops.';
+    el('tnMe').hidden=!R;if(R)el('tnMe').innerHTML='<span>'+R.s.map(num).join(' + ')+'</span><b>'+num(R.p)+'</b>';
+    el('tnName').hidden=!(R&&!R.name&&TL_LEAGUE);
+    el('tnBossRow').hidden=!!R;if(!R)el('tnBossRow').innerHTML=bossImg(bk,'big')+'<span><b>'+esc(BOSSES[bk].name)+'</b>'+BOSSUI[bk].rule+'</span>';
+    B.hidden=!TL_LEAGUE;const at=rows.findIndex(x=>x.me),show=rows.map((x,i)=>i).filter(i=>i<SHOW-(at>=SHOW?1:0)||i===at);
+    B.innerHTML=rows.length?show.map(i=>'<button type="button" class="tr'+(rows[i].me?' me':'')+(i===0?' first':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+esc(rows[i].name)+'</span><b>'+num(rows[i].p)+'</b></button>').join('')
+      :'<div class="msg">'+(state==='load'?'Reading the board.':state==='fail'?'The board could not be reached. Your score is safe and will be posted next time you open the league.':'Nobody has posted a score tonight.')+'</div>';
+    const O=el('tnBuild'),x=rows[open];O.hidden=!(x&&R);if(x&&R)O.innerHTML='<div class="bt"><span>'+esc(x.name)+'</span><small>'+(x.s||[]).map(num).join(' + ')+'</small></div><div class="bl">'+(esc(buildText(x.build))||'Ten plain pins')+'</div>';
+    el('tnNote').textContent=R?(rows.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Only your first run each night counts, and leaving it early counts too.';
+    el('tnShare').hidden=!R;el('tnGo').textContent=R?'Practice':'Start';};
+  window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;draw();el('tnSheet').hidden=false;load();};
+  window.tnEnd=()=>{clearSave();if(run.tnCount)return tnOpen();   // practice: its score, beside the one that counted
+    const p=run.nsc.reduce((a,b)=>a+b,0),s=run.nsc.map(num).join(' + ');tnOpen();el('tnSay').textContent='That practice run scored '+num(p)+'. Your score for tonight stays the same.';void s;};
+  el('tnGo').addEventListener('click',()=>{el('tnSheet').hidden=true;showShop();});el('tnShare').addEventListener('click',e=>share(e.currentTarget));
+  el('tnCover').addEventListener('click',()=>{location.href=LINK;});
+  el('tnBoard').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;const i=+b.dataset.i;open=open===i?-1:i;draw();});
+  el('tnName').addEventListener('submit',e=>{e.preventDefault();const n=el('tnNameIn').value.replace(/\s+/g,' ').trim().slice(0,10);if(!n)return;kept('name',n);const D=tnStore(),R=D.nights[tnNight()];if(R){R.name=n;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(x){}}el('tnNameIn').blur();load();});
+  el('tnNameIn').value=kept('name')||'';
+  if(run&&run.opening&&!run.bought||run&&run.tnDone)tnOpen();
+  // Menu, New run: leaving a run that has begun counts it
+  el('menuNew').addEventListener('click',()=>{if(run&&run.night&&run.opening&&el('menuSheet').hidden&&el('shop').hidden)tnOpen();});
+})();
+</script>
+<!--TONIGHT-END-->
 <!--NEW-VERSION-START-->
 <style>
 #newVer,#newVerMenu{font:400 16px/1 var(--display);color:var(--ink);background:var(--coin);border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:0 16px}
@@ -9224,7 +9325,7 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='0ae64f65bc';
+window.TL_BUILD='c14bf775c7';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
