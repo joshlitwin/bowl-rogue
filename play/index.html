@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Temperance Lanes release v12: the front page (the cover). Made by tools/release/build.js from tools/release/cover.html; the game is in game/. -->
+<!-- Temperance Lanes release v13: the front page (the cover). Made by tools/release/build.js from tools/release/cover.html; the game is in game/. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Temperance Lanes</title>
 <meta name="description" content="A bowling roguelike.">
@@ -46,7 +46,7 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 .date{font:400 13px/1 var(--body);letter-spacing:.06em;color:var(--dim)}
 .pitch{margin-top:10px!important;font:500 16px/1 var(--body);letter-spacing:.03em;color:var(--chalk)}
 .ui{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--px)*2);
-  padding:0 16px max(10px,calc(env(safe-area-inset-bottom) + 4px))}
+  padding:0 16px max(3px,env(safe-area-inset-bottom))}
 .play{display:block;min-width:min(240px,100%);padding:calc(var(--px)*6) calc(var(--px)*10) calc(var(--px)*6);text-align:center;text-decoration:none;
   font:400 min(22px,6vw)/1 var(--display);letter-spacing:.04em;white-space:nowrap;color:#fff8e8;background:var(--red);
   border:var(--px) solid var(--ink);
@@ -55,15 +55,15 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 .play:focus-visible{outline:var(--px) solid #ffd866;outline-offset:var(--px)}
 .play:active{transform:translateY(var(--px));box-shadow:inset 0 calc(var(--px)*-1) 0 #8a2418,0 0 0 var(--px) #2a160e}
 .links{display:flex;justify-content:center}
-.links a{font:500 13px/1 var(--num);letter-spacing:.04em;white-space:nowrap;color:var(--dim);text-decoration:none;padding:10px clamp(7px,2.2vw,16px)}
+.links a{font:500 13px/1 var(--num);letter-spacing:.04em;white-space:nowrap;color:var(--dim);text-decoration:none;padding:10px clamp(7px,2.2vw,16px) 17px}
 .links a:focus-visible,.links a:hover{color:var(--chalk)}
 .links a.ask{color:var(--chalk)}
 /* records (the release's own advten-grown-progress), shown once there are any: a small score panel over Play */
-.rec{display:flex;gap:calc(var(--px)*2);padding:calc(var(--px)*2);background:var(--ink);border:var(--px) solid #3a2016;box-shadow:0 var(--px) 0 #000}
+.rec{display:flex;gap:var(--px);padding:var(--px);background:var(--ink);border:var(--px) solid #3a2016;box-shadow:0 var(--px) 0 #000}
 .rec[hidden]{display:none}
-.rec span{display:grid;justify-items:center;gap:4px;min-width:64px;padding:6px 8px 5px;background:#2a160e}
+.rec span{display:flex;align-items:baseline;gap:6px;padding:3px 8px 2px;background:#2a160e}
 .rec small{font:400 10px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.rec b{font:500 17px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--chalk)}
+.rec b{font:500 15px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--chalk)}
 /* What's new: once per version, to a player who has played an earlier one (19 December). Over Play, never on it; one tap anywhere on it closes it */
 .news{position:relative;width:min(320px,100%);padding:calc(var(--px)*4) 30px calc(var(--px)*4) calc(var(--px)*5);background:var(--ink);border:var(--px) solid #3a2016;
   box-shadow:0 var(--px) 0 #000;text-align:left;cursor:pointer}
@@ -85,7 +85,7 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
   <section class="news" id="news" aria-labelledby="newsH" hidden><h2 id="newsH">What's new</h2><ul id="newsL"></ul><button type="button" id="newsX" aria-label="Close">×</button></section>
   <div class="rec" id="rec" hidden></div>
   <a class="play" id="play" href="game/">Play</a>
-  <div class="links"><a id="tutorial" href="game/?tutorial=1&amp;new=1">Tutorial</a><a id="fresh" href="game/?new=1">New run</a></div>
+  <div class="links"><a id="tutorial" href="game/?tutorial=1&amp;new=1">Tutorial</a><a id="fresh" href="game/?new=1">New run</a><a id="tonight" href="game/?tonight=1" hidden>League</a></div>
 </nav>
 <script>
 // the release keeps everything under tl-play-<key> (window.TL_STORE in the game); the game maps advten-… to advten-grown-… before that
@@ -94,16 +94,18 @@ const P='tl-play-',get=k=>{try{return localStorage.getItem(P+k);}catch(e){return
 try{const G=JSON.parse(get('advten-grown-progress')||'null'),r=G&&G.rec;if(r&&r.game){const e=document.getElementById('rec');
   e.innerHTML=[['Game',r.game],['Ball',r.ball],['Run',r.run]].map(([l,v])=>`<span><small>${l}</small><b>${v}</b></span>`).join('');
   e.setAttribute('aria-label',`Records: furthest game ${r.game}, best ball ${r.ball}, best run ${r.run}`);e.setAttribute('role','img');e.hidden=false;}}catch(e){}
+// Tonight's league (21 December): for someone who has played before (progress, or a run saved); a new friend's first run comes first
+try{if(get('advten-grown-progress')||get('advten-grown-len6-save'))document.getElementById('tonight').hidden=false;}catch(e){}
 // a run in progress (the game saves at each ball and in the shop; the release has no ?len, so it always saves under advten-grown-len6-save): Continue
 try{const d=JSON.parse(get('advten-grown-len6-save')||'null');
   if(d&&d.run&&!d.run.done){const bb=(d=>{const done=['win','shop','claw'].includes(d.screen)?1:0;return Math.floor((d.run.game+done)/3);}),bt=n=>n?`Continue · ${n} boss${n>1?'es':''} beaten`:'Continue';   // Josh, 20 December: "instead of game 1/18 on the cover which could be intimidating it could say how many bosses were defeated"
   document.getElementById('play').textContent=bt(bb(d));
     // New run with a run saved: a second tap confirms, then the game opens with ?new=1 and drops the save
-    const f=document.getElementById('fresh');f.addEventListener('click',e=>{if(!f.classList.contains('ask')){e.preventDefault();f.classList.add('ask');f.textContent='Drop this run?';}});}}catch(e){}
+    const f=document.getElementById('fresh');f.addEventListener('click',e=>{if(!f.classList.contains('ask')){e.preventDefault();f.classList.add('ask');f.textContent='Drop this run?';f.dataset.at=Date.now();}else if(Date.now()-f.dataset.at<600)e.preventDefault();   /* a double tap doesn't drop the run */});}}catch(e){}
 // What's new (19 December): the lines from tools/release/changelog.json for each version since the one this player last saw here, newest first: this version's lines, and an older version's only whole and if no more than seven lines show in all.
 // Only for someone who has played before (records or a run saved under tl-play-); a first visit just notes the version. Shown once: the version is noted as it shows.
 // A tap anywhere on it closes it; it sits over the records and Play, and never blocks them.
-const NEWS=[{"v":"v2","lines":["Earn new looks for your ball as you play."]},{"v":"v3","lines":["The lane fills the screen in Safari.","Swap sits beside Pair, to trade two of your pins' places.","Fewer tips in the shop."]},{"v":"v4","lines":["Pick your ball's look when you start a new run.","A clear Start button on the New run screen."]},{"v":"v5","lines":["Every run has six bosses.","Each difficulty shows what it changes and the bosses you'll face."]},{"v":"v6","lines":["The game shows only once it has fully loaded."]},{"v":"v7","lines":["A new Home Screen icon."]},{"v":"v8","lines":["New players now get a guide through their first run. Tutorial on the cover plays it again.","Spare change and Encore are rare now, and some pins cost a little more or less.","Rake now doubles the pins it sends back, and Crown scores on a strike once it's worth 8.","Doubles now repeats rare pins too, up to 48.","Piggy bank is rare again, and pins that cross the red line while it stands cost you nothing.","With a Gutter or Edge pin standing, a gutter ball costs one frame, not two.","Burner now makes nearby pins grow two extra times."]},{"v":"v9","lines":["New players now always get the mechanic's guided first run, however they open the game.","The mechanic shows up beside every tip.","The prize machine shows its words bigger when there is room.","The magnifier always uses one look."]},{"v":"v10","lines":["Beating a boss for the first time opens new pins and gear in the shop.","A new player starts with ten pins and no gear.","Unlocks in the menu shows every piece and the boss that opens it.","Reset progress in the menu starts you over as a new player."]},{"v":"v11","lines":["The end of a run shows every pin and piece of gear your boss wins opened.","Headliner now adds at most 32 a ball."]},{"v":"v12","lines":["Each difficulty you have won shows a little trophy when you start a new run."]}],NEWSK='release-news-seen';
+const NEWS=[{"v":"v2","lines":["Earn new looks for your ball as you play."]},{"v":"v3","lines":["The lane fills the screen in Safari.","Swap sits beside Pair, to trade two of your pins' places.","Fewer tips in the shop."]},{"v":"v4","lines":["Pick your ball's look when you start a new run.","A clear Start button on the New run screen."]},{"v":"v5","lines":["Every run has six bosses.","Each difficulty shows what it changes and the bosses you'll face."]},{"v":"v6","lines":["The game shows only once it has fully loaded."]},{"v":"v7","lines":["A new Home Screen icon."]},{"v":"v8","lines":["New players now get a guide through their first run. Tutorial on the cover plays it again.","Spare change and Encore are rare now, and some pins cost a little more or less.","Rake now doubles the pins it sends back, and Crown scores on a strike once it's worth 8.","Doubles now repeats rare pins too, up to 48.","Piggy bank is rare again, and pins that cross the red line while it stands cost you nothing.","With a Gutter or Edge pin standing, a gutter ball costs one frame, not two.","Burner now makes nearby pins grow two extra times."]},{"v":"v9","lines":["New players now always get the mechanic's guided first run, however they open the game.","The mechanic shows up beside every tip.","The prize machine shows its words bigger when there is room.","The magnifier always uses one look."]},{"v":"v10","lines":["Beating a boss for the first time opens new pins and gear in the shop.","A new player starts with ten pins and no gear.","Unlocks in the menu shows every piece and the boss that opens it.","Reset progress in the menu starts you over as a new player."]},{"v":"v11","lines":["The end of a run shows every pin and piece of gear your boss wins opened.","Headliner now adds at most 32 a ball."]},{"v":"v12","lines":["Each difficulty you have won shows a little trophy when you start a new run."]},{"v":"v13","lines":["You can send notes to Josh from the menu and at the end of a run.","A New version ready button shows when there is an update, and your run carries on.","The game counts a few anonymous milestones, like winning Game 1. It never sends your name.","Tonight's league is a new three game contest with the same shops for everyone, and the top scores are ranked.","Foul line's extra points now have a limit, and Last stand no longer lets a pin grow while it waits.","Burner and Forfeit are a little calmer together, so one ball no longer runs away with a game.","Edge, Rake, Quick growth and Kickback have new looks."]}],NEWSK='release-news-seen';
 try{const V=NEWS[NEWS.length-1].v,seen=get(NEWSK),played=!!(get('advten-grown-progress')||get('advten-grown-len6-save'));
   if(seen!==V){const at=NEWS.findIndex(e=>e.v===seen),since=(played?(at>=0?NEWS.slice(at+1):NEWS.slice(-1)):[]).reverse(),L=[];
     for(const e of since)if(!L.length||L.length+e.lines.length<=7)L.push(...e.lines);
@@ -153,22 +155,135 @@ function neonWord(str,big,gap){
   return{w,h,m,kind:(x,y)=>at(x,y),on:(x,y)=>at(x,y)>0};
 }
 const ART=new Image();ART.src='img/roadside.png';
+// where the picture's top row goes: its middle on the screen's middle; on a tall phone up to 36 lower, so the lot comes down toward Play (21 December), never nearer than 12 to the buttons
+const sits=(H,h)=>{if(H<h)return 0;const y=Math.floor((H-h)/2),u=document.querySelector('.ui').getBoundingClientRect(),px=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px'))||2;return Math.max(y,Math.min(y+36,Math.floor(u.top/px)-12-281));};
 function frame(W,H,lanesOff){const k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d');g.imageSmoothingEnabled=false;
-  const im=ART,x0=Math.floor((W-im.width)/2),y0=H<im.height?0:Math.floor((H-im.height)/2);   // on a short screen the ground goes (it is under the buttons), not the sky over the sign
+  const im=ART,x0=Math.floor((W-im.width)/2),y0=sits(H,im.height);   // on a short screen the ground goes (it is under the buttons), not the sky over the sign
   g.fillStyle='#120a06';g.fillRect(0,0,W,H);
   if(y0>0){g.drawImage(im,0,0,im.width,1,x0,0,im.width,y0);g.drawImage(im,0,im.height-1,im.width,1,x0,y0+im.height,im.width,H-y0-im.height);}
   if(x0>0){g.drawImage(im,0,0,1,im.height,0,y0,x0,im.height);g.drawImage(im,im.width-1,0,1,im.height,x0+im.width,y0,W-x0-im.width,im.height);}
+  if(x0>0&&y0>0)for(const[sx,sy,dx,dy]of[[0,0,0,0],[im.width-1,0,x0+im.width,0],[0,im.height-1,0,y0+im.height],[im.width-1,im.height-1,x0+im.width,y0+im.height]])g.drawImage(im,sx,sy,1,1,dx,dy,dx?W-dx:x0,dy?H-dy:y0);   // the corners (a 430x932 phone showed them black)
   g.drawImage(im,x0,y0);
   const put=(x,y,c)=>{g.fillStyle=c;g.fillRect(x,y,1,1);};
   const glowWord=(m,ox,oy,col,ramp,glow)=>{if(glow)for(let y=-4;y<m.h+4;y++)for(let x=-4;x<m.w+4;x++){let n=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(m.kind(x+dx,y+dy)===2)n++;
       if(n&&!m.kind(x,y)){g.fillStyle=col.replace('A',Math.min(.55,n*.045).toFixed(3));g.fillRect(ox+x,oy+y,1,1);}}
     for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const kk=m.kind(x,y);if(kk)put(ox+x,oy+y,ramp[kk===2?0:kk===1?1:2]);}};
   const T=neonWord('Temperance',W>=190,4),Ls=neonWord('LANES',false,6);
-  const top=Math.round(Math.min(H,y0+im.height)*.07+Math.max(0,y0)),tx=Math.round((W-T.w)/2),ly=top+T.h+4,lx=Math.round((W-Ls.w)/2);
+  const mid=Math.max(0,Math.floor((H-im.height)/2)),top=Math.round(Math.min(H,mid+im.height)*.07+mid),tx=Math.round((W-T.w)/2),ly=top+T.h+4,lx=Math.round((W-Ls.w)/2);
   glowWord(T,tx,top,'rgba(255,110,40,A)',['#fff2d8','#ff9a48','#c8501e'],true);
   if(lanesOff)glowWord(Ls,lx,ly,'',['#6a4a2a','#5a3a1e','#3a2412'],false);else glowWord(Ls,lx,ly,'rgba(255,200,64,A)',['#fff2a8','#ffc840','#a86a10'],true);
   for(const sd of [-1,1])for(let i=4;i<20;i++)put(sd<0?lx-i:lx+Ls.w-1+i,ly+(Ls.h>>1),lanesOff?'#5a3a1e':(i===4||i===19)?'#e8a020':'#ffd866');
   return{img:g.getImageData(0,0,W,H),lineY:ly+Ls.h+7};}
+//ALIVE-START (assets/cover/alive.js, put in by tools/cover-sync.js: edit it there)
+// The living cover (Josh, 21 December 2026: "Could you animate the cover more? The water in the background, the lights on the sign, the people inside, cars pulling
+// up or driving away, [people] entering and the door opening, etc."). One scene for both covers: this file is inlined into index.html and tools/release/cover.html
+// by tools/cover-sync.js, which also puts in the sheet of pictures (assets/cover/alive.png, made by tools/cover-alive-art.py). Edit it here, then run the sync.
+// Everything is in the picture's own pixels (192x344, colours from the picture); the page says where the picture sits (x0,y0). No camera, nothing quick.
+//   glints on the lake, a slow run of light along the sign's arrows, the starburst, its two discs, four stars, the LANES stutter, the people in the windows
+// The lot is still. For one evening cars came and went and people walked in and out (it is in git, d00443d); Josh, 21 December, 21:16: "Let's lose the car movement.
+// The subtle movement of the light on the sign, the water, and the people in the bowling alley are enough."
+// Twelve steps a second at most, and only the small boxes that changed are drawn again. Still under prefers-reduced-motion; stopped while the tab is hidden.
+// Tests: COVERALIVE.step(ms) stops the live clock and moves a virtual one.
+const ALIVE=(()=>{
+  const SHEET='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAAAOBAMAAACLEA7wAAAAIVBMVEUAAAAMAgFrRDqHOh2XVzLZYyj47935tn77q0n8xlv+4GiiPCOfAAAAAXRSTlMAQObYZgAAAe1JREFUeNq10zFrFFEUBeBvZjayESKzpNdhwUaIDOwfSGErpElrqfgPtNtSrGztgqVpArYW24fRQbAKCWP8ATshhWjydixmNpLdDaTxwNx5HO67573z7mUJ/XH7T3JGdOEaRiQjo1ySt3nz5CRfTI3dGtd0ukJ50n5dIFkl8LGPN0sFG9TzxRWSfJHpcGf1sWJ4Rd94Tj39vrsD+bmkyYlrMAz/NtVJGQ0MUmWgDChDGNqW9RYFeuzNVmvXNGqy7iQ1xA9Adrztid6oOZPk07wcNWdNNJ0kze8VN7hbYWy801EnR/ufMBJFqXTuatYuMudw3JKhbnJfnQt185i683RB4Bn67M6p5y/fBxTphigqbYlyeULVplfXd9cyjZi6EmfibFlgrD+mYAfW8aLtmLqpG4k08GPLrH2DWWfoxGeX2ESUY7OJNJEb2jQU/DyAX++uGjJBfq+s45JynlmlrVNzBCgRonQwSAfp0iOvUVzgqGyZ14+K3aJAPci/Rd0LTJFVZG2s7jNBZBCkZ6nIIIRiVav0XLR8d/P1t3vD4QWIyhBvhClVVoln1ZB4dpoRdzZd9gr4guLG8eyxjzWnD7MD/PlQDB2AlOhKOzuxEPVMbjH/3WBc7DtsLT10zd6yrR/PYHiiW8cu3ar+/8dfwqekwr6G/XwAAAAASUVORK5CYII=',AT={"plateW":[0,0,50,14,70,212],"seat1_0":[149,0,6,9,75,214],"seat1_1":[155,0,6,9,75,214],"seat2_0":[122,0,9,10,83,214],"seat2_1":[131,0,9,10,83,214],"seat2_2":[140,0,9,10,83,214],"bowl0":[50,0,7,14,104,212],"bowl1":[64,0,12,13,101,212],"bowl2":[76,0,12,13,101,212],"bowl3":[88,0,12,13,101,212],"bowl4":[100,0,12,13,101,212],"bowl5":[57,0,7,14,104,212],"back0":[112,0,5,12,0,0],"back1":[117,0,5,12,0,0]};
+  const HEX={n:'171b36',D:'1f1009',a:'4c3731',V:'332a56',R:'c34435',P:'6c3051',o:'f49362',p:'f9b67e',c:'edd7a6',K:'0c0201',w:'755a70',L:'a76a4d',h:'2e273d',X:'050000',t:'976d5d',T:'fbab49',b:'6b443a',i:'391105',M:'ac392e',y:'732118',O:'d96328',Y:'fcc65b',r:'975732',G:'3f2852',v:'fee068',F:'5f3256',g:'873a1d',e:'ba8d74',m:'f8efdd',l:'fef98e',j:'130906'};
+  const NUM={};for(const k in HEX)NUM[k]=parseInt(HEX[k],16);
+  const css=n=>'#'+n.toString(16).padStart(6,'0'),TICK=1000/12,sec=s=>Math.round(s*12),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g];};
+  const sheet=new Image();let L=null,pic=null,now=0,still=false,manual=false,timer=0,left=0;
+
+  // ---- the screen: what is where, in picture pixels
+  let g=null,dirty=[];const mark=(x,y,w,h)=>dirty.push([Math.floor(x),Math.floor(y),Math.ceil(w)+1,Math.ceil(h)+1]);
+  const put=(n,x,y,from)=>{const a=AT[n];g.drawImage(from||sheet,a[0],a[1],a[2],a[3],x===undefined?a[4]:x,y===undefined?a[5]:y,a[2],a[3]);};
+  const dot=(c,x,y,w,h)=>{g.fillStyle='#'+HEX[c];g.fillRect(x,y,w||1,h||1);};
+  const clip=(x,y,w,h,f)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();f();g.restore();};
+  // ---- 1. the lake: every glint of the picture, each on its own slow clock, one pixel at a time; and a few faint ones that come and go
+  const G0='173:74+2 173:79+4 173:86+8 173:95+6 173:101+7 173:114+4 174:94+4 174:98+3 175:84+3 175:98+8 175:109+3 175:119+4o 177:91+5 177:101+5 179:86+2 179:97+4o'.split(' ').map(s=>{const m=s.match(/(\d+):(\d+)\+(\d+)(o?)/);return{y:+m[1],x:+m[2],w:+m[3],c:m[4]||'p',dx:0,dw:0,dim:0,at:rnd(4,30)};});
+  const FAINT=Array.from({length:9},(_,i)=>({at:i*7,on:0}));let lake={};
+  function water(){for(const s of G0)if(now>=s.at){const r=Math.random();s.at=now+rnd(7,20);
+        if(r<.45)s.dx=Math.max(-2,Math.min(2,s.dx+(Math.random()<.5?-1:1)));else if(r<.8)s.dw=Math.max(1-s.w,Math.min(1,s.dw>0?-1:s.dw<0?0:pick([-1,1,-2])));else{s.dim=1;s.at=now+rnd(5,10);continue;}s.dim=0;}
+    for(const f of FAINT)if(now>=f.at){f.on=!f.on;f.at=now+(f.on?rnd(14,34):rnd(16,60));if(f.on){f.y=Math.round(rnd(172,184));f.w=Math.round(rnd(2,5));const a=f.y>180?80:66;f.x=Math.round(rnd(a,128-(f.y>178?4:0)));}}
+    const n={};for(const f of FAINT)if(f.on)for(let i=0;i<f.w;i++)n[f.y*192+f.x+i]='t';
+    for(const s of G0)for(let i=0;i<s.w+s.dw;i++){const x=s.x+s.dx+i;n[s.y*192+x]=s.dim?'e':(i===0||i===s.w+s.dw-1)&&s.w>5?'o':s.c;}
+    paint(lake,n,'w');lake=n;}
+  // draw the difference between two maps of single pixels; back = the colour under them (or the picture)
+  function paint(was,is,back){for(const k in was)if(is[k]===undefined){if(back)dot(back,k%192,Math.floor(k/192));else{g.fillStyle=css(pic[k]);g.fillRect(k%192,Math.floor(k/192),1,1);}}
+    for(const k in is)if(was[k]!==is[k])dot(is[k],k%192,Math.floor(k/192));}
+
+  // ---- 2. the sign: light runs slowly up the mast, round behind the pin and down to the arrowhead, then along the lower arrow; the starburst; the discs take turns
+  const RUN=[[[31,191],[24,160],[21,142],[17,121],[20,114],[34,108],[51,117],[57,122],[56,131],[48,139],[38,147],[33,150]],[[32,157],[33,168],[38,175],[50,176],[61,175]]];
+  const UP={O:'T',T:'v',Y:'v',v:'l',l:'m',L:'T'},UPL={Y:'l',L:'T'};let cast=[],tube=[],star=[],discs=[[],[]],glow={},tw={at:30,n:0,i:0};
+  const lineLen=p=>{let s=0;const o=[];for(let i=0;i<p.length-1;i++){const d=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);o.push([p[i],p[i+1],s,d]);s+=d;}return o;};
+  function readSign(){const name={};for(const k in NUM)name[NUM[k]]=k;const at=(x,y)=>name[pic[y*192+x]],inStar=(x,y)=>(x>=29&&x<=32&&y>=108&&y<=146)||(y>=128&&y<=131&&x>=16&&x<=45)||(x>=22&&x<=40&&y>=120&&y<=139&&Math.abs(Math.abs(x-30.5)-Math.abs(y-129.5))<2.2);
+    tube=[];star=[];discs=[[],[]];const seg=RUN.map(lineLen);
+    for(let y=104;y<192;y++)for(let x=10;x<63;x++){const c=at(x,y);if(!c)continue;
+      if(inStar(x,y)){if('TOY'.includes(c)&&y<146)star.push({k:y*192+x,c:c==='O'?'T':'v',arm:(x>=29&&x<=32)||(y>=128&&y<=131)?0:1,r:Math.hypot(x-30.5,y-129.5)});continue;}
+      if(x>=35&&x<=46&&y>=157&&y<=168&&'MO'.includes(c)){discs[0].push({k:y*192+x,c:c==='M'?'R':'T'});continue;}
+      if(x>=47&&x<=57&&y>=153&&y<=163&&'LY'.includes(c)&&!(x<49&&c==='L')){discs[1].push({k:y*192+x,c:c==='L'?'T':'v'});continue;}
+      let best=null;seg.forEach((ss,q)=>{for(const[a,b,s,d]of ss){const u=Math.max(0,Math.min(1,((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/(d*d))),e=Math.hypot(x-a[0]-u*(b[0]-a[0]),y-a[1]-u*(b[1]-a[1]));if(e<5.2&&(!best||e<best.e))best={e,q,t:s+u*d};}});
+      const m=best&&best.q?UPL:UP;if(best&&m[c]&&(best.q?'YL':'OTYvl').includes(c))tube.push({k:y*192+x,c:m[c],q:best.q,t:best.t});}
+    // what the light falls on: the mast's legs while it is at the foot of the sign, the end of the roof while it is at the lower arrow's head
+    cast=[];for(let y=193;y<216;y++)for(const x of[34,35,47,48]){const c=at(x,y);if(c==='b'||c==='L'||c==='e')cast.push({k:y*192+x,c:c==='b'?'L':c==='L'?'e':'p',q:0,t:-1-(y-193)*.3});}
+    for(let x=56;x<66;x++)for(const y of[188,189,190]){const c=at(x,y);if(c==='M'||c==='T')cast.push({k:y*192+x,c:c==='M'?'O':'Y',q:1,t:43+(x-56)*.3});}}
+  function sign(){const n={},ph=(now-now%2)*.75,P=46;   // a band 9 long every 46 pixels: any one spot brightens about once in five seconds
+    for(const p of tube){const d=((ph-p.t-(p.q?20:0))%P+P)%P;if(d<9)n[p.k]=p.q&&d>=7?'o':p.c;}
+    for(const p of cast){const d=((ph-p.t-(p.q?20:0))%P+P)%P;if(d<12)n[p.k]=p.c;}
+    const d=Math.floor(now/22)%4;if(d===0)discs[0].forEach(p=>n[p.k]=p.c);if(d===2)discs[1].forEach(p=>n[p.k]=p.c);
+    if(now>=tw.at){tw.i=1;tw.n=now;tw.at=now+sec(rnd(9,14));}
+    if(tw.i){const u=now-tw.n;if(u>26)tw.i=0;else star.forEach(p=>{const v=u-(p.arm?9:0);if(v>=0&&v<15&&p.r<=4+v*2.2&&p.r>=(v-9)*3)n[p.k]=p.c;});}
+    paint(glow,n);glow=n;}
+  // four stars
+  const STARS=[[29,75,'o'],[138,78,'t'],[178,75,'t'],[59,90,'c']].map(([x,y,c])=>({k:y*192+x,c,on:0,at:rnd(10,60)}));let sky={};
+  function stars(){const n={};for(const s of STARS){if(now>=s.at){s.on=!s.on;s.at=now+(s.on?rnd(5,14):rnd(20,70));}if(s.on)n[s.k]=s.c;}paint(sky,n);sky=n;}
+
+  // ---- 3. the people in the windows
+  const W={s1:0,s1At:40,s2:0,s2At:70,b:0,bAt:8,ball:null,board:0,walk:null,walkAt:90};
+  function windows(){
+    if(now>=W.s1At){W.s1=W.s1?0:1;W.s1At=now+sec(W.s1?rnd(1.2,3):rnd(3,8));mark(74,213,8,10);}
+    if(now>=W.s2At){W.s2=W.s2?0:Math.random()<.5?1:2;W.s2At=now+sec(W.s2?rnd(1,2.4):rnd(3,9));mark(82,213,11,12);}
+    // the bowler: takes the ball back, steps, lets it go, holds the arm up, watches; the ball rolls off up the lane; the little score panel over it lights
+    if(W.b||now>=W.bAt){if(!W.b){W.b=1;W.bn=now;}const u=now-W.bn,p=u<12?5:u<17?1:u<20?2:u<22?3:u<39?4:0,q=W.p;W.p=p;if(p!==q)mark(99,211,20,15);
+      if(W.ball)mark(W.ball[0],W.ball[1],2,2);W.ball=u>=22&&u<31?[113+(u-22)*.8,221-(u-22)*.45]:null;if(W.ball)mark(W.ball[0],W.ball[1],2,2);
+      const bd=u>=36&&u<54?1:0;if(bd!==W.board){W.board=bd;mark(110,205,6,6);if(bd)tw.at=now;}   // the pins go down: the panel lights, and the big star on the sign answers
+      if(u>=54){W.b=0;W.bAt=now+sec(rnd(6,13));}}
+    // someone at the back of the room crosses to the counter, stands a while, goes back
+    const k=W.walk;if(!k){if(now>=W.walkAt)W.walk={x:62,to:Math.round(rnd(94,95)),d:1,wait:0};}
+    else{const ox=k.x;if(k.wait){if(--k.wait===0)k.d=-1;}else if(now%2===0){k.x+=k.d;if(k.x>=k.to){k.wait=sec(rnd(3,7));}if(k.x<62){W.walk=null;W.walkAt=now+sec(rnd(9,20));}}if(k.x!==ox||!W.walk)mark(ox-1,209,7,14);}
+  }
+  function drawWindows(){const k=W.walk;if(k){const n=k.wait?'back0':(k.x>>2)&1?'back1':'back0';clip(67,204,14,18,()=>put(n,k.x,210));clip(83,204,16,20,()=>put(n,k.x,210));}
+    put('seat1_'+W.s1);put('seat2_'+W.s2);clip(101,205,19,21,()=>{const n='bowl'+(W.b?W.p||0:0),a=AT[n];if(W.ball)dot('i',Math.round(W.ball[0]),Math.round(W.ball[1]),W.ball[0]<115?2:1,W.ball[0]<115?2:1);put(n,a[4]+(W.b?[0,0,1,2,2,-2][W.p||0]:0));});
+    if(W.board){dot('l',111,207,3,1);dot('v',111,208,3,1);dot('m',112,207);}}
+
+  // ---- the LANES tube stutters now and then, as it always has
+  let lanesAt=sec(6),lanesI=0;const STUT=[1,0,0,0,1];
+  function lanes(){if(now<lanesAt)return;const r=L.title,o=lanesI<STUT.length?STUT[lanesI]:0;if(r)L.ctx.putImageData(o?L.off:L.on,0,0,r[0],r[1],r[2],r[3]);if(lanesI++>=STUT.length){lanesI=0;lanesAt=now+sec(rnd(8,17));}}
+
+  function flush(){for(const[x,y,w,h]of dirty){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(L.base,-L.x0,-L.y0);drawWindows();g.restore();}dirty=[];}
+  function tick(){now++;g=L.ctx;g.save();g.translate(L.x0,L.y0);if(now%3===0)water();if(now%2===0){sign();stars();}windows();flush();g.restore();lanes();}
+  function whole(){g=L.ctx;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.save();g.translate(L.x0,L.y0);lake={};glow={};sky={};dirty=[[-L.x0,-L.y0,L.W,L.H]];flush();water();sign();stars();g.restore();}
+
+  function run(){clearTimeout(timer);if(!L||still||manual||document.hidden)return;timer=setTimeout(()=>{tick();run();},TICK);}
+  document.addEventListener('visibilitychange',run);
+  const api={
+    // where the picture sits now: ctx, the two still frames (LANES lit, LANES dark) as ImageData, the picture, W, H, x0, y0
+    lay(o){if(!sheet.naturalWidth)return false;L=o;const[pc,pg]=mk(192,344);pg.drawImage(o.picture,0,0);
+      for(const n of['plateW']){const a=AT[n];pg.drawImage(sheet,a[0],a[1],a[2],a[3],a[4],a[5],a[2],a[3]);}
+      if(!pic){const d=pg.getImageData(0,0,192,344).data;pic=new Uint32Array(192*344);for(let i=0;i<pic.length;i++)pic[i]=(d[i*4]<<16)|(d[i*4+1]<<8)|d[i*4+2];readSign();}
+      const[bc,bg]=mk(o.W,o.H);bg.putImageData(o.on,0,0);
+      for(const n of['plateW']){const a=AT[n];bg.drawImage(sheet,a[0],a[1],a[2],a[3],a[4]+o.x0,a[5]+o.y0,a[2],a[3]);}
+      bg.fillStyle='#'+HEX.w;bg.fillRect(o.x0+72,o.y0+172,54,8);L.base=bc;
+      // the box the two frames differ in: the LANES tube
+      const A=o.on.data,B=o.off.data;let a=1e9,b=1e9,c=-1,e=-1;for(let y=0;y<o.H;y++)for(let x=0;x<o.W;x++){const i=(y*o.W+x)*4;if(A[i]!==B[i]||A[i+1]!==B[i+1]||A[i+2]!==B[i+2]){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>e)e=y;}}
+      L.title=c<0?null:[a,b,c-a+1,e-b+1];lanesI=0;lanesAt=Math.max(lanesAt,now+12);
+      if(!still)whole();run();return true;},
+    still(v){still=v;if(!v&&L)whole();run();},
+    step(ms){manual=true;clearTimeout(timer);left+=ms;while(left>=TICK-.01){left-=TICK;tick();}return now;},
+    ready:new Promise(r=>{sheet.onload=()=>r(true);sheet.onerror=()=>r(false);sheet.src=SHEET;})
+  };
+  window.COVERALIVE={step:api.step,at:()=>L&&{x0:L.x0,y0:L.y0}};
+  return api;
+})();
+//ALIVE-END
 const cv=document.getElementById('scene'),ctx=cv.getContext('2d'),lineEl=document.getElementById('line');
 let frames=null;
 function render(){
@@ -181,18 +296,22 @@ function render(){
   cv.width=W;cv.height=H;cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.left=left+'px';
   const a=frame(W,H,false),b=frame(W,H,true);frames=[a.img,b.img];
   ctx.putImageData(frames[0],0,0);
+  // the living cover (21 December): the scene code above takes the picture over; without its sheet the cover stays as it was
+  alive=ALIVE.lay({ctx,on:frames[0],off:frames[1],picture:ART,W,H,x0:Math.floor((W-ART.width)/2),y0:sits(H,ART.height)});
   lineEl.style.top=(a.lineY*s)+'px';lineEl.classList.add('on');
 }
-// the one motion: now and then the LANES tube stutters, as old neon does. Not under reduced motion.
+let alive=false;
+// without the scene code, the one motion: now and then the LANES tube stutters, as old neon does. Nothing moves under reduced motion.
 const still=matchMedia('(prefers-reduced-motion: reduce)');
+const calm=()=>{ALIVE.still(still.matches);if(still.matches&&frames)ctx.putImageData(frames[0],0,0);};ALIVE.still(still.matches);if(still.addEventListener)still.addEventListener('change',calm);
 function flicker(){
-  if(!frames||still.matches||document.hidden){setTimeout(flicker,4000);return;}
+  if(alive||!frames||still.matches||document.hidden){setTimeout(flicker,4000);return;}
   const seq=[0,90,60,140,40];let i=0;
   (function step(){if(i>=seq.length){ctx.putImageData(frames[0],0,0);setTimeout(flicker,7000+Math.random()*9000);return;}
     ctx.putImageData(frames[(i+1)%2],0,0);setTimeout(step,seq[i++]+40);})();
 }
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,80);});
-Promise.race([ART.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>{render();lineEl.classList.add('on');setTimeout(flicker,5000);});
+Promise.race([Promise.all([ART.decode().catch(()=>{}),ALIVE.ready]),new Promise(r=>setTimeout(r,2500))]).then(()=>{render();lineEl.classList.add('on');setTimeout(flicker,5000);});
 </script>
 </body>
 </html>

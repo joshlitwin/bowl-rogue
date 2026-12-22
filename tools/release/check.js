@@ -101,8 +101,8 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     say(man.start_url==='./'&&/rel="manifest" href="manifest\.webmanifest"/.test(s)?'PASS':'FAIL',`manifest start_url "${man.start_url}" from play/: the cover`);}
   const cover=p=>p.evaluate(()=>{const r=e=>{const q=e.getBoundingClientRect();return q.width&&q.height&&q.bottom<=innerHeight+1&&q.top>=-1&&q.left>=-1&&q.right<=innerWidth+1;};
     const line=document.getElementById('line').getBoundingClientRect(),ui=document.querySelector('.ui').getBoundingClientRect();
-    return{scroll:document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1,links:[...document.querySelectorAll('a')].map(a=>a.textContent.trim()+' -> '+a.getAttribute('href')),
-      onScreen:[...document.querySelectorAll('a,#line p')].every(r),gap:Math.round(ui.top-line.bottom),text:document.body.innerText.replace(/\s+/g,' ').trim()};});
+    return{scroll:document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1,links:[...document.querySelectorAll('a:not([hidden])')].map(a=>a.textContent.trim()+' -> '+a.getAttribute('href')),
+      onScreen:[...document.querySelectorAll('a:not([hidden]),#line p')].every(r),gap:Math.round(ui.top-line.bottom),text:document.body.innerText.replace(/\s+/g,' ').trim()};});
   for(const [w,h] of [[390,700],[360,600],[1440,900]]){const {b,p,log}=await browser('cover-'+w,{w,h,ua:w<900?UA_IPHONE:UA_DESKTOP});
     if(w>=900)await p.setViewport({width:w,height:h,deviceScaleFactor:1,isMobile:false,hasTouch:false});
     await p.goto(base()+'play/',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);
