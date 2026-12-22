@@ -55,6 +55,8 @@ Fixes tried in memory, 8 games each (nothing in the game until Josh picks):
 | Foul line stops at 75, 110, 150, and Forfeit skips extra growths | 1,155 | 1,193 | 1,099 | 964 | 416 | 471 |
 | Forfeit lasts three frames | 1,259 | 1,328 | 1,126 | 964 | 349 | 517 |
 
+All three changes together (Burner's reach, Forfeit skipping extra growths, Foul line at 75, 110, 150): Burner build 1,088, Rush build 1,193, plate build 1,099, Encore build 964, ordinary rack with Forfeit 416, with Foul line 471. On a $33 rack with no gear, as in the nightly league (Burner 3 with Forfeit, Encore, Tall): 685 today, 480 with them; four ordinary pins with Encore and Tall score 407.
+
 The same ordinary rack with none of them scores 334. Three frames makes Forfeit worth nothing to an ordinary player. With no offender in the pool the bots still reach about 1,000 at this price, so that is their ceiling, not a broken build.
 
 ## Gear on an ordinary rack (four pins, 286 points a game)
