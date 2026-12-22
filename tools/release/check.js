@@ -107,7 +107,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     if(w>=900)await p.setViewport({width:w,height:h,deviceScaleFactor:1,isMobile:false,hasTouch:false});
     await p.goto(base()+'play/',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);
     const c=await cover(p),f=path.join(COVERSHOTS,`cover-${w}x${h}.png`);await p.screenshot({path:f});
-    const want=['Play -> game/','Tutorial -> game/?tutorial=1&new=1','New run -> game/?new=1'];
+    const want=['Play -> game/','Tutorial -> game/?tutorial=1&new=1','New run -> game/?new=1','League -> game/?tonight=1'];
     say(!c.scroll&&c.onScreen&&JSON.stringify(c.links)===JSON.stringify(want)&&!/labs?/i.test(c.text)?'PASS':'FAIL',`cover ${w}x${h}: ${c.scroll?'SCROLLS':'no scroll'}, everything ${c.onScreen?'on screen':'NOT on screen'}, ${c.gap}px between the pitch and the buttons; links [${c.links.join(' | ')}]; text "${c.text}". ${f}`);
     const ext=log.requests.filter(u=>!u.startsWith(`http://127.0.0.1:${PORT}/`)&&!u.startsWith('data:')&&!u.startsWith('blob:'));
     say(ext.length||log.errors.length||log.console.length?'FAIL':'PASS',`cover ${w}x${h}: requests outside the site ${ext.length?ext.join(', '):'none'} (fonts: ${log.requests.filter(u=>u.endsWith('.woff2')).map(u=>u.split('/').pop()).join(', ')}); errors ${[...log.errors,...log.console].join(' | ')||'none'}`);
