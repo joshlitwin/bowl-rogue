@@ -4,7 +4,7 @@
 const [name,budget,gi,seed,GEN,POP]=[process.argv[2],+process.argv[3],+process.argv[4],+process.argv[5],+(process.argv[6]||12),+(process.argv[7]||28)];
 let R=seed*7919+13;const rr=()=>{R=(R*16807)%2147483647;return(R-1)/2147483646;},pick=a=>a[Math.floor(rr()*a.length)];
 require('./engine')({fast:true,nl:8}).then(({play,info,errs})=>{
-  const P=Object.keys(info.pins),G=Object.keys(info.gear).filter(k=>!['brake','wedges','jar','punch'].includes(k)),NG=gi>=12?4:3;
+  const BAN=(process.env.BAN||'').split(',');const P=Object.keys(info.pins).filter(k=>!BAN.includes(k)),G=Object.keys(info.gear).filter(k=>!['brake','wedges','jar','punch',...BAN].includes(k)),NG=gi>=12?4:3;
   const cost=b=>b.pins.reduce((a,[,t,l,t2,l2])=>a+info.pins[t].c*l+(t2?info.pins[t2].c*l2:0),0)+b.gear.reduce((a,k)=>a+info.gear[k].c,0);
   const fix=b=>{b.gear=[...new Set(b.gear)].slice(0,NG);if(b.gear.includes('livewood')&&b.gear.includes('deadwood'))b.gear.splice(b.gear.indexOf('deadwood'),1);const m={};for(const p of b.pins)m[p[0]]=p;b.pins=Object.values(m);
     while(cost(b)>budget){if(b.gear.length&&rr()<.25)b.gear.splice(Math.floor(rr()*b.gear.length),1);else{const i=Math.floor(rr()*b.pins.length),p=b.pins[i];if(!p){b.gear.pop();continue;}if(p[3]&&rr()<.5)b.pins[i]=p.slice(0,3);else if(p[2]>1)p[2]--;else b.pins.splice(i,1);}}return b;};
