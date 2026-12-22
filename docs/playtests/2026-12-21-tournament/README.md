@@ -27,6 +27,10 @@ Taking one piece out of the $68 build (3,842 in this set): Last stand 875, Lucky
 | Foul line pays at most 150, 225, 300 a ball | 1,585 | 2,566 | 731 |
 | Waiting pins stop growing, and that cap | 788 | 2,150 | 731 |
 
+**In the game since 21 December** (Josh: "yes, please fix the combination that you found"): the last row of the table. Measured again in the game file: $68 build 788, $125 build 2,150, ordinary Foul line build 731. Legend game 18, four tries at each of the 16 bosses: the $68 build wins 0 of 64 (was 46), the $125 build 17 of 64 (was 64).
+
+**Still far over its target after the fix:** a $70 build with no Last stand, Burner 3 with Forfeit, Tall, Foul line with Fuse, Encore and Headliner, averages 1,529 against 340 at game 10 (8 games). Taking one piece out: Burner 570, Forfeit 676, Foul line 1,000, Tall 1,018, Headliner 1,131. So Burner with Forfeit carries it. Not changed; Josh's call.
+
 ## Gear on an ordinary rack (four pins, 286 points a game)
 Headliner +96%, Hothouse +24%, Gutter guard +16%, Night shift +13%, Light pins +11%, Overtime +9%, Seed bag and Last stand +6%; Rebound and Heavy pins 0; Catcher's mitt −9%; Rush −22%. The errors are 3 to 11 points. Headliner adds about its cap (32) on nearly every ball, so it is huge on a small build and minor on a big one. Josh, the same day: "Keep headliner as it is."
 

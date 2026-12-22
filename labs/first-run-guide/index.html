@@ -2128,7 +2128,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     const cb=chanHold&&chanL>=3&&p.k===LK()&&p.k>0&&!kept.concat(left).some(q=>q!==p&&RD(colX(p.c)-q.x,rowY(p.k-1)-q.y)<30);   // Channel L3 (11 December): on a held miss, a pin on the red-line row goes back a row if the spot is free
     const st0=sl>=3?0:sl?((w+1)%(sl+1)===0?base:0):base,st=cb?-1:ctx.brake||chanHold||p.hold||isT(p.item,'bench')&&ballNo<=2+lvOf(p.item,'bench')?0:st0*(ctx.rush?2:1)*((1));let k=p.k+st;const ex={shield:p.shield,w:w+1,b:(p.b||0)+1,wk:(p.wk||0)+(hit?1:0)},lx=lit.get(p);   // Bench: doesn't advance in a game's first three frames (four, five)
     if(pulled.has(p)){let put=null;const bk=TUNE.pullRows;for(const k of [p.k-bk,p.k-bk+1,p.k,p.k-bk-1,p.k+1])if(k>=0&&k<=LK()&&!kept.some(q=>RD(colX(p.c)-q.x,rowY(k)-q.y)<30)){put=k;break;}if(put===null)put=Math.max(0,p.k-bk);const q=mkPin(p.c,put,noGrow?p.v:gv(p,put,gear,ctx,lx,true),p.item,false,ex);q.pulled=1;kept.push(q);continue;}
-    if(k>LK()){if(gear.stand&&!p.stand){kept.push(mkPin(p.c,LK(),gv(p,LK(),gear,ctx,lx,true),p.item,true,ex));continue;}broke.push(p);continue;}
+    if(k>LK()){if(gear.stand&&!p.stand){kept.push(mkPin(p.c,LK(),p.v,p.item,true,ex));continue;}broke.push(p);continue;}
     while(k>p.k&&kept.some(q=>RD(colX(p.c)-q.x,rowY(k)-q.y)<30))k--;
     kept.push(mkPin(p.c,k,noGrow||isT(p.item,'anchor')&&amode()==='slow'&&(w+1)%2?p.v:gv(p,k,gear,ctx,lx),p.item,false,ex));}
   if(BOSS&&BOSS.tent){const T=BOSS.tent;T.k++;if(T.k>LK())T.k=0;BOSS.posts=[{x:colX(T.c),y:rowY(T.k),r:13}].concat(BOSS.sign?[BOSS.sign]:[]);}   // the wet floor sign stays where it stands
@@ -2192,6 +2192,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
 // what one ball is worth (Grown pins: no Mult): the worth of the pins it knocks down, plus what pins add. One of each pin counts on a ball (bestOf)
 // Misses (Josh's pick, 12 December: "Again this is a try it"): a ball that knocks nothing down advances the board two rows (it still grows once). ?miss=grow keeps
 // 11 December's one row (saved in advten-miss; ?miss=two goes back).
+const FOULCAP=[0,150,225,300];
 const DBLN={'Spare change':'spare','Echo':'echo','Charity':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield','Foul line':'foul','Share':'messenger','Wreath':'wreath'};   // Doubles: the notes it can repeat, by the pin they name
 function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);
   const strike=fell.length>0&&(left.length===0||!!(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0)||!!TUNE.shieldStrike&&left.every(p=>p.saved));let cash=0,gutPaid=false;
@@ -2201,7 +2202,9 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
     {const b=bestOf(left.filter(p=>isT(p.item,'edge')).map(p=>({src:p,n:p.v*lvOf(p.item,'edge')})));if(b){pts+=b.n;notes.push('Edge +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[],rk:'edge'});}}}   // Edge: a gutter ball fells it (resolve) and it scores its own value (twice, three times)
   {const b=bestOf(left.filter(p=>p.saved).map(p=>({src:p,n:p.v*TUNE.shieldX})));if(b){pts+=b.n;notes.push('Shield +'+b.n);paid.push({k:'shieldpay',p:b.src,n:b.n,rk:'shield'});}}   // Shield: a save scores three times the pin's value (one Shield counts)
   if(fell.length){pts+=famScore(fell,left,ctx,notes,paid);
-    {const b=bestOf(left.filter(p=>isT(p.item,'foul')).map(f=>{const red=fell.filter(p=>p.k===LK());return{src:f,pins:red,n:red.reduce((x,p)=>x+p.v,0)*(1+lvOf(f.item,'foul'))};}));   // Foul line: standing, the red-line row's fallen pins score three times (four, five); one counts
+    // 21 December (Josh: "yes, please fix the combination that you found"): with Last stand and Tall the whole front row came to 128 each and one ball ended any game.
+    // The extra stops at FOULCAP by level, and a pin Last stand holds on the line no longer grows there (advance)
+    {const b=bestOf(left.filter(p=>isT(p.item,'foul')).map(f=>{const red=fell.filter(p=>p.k===LK());return{src:f,pins:red,n:Math.min(FOULCAP[lvOf(f.item,'foul')],red.reduce((x,p)=>x+p.v,0)*(1+lvOf(f.item,'foul')))};}));   // Foul line: standing, the red-line row's fallen pins score three times (four, five); one counts
       if(b&&b.n){pts+=b.n;notes.push('Foul line +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins,rk:'foul'});}}
     {const M=fell.filter(p=>p.byP&&p.byP.item&&isT(p.byP.item,'messenger')&&p.byP.v>p.v).map(p=>({p,n:p.byP.v-p.v,src:p.byP})).sort((a,b)=>b.n-a.n);   // Messenger: pins it knocked down score its value if that's more, up to 3 a ball (4, 5)
       if(M.length){const lim=2+Math.max(...M.map(o=>lvOf(o.src.item,'messenger'))),T=M.slice(0,lim),a=T.reduce((x,o)=>x+o.n,0);pts+=a;notes.push('Share +'+a);paid.push({k:'crowd',p:T[0].src,n:a,pins:T.map(o=>o.p),rk:'messenger'});}}
@@ -3068,7 +3071,7 @@ const PINS={
   respot:{fam:1,tier:'u',name:'Re-spot pin',cost:6,text:(l=1)=>`${l>2?'Twice':'Once'} a game, when it falls in a strike, every pin goes back to its starting spot ${l>1?'and keeps its value':'at half its value'} (up to 16).`},
   legacy:{fam:1,tier:'r',name:'Relay pin',cost:8,text:(l=1)=>`When it falls, pins knocked down ${l>1?REACH(l):'next to it'} are worth 1 more for the rest of the run (2 more at most).`},
   messenger:{fam:1,tier:'r',name:'Share pin',cost:8,text:(l=1)=>`When it knocks other pins down, they score its value if that’s higher than theirs. Up to ${2+l} pins a frame.`},
-  foul:{fam:1,tier:'r',name:'Foul line pin',cost:9,text:(l=1)=>`While it stands, pins you knock down in the front row score ${['','triple','four times','five times'][l]}, and pins that cross the red line cost triple.`},
+  foul:{fam:1,tier:'r',name:'Foul line pin',cost:9,text:(l=1)=>`While it stands, pins you knock down in the front row score ${['','triple','four times','five times'][l]}, for up to ${FOULCAP[l]} extra a ball. Pins that cross the red line cost triple.`},
   openf:{fam:1,tier:'r',name:'Open frame pin',cost:9,text:(l=1)=>`Each frame that isn’t a strike, standing pins ${l>1?REACH(l):'next to it'} grow once more.`},
   rake:{fam:1,tier:'r',name:'Rake pin',cost:8,text:(l=1)=>`When it falls, every standing pin moves to the back row and ${l>1?'triples':'doubles'}. Then it’s out for the game${l>2?', after its second fall':''}.`},   // Josh, 19 December ("Rake doubles"): levels shifted down one
   bench:{fam:1,tier:'c',name:'Bench pin',cost:4,text:(l=1)=>`Doesn’t advance in a game’s first ${['','three','four','five'][l]} frames.`},
@@ -3456,7 +3459,7 @@ Object.assign(PAL,{peg:PAL.wall,iron:PAL.bomb,gap:PAL.sweep,king:PAL.gold,carry:
   Object.assign(PAL,{target:PAL.gold,landslide:PAL.bomb,fading:PAL.wing,savings:PAL.picket});}   // the refresh's pins (4 December) are drawn in their materials; these palettes only back them up
 const GEAR={
   overtime:{name:'Overtime',cost:8,b:'strike',text:'12 frames a game, but a pin that crosses the red line costs twice its value.'},
-  stand:{name:'Last stand',cost:8,b:'ripen',text:'A pin about to cross the red line waits on it for one frame, still growing.'},
+  stand:{name:'Last stand',cost:8,b:'ripen',text:'A pin about to cross the red line waits on it for one frame. It doesn’t grow while it waits.'},
   hothouse:{name:'Hothouse',cost:7,b:'ripen',text:'Pins in the two front rows grow one step faster (×2 becomes ×3).'},
   rebound:{name:'Rebound',cost:8,b:'harvest',text:'After a strike, pins come back worth half what they fell at, up to 16.'},
   // the five that were balls until 29 November (docs/design/balls-audit/): a ball only changes the hit, a rule is gear
@@ -9341,7 +9344,7 @@ window.TL_LEAGUE=window.TL_LEAGUE||'';
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='78bf35dbb9';
+window.TL_BUILD='7ff17f2f8c';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
