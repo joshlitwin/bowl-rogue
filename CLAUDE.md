@@ -27,6 +27,7 @@ Read `docs/decisions/` first: one short file per area with Josh's standing decis
 - For a change that must not change the game (a cleanup): save `tools/game-trace.js` output first, then `sh tools/game-check.sh DIR` after (see its header).
 - Scripts for settled labs are in `tools/archive/` (they still find their files from there).
 - After any change to the game file, run `node tools/version-stamp.js` before the commit: it stamps the page and `version.json` for the New version ready button, and `npm test` fails when they differ.
+- The moving cover (21 December) is `assets/cover/alive.js`, inlined into `index.html` and `tools/release/cover.html`: edit it there, run `node tools/cover-sync.js`, then `node tools/cover-alive-test.js`.
 - For layout, screenshot with headless Chrome at both phone sizes and look at the result.
 - Nothing here has automated coverage of real touch input; say so when reporting.
 
