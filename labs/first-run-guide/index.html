@@ -7694,7 +7694,7 @@ function drawPop(cm,q){if(q.t<0)return;if(q.tag)return drawTagPop(cm,q);const a=
   const s=q.ms||((q.neg?'-':'+')+v),w=s.length*4*m-m,rise=(mid?18:12)*Math.min(1,t/life*1.6),X=Math.round(a.X-w/2),Y=Math.round(a.Y-26-rise-(mid?4*(1-u):0));
   const col=q.neg?'#ff4a32':big?(Math.floor(t*14)%2?'#ffffff':q.col||'#ff5a3a'):q.col||(mid?'#ffd866':v>=2?'#fff8e8':'#e8d8b8'),edge=q.neg?'#3a0804':big?'#5a0e06':mid?'#6a3a08':'#2a160e';
   c.globalAlpha=t>life-.25?Math.max(0,(life-t)/.25):1;
-  if(big&&t<.5){const r=Math.round(6+t*40);ringPx(c,Math.round(a.X),Math.round(a.Y-12),r,Math.round(r*.6),'#ffd866');}
+  if(big&&t<.5&&!g.fxBusy){const r=Math.round(6+t*40);ringPx(c,Math.round(a.X),Math.round(a.Y-12),r,Math.round(r*.6),'#ffd866');}
   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1]])txt(c,s,X+dx,Y+dy,edge,m);
   txt(c,s,X,Y,col,m);c.globalAlpha=1;}
 
@@ -7774,7 +7774,7 @@ function fxMoments(fell,left,st,r,burnt0){const now=p=>st&&st.kept.find(q=>q.ite
   // the score
   for(const q of r.paid||[]){const k=q.rk;
     if(k==='crown')fxAdd('royal',{...fxHome(q.p),t:-.05,dur:.95});   // Crown: a crown drops onto its spot and shines
-    else if(k==='encore')fxAdd('encore',{x:180,y:rowY(1),pins:fell.map(p=>({...fxHome(p),v:p.v,pin:fxLook(p)})),fresh:st?st.fresh:null,dur:.85});   // Encore: curtains sweep in and every pin that fell takes a bow
+    else if(k==='encore')fxAdd('encore',{x:180,y:rowY(1),pins:fell.map(p=>({...fxHome(p),v:p.v,pin:fxLook(p)})),fresh:st?st.fresh:null,dur:1});   // Encore: roses are thrown to the pins that fell, which score again
     else if(k==='king'){const K=fxHome(q.p);for(const p of q.pins){const a=now(p);fxAdd('bow',{p:a,pose:1,dir:Math.sign(K.x-colX(p.c))||1,t:-Math.hypot(K.x-colX(p.c),K.y-pinY(p))/900,dur:.75});}}   // Kingpin: every standing pin it counts bows to it, the nearest first
     else if(k==='messenger')q.pins.forEach((p,i)=>fxAdd('share',{from:fxHome(q.p),to:fxHome(p),v:p.byP?p.byP.v:q.n,t:-i*.12,dur:.85,...fxHome(p)}));   // Share: its own number flies out to each pin it knocked down
     else if(k==='foul')fxAdd('siren',{x:180,y:LINEY(),dur:1});   // Foul line: the red line lights up and two buzzers turn
@@ -7816,11 +7816,11 @@ function fxMoments(fell,left,st,r,burnt0){const now=p=>st&&st.kept.find(q=>q.ite
 const FXSHOW=['encore','rocks','forfeit','water','siren'],FXLOCK=['rake','respot','pull'],
   FXGROW=['burn','dart','door','flag','stretch','bill','split','rock','quick','lit','lantern','arrow','plate','piggy','clover','wob','slow','runner'],
   FXBACK=['twin','medal','cap','smoke','tail','baton','hop','bump','glint','head','dust','duckhop'];
-function fxConduct(before){const L=(g.fx||[]).filter(f=>!before.has(f)),out=new Set(),has=k=>L.some(f=>f.k===k&&!out.has(f));if(!L.length)return;
+function fxConduct(before){const L=(g.fx||[]).filter(f=>!before.has(f)),out=new Set(),has=k=>L.some(f=>f.k===k&&!out.has(f));g.fxBusy=false;if(!L.length)return;
   // one a pin: of the effects that grow a pin it wears the kind seen least so far, so each kind still shows somewhere
   {const by=new Map(),n={};for(const f of L)if(f.p&&['burn','dart','door','flag','stretch','bill','lit','quick'].includes(f.k)){if(!by.has(f.p))by.set(f.p,[]);by.get(f.p).push(f);}
     for(const F of [...by.values()].sort((a,b)=>a.length-b.length)){F.sort((a,b)=>(n[a.k]||0)-(n[b.k]||0));n[F[0].k]=(n[F[0].k]||0)+1;for(const f of F.slice(1))out.add(f);}}
-  if(has('encore'))for(const f of L)if(f.k==='echopop'||f.k==='bow')out.add(f);   // the same pins are already taking their bow
+  if(has('encore'))for(const f of L)if(f.k==='echopop'||f.k==='bow')out.add(f);   // the same pins already have their roses
   // the shows: at most two a ball, one after the other
   const lock=FXLOCK.slice(0,2).some(has),shows=FXSHOW.filter(has),keep=shows.slice(0,lock?1:2);
   for(const f of L){if(FXSHOW.includes(f.k)&&!keep.includes(f.k))out.add(f);if(f.k==='splash'&&!keep.includes('water'))out.add(f);if(f.k==='dust'&&(lock||!keep.includes('rocks')||has('encore')))out.add(f);}
@@ -7836,8 +7836,13 @@ function fxConduct(before){const L=(g.fx||[]).filter(f=>!before.has(f)),out=new 
     f.t-=d;}
   // the pins that come back show theirs a moment apart
   if(busy){let i=0;for(const k of ['twin','medal','cap','smoke','tail','glint'])for(const f of L)if(f.k===k&&!out.has(f))f.t-=.12*i++;}
+  // a crowded ball shows less (22 December, Josh: "Still a tad messy at times with too many effects"): each kind on its two best pins only, and three kinds of comeback at most.
+  // The points, the numbers and the pins themselves are not touched
+  g.fxBusy=busy;   // and no gold ring behind each big number
+  if(busy){const n={},back=[];for(const f of L.filter(f=>f.p&&!out.has(f)).sort((a,b)=>(b.p.v||0)-(a.p.v||0))){const B=FXBACK.includes(f.k)&&!['duckhop','dust'].includes(f.k);if(!B&&!FXGROW.includes(f.k))continue;
+    if(B&&!back.includes(f.k)){if(back.length>2){out.add(f);continue;}back.push(f.k);}n[f.k]=(n[f.k]||0)+1;if(n[f.k]>2)out.add(f);}}
   g.fx=g.fx.filter(f=>!out.has(f));}
-function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='encore'&&f.fresh&&f.t<f.dur*.8&&f.t>-.05&&f.fresh.includes(p))return{hide:1};   // the new rack waits behind the curtain until the bow is over
+function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='encore'&&f.fresh&&f.t<f.dur*.8&&f.t>-.05&&f.fresh.includes(p))return{hide:1};   // the new rack waits until the roses are down
   for(const f of g.fx){if(!f.pose||f.p!==p)continue;if(f.t<0){if(f.k==='duckhop'||f.k==='twin')return{hide:1};continue;}if(f.k==='twin'){if(f.t<f.dur*.58)return{hide:1};continue;}const u=clamp(f.t/f.dur,0,1),k=f.k;
     if(k==='bow')return{rot:f.dir*.62*Math.sin(Math.PI*u)};if(k==='rock')return{rot:.5*Math.sin(u*12.566)*Math.pow(1-u,1.3)};if(k==='wob')return{rot:.16*Math.sin(u*18.85)*(1-u)};
     if(k==='stretch')return{tall:Math.round(11*(u<.3?1.15*ease(u/.3):u<.4?1.15-.15*(u-.3)/.1:u<.72?1:1-ease((u-.72)/.28)))};if(k==='hop')return{dy:-Math.round(Math.abs(Math.sin(u*6.283))*8*(1-u*.5))};
@@ -7914,6 +7919,7 @@ const fxImg=(o,pin)=>pin.duck?duckSpr():o.pins[pinKey(o,pin.kind,pin.item)]||o.p
 // a pin's shape in one colour (or its own colours with col null), standing on X,Y, leaning by rot
 function fxGhost(o,pin,X,Y,col,rot,lane){const im=fxImg(o,pin);if(!im)return;c.save();c.imageSmoothingEnabled=false;c.translate(X,Y);if(rot)c.rotate(rot);c.drawImage(col?fxTone(im,col):im,-(im.width>>1),-(im.height-(lane?1:6)));c.restore();}
 const FXART={
+  rose:[['..rrr....','.rprrr...','.rrdrr...','.rdrrd...','..rdd....','...gg....','..lgg....','.ll.g....','....gl...','....gll..','....g....'],{r:'#e23a3a',p:'#ff8a86',d:'#a01c2c',g:'#3f8a3c',l:'#6cc05a'}],
   medal:[['b.......b','bb.....bb','.wb...bw.','..wb.bw..','...bwb...','...yyy...','..yYYYy..','.yYwYYYo.','.yYYYYYo.','..yYYYo..','...ooo...'],{b:'#3a6ad0',w:'#f4f0e4',y:'#ffe07a',Y:'#ffc020',o:'#a86c10'}],
   cap:[['.......k.......','.....kkkkk.....','...kkkbbbkkk...','.kkbbbbbbbbbkk.','kkbbbbbbbbbbbkk','..kkkbbbbbkkky.','....kkkkkkk..y.','....kbbbbbk..y.','....kbbbbbk.yyy','.....kkkkk..y.y'],{k:'#1a1c34',b:'#3e4a8c',y:'#ffc83a'}],
   clover:[['..gg.gg..','.gGGgGGg.','.gGGgGGg.','..gGGGg..','.ggGGGgg.','gGGgGgGGg','gGGgggGGg','.gg.g.gg.','....gg...','.....gg..','......g..'],{g:'#1e7a34',G:'#5ed67a'}],
@@ -7944,7 +7950,8 @@ const PFXUND={
     const q=cm.proj(X0,LINEY()+120-(LINEY()+140-rowY(0))*head);if(u<.55)for(let i=0;i<5;i++)px(c,Math.round(q.X)+Math.round((fxHash(i+Math.floor(f.t*20))-.5)*12),Math.round(q.Y)-Math.round(fxHash(i,78.2)*7),2,2,'#e8fbff');}
 };
 const PFXDRAW={
-  encore(o,cm,f,u,A){const b=clamp((u-.12)/.68,0,1),v=u<.12?u/.12:u>.82?(1-u)/.18:1;for(const p of f.pins){const a=cm.proj(p.x,p.y),X=Math.round(a.X),Y=Math.round(a.Y);c.globalAlpha=.45*v;for(let i=-2;i<=3;i++){const w=Math.round(8*Math.sqrt(1-((i-.5)/3.4)**2));px(c,X-w,Y+i,2*w+1,1,'#fff0b8');}c.globalAlpha=.95*v;fxGhost(o,p.pin,X,Y,null,(p.x<180?1:-1)*.6*Math.sin(Math.PI*b),A.lane);}c.globalAlpha=1;},   // Josh, 22 December: "way bigger and way more dramatic than all the other ones let's tone this down": the curtains are gone; each pin that fell takes a quick bow in a pool of light
+  encore(o,cm,f,u,A){const v=u<.1?u/.1:u>.82?(1-u)/.18:1,P=f.pins,n=P.length,s=f.dur;P.forEach((p,i)=>{const a=cm.proj(p.x,p.y),X=Math.round(a.X),Y=Math.round(a.Y);c.globalAlpha=.6*v;fxGhost(o,p.pin,X,Y,null,0,A.lane);});
+    const m=Math.min(4,n),T=Array.from({length:m},(_,i)=>P[Math.round(i*(n-1)/Math.max(1,m-1))]);T.forEach((p,i)=>{const a=cm.proj(p.x,p.y),X=Math.round(a.X),Y=Math.round(a.Y),t0=.06+.26*(m>1?i/(m-1):0),b=clamp((u-t0)/.34,0,1);if(b<=0)return;const sd=p.x<180?-1:1,sx=X+sd*34,sy=Y+58,h=A.lane?26:18,rx=sx+(X+sd*3-sx)*b,ry=sy+(Y-1-sy)*b-h*Math.sin(Math.PI*b);c.globalAlpha=v;fxPut('rose',rx,ry,sd*(1.35+(1-b)*4.2));});c.globalAlpha=1;},   // Josh, 22 December: the bow "might be too similar to the other bowing one [Kingpin] ... Clapping or roses would be another potential option": each pin that scores again stands there faintly and up to four roses land among them
   bow(){},wob(){},hop(){},stretch(o,cm,f,u,A){if(u<.26||u>.75)return;const w=(u-.26)/.49,y=A.Y-(A.lane?30:22);for(const sd of [-1,1])for(const [dx,dy] of [[7,0],[9,-5]]){const x=A.X+sd*Math.round(dx+4*w),yy=Math.round(y+dy-2*w),z=w<.55?1:0;c.globalAlpha=1-w;px(c,x-z,yy,2*z+1,1,'#c8f4d0');px(c,x,yy-z,1,2*z+1,'#c8f4d0');}c.globalAlpha=1;},
   share(o,cm,f,u,A){const a=cm.proj(f.from.x,f.from.y),b=cm.proj(f.to.x,f.to.y),v=ease(Math.min(1,u/.5)),X=Math.round(a.X+(b.X-a.X)*v),Y=Math.round(a.Y-16+(b.Y-a.Y)*v-Math.sin(Math.PI*v)*14);if(u<.5){for(let j=1;j<4;j++){const w=Math.max(0,v-j*.07);px(c,Math.round(a.X+(b.X-a.X)*w),Math.round(a.Y-14+(b.Y-a.Y)*w-Math.sin(Math.PI*w)*14),2,2,j<2?'#ffe07a':'#e09a30');}tipTxt(String(f.v),X,Y,'#ffe07a',FXE,2);}
     else{const w=(u-.5)/.5;if(w<.5)for(let i=0;i<8;i++){const an=i*.785,d=6+10*w*2;px(c,Math.round(b.X+Math.cos(an)*d),Math.round(b.Y-14+Math.sin(an)*d*.7),2,2,'#ffe07a');}tipTxt(String(f.v),Math.round(b.X),Math.round(b.Y)-18-Math.round(4*w),'#fff2b0','#6a3a08',2);}},
@@ -9556,7 +9563,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='73c9a4b8bf';
+window.TL_BUILD='b764546973';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

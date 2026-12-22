@@ -2,18 +2,11 @@
 import json,re,os
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..')
 D=[ # key, name, what it does now
-('new','Changed since your marks',"The eight you marked Change it. They are in your build. The other 29 stay as they were.",[
-('encore','Encore','No curtains. Each pin that fell takes one quick bow in a pool of light, and it is over in under a second.'),
-('foul','Foul line','No more buzzers. The red line turns gold, bulbs chase along it and sparkles rise.'),
-('arrow','Arrow','A slim arrow with a thin shaft and feathers flies down the column.'),
-('kick','Kickback','No spring. A kick at its foot and one short streak behind it.'),
-('tall','Tall','The pin grows cleanly, holds, then settles, and its number rides up with it.'),
-('pull','Pull back','The chains and hooks are gone. A rope loops each pin, pulls tight and slips off, with a little dust where the pin stops.'),
-('twin','Twin','You left no note, so this is a new idea. It comes back as two of itself, and they step together into one.'),
-('doubles','Doubles','You left no note, so this is a new idea. Two dice tumble out and land on the same face.')]),
-('piles','When many go off at once',"The same racks as last time, with the calmer Encore.",[
-('pile-bombs','Four Bombs and an Encore','The blasts, then a short bow and the dice.'),
-('pile-strike','A strike with Re-spot, Encore, Crown and seven more','Re-spot, then the bow, then the Crown.'),
+('new','Changed since your marks',"Your marks are in, and the other pins stay as they are.",[
+('encore','Encore','Roses instead of the bow. The pins that score again stand there faintly, and up to four roses are thrown in and land among them.')]),
+('piles','When many go off at once',"The same racks, calmer. On a crowded ball each kind of effect plays on two pins at most, and the gold rings behind the big numbers are gone. Every number still shows.",[
+('pile-bombs','Four Bombs and an Encore',''),
+('pile-strike','A strike with Re-spot, Encore, Crown and seven more',''),
 ('pile-late','A late-game mix with Encore, Bomb and Burner','')])]
 n={g[0]:len(g[3]) for g in D}
 def esc(s):return s.replace('&','&amp;').replace('<','&lt;')
@@ -23,7 +16,7 @@ for g,t,sub,L in D:
     h+=f'<section><h2>{t}</h2><p class="sub">{esc(sub)}</p>'
     for k,name,now in L:
         f=k if g=='piles' else k+'-new'
-        h+=f'<article data-k="r3-{k}" data-n="{name}" class="{g}"><h3>{name}</h3><div class="vs">'+vid(f,name)+'</div>'+(f'<p>{esc(now)}</p>' if now else '')
+        h+=f'<article data-k="r4-{k}" data-n="{name}" class="{g}"><h3>{name}</h3><div class="vs">'+vid(f,name)+'</div>'+(f'<p>{esc(now)}</p>' if now else '')
         h+='<div class="o" role="group" aria-label="'+name+'">'+''.join(f'<button type="button" aria-pressed="false">{o}</button>' for o in ('Good','Change it'))+'</div><input type="text" placeholder="Note" aria-label="Note on '+name+'"></article>'
     h+='</section>'
 page='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pin animations · Temperance Lanes</title><meta name="robots" content="noindex"><style>
