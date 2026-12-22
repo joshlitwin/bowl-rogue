@@ -102,4 +102,4 @@ async function throwShot(p,dir,tag,sx,ex,bend,o){o=o||{};const d=path.join(dir,t
 async function clipFrames(p,dir,tag,n,clip,o){o=o||{};const d=path.join(dir,tag);fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d,{recursive:true});const out=[];const s0=await p.evaluate(()=>__snd.length);
   for(let i=0;i<n;i++){if(o.before)await p.evaluate(o.before,i);const f=path.join(d,'f'+String(i).padStart(4,'0')+'.png');await p.screenshot({path:f,clip,type:'png'});out.push({t:await vnow(p),m:o.mode?await p.evaluate(o.mode):''});await steps(p,1);}
   const snd=await p.evaluate(n=>__snd.slice(n),s0);fs.writeFileSync(path.join(d,'meta.json'),JSON.stringify({tag,frames:out,snd,fps:FPS}));return out;}
-module.exports={browser,openPage,open,steps,vnow,frames,bossGame,board,pickAim,grab,throwShot,clipFrames,wait,SNAP,RAW,FPS,VP,fontCss,FONTS};
+module.exports={soundHook,browser,openPage,open,steps,vnow,frames,bossGame,board,pickAim,grab,throwShot,clipFrames,wait,SNAP,RAW,FPS,VP,fontCss,FONTS};

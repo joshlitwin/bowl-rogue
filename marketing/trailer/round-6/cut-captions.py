@@ -3,7 +3,7 @@
 import subprocess,os
 import cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
-F=os.environ.get('RAW','/tmp/r6/film2');OUT=os.environ.get('OUT','captioned.mp4');FONT=os.environ.get('FONT','/tmp/r5/fugaz.ttf')
+F=os.environ.get('RAW','/tmp/r7/film');OUT=os.environ.get('OUT','captioned.mp4');FONT=os.environ.get('FONT','/tmp/r5/fugaz.ttf')
 W,H=1080,1920;GH=1656;GW=GH*1080//1920;X=(W-GW)//2;Y=H-GH
 BG=(13,8,18);CREAM=(255,239,205);GOLD=(255,206,84)
 # folder, first frame, last frame, caption (lines; *word* is gold)
@@ -29,6 +29,7 @@ def band(lines):
     return cv2.cvtColor(np.array(im),cv2.COLOR_RGB2BGR)
 ff=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 30 -i - -vf format=yuv420p -c:v libx264 -crf 19 -preset medium -movflags +faststart {OUT}',shell=True,stdin=subprocess.PIPE)
 n=0
+import json;json.dump([c[:3] for c in CUT],open('/tmp/r7/cut.json','w'))
 for d,a,b,l in CUT:
     base=band(l);print(f'{n/30:5.1f}s {d} {" ".join(l)}')
     for i in range(a,b):

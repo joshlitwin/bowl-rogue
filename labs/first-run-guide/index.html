@@ -1866,7 +1866,7 @@ function knockAt(p,by){if(p.bolt&&BOSS)return BOSS.boltK;if(p.item&&isT(p.item,'
   if(gearOn('livewood'))t*=.7;if(gearOn('deadwood'))t*=1.6;if(by&&pc(by,'kick'))t*=.8;return t;}
 function pinRest(){return gearOn('livewood')?Math.min(.9,REST*1.5):gearOn('deadwood')?REST*.4:REST;}
 // Kickback: a pin that falls flies off harder (×1.6, ×2, ×2.3), never faster than the ball
-function kick(p,s){const n=pc(p,'kick');if(!n)return;const f=[1,1.6,2,2.3][Math.min(3,n)],v=Math.hypot(p.vx,p.vy),cap=s&&s.ball?s.ball.speed:500;if(!v)return;const k=Math.min(f,cap/v);p.vx*=k;p.vy*=k;}
+function kick(p,s){const n=pc(p,'kick');if(!n)return;const f=[1,1.6,2,2.3][Math.min(3,n)],v=Math.hypot(p.vx,p.vy),cap=s&&s.ball?s.ball.speed:500;if(!v)return;const k=Math.min(f,cap/v);p.vx*=k;p.vy*=k;if(s&&s.ev)simEv(s,'kick',p,{x:p.x,y:p.y});}
 function simEv(s,k,p,o){(s.ev||(s.ev=[])).push(Object.assign({k,p,t:s.t},o));}
 function newSim(pins,path,power,spin){return{pins,path,t:0,done:false,ev:[],ball:{spin:spin||0,x:path.S.x,y:path.S.y,vx:0,vy:0,d:0,speed:POW[power].speed,free:false,gutter:false,out:false}};}
 function stepSim(s,dt){
@@ -2006,7 +2006,7 @@ function famScore(fell,left,ctx,notes,paid){let add=0;
 // after a ball is scored, before the board advances: Veteran and Rookie count their falls, Fading wears, a Burner, Forfeit or Rake that fell is out for the game, Legacy marks the pins that fell next to it
 function famAfter(fell,r){for(const p of fell){if(p.item.brkF&&!isT(p.item,'plain')){p.item.brkF--;if(p.item.brkF<=0)r.notes.push(brkPlain(p.item,'worn out')+' is plain again');}if(isT(p.item,'fading')){const it=p.item;it.xp=(it.xp||0)+1;if(it.xp>=TUNE.fadeUses){p._fadedTag=ruleTag(it);dropRule(it,'fading');delete it.xp;r.notes.push('Fading is plain now');}}if(isT(p.item,'veteran'))p.item.xp=Math.min(lvCap(p.item)-1,(p.item.xp||0)+1);
     if(OUTK.some(k=>isT(p.item,k))&&!p.gfall){if(rakeBack(p.item,g.rake1)){g.rake1=g.rake1||new Set();g.rake1.add(p.item);}else{g.burnt=g.burnt||new Set();g.burnt.add(p.item);}}if(isT(p.item,'rookie'))p.item.rk=Math.min(lvCap(p.item),(p.item.rk||1)+1);}
-  {const L=(typeof g!=='undefined'&&g&&g.pins||[]).filter(p=>isT(p.item,'legacy')&&p.down);if(L.length){let n=0;for(const p of fell)if(L.some(l=>spotNear(l,p,REACHU(lvOf(l.item,'legacy'))))){const b=p.item.leg||0;if(b<2){p.item.leg=b+1;n++;}}if(n)r.notes.push('Relay +'+n);}}}   // Legacy: +1 for the rest of the run, up to +2 (a plain pin comes back worth 3)
+  {const L=(typeof g!=='undefined'&&g&&g.pins||[]).filter(p=>isT(p.item,'legacy')&&p.down);if(L.length){let n=0;for(const p of fell)if(L.some(l=>spotNear(l,p,REACHU(lvOf(l.item,'legacy'))))){const b=p.item.leg||0;if(b<2){p.item.leg=b+1;p._leg=1;n++;}}if(n)r.notes.push('Relay +'+n);}}}   // Legacy: +1 for the rest of the run, up to +2 (a plain pin comes back worth 3)
 const OUTK=['burner','forfeit','rake'];   // a pin holding one of these is out for the game once it falls (a pair too: that's the pair's cost)
 // an L3 Rake rakes twice a game: its first fall leaves it in (r1: the Rakes that have raked once this game), its second takes it out; a pair holding Burner or Forfeit too is out at once
 const rakeBack=(it,r1)=>!!it&&isT(it,'rake')&&lvOf(it,'rake')>=3&&!(r1&&r1.has(it))&&!OUTK.some(k=>k!=='rake'&&isT(it,k));
@@ -2226,7 +2226,7 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const notes=[];l
     for(const p of fell){const n=pc(p,'toll');if(n&&p.k===LK()){const a=Math.min(n,room);room-=a;if(a){cash+=a;notes.push('Fare +$'+a);paid.push({k:'fare',p,n:a});}}}}
   {const D=fell.filter(p=>isT(p.item,'doubles')&&!p.gfall);if(D.length&&!(BOSS&&BOSS.single)){const l=Math.max(...D.map(p=>lvOf(p.item,'doubles'))),cap=TUNE.dblCap[l]||Infinity,c=[];   // Doubles: the best bonus another pin paid that ball pays again, rare pins' too, up to a cap (Josh, 19 December: "change doubles reward caps and the include rares"; until then only common and uncommon pins, with no cap)
       for(const nt of notes){const q=/^(.+?) \+(\d+)$/.exec(nt),t=q&&DBLN[q[1]];if(t&&PINS[t]&&(TUNE.dblRare||['c','u'].includes(PINS[t].tier||'c'))&&!c.some(o=>o.t===t))c.push({t,nm:q[1],n:Math.min(cap,+q[2])});}
-      c.sort((a,b)=>b.n-a.n);for(const o of c.slice(0,TUNE.dblN[l]||l)){pts+=o.n;paid.push({k:'crowd',p:D[0],n:o.n,pins:[],rk:'doubles'});notes.push('Doubles: '+o.nm+' +'+o.n);}}}
+      c.sort((a,b)=>b.n-a.n);for(const o of c.slice(0,TUNE.dblN[l]||l)){pts+=o.n;paid.push({k:'crowd',p:D[0],n:o.n,pins:[],rk:'doubles',of:o.t});notes.push('Doubles: '+o.nm+' +'+o.n);}}}
   let flat=0;
   if(BOSS&&BOSS.quota&&fell.length<BOSS.quota){pts=0;flat=0;paid=paid.filter(q=>q.k==='fare');if(fell.length)notes.push('Under '+BOSS.quota+' pins');}   // the card shows (+0) with this note, so the rule is seen
   if(BOSS&&BOSS.single&&singleOf()&&pts>fell.reduce((a,p)=>a+p.v,0)){const own=fell.reduce((a,p)=>a+p.v,0),cut=Math.ceil((pts-own)*(1-singleOf()));pts-=cut;notes.push('Single count −'+cut);paid=paid.filter(q=>q.k==='fare');}   /* late: half the bonuses count */
@@ -3597,7 +3597,7 @@ function startGame(){tnDraw('game');run.target=tgtOf(run.game);if(typeof BRAKEHO
   g={bx:180,zoneAt:.2,ready:false,t0:performance.now(),pend:null,frame:0,pops:[],live:0,frames:Array.from({length:12},()=>({balls:[],marks:[]})),chain:0,netUsed:false,homeUsed:false,tollUsed:0,seedUsed:0,pins:boardStart(run.rack),lastLine:null,breaks:0,rackBalls:0,sx:sx0,ex:180,bend:0,power:1,phase:.5,mode:'aim',sim:null,trail:[],intended:null,err:0,toast:null,toastT:0,wait:0,stopped:0,holds:3,respots:2,mark:0,heldN:0,call:run.gear.called?1+Math.floor(rng()*4):0};
   ['over','win','shop','rackSheet','log','intro'].forEach(id=>$(id).hidden=true);  if(BOSS&&BOSS.tent){BOSS.tent={c:[-1,0,1][Math.floor(rng()*3)],k:0};BOSS.sign=((sd=>({x:colX(sd*2.5),y:rowY(2),r:12,sign:1}))(BOSS.tent.c?-Math.sign(BOSS.tent.c):rng()<.5?-1:1));BOSS.posts=[{x:colX(BOSS.tent.c),y:rowY(0),r:13}].concat(BOSS.sign?[BOSS.sign]:[]);g.pins=boardStart(run.rack).filter(p=>BOSS.posts.every(o=>Math.hypot(p.x-o.x,p.y-o.y)>=40));g.pins=g.pins.concat(refill(g.pins,run.rack.filter(it=>!g.pins.some(p=>p.item===it))));}   // the displaced pins come back as themselves
   else if(BOSSES.tentacle.posts)delete BOSSES.tentacle.posts;
-  for(const p of g.pins){if(p.item&&p.item.hld){p.v=Math.max(p.v,p.item.hld);p.rb=true;p.item.hld=0;}}   // Holdover: it starts the game at the value it had (16 December, 20:55: this line once sat between the Mop bucket's if and its else, so the else deleted the bucket every game; braced now)
+  for(const p of g.pins){if(p.item&&p.item.hld){p.v=Math.max(p.v,p.item.hld);p.rb=true;p.item.hld=0;fxAdd('spot',{p,t:-.4,dur:2.2,tint:1,col:'#fff2b0'});}}   // Holdover: it starts the game at the value it had (16 December, 20:55: this line once sat between the Mop bucket's if and its else, so the else deleted the bucket every game; braced now)
   toastEl.className='toast';
   if(!BOSS&&run.cond){const C=CONDS[run.cond];ruleToast(`${condImg(run.cond)}${C.name}`,`${kindName(run.game)} · reach ${run.target}. ${C.rule}`);}
   else if(!BOSS){g.toast='boss';const al=run.game%3===0&&alleyOf(run.game),tk=TEAM[lvlBoss(run.game)];/* 17 December (Kai, Dana, round 5): the lanes banner ran off both edges at 360; the champions go on their own line */$('toast').innerHTML=typeof frHide==='function'&&frHide('bosses')?`<strong class="nm">${al||kindName(run.game)}</strong><b>${al?kindName(run.game)+' · ':''}reach ${run.target}</b>`:al?`<strong class="nm">${al}</strong><b class="two"><span>${kindName(run.game)} · reach ${run.target}</span><span>champions here: ${bossImg(lvlBoss(run.game))} ${tk}, game ${bossGame(run.game)+1}</span></b>`:`<strong class="nm">${kindName(run.game)}</strong><b>reach ${run.target} · game ${bossGame(run.game)+1}: ${bossImg(lvlBoss(run.game))} ${tk}</b>`;g.toastT=al?3.4:2.6;}   /* 14 December: a level is an alley; its boss, the team that are champions there */topBar();strip();board();hint();setBtn();
@@ -3708,7 +3708,7 @@ function board(){let h='';
   $('board').innerHTML=h;endWarn();
   $('tgt').textContent=run.target;goalBar(barTot());}
 function hint(t){$('hint').textContent=t!==undefined?t:(run.thrown?(run.game===0&&g.frame<3?'Standing pins advance and double. Past the red line they cost you. Reach the target to end the game early.':''):'Drag the ball, the bend handle and the aim ring. Only the one you touch moves. Then press Ready.');}
-function throwBall(){if(g.mode!=='aim')return;NHOLD=false;
+function throwBall(){if(g.mode!=='aim')return;NHOLD=false;if(g.fx)g.fx=g.fx.filter(f=>f.t>=0);
   if(!g.ready){if(typeof peekOff==='function'&&PEEK)peekOff();g.ready=true;g.phase=Math.random();setBtn();hint('The needle is live. Stop it in the green. × or a touch on the lane goes back.');return;}
   bandOff();g.fellMk=null;
   const n=tri(g.phase),z=zone(),hz0=needleHz(),ms=Math.round(n/(4*hz0)*1000);let eff=0;if(Math.abs(n)>z)eff=Math.sign(n)*(Math.abs(n)-z)/(1-z);
@@ -3877,7 +3877,7 @@ function tallyPlan(r,fell,hold,live){const fl=[],pts=r.pts;let at=.1;
   const F=live?[]:fell.slice().sort((a,b)=>b.v-a.v),dp=Math.min(.09,.55/Math.max(1,F.length));   // pins counted live as they fell: only the rules' adds are left to count
   for(const q of F){fl.push({at,v:q.v,x:q.x,y:q.y});at+=dp;}
   if(fl.length)at+=.1;
-  for(const n of r.notes.slice(0,r.nScore===undefined?r.notes.length:r.nScore)){const k=TPTS.exec(n);if(!k)continue;const nm=k[1].replace(/^Doubles: /,''),sp=tallySpot(nm,fell)||{x:180,y:200};
+  for(const n of r.notes.slice(0,r.nScore===undefined?r.notes.length:r.nScore)){const k=TPTS.exec(n);if(!k)continue;const nm=k[1].replace(/^Doubles: /,''),sp=Object.assign({},tallySpot(nm,fell)||{x:180,y:200});for(let j=0;j<4&&fl.some(o=>o.pop&&Math.abs(o.pop.x-sp.x)<112&&Math.abs(o.pop.y-sp.y)<90);j++){if(j%2)sp.y+=100;else sp.x+=sp.x>180?-116:116;}   // two bonuses on one spot: the second number steps aside
     fl.push({at:at+.16,v:+k[2],x:sp.x,y:sp.y,col:tallyCol(nm),pop:{x:sp.x,y:sp.y,v:+k[2],t:0,col:tallyCol(nm)},popAt:at});at+=.36;}
   const land=(fl.length?fl[fl.length-1].at+TFLY:.1)+.05;
   const wait=(hold!=null);   // live bar: the pins are already in the bar; the rules' adds tick it up, then the ball's card flashes up with its total
@@ -3937,17 +3937,17 @@ function resolve(){const hold0=total()+((g.live||0)),live0=g.live||0;g.live=0;g.
   {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,foulX:!!(st&&st.foulX),swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall).length,pinSum:fell.filter(p=>!p.gfall).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=(o.pts>0)?tallyHtml(o):cardHtml(o);g.tally=(o.pts>0)?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
   g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(TIPW.gutter2)+'</span></p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
-  fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));fxMoments(fellB,leftB,st,r,burnt0);
+  const fx0=new Set(g.fx||[]);fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));fxMoments(fellB,leftB,st,r,burnt0);
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane,top:topLine(run)});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
   g.last=g.trail;g.sim=null;
   // the game's last ball scores on the lane first (its pops, the toast and the score card's new total), then the win card or Run over (Josh, 2 December: it skipped scoring the last throw)
-  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame-(burn?1:0));board();setBtn();const won=total()>=run.target||!!run.night;
+  if(last){fxConduct(fx0);g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame-(burn?1:0));board();setBtn();const won=total()>=run.target||!!run.night;
     // a win: the last ball's score card first (5 December playtests: WON covered it at once, so the winning ball's score went unseen), then WON over the lane
     // and the card 1.3 s later (a boss: half a second, then its own moment); a loss keeps the time to read the last ball. A touch moves on to WON
     const wait=still||BOTPAGE?0:won?Math.max(WONCARD,g.tally&&!g.tally.landed?g.tally.bar+.45:0)+(BOSS?.5:1.3):Math.min(2.4,Math.max(1.5,g.toastT+.3));g.wonAt=null;if(wait>0){g.endWait=wait;if(won&&!BOSS)g.wonAt=1.3;}else endGame();return;}
   // the step, animated: kept pins slide a row forward, broken ones slide on over the line and drop, fresh ones drop in at the back
-  for(const p of st.kept){const o=leftB.find(q=>q.item===p.item);p.y0=o?o.y:p.y-ADV.STEP;if(!o&&p.item&&p.item.duck){p.y0=p.y-12;fxAdd('lantern',{p,t:-.1,dur:.45,col:'#9ad0ff'});}if(o&&p.v!==o.v){p.vs=[o.v].concat(o._g1&&o._g1>o.v&&o._g1<p.v?[o._g1]:[],[p.v]);p.show=o.v;}delete (o||{})._g1;}   // Grown pins: what grew rolls up on its label as the pins advance
+  for(const p of st.kept){const o=leftB.find(q=>q.item===p.item);p.y0=o?o.y:p.y-ADV.STEP;if(!o&&p.item&&p.item.duck){p.y0=p.y-12;const D=fellB.filter(q=>isT(q.item,'duckpin')&&!q.gfall).sort((a,b)=>Math.hypot(colX(a.c)-p.x,pinY(a)-p.y)-Math.hypot(colX(b.c)-p.x,pinY(b)-p.y))[0];if(D)fxAdd('duckhop',{p,pose:1,from:{x:colX(D.c),y:pinY(D)},t:-.03*st.kept.filter(k=>k.item&&k.item.duck).indexOf(p),dur:.7});}if(o&&p.v!==o.v){p.vs=[o.v].concat(o._g1&&o._g1>o.v&&o._g1<p.v?[o._g1]:[],[p.v]);p.show=o.v;}delete (o||{})._g1;}   // Grown pins: what grew rolls up on its label as the pins advance
   for(const p of st.fresh){p.y0=p.y-24;p.fresh=true;p.alpha=0;p.y=p.y0;}   // Josh, 11 December (a clip): the new rack drew at full strength for one frame before its fade-in began
   for(const p of st.kept)if(p.y0!==undefined)p.y=p.y0;   // and kept pins sat on their new spot for that frame
   st.broke.forEach((p,i)=>{p.y0=p.y;p.y1=(Math.max(p.y+ADV.STEP,LINEY()+18));p.broke=true;const c0=st.costs?st.costs[i]:0;if(c0>0)g.pops.push({x:p.x,y:p.y1,v:c0,neg:true,t:-.15});
@@ -3957,6 +3957,7 @@ function resolve(){const hold0=total()+((g.live||0)),live0=g.live||0;g.live=0;g.
       if((st.fedTo)&&!p.caught)fxAdd('piggy',{from:{x:p.x,y:LINEY()},p:st.fedTo,v:p.v,t:-.15-i*.08,dur:.6,tint:1,col:'#ffb0c4'});}});
   if((st.plates))for(const P of st.plates){const q=st.kept.find(k=>k.item===P.item);if(q)P.from.forEach((f,i)=>fxAdd('plate',{from:f,p:q,v:f.v,t:-.05-i*.08,dur:.6,tint:1,col:'#ffd866'}));}   // Collection plate: each number it took flies into it   // 16 December, 20:42 (Josh: pins crossing the line "basically just disappear"): each slides clearly past the line, which flashes where it crosses, then breaks into pieces; a pin the mitt (or net) caught goes into the mitt at the line
   st.swept.forEach(p=>{p.y0=p.y;p.swept=true;p.broke=true;});st.broke.push(...st.swept);
+  fxConduct(fx0);
   g.step={t:0,pins:st.pins,broke:st.broke,sweep:st.swept.length>0,barY:LINEY()+10,post0};g.pins=st.pins.concat(st.broke);g.breaks+=st.broke.length;
   g.frame+=burn?2:1;g.mode='step';board();setBtn();
 }
@@ -7533,7 +7534,9 @@ function drawPin(o,cm,p){const q=cm.proj(p.x,p.y),Y=Math.round(q.Y);let X=Math.r
   if(p.alpha!==undefined&&p.alpha<1)c.globalAlpha=Math.max(0,p.alpha);
   const hy=cm.id==='lane'?17:12,arc=i=>{for(let dx=-5-2*i;dx<=5+2*i;dx++){const dy=shArc(i,dx);px(c,X+dx,Y-hy+1-dy,1,1,'#2a3040');px(c,X+dx,Y-hy-dy,1,1,'#e8eef8');}},arcs=p.shield>0&&!p.down&&!p.broke?Math.min(3,p.shield):0;
   for(let i=arcs-1;i>=1;i--)arc(i);   // shield up: a steel arc over the pin for each one left (three drawn at most), each outside the last; the outermost breaks when it takes a hit
-  drawPinBody(o,cm,p,X,Y);if(p.item&&(isT(p.item,'shield')||p.P&&p.P.shield)&&p.cracked&&!p.shield&&!p.down&&cm.id==='lane'){px(c,X-1,Y-15,2,3,'#1a1010');}
+  {const PS=!p.down&&!p.broke&&pinPose(p);if(!PS)drawPinBody(o,cm,p,X,Y);else if(PS.hide){c.globalAlpha=1;return;}else if(PS.gap!==undefined){for(const sd of [-1,1]){c.save();c.beginPath();c.rect(sd<0?X-14:X+PS.gap,Y-20,14-(sd<0?PS.gap:0)+(sd<0?1:0),26);c.clip();drawPinBody(o,cm,p,X+sd*PS.gap,Y);c.restore();}}
+    else{c.save();c.imageSmoothingEnabled=false;c.translate(X,Y+(PS.dy||0));if(PS.rot)c.rotate(PS.rot);if(PS.sy)c.scale(PS.sx||1,PS.sy);drawPinBody(o,cm,p,0,0);c.restore();}}
+  if(p.item&&(isT(p.item,'shield')||p.P&&p.P.shield)&&p.cracked&&!p.shield&&!p.down&&cm.id==='lane'){px(c,X-1,Y-15,2,3,'#1a1010');}
   if(arcs)arc(0);
   pinLabel(cm,p,X,Y);}
 // a pin's worth over its head; drawn again over a boss post that stands in front (12 December, Kai: the tentacle hid a red 18)
@@ -7690,12 +7693,13 @@ const FXC={target:'#ff7a6a',landslide:'#c8c0b4',fading:'#eef0f4',trophy:'#ffd040
   lantern:'#ffe85a',lit:'#ffe85a',quick:'#5ed67a',slow:'#4cc4c8',runner:'#ff9e50',head:'#6aa8f0',huddle:'#ff9eb4',tick:'#8ab8f0'},FXE='#1c1210';
 const FXTIP={fare:'toll',lit:'lantern',tick:'crowd',blink:'king'};   // the first-time key a kind is logged under (fx:toll and the rest are older than the effects)
 const MITTC={};function mittArt(k){if(MITTC[k])return MITTC[k];const im=new Image();im.src=typeof gearFine==='function'&&gearFine(k)||gicon(k,26);return MITTC[k]=im;}   // the gear's own picture, as on the shelf (the mitt's glove, the net)
-function fxAdd(k,o){const f=Object.assign({k,t:0,dur:.35,col:FXC[k]},o),L=g.fx||(g.fx=[]);L.push(f);if(L.length>48)L.splice(0,L.length-48);
+function fxAdd(k,o){const f=Object.assign({k,t:0,dur:.35,col:FXC[k]},o),L=g.fx||(g.fx=[]);L.push(f);if(L.length>72)L.splice(0,L.length-72);
   const B=g.fxBall||(g.fxBall=[]),tk=FXTIP[k]||k;if(!B.includes(tk))B.push(tk);return f;}
 // the roll: what tick and stepSim noted as it happened. A falling pin shows one thing: its Bomb, else its Fare coin, else its Spark, else its Glass breaking
 function fxRoll(s){if(!s||!s.ev||!s.ev.length)return;SND.power();const by=new Map(),RANK={bomb:4,fare:3,spark:2,glass:1};
   for(const e of s.ev.splice(0)){
-    if(e.k==='shield'){e.p.shk=lastT;fxAdd('shield',{p:e.p,left:e.left,dur:.3});}
+    if(e.k==='kick')fxAdd('spring',{p:e.p,x0:e.x,y0:e.y,dur:.5});   // Kickback: its spring pops and it leaves a streak
+    else if(e.k==='shield'){e.p.shk=lastT;fxAdd('shield',{p:e.p,left:e.left,dur:.3});}
     else if(e.k==='clank')fxAdd('clank',{p:e.p,dur:.3});
     else{const o=by.get(e.p);if(!o||RANK[e.k]>RANK[o.k])by.set(e.p,e);}}
   for(const e of by.values()){const p=e.p;
@@ -7713,14 +7717,14 @@ function fxScore(r,now){const paid=r.paid||[];if(!paid.length)return;const at=p=
     else if(q.k==='crowd'){L.push({k:'crowd',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:q.fx==='spare'?.9:q.fx==='wreath'?.9:.45,t:(q.fx)?-.35:0});
       if((q.fx==='spare'))q.pins.forEach((p,i)=>marks.push({k:'coins',from:{x:p.x,y:p.y},p:at(q.p),t:-.02-i*.07,dur:.5,tint:1,col:'#ffd866'}));   // Spare change: coins hop from each 2 and 4 into it
       else if((q.fx==='wreath'))marks.push({k:'wreath',p:at(q.p),dur:.9});   // Wreath: a ring of leaves round the last pin standing
-      else for(const p of q.pins)marks.push({k:'tick',p:at(p),dur:.35});}
+      else if(!['encore','messenger','foul'].includes(q.rk))for(const p of q.pins)marks.push({k:'tick',p:at(p),dur:.35});}
     else if(q.k==='rent')L.push({k:'rent',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45});
     else if(q.k==='savings')L.push({k:'fare',pin:q.p,p:at(q.p),n:q.n,dur:.45,col:FXC.savings});
     else if(q.k==='shieldpay')L.push({k:'crowd',pin:q.p,p:at(q.p),s:'+'+q.n,n:q.n,dur:.45,col:FXC.shield});
     else if(q.k==='bomb2')for(const p of q.pins)marks.push({k:'blink',p:at(p),tint:1,dur:.45,col:FXC.bomb});
     else if((q.k==='ringer')&&q.src){q.pins.forEach((p,i)=>marks.push({k:'gift',from:{x:q.src.x,y:q.src.y},p:at(p),v:p.v,t:-.05-i*.09,dur:.55,tint:1,col:'#ff7aa0'}));}   // Charity: a heart from it to each standing pin it pays
-    else if((q.k==='echo')&&q.src){marks.push({k:'echo',x:q.src.x,y:q.src.y,R:REACHU(lvOf(q.src.item,'echo')),dur:.8,col:'#c8b8ff'});for(const p of q.pins)marks.push({k:'echopop',x:p.x,y:p.y,v:p.v,dur:.8,col:'#c8b8ff'});}   // Echo: two ripples, and each pin's number twice
-    else if(q.k==='ringer'||q.k==='echo'||q.k==='gutter')for(const p of q.pins)marks.push({k:q.k==='echo'?'blink':'tick',p:at(p),tint:1,dur:.45});}   // Pin families lab: the pins Ringer and Echo scored a second time
+    else if((q.k==='echo')&&q.src){marks.push({k:'echo',x:colX(q.src.c),y:pinY(q.src),R:REACHU(lvOf(q.src.item,'echo')),dur:.8,col:'#c8b8ff'});for(const p of q.pins)marks.push({k:'echopop',x:colX(p.c),y:pinY(p),pin:{kind:p.kind,item:p.item},v:p.v,dur:.95,col:'#c8b8ff'});}   // Echo: two ripples, and each pin's number twice
+    else if(q.k==='ringer'||q.k==='echo')for(const p of q.pins)marks.push({k:q.k==='echo'?'blink':'tick',p:at(p),tint:1,dur:.45});}   // Pin families lab: the pins Ringer and Echo scored a second time
   // one effect per pin: a multiplier wins over points; two kinds of points on one pin show as their sum in the larger one's colour
   {const one=new Map();for(const e of L){const o=one.get(e.pin);if(!o){one.set(e.pin,e);continue;}if(o.mult)continue;if(e.mult){one.set(e.pin,e);continue;}
       const big=e.n>o.n?e:o;big.n=e.n+o.n;big.s='+'+big.n;one.set(e.pin,big);}L=[...one.values()];}
@@ -7743,20 +7747,88 @@ function fxAdvance(left,st,ctx){const gear=ctx.gear||{},now=p=>st.kept.find(q=>q
   // Head start: only when the 2, 4 or 8 is what the pin really came back worth (Fresh wood, Seed and Rebound can give as much or more)
   {const base=cond()==='fresh'||ctx.strike&&ctx.seed?2:1;if(!(ctx.strike&&gear.rebound))for(const q of st.fresh){const n=pc(q,'head');if(n&&q.v===2**(n+1)&&q.v>base)fxAdd('head',{p:q,t:-.5,dur:.4,tint:1});}}
   // Pull back: the pins it sent back a row
-  for(const q of st.kept)if(q.pulled)fxAdd('pull',{p:q,t:-.2,dur:.45});
+  for(const q of st.kept)if(q.pulled)fxAdd('pull',{p:q,dur:.75});
   // Value mirror: it rose to match a neighbour
-  for(const q of st.pins)if(q.mirrored)fxAdd('head',{p:q,t:-.5,dur:.4,tint:1,col:FXC.mirror});
+  for(const q of st.pins)if(q.mirrored){const b=st.pins.filter(o=>o!==q&&!isT(o.item,'mirror')&&famReach(q,o,'mirror')).sort((a,b)=>b.v-a.v)[0];fxAdd('glint',{p:q,t:-.45,dur:.95,tint:1,col:FXC.mirror,pin:b?{kind:b.kind,item:b.item}:null});}
   // Huddle: pins came back into its group (a strike that Home rack resets sets the rack instead)
-  if(!st.homeUsed)for(const h of st.pins){if(!isT(h.item,'huddle')||h.stand)continue;if(st.fresh.some(q=>q!==h&&Math.hypot(q.x-h.x,pinY(q)-pinY(h))<=90))fxAdd('huddle',{p:h,t:-.45,dur:.35});}}
+  if(!st.homeUsed)for(const h of st.pins){if(!isT(h.item,'huddle')||h.stand)continue;const N=st.fresh.filter(q=>q!==h&&Math.hypot(colX(q.c)-colX(h.c),pinY(q)-pinY(h))<=90);if(N.length){N.forEach((q,i)=>fxAdd('hop',{p:q,pose:1,t:-.5-i*.06,dur:.5}));fxAdd('bump',{p:h,pose:1,with:N,t:-.75,dur:.4});}}}   // Huddle: they hop in close and bump
 // the pins' own moments, round 2 (22 December, Josh: "Do other pins need upgraded animations?"): each effect below replaces a number or a small mark the pin shared with others
-function fxMoments(fell,left,st,r,burnt0){const now=p=>st&&st.kept.find(q=>q.item===p.item),hits=fell.filter(p=>!p.gfall);
-  for(const q of r.paid||[])if(q.rk==='crown')fxAdd('royal',{x:colX(q.p.c),y:pinY(q.p),t:-.05,dur:.95});   // Crown: a crown drops onto its spot and shines
+const fxHome=p=>({x:colX(p.c),y:pinY(p)}),fxLook=p=>({kind:p.kind,item:p.item,duck:!!(p.item&&p.item.duck)});
+const FXAGAIN={echo:['echo','echopop'],ringer:['gift'],spare:['coins'],wreath:['wreath'],crown:['royal'],king:['bow'],encore:['goldring'],gutter:['goldring'],edge:['rim'],messenger:['goldring'],foul:['goldring'],bomb:['goldring'],shield:['goldring']};   // Doubles: what plays a second time, by the bonus it repeats
+function fxMoments(fell,left,st,r,burnt0){const now=p=>st&&st.kept.find(q=>q.item===p.item)||p,hits=fell.filter(p=>!p.gfall),grew=p=>{const q=now(p);return q!==p&&q.v>p.v?q:null;},ball=g.sim&&g.sim.ball,side=ball&&ball.x<180?-1:1;
+  // the score
+  for(const q of r.paid||[]){const k=q.rk;
+    if(k==='crown')fxAdd('royal',{...fxHome(q.p),t:-.05,dur:.95});   // Crown: a crown drops onto its spot and shines
+    else if(k==='encore')fxAdd('encore',{x:180,y:rowY(1),pins:fell.map(p=>({...fxHome(p),v:p.v,pin:fxLook(p)})),fresh:st?st.fresh:null,dur:1.25});   // Encore: curtains sweep in and every pin that fell takes a bow
+    else if(k==='king'){const K=fxHome(q.p);for(const p of q.pins){const a=now(p);fxAdd('bow',{p:a,pose:1,dir:Math.sign(K.x-colX(p.c))||1,t:-Math.hypot(K.x-colX(p.c),K.y-pinY(p))/900,dur:.75});}}   // Kingpin: every standing pin it counts bows to it, the nearest first
+    else if(k==='messenger')q.pins.forEach((p,i)=>fxAdd('share',{from:fxHome(q.p),to:fxHome(p),v:p.byP?p.byP.v:q.n,t:-i*.12,dur:.85,...fxHome(p)}));   // Share: its own number flies out to each pin it knocked down
+    else if(k==='foul')fxAdd('siren',{x:180,y:LINEY(),dur:1});   // Foul line: the red line lights up and two buzzers turn
+    else if(k==='gutter'){fxAdd('water',{side,x:180,y:rowY(0),dur:1.1});q.pins.forEach(p=>fxAdd('splash',{p:now(p),t:-.15-(LINEY()-pinY(p))/900,dur:.6}));}   // Gutter: water runs along the gutter and splashes up under each pin that pays
+    else if(k==='edge')fxAdd('rim',{side,...fxHome(q.p),pin:fxLook(q.p),dur:.8});}   // Edge: a spark runs along the gutter's edge and tips it over
+  for(const q of r.paid||[])if(q.rk==='doubles'){const K=FXAGAIN[q.of]||[],src=(r.paid||[]).find(o=>o.rk===q.of),L=(g.fx||[]).filter(f=>K.includes(f.k)&&!f.gold);for(const f of L)g.fx.push(Object.assign({},f,{t:f.t-.7,gold:1,col:'#ffd040'}));   // Doubles: the bonus it repeats plays again, in gold
+    const a=src&&(src.src||src.p);if(K.includes('goldring')&&a)fxAdd('goldring',{...fxHome(a),t:-.35,dur:.6});fxAdd('goldring',{...fxHome(q.p),dur:.6});}
+  // what comes from the pins that fell, whether or not there is another ball
+  for(const T of hits)if(isT(T.item,'fading')||T._fadedTag)fxAdd('flakes',{...fxHome(T),all:!!T._fadedTag,dur:T._fadedTag?1:.7});   // Fading: it loses a little colour at each fall, all of it at the last one
   if(!st)return;
-  for(const b of hits)if(isT(b.item,'burner')&&!burnt0.has(b.item)){const l=lvOf(b.item,'burner')+TUNE.burnReach;for(const p of left){const q=now(p);if(q&&q.v>p.v&&(l>=3||spotNear(b,p,REACHU(l+1))))fxAdd('burn',{from:{x:colX(b.c),y:pinY(b)},p:q,dur:1.05,seed:q.x});}}   // Burner: fire runs along the floor to each pin it grows, and they burn
-  if(st.raked){const L=g.fx.filter(f=>f.k==='pull');g.fx=g.fx.filter(f=>!L.includes(f));fxAdd('rake',{x:180,y:Math.max(...left.map(p=>p.y),110),y1:rowY(0),dur:.8});}   // Rake: a rake as wide as the lane drags them back
+  g.fx=(g.fx||[]).filter(f=>!(f.k==='quick'&&f.col==='#ffd866'));   // the shared gold arrow: each pin that grows others shows its own effect now
+  for(const b of hits)if(isT(b.item,'burner')&&!burnt0.has(b.item)){const l=lvOf(b.item,'burner')+TUNE.burnReach;for(const p of left){const q=grew(p);if(q&&(l>=3||spotNear(b,p,REACHU(l+1))))fxAdd('burn',{from:fxHome(b),p:q,dur:1.05,seed:q.x});}}   // Burner: fire runs along the floor to each pin it grows, and they burn
+  for(const b of hits)if(isT(b.item,'target')&&b.by==='ball'&&b.ord===1)left.filter(p=>spotNear(b,p,REACHU(lvOf(b.item,'target')))).forEach((p,i)=>{const q=grew(p);if(q)fxAdd('dart',{from:fxHome(b),p:q,t:-i*.07,dur:.95});});   // Target: darts fly from where it fell and stick in the pins it grows
+  for(const a of left)if(isT(a.item,'arrow')){const w=lvOf(a.item,'arrow')-1,C=[...new Set(left.filter(q=>q!==a&&Math.abs(q.c-a.c)<=w&&grew(q)).map(q=>q.c))];for(const c0 of C)fxAdd('arrow',{x:colX(c0),y:pinY(a),dur:.75});}   // Arrow: an arrow shoots down the column through the pins it grows
+  for(const q of left)if(isT(q.item,'split')&&grew(q)&&left.filter(o=>o!==q&&spotNear(q,o)).length<=lvOf(q.item,'split')-1)fxAdd('split',{p:now(q),pose:1,t:-.1,dur:.75});   // Split: it splits down the middle and snaps back together
+  if(hits.length)for(const q of left)if(isT(q.item,'sleeper')&&grew(q))fxAdd('rock',{p:now(q),pose:1,dur:.95});   // Survivor: it rocks, rights itself and stands firm
+  if(!r.strike)for(const o of left.concat(fell))if(isT(o.item,'openf'))for(const p of left){const q=spotNear(o,p,REACHU(lvOf(o.item,'openf')))&&grew(p);if(q&&!g.fx.some(f=>f.k==='door'&&f.p===q))fxAdd('door',{p:q,t:-.1,dur:1});}   // Open frame: a door opens behind each pin it grows and light pours out
+  if(st.raked){g.fx=g.fx.filter(f=>f.k!=='pull');fxAdd('rake',{x:180,y:Math.max(...left.map(p=>p.y),110),y1:rowY(0),dur:.8});}   // Rake: a rake as wide as the lane drags them back
   if(st.respot)st.fresh.forEach(p=>{if(p.rsp)fxAdd('respot',{x:p.x,y:rowY(p.k),pin:{kind:p.kind,item:p.item},t:-.04*(4-p.k),dur:.75});});   // Re-spot: each pin's outline lights on the spot it left, then it is standing there again
   for(const F of hits)if(isT(F.item,'forfeit')){const X=colX(F.c),Y=pinY(F);fxAdd('forfeit',{x:X,y:Y,dur:1.1});for(const q of st.kept)fxAdd('wave',{p:q,t:-.3-Math.hypot(q.x-X,q.y-Y)/600,dur:.4,tint:1,col:'#f4f0e4'});}   // Forfeit: a white flag goes up where it fell, and a wave passes over every standing pin
-  for(const p of left){const q=now(p);if(q&&q.v>p.v&&pennant(p,left))fxAdd('flag',{p:q,t:-.12,dur:.9,tint:1,col:'#8cc0ff'});}}   // Pennant: a little pennant flies over each pin it speeds up
+  for(const p of left){const q=grew(p);if(q&&pennant(p,left))fxAdd('flag',{p:q,t:-.12,dur:.9,tint:1,col:'#8cc0ff'});}   // Pennant: a little pennant flies over each pin it speeds up
+  if(st.heldMiss)for(const L of left)if(isT(L.item,'channel')){fxAdd('clover',{p:now(L),dur:1.1});for(const p of left)fxAdd('wob',{p:now(p),pose:1,t:-Math.abs(p.c-L.c)*.03,dur:.6});break;}   // Lucky: a clover comes up and the pins wobble and stay where they are
+  {const PF=left.find(p=>isT(p.item,'prize')),TL=left.filter(p=>isT(p.item,'tall'));for(const p of left){const q=grew(p);if(!q||q.v<=32)continue;
+      if(TL.some(t=>famReach(t,p,'tall')))fxAdd('stretch',{p:q,pose:1,t:-.1,dur:.9});   // Tall: a pin next to it that grows past 32 stretches up
+      else if(PF)fxAdd('bill',{p:q,t:-.15,dur:1});}}   // Prize fund: a bill floats up from each pin that grows past 32
+  // the pins that come back
+  const back=it=>st.fresh.find(q=>q.item===it);
+  if(hits.length>=6&&hits.some(p=>isT(p.item,'landslide'))){const S=hits.find(p=>isT(p.item,'landslide'));fxAdd('rocks',{...fxHome(S),dur:1});st.fresh.forEach((q,i)=>fxAdd('dust',{x:colX(q.c),y:pinY(q),t:-.5-(i%3)*.05,dur:.45}));}   // Landslide: rocks tumble down the lane from where it fell, and the pins land in dust
+  for(const q of st.fresh){const it=q.item;if(!it||it.duck)continue;
+    if(isT(it,'twin')&&q.v>1){const b=fell.filter(p=>p.item!==it).sort((a,b)=>b.v-a.v)[0];if(b)fxAdd('twin',{from:fxHome(b),x:colX(q.c),y:pinY(q),pin:fxLook(b),t:-.12,dur:.95});}   // Twin: a copy of the best pin that fell slides over and folds into it
+    if(isT(it,'veteran')&&q.v>1)fxAdd('medal',{p:q,t:-.5,dur:1.1});   // Veteran: a medal is pinned on it
+    if(isT(it,'rookie')&&q.v>1)fxAdd('cap',{p:q,t:-.5,dur:1.1});   // Student: a graduation cap comes down onto it
+    if(isT(it,'furnace')&&q.v>1)fxAdd('smoke',{p:q,t:-.45,dur:1.2});   // Furnace: it glows and puffs smoke
+    if(isT(it,'turkey')&&r.strike)fxAdd('tail',{p:q,t:-.45,dur:1.3});}   // Turkey: it fans its tail on a strike
+  for(const L of hits)if(isT(L.item,'legacy'))fell.filter(p=>p._leg&&spotNear(L,p,REACHU(lvOf(L.item,'legacy')))).forEach((p,i)=>{const q=back(p.item);if(q)fxAdd('baton',{from:fxHome(L),p:{x:colX(q.c),y:pinY(q)},x:colX(q.c),y:pinY(q),t:-.1-i*.1,dur:.95});});}   // Relay: a baton passes from it to each pin it raises
+// a pin's pose while an effect moves it: how far it leans, slides, stretches or hops. Drawing only
+// the conductor (22 December, Josh: "when multiple effects land on a single turn that it's not absolute unreadable chaos"). When a ball sets off many effects they take turns:
+// what scored, then what grew, then what came back. One effect a pin while pins grow; one whole-lane show at a time and two a ball at most (its points and labels
+// always show); the Doubles replay never repeats a whole show. An effect that rides the board's own movement (Rake, Re-spot, Pull back) keeps its time. Drawing only
+const FXSHOW=['encore','rocks','forfeit','water','siren'],FXLOCK=['rake','respot','pull'],
+  FXGROW=['burn','dart','door','flag','stretch','bill','split','rock','quick','lit','lantern','arrow','plate','piggy','clover','wob','slow','runner'],
+  FXBACK=['twin','medal','cap','smoke','tail','baton','hop','bump','glint','head','dust','duckhop'];
+function fxConduct(before){const L=(g.fx||[]).filter(f=>!before.has(f)),out=new Set(),has=k=>L.some(f=>f.k===k&&!out.has(f));if(!L.length)return;
+  // one a pin: of the effects that grow a pin it wears the kind seen least so far, so each kind still shows somewhere
+  {const by=new Map(),n={};for(const f of L)if(f.p&&['burn','dart','door','flag','stretch','bill','lit','quick'].includes(f.k)){if(!by.has(f.p))by.set(f.p,[]);by.get(f.p).push(f);}
+    for(const F of [...by.values()].sort((a,b)=>a.length-b.length)){F.sort((a,b)=>(n[a.k]||0)-(n[b.k]||0));n[F[0].k]=(n[F[0].k]||0)+1;for(const f of F.slice(1))out.add(f);}}
+  for(const f of L)if(f.gold&&FXSHOW.concat(['splash','share']).includes(f.k))out.add(f);
+  if(has('encore'))for(const f of L)if(f.k==='echopop'||f.k==='bow')out.add(f);   // the same pins are already taking their bow
+  // the shows: at most two a ball, one after the other
+  const lock=FXLOCK.slice(0,2).some(has),shows=FXSHOW.filter(has),keep=shows.slice(0,lock?1:2);
+  for(const f of L){if(FXSHOW.includes(f.k)&&!keep.includes(f.k))out.add(f);if(f.k==='splash'&&!keep.includes('water'))out.add(f);if(f.k==='dust'&&(lock||!keep.includes('rocks')||has('encore')))out.add(f);}
+  const kinds=new Set(L.filter(f=>!out.has(f)&&!['crowd','tick','blink','shatter','lineflash','mitt','wave','splash','dust','hop'].includes(f.k)).map(f=>f.k)),busy=kinds.size>3,first=keep[0],lead=lock?.6:first==='encore'?.85:first&&busy?.45:0;
+  const G=busy||lead?(lock&&first!=='encore'?0:lead):0,B=G+(busy?.3:0)+(lead&&!busy?.15:0);
+  for(const f of L){if(out.has(f))continue;let d=0;
+    if(FXSHOW.includes(f.k))d=lock?.6:f.k===first?0:first==='encore'?.95:.7;
+    else if(f.k==='dust')d=first==='rocks'?0:.6;
+    else if(f.k==='royal')d=lock&&!first?.45:lock?1.1:first==='encore'?.95:0;
+    else if(f.k==='crowd'||f.k==='wave'||f.k==='splash')d=0;
+    else if(FXGROW.includes(f.k))d=G;
+    else if(FXBACK.includes(f.k))d=f.k==='duckhop'?0:B+(lock&&first==='encore'?.75:lock?.3:0);
+    f.t-=d;}
+  // the pins that come back show theirs a moment apart
+  if(busy){let i=0;for(const k of ['twin','medal','cap','smoke','tail','glint'])for(const f of L)if(f.k===k&&!out.has(f))f.t-=.12*i++;}
+  g.fx=g.fx.filter(f=>!out.has(f));}
+function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='encore'&&f.fresh&&f.t<f.dur*.52&&f.t>-.05&&f.fresh.includes(p))return{hide:1};   // the new rack waits behind the curtain until the bow is over
+  for(const f of g.fx){if(!f.pose||f.p!==p)continue;if(f.t<0){if(f.k==='duckhop')return{hide:1};continue;}const u=clamp(f.t/f.dur,0,1),k=f.k;
+    if(k==='bow')return{rot:f.dir*.62*Math.sin(Math.PI*u)};if(k==='rock')return{rot:.5*Math.sin(u*12.566)*Math.pow(1-u,1.3)};if(k==='wob')return{rot:.16*Math.sin(u*18.85)*(1-u)};
+    if(k==='stretch')return{sy:1+.75*Math.sin(Math.PI*Math.min(1,u*1.15)),sx:1-.15*Math.sin(Math.PI*u)};if(k==='hop')return{dy:-Math.round(Math.abs(Math.sin(u*6.283))*8*(1-u*.5))};
+    if(k==='bump')return{rot:.18*Math.sin(u*12.566)*(1-u)};if(k==='split')return{gap:u<.55?Math.round(5*Math.sin(Math.PI*u/.55)):0};if(k==='duckhop')return u<.8?{hide:1}:null;}return null;}
 // drawing. u runs 0..1 over the effect; with motion reduced each one holds its last frame for its length
 const fxU=f=>still?1:clamp(f.t/f.dur,0,1),fxA=f=>still?1:f.t>f.dur*.75?Math.max(0,(f.dur-f.t)/(f.dur*.25)):1;
 function fxAt(cm,f){const s=f.p||f,q=cm.proj(s.x,s.y),lane=cm.id==='lane';return{X:Math.round(q.X),Y:Math.round(q.Y),lane,hy:lane?17:12,cy:Math.round(q.Y)-(lane?8:3),ty:Math.round(q.Y)-(lane?24:19)};}
@@ -7789,7 +7861,8 @@ function fxUnder(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f)
     else if(f.k==='lit'){const r=4+Math.round(u*2);if(lane)ring2(X,Y+1,r,2,f.col);else ring2(X,A.cy,r+2,r+2,f.col);}
     else if(f.k==='head'){const r=3+Math.round(u*5);if(lane)ring2(X,Y+1,r,Math.max(2,Math.round(r*.4)),f.col);else ring2(X,A.cy,r+2,r+2,f.col);}
     else if(f.k==='huddle')fxFloor(cm,f.p.x,f.p.y,85-35*ease(u),f.col,1);
-    else if(f.k==='slow'){if(still||u<.4||u>.6){const y=Y+(lane?2:6);px(c,X-4,y,9,3,FXE);px(c,X-3,y,7,2,f.col);px(c,X-3,y,7,1,'#b8f0f0');}}}
+    else if(f.k==='slow'){if(still||u<.4||u>.6){const y=Y+(lane?2:6);px(c,X-4,y,9,3,FXE);px(c,X-3,y,7,2,f.col);px(c,X-3,y,7,1,'#b8f0f0');}}
+    else if(PFXUND[f.k])PFXUND[f.k](o,cm,f,still?.5:u,A);}
   c.globalAlpha=1;}
 function fxOver(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),A=fxAt(cm,f),{X,Y,lane,cy,ty}=A,k=f.k;c.globalAlpha=fxA(f);
     if(k==='shield'){const top=Y-A.hy,i=Math.min(2,f.left),R=5+2*i;   // the arc that broke: the outermost one that was drawn
@@ -7807,14 +7880,13 @@ function fxOver(o,cm){for(const f of g.fx||[]){if(f.t<0)continue;const u=fxU(f),
     else if(k==='king')tipTxt(f.s,X,Y-A.hy-8-Math.round(6*ease(u)),f.col,'#6a3a08',2);
     else if(k==='tap'){const r=13-Math.round(8*ease(u));ring2(X,cy,r,Math.max(3,Math.round(r*.8)),f.col);tipTxt(f.s,X,ty-14,f.col,FXE,2);}
     else if(k==='lantern'){const r=5+Math.round(u*4);ring2(X,cy,r,r,f.col);}
-    else if(k==='pull'){const y=ty-3-Math.round(5*ease(u));for(const o of [0,3])for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx-1,y+o+dy-1,3,3,FXE);for(const o of [0,3])for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx,y+o+dy,1,1,f.col);}   // two chevrons rising: back a row
     else if(k==='shatter'){const cols=f.cols&&f.cols.length?f.cols:['#f4ead8','#b0906c'],H=A.hy+4;   // the crossed pin in pieces: chunks of its colours fly out and fall
       for(let i=0;i<14;i++){const hs=n=>{const v=Math.sin((i+1)*n)*43758.5453;return v-Math.floor(v);},r1=hs(12.9898),r2=hs(78.233),r3=hs(39.425),r4=hs(91.17),ox=(r4-.5)*(lane?10:7),oy=-r2*H,vx=(r1-.5)*70,vy=-18-r3*36,tt=f.t,x=X+ox+vx*tt,y=Y+oy+vy*tt+110*tt*tt,sz=(lane?3:2)-(tt>.3?1:0)-(tt>.5?1:0);
         if(sz<1||y>Y+8)continue;px(c,Math.round(x)-1,Math.round(y)-1,sz+1,sz+1,FXE);px(c,Math.round(x),Math.round(y),sz,sz,cols[i%cols.length]);}}
     else if(k==='lineflash'){const w=lane?18:12,a=u<.5?1:0;if(a){px(c,X-Math.floor(w/2),Y-1,w,3,FXE);px(c,X-Math.floor(w/2)+1,Y,w-2,1,u<.25?'#ffffff':f.col||'#ff4a32');}}
     else if(k==='mitt'){const N=lane?18:13,im=mittArt(f.g||'deepnet'),pop=u<.15?ease(u/.15):1,sz=Math.max(4,Math.round(N*(.6+.4*pop)));if(im.complete&&im.naturalWidth){c.imageSmoothingEnabled=false;c.drawImage(im,X-Math.floor(sz/2),Y-sz+3,sz,sz);}}
     else if(k==='quick'){const y=ty-5-Math.round(2*u);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx-1,y+dy-1,3,3,FXE);for(const [dx,dy] of [[0,0],[-1,1],[1,1],[-2,2],[2,2]])px(c,X+dx,y+dy,1,1,f.col);}
-    else if(PFXDRAW[k])PFXDRAW[k](o,cm,f,u,A);}
+    else if(PFXDRAW[k])PFXDRAW[k](o,cm,f,still&&PFXMID.has(k)?.5:u,A);}
   c.globalAlpha=1;}
 // ---------- pin effects, batch 1 (17 December): each draws in lane pixels; u runs 0..1 over the effect ----------
 const HEART=['.r.r.','rrrrr','rrrrr','.rrr.','..r..'];let fxHeartCv=null;const fxHeart=()=>fxHeartCv||(fxHeartCv=sprite(HEART,{r:'#ff7aa0'}));
@@ -7824,7 +7896,75 @@ const RCROWN=['w.....w.....w','y.....y.....y','yy...yyy...yy','yyy.yywyy.yyy','y
 const FXD=new WeakMap();function fxDark(img){let w=FXD.get(img);if(!w){w=mk(img.width,img.height);const q=w.getContext('2d');if(q){q.drawImage(img,0,0);q.globalCompositeOperation='source-in';q.fillStyle=FXE;q.fillRect(0,0,w.width,w.height);}FXD.set(img,w);}return w;}
 // one small flame, h high, standing on X,Y; fr picks its shape
 function fxFlame(X,Y,h,fr){const w=[5,5,3,3,1,1];for(let i=0;i<h;i++){const u=i/h,ww=Math.max(1,Math.round((1-u)*5)),dx=u>.4?((fr+i)%2?1:-1)*(u>.7?1:0):0;px(c,X-Math.floor(ww/2)+dx,Y-i,ww,1,u<.4?'#ff8a1e':u<.75?'#f0561c':'#c8301a');}if(h>3)px(c,X-1,Y-Math.floor(h*.35),3,Math.ceil(h*.35),'#ffc83a');if(h>6)px(c,X,Y-1,1,2,'#fff2b0');}
+const FXT={};function fxTone(img,col){if(col==='#ffffff')return fxWhite(img);const M=FXT[col]||(FXT[col]=new WeakMap());let w=M.get(img);if(!w){w=mk(img.width,img.height);const q=w.getContext('2d');if(q){q.drawImage(img,0,0);q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,w.width,w.height);}M.set(img,w);}return w;}
+const fxImg=(o,pin)=>pin.duck?duckSpr():o.pins[pinKey(o,pin.kind,pin.item)]||o.pins.p5;
+// a pin's shape in one colour (or its own colours with col null), standing on X,Y, leaning by rot
+function fxGhost(o,pin,X,Y,col,rot,lane){const im=fxImg(o,pin);if(!im)return;c.save();c.imageSmoothingEnabled=false;c.translate(X,Y);if(rot)c.rotate(rot);c.drawImage(col?fxTone(im,col):im,-(im.width>>1),-(im.height-(lane?1:6)));c.restore();}
+const FXART={
+  medal:[['b.......b','bb.....bb','.wb...bw.','..wb.bw..','...bwb...','...yyy...','..yYYYy..','.yYwYYYo.','.yYYYYYo.','..yYYYo..','...ooo...'],{b:'#3a6ad0',w:'#f4f0e4',y:'#ffe07a',Y:'#ffc020',o:'#a86c10'}],
+  cap:[['.......k.......','.....kkkkk.....','...kkkbbbkkk...','.kkbbbbbbbbbkk.','kkbbbbbbbbbbbkk','..kkkbbbbbkkky.','....kkkkkkk..y.','....kbbbbbk..y.','....kbbbbbk.yyy','.....kkkkk..y.y'],{k:'#1a1c34',b:'#3e4a8c',y:'#ffc83a'}],
+  clover:[['..gg.gg..','.gGGgGGg.','.gGGgGGg.','..gGGGg..','.ggGGGgg.','gGGgGgGGg','gGGgggGGg','.gg.g.gg.','....gg...','.....gg..','......g..'],{g:'#1e7a34',G:'#5ed67a'}],
+  bill:[['ggggggggggggg','gGGGGwwwGGGGg','gGwGwwgwwGwGg','gGGGwwgwwGGGg','gGwGwwgwwGwGg','gGGGGwwwGGGGg','ggggggggggggg'],{g:'#1e6a38',G:'#6ec07e',w:'#e2f6dc'}],
+  baton:[['rrrrrrrrrrr','RRwwRRRwwRR','ddddddddddd'],{r:'#ff9a8a',R:'#e04838',w:'#fff2d8',d:'#8e2018'}],
+  dart:[['ff.......','.ffo.....','..offss..','...fsssss','..offss..','.ffo.....','ff.......'],{f:'#ff5a48',o:'#ffd0b8',s:'#e8eef4'}],
+  rock:[['..kkkk..','.kLLGGk.','kLLGGGGk','kLGGGGDk','kGGGGDDk','kGGDDDDk','.kDDDDk.','..kkkk..'],{k:'#2a2420',L:'#cabfae',G:'#978a7a',D:'#6a5f54'}],
+  hook:[['..ss..','..ss..','..ss..','..ss..','..ss.s','..ss.s','...sss'],{s:'#dce2ea'}]};
+const FXARTC={};const fxArt=k=>FXARTC[k]||(FXARTC[k]=sprite(...FXART[k]));
+// a small drawing with a dark edge, centred on X,Y, turned by rot
+function fxPut(k,X,Y,rot,sc){const im=fxArt(k),dk=fxDark(im),w=im.width,h=im.height;c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(X),Math.round(Y));if(rot)c.rotate(rot);if(sc)c.scale(sc[0],sc[1]);for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])c.drawImage(dk,-(w>>1)+dx,-(h>>1)+dy);c.drawImage(im,-(w>>1),-(h>>1));c.restore();}
+const fxHash=(i,n)=>{const v=Math.sin((i+1)*(n||12.9898))*43758.5453;return v-Math.floor(v);};
+function fxPuff(X,Y,rr,cols){fxDisc(X,Y,rr,cols[1]);if(rr>1)fxDisc(X-1,Y-1,rr-1,cols[0]);}
+const PFXMID=new Set(['encore','share','siren','water','splash','rim','goldring','flakes','dart','arrow','clover','bill','rocks','dust','twin','medal','cap','smoke','baton','glint','pull','duckhop','spring','rock','royal','forfeit','rake','respot','split','bump']);   // with motion reduced these hold their middle, not their end
+// under the pins: light, water and feathers
+const PFXUND={
+  door(o,cm,f,u,A){const w=Math.round(8*ease(Math.min(1,u/.28))*(u>.82?(1-u)/.18:1)),X=A.X,Y=A.Y,H=A.lane?25:18;if(w<1)return;c.globalAlpha=1;
+    c.save();c.globalAlpha=.5;for(let i=0;i<9;i++)px(c,X-w-Math.round(i*.8),Y+1+i,2*w+1+Math.round(i*1.6),1,i%2?'#ffe9a0':'#fff6d0');c.restore();   // light on the floor in front
+    px(c,X-9,Y-H-1,19,H+2,'#2a1408');px(c,X-w,Y-H,2*w+1,H+1,'#fff2b0');px(c,X-Math.max(0,w-3),Y-H,2*Math.max(0,w-3)+1,H+1,'#ffffff');
+    for(const sd of [-1,1]){const x=sd<0?X-9:X+w+1,ww=8-w+1;if(ww>0){px(c,x,Y-H,ww,H+1,'#8a4a22');px(c,x,Y-H,1,H+1,'#c07a3e');}}px(c,X-10,Y-H-2,21,2,'#c07a3e');px(c,X-10,Y-H,1,H+2,'#c07a3e');px(c,X+10,Y-H,1,H+2,'#c07a3e');},
+  tail(o,cm,f,u,A){const n=9,open=ease(Math.min(1,u/.25))*(u>.85?(1-u)/.15:1),X=A.X,Y=A.Y-(A.lane?7:3),R=A.lane?17:12;const C=['#8a3a1a','#d8742a','#f2b23a','#8a3a1a','#d8742a'];
+    for(let i=0;i<n;i++){const a=-1.5708+(i-(n-1)/2)*.33*open,sw=Math.sin(f.t*18+i)*.02;for(let q=3;q<=R;q++){const x=Math.round(X+Math.cos(a+sw)*q),y=Math.round(Y+Math.sin(a+sw)*q*.95),e=q/R;px(c,x-1,y,3,1,e>.9?'#fff0d0':e>.74?'#3a1608':e>.58?'#f2b23a':C[i%2]);}}},
+  spot(o,cm,f,u,A){const v=u<.12?u/.12:u>.8?(1-u)/.2:1,X=A.X,Y=A.Y;c.globalAlpha=.34*v;for(let y=0;y<Y;y++){const w=Math.round(3+9*y/Math.max(1,Y));px(c,X-w,y,2*w+1,1,'#fff2b0');}c.globalAlpha=.6*v;for(let i=-4;i<=4;i++){const w=Math.round(13*Math.sqrt(1-(i/4.6)**2));px(c,X-w,Y+1+i,2*w+1,1,'#fff6cc');}c.globalAlpha=1;},
+  water(o,cm,f,u,A){const head=clamp(u/.55,0,1),X0=f.side<0?G.L-14:G.R+14;for(let y=LINEY()+120;y>rowY(0)-20;y-=3){const v=(LINEY()+120-y)/(LINEY()+140-rowY(0));if(v>head)break;const q=cm.proj(X0,y),w=Math.max(3,Math.round(20*q.k)),tail=clamp((u-.55)/.45,0,1);if(v<tail)continue;const fr=Math.floor(f.t*16),z=(Math.round(y/3)+fr)%6;px(c,Math.round(q.X)-(w>>1),Math.round(q.Y),w,2,f.gold?(z<1?'#fffbe0':z<3?'#ffd040':'#d89a28'):(z<1?'#e8fbff':z<3?'#6ac8f0':'#2e8ad0'));}
+    const q=cm.proj(X0,LINEY()+120-(LINEY()+140-rowY(0))*head);if(u<.55)for(let i=0;i<5;i++)px(c,Math.round(q.X)+Math.round((fxHash(i+Math.floor(f.t*20))-.5)*12),Math.round(q.Y)-Math.round(fxHash(i,78.2)*7),2,2,'#e8fbff');}
+};
 const PFXDRAW={
+  encore(o,cm,f,u,A){const L=cm.proj(G.L-30,rowY(0)),R=cm.proj(G.R+30,rowY(0)),xl=Math.round(L.X)-6,xr=Math.round(R.X)+6,top=Math.max(0,Math.round(L.Y)-34),bot=Math.round(cm.proj(180,rowY(3)).Y)+6,half=(xr-xl)/2,v=u<.2?ease(u/.2):u>.82?1-ease((u-.82)/.18):1,w=Math.round(half*(.06+.32*v)),gold=f.gold;
+    c.globalAlpha=1;for(const p of f.pins){const a=cm.proj(p.x,p.y),X=Math.round(a.X),Y=Math.round(a.Y),b=clamp((u-.06)/.42,0,1);if(u<.04||u>.56)continue;c.globalAlpha=u>.46?(.56-u)/.1:.95;fxGhost(o,p.pin,X,Y,gold?'#ffd040':null,(p.x<180?1:-1)*.75*Math.sin(Math.PI*b),A.lane);if(b>.25)tipTxt('+'+p.v,X,Y-24-Math.round(5*b),'#ffd866',FXE);}
+    c.globalAlpha=1;for(const sd of [-1,1])for(let i=0;i<w;i++){const x=sd<0?xl+i:xr-i,fold=(i+Math.floor(f.t*6))%6,h=bot-Math.round(3*Math.sin(i*1.05))-Math.round(i*i/w*.35);px(c,x,top,1,h-top,fold<1?'#5a0e14':fold<3?'#a81e28':fold<5?'#d23a3e':'#8a161e');px(c,x,h-2,1,2,i%2?'#ffd866':'#c08a20');}
+    px(c,xl-1,top-2,xr-xl+3,5,FXE);px(c,xl,top-1,xr-xl+1,3,'#c08a20');px(c,xl,top-1,xr-xl+1,1,'#ffe89a');},
+  bow(){},wob(){},hop(){},stretch(){},
+  share(o,cm,f,u,A){const a=cm.proj(f.from.x,f.from.y),b=cm.proj(f.to.x,f.to.y),v=ease(Math.min(1,u/.5)),X=Math.round(a.X+(b.X-a.X)*v),Y=Math.round(a.Y-16+(b.Y-a.Y)*v-Math.sin(Math.PI*v)*14);if(u<.5){for(let j=1;j<4;j++){const w=Math.max(0,v-j*.07);px(c,Math.round(a.X+(b.X-a.X)*w),Math.round(a.Y-14+(b.Y-a.Y)*w-Math.sin(Math.PI*w)*14),2,2,j<2?'#ffe07a':'#e09a30');}tipTxt(String(f.v),X,Y,'#ffe07a',FXE,2);}
+    else{const w=(u-.5)/.5;if(w<.5)for(let i=0;i<8;i++){const an=i*.785,d=6+10*w*2;px(c,Math.round(b.X+Math.cos(an)*d),Math.round(b.Y-14+Math.sin(an)*d*.7),2,2,'#ffe07a');}tipTxt(String(f.v),Math.round(b.X),Math.round(b.Y)-18-Math.round(4*w),'#fff2b0','#6a3a08',2);}},
+  siren(o,cm,f,u,A){const a=cm.proj(G.L,f.y),b=cm.proj(G.R,f.y),X0=Math.round(a.X),X1=Math.round(b.X),Y=Math.round(a.Y),on=still||Math.floor(f.t*9)%2===0,C=f.gold?['#ffd040','#8a5a10']:['#ff3a2a','#7a1410'],up=cm.proj(180,rowY(LK()-1)).Y;c.globalAlpha=fxA(f)*(on?.24:.1);for(let y=Math.round(up);y<Y;y++)px(c,X0,y,X1-X0,1,C[0]);c.globalAlpha=fxA(f);px(c,X0,Y-1,X1-X0+1,4,C[0]);px(c,X0,Y,X1-X0+1,2,on?'#fff2e0':'#ffb0a0');
+    for(const X of [X0-5,X1+5]){pxe(X-4,Y-1,9,4,'#3a3a44');pxe(X-3,Y-8,7,7,on?C[0]:C[1]);const s=Math.round(Math.sin(f.t*20)*2);px(c,X-1+s,Y-7,2,5,on?'#fff2e0':'#ff9a8a');if(on)for(const [dx,dy] of [[-8,-7],[8,-7],[0,-14],[-6,-12],[6,-12]])px(c,X+dx,Y+dy+2,2,2,'#ffb060');}},
+  splash(o,cm,f,u,A){const C=f.gold?['#fffbe0','#ffd040']:['#e8fbff','#5abcf0'],r=3+Math.round(9*ease(u));if(u<.7)ringPx(c,A.X,A.Y+1,r,Math.max(1,Math.round(r*.35)),C[0]);for(let i=0;i<9;i++){const an=-2.9+i*.33,sp=26+14*fxHash(i),t=u*.6,x=A.X+Math.cos(an)*sp*t*1.4,y=A.Y-1+Math.sin(an)*sp*2.1*t+95*t*t;if(y>A.Y+3)continue;const dx=Math.round(x),dy=Math.round(y),w=i%3?1:2;px(c,dx,dy+1,w+1,2,f.gold?'#a86c10':'#1a5e9e');px(c,dx,dy,w,2,i%2?C[0]:C[1]);}},
+  rim(o,cm,f,u,A){const X0=f.side<0?G.L-3:G.R+3,y0=LINEY()+120,v=ease(Math.min(1,u/.42)),yy=y0+(f.y-y0)*v,C=f.gold?'#ffd040':'#8ad8ff';for(let j=0;j<14;j++){const w=Math.max(0,v-j*.03),q=cm.proj(X0,y0+(f.y-y0)*w);if(u<.5)px(c,Math.round(q.X)-1,Math.round(q.Y),j<3?3:2,2,j<3?'#ffffff':j<8?C:'#2e6ad0');}
+    const e=cm.proj(X0,f.y);if(u>.38&&u<.62){let x=e.X,y=e.Y-3;for(let i=1;i<=5;i++){const nx=e.X+(A.X-e.X)*i/5,ny=e.Y-3+(A.Y-9-e.Y+3)*i/5+(i<5?(fxHash(i+Math.floor(f.t*30))-.5)*9:0);plotLine(c,Math.round(x),Math.round(y)+1,Math.round(nx),Math.round(ny)+1,C);plotLine(c,Math.round(x),Math.round(y),Math.round(nx),Math.round(ny),'#ffffff');x=nx;y=ny;}}
+    if(u>.5){const w=(u-.5)/.5;c.globalAlpha=w>.7?(1-w)/.3:1;fxGhost(o,f.pin,A.X,A.Y,w<.2?'#ffffff':null,-f.side*1.5*ease(Math.min(1,w*1.5)),A.lane);c.globalAlpha=1;}},
+  goldring(o,cm,f,u,A){for(const d of [0,.3]){const v=clamp((u-d)/.6,0,1);if(v<=0||v>=1)continue;fxFloor(cm,f.x,f.y,8+34*ease(v),v<.4?'#fff2b0':'#ffd040');}},
+  flakes(o,cm,f,u,A){const n=f.all?16:7,C=['#b8f0dc','#e6fff4','#7ad0b0'];for(let i=0;i<n;i++){const h=fxHash(i),k=fxHash(i,78.233),v=clamp(u*1.35-h*.35,0,1);if(v<=0||v>=1)continue;const x=A.X+(k-.5)*10+Math.sin(v*7+i)*4+(k-.5)*22*v,y=A.Y-2-h*(A.lane?16:10)+(f.all?16*v*v:-13*v);c.globalAlpha=v>.7?(1-v)/.3:1;const fx0=Math.round(x),fy=Math.round(Math.min(y,A.Y+2));px(c,fx0,fy+1,2,2,'#2e7a66');px(c,fx0,fy,2,i%2?2:1,C[i%3]);}c.globalAlpha=1;},
+  dart(o,cm,f,u,A){const a=cm.proj(f.from.x,f.from.y),v=Math.min(1,u/.36),tx=A.X,ty=A.Y-(A.lane?9:5),an=Math.atan2(ty-(a.Y-9),tx-a.X);if(v<1){const w=v*v*(1.4-.4*v),x=a.X+(tx-a.X)*w,y=a.Y-9+(ty-a.Y+9)*w;for(let j=1;j<5;j++)px(c,Math.round(x-Math.cos(an)*(5+j*3)),Math.round(y-Math.sin(an)*(5+j*3)),1,1,'#fff2e0');fxPut('dart',x,y,an);if(u<.2){const r=3+Math.round(u*40);ring2(Math.round(a.X),Math.round(a.Y)+1,r,Math.max(1,Math.round(r*.4)),'#ff5a48');}}
+    else{const w=(u-.36)/.64,q=Math.sin(w*26)*.16*(1-w);fxPut('dart',tx-Math.cos(an)*6,ty-Math.sin(an)*6,an+q);if(w<.25)for(let i=0;i<6;i++){const b=i*1.047,d=4+w*28;px(c,Math.round(tx+Math.cos(b)*d),Math.round(ty+Math.sin(b)*d*.8),2,1,'#ffe0b0');}}},
+  arrow(o,cm,f,u,A){const y0=rowY(0)-20,y1=LINEY()+14,v=ease(Math.min(1,u/.75)),C='#ffb52e',a=cm.proj(f.x,y0+(y1-y0)*Math.max(0,v-.42)),b=cm.proj(f.x,y0+(y1-y0)*v),X=Math.round(b.X),Y=Math.round(b.Y)-3,Ya=Math.round(a.Y)-3;c.globalAlpha=u>.75?(1-u)/.25:1;for(let y=Ya;y<Y-5;y++){const e=(y-Ya)/Math.max(1,Y-Ya),x=Math.round(a.X+(b.X-a.X)*e);px(c,x-2,y,5,1,FXE);px(c,x-1,y,3,1,e>.5?C:'#c8601c');px(c,x,y,1,1,'#fff0b0');}
+    for(let i=0;i<8;i++){px(c,X-(7-i)-1,Y-7+i,2*(7-i)+3,2,FXE);}for(let i=0;i<8;i++){px(c,X-(7-i),Y-7+i,2*(7-i)+1,1,i<2?'#fff0b0':C);}c.globalAlpha=1;},
+  split(o,cm,f,u,A){const g0=u<.55?Math.sin(Math.PI*u/.55):0,H=A.lane?17:12;if(g0>.1&&u<.55)for(let y=0;y<H;y++)px(c,A.X+((y>>1)%2?1:0),A.Y-y,1,1,'#fff2b0');if(u>.52&&u<.85){const w=(u-.52)/.33;for(const sd of [-1,1])for(let i=0;i<3;i++)plotLine(c,A.X+sd*Math.round(6+9*w),A.Y-4-i*5,A.X+sd*Math.round(9+13*w),A.Y-4-i*6,'#ffe07a');}},
+  rock(o,cm,f,u,A){if(u<.62){const d=Math.sin(u*12.566)>0?1:-1;px(c,A.X-d*8,A.Y-(A.lane?16:10),1,4,'#fff2d8');px(c,A.X-d*10,A.Y-(A.lane?14:8),1,3,'#fff2d8');}else{const v=(u-.62)/.38,r=4+Math.round(9*ease(v));ring2(A.X,A.Y+1,r,Math.max(1,Math.round(r*.35)),'#8cb0e4');if(v<.6)for(const [dx,dy] of [[-9,-8],[9,-8],[-7,-15],[7,-15]])px(c,A.X+Math.round(dx*(1+v*.4)),A.Y+Math.round(dy*(1+v*.4)),2,2,'#d8e6ff');}},
+  bump(o,cm,f,u,A){if(u<.5)for(const q of f.with||[]){const b=cm.proj(q.x,q.y),x=Math.round((A.X+b.X)/2),y=Math.round((A.Y+b.Y)/2)-8,d=2+Math.round(u*8);for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.4]])px(c,x+Math.round(dx*d),y+Math.round(dy*d),2,2,u<.25?'#ffffff':'#ff9eb4');}},
+  clover(o,cm,f,u,A){const v=u<.2?ease(u/.2):1,y=A.ty-9-Math.round(5*v)+(u>.25?Math.round(Math.sin(f.t*9)):0),s=.4+.8*v*(u<.3&&u>.15?1.15:1);c.globalAlpha=u>.85?(1-u)/.15:1;fxPut('clover',A.X,y,Math.sin(f.t*7)*.15,[s,s]);if(u>.18&&u<.6)for(let i=0;i<6;i++){const a=i*1.047+u*2,d=8+14*(u-.18);pxe(Math.round(A.X+Math.cos(a)*d),Math.round(y+Math.sin(a)*d*.8),1,1,'#d8ffd8');}c.globalAlpha=1;},
+  bill(o,cm,f,u,A){const y=A.Y-(A.lane?14:9)-Math.round(30*ease(u)),x=A.X+Math.round(Math.sin(u*9)*5);c.globalAlpha=u>.8?(1-u)/.2:1;fxPut('bill',x,y,Math.sin(u*9+1)*.3);c.globalAlpha=1;},
+  rocks(o,cm,f,u,A){for(let i=0;i<8;i++){const h=fxHash(i),k=fxHash(i,39.4),v=clamp((u-h*.18)/.8,0,1);if(v<=0||v>=1)continue;const x=f.x+(k-.5)*230*v,y=f.y+(LINEY()+40-f.y)*v*(.55+.6*h),q=cm.proj(x,y),hop=Math.abs(Math.sin(v*(7+3*h)))*13*(1-v),s=(.7+.7*fxHash(i,91.1))*Math.max(.7,q.k);px(c,Math.round(q.X)-4,Math.round(q.Y),8,2,'rgba(30,16,8,.4)');c.globalAlpha=v>.85?(1-v)/.15:1;fxPut('rock',q.X,q.Y-3-hop,v*12*(k<.5?-1:1),[s,s]);if(hop<2)fxPuff(Math.round(q.X)-4,Math.round(q.Y),1,['#e2d2b4','#b09a78']);c.globalAlpha=1;}},
+  dust(o,cm,f,u,A){c.globalAlpha=.9*(1-u);for(const [dx,s] of [[-1,1],[1,1],[-.5,.7],[.5,.7]])fxPuff(A.X+Math.round(dx*(4+8*u)),A.Y+1-Math.round(3*u*s),Math.round(1+2*s*(1-u*.4)),['#efe0c4','#bfa884']);c.globalAlpha=1;},
+  twin(o,cm,f,u,A){const a=cm.proj(f.from.x,f.from.y),v=ease(Math.min(1,u/.62)),X=Math.round(a.X+(A.X-a.X)*v),Y=Math.round(a.Y+(A.Y-a.Y)*v);if(u<.62){for(const [d,al] of [[.2,.25],[.1,.45],[0,1]]){const w=ease(clamp((u-d*.6)/.62,0,1));c.globalAlpha=al;fxGhost(o,f.pin,Math.round(a.X+(A.X-a.X)*w),Math.round(a.Y+(A.Y-a.Y)*w),d?'#ff9ad0':null,0,A.lane);}c.globalAlpha=1;ring2(X,Y+1,7,2,'#ff9ad0');}
+    else{const w=(u-.62)/.38;c.globalAlpha=1-w;fxGhost(o,f.pin,A.X,A.Y,'#ffffff',0,A.lane);const r=4+Math.round(9*w);ring2(A.X,A.Y+1,r,Math.max(1,Math.round(r*.35)),'#ff9ad0');c.globalAlpha=1;}},
+  medal(o,cm,f,u,A){const v=ease(Math.min(1,u/.3)),y=A.Y-(A.lane?8:4)-Math.round(24*(1-v))+(u>.3&&u<.4?1:0);c.globalAlpha=u<.08?u/.08:u>.85?(1-u)/.15:1;fxPut('medal',A.X,y);if(u>.35&&u<.8){const w=(u-.35)/.45,r=Math.round(5*Math.sin(Math.PI*w)),x=A.X+2,yy=y+2;px(c,x-r,yy,2*r+1,1,'#ffffff');px(c,x,yy-r,1,2*r+1,'#ffffff');}c.globalAlpha=1;},
+  cap(o,cm,f,u,A){const top=A.Y-(A.lane?17:11),v=Math.min(1,u/.42),x=A.X+Math.round((1-v)*12),y=top-Math.round(30*4*v*(1-v)*.7)-Math.round((1-v)*6);c.globalAlpha=u<.06?u/.06:u>.88?(1-u)/.12:1;fxPut('cap',x,y-2+(v>=1&&u<.5?1:0),v<1?(1-v)*7:0);if(u>.42&&u<.7){const w=(u-.42)/.28;for(let i=0;i<7;i++){const a=-3.1+i*.5,d=7+10*w;pxe(Math.round(A.X+Math.cos(a)*d),Math.round(top-3+Math.sin(a)*d*.8),1,1,i%2?'#ffc83a':'#8a9af0');}}c.globalAlpha=1;},
+  smoke(o,cm,f,u,A){const H=A.lane?17:12;c.globalAlpha=.75*Math.sin(Math.PI*u);const it=f.p&&{kind:f.p.kind,item:f.p.item};if(it&&u<.7)fxGhost(o,it,A.X,A.Y,'#ff8a2e',0,A.lane);c.globalAlpha=1;for(let i=0;i<5;i++){const v=clamp((u-i*.13)/.5,0,1);if(v<=0||v>=1)continue;c.globalAlpha=v>.6?(1-v)/.4:1;fxPuff(A.X+Math.round(Math.sin(v*4+i)*4),A.Y-H-Math.round(22*v),Math.round(2+3*v),v<.25?['#ffc86a','#e0601c']:['#b8aca2','#6e645e']);}for(let i=0;i<4;i++){const v=(u*2+i*.25)%1;px(c,A.X+Math.round((fxHash(i)-.5)*12),A.Y-H-Math.round(16*v),1,1,'#ffb040');}c.globalAlpha=1;},
+  baton(o,cm,f,u,A){if(u<.6){const q=fxArc(cm,f.from,f.p,ease(u/.6),22,A.lane);fxPut('baton',q.X,q.Y,u*20);}else{const w=(u-.6)/.4;c.globalAlpha=1-w*w;fxPut('baton',A.X,A.Y-(A.lane?10:6),-.9);tipTxt('+1',A.X,A.ty-4-Math.round(6*w),'#ff9a8a',FXE);c.globalAlpha=1;}},
+  glint(o,cm,f,u,A){const it={kind:f.p.kind,item:f.p.item};if(f.pin&&u>.1&&u<.75){c.globalAlpha=.9*Math.sin(Math.PI*(u-.1)/.65);fxGhost(o,f.pin,A.X,A.Y,null,0,A.lane);c.globalAlpha=1;}const im=fxImg(o,it),H=im.height,v=u<.5?u/.5:(u-.5)/.5,k=Math.round(-10+30*v);c.save();c.beginPath();for(let y=0;y<H;y++)c.rect(A.X-5+k-Math.round(y*.7)+4,A.Y-H+1+y,4,1);c.clip();fxGhost(o,it,A.X,A.Y,'#ffffff',0,A.lane);c.restore();if(u>.7){const w=(u-.7)/.3,r=Math.round(4*Math.sin(Math.PI*w));px(c,A.X+4-r,A.Y-H+2,2*r+1,1,'#ffffff');px(c,A.X+4,A.Y-H+2-r,1,2*r+1,'#ffffff');}},
+  pull(o,cm,f,u,A){const back=cm.proj(f.p.x,G.BACK),v=Math.min(1,f.t/.12),X=A.X,Y=A.Y-(A.lane?15:9),Y0=Math.max(2,Math.round(back.Y)-34),out=u>.72?(u-.72)/.28:0,yh=Math.round(Y0+(Y-Y0)*(v-out));for(let y=Y0;y<yh-3;y+=3){px(c,X+5,y-1,4,4,FXE);px(c,X+6,y,2,2,(y/3|0)%2?'#f0f4fa':'#98a4b4');}fxPut('hook',X+6,yh,0);if(!out&&u<.5)for(const sd of [-4,0,4])plotLine(c,X+sd,A.Y+5,X+sd,A.Y+10,'#fff2d8');},
+  duckhop(o,cm,f,u,A){if(u>=.8){const w=(u-.8)/.2,r=3+Math.round(6*w);ring2(A.X,A.Y+1,r,Math.max(1,Math.round(r*.4)),'#9ad0ff');return;}const v=u/.8,a=cm.proj(f.from.x,f.from.y),h=v<.6?Math.sin(Math.PI*v/.6)*24:Math.sin(Math.PI*(v-.6)/.4)*8,w=v<.6?v/.6*.78:.78+(v-.6)/.4*.22,X=Math.round(a.X+(A.X-a.X)*w),Y=Math.round(a.Y+(A.Y-a.Y)*w-h),B=duckSpr();px(c,X-3,Math.round(Y+h)+1,7,1,'rgba(40,20,10,.45)');c.save();c.translate(X,Y-5);c.rotate(v<.6?v/.6*6.283*(A.X<a.X?-1:1):0);c.imageSmoothingEnabled=false;c.drawImage(B,-3,-5);c.restore();if(v<.2){const r=4+Math.round(v*30);ring2(Math.round(a.X),Math.round(a.Y)+1,r,Math.max(1,Math.round(r*.4)),'#9ad0ff');}},
+  spring(o,cm,f,u,A){const a=cm.proj(f.x0,f.y0),X0=Math.round(a.X),Y0=Math.round(a.Y),h=Math.round(15*Math.min(1,u*5)*(1+.35*Math.sin(u*32)*(1-u)));c.globalAlpha=u>.7?(1-u)/.3:1;for(let i=0;i<h;i++){const d=[-3,-1,1,3,1,-1][i%6];px(c,X0+d-1,Y0-i-1,3,2,FXE);}for(let i=0;i<h;i++){const d=[-3,-1,1,3,1,-1][i%6];px(c,X0+d,Y0-i,2,1,i%6<3?'#ffb070':'#f0641c');}
+    const L=Math.hypot(A.X-X0,A.Y-Y0);if(L>6&&u<.8)for(const d of [-2,1]){plotLine(c,Math.round(X0+(A.X-X0)*.25)+d,Math.round(Y0+(A.Y-Y0)*.25)-5+d,A.X+d,A.Y-5+d,d<0?'#ffb070':'#f0641c');}c.globalAlpha=1;},
   royal(o,cm,f,u,A){const X=A.X,H=A.lane?13:9,d=u<.22?ease(u/.22):1,by=u>=.22&&u<.34?-2:0,y=Math.round(A.Y-H-(1-d)*26)+by;
     if(u>.2)for(let i=0;i<8;i++){const a=i*.7854+u*1.1,r0=12+Math.round(3*u),r1=r0+Math.round(12*Math.sin(Math.PI*clamp((u-.2)/.8,0,1)));plotLine(c,Math.round(X+Math.cos(a)*r0),Math.round(y+2+Math.sin(a)*r0*.8),Math.round(X+Math.cos(a)*r1),Math.round(y+2+Math.sin(a)*r1*.8),i%2?'#ffd040':'#fff2b0');}
     c.imageSmoothingEnabled=false;for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])c.drawImage(fxDark(fxRCrown()),X-6+dx,y+dy);c.drawImage(fxRCrown(),X-6,y);if(u>.3){const gx=Math.floor((u-.3)/.25*13);if(gx<13)px(c,X-6+gx,y+4,1,3,'#ffffff');}},
@@ -7844,8 +7984,8 @@ const PFXDRAW={
   gift(o,cm,f,u,A){if(u<.8){const q=fxArc(cm,f.from,f.p,ease(u/.8),12,A.lane);c.imageSmoothingEnabled=false;c.drawImage(fxHeart(),q.X-2,q.Y-2);}
     else tipTxt('+'+f.v,A.X,A.ty-6-Math.round(4*(u-.8)/.2),f.col,FXE);},
   coins(o,cm,f,u,A){for(let j=0;j<2;j++){const v=clamp((u-j*.18)/.82,0,1);if(v<=0||v>=1)continue;const q=fxArc(cm,f.from,f.p,ease(v),16,A.lane);fxSprite(fxCoin(),q.X-2,q.Y-2,5,5);}},
-  echo(o,cm,f,u,A){for(const d of [0,.28]){const v=clamp((u-d)/.5,0,1);if(v<=0||v>=1)continue;c.globalAlpha=fxA(f)*(1-v*.7);fxFloor(cm,f.x,f.y,f.R*ease(v)+2,f.col,1);}c.globalAlpha=fxA(f);},
-  echopop(o,cm,f,u,A){const a=cm.proj(f.x,f.y);for(const [d,al,dx] of [[.15,1,0],[.45,.5,3]]){const v=(u-d)/.35;if(v<0||v>1)continue;c.globalAlpha=al*(v>.75?(1-v)/.25:1);tipTxt('+'+f.v,Math.round(a.X)+dx,Math.round(a.Y)-12-Math.round(8*v),f.col,FXE);}c.globalAlpha=1;},
+  echo(o,cm,f,u,A){for(const d of [0,.2,.4]){const v=clamp((u-d)/.5,0,1);if(v<=0||v>=1)continue;c.globalAlpha=v>.7?(1-v)/.3:1;fxFloor(cm,f.x,f.y,f.R*ease(v)+4,f.gold?f.col:'#f0eaff');fxFloor(cm,f.x,f.y,f.R*ease(v)+1,f.col);}c.globalAlpha=1;},
+  echopop(o,cm,f,u,A){for(const [d,al] of [[.12,.95],[.5,.6]]){const v=(u-d)/.36;if(v<0||v>1)continue;c.globalAlpha=al*Math.sin(Math.PI*Math.min(1,v*1.05+.08));if(f.pin)fxGhost(o,f.pin,A.X,A.Y,f.gold?'#ffd040':'#d8ccff',0,A.lane);c.globalAlpha=al*(v>.75?(1-v)/.25:1);tipTxt('+'+f.v,A.X,A.ty-2-Math.round(5*v),f.gold?'#ffd040':'#f0eaff',FXE);}c.globalAlpha=1;},   // the pins that fell stand up as ghosts, twice, with their numbers
   chute(o,cm,f,u,A){const yb=rowY(0)-6,y=f.y+(yb-f.y)*ease(u),sway=Math.round(Math.sin(u*9)*3*(1-u*.5)),q=cm.proj(f.x,y),X=Math.round(q.X)+sway,Y=Math.round(q.Y)-2,K=pinKey(o,f.pin.kind,f.pin.item);
     c.globalAlpha=fxA(f)*(u>.8?(1-u)/.2:1);const top=Y-(A.lane?17:12),open=ease(Math.min(1,u/.18)),w=Math.max(3,Math.round(15*open))|1,cy=top-9;
     if(o.pins[K]||o.pins.p5){c.save();c.translate(X,Y);c.rotate(Math.sin(u*9)*.12);c.drawImage(o.pins[o.pins[K]?K:'p5'],-4,-(A.lane?17:12));c.restore();}
@@ -7857,7 +7997,7 @@ const PFXDRAW={
     if(u<.45){const v=u/.45,q=cm.proj(f.x+(cx-f.x)*v,f.y+(cy0-f.y)*v),X=Math.round(q.X)+(Math.floor(u*40)%2?1:-1),Y=Math.round(q.Y)-4;for(let j=1;j<4;j++){const b=cm.proj(f.x+(cx-f.x)*Math.max(0,v-j*.05),f.y+(cy0-f.y)*Math.max(0,v-j*.05));px(c,Math.round(b.X),Math.round(b.Y)-4,1,1,'#ff9a3a');}pxe(X-1,Y-1,2,2,'#fff2b0');}
     else if(u<.62)for(const p of ks){const a=cm.proj(p.x,p.y),K=pinKey(o,p.kind,p.item),im=o.pins[K]||o.pins.p5;if(im)c.drawImage(fxWhite(im),Math.round(a.X)-4,Math.round(a.Y)-(A.lane?17:12));}},
   piggy(o,cm,f,u,A){if(u<.85){const q=fxArc(cm,f.from,f.p,ease(u/.85),18,A.lane);fxSprite(fxCoin(),q.X-2,q.Y-2,5,5);}else tipTxt('+'+f.v,A.X,A.ty-6,f.col,FXE);},
-  plate(o,cm,f,u,A){if(u<.85){const q=fxArc(cm,f.from,f.p,ease(u/.85),14,A.lane);tipTxt(String(f.v),q.X,q.Y-2,f.col,FXE);}},
+  plate(o,cm,f,u,A){const W=Math.max(9,String(f.v).length*4+4);if(u<.8){const q=fxArc(cm,f.from,f.p,ease(u/.8),24,A.lane);pxe(q.X-(W>>1),q.Y-4,W,8,'#d89a28');px(c,q.X-(W>>1),q.Y-4,W,1,'#ffe89a');px(c,q.X-(W>>1)-1,q.Y-2,W+2,4,'#d89a28');txt(c,String(f.v),q.X-(W>>1)+2,q.Y-2,'#3a1e04');}else{const v=(u-.8)/.2;for(const i of [-2,-1,1,2])px(c,A.X+i*Math.round(3+4*v),A.ty+4-Math.round(6*v*(3-Math.abs(i))/2),1,1,'#ffe89a');}},   // coins with their number on them drop into it
   wreath(o,cm,f,u,A){const n=10,R=A.lane?9:7,shown=Math.min(n,Math.ceil(u*2.2*n));for(let i=0;i<shown;i++){const a=i/n*6.2832+u*1.2-1.57,x=Math.round(A.X+Math.cos(a)*R),y=Math.round(A.cy-2+Math.sin(a)*R*.7);pxe(x-1,y-1,2,2,i%2?'#2e7a3a':'#5cc46a');}
     if(shown>=n){px(c,A.X-2,A.cy-2+Math.round(R*.7)+1,2,2,'#e04848');px(c,A.X+1,A.cy-2+Math.round(R*.7)+1,2,2,'#e04848');}}};
 
@@ -9389,7 +9529,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='4bc1a0d8a2';
+window.TL_BUILD='71d483b881';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
