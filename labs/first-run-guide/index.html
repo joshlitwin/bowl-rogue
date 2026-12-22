@@ -5065,7 +5065,7 @@ function newShow(id,at){const el=$(id),U=(run&&run.unlocked)||[];el.hidden=!U.le
   const np=U.filter(u=>u[0]==='pin').length,ng=U.length-np,w=(n,a,b)=>n?n+' '+(n>1?b:a):'';
   el.className='newp rv'+(U.length>24?' many':'');el.dataset.at=at;el.innerHTML=`<span class="lb">Unlocked this run</span><div>${U.map(([kind,k])=>`<i class="${kind}" title="${kind==='pin'?PINS[k].name:GEAR[k].name}"><img src="${kind==='pin'?bigPin(26,k,[]).cv.toDataURL():gicon(k,20)}" alt=""></i>`).join('')}</div><small>${[w(np,'new pin','new pins'),w(ng,'piece of gear','pieces of gear')].filter(Boolean).join(' and ')} in the shop</small>`;
   el.setAttribute('aria-label','Unlocked this run: '+U.map(([kind,k])=>kind==='pin'?PINS[k].name:GEAR[k].name).join(', '));}
-function rollPins(){tnDraw('pins '+(run.rerolls||0));const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
+function rollPins(){const pool=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&pinOpen(k)),mk=t=>t&&{kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false};
   const own=[...new Set(run.rack.flatMap(it=>rulesOf(it).map(r=>r.k)))].filter(k=>pool.includes(k)),out=[];
   
   while(out.length<5&&pool.length){const k=pickW(pool);out.push(k);pool.splice(pool.indexOf(k),1);}
@@ -5077,12 +5077,22 @@ function rollPins(){tnDraw('pins '+(run.rerolls||0));const pool=Object.keys(PINS
   for(const o of run.pinOffers)pstat(pkey(o.kind,o.t),'o');progSave();run.seen.push('pins: '+run.pinOffers.map(o=>o.name+' $'+o.cost).join('; '));prizeOn();composeOffers();}
 const PZS=.75;   // the prize pin stands at three quarters size on its platform, below the counter's name tags
 const prizeOffer=()=>run.prize&&{kind:'pin',t:run.prize.t,lv:run.prize.lv||1,name:PINS[run.prize.t].name,text:PINS[run.prize.t].text(1),cost:0,bought:false,prize:true};
-function prizeOn(){if(run.prize&&run.pinOffers){run.pinOffers[5]=prizeOffer();}else if(run.pinOffers&&run.pinOffers.length>5)run.pinOffers.length=5;}   // a claw pin not placed yet stays on its platform, shop after shop
+function prizeOn(){if(run.prize&&run.pinOffers){run.pinOffers[5]=prizeOffer();}else if(run.pinOffers&&run.pinOffers.length>5&&!run.night)run.pinOffers.length=5;}   // a claw pin not placed yet stays on its platform, shop after shop
 const gearOffers=()=>run?[run.gearOffer,run.gearOffer2].filter(Boolean):[];
 function composeOffers(){run.offers=(run.pinOffers||[]).concat(run.powOffers||[],run.ballOffers||[],gearOffers());}
 // a new shop: pins rolled; balls stay on the shelf for a level (two at a time, a bought one replaced) and the whole shelf restocks after each boss; one piece of gear, which also stays until it is bought or the boss is beaten (a bought one is replaced next shop). Reroll redraws both
 const lvOfGame=n=>Math.floor(n/3);   // the level (0-based) of game index n
-function rollOffers(){tnDraw('shop');const gt=gate();if(run.game%3===2)run.ballStock=[];
+// the league's shop (Josh, 21 December, 20:12: "there should be more pin options ... a shop that has two levels and we can take away the gear ... everybody should have
+// access to the same pins, but there are more pins than you can afford ... return to that same shop between games"): ten pins drawn once for the night (three rare,
+// three uncommon, four common), the dearest on the counter top and the rest on a second shelf below. No gear, no reroll. Between games the same ten are back
+// in stock, one of each a visit, so a second copy levels a pin up.
+const TN_MIX=['r','r','r','u','u','u','c','c','c','c'];
+function tnStock(){if(!run.stock){const rs=run.rs;run.rs=tnHash(run.night+'|stock');const all=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)),out=[];
+    for(const t of TN_MIX){const a=all.filter(k=>PINS[k].tier===t&&!out.includes(k));if(a.length)out.push(a[Math.floor(rng()*a.length)]);}
+    run.rs=rs;run.stock=out.sort((a,b)=>PINS[b].cost-PINS[a].cost||(a<b?-1:1));}
+  run.pinOffers=run.stock.map(t=>({kind:'pin',t,name:PINS[t].name,text:PINS[t].text(1),cost:PINS[t].cost,bought:false}));
+  run.powOffers=[];run.ballOffers=[];run.gearOffer=null;run.gearOffer2=null;composeOffers();}
+function rollOffers(){if(run.night)return tnStock();const gt=gate();if(run.game%3===2)run.ballStock=[];
   if(gt)run.ballStock=run.ballStock.filter(k=>gt.ball.includes(k));
   run.ballOffers=[];
   const gear=Object.keys(GEAR).filter(k=>(!GEAR[k].rare||rng()<.35)&&gearFree(k)&&true&&(!gt||gt.gear.includes(k))&&labOn('gear',k));
@@ -5382,7 +5392,7 @@ function art0(){if(PN)return;const sp=bigPin(40,'p5',[]);PN=[sp.w,sp.h];PW=PN[0]
 let L=null,OX=0,OY=0,LKEY='';
 const ev=v=>Math.floor(v/2)*2;
 // what the counter holds this visit: which furniture stands (a first-time player has no balls and no gear: no rack and no case, Josh 8 December)
-function kit(){const gt=gate();return{gear:typeof frHide==='function'&&frHide('gear')?false:!!run.gearOffer||!gt||gt.gear.length>0,balls:false};}
+function kit(){if(run&&run.night)return{gear:false,balls:false,two:true};const gt=gate();return{gear:typeof frHide==='function'&&frHide('gear')?false:!!run.gearOffer||!gt||gt.gear.length>0,balls:false};}
 // ---------- layout, top to bottom: the top bar (readout, cash), the scene (window, trophy shelf, pins on the counter top;
 // name tags, the power dish and the rack of balls and gear on its front), your rack, the buttons. Every edge on whole px, sprites on the 2 px grid ----------
 // the box's origin on the page: a finger's clientX/Y less this is box px. Read at each press, as the box moves without changing size
@@ -5394,9 +5404,9 @@ function layout(){art0();org();const W=BX.clientWidth||innerWidth||390,H=BX.clie
   const ix=m+3+pad,iy=m+3+pad,iw=ev(W-2*ix),ib=H-m-3-pad;l.ix=ix;l.iw=iw;
   const G=small?6:8,hh=small?32:42;l.head={x:ix,y:iy,w:iw,h:hh};
   l.footH=small?34:44;l.footY=ib-l.footH;l.foot={x:ix,y:l.footY,w:iw,h:l.footH};
-  const TRZ=small?24:26,PILLZ=24,SLAB=15,TAG=18;
+  const TRZ=K.two?(small?2:8):small?24:26,PILLZ=24,SLAB=15,TAG=18;
   l.rw=small?48:56;l.rh=small?40:54;
-  const DIN=small?13:9,NAMEH=28,dishH=2+DIN+l.rh+3+NAMEH+3+2;
+  const DIN=small?13:9,NAMEH=28,dishH=K.two?PILLZ+PHT+3+TAG-10:2+DIN+l.rh+3+NAMEH+3+2;   // two shelves: the second row's prices, pins and names
   const BOp=BO*2;
   const frontH=3+TAG+14+dishH+6;
   const rowMax=44,deckMin=4+(small?2:4)+PHT+3*rowMax+(small?4:8);
@@ -5414,7 +5424,7 @@ function layout(){art0();org();const W=BX.clientWidth||innerWidth||390,H=BX.clie
   // row 1, on the counter top: three pins (Josh, 9 December: no gear case and no Sell chute up here; gear stands beside the balls, Sell is on a power's card)
   const side=small?5:6,gap=small?5:6;
   const NPIN=5,PC=Math.floor((rw0-2*side)/NPIN);l.PC=PC;
-  const x0=rx0+side;l.pinX=[0,1,2,3,4].map(k=>ev(x0+PC*k+PC/2));{const n=(run&&run.pinOffers||[]).filter((o,i)=>i<5&&o).length;if(n&&n<5){const cx=(l.pinX[0]+l.pinX[4])/2;l.pinX=[0,1,2,3,4].map(k=>ev(cx+PC*(k-(n-1)/2)));}}l.cr=l.pinX.map(x=>({x}));
+  const x0=rx0+side;l.pinX=[0,1,2,3,4].map(k=>ev(x0+PC*k+PC/2));{const n=(run&&run.pinOffers||[]).filter((o,i)=>i<5&&o).length;if(n&&n<5){const cx=(l.pinX[0]+l.pinX[4])/2;l.pinX=[0,1,2,3,4].map(k=>ev(cx+PC*(k-(n-1)/2)));}}l.cr=l.pinX.map(x=>({x}));l.top2=ev(l.tagY+TAG+PILLZ+2);l.base2=l.top2+PHT-BOp;l.tag2=l.base2+13;   // the league's second shelf
   // row 2, on the counter front: the power dish (three rings), the rack (two balls, then the gear; no balls before balls open, no gear before gear
   // opens; with neither, no rack and the dish takes its room)
   // (11 December, evening, Josh: the gear goes in its own glass cabinet at the counter's right end, not on the rail with the balls)
@@ -5496,13 +5506,14 @@ const tokArt=k=>L.small?[ringArt(k,24),24,20]:[ringArt(k,28),28,27];
 const gearBottom=k=>GEARFINEB[k]!=null?GEARFINEB[k]:25,gearTop=k=>(L.gcab?L.gcab.floor:L.railY+6)-(gearBottom(k)+1)*2;   // the gear stands on the rail by its base row
 const pinName=t=>short(PINS[t].name),ballName=k=>ballOf(k).name.replace(/ ball$/,'');
 function renderPieces(anim){const l=L,K=l.K;let c='',h='';
-  (run.pinOffers||[]).slice(0,5).forEach((o,i)=>{const cx=l.pinX[i],fw=PW+6;
-    c+=`<i class="fp${o.bought?' empty':''}" style="left:${cx-fw/2}px;top:${l.pinBase-5}px;width:${fw}px;height:10px"></i>`;if(o.bought)return;
+  if(K.two)c+=`<i class="shelf2" style="left:${l.rx0}px;top:${l.base2-1}px;width:${l.rw0}px"></i>`;
+  (run.pinOffers||[]).slice(0,K.two?10:5).forEach((o,i)=>{const lo=i>4,cx=l.pinX[i%5],fw=PW+6,pinTop=lo?l.top2:l.pinTop,pinBase=lo?l.base2:l.pinBase,tagY=lo?l.tag2:l.tagY;
+    c+=`<i class="fp${o.bought?' empty':''}" style="left:${cx-fw/2}px;top:${pinBase-5}px;width:${fw}px;height:10px"></i>`;if(o.bought)return;
     const poor=run.cash<o.cost,tr=famRun()&&PINS[o.t].tier&&PINS[o.t].tier!=='c'?PINS[o.t].tier:'';
-    c+=`<div class="ncol" style="left:${cx-l.PC/2+1}px;top:${l.tagY}px;width:${l.PC-2}px"><span class="ntag${tr?' r-'+tr:''}${poor?' poor':''}${brkO(o)?' brk':''}">${pinName(o.t)}${brkO(o)?' · '+(o.brk||o.brkF):''}</span></div>`;
-    h+=pcH('pin',i,cx-PW/2,l.pinTop,PW,PHT,imgH(counterPin(o.t,[]),PN[0],PN[1],PSC),(anim?' reroll-in':'')+(poor?' poor':''),`${o.name}, $${o.cost}`);
-    h+=plateH(cx,l.pinTop-23,o.cost,poor?'poor':'','pin'+i);
-    if(lvUp(o.t)&&!brkO(o))h+=`<i class="lvup arw" data-arw="${i}" style="left:${cx+8}px;top:${l.pinTop+2}px"></i>`;});
+    c+=`<div class="ncol" style="left:${cx-l.PC/2+1}px;top:${tagY}px;width:${l.PC-2}px"><span class="ntag${tr?' r-'+tr:''}${poor?' poor':''}${brkO(o)?' brk':''}">${pinName(o.t)}${brkO(o)?' · '+(o.brk||o.brkF):''}</span></div>`;
+    h+=pcH('pin',i,cx-PW/2,pinTop,PW,PHT,imgH(counterPin(o.t,[]),PN[0],PN[1],PSC),(anim?' reroll-in':'')+(poor?' poor':''),`${o.name}, $${o.cost}`);
+    h+=plateH(cx,pinTop-23,o.cost,poor?'poor':'','pin'+i);
+    if(lvUp(o.t)&&!brkO(o))h+=`<i class="lvup arw" data-arw="${i}" style="left:${cx+8}px;top:${pinTop+2}px"></i>`;});
   {const o=(run.pinOffers||[])[5];if(o&&o.prize&&!o.bought){const cx=l.prizeX,lv=o.lv||1;
     c+=`<i class="pplat" style="left:${cx-PW/2-8}px;top:${l.railY}px;width:${PW+16}px;height:12px"></i>`;
     c+=`<span class="nm" style="left:${cx-34}px;top:${l.bnameY}px;width:68px">${pinName(o.t)}${lv>1?' L'+lv:''}</span>`;
@@ -5571,7 +5582,7 @@ function header(){const p=run.pay,n=n1(),ck=condFor(n);
   $('shopResult').querySelectorAll('.bosses button').forEach(b=>b.addEventListener('click',()=>{const Lv=+b.dataset.l;if(CARDK&&CARDK.k==='boss'&&CARDK.i===Lv){hideCard();return;}showCard({k:'boss',i:Lv});}));}
 function setCash(bump){const t='$'+run.cash;if(CASH.textContent===t)return;CASH.textContent=t;CASH.style.width=(18+12*t.length)+'px';/* a whole-pixel width: the top bar's sprites sit on whole pixels */if(!bump)return;CASH.classList.remove('bump');void CASH.offsetWidth;CASH.classList.add('bump');setTimeout(()=>CASH.classList.remove('bump'),360);}
 function render(anim){renderPieces(anim);warm();drawOv();drawTrophies();setCash(true);header();
-  const gt=gate(),rc=rerollAt(run.rerolls),rb=$('shopReroll');rb.hidden=!!gt&&!gt.reroll;
+  const gt=gate(),rc=rerollAt(run.rerolls),rb=$('shopReroll');rb.hidden=!!(run&&run.night)||!!gt&&!gt.reroll;
   rb.classList.toggle('poor',run.cash<rc);rb.innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>${rc?'$'+rc:'Free'}</b> <i class="nx">next $${rerollAt(run.rerolls+1)}</i></span>`;rb.setAttribute('aria-label',`Reroll the shop, ${rc?'$'+rc:'free'}. The next reroll costs $${rerollAt(run.rerolls+1)}`);
   $('shopUndo').disabled=!SHOPUNDO;
   if(!skipAsk){const bo=bossOf(n1());$('shopNext').innerHTML=`<span class="nx">${bo?bossImg(lvlBoss(n1()))+bo.name:kindName(n1())}</span><span class="nr">reach <b>${tgtOf(n1())}</b><i class="tri"></i></span>`;fitLabel($('shopNext').querySelector('.nx'));}}
@@ -5922,7 +5933,9 @@ let RSEL=null;   // the ring read on an open pin card, kept when the card is dra
 // is tapped; tap it again to close). The Sell chute is gone; dragging a ring still moves it to another pin.
 // where the card opens (Josh, 14 December, 21:34: "pin info on click should show up below the pins not above covering them"): a pin on the counter
 // opens its card under the counter's pins and their names; anything else where it always has (the top of the counter)
-function cardSpot(k){CARD.style.top=L.card.y+'px';if(k!=='pin')return;const P=CARD.offsetParent||SH,pr=P.getBoundingClientRect();let pb=0,b=0;
+function cardSpot(k){CARD.style.top=L.card.y+'px';if(k!=='pin')return;
+  if(run&&run.night){CARD.style.minHeight='0';CARD.style.height='auto';const i=CARDK&&CARDK.k==='pin'?CARDK.i:-1;if(typeof tipOff==='function')tipOff();   // the league's two shelves: a pin's card covers the other shelf, never your rack or the pin itself
+    const b2=L.tag2+22,b1=L.tagY+20;CARD.style.top=(i>4?Math.max(L.scene.y,L.top2-26-CARD.offsetHeight):Math.max(b1,Math.min(b1,b2-CARD.offsetHeight)))+'px';return;}const P=CARD.offsetParent||SH,pr=P.getBoundingClientRect();let pb=0,b=0;
   SH.querySelectorAll('.pc[data-k="pin"]').forEach(e=>{pb=Math.max(pb,e.getBoundingClientRect().bottom);});if(!pb)return;b=pb;
   SH.querySelectorAll('.ntag').forEach(e=>{const r=e.getBoundingClientRect();if(r.top>=pb-6&&r.top<=pb+40)b=Math.max(b,r.bottom);});   // the pins' names under them
   const top=Math.round(b-pr.top+4),h=CARD.offsetHeight;if(top+h<=P.clientHeight-4)CARD.style.top=top+'px';}
@@ -5932,8 +5945,8 @@ function hideCard(){reachLight(null);RSEL=null;if(CARD.hidden&&!CARDK)return;CAR
 let TIPT=[],TIPON=null;
 function tipOff(){TIPT.forEach(clearTimeout);TIPT=[];const gh=$('scGhost');if(gh)gh.remove();SH.querySelectorAll('.hchip.tipc').forEach(e=>e.remove());if(TIPON){TIPON=null;if(!D)readout(null);}}
 function tipFrom(t){const [k,j]=t.from;if(k==='rack'){const s=L.spots[j],it=run.rack[j];return s&&it?{src:rackPin(it),x:s.x-PW/2,y:s.y-PHT}:null;}
-  const o=run.pinOffers[j];if(!o)return null;if(j===5)return L.prizeX==null?null:{src:counterPin(o.t,[]),x:L.prizeX-PW/2,y:L.prizeTop+Math.round(PHT*PZS)-PHT};
-  return{src:counterPin(o.t,[]),x:L.pinX[j]-PW/2,y:L.pinTop};}
+  const o=run.pinOffers[j];if(!o)return null;if(j===5&&!run.night)return L.prizeX==null?null:{src:counterPin(o.t,[]),x:L.prizeX-PW/2,y:L.prizeTop+Math.round(PHT*PZS)-PHT};
+  return{src:counterPin(o.t,[]),x:L.pinX[j%5]-PW/2,y:j>4?L.top2:L.pinTop};}
 function tipShow(t){tipOff();if(SH.hidden||D||!L||!t)return;TIPON=t;
   HEAD.classList.add('held');LBL.hidden=true;SIGN.hidden=false;SIGN.textContent=t.line;RO.className='tip';{const hf=$('scHost');if(hf)hf.setAttribute('style',frHostMini('tip',t.line));}SIGN.style.fontSize='';
   {let fs=15;while(fs>11&&(SIGN.scrollHeight>RO.clientHeight-2||SIGN.scrollWidth>RO.clientWidth))SIGN.style.fontSize=(fs-=.5)+'px';}   // a line too long for a narrow bar takes a smaller type (as fitLabel)
@@ -5977,9 +5990,9 @@ function show(){const was=SH.hidden;SH.hidden=false;document.body.classList.add(
 return{show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,tipOff,tip:()=>TIPON,flush:()=>{},
   held:()=>D&&D.on?{k:D.k,i:D.i,o:offerOf(D)}:null,card:()=>CARDK,dupe:()=>DUPE,clearDupe:()=>{DUPE=null;},
   at:(k,i,j0)=>{if(!L)return null;org();const r=(x,y,w,h)=>({l:x+OX,t:y+OY,w,h});
-    if(k==='dish')return r(L.dish.x,L.dish.y,L.dish.w,L.pnameB-L.dish.y);/* the dish and the powers' names under it (review: the walkthrough's frame ran through the names) */if(k==='pins')return r(L.rx0,L.pinTop-24,5*L.PC+12,PHT+24+20);if(k==='deck')return r(L.deck.x,L.deck.y,L.deck.w,L.deck.h);
+    if(k==='dish')return r(L.dish.x,L.dish.y,L.dish.w,L.pnameB-L.dish.y);/* the dish and the powers' names under it (review: the walkthrough's frame ran through the names) */if(k==='pins')return r(L.rx0,L.pinTop-24,5*L.PC+12,run.night?L.tag2+20-L.pinTop+24:PHT+24+20);if(k==='deck')return r(L.deck.x,L.deck.y,L.deck.w,L.deck.h);
     if(k==='spot'){const s=L.spots[i];return s?r(s.x-PW/2,s.y-PHT,PW,PHT):null;}if(k==='ring'){const x=L.powX[i];return x==null?null:r(x-L.rw/2,L.ringTop,L.rw,L.rh);}
-    if(k==='piece'){const kk=i,j=j0;if(kk==='pin'&&j===5&&L.prizeX!=null)return r(L.prizeX-PW*PZS/2,L.prizeTop,PW*PZS,PHT*PZS);if(kk==='pin'&&L.pinX[j]!=null)return r(L.pinX[j]-PW/2,L.pinTop,PW,PHT);if(kk==='pow'&&L.powX[j]!=null)return r(L.powX[j]-L.rw/2,L.ringTop,L.rw,L.rh);
+    if(k==='piece'){const kk=i,j=j0;if(kk==='pin'&&run.night&&j>4)return r(L.pinX[j%5]-PW/2,L.top2,PW,PHT);if(kk==='pin'&&j===5&&L.prizeX!=null)return r(L.prizeX-PW*PZS/2,L.prizeTop,PW*PZS,PHT*PZS);if(kk==='pin'&&L.pinX[j]!=null)return r(L.pinX[j]-PW/2,L.pinTop,PW,PHT);if(kk==='pow'&&L.powX[j]!=null)return r(L.powX[j]-L.rw/2,L.ringTop,L.rw,L.rh);
       if(kk==='ball'&&L.brack)return r(L.ballX[j]-21,L.ballTop,42,42);if(kk==='gear'&&L.gearX!=null){const o=j===1?run.gearOffer2:run.gearOffer,x=L.gearXs&&L.gearXs[j]!=null?L.gearXs[j]:L.gearX;return o?r(x-26,gearTop(o.t),52,52):null;}if(kk==='rack'){const s=L.spots[j];return s?r(s.x-PW/2,s.y-PHT,PW,PHT):null;}
       const el=SH.querySelector(kk==='ring'?'#shopInfo .pc[data-k="ring"][data-j="'+j+'"]':'#shop .pc[data-k="'+kk+'"][data-i="'+j+'"]');if(!el)return null;const q=el.getBoundingClientRect();return{l:q.left,t:q.top,w:q.width,h:q.height};}
     if(k==='head')return r(L.head.x,L.head.y,L.head.w,L.head.h);if(k==='scene')return r(L.scene.x,L.scene.y,L.scene.w,L.scene.h);if(k==='foot')return r(L.foot.x,L.foot.y,L.foot.w,L.foot.h);return null;}};
@@ -6042,7 +6055,7 @@ function shopSwap(a,b){if(a===b||!run.rack[a]||!run.rack[b])return'none';
   shopSnap();const x=run.rack[a];run.rack[a]=run.rack[b];run.rack[b]=x;run.seen.push('moved '+PINS[run.rack[b].t].name+' from '+SLOTN[a]+' to '+SLOTN[b]);shopDone();return null;}
 // a reroll's price: $2, then $1 more each time this shop; Punch card (gear) makes the first one free, then $2, $3 …
 const rerollAt=n=>run.gear&&run.gear.punch?(n?1+n:0):2+n;
-function shopReroll(){const gt=gate(),c=rerollAt(run.rerolls);if(gt&&!gt.reroll)return'shut';if(run.cash<c)return'cash';
+function shopReroll(){if(run&&run.night)return'shut';const gt=gate(),c=rerollAt(run.rerolls);if(gt&&!gt.reroll)return'shut';if(run.cash<c)return'cash';
   SHOPUNDO=null;run.cash-=c;run.rerolls++;rollShelf();rollPins();shopDone();return null;}   // rollShelf redraws the unbought balls and gear, rollPins the pins and powers
 // Undo: the last buy, sell, move or swap of this shop, once. It puts back the run and the per-piece counts (not the tips or the walkthrough)
 function shopUndo(){const u=SHOPUNDO;if(!u)return'none';SHOPUNDO=null;const r=JSON.parse(u.run);for(const k of Object.keys(run))delete run[k];Object.assign(run,r);
@@ -9238,6 +9251,8 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 <!--PAGE-WHOLE-END-->
 <!--TONIGHT-START-->
 <style>
+#shopReroll[hidden]{display:none!important}
+#scChrome .shelf2{position:absolute;height:9px;background:linear-gradient(#ecc488 0 2px,#c98f52 2px 6px,#7a4a2c 6px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #tnSheet{z-index:30}#tnSheet .box{gap:10px}
 #tnSheet p{margin:0;font:500 16px/1.35 var(--body);color:var(--chalk)}#tnSheet p.q{font-size:14px;color:var(--dim)}
 #tnMe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--ink);border-radius:6px;font:400 15px/1.3 var(--body);color:var(--dim)}#tnMe[hidden]{display:none}
@@ -9290,7 +9305,7 @@ window.TL_LEAGUE=window.TL_LEAGUE||'';
     call(post?{night:k,id:me(),name:R.name,s:R.s,build:R.build,v:window.TL_VERSION||'live'}:null,k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;board=d;state='';if(post){const D=tnStore();if(D.nights[k]){D.nights[k].sent=1;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}}}draw();}).catch(()=>{state='fail';draw();});};
   const draw=()=>{const k=tnNight(),R=tnStore().nights[k],B=el('tnBoard'),rows=board&&board.rows||[],bk=run.bosses[0];
     el('tnDay').textContent=day(k,{weekday:'short',day:'numeric'}).replace('.','');
-    el('tnSay').textContent=R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.'):'You start with $'+TN_CASH+' and a shop. Build your rack, then bowl three whole games. Your three scores add up. Everyone gets the same shops.';
+    el('tnSay').textContent=R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.'):'You have $'+TN_CASH+' and ten pins to choose from. Build your rack, then bowl three whole games. The same shop is open between games, and your three scores add up.';
     el('tnMe').hidden=!R;if(R)el('tnMe').innerHTML='<span>'+R.s.map(num).join(' + ')+'</span><b>'+num(R.p)+'</b>';
     el('tnName').hidden=!(R&&!R.name&&TL_LEAGUE);
     el('tnBossRow').hidden=!!R;if(!R)el('tnBossRow').innerHTML=bossImg(bk,'big')+'<span><b>'+esc(BOSSES[bk].name)+'</b>'+BOSSUI[bk].rule+'</span>';
@@ -9298,7 +9313,7 @@ window.TL_LEAGUE=window.TL_LEAGUE||'';
     B.innerHTML=rows.length?show.map(i=>'<button type="button" class="tr'+(rows[i].me?' me':'')+(i===0?' first':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+esc(rows[i].name)+'</span><b>'+num(rows[i].p)+'</b></button>').join('')
       :'<div class="msg">'+(state==='load'?'Reading the board.':state==='fail'?'The board could not be reached. Your score is safe and will be posted next time you open the league.':'Nobody has posted a score tonight.')+'</div>';
     const O=el('tnBuild'),x=rows[open];O.hidden=!(x&&R);if(x&&R)O.innerHTML='<div class="bt"><span>'+esc(x.name)+'</span><small>'+(x.s||[]).map(num).join(' + ')+'</small></div><div class="bl">'+(esc(buildText(x.build))||'Ten plain pins')+'</div>';
-    el('tnNote').textContent=R?(rows.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Only your first run each night counts, and leaving it early counts too.';
+    el('tnNote').textContent=R?(rows.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Everyone gets the same ten pins. Only your first run each night counts, and leaving it early counts too.';
     el('tnShare').hidden=!R;el('tnGo').textContent=R?'Practice':'Start';};
   window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;draw();el('tnSheet').hidden=false;load();};
   window.tnEnd=()=>{clearSave();if(run.tnCount)return tnOpen();   // practice: its score, beside the one that counted
@@ -9326,7 +9341,7 @@ window.TL_LEAGUE=window.TL_LEAGUE||'';
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='b648a1ae7e';
+window.TL_BUILD='78bf35dbb9';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
