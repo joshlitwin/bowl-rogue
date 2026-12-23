@@ -1218,7 +1218,7 @@ body.coaching #shop .rsell{display:none}   /* 12 December (Priya, Rio): no Sell 
 #shopInfo:has(.demobtn),#clawMsg:has(.demobtn),#rackMsg:has(.demobtn){cursor:pointer}
 #shopInfo .demobtn{position:absolute;right:8px;bottom:8px}
 #clawMsg .demobtn,#rackMsg .demobtn,#laneInfo .demobtn,#unlockLine .demobtn,.zinfo .demobtn{float:right;width:44px;height:36px;margin:1px 0 2px 8px;padding:0;gap:0;font-size:0}   /* no room for the word here: the triangle alone, with the text running round it, so no card changes height */
-#rackMsg:has(.demobtn){position:relative;align-items:flex-start}#rackMsg:has(.demobtn) .icp,#rackMsg:has(.demobtn) .icp img{align-self:flex-start!important;margin-top:2px!important}#rackMsg .rmap{zoom:.75}#rackMsg .demobtn{position:absolute;left:9px;bottom:6px;float:none;margin:0}   /* on the rack it stands under the pin's sign: beside the words it pushed the reach map down and the sheet grew */
+#rackMsg:has(.demobtn){position:relative;align-items:flex-start}#rackMsg:has(.demobtn) .icp,#rackMsg:has(.demobtn) .icp img{align-self:flex-start!important;margin-top:2px!important}#rackMsg .rmap{zoom:.75}#rackMsg:has(.icp) .demobtn{position:absolute;left:9px;bottom:6px;float:none;margin:0}   /* on the rack it stands under the pin's sign: beside the words it pushed the reach map down and the sheet grew */
 #laneInfo.dcard:has(.demobtn)>div{flex:1;min-width:0;max-width:none}#laneInfo.dcard:has(.demobtn) p{max-width:none}#laneInfo.dcard:has(.demobtn){padding-right:8px!important}#demoSheet:focus{outline:none}
 #demoSheet{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,5,3,.78);cursor:pointer}#demoSheet[hidden]{display:none}
 #demoSheet .dbox{position:relative;width:100%;max-width:364px;padding:10px;border:2px solid var(--chalk);border-radius:8px;background:var(--ink);color:var(--chalk);box-shadow:0 5px 0 rgba(0,0,0,.5)}
@@ -1749,6 +1749,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div id="shopInfo" hidden aria-live="polite"></div>
 </div></div>
 <style>
+@media (max-width:370px){.ulrow>div{gap:0}.ulrow .ul{width:17.5px}.ulrow .ul img{max-width:16px}}   /* 13 more pins: each Unlocks row stays one line on a small phone, so Done stays on the screen */
 #labSheet .box{gap:9px;padding:14px;overflow:hidden}#labSheet h3{margin:0;font:400 15px/1.2 var(--display);color:var(--chalk)}#labSheet h3 small{font:400 13px/1.2 var(--body);color:var(--dim);margin-left:6px}
 #labPins{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#labPins button{height:58px;min-width:0;padding:0;border:2px solid transparent;border-radius:6px;background:rgba(0,0,0,.24);display:grid;place-items:center}
 #labPins img{height:46px;image-rendering:pixelated}#labPins button[aria-pressed=true],#labBoss button[aria-pressed=true]{border-color:var(--accent);background:rgba(216,106,40,.22)}
@@ -4309,7 +4310,7 @@ function clawVerdict(p,it){const R=rulesOf(it),k=p.t,lv=p.lv||1,nm=short(PINS[k]
 // pin art loaded, and it changed when placed): the shop sprite 1:1, drawn fresh from bigPin's own cache, which the pin art clears when it changes
 const prizePic=p=>bigPin(40,p.t,[]).cv.toDataURL();
 function prizeInfo(o){const pic=o.kind==='pin'?`<img class="pinpic" src="${prizePic(o)}" alt="">`:o.kind==='pow'?`<img class="bd" src="${bandSrc(o.t)}" alt="">`:`<img class="gear" src="${o.kind==='ball'?bicon(o.t):gicon(o.t)}" alt="">`;
-  return `${pic}<div>${o.kind==='pin'?demoBtn([{k:o.t,lv:o.lv||1}]):''}<h3>${o.name}${o.kind==='pin'&&o.lv>1?' '+lvPips(o.lv):''} <small>${o.kind==='pin'?(TIERS[PINS[o.t].tier||'c']||{name:''}).name:PRIZEKIND[o.kind]}</small></h3><p>${rich(o.text)}</p>${o.kind==='ball'?replLine(o.t):''}</div>`;}
+  return `${pic}<div><h3>${o.name}${o.kind==='pin'&&o.lv>1?' '+lvPips(o.lv):''} <small>${o.kind==='pin'?(TIERS[PINS[o.t].tier||'c']||{name:''}).name:PRIZEKIND[o.kind]}</small></h3>${o.kind==='pin'?demoBtn([{k:o.t,lv:o.lv||1}]):''}<p>${rich(o.text)}</p>${o.kind==='ball'?replLine(o.t):''}</div>`;}
 // a tap picks the prize whose stand is nearest across the case (its tag, the prize or the air above it all count)
 function clawTap(e){if(!CL||CL.mode!=='idle'||run.claw.took)return;const r=$('clawCase').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CW,y=(e.clientY-r.top)/r.height*CH2;
   if(y<CTOP||y>FYF+4)return;let best=null,bd=30;CL.items.forEach((it,i)=>{if(it.out)return;const d=Math.abs(x-zx(it.x,it.z));if(d<bd){bd=d;best=i;}});
@@ -9797,7 +9798,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='81b0124043';
+window.TL_BUILD='a21b8ec125';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
