@@ -6,7 +6,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 
 ## 23 December, 16:00: Echo and Charity, and a preview for Josh
 - `famScore` measures Echo and Charity with `spotNear`, as Relay already did. `npm test` now checks the payout against the card's reach.
-- `play-preview/` is the next friends release, built with `node tools/release/build.js v17 --out play-preview --counter ''`. Delete the folder once v17 is in `play/`.
+- `play-preview/` is the next friends release, built with `node tools/release/build.js v17 --out play-preview --counter ''`. v17 went to `play/` at 17:45, so the folder now only sends visitors there.
 
 ## 23 December, evening: clips on the pin cards
 - `tools/pin-demos/film.js [pin,pin]` films the game itself into `assets/pin-demos/<key>.mp4` (66 clips, about 5 MB in all; a phone loads one only when it is opened). Film a pin again when its rule or its look changes. `tools/pin-demos/test.js` fails when a pin on offer has no clip.

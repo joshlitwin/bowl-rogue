@@ -26,14 +26,14 @@ const PROG=JSON.stringify({rec:{game:5,ball:212,run:1840}});
   const open=async(set)=>{await p.goto(url,{waitUntil:'load'});await p.evaluate(s=>{localStorage.clear();for(const k in s)localStorage.setItem(k,s[k]);},set||{});await p.reload({waitUntil:'load'});await wait(500);};
   const look=()=>p.evaluate(()=>{const n=document.getElementById('news'),r=n.getBoundingClientRect(),pl=document.getElementById('play').getBoundingClientRect(),
       ln=document.getElementById('line').getBoundingClientRect(),lk=document.querySelector('.links').getBoundingClientRect(),cx=pl.left+pl.width/2,cy=pl.top+pl.height/2;
-    return{shown:!n.hidden&&r.height>0,lines:[...n.querySelectorAll('li')].map(l=>l.textContent),seen:localStorage.getItem('tl-play-release-news-seen'),
+    return{shown:!n.hidden&&r.height>0,thanks:document.getElementById('newsT').hidden?'':document.getElementById('newsT').textContent,lines:[...n.querySelectorAll('li')].map(l=>l.textContent),seen:localStorage.getItem('tl-play-release-news-seen'),
       top:Math.round(r.top),bottom:Math.round(r.bottom),playTop:Math.round(pl.top),lineBottom:Math.round(ln.bottom),linksBottom:Math.round(lk.bottom),
       playFree:document.elementFromPoint(cx,cy)===document.getElementById('play'),scrolls:document.documentElement.scrollHeight>innerHeight+1,h:innerHeight};});
   for(const [w,h] of [[390,700],[360,600]]){await p.setViewport({width:w,height:h,deviceScaleFactor:2,isMobile:true,hasTouch:true});const at=` (${w}x${h})`;
     await open();let s=await look();ok('first visit: no note, the version is noted'+at,!s.shown&&s.seen===V,s);
     await p.reload({waitUntil:'load'});await wait(300);s=await look();ok('first visit again: still no note'+at,!s.shown,s);
     await open({'tl-play-advten-grown-progress':PROG,'tl-play-release-news-seen':PREV});s=await look();const want=LOG[LOG.length-1].lines.slice(0,8);
-    ok(`played ${PREV}, opens ${V}: the note shows ${V}'s lines`+at,s.shown&&JSON.stringify(s.lines)===JSON.stringify(want)&&s.seen===V,s);
+    ok(`played ${PREV}, opens ${V}: the note shows ${V}'s lines`+at,s.shown&&s.thanks===(LOG[LOG.length-1].thanks||'')&&JSON.stringify(s.lines)===JSON.stringify(want)&&s.seen===V,s);
     ok('it sits clear of Play, the links and the pitch line; nothing scrolls'+at,s.bottom<=s.playTop&&s.top>=s.lineBottom&&s.playFree&&!s.scrolls&&s.linksBottom<=s.h,s);
     await p.screenshot({path:path.join(SHOTS,`whats-new-${w}x${h}.png`)});
     await p.click('#news li');await wait(200);s=await look();ok('one tap on it closes it'+at,!s.shown,s);
