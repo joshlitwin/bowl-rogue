@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 23 December, 13:20
+- In the game: Chris's three fixes, what the guide lights, limits on Crown and Shield, Furnace retired, opened pins stay open (`PROG.had`), boss cards with their own game's number, Holdover through a reload.
+- `labs/new-pins/index.html` is generated: edit `tools/new-pins/build.py` and rebuild, never the page. It is the game plus edits that must each match once, so rebuild it after changing the game.
+- The bot's early rack (game 7) scores oddly low, so its level 1 numbers are loose.
+
 ## 23 December, 10:00
 - Pairing two of your own pins keeps what each remembers (`pinMemory`, test `tools/pair-memory-test.js`). In the game, not in the friends version.
 - Chris's feedback is filed and replayed; nothing changed from it yet.

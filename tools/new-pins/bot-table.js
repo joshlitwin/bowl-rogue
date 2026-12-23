@@ -1,0 +1,3 @@
+const fs=require('fs'),L=process.argv.slice(2).flatMap(f=>fs.readFileSync(f,'utf8').trim().split('\n').map(JSON.parse)).sort((a,b)=>a.i-b.i),av=a=>a.reduce((x,y)=>x+y,0)/a.length;let base=null;
+for(const r of L){if(r.b!=='build'&&r.n==='(none)')base=r;const m=av(r.pts),d=base&&r.b===base.b&&r!==base?r.pts.map((x,i)=>x-base.pts[i]):null,se=a=>{const q=av(a);return Math.sqrt(av(a.map(x=>(x-q)**2))/(a.length-1));};
+  console.log(r.b.padEnd(6),'g'+String(r.gi).padEnd(3),r.n.padEnd(36),String(Math.round(m)).padStart(5),d?((av(d)>=0?'+':'')+Math.round(av(d))+' ±'+Math.round(se(d))).padStart(12):('±'+Math.round(se(r.pts))).padStart(12),'  best ball',r.best,' strikes',r.x);}

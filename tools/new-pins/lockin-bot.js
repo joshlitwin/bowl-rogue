@@ -1,0 +1,8 @@
+// Lock-in over two games: the next game's points with the three pins it carried, against the same rack starting fresh. honest: what the bot really left up when it won;
+// set up: three pins worth 32 standing in the second and third rows. usage: PAGE=labs/new-pins/index.html node tools/new-pins/lockin-bot.js [seeds]
+const N=+(process.argv[2]||12);require('../tournament/engine')({fast:true,nl:8}).then(({ev})=>{ev(`function lkGame(seed,lv,mode){R0=seed;run.rack=[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain'));[[4,'quick',2],[7,'lantern',1],[0,'target',1],[3,'sleeper',1],[5,'lockin',lv]].forEach(([i,t,l])=>{run.rack[i]=Object.assign(newItem(t),{lv:l});});run.gear={};run.game=9;run.cash=10;run.tips=0;run.rs=seed;run.conds={};
+ let kept=0;if(mode==='honest'){startGame();run.cond=null;let b=0;while(g.mode==='aim'&&b++<12)throwOne('plan');kept=run.rack.filter(i=>i.lk).length;if(total()<run.target)return null;}
+ if(mode==='set')[[4,0,2],[5,-1,3],[0,1,3]].forEach(([i,c,k])=>{run.rack[i].lk={c,k,v:Math.min(NP.lockCap[lv],lv>2?32:16)};});
+ ['win','shop','claw','over'].forEach(i=>$(i).hidden=true);run.game=10;run.rs=seed+5;R0=seed+5;run.conds={};startGame();run.cond=null;BOSS=null;run.target=1e7;let b=0;while(g.mode==='aim'&&b++<14)throwOne('plan');return JSON.stringify([total(),kept]);}`);
+ for(const lv of [1,3])for(const m of ['none','honest','set']){const t=[],k=[];for(let s=0;s<N;s++){const r=ev(`lkGame(${1000+s*7919},${lv},'${m}')`);if(!r)continue;const q=JSON.parse(r);t.push(q[0]);k.push(q[1]);}const a=t.reduce((x,y)=>x+y,0)/t.length;console.log('Lock-in L'+lv,m.padEnd(7),'next game',Math.round(a),'over',t.length,'games; carried in',k.filter(x=>x).length);}
+ process.exit(0);});
