@@ -3738,7 +3738,8 @@ function throwBall(){if(g.mode!=='aim')return;NHOLD=false;if(g.fx)g.fx=g.fx.filt
   setBtn();hint();}
 // 23 December (Chris took READY for the way on and lost a ball): while one of her lines has Next, READY is dimmed and a tap on it moves the line on
 const lineNext=()=>{if(typeof GD==='undefined'||!GD||GD.over||!GD.cur||$('coach').hidden||!g||g.mode!=='aim'||g.ready)return false;const s=GS.find(x=>x.id===GD.cur);return!!s&&s.done==='next';};
-$('throw').addEventListener('click',e=>{if(!lineNext())return;e.stopImmediatePropagation();guideNext();});
+let NEXTAT=-1e9;   // a double tap on READY moves one line on; it doesn't start the needle too
+$('throw').addEventListener('click',e=>{const now=performance.now();if(!lineNext()){if(now-NEXTAT<450&&g&&!g.ready)e.stopImmediatePropagation();return;}e.stopImmediatePropagation();NEXTAT=now;guideNext();});
 $('throw').addEventListener('click',throwBall);
 // back to the cover without ending the run (3 December): the run is saved where it stands and the cover offers Continue
 // Menu (9 December): the Sound and Music switches (saved in advten-sound) and the way back to the cover
@@ -8384,7 +8385,10 @@ function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch
   if(KIT==='tonight'&&d.run.night!==tnNight()){if(typeof tnLeave==='function')tnLeave(d.run);return false;}   // last night's unfinished run is over
   if(KIT&&d.run.kit!==KIT)return false;   // Josh, 10 December: every build attempt shares one save, so opening another kit picked up the last kit's run
   try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];if(it.t2&&!PINS[it.t2]){delete it.t2;delete it.lv2;}if(!PINS[it.t]){if(it.t2){it.t=it.t2;it.lv=it.lv2||1;delete it.t2;delete it.lv2;}else{it.t='plain';it.lv=1;}}});   /* a pin retired from the code (20 December) comes back plain */
-    if(run.gear)for(const k of Object.keys(run.gear))if(!GEAR[k])delete run.gear[k];moveBalls(run);runNo=Math.max(runNo,run.n||0);composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
+    if(run.gear)for(const k of Object.keys(run.gear))if(!GEAR[k])delete run.gear[k];moveBalls(run);runNo=Math.max(runNo,run.n||0);
+    if(!run.night)for(const o of run.pinOffers||[])if(o&&!o.bought&&!o.prize){if(o.t==='crown'&&o.cost===7)o.cost=PINS.crown.cost;   /* 23 December: a shop saved before Crown's new price and Furnace's leaving */
+      if(o.t==='furnace'){const k=Object.keys(PINS).find(k=>PINS[k].tier==='u'&&pinSold(k)&&pinOpen(k)&&!run.pinOffers.some(x=>x.t===k))||'slow';Object.assign(o,{t:k,name:PINS[k].name,text:PINS[k].text(1),cost:PINS[k].cost});}}
+    composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
     const keep={tips:run.tips,seen:run.seen,offerNote:run.offerNote,rs:run.rs};TIPHOLD=true;startGame();TIPHOLD=false;Object.assign(run,keep);
     if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;BOSS.sign=(d.boss.posts||[]).find(o=>o.sign)||null;}
     const q=d.g;Object.assign(g,{holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,homeUsed:!!q.homeUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,misses:q.misses||0,heldM:q.heldM||0,saved:q.saved||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine,gutN:q.gutN||0,open:q.open||0,respotUsed:q.respotUsed||0,burnt:new Set((q.burnt||[]).map(i=>run.rack[i]).filter(Boolean)),rake1:new Set((q.rake1||[]).map(i=>run.rack[i]).filter(Boolean))});
@@ -8597,7 +8601,7 @@ const GS=[
     zoomUp=()=>{const z=$('zoomBtn');return!!z&&!z.hidden&&frShown('zoom')&&!z.classList.contains('fr-off');},
     gutUp=()=>g.toast==='x'&&g.toastT>0&&!!$('toast').querySelector('.gut2'),   // a gutter's card is up: a lane line waits for the touch that puts it away
     homeAt=()=>{const P=g.step?g.step.pins:g.pins;return GD.homeIt?P.find(p=>p.item===GD.homeIt&&!p.down):null;};
-  const ready=Object.assign(by('ready'),{req:[],open:true,say:FR_W.ready,on:()=>{GD.v0=g.ex;},hand:()=>{if(Math.abs(g.ex-GD.v0)<=4){const r=HPOS.aim&&laneR(HPOS.aim.X,HPOS.aim.Y,1,1);if(r)return[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.12,r.t]];}const r=elR('throw');return r&&[[r.l+r.w/2,r.t+r.h/2]];}}),thr=Object.assign(by('throw'),{open:true,say:FR_W.throw}),buy=by('buy'),lv=by('level'),pr=by('pair');
+  const ready=Object.assign(by('ready'),{req:[],open:true,say:FR_W.ready,on:()=>{GD.v0=g.ex;},hand:()=>{if(Math.abs(g.ex-GD.v0)<=4){const r=HPOS.aim&&laneR(HPOS.aim.X,HPOS.aim.Y,1,1);if(r)return[[r.l,r.t],[r.l+cv.getBoundingClientRect().width*.12,r.t]];}const r=elR('throw');return r&&[[r.l+r.w/2,r.t+r.h/2]];}}),thr=Object.assign(by('throw'),{open:true,again:true,say:FR_W.throw})   /* again: × takes it down, the next READY brings it back */,buy=by('buy'),lv=by('level'),pr=by('pair');
   // the first shop picks Quick growth for the player (fourth pass, from Balatro's first shop): its ring, the hand from it to a plain pin, and the line names it.
   // Any other buy (Slow first) is fine: the next line says why the pin they placed is good, from its card
   const frQuick=()=>run.game===0?gOffer(o=>o.t==='quick'):-1;
@@ -8759,14 +8763,14 @@ function guideShow(s){$('coach').classList.toggle('fr',!!FR.on);const ov=$('coac
 // 12 December (Rio, Walt, Priya): in the guide's shop steps every pin can be tapped and read; only the lit one lifts
 function guideLift(k,i){if(!guideOn()||!GD.cur||onSheet('shop'))return true;   // 12 December, 17:22 (Josh, from Rio): a guide step never blocks another buy
 const s=GS.find(x=>x.id===GD.cur);if(s&&s.lift)return s.lift(k,i);if(!s||!s.src)return true;const a=s.src();return!!a&&a.k===k&&a.i===i;}
-function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','frGoal','frCheer','menuSheet','unlockSheet','styleSheet'].some(id=>$(id)&&!$(id).hidden)){guideHide();return;}   /* sixth pass: and the Menu (Guide On waits for Done) */   /* 17 December (Josh: fix it): on a first visit the guide's first box sat over the New run sheet and blocked it until Skip; the guide now waits until the sheet is closed */coachSheets();const now=performance.now();if(g.mode==='roll'&&g.err)GD.drift=1;
+function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','frGoal','frCheer','menuSheet','unlockSheet','styleSheet'].some(id=>$(id)&&!$(id).hidden)||$('buyAsk')&&!$('buyAsk').hidden){guideHide();return;}   /* 23 December: and while the shop asks "Buy Slow first?" (her box and its shade sat over the question) */   /* sixth pass: and the Menu (Guide On waits for Done) */   /* 17 December (Josh: fix it): on a first visit the guide's first box sat over the New run sheet and blocked it until Skip; the guide now waits until the sheet is closed */coachSheets();const now=performance.now();if(g.mode==='roll'&&g.err)GD.drift=1;
   for(const s of GS)if(!gDone(s.id)&&s.late&&s.late()&&GD.cur!==s.id)gMark(s,s.done!=='next'&&s.done()?'':'late');   // done another way (the drop landed while its box was down): done
   if(GNEED.every(gDone)&&!GD.cur||run.game>=6){guideEnd(false);return;}   // eighth pass: the last line stays up until it's done (a first-run line counts as done once shown, so the pair line, the last, went as it came)
   let s=GD.cur?GS.find(x=>x.id===GD.cur):null;
   if(s){if(s.done!=='next'&&s.done()){gMark(s);GD.cur=null;GD.txt='';guideHide();return;}
     if(onSheet('shop')&&(COUNTER.held()||FR.on&&!$('shopInfo').hidden)){guideHide();return;}   // a pin in hand, or (first run) a pin's card open: the box steps aside   // a pin in hand: the box steps aside until the drop
     if(!s.at()||s.el&&!s.el()){if(s.done==='next'&&GD.shownT&&now-GD.shownT>1500){gMark(s,'late');for(const k of s.tip||[])tipMark(k);GD.cur=null;GD.txt='';guideHide();return;}   // 12 December (Mara): a read box that closed on its own counts as read; it doesn't come back every ball
-      if(++GD.away>20){GD.cur=null;GD.txt='';}guideHide();return;}   // its moment went by (another screen, the ball rolled): it waits for the next
+      if(++GD.away>20){if(s.again)GD.done=GD.done.filter(x=>x!==s.id);GD.cur=null;GD.txt='';}guideHide();return;}   // its moment went by (another screen, the ball rolled): it waits for the next
     GD.away=0;guideShow(s);return;}
   if(GD.down||now-(GD.touch||0)<250){guideHide();return;}   // never pops up under a finger
   const bk=run.game+':'+g.frame+':'+(g.frames[g.frame]?g.frames[g.frame].balls.length:0);
@@ -9618,7 +9622,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='39cdd6fa66';
+window.TL_BUILD='14e10bae57';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
