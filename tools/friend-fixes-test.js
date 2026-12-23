@@ -12,8 +12,10 @@ let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+t);};
   const tap=async s=>{const r=await e(s=>{const q=document.querySelector(s).getBoundingClientRect();return[q.left+q.width/2,q.top+q.height/2];},s);await p.mouse.click(...r);await wait(350);};
   const cur=()=>e(()=>GD&&!GD.over&&!$('coach').hidden?GD.cur:null),till=async id=>{for(let i=0;i<60;i++){if(await cur()===id)return true;await wait(100);}return false;};
   const boxOk=()=>e(()=>{const r=document.querySelector('#coach .ccap').getBoundingClientRect(),t=$('throw').getBoundingClientRect(),u=$('unready').getBoundingClientRect(),hit=q=>q.width&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top;return r.top>=0&&r.bottom<=innerHeight&&!hit(t)&&!hit(u);});
+  // lit: the middle of a button isn't under any of the guide's shade
+  const lit=id=>e(id=>{const q=$(id).getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,h=document.querySelector('#coach .chole'),d=document.querySelector('#coach .cdim'),hs=getComputedStyle(h).boxShadow;if(hs!=='none'&&!/rgba\(0, 0, 0, 0\)/.test(hs)){const a=h.getBoundingClientRect();if(!(x>a.left&&x<a.right&&y>a.top&&y<a.bottom))return false;}if(d.hidden)return true;const m=/"(.+)"/.exec(d.style.clipPath),c=document.createElement('canvas').getContext('2d');return !c.isPointInPath(new Path2D(m[1]),x,y,'evenodd');},id);
   for(let i=0;i<4&&await e(()=>!$('frGoal').hidden);i++)await tap('#frGoalGo');
-  ok(await till('ready'),W+' the first line comes');await tap('#throw');ok(await till('throw')&&await boxOk(),W+' the throw line, clear of THROW and ×');await wait(300);await shot('throw-line');
+  ok(await till('ready'),W+' the first line comes');await wait(300);ok(await lit('throw'),W+' READY is lit under a line that lights the ring');await tap('#throw');ok(await till('throw')&&await boxOk(),W+' the throw line, clear of THROW and ×');ok(await lit('throw')&&await lit('unready'),W+' THROW and × are lit');await wait(300);await shot('throw-line');
   await tap('#unready');ok(await e(()=>!g.ready&&g.mode==='aim'),W+' × goes back to aiming');await wait(700);await tap('#throw');ok(await till('throw')&&await e(()=>document.body.classList.contains('wayback')),W+' READY again brings the throw line back');await e(()=>{g.phase=.25;});await tap('#throw');
   ok(await till('adv1'),W+' the one-ball line comes');for(let i=0;i<40&&await e(()=>g.mode!=='aim');i++)await wait(100);await wait(200);
   ok(await e(()=>document.body.classList.contains('linenext')&&+getComputedStyle($('throw')).opacity<.6),W+' READY is dimmed under it');await shot('ready-dimmed');
@@ -25,7 +27,7 @@ let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+t);};
   // game 2: the ball, then the bend
   await e(()=>{for(const s of GS)if(!['start','bend','peek'].includes(s.id)&&!gDone(s.id))gMark(s,'late');GD.done=GD.done.filter(x=>!/^(start|bend|peek)/.test(x));GD.over=false;GD.cur=null;GD.txt='';GD.m={};run.game=1;$('shop').hidden=true;startGame();});await till('start');
   const at=k=>e(k=>{const r=laneR(HPOS[k].X,HPOS[k].Y,1,1);return[r.l,r.t];},k),drag=async(a,dx)=>{await p.mouse.move(...a);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move(a[0]+dx*i/8,a[1]);await wait(20);}await p.mouse.up();await wait(400);};
-  await drag(await at('ball'),W*.1);ok(await till('bend')&&await boxOk(),W+' after the ball, the bend handle');await wait(500);await shot('bend-line');
+  await drag(await at('ball'),W*.1);ok(await till('bend')&&await boxOk(),W+' after the ball, the bend handle');await wait(300);ok(await lit('throw'),W+' READY is lit under it');await wait(500);await shot('bend-line');
   await drag(await at('bend'),W*.12);ok(await e(()=>gDone('bend')&&GD.cur!=='bend'&&g.mode==='aim'&&!g.ready),W+' dragging it bends the throw and ends the line');await shot('bend-done');
   await e(()=>{GD.cur=null;GD.m={bent:1,moved:1};GD.done=GD.done.filter(x=>!/^(start|bend)/.test(x));run.game=1;startGame();});await wait(3200);ok(!['start','bend'].includes(await cur()),W+' a player who has already moved the ball and bent a throw sees neither line');
   // the shop
