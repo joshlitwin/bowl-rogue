@@ -1,17 +1,13 @@
 # Board
-Updated 23 December 2026, 11:00. Only what is true now. Finished lines are deleted.
+Updated 23 December 2026, 12:20. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Say yes or no to the answers to his pin questions** (Ice, Regular, Short rack, High stakes, Hangover): `docs/design/pin-ideas-2/AFTER-PICKS.md`.
-- **Talk through Chris's feedback** (first friend on v15): `docs/playtests/friends/2026-12-23-chris.md`. Clearest fixes: a pin left without Place is lost when you go to the next game; READY is live under a line that has Next; the bend handle is never taught.
 
 ## In progress
-- **His pin and boss picks are in** (`docs/decisions/scoring-and-growth.md` and `bosses-and-difficulty.md`): 12 pins and 4 bosses. Nothing built yet.
+- **The 13 new pins** (Josh's 12 plus Push): rules, then bot numbers, then a lab at `labs/new-pins/`. Then the bosses in the same lab: Rival ball, Rotten pins, One way and Their score climbs.
 
 ## Next
-- **Limit Crown and Shield, and retire Furnace** (his yes, 23 Dec). Test Shield at 48, 72 and 96 and Crown at 75, 110 and 150 in the bot first.
-- **Build the 12 pins he picked**: numbers in the bot first, then a lab he can play. Then the bosses: Rival ball, Rotten pins, One way and Their score climbs.
-- **Before any new pin ships** (from the review): remember which pins a player has opened, since adding pins can close one; say on Shield's card that a new shield comes when the pin comes back; show the boss game's own number on the Low ceiling, Cold lane and Single count cards.
+- **Friends version**: Chris's three fixes, the Crown and Shield limits and the retired Furnace are in the game only. They go to friends when Josh says so.
 
 ## For later
 - **New tagline for the hub.** His example, 22 Dec: "A bowling game that goes way past 300." Open to other ideas.

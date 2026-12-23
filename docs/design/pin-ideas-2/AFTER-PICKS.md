@@ -1,6 +1,6 @@
 # After Josh's picks (23 December 2026)
 
-Proposals from Claude to the questions in his notes. **None is confirmed by Josh**; check with him, or build them as the lab's starting version and say so. His picks are in `docs/decisions/`.
+Proposals from Claude to the questions in his notes. **Josh agreed to them on 23 December, 11:26, and added Push.** His picks are in `docs/decisions/`.
 
 - **Ice and pins that grow others.** Ice always melts once a frame and never twice. A frame in which another pin or gear would help it grow (Lantern, Target, Arrow, Burner, Hothouse and so on), it keeps its value instead of melting. So helpers keep it frozen and it can never climb. It can't be paired with a pin whose rule is its own growth (Quick growth, Runner, Fading, Glass).
 - **Regular.** Crossing the red line turns it plain, as a worn-out Fading does today. The rack always stays at ten.
