@@ -7627,7 +7627,7 @@ function drawNeedle(o){const x0=22,w=136,y=284,h=8,mid=x0+w/2,half=w/2;
 function draw(){
   const cm=CAM[T.cam],lane=cm.id==='lane';
   const o=buildTheme(THEME[fx?(fx.flip?fx.to:fx.from):stage]);
-  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;
+  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;c.clearRect(0,0,LW,LH);   // cleared each frame, so nothing can smear if the backdrop is ever missing
   const hg=hallStep(o);
   if(fx)drawFx(cm);else c.drawImage(hallBg(o,cm,hg).cv,0,0);
   // 14 December, 21:50 (Josh): the ball and score boards on the back wall are off: "it's duplicated above" (the top bar has both)
@@ -9551,6 +9551,24 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 })();
 </script>
 <!--TONIGHT-END-->
+<script>
+// Pictures lost (22 December; a friend's screenshot on Android: the lane dark, no pins or ball, a white smear where he aimed, gone after a refresh).
+// The phone can restart the browser's graphics process, and then every picture the game painted once and kept (pins, ball, backdrops, icons) comes back
+// blank. The browser says so (contextrestored); a small canvas kept here listens, and is looked at again when the page comes back into view. The game
+// then saves and loads itself again. A ball that is rolling finishes and counts first. Test: tools/graphics-crash-test.py.
+(function(){const KEY='advten-pictures-lost',k=document.createElement('canvas');k.width=k.height=4;const q=k.getContext('2d');if(!q||!q.getImageData||!k.addEventListener)return;
+  const paint=()=>{q.fillStyle='#fff';q.fillRect(0,0,4,4);};paint();let lost=false;
+  const last=()=>{try{return +(LSX.getItem(KEY)||0);}catch(e){return 0;}};
+  const busy=()=>document.hidden||navigator.onLine===false||typeof LOCKED!=='undefined'&&LOCKED||typeof g!=='undefined'&&g&&(/^(roll|settle|step)$/.test(g.mode)||g.endWait>0)||typeof fx!=='undefined'&&!!fx
+    ||Math.abs(Date.now()-last())<15000;   // never twice in 15 seconds
+  const go=()=>{if(busy()){setTimeout(go,250);return;}
+    try{LSX.setItem(KEY,String(Date.now()));}catch(e){return;}
+    if(g&&g.mode==='aim'&&!sheetUp())saveRun('aim');location.reload();};
+  const found=()=>{if(lost)return;lost=true;go();};
+  k.addEventListener('contextrestored',found);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden||lost)return;try{if(q.getImageData(1,1,1,1).data[3]<128)found();}catch(e){}});
+})();
+</script>
 <!--NEW-VERSION-START-->
 <style>
 #newVer,#newVerMenu{font:400 16px/1 var(--display);color:var(--ink);background:var(--coin);border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:0 16px}
@@ -9563,7 +9581,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='f4f3c2dccd';
+window.TL_BUILD='721c775453';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
