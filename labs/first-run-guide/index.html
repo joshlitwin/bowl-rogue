@@ -6061,8 +6061,12 @@ function shopPlacePin(oi,i){const o=shopOffer(run.pinOffers,oi),it=run.rack[i];i
   else if(v.verb==='Pair'){it.t2=o.t;it.lv2=ol;run.seen.push('paired '+ruleTag(it)+' $'+o.cost+at);}
   else{const was=ruleTag(it);run.rack[i]=newItem(o.t);if(ol>1)run.rack[i].lv=ol;run.seen.push((v.verb==='Buy'?'bought ':'replaced pair '+was+' with ')+short(o.name)+' $'+o.cost+at);}
   shopDone();return null;}
+// 23 December: the pin you drag brings what it remembers (a Veteran's falls, a Turkey's strikes, a Holdover's value, a Relay gift, a Fading's falls used); it used to be lost.
+// Two of a kind keep the higher of the two; levelling a Fading still starts its falls afresh
+function pinMemory(from,to,fresh){for(const k of fresh?['tk','hld','leg']:['xp','tk','hld','leg'])if(from[k])to[k]=Math.max(from[k],to[k]||0);}
 function shopRackPair(a,b){const m=(rackMerge(a,b));if(!m)return'none';if(run.cash<RACKPAIRC)return'cash';const A=run.rack[a],B=run.rack[b];
   shopSnap();run.cash-=RACKPAIRC;if(m.verb==='Pair'){B.t2=A.t;B.lv2=m.lv;}else{if(B.t2===m.k&&B.t!==m.k)B.lv2=m.to;else B.lv=m.to;if(m.k==='fading')delete B.xp;}
+  pinMemory(A,B,m.k==='fading'&&m.verb!=='Pair');
   run.rack[a]=newItem('plain');run.bought=true;tipsChanged(a);tipsChanged(b);run.seen.push((m.verb==='Pair'?'paired on the rack ':'merged on the rack, levelled to L'+m.to+' ')+ruleTag(B)+' $'+RACKPAIRC+' at '+(b+1));shopDone();return null;}
 // sell a rack pin on its card (Pair lab: no splitting; sell to start over): half of what its rules cost, each level counted; the spot becomes a plain pin
 const pinSellVal=it=>rulesOf(it).reduce((a,r)=>a+Math.ceil(PINS[r.k].cost*r.lv/2),0);
@@ -9581,7 +9585,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='721c775453';
+window.TL_BUILD='bcd8638903';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
