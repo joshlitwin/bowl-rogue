@@ -1,8 +1,8 @@
 # Board
-Updated 23 December 2026, 00:15. Only what is true now. Finished lines are deleted.
+Updated 23 December 2026, 00:20. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Is the new trailer good to go up?** (asked 22 Dec, 23:49). [Watch it](https://joshlitwin.github.io/bowl-rogue/marketing/trailer/round-9/). Swing music, dice in one shot only. Until he answers: the earlier captioned trailer stays on openchannel.studio.
+- **Is the slower trailer good to go up?** (asked 23 Dec, 00:20). [Watch it](https://joshlitwin.github.io/bowl-rogue/marketing/trailer/round-10/). One Bomb, one shot with dice, no shot under 2.8 seconds, swing music. Until he answers: the earlier captioned trailer stays on openchannel.studio.
 
 ## In progress
 
