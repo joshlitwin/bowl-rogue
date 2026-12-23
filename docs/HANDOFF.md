@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 23 December, evening: clips on the pin cards
+- `tools/pin-demos/film.js [pin,pin]` films the game itself into `assets/pin-demos/<key>.mp4` (66 clips, about 5 MB in all; a phone loads one only when it is opened). Film a pin again when its rule or its look changes. `tools/pin-demos/test.js` fails when a pin on offer has no clip.
+- `DEMOS`, `demoBtn` and `demoOpen` in the game file. High stakes (new pins lab) has no clip, because nothing of it shows on the lane.
+- Clips show level 1; a card at a higher level says so.
+
 ## 23 December, 13:20
 - In the game: Chris's three fixes, what the guide lights, limits on Crown and Shield, Furnace retired, opened pins stay open (`PROG.had`), boss cards with their own game's number, Holdover through a reload.
 - `labs/new-pins/index.html` is generated: edit `tools/new-pins/build.py` and rebuild, never the page. It is the game plus edits that must each match once, so rebuild it after changing the game.
