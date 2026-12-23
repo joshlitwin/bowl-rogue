@@ -1,10 +1,11 @@
 # Board
-Updated 23 December 2026, 13:20. Only what is true now. Finished lines are deleted.
+Updated 23 December 2026, 13:50. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Play the new pins and bosses** (23 Dec): [the lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/), then say which pins and bosses go in and paste the log. Suggested: hold Caddie back unless it feels good, because it did nearly nothing in the bot. Until he answers, none of it is in the game. Numbers: [the bot's table](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/pin-ideas-2/NUMBERS.md).
 - **A name for the boss "Their score climbs"** (23 Dec). Suggested: Head to head, with The Hares as the team, as in the lab.
-- **When the friends version gets today's fixes** (23 Dec). Until he says so it stays on v15.2.
+- **The thank you email to Chris** (23 Dec). It is a draft in his Gmail, as a reply to Chris. Nothing is sent until he sends it or says so.
+- **What to do with the rest of [Chris's feedback](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/playtests/friends/2026-12-23-chris.md)** (23 Dec): the drag step that shows late, a small demo of what a pin does on its card, a tutorial reason to use the next frame preview, and bigger tutorial boxes with less else on screen. Suggested: the drag step and the preview line first, since both are small. Until he answers they stay as they are.
 
 ## In progress
 
