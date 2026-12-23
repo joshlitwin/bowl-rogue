@@ -45,3 +45,4 @@
 - **Headliner capped** (20 Dec, 18:16): "Yeah cap it and then ship a v11". The best pin still counts twice, for up to 32 extra a ball. Settled 21 Dec, 17:23: "Keep headliner as it is".
 - **No gear in the nightly league** (21 December, 22:03: "No gear in the nightly league."; first asked the same evening). Already so: the league shop deals ten pins and no gear (`tnStock` sets both gear offers to none).
 - **A pin splitter, to think about** (23 December, 00:30): "We can also think about a "pin splitter" option that's available in the shop always for a fee to separate two paired pins."
+- **No pin splitter** (23 December, 10:54, picks page): "The pin splitter | No". Pairs stay permanent.
