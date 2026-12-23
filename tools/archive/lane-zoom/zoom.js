@@ -2,7 +2,7 @@
 // the pins rather than a top down view, which is a bit disorienting"). Injected into labs/archive/lane-zoom/index.html by build.js.
 // Look closer: one tap on the magnifier and the camera glides in on the pins: the lane itself, as it is drawn, framed on the standing pins and the
 // red line and scaled up (live, so nothing moves or changes look). Drag to aim while in; tap a pin to read it; the ✕ or the throw glide it back.
-// Rounds 1 (hold, pinch, peek button: a flat grid) and 2 (big pins drawn over a stretched lane) are in git history and docs/HANDOFF.md.
+// Rounds 1 (hold, pinch, peek button: a flat grid) and 2 (big pins drawn over a stretched lane) are in git history and docs/history/HANDOFF-to-2026-12-22.md.
 (function(){
 let LOG=[];try{LOG=JSON.parse(LSX.getItem('advten-zoomlog3')||'[]')||[];}catch(e){LOG=[];}
 const saveLog=()=>{try{LSX.setItem('advten-zoomlog3',JSON.stringify(LOG.slice(-400)));}catch(e){}};

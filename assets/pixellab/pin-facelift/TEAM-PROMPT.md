@@ -5,7 +5,7 @@ Josh pastes this into the Claude Code session that has PixelLab. It runs the who
 ---
 
 You're running the pin facelift for Temperance Lanes, start to finish: the PixelLab drawing and the team review rounds. Pull main first, then read
-`CLAUDE.md`, `docs/decisions/look-and-art.md` (newest entries at the bottom), `assets/pixellab/pin-facelift/README.md` and `docs/HANDOFF.md` (top).
+`CLAUDE.md`, `docs/decisions/look-and-art.md` (newest entries at the bottom), `assets/pixellab/pin-facelift/README.md` and `docs/BOARD.md`.
 
 **Why.** Josh, 14 December: "pins do need a facelift - they are the weak spot in the visual right now … the current pins are terrible unfortunately."
 Today's pins are code-drawn "materials" from each pin's picture (`tools/pin-from-icon/design.js`), with blocky textures. Next to the PixelLab gear,

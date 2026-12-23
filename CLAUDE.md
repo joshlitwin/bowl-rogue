@@ -2,7 +2,9 @@
 
 The game is called **Temperance Lanes** (chosen 22 November 2026; see `docs/design/branding/`). "bowl-rogue" is only the repo name, kept so the Pages URL doesn't change. Player-facing text uses Temperance Lanes; "Advancing" is no longer a mode name shown to players.
 
-Read `docs/decisions/` first: one short file per area with Josh's standing decisions, dated, in his words. They win over anything older in `docs/design/`, and his new decisions go there the same day. Then `docs/STATE.md`. It says what the game is now, what is open, and what is next. The history up to 28 November is in `docs/history/`. Then `docs/HANDOFF.md`: how the work is being run, what is in flight and what is next.
+Read `docs/BOARD.md` first: one short page with what is waiting on Josh, what is in progress and what is next. Only the board says what is waiting on him. When he answers something, delete its line there and record the answer in `docs/decisions/` in the same commit.
+
+Then read the file in `docs/decisions/` for the area you are working on: Josh's standing decisions, dated, in his words. They win over anything older in `docs/design/`, and his new decisions go there the same day. `docs/STATE.md` says what the game is. `docs/HANDOFF.md` holds short dated notes on recent work. Everything older is in `docs/history/`; search it when you need it, don't read it whole, and don't treat its "waiting on Josh" lines as current.
 
 ## Layout
 - **The game is `labs/first-run-guide/index.html`** (since 20 December): the cover's Play opens it, it holds the guide for a new player's first run, and it keeps Grown pins' save keys (`advten-…` stored as `advten-grown-…`). The friends release `play/` is built from it.
@@ -41,7 +43,8 @@ Read `docs/decisions/` first: one short file per area with Josh's standing decis
 
 ## Commits
 - Commit as Josh: `Josh Litwin <312256629+joshlitwin@users.noreply.github.com>`. This is set in the clone's local git config; GitHub rejects his regular address.
-- Commit or push only when he asks. Do not commit straight to `main` for anything beyond a small fix; use a branch.
+- Merge to `main` and push when a piece is ready and its checks pass, without asking (Josh, 10 December). Use a branch for anything beyond a small fix, and tell him what went in.
+- The friends release (`play/`) is the exception: build and send a new version only when he says so.
 
 ## Agents
 - Saved agent definitions live in `.claude/agents/`: the five new-player playtesters (Dana, Rio, Walt, Priya, Kai), the four experts (Mara economy, Theo exploits, Ines builds, Sol bosses and difficulty) and the style artist. Use them for playtest and style rounds so the same people play every round. Subagents can't write report files: they return reports as text, and the main session saves them to `docs/playtests/<round>/reports/`.

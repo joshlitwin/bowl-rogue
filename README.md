@@ -130,7 +130,8 @@ Everything playable is a single self-contained HTML file. Open any `index.html` 
 | `labs/archive/big-rack/` | **Big Rack Lab**: ten pins, nine balls, the rack only refills when empty |
 | `labs/archive/ball-bag/` | **Ball Bag Lab**: nine one-off balls, pick one before each throw |
 | `labs/archive/changing-field/` | **Changing Field Lab**: a different rack shape or lane condition each frame |
-| `docs/STATE.md` | Where the game stands, the open decisions, and the plan (history to 28 November in `docs/history/`) |
+| `docs/BOARD.md` | One page: what is waiting on Josh, in progress and next |
+| `docs/STATE.md` | What the game is (older history in `docs/history/`) |
 | `docs/pitches/` | Four blind designer pitches (open `index.html` for all four on one page) |
 | `docs/playtest/` | Results logs pasted back from play sessions |
 | `tools/` | Headless test scripts |
