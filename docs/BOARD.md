@@ -1,13 +1,15 @@
 # Board
-Updated 23 December 2026, 00:33. Only what is true now. Finished lines are deleted.
+Updated 23 December 2026, 01:30. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
+- **Mark the new pins and bosses**: https://joshlitwin.github.io/bowl-rogue/labs/pin-ideas-2/ (20 pins, the pin splitter, three changes to today's pins, eight bosses; Yes, Maybe or No, then Copy picks).
 
 ## In progress
-- **The next series of pins** (Josh, 23 Dec, 00:29). Teams are on the backlog, fresh research, combinations, tradeoffs, run changers and a pin splitter; then the testers try to break the ideas, then a shortlist he can mark. Brief and reports in `docs/design/pin-ideas-2/`.
+- Nothing until his picks are back. The teams' and testers' reports are in `docs/design/pin-ideas-2/reports/`.
 
 ## Next
-- **Build the pins he picks**: numbers in the bot first, then a lab he can play.
+- **Build the pins he picks**: numbers in the bot first, then a lab he can play. The bosses he picks come after, or alongside.
+- **Before any new pin ships** (from the review): carry a pin's memory when two of your own are paired (today it is lost); remember which pins a player has opened, since adding pins can close one; say on Shield's card that a new shield comes when the pin comes back; show the boss game's own number on the Low ceiling, Cold lane and Single count cards.
 
 ## For later
 - **New tagline for the hub.** His example, 22 Dec: "A bowling game that goes way past 300." Open to other ideas.

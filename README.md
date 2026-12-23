@@ -9,6 +9,7 @@ Everything playable is a single self-contained HTML file. Open any `index.html` 
 | Path | What it is |
 |---|---|
 | `labs/first-run-guide/` | **The game** (since 20 December): what the cover's Play opens, with the guide for a new player's first run. It keeps Grown pins' saves (`advten-grown-…`). The friends release (`play/`) is built from it by `tools/release/build.js`. |
+| `labs/pin-ideas-2/` | **New pins and bosses** (23 December): 20 pin ideas, the pin splitter, three changes to today's pins and eight bosses, with picks to copy. Built by `tools/pin-ideas-2/build.py` from `data.py`; reports in `docs/design/pin-ideas-2/`. |
 | `labs/pin-animations/` | **Pin animations** (22 December; Josh: "look across all pins and decide what needs a refresh or an animation"): clips of the 37 new pin animations (all in the game) and of ten special pins going off at once, with picks to copy. Clips by `tools/pin-animations/film.js` and `pile.js`, page by `page.py`. |
 | `labs/pin-polish/` | **Pin polish** (21 December): sketched ideas for the flat-looking pins, one pin a screen, with Yes, Maybe and No. |
 | `labs/archive/` | **Settled labs** (20 December cleanup). Each one's old address, `labs/<name>/`, is a short page that opens it here (Grown pins, first-run-quiet and first-run-ladder open the game instead). `tools/archive-lab.js` moves a lab here. |
