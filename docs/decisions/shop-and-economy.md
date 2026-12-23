@@ -46,3 +46,5 @@
 - **No gear in the nightly league** (21 December, 22:03: "No gear in the nightly league."; first asked the same evening). Already so: the league shop deals ten pins and no gear (`tnStock` sets both gear offers to none).
 - **A pin splitter, to think about** (23 December, 00:30): "We can also think about a "pin splitter" option that's available in the shop always for a fee to separate two paired pins."
 - **No pin splitter** (23 December, 10:54, picks page): "The pin splitter | No". Pairs stay permanent.
+- **Furnace retired** (23 December, 10:54 and 11:26): it leaves the shop, the prize machine and the unlocks. A run that already owns one keeps it, and it still works.
+- **Opened pins stay open** (23 December, from the review, on his short list): the unlock batches are worked out from the pins there are, so adding or retiring one moved others between batches and could close a pin a player had opened. The progress store now keeps every pin and gear opened (`PROG.had`), and a store from before that gets the batches as they stood on 23 December (`OPENWAS`). Test `tools/open-pieces-test.js`.

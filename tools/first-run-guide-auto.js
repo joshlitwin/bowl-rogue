@@ -85,6 +85,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
     if(st.mode==='aim'&&!st.ready&&await e(()=>!!g.toast&&g.toast!=='x'&&g.toastT>0)){await sleep(200);continue;}   // a person waits for the Game card to go
     if(st.mode==='aim'&&!st.ready){
       if(st.cur==='start'){const a=await e(()=>{const r=laneR(HPOS.ball.X,HPOS.ball.Y,1,1);return[r.l,r.t];});await drag(a,[a[0]+(W*0.1),a[1]]);await sleep(300);await shot('start-moved');continue;}
+      if(st.cur==='bend'){const a=await e(()=>{const r=laneR(HPOS.bend.X,HPOS.bend.Y,1,1);return[r.l,r.t];});await drag(a,[a[0]+(W*0.1),a[1]]);await sleep(300);await shot('bend-moved');continue;}
       if((process.env.GUTFRAME&&st.game===0&&st.frame===+process.env.GUTFRAME)||process.env.LOSE&&st.game===0&&st.frame%2===0){await e(()=>{g.ex=6;g.bend=-12;g.bx=(g.sx+6)/2-6;fixBend();});await sleep(150);await click(mid(await R('#throw')));await sleep(350);continue;}   // GUTFRAME=n: a gutter on game 1's frame n+1, to see the gutter card
       await e(()=>{let best=null,bs=-1e9;for(let ex=40;ex<=320;ex+=4)for(const bend of [0,-12,12]){const cp=g.pins.map(q=>Object.assign({},q)),cs=newSim(cp,makePath(g.sx,ex,bend),1,bend/90);let k=0;while(!cs.done&&k++<4000)tick(cs);
         if(cs.ball.gutter)continue;const d=cp.filter(q=>q.down);const v=d.reduce((a,q)=>a+q.v,0)+d.length*.01;if(v>bs){bs=v;best={ex,bend};}}if(best){g.ex=best.ex;g.bend=best.bend;g.bx=(g.sx+best.ex)/2+best.bend/2;fixBend();}});
