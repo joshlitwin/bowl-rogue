@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 23 December, 16:00: Echo and Charity, and a preview for Josh
+- `famScore` measures Echo and Charity with `spotNear`, as Relay already did. `npm test` now checks the payout against the card's reach.
+- `play-preview/` is the next friends release, built with `node tools/release/build.js v17 --out play-preview --counter ''`. Delete the folder once v17 is in `play/`.
+
 ## 23 December, evening: clips on the pin cards
 - `tools/pin-demos/film.js [pin,pin]` films the game itself into `assets/pin-demos/<key>.mp4` (66 clips, about 5 MB in all; a phone loads one only when it is opened). Film a pin again when its rule or its look changes. `tools/pin-demos/test.js` fails when a pin on offer has no clip.
 - `DEMOS`, `demoBtn` and `demoOpen` in the game file. High stakes (new pins lab) has no clip, because nothing of it shows on the lane.

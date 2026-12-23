@@ -2032,9 +2032,9 @@ const famCap=(p,t,ctx)=>{let c=ctx&&ctx.tall&&ctx.tall.has(p)?Math.max(128,t.cap
 // one of each (text audit, 5 December): of the pins of one kind that would count, the one that adds most; a tie goes to the higher level
 const bestOf=a=>a.reduce((b,o)=>!b||o.n>b.n||o.n===b.n&&LVL(o.src.item)>LVL(b.src.item)?o:b,null);
 // points pins add: Echo, Ringer, Encore (one of each)
-function famScore(fell,left,ctx,notes,paid){let add=0;
-  {const b=bestOf(fell.filter(p=>isT(p.item,'echo')).map(e=>{const two=fell.filter(p=>famReach(e,p,'echo'));return{src:e,pins:two,n:two.reduce((x,p)=>x+p.v,0)};}));if(b&&b.n){add+=b.n;notes.push('Echo +'+b.n);paid.push({k:'echo',pins:b.pins,n:b.n,src:b.src,rk:'echo'});}}
-  {const b=bestOf(fell.filter(p=>isT(p.item,'ringer')).map(r=>{const st=left.filter(p=>famReach(r,p,'ringer'));return{src:r,pins:st,n:st.reduce((x,p)=>x+p.v,0)};}));if(b&&b.n){add+=b.n;notes.push('Charity +'+b.n);paid.push({k:'ringer',pins:b.pins,n:b.n,src:b.src,rk:'ringer'});}}
+function famScore(fell,left,ctx,notes,paid){let add=0;   // Echo and Charity count from where the pins stood, as their cards and maps say (23 December; until then from where the fallen pin landed)
+  {const b=bestOf(fell.filter(p=>isT(p.item,'echo')).map(e=>{const two=fell.filter(p=>spotNear(e,p,REACHU(lvOf(e.item,'echo'))));return{src:e,pins:two,n:two.reduce((x,p)=>x+p.v,0)};}));if(b&&b.n){add+=b.n;notes.push('Echo +'+b.n);paid.push({k:'echo',pins:b.pins,n:b.n,src:b.src,rk:'echo'});}}
+  {const b=bestOf(fell.filter(p=>isT(p.item,'ringer')).map(r=>{const st=left.filter(p=>spotNear(r,p,REACHU(lvOf(r.item,'ringer'))));return{src:r,pins:st,n:st.reduce((x,p)=>x+p.v,0)};}));if(b&&b.n){add+=b.n;notes.push('Charity +'+b.n);paid.push({k:'ringer',pins:b.pins,n:b.n,src:b.src,rk:'ringer'});}}
   {const E=fell.filter(p=>isT(p.item,'encore')&&ctx.ball>=8-lvOf(p.item,'encore'));if(E.length){const a=fell.reduce((x,p)=>x+p.v,0);add+=a;notes.push('Encore +'+a);paid.push({k:'crowd',p:E[0],n:a,pins:fell.filter(p=>p!==E[0]),rk:'encore'});}}   // Encore: frame 7 or later (6, 5 at levels)
   return add;}
 // no pin adds Mult here; these stay for callers that ask (the bots)
@@ -9676,7 +9676,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='a21b8ec125';
+window.TL_BUILD='dc2fac5440';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
