@@ -1,0 +1,57 @@
+// The short films on the pin cards (Josh, 23 December: "pin demos for all pins ... a small video"). Each is the game itself, playing a real ball or two on a board set up so the pin
+// does its job: real physics, scoring, advance and effects, filmed frame by frame with the trailer's stopped clock (marketing/trailer/v1/lib.js). Nothing is drawn over it.
+// usage: node tools/pin-demos/film.js [pin,pin]   OUT=dir for the mp4s (default assets/pin-demos)   KEEP=dir keeps the frames
+process.env.SNAP=process.env.SNAP||require('path').join(__dirname,'../..');
+const fs=require('fs'),path=require('path'),{execFileSync,spawn}=require('child_process'),L=require('../../marketing/trailer/v1/lib.js');
+const OUT=process.env.OUT||path.join(__dirname,'../../assets/pin-demos'),X=30,Y=30,W=120,H=108,Z=4,FPS=30;   // the part of the 180x300 lane that is filmed, and its size
+const R=[[-3,0,2],[-1,0,2],[1,0,2],[3,0,2],[-2,1,4],[0,1,4],[2,1,4],[-1,2,8],[1,2,8],[0,3,16]];
+const FEW=[[-3,0,1],[-1,0,1],[1,0,1],[3,0,1],[-2,1,1],[0,1,1],[2,1,1]];   // for pins about growing or moving over two frames: young plain pins to compare with, and nothing near the line
+// a pin's film: what each ball must do to it, where it stands [column, row, value], and what else the board needs
+const S={
+ slow:[['stand','stand'],[0,1,1],{few:1}],anchor:[['stand','stand'],[0,1,1],{few:1}],bench:[['stand','stand'],[0,1,1],{few:1,frame:1}],quick:[['stand','stand','fall'],[0,1,1],{few:1}],runner:[['stand','fall'],[0,0,1],{few:1}],fading:[['stand','fall'],[0,1,1],{few:1}],glass:[['stand','stand','fall'],[0,1,1],{few:1}],
+ split:[['stand','stand','fall'],[-3,2,1],{few:1,drop:[[-2,1],[-3,0]]}],sleeper:[['stand','stand','fall'],[0,1,1],{few:1}],shield:[['shield','fall'],[1,2,8]],
+ bomb:[['fall'],[1,2,8]],huddle:[['stand'],[0,1,4]],crown:[['strike'],[0,1,16]],toll:[['fall'],[0,4,8]],king:[['alone'],[3,0,8]],mirror:[['near'],[0,1,1]],twin:[['fall'],[1,2,8]],echo:[['fall'],[1,2,8]],encore:[['fall'],[1,2,8],{frame:7}],ringer:[['fall'],[1,2,8]],
+ runaway:[['standcross'],[-2,4,16]],tall:[['near'],[0,1,8],{nv:32}],veteran:[['fall'],[1,2,8],{xp:2}],pennant:[['near'],[-1,2,4],{boss:2}],fuse:[['standcross'],[-2,4,16]],burner:[['fall'],[1,2,8]],gutter:[['gutter'],[-1,2,8]],target:[['fall1'],[1,2,8]],landslide:[['big'],[0,1,4]],
+ holdover:[['stand','next'],[0,1,8],{few:1}],spare:[['stand'],[-2,1,4]],wreath:[['only'],[-3,0,4]],arrow:[['stand'],[-2,1,4],{extra:[[-2,3,8]],col:1}],plate:[['stand'],[-1,2,8]],duckpin:[['fall'],[1,2,8]],turkey:[['strike'],[0,1,4]],breakaway:[['othercross'],[-1,2,8]],
+ prize:[['stand'],[-2,1,32],{cash:20,nv:32}],forfeit:[['fall'],[1,2,8]],doubles:[['both'],[1,2,8],{with:['echo',[2,1]]}],channel:[['miss'],[1,2,8],{drop:[[-3,0],[-1,0],[-2,1],[-1,2]]}],dwood:[['othercross'],[-1,2,8]],respot:[['strike'],[0,1,4]],legacy:[['fall'],[1,2,8]],
+ messenger:[['share'],[0,3,16]],foul:[['foul'],[-2,1,4]],openf:[['near'],[-2,1,4]],rake:[['fall'],[1,2,8]],rookie:[['fall'],[1,2,8],{rk:3}],edge:[['gutter'],[-1,2,8]],lantern:[['near'],[-1,2,4]],head:[['fall'],[1,2,8]],pull:[['fall'],[1,2,8]],kick:[['fall'],[1,2,8]]};
+const NEW={   // the New pins lab's page
+ ice:[['stand','stand'],[0,1,8],{few:1}],red:[['red'],[-2,1,4]],prospect:[['stand'],[0,1,8],{few:1,b:3}],lockin:[['stand','next'],[-1,1,8]],pledge:[['stand','fall'],[0,1,1],{few:1,pl:4}],regular:[['fall'],[1,2,8],{rg:9}],string:[['string'],[1,2,8],{extra:[[-3,3,32]]}],house:[['stand'],[-1,2,4],{nv:2}],
+ handicap:[['stand'],[-1,1,8],{nv:16}],action:[['stand'],[-3,1,4]],caddie:[['caddie'],[3,0,2]],push:[['push'],[1,2,8]]};
+const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
+(async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await L.browser();
+ for(const [page,T] of [['labs/first-run-guide/index.html',S],['labs/new-pins/index.html',NEW]]){const keys=Object.keys(T).filter(k=>!only.length||only.includes(k));if(!keys.length)continue;
+  const p=await L.openPage(b,page,'mute=1&fr=off&guide=off&tips=off&progress=off&new=1',{width:390,height:700,deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  await p.evaluate(()=>{document.getElementById('lenGo').click();const l=document.getElementById('labGo');if(l)l.click();});await L.steps(p,60);
+  for(const k of keys){const [seq,pos,o={}]=T[k];
+   await p.evaluate((k,pos,o,R)=>{BOSS=null;run.rs=77;run.target=1e6;run.cash=o.cash||0;run.game=o.boss?o.boss*3:0;run.conds={};run.cond=null;run.gear={};run.npSeen=[];
+    for(const f of g.frames){f.balls=[];f.marks=[];delete f.burn;delete f.burnAt;}Object.assign(g,{frame:(o.frame||4)-1,burnt:null,gutN:0,misses:0,heldM:0,respotUsed:0,rake1:null,saved:0,pops:[],fx:[],endWait:0,step:null,ready:false,sim:null,trail:[],last:null,lastLine:null,toast:null,toastT:0,head:0});run.tips=0;
+    const near=[pos].concat(o.with?[o.with[1]]:[],o.extra||[]);let P0=(o.few?o.FEW:R).filter(q=>!near.some(n=>n[0]===q[0]&&n[1]===q[1]));if(o.drop)P0=P0.filter(q=>!o.drop.some(n=>n[0]===q[0]&&n[1]===q[1]));
+    const n0=o.need;if(n0==='othercross')P0.push([-2,4,16]);if(n0==='foul')P0.push([2,4,16]);if(n0==='alone')P0=P0.filter(q=>q[0]<1);if(n0==='only')P0=P0.filter(q=>q[0]>-2);for(const e of o.extra||[])P0.push(e);
+    const mk=(c,kk,v,t)=>mkPin(c,kk,v,newItem(t||'plain')),sub=mk(...pos,k);for(const f of ['xp','rk','pl','rg'])if(o[f])sub.item[f]=o[f];if(o.b)sub.b=o.b;
+    g.pins=[sub].concat(o.with?[mk(o.with[1][0],o.with[1][1],8,o.with[0])]:[],P0.map(q=>mk(q[0],q[1],o.nv&&q[2]>=2?o.nv:q[2])));run.rack=g.pins.map(q=>q.item).slice(0,10);while(run.rack.length<10)run.rack.push(newItem('plain'));
+    window.SUB=sub.item;if(k==='red'){g.pins.forEach(q=>delete q.red);g.pins.find(q=>q.v===8).red=1;}
+    g.mode='hold';fxAdd('spot',{p:sub,t:0,dur:1.2,tint:1,col:'#fff2b0'});},k,pos,Object.assign({need:seq[0],FEW},o),R);
+   const D=(process.env.KEEP||'/tmp/pin-demos')+'/'+k;fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});let n=0,fail='';
+   const snap=async()=>{const im=await p.evaluate((X,Y,W,H)=>{const s=document.getElementById('lane'),c=window.__c||(window.__c=Object.assign(document.createElement('canvas'),{width:W,height:H}));c.getContext('2d').drawImage(s,X,Y,W,H,0,0,W,H);return c.toDataURL('image/png').slice(22);},X,Y,W,H);fs.writeFileSync(D+'/f'+String(n++).padStart(4,'0')+'.png',Buffer.from(im,'base64'));};
+   const hold=async f=>{for(let i=0;i<f;i++){await L.steps(p,2);await snap();}};
+   await hold(24);
+   for(const need of seq){
+    if(need==='next'){await p.evaluate(()=>{const up=g.pins.filter(q=>!q.down&&!q.broke);if(isT(SUB,'holdover'))SUB.hld=up.find(q=>q.item===SUB).v;else up.sort((a,b)=>b.v-a.v).slice(0,3).forEach(q=>{q.item.lk={c:q.c,k:q.k,v:Math.max(1,Math.min(16,q.v>>1))};});run.game++;run.conds={};run.gear={};startGame();run.cond=null;BOSS=null;g.toast=null;g.toastT=0;g.mode='hold';});await hold(54);continue;}
+    const hit=await p.evaluate((k,need,o)=>{const pins=g.pins,sub=pins.find(q=>q.item===SUB);if(!sub)return null;const si=pins.indexOf(sub);
+     const ok=(P,s)=>{const d=P.filter(q=>q.down),u=P.filter(q=>!q.down),S=P[si],gut=s.ball.gutter;switch(need){case'fall':return S.down&&u.length>=3&&d.length>=(o.few?1:3)&&d.length<=(o.few?4:9);case'fall1':return S.down&&S.by==='ball'&&S.ord===1&&u.length>=2&&d.length>=3;case'big':return S.down&&d.length>=7&&u.length>0;case'stand':return !S.down&&d.length>=(o.few?1:3)&&(!o.few||d.length<=2)&&u.length>=3&&(k!=='action'||d.filter(q=>q.by!=='ball').length>=2)&&(k!=='house'||d.length>=4);
+       case'near':return !S.down&&d.length>=3&&u.filter(q=>q!==S&&spotNear(S,q)).length>=1;case'both':return S.down&&P[1].down&&u.length>=2;case'share':return S.down&&d.filter(q=>q.byP===S||q.by===S||q.by===S.item).length>=2;case'strike':return !u.length;case'alone':return S.down&&d.length===1;case'standcross':return !S.down&&d.length>=3;
+       case'othercross':return !S.down&&!P.find(q=>q.k===4).down&&d.length>=3;case'gutter':return gut&&!d.length;case'miss':return !d.length&&!gut;case'only':return u.length===1&&!S.down;case'foul':return !S.down&&P.find(q=>q.k===4).down;case'shield':return !S.down&&S.saved;
+       case'red':return !S.down&&P.find(q=>q.red).down;case'string':return S.down&&S.by==='ball'&&d.length<=5&&P.some(q=>q.by==='string'&&q.v===32);case'caddie':return !S.down&&d.length>=2&&u.some(q=>q.v===16);case'push':return S.down&&u.filter(q=>spotNear(S,q)).length>=1&&d.length>=2;}};
+     const xs=[];for(let x=30;x<=330;x+=6)xs.push(x);if(need==='gutter'||need==='miss')xs.unshift(-20,0,10,20,340,350,380);
+     for(const sx of [180,120,240,80,280,60,300])for(const bend of [0,40,-40,80,-80])for(const ex of xs){const cp=pins.map(q=>Object.assign({},q)),cs=newSim(cp,makePath(sx,ex,bend),1,bend/90);let n=0;while(!cs.done&&n++<2500)tick(cs);if(ok(cp,cs)&&(!o.col||!cp.find(q=>q.c===-2&&q.k===3).down)){[g.sx,g.ex,g.bend]=[sx,ex,bend];g.bx=(sx+ex)/2+bend/2;
+       g.mode='aim';g.ready=true;g.phase=.25;const T=Math.random;Math.random=()=>.5;throwBall();Math.random=T;return[sx,ex,bend];}}
+     return null;},k,need,o);
+    if(!hit){fail=need;break;}
+    for(let i=0;i<700;i++){await L.steps(p,1);const s=await p.evaluate(()=>({m:g.mode,y:g.sim?g.sim.ball.y:0}));if(s.m==='aim'){await p.evaluate(()=>{g.mode='hold';g.last=null;g.toast=null;g.toastT=0;});break;}if(s.m==='over')break;if(i%2===0&&(s.m!=='roll'||s.y<430))await snap();}
+    await hold(need===seq[seq.length-1]?42:16);}
+   if(fail){bad.push(k+' ('+fail+')');console.log(k,'NO BALL FOUND for',fail);continue;}
+   const f=path.join(OUT,k+'.mp4');execFileSync('ffmpeg',['-y','-loglevel','error','-framerate',String(FPS),'-i',D+'/f%04d.png','-vf',`scale=${W*Z}:${H*Z}:flags=neighbor`,'-c:v','libx264','-profile:v','main','-pix_fmt','yuv420p','-crf','27','-preset','slow','-tune','animation','-movflags','+faststart',f]);
+   const nt=await p.evaluate(()=>{const f=g.frames.filter(f=>f&&f.nt&&f.balls.length).pop();return (f&&f.nt||[]).join(', ');});console.log(k.padEnd(10),(n/FPS).toFixed(1)+' s',Math.round(fs.statSync(f).size/1024)+' KB',nt);}
+  if(p.errors.length){console.log('PAGE ERRORS',[...new Set(p.errors)].slice(0,4));bad.push('errors');}await p.close();}
+ await b.close();if(bad.length)console.log('missing:',bad.join(', '));process.exit(bad.length?1:0);})();
