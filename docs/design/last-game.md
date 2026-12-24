@@ -16,6 +16,6 @@ Balance bot, 12 whole games each, median points in ten frames; game 18 asks 990 
 | A bit of everything | 2,314 | 1,655 | 2,653 | 2,011 |
 | Line crossers | 1,115 | 770 | 1,049 | 874 |
 
-The red line costs every rack points and shuts out Line crossers (0 of 12 reach 990, 8 of 12 with no boss). Three faces hardly hurts, because no rule lasts long enough to undo a plan. Tribute sits between. The bot aims better than people and doesn't plan for a boss.
+The red line and Tribute both cost every rack points: the red line 12, 28 and 31%, Tribute 18, 13 and 22%. The red line shuts out Line crossers (0 of 12 reach 990, 8 of 12 with no boss; Tribute 2 of 12). Three faces hardly hurts, because no rule lasts long enough to undo a plan. The bot aims better than people and doesn't plan for a boss.
 
 Not decided: which one, its target, its name, whether it replaces the sixth boss or follows it, its art, sound and story.
