@@ -30,7 +30,7 @@ before("  // the twelve rares (ported from the game","""  snooze:{np:1,fam:1,tie
   prospect:{np:1,fam:1,tier:'u',name:'Prospect pin',cost:6,text:(l=1)=>`If it’s left standing ${NP.prospect[l]} frames in a row in one game, it turns into a random rare pin for the rest of the run${l>2?', already at level 2':''}.`},
   lockin:{np:1,fam:1,tier:'r',name:'Lock-in pin',cost:8,text:(l=1)=>`If it’s standing when you win a game, your best three standing pins start the next game where they stood. Each keeps ${l>2?'its value':'half its value'}, up to ${NP.lockCap[l]}.`},
   pledge:{np:1,fam:1,tier:'r',name:'Pledge pin',cost:8,text:(l=1)=>`Each shop you leave without buying a pin or gear makes it grow one step faster and raises its limit by 16, for up to ${['','four','five','six'][l]} shops. Buying a pin or gear takes all of that away.`},
-  regular:{np:1,fam:1,tier:'u',name:'Regular pin',cost:6,text:(l=1)=>`Each time it falls, it scores 1 more from then on, for the rest of the run, up to ${NP.regular[l]} more. If it crosses the red line, it turns plain.`},
+  regular:{np:1,fam:1,tier:'u',name:'Snowball pin',cost:6,text:(l=1)=>`Each time it falls, it scores 1 more from then on, for the rest of the run, up to ${NP.regular[l]} more. If it crosses the red line, it turns plain.`},
   string:{np:1,fam:1,tier:'u',name:'String pin',cost:6,text:(l=1)=>l<2?'When it falls, it pulls down your most valuable standing pin, and that pin scores too.':`When it falls, it pulls down your ${l>2?'three':'two'} most valuable standing pins, and they score too.`},
   stakes:{gone:1,np:1,fam:1,tier:'u',name:'High stakes pin',cost:6,text:(l=1)=>`While you own it, every target is 20% higher and every game you win pays $${NP.stakesPay[l]} more. It can’t be paired.`},
   house:{np:1,fam:1,tier:'u',name:'House minimum pin',cost:6,text:(l=1)=>`While it stands, every pin you knock down scores at least ${NP.house[l]}.`},
@@ -73,14 +73,14 @@ r("n:Math.min(SHIELDCAP[Math.max(1,lvOf(p.item,'shield'))],p.v*TUNE.shieldX)})))
 r("function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};","function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};fell.forEach(zzz);const ROT=fell.filter(p=>!notRot(p)&&!p.gfall);if(BOSS&&BOSS.rotten){fell=fell.filter(notRot);left=left.filter(notRot);}   /* black pins count for nothing but their cost: a strike is all of yours down */\n  ")
 before("  if(strike){\n    {const b=bestOf(fell.filter(p=>isT(p.item,'crown')","""  if(fell.length){const pay=(b,nm,rk)=>{if(b&&b.n>0){pts+=b.n;notes.push(nm+' +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins||[],rk});}},real=fell.filter(p=>!p.gfall);
     pay(bestOf(left.filter(p=>isT(p.item,'red')).map(q=>{const l=lvOf(q.item,'red'),L=real.filter(p=>p.red);return{src:q,pins:L,n:Math.min(NP.redCap[l],L.reduce((a,p)=>a+p.v,0)*(NP.redX[l]-1))};})),'Red pin','red');
-    pay(bestOf(real.filter(p=>isT(p.item,'regular')).map(p=>({src:p,n:p.item.rg||0}))),'Regular','regular');
+    pay(bestOf(real.filter(p=>isT(p.item,'regular')).map(p=>({src:p,n:p.item.rg||0}))),'Snowball','regular');
     pay(bestOf(left.filter(p=>isT(p.item,'house')).map(q=>{const m=NP.house[lvOf(q.item,'house')],L=real.filter(p=>p.v<m&&!p.zz);return{src:q,pins:L,n:L.reduce((a,p)=>a+m-p.v,0)};})),'House minimum','house');
     pay(bestOf(left.filter(p=>isT(p.item,'action')).map(q=>{const L=real.filter(p=>p.by!=='ball');return{src:q,pins:L,n:Math.min(NP.actCap[lvOf(q.item,'action')],L.reduce((a,p)=>a+p.v,0))};})),'Messenger','action');}
 """)
 before("  return{pts,m:1,score:pts+flat,strike,cleared:strike,","  if(ROT.length){const n=ROT.reduce((a,p)=>a+p.v,0)*(NP.rotX||1);flat-=n;notes.push('Rotten pin −'+n);}\n")
-r("'Share':'messenger','Wreath':'wreath'};","'Share':'messenger','Wreath':'wreath','Red pin':'red','Regular':'regular','House minimum':'house','Messenger':'action'};")
-r("Late harvest|Doubles: .+?) \\+\\d+$/.test(notes[i])","Late harvest|Red pin|Regular|House minimum|Messenger|Doubles: .+?) \\+\\d+$/.test(notes[i])")
-r("const NOTEK={'Spare change':'spare',","const NOTEK={'Red pin':'red',Regular:'regular','House minimum':'house',Messenger:'action','Spare change':'spare',")
+r("'Share':'messenger','Wreath':'wreath'};","'Share':'messenger','Wreath':'wreath','Red pin':'red','Snowball':'regular','House minimum':'house','Messenger':'action'};")
+r("Late harvest|Doubles: .+?) \\+\\d+$/.test(notes[i])","Late harvest|Red pin|Snowball|House minimum|Messenger|Doubles: .+?) \\+\\d+$/.test(notes[i])")
+r("const NOTEK={'Spare change':'spare',","const NOTEK={'Red pin':'red',Snowball:'regular','House minimum':'house',Messenger:'action','Spare change':'spare',")
 # String: when the ball and the pins are still, the best pin left is pulled down (so it is never one the ball was about to hit)
 r("function tick(s){stepSim(s,1/240);","""function tick(s){stepSim(s,1/240);for(const p of s.pins)if(p.down&&!p.zz)zzz(p);
   if(s.done&&!s.strung){const S=s.pins.filter(p=>p.down&&isT(p.item,'string'));if(S.length){s.strung=1;const n=Math.max(...S.map(p=>lvOf(p.item,'string'))),U=s.pins.filter(p=>!p.down&&!p.gone&&notRot(p)).sort((a,b)=>b.v-a.v||b.k-a.k).slice(0,n);
@@ -89,9 +89,9 @@ r("function tick(s){stepSim(s,1/240);","""function tick(s){stepSim(s,1/240);for(
 # Red pin: which pin has the red head this frame
 before("function resolve(){const hold0=","""function redPick(P){for(const p of P)delete p.red;if(!P.some(p=>!p.broke&&!p.down&&isT(p.item,'red')))return;const O=P.filter(p=>!p.broke&&!p.down&&notRot(p)&&!isT(p.item,'red')&&!(p.item&&p.item.duck));if(O.length)O[Math.floor(rng()*O.length)].red=1;}
 const rekey=p=>{p.P=famP(p.item);p.kind=kindOf(p.item);};
-// after a ball's advance: Prospect turns, a Regular that crossed turns plain, a Regular that fell scores more next time
+// after a ball's advance: Prospect turns, a Snowball that crossed turns plain, a Snowball that fell scores more next time
 function npAfter(fell,st,r){for(const p of fell)if(isT(p.item,'regular')&&!p.gfall)p.item.rg=Math.min(NP.regular[lvOf(p.item,'regular')],(p.item.rg||0)+1);if(!st)return;
-  for(const p of st.broke)if(isT(p.item,'regular')){dropRule(p.item,'regular');delete p.item.rg;st.fresh.concat(st.kept).filter(q=>q.item===p.item).forEach(rekey);r.notes.push('Regular is plain now');}
+  for(const p of st.broke)if(isT(p.item,'regular')){dropRule(p.item,'regular');delete p.item.rg;st.fresh.concat(st.kept).filter(q=>q.item===p.item).forEach(rekey);r.notes.push('Snowball is plain now');}
   for(const p of st.kept)if(isT(p.item,'prospect')&&(p.b||0)>=NP.prospect[lvOf(p.item,'prospect')]){const it=p.item,l=lvOf(it,'prospect'),mate=rulesOf(it).map(o=>o.k).find(k=>k!=='prospect'),has=new Set(run.rack.flatMap(i=>rulesOf(i).map(o=>o.k))),
       all=Object.keys(PINS).filter(k=>PINS[k].tier==='r'&&pinSold(k)&&k!=='handicap'&&!(mate&&noPair(k,mate))),pool=all.filter(k=>!has.has(k)),k=(pool.length?pool:all)[Math.floor(rng()*(pool.length||all.length))];
       if(it.t==='prospect'){it.t=k;it.lv=l>2?2:1;}else{it.t2=k;it.lv2=l>2?2:1;}rekey(p);r.notes.push('Prospect is now '+PINS[k].name);fxAdd('spot',{p,t:-.3,dur:2.2,tint:1,col:'#ffd866'});}}

@@ -18,8 +18,8 @@ ok(pairVerdict('ice',I('quick')).bad&&pairVerdict('glass',I('ice')).bad&&!pairVe
 setup([null,null,null,null,I('red')]);ok(g.pins.filter(p=>p.red).length===1&&!at(4).red,'Red pin gives one other pin a red head');g.pins.forEach(p=>delete p.red);at(0,8).red=1;{const r=sc([0]);ok(r.pts===8*NP.redX[1],'a red head worth 8 scores '+8*NP.redX[1]+', got '+r.pts);}
 setup([null,null,null,null,I('red')]);g.pins.forEach(p=>delete p.red);at(0,32).red=1;ok(sc([0]).pts===32+NP.redCap[1],'its extra stops at '+NP.redCap[1]);
 setup([null,null,null,null,I('red')]);g.pins.forEach(p=>delete p.red);at(0,8).red=1;ok(sc([0,4]).pts===9,'nothing extra when the Red pin fell too');
-// Regular
-setup([I('regular',1,{rg:7})]);ok(sc([0]).pts===8,'Regular worth 1 after 7 falls scores 8');setup([I('regular',1,{rg:NP.regular[1]})]);{const st=null,r={notes:[]};npAfter([Object.assign(at(0),{down:true})],null,r);ok(run.rack[0].rg===NP.regular[1],'it stops at '+NP.regular[1]);}
+// Snowball
+setup([I('regular',1,{rg:7})]);ok(sc([0]).pts===8,'Snowball worth 1 after 7 falls scores 8');setup([I('regular',1,{rg:NP.regular[1]})]);{const st=null,r={notes:[]};npAfter([Object.assign(at(0),{down:true})],null,r);ok(run.rack[0].rg===NP.regular[1],'it stops at '+NP.regular[1]);}
 setup([I('regular',1,{rg:9})]);{const p=at(0);p.k=4;p.y=rowY(4);const st=adv([9]),r={notes:[]};npAfter([],st,r);ok(st.broke.length===1&&run.rack[0].t==='plain'&&run.rack[0].rg===undefined&&st.fresh.find(q=>q.item===run.rack[0]).kind==='p5','over the line it turns plain');}
 // House minimum, Messenger
 setup([null,null,null,null,I('house')]);at(0,4);ok(sc([0,1,2]).pts===4+3+3,'House minimum lifts 1s to 3 and leaves a 4');setup([null,null,null,null,I('house',3)]);ok(sc([0,1]).pts===12,'at level 3 to 6');

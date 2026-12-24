@@ -3,10 +3,11 @@
 #   python3 tools/new-pins/picked.py && python3 tools/new-pins/art.py && python3 tools/new-pins/build.py
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import refine as F
+import refine as F,round4 as G
 P=F.Pin;D=lambda f:(f(P(1)).im,f(P(0)).im)
 PICK={'red':(D(F.red_glass),'ff7a4a e02020 a81418 5a0c12'),'prospect':(F.T.make('prospect-b'),'ffd84c 566476 3e4a5a 27303c'),'lockin':(D(F.lock_dial),'f8cc4c 454456 2e2d3a 14131a'),
- 'string':(D(F.str_clean),'dcb0ff b05cf8 8a34dc 4e1a86'),'house':(D(F.hou_dealer),'ffffff e0202a 2e2d3a 14131a'),'push':(D(F.pus_dozer),'ffe88c ffcc3c c88400 1c1a20')}
+ 'string':(D(F.str_clean),'dcb0ff b05cf8 8a34dc 4e1a86'),'house':(D(F.hou_dealer),'ffffff e0202a 2e2d3a 14131a'),'push':(D(F.pus_dozer),'ffe88c ffcc3c c88400 1c1a20'),
+ 'regular':(D(G.snow),'ffffff d4e2f2 1f9a90 4a5c80'),'caddie':(D(G.cad_straps),'f8f4ea 3cae66 1e8a4c 0e4a2a')}
 def pack(im):
     pal=[];d=''
     for r,g,b,a in im.convert('RGBA').getdata():
