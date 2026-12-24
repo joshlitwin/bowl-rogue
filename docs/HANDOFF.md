@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 11:19: animations settled, ready for the game
+- `NPFX.shows` (2) is how many bonuses animate on one ball, a third of a second apart; the rest get an outline and a number. It replaces `calm`.
+- Going into the game: Beacon (`red`), Prospect, Lock-in, Snowball (`regular`), String, House minimum, Caddie, Bulldozer (`push`), bosses Rival ball and One way, Doubles' sliding copy, the gold outline, and the fix that puts Doubles' number at Doubles. Not going in yet: Sleeper (`snooze`), Messenger (`action`), Pledge, Handicap, Rotten pins, Head to head. Ice and High stakes are out.
+- Then: refilm Doubles' clip (it still shows dice), fix Bulldozer's 7px on the rack at 360x600 (`tools/pin-demos/test.js`), and check Prospect can only turn into pins that are in the game.
+
 ## 24 December, 11:15: the league past 5 in the morning
 - `owed`, `postLate`, `mark` in the league script; `node tools/league/overnight-test.js [page]` plays both cases against the real `Code.gs`, on any build.
 
