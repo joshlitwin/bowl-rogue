@@ -1,10 +1,11 @@
 # Board
-Updated 23 December 2026, evening. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, morning. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Play Sleeper, and Head to head with both scores** (24 Dec), in [the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). In or out for each, and is "Head to head" the name? Until he answers, both stay in the lab.
 - **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins. Same lab. Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
-- **Try Unpair** (24 Dec), in [the game](https://joshlitwin.github.io/bowl-rogue/labs/first-run-guide/). Is $4 right, and is the station where he pictured it? Friends v18 doesn't have it.
+- **Try Unpair in one tap** (24 Dec), in [the game](https://joshlitwin.github.io/bowl-rogue/labs/first-run-guide/). Is $4 right? Until he answers, it stays at $4.
+- **Send friends an update?** (24 Dec) Friends v18 has the old-pins flash and the oversized text on iPhones too, and no Unpair. Suggested: yes, once he has seen both fixed on his phone.
 
 ## In progress
 
