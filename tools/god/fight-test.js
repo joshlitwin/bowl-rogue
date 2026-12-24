@@ -1,0 +1,28 @@
+// The god's game: its rules against the page's own scoring, end of ball and save (jsdom). usage: node tools/god/fight-test.js
+const {JSDOM,VirtualConsole}=require('jsdom'),fs=require('fs'),path=require('path');let bad=0;const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>{const t=String(e.stack||e);if(!/not implemented/i.test(t))errs.push(t.slice(0,500));});vc.on('error',(...a)=>errs.push(a.map(String).join(' ').slice(0,500)));
+const dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../../labs/god-fight/index.html'),'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/god-fight/?mute=1'});
+setTimeout(()=>{const ev=s=>dom.window.eval(s);ev(`
+var R=[],ok=(c,t)=>R.push([!!c,t]);const toast=()=>$('toast').textContent,black=()=>g.pins.filter(p=>p.item&&p.item.rot),mine=()=>g.pins.filter(p=>p.item&&!p.item.rot);
+function fight(o){o=o||{};LABPICK={rack:o.rack||'growers'};newRun(6);$('intro').hidden=true;if(o.plain){run.rack=run.rack.map(()=>newItem('plain'));run.gear={};}if(o.lost)run.lost=o.lost;GFNOCUT=true;gfOpen();GFNOCUT=false;}
+function settle(){let n=0;while(g.mode==='step'&&n++<400)stepAnim(.05);n=0;while(g.mode==='gather'&&n++<400)gfGatherTick(.05);}
+function ball(downs,gut){g.pins.forEach(p=>{p.down=false;});downs.forEach(p=>{p.down=true;p.by='ball';});g.sim={ball:{gutter:!!gut,out:true,x:180,y:0},pins:g.pins};g.mode='settle';resolve();settle();}
+function eye(part,downs){(downs||[]).forEach(p=>{p.down=true;p.by='ball';});g.sim={ball:{x:180,y:0,out:true},pins:g.pins};g.part=part;g.mode='settle';resolve();}
+const low=()=>mine().sort((a,b)=>a.v-b.v)[0];
+fight({plain:1,lost:[{t:'tall',lv:2},{t:'glass',lv:1},{t:'quick',lv:3}]});ok(BOSS.god==='fight'&&run.target===GF.HP&&kindName(17)==='The last game','it opens on its own game, health '+run.target);
+ok(black().length===3&&black().map(p=>p.item.was.t).sort().join()==='glass,quick,tall','three pins you lost stand there black: '+black().map(p=>p.item.was.t));ok(black().every(p=>/^blk:/.test(p.kind)),'  in their own shapes');ok(LK()===4&&mine().length===10,'  beside your ten');
+{const b=black()[0],r=scoreAdv([Object.assign(b,{down:true,by:'ball'})],g.pins.filter(p=>p!==b),{},{ball:1,max:10});ok(r.score===-b.v,'knocking one down costs its value');b.down=false;}
+ball([low()]);ok(LK()===4,'frame 2, the line is where it was');ball([low()]);ok(LK()===3&&/climbed/.test(toast()),'after frame 2 it climbs, and the card says so');ok(g.pins.every(p=>p.k<=3),'  nothing stands past it');
+ok(run.gs[4]!==undefined&&gfStrip(2).after===4,'the first strip is marked by frame 3, column '+run.gs[4]);ball([low()]);ok(/bowls back/.test(toast()),'the card says it bowls back');
+for(const f of [4,5,6]){const c=run.gs[f],hit=mine().filter(p=>Math.abs(p.x-colX(c))<=RIVALR),it=hit.map(p=>p.item),hv=hit.map(p=>p.v),l=mine().filter(p=>!hit.includes(p)).sort((a,b)=>a.v-b.v)[0];const n=g.pins.length,s0=total();preview();ball([l].filter(Boolean));const back=it.map(i=>g.pins.find(p=>p.item===i)).filter(Boolean);ok(back.length===it.length&&back.every((p,i)=>p.v===Math.max(1,hv[i]>>1)||p.v<=2),'frame '+f+': its ball took '+it.length+' back to the start with half their worth');ok(g.pins.length===n,'  no pin went missing');}
+ok(new Set([run.gs[4],run.gs[5]]).size===2&&run.gs[5]!==run.gs[6],'it never bowls the same strip twice running');
+const keep=mine().filter(p=>p!==low());ball([low()]);ok(g.mode==='aim'&&g.pw>0&&!mine().length&&black().length===GF.guards,'after frame 7 your pins are in the ball ('+g.pw+'), '+black().length+' black pins stand');
+{const pw=g.pw;saveRun('aim');loadRun();ok(g.pw===pw&&black().length===GF.guards&&BOSS.god==='fight'&&run.target===GF.HP&&LK()===3,'a reload keeps the power, the pins and the line');}
+{const pw=g.pw,t=total(),b=black()[0],v=b.v;eye(.5,[b]);ok(total()===t+Math.round(pw/2),'a hit on the iris does half');ok(g.pw===pw+GF.x*v&&/came back/.test(toast()),'a black pin knocked loose adds its worth');ok(g.frame===8&&black().length===GF.guards,'  and others take its place');}
+{const t=total(),f=g.frame;g.sim={ball:{gutter:true},pins:g.pins};eye(0);ok(total()===t&&g.frame===f+1,'a miss costs one frame and nothing else');}
+run.target=total()+Math.round(g.pw/4);{const n=run.end;eye(.25);ok(g.mode==='over'&&run.end&&run.end.won,'the last hit wins, even on the white');}
+fight({plain:1});for(let i=0;i<7;i++)ball([low()]);g.frames[0].balls.push(99999);eye(0);ok(g.mode==='aim','more than enough score still needs a hit on the eye');eye(0);eye(0);ok(g.mode==='over'&&run.end&&!run.end.won,'  and without one it is lost');
+fight();ball([],true);ball([],true);ok(g.frame===4&&LK()===3,'gutter balls still cost two frames before the eye');ball([],true);ball([low()].filter(Boolean));ok(g.pw>0&&g.mode==='aim','  and cannot skip the gathering, frame '+(g.frame+1));
+let lost=0,n=0;for(let t=0;t<30;t++){fight({rack:['growers','mixed','crossers'][t%3]});while(!g.pw){const c=g.pins.length,P=g.pins.filter(()=>rng()<.3),outk=P.some(p=>OUTK.some(k=>isT(p.item,k)))||g.pins.some(p=>p.item&&p.item.duck);ball(P);n++;if(!g.pw&&!outk&&g.pins.length<c)lost++;}}ok(!lost,'30 fights, '+n+' balls, no pin goes missing ('+lost+')');
+LABPICK={rack:'growers'};newRun(6);$('intro').hidden=true;const L0=run.lost.length;{const p=g.pins[0];p.k=4;p.y=rowY(4);BOSS&&delete BOSS.lastk;ball([g.pins[9]]);}ok(run.lost.length>L0,'a pin that crosses in an ordinary game is kept for later');
+`);for(const [c,t] of JSON.parse(ev('JSON.stringify(R)'))){if(!c)bad++;console.log((c?'PASS ':'FAIL ')+t);}
+if(errs.length){bad++;console.log('page error',errs[0]);}console.log(bad?bad+' failed':'fight passed');process.exit(bad?1:0);},900);
