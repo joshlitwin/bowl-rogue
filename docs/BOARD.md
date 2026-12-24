@@ -14,6 +14,7 @@ Updated 23 December 2026, evening. Only what is true now. Finished lines are del
 - **Then put them into the game** with the bosses Rival ball and One way, from the RULES half of `tools/new-pins/build.py`. New clips for all eight, since the pins will look different.
 
 ## For later
+- **Sleeper pin** (his idea, 23 Dec, 23:27). "grows maybe like normal and maybe even in a more enhanced way … But on every other turn it falls asleep, and if you hit it when it's asleep, then it scores no points. So it can actually scale up its points quickly, but you can only cash it in every other turn".
 - **New tagline for the hub.** His example, 22 Dec: "A bowling game that goes way past 300." Open to other ideas.
 - **An ancient god as the final boss** who messes with the board in different ways (21 Dec).
 - **A Playtest notes button in the labs** (20 Dec).
