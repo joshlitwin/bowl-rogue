@@ -8,5 +8,7 @@ P=F.Pin;I=F.I;W='../../assets/pin-demos/';C='clips/'
 u=lambda k:I.url(K.PICK[k][0][1])
 one=lambda k,n,r,**o:dict(k=k,n=n,r=r,s=u(k),v=[[W+k+'.mp4','']],**o)
 # Rounds 1 and 2 settled the rest (docs/decisions/look-and-art.md, 24 December); this is what he asked to change
-D=[dict(k='many',n='Many at once',r='Settled: ten pins, seven of them new. The two biggest bonuses animate.',v=[[C+'many.mp4','']])]
-open(F.T.RT+'/labs/new-pin-animations/index.html','w').write(open(F.T.H+'/animations.html').read().replace('tl-new-pin-animations-1','tl-new-pin-animations-4').replace("['New pin animations']","['New pin animations, round 4']").replace('__DATA__',json.dumps(D,ensure_ascii=False)))
+D=[dict(k='many-order',n='All, in order',r='Every bonus plays, one after another. About 2.7 seconds.',v=[[C+'many-order.mp4','']]),
+ dict(k='many-once',n='All at once',r='The same ball with every bonus firing together.',v=[[C+'many-once.mp4','']]),
+ dict(k='many-two',n='Two biggest',r='As it is now: the rest get an outline and a number. About 2 seconds.',v=[[C+'many-two.mp4','']])]
+open(F.T.RT+'/labs/new-pin-animations/index.html','w').write(open(F.T.H+'/animations.html').read().replace('tl-new-pin-animations-1','tl-new-pin-animations-5').replace("['New pin animations']","['New pin animations, round 5']").replace('__DATA__',json.dumps(D,ensure_ascii=False)))
