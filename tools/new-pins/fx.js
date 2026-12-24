@@ -1,6 +1,6 @@
 // ---------- the new pins' own moments (24 December, for Josh's animation round): one effect each, made from what the pin is. Drawing only ----------
 // NPFX.earn: a gold outline on every pin that earned a bonus. NPFX.copy: Doubles' sliding copy in place of the dice. Both picked on 24 December
-var NPFX={earn:true,copy:true,shows:+(/[?&]shows=(\d+)/.exec(location.search)||[0,2])[1],gap:+(/[?&]gap=([\d.]+)/.exec(location.search)||[0,.36])[1]};   // gap: seconds between one bonus and the next, its number with it
+var NPFX={earn:true,copy:true,shows:+(/[?&]shows=(\d+)/.exec(location.search)||[0,9])[1],gap:+(/[?&]gap=([\d.]+)/.exec(location.search)||[0,.6])[1]};   // gap: seconds between one bonus and the next, its number with it
 //   // shows: how many bonuses animate on one ball, the biggest first; the rest get their outline and number (Josh, 24 December: "I'd rather a bit on the crazy / busy side than a bit on the boring / timing side")
 Object.assign(FXART,{
   pickaxe:[['...sssssss...','.sSSSSSSSSSs.','sSSs.bbb.sSSs','Ss...bBb...sS','.....bBb.....','.....bBb.....','.....bBb.....','.....bBb.....','.....bBb.....','.....bBb.....','.....bbb.....'],{s:'#aab6c2',S:'#eef4fa',b:'#7a4322',B:'#c98a4e'}],
@@ -20,7 +20,7 @@ function npMoments(fell,left,st,r,now){g.fx=g.fx||[];const home=q=>({...fxHome(q
     else if(k==='house')q.pins.slice(0,6).forEach((p,i)=>fxAdd('deal',{...fxHome(p),from:fxHome(q.p),n:NP.house[lvOf(q.p.item,'house')],t:-i*.09,dur:1.15}));   // House minimum: it deals a card to each pin it raises, and the card turns over on the new score
     else if(k==='doubles'&&NPFX.copy){const S=fell.concat(left).find(p=>p!==q.p&&isT(p.item,q.of));if(S){const up=left.includes(S);fxAdd('copy',{...fxHome(q.p),from:up?now(S):fxHome(S),up,own:fxLook(q.p),pin:fxLook(S),dur:1.05});}}   // Doubles: it stands there faintly, and a see-through copy of the pin it doubles slides over and goes into it. The copy never stands on the lane like a pin of its own (Josh, 24 December: "the red pin or beacon pin seems to double and I don't understand why")
     if(NPFX.earn&&q.p&&(q.k==='crowd'||q.k==='crown'||q.k==='rent')){const down=fell.includes(q.p),e={pin:fxLook(q.p),down,rk:k,dur:1.1};if(down)Object.assign(e,fxHome(q.p));else e.p=now(q.p);if(!g.fx.some(f=>f.k==='earn'&&f.src===q.p))fxAdd('earn',Object.assign(e,{src:q.p,n:q.n,back:down&&st?st.fresh.find(p=>p.item===q.p.item):null}));}}
-  // two or more bonuses on a ball: the biggest two animate, a third of a second apart, and each outline comes up with its number, one after another, and no second small number
+  // two or more bonuses on a ball: every bonus animates, .6 seconds apart, and each outline comes up with its number, one after another, and no second small number
   {const RK={red:'signal',regular:'snowroll',house:'deal',doubles:'copy'},Q=(r.paid||[]).filter(q=>RK[q.rk]).sort((a,b)=>(b.n||0)-(a.n||0)),paid=g.fx.filter(f=>f.k==='earn'&&f.t<=0);if(Q.length&&paid.length>1){const show=Q.slice(0,NPFX.shows).map(q=>RK[q.rk]),gap=NPFX.gap,at=k=>-gap*paid.findIndex(e=>RK[e.rk]===k);
       g.fx=g.fx.filter(f=>f.t>0||!Object.values(RK).includes(f.k)||show.includes(f.k));g.fx=g.fx.filter(f=>!((f.k==='crowd'||f.k==='tick')&&f.t<=0));
       for(const f of g.fx)if(f.t<=0&&show.includes(f.k))f.t+=at(f.k);

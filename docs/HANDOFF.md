@@ -5,7 +5,7 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
 ## 24 December, 11:26: bonuses in order
-- `NPFX.shows` is how many bonuses animate on a ball and `NPFX.gap` the seconds between them. A gap over .36 also spaces out their numbers in the tally. All in order is `shows:9,gap:.6`; now it is 2 and .36. Try them with `?shows=9&gap=.6`.
+- `NPFX.shows` is how many bonuses animate on a ball and `NPFX.gap` the seconds between them. A gap over .36 also spaces out their numbers in the tally. Settled: all in order, `shows:9,gap:.6`. This replaces the two biggest in the note below. `?shows=2&gap=.36` plays the old way.
 - The score card lists every bonus whatever animates. It comes up once the count lands and stays until the next touch.
 
 ## 24 December, 11:19: animations settled, ready for the game

@@ -1,8 +1,7 @@
 # Board
-Updated 24 December 2026, 11:26. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, 11:30. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Several bonuses on one ball** (24 Dec), on [the picks page](https://joshlitwin.github.io/bowl-rogue/labs/new-pin-animations/): all in order, all at once, or the two biggest as now. Suggested: all in order. It is two numbers in `NPFX`, so the pins can go into the game before he picks.
 - **Friends v21** (24 Dec): the league fix for a page left open overnight (what most likely cost Cheryl her run), Skip on the prize machine, the league's past nights with See scores, and Open frame's clearer card. Until he says, friends stay on v20.
 - **Sleeper's look** (24 Dec), five PixelLab pairs on [the Sleeper designs page](https://joshlitwin.github.io/bowl-rogue/labs/sleeper-designs/). Suggested: the blue nightcap, which is in the pins lab until he picks. Also still open: is it worth its $6?
 - **Head to head, second round** (24 Dec), in [the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). In or out, and is "Head to head" the name? Until he answers, it stays in the lab.
