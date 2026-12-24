@@ -87,7 +87,12 @@ def m_push(u,v,x,y,w,h,b,s):
     if v>.36 and q<(2 if b else 1):return W
 def m_rot(u,v,x,y,w,h,b,s):
     if abs(u-.5)<(.1 if b else .13) and v>.06:return ['e8e8dc','a8a89c']
-P=dict(ice=(['e8fbff','b0e6fa','78c4ea','3f8fc4'],m_ice),red=(['ff8a78','ee3a2c','c41e1a','8a1012'],m_red),prospect=(['c89a6a','9a6a40','744a28','4e2e16'],m_prospect),
+def m_snooze(u,v,x,y,w,h,b,s):   # a nightcap to the neck, two shut eyes on the belly
+    if v<.3:return ['5a78d8','34489a'] if v<.24 else W
+    if b:
+        if y in (int(h*.6),int(h*.6)+1) and .16<abs(s)<.62 and not (y==int(h*.6) and .24<abs(s)<.54):return K
+    elif y==int(h*.62) and .2<abs(s)<.7:return K
+P=dict(snooze=(['f0ecff','c8c0ee','9a90cc','5a5290'],m_snooze),ice=(['e8fbff','b0e6fa','78c4ea','3f8fc4'],m_ice),red=(['ff8a78','ee3a2c','c41e1a','8a1012'],m_red),prospect=(['c89a6a','9a6a40','744a28','4e2e16'],m_prospect),
  lockin=(['a8b4c4','6e7c90','4c586a','2e3846'],m_lock),pledge=(['fff8e4','f0e0bc','d8c090','a88a58'],m_pledge),regular=(['7ae0d4','2eb0a4','1c8078','0f5450'],m_regular),
  string=(['ffffff','dfe6f4','a8b6d6','6a7aa4'],m_string),stakes=(['5ad07a','28944a','186a34','0c4420'],m_stakes),house=(['ffb880','e8824a','c05a2c','8a3a18'],m_house),
  handicap=(['a8d4ff','4a94e8','2c68b8','183e78'],m_handi),action=(['ffc070','f58a20','c86010','8a3c08'],m_action),caddie=(['8ad08a','3a9450','236a38','124424'],m_caddie),
@@ -128,7 +133,7 @@ for k,im in C.items():
         s.append(p.index(h))
     crests[k]=dict(w=32,h=32,p=p,s=s);b=io.BytesIO();im.resize((64,64),0).save(b,'PNG');bossart[k]='data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
 json.dump(dict(pins=pins,pal=pal,crests=crests,bossart=bossart),open(R+'/tools/new-pins/art.json','w'),separators=(',',':'))
-sh=Image.new('RGB',(14*62+20,330),'#c88a48')
+sh=Image.new('RGB',(15*62+20,330),'#c88a48')
 def put(k,z,x,y,f):
     s=pins[k][z];im=Image.new('RGBA',(s['w'],s['h']))
     im.putdata([(0,0,0,0) if c=='0' else rgb(s['p'][CH.index(c)-1])+(255,) for c in s['d']]);im=im.resize((s['w']*f,s['h']*f),0);sh.paste(im,(x,y),im)

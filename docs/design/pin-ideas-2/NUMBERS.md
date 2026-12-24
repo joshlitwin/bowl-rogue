@@ -26,3 +26,11 @@ Points a game against each, on racks for game 12 (276 with no boss) and game 15 
 - **Rotten pins**: 274 and 361. Barely touches the bot, which aims well. Five black pins came to 204 and 360; double cost made no difference.
 - **Rival ball**: 263 and 387. Barely touches the bot, which sees the strip and clears it first. Its best ball drops (162 to 116). Every second frame made no difference.
 - **Head to head** ("Their score climbs"): the other team finishes on 1.25 times the usual target, because a boss like Steep toll takes about a fifth of a game's points and this one takes none. They have one bad frame a game. This number is worked out, not measured.
+
+## Sleeper (24 December)
+
+`node tools/new-pins/bot.js 0 1 16 snooze`, 16 seeds. Points a game added at levels 1, 2 and 3: Sleeper -11, +51, +85. Beside it: Fading +18, +61, +39; Glass +20, +74, +7; Runner +66, +56, +15; Arrow +108, +115, +167. Anything under about 40 is noise.
+
+- Level 3 builds on the late rack (359 alone): with Slow +39, with Anchor +39, with Tall +107, with Runaway +109 (Fading with Runaway +74), beside Charity +131, three Sleepers +262 (620 a game). None is out of line with the strongest builds already in the game.
+- With Anchor it stops at 32, like everything Anchor holds, so it can't sit at 64 waiting to wake.
+- The bot plans only a few balls ahead, so it may undersell a pin about timing.
