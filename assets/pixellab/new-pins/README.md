@@ -8,7 +8,7 @@ Drawn from [`PROMPT.md`](PROMPT.md). One sheet, every frame kept: `raw/` as down
 
 The sheet is still in review on PixelLab: no frame was promoted or dismissed.
 
-`python3 tools/new-pins/takes.py [SHEET.png]` makes the sprites and builds `labs/new-pin-designs/`. By hand, all in that file:
+`python3 tools/new-pins/takes.py [SHEET.png]` makes the sprites. Josh's picks (24 December) are in `docs/decisions/look-and-art.md`: Prospect ships as `prospect-b`; `tools/new-pins/refine.py` drew the next round in code. By hand, all in that file:
 - **Lane sprites**: every one touched up (`LANE`), because the reduction alone turned the safes, slate, jukebox and compass to mud.
 - **Safe, big dial** (`lockin-b`): both safes came back with a small knob off to one side, so this one's dial is drawn in code. `lockin-a` is as PixelLab drew it.
 - **Ground shadows** taken off `prospect-a`, `string-a` and `regular-stein`.

@@ -88,4 +88,4 @@ if __name__=='__main__':
             for q,c in enumerate(('#6b4a5e','#3f3868')):d.rectangle((x+q*55,415,x+q*55+55,470),fill=c);W.paste(z,(x+q*55+18,425),z)
             d.text((x+4,4),nm,fill='#000')
         W.save(sys.argv[1])
-    open(RT+'/labs/new-pin-designs/index.html','w').write(open(H+'/ideas.html').read().replace('__DATA__',json.dumps(D)))
+    # labs/new-pin-designs/ now shows round 3 (refine.py), so nothing is written here

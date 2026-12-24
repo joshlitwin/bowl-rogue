@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 09:03: new pins, round 3
+- `tools/new-pins/refine.py` draws it in code, no generations; `refine.html` is the page, with a notes box saved beside the picks. `takes.py` no longer writes the page.
+- A resize doesn't redraw while a note is being typed: a phone's keyboard resizes the page and would close the box.
+
 ## 24 December, 08:55: PixelLab takes for the eight new pins
 - One sheet, 10 generations (350 left). Log and what was touched by hand: `assets/pixellab/new-pins/README.md`. `tools/new-pins/takes.py` makes the sprites and the picks page; `ideas.py` no longer writes that page.
 - The game file, `play/` and the rules in `tools/new-pins/build.py` weren't touched.
