@@ -14,15 +14,15 @@ const S={
  runaway:[['standcross'],[-2,4,16]],tall:[['near'],[0,1,8],{nv:32}],veteran:[['fall'],[0,1,1],{few:1}],pennant:[['near'],[-1,2,4],{boss:2}],fuse:[['standcross'],[-2,4,16]],burner:[['fall'],[1,2,8]],gutter:[['gutter'],[-1,2,8]],target:[['fall1'],[1,2,8]],landslide:[['big'],[0,1,4]],
  holdover:[['stand','next'],[0,1,8],{few:1}],spare:[['twos'],[-2,1,8]],wreath:[['only'],[-3,0,4]],arrow:[['stand'],[-2,1,4],{extra:[[-2,3,8]],col:1}],plate:[['stand'],[-1,2,8]],duckpin:[['fall'],[1,2,8]],turkey:[['strike','strike'],[0,1,4]],breakaway:[['othercross'],[-1,2,8]],
  prize:[['stand'],[-2,1,32],{cash:20,nv:32}],forfeit:[['fall'],[1,2,8]],doubles:[['twosD'],[1,2,8],{with:['spare',[-2,1]]}],channel:[['miss'],[1,2,8],{drop:[[-3,0],[-1,0],[-2,1],[-1,2]]}],dwood:[['othercross'],[-1,2,8]],respot:[['strike'],[0,1,4]],legacy:[['fall'],[1,2,8]],
- messenger:[['share2'],[0,3,16],{nv:2}],foul:[['foul'],[-2,1,4]],openf:[['near'],[-2,1,4]],rake:[['fall'],[1,2,8]],rookie:[['fall'],[0,1,1],{few:1}],edge:[['gutter'],[-1,2,8]],lantern:[['near'],[-1,2,4]],head:[['fall'],[0,1,4],{few:1}],pull:[['fall'],[1,2,8]],kick:[['kick'],[1,2,8]]};
-const NEW={   // the New pins lab's page
- snooze:[['fall','stand','stand','fall'],[0,1,4],{few:1,b:1}],
- ice:[['stand','stand'],[0,1,8],{few:1}],red:[['red'],[-2,1,4],{far:1}],prospect:[['stand','stand'],[0,2,4],{few:1,b:2,rs:81,hold:60}],lockin:[['stand','next'],[-1,1,8],{drop:[[-2,1]],hold:66}],regular:[['fall','fall'],[0,1,1],{few:1,rg:6}],string:[['string'],[1,2,8],{extra:[[-3,3,32]]}],house:[['stand'],[-1,2,4],{nv:1}],
- action:[['chain'],[-3,1,1]],caddie:[['caddie'],[-3,1,2],{few:1,extra:[[2,1,32]],drop:[[2,1]]}],push:[['push'],[1,2,8]],
- // named only (key@name): Doubles' new effect, and two bonuses on one ball for the gold outline (Q=earn=on)
- 'doubles@copy':[['twosD'],[1,2,8],{with:['spare',[-2,1]]}],'house@bonus':[['bonus'],[-1,2,4],{nv:1,with:['regular',[1,2]],wrg:9}],
- // many at once, to look for clutter
+ messenger:[['share2'],[0,3,16],{nv:2}],foul:[['foul'],[-2,1,4]],openf:[['near'],[-2,1,4]],rake:[['fall'],[1,2,8]],rookie:[['fall'],[0,1,1],{few:1}],edge:[['gutter'],[-1,2,8]],lantern:[['near'],[-1,2,4]],head:[['fall'],[0,1,4],{few:1}],pull:[['fall'],[1,2,8]],kick:[['kick'],[1,2,8]],
+ // the eight of 24 December
+ red:[['red'],[-2,1,4],{far:1}],prospect:[['stand','stand'],[0,2,4],{few:1,b:2,rs:81,hold:60}],lockin:[['stand','next'],[-1,1,8],{drop:[[-2,1]],hold:66}],regular:[['fall','fall'],[0,1,1],{few:1,rg:6}],string:[['string'],[1,2,8],{extra:[[-3,3,32]]}],house:[['stand'],[-1,2,4],{nv:1}],
+ caddie:[['caddie'],[-3,1,2],{few:1,extra:[[2,1,32]],drop:[[2,1]]}],push:[['push'],[1,2,8]],
+ // named only (key@name): two bonuses on one ball for the gold outline, and many at once, to look for clutter
+ 'house@bonus':[['bonus'],[-1,2,4],{nv:1,with:['regular',[1,2]],wrg:9}],
  'house@pile':[['pile'],[-3,2,8],{more:[['regular',[0,2],4],['push',[1,1],4],['string',[2,2],2],['red',[-3,0],2],['caddie',[3,0],2],['doubles',[-1,1],2]],hold:66,keep:1,ten:1}]};
+const NEW={   // still in the pins lab
+ snooze:[['fall','stand','stand','fall'],[0,1,4],{few:1,b:1}],action:[['chain'],[-3,1,1]]};
 const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
 (async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await L.browser();
  for(const [page,T] of [['labs/first-run-guide/index.html',S],['labs/new-pins/index.html',NEW]]){const keys=Object.keys(T).filter(k=>only.length?only.includes(k):!k.includes('@'));if(!keys.length)continue;

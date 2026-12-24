@@ -3,7 +3,7 @@
 const [part,of,N,set]=[+process.argv[2],+process.argv[3],+(process.argv[4]||16),process.argv[5]||'audit'];
 const mixed=[[4,'quick',2],[7,'lantern',1],[0,'target',1],[3,'sleeper',1]],late=[[4,'quick',3],[7,'lantern',2],[0,'target',2],[3,'sleeper',2],[8,'anchor',2]];
 const BASE={L1:{gi:6,pins:[[4,'quick',1],[7,'lantern',1]],lv:1},L2:{gi:12,pins:mixed,lv:2},L3:{gi:15,pins:late,lv:3}},SPOT=[5,6,9,1];
-const NEW=['ice','red','prospect','lockin','pledge','regular','string','stakes','house','handicap','action','caddie','push'],OLD=['twin','duckpin','head','arrow','tall','echo','foul','spare','encore','doubles'];
+const NEW=['red','prospect','lockin','regular','string','house','caddie','push'].concat(/new-pins/.test(process.env.PAGE||'')?['pledge','handicap','action','snooze']:[]),OLD=['twin','duckpin','head','arrow','tall','echo','foul','spare','encore','doubles'];
 const more={pledge:{pl:3},regular:{rg:12}},J=[];
 if(set==='audit'){for(const b in BASE){J.push([b,'(none)',BASE[b].pins,BASE[b].gi]);for(const k of NEW.concat(OLD))J.push([b,k,k,BASE[b].gi]);}}
 else{const B=(n,gi,pins,gear)=>J.push(['build',n,pins,gi,gear]);
@@ -24,6 +24,6 @@ if(set==='boss2'){J.length=0;const K={level4:[11,mixed],level5:[14,late]};for(co
 if(set==='snooze'){J.length=0;for(const b in BASE){J.push([b,'(none)',BASE[b].pins,BASE[b].gi]);for(const k of ['snooze','fading','glass','runner','arrow','tall'])J.push([b,k,k,BASE[b].gi]);}
   const B=(n,pins)=>J.push(['build',n,pins,15]),x=(...p)=>late.concat([[5,...p]]);B('late rack',late);B('  Sleeper 3',x('snooze',3));B('  Sleeper 3 + Slow 3',x('snooze',3,'slow',3));B('  Fading 3 + Slow 3',x('fading',3,'slow',3));B('  Sleeper 3 + Anchor 3',x('snooze',3,'anchor',3));B('  Sleeper 3 + Tall 3',x('snooze',3,'tall',3));B('  Sleeper 3 + Shield 3',x('snooze',3,'shield',3));B('  Glass 3 + Shield 3',x('glass',3,'shield',3));B('  Sleeper 3 beside Charity 3',x('snooze',3).concat([[6,'ringer',3]]));B('  three Sleeper 3',x('snooze',3).concat([[6,'snooze',3],[1,'snooze',3]]));B('  Sleeper 3 + Runaway 3',x('snooze',3,'runaway',3));B('  Fading 3 + Runaway 3',x('fading',3,'runaway',3));}
 require('../tournament/engine')({fast:true,nl:8}).then(({play,errs,ev})=>{ev('var NP0=JSON.stringify(NP)');
-  J.forEach(([b,n,pins,gi,gear,js,boss],i)=>{if(i%of!==part)return;ev('NP=JSON.parse(NP0);BOSSES.rotten.rotten=3;BOSSES.rival.rival=[3,6,9];RIVALR=46;'+(js||''));const pts=[],best=[];let x=0,tgt=0;for(let s=0;s<N;s++){const P=typeof pins==='string'?BASE[b].pins.concat([[SPOT[s%4],pins,BASE[b].lv,null,null,more[pins]]]):pins,r=play({pins:P,gear:gear||[]},1000+s*7919,gi,boss?{boss}:{});pts.push(r.t);best.push(r.best);x+=r.x;}
+  J.forEach(([b,n,pins,gi,gear,js,boss],i)=>{if(i%of!==part)return;ev('NP=JSON.parse(NP0);if(BOSSES.rotten)BOSSES.rotten.rotten=3;BOSSES.rival.rival=[3,6,9];RIVALR=46;'+(js||''));const pts=[],best=[];let x=0,tgt=0;for(let s=0;s<N;s++){const P=typeof pins==='string'?BASE[b].pins.concat([[SPOT[s%4],pins,BASE[b].lv,null,null,more[pins]]]):pins,r=play({pins:P,gear:gear||[]},1000+s*7919,gi,boss?{boss}:{});pts.push(r.t);best.push(r.best);x+=r.x;}
     console.log(JSON.stringify({i,b,n,gi:gi+1,pts,best:Math.max(...best),x,target:JSON.parse(ev('JSON.stringify(tgtOf('+gi+'))'))}));});
   if(errs.length)console.error(errs[0]);process.exit(0);});

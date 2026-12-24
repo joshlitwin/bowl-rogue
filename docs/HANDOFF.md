@@ -4,6 +4,13 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 13:00: eight pins and three bosses go into the game
+- `tools/new-pins/build.py` now holds only what is still in the lab (Sleeper, Messenger, Pledge, Handicap, Rotten pins) as edits on top of the game. `fx.js` is gone: it is in the game, above `toastEl`. The drawn pins and the three mascots were copied in from `art.json`; when he picks other boss designs, the `BOSSART` and `PLB` entries for `rival`, `oneway` and `climb` in the game need changing as well as `NOW` in `bosses.py`.
+- `heldBack(k)`: the new pins and bosses stay out of the league until `TN_NEWFROM` (a night, '' is never) and out of a new player's first run. Checked: the league dealt the same as friends v20 on six nights, and first runs drew the same bosses and shops as before.
+- `open:n` on a pin puts it in that boss's batch and leaves the other pins' batches alone. Bulldozer and Snowball open with the second boss, String and House minimum the third, Caddie and Beacon the fourth, Lock-in the fifth, Prospect the sixth. Whoever has beaten six has them all.
+- Checks: `node tools/new-in-game-look.js` (cards, boss lanes, every bonus named on the score card), `node tools/new-pins/rules-test.js` (the game, then the lab), `h2h-look.js` (now on the game), `node tools/pin-demos/test.js`.
+- Balance bot, 25 whole runs each: average game reached 8.1 with the new pins, 7.6 without (±.5); points a ball 29.7 and 26.9 in games 7 to 9. One pin at a time (`tools/new-pins/bot.js`, 6 games each): House minimum +100 to +155 and Beacon +100 to +219 a game sit with Spare change and Arrow; Caddie and Prospect add little to a bot that does not plan for them. `tools/grown-bot.js` stops on its kingbank plan with a pin the game no longer has; it did before this change too.
+
 ## 24 December, 11:50: saves that failed without a word
 - Every ball ever bowled was kept in `advten-log`, 740 characters and up each, so about 3,500 balls filled Safari's 5 MB. After that every `setItem` threw and was swallowed: Continue opened the last save that had fitted, and `tnLeave` couldn't file a finished league. The overnight fix of 11:04 was a real fault but not hers.
 - `LSX` in the game now drops the logs and retries, then keeps the value in memory. `LOGMOST` 400. `node tools/storage-full-test.js [page]`, which also shows the fault on friends v20 (`play/game/index.html`).
