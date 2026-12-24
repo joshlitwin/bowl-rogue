@@ -76,3 +76,4 @@
 - **Friends v16 is out** (23 December, 13:34): "Fixes can go in today, with a changelog and a thank you to Chris B for the suggestions in the changelog and we'll also send him an email (pls draft first) to say thanks and what we changed." Chris's fixes, what the guide lights, the Shield and Crown limits, Furnace retired, opened pins stay open, boss card numbers, pairing memory and Holdover. The thank you is the last line of What's new. The new pins and bosses are not in it. Frozen at v16 until he says.
 - **Friends v17** (23 December, 17:41, after playing the preview): "At the top: \"Thanks to Chris B for the feedback!\" Then list the changes. Everything else is great". A thank you now stands above the changes in What's new (`thanks` in `tools/release/changelog.json`), not as the last line.
 - **Friends v18** (23 December, 23:15): "Yes to play mark fix".
+- **Friends v19** (24 December, 08:16): "yes", to sending friends the old-pins and text size fixes, with Unpair.
