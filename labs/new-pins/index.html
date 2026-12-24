@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
+<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 24 December: iPhones enlarge long lines by themselves without this */
 :root{
   /* layout: one-screen app. score sheet on top, pixel lane fills the middle, throw button at the thumb */
   --ink:#1d100a;
@@ -1132,7 +1132,7 @@ body.shopping>.hud,body.shopping>.goal,body.shopping>.stage,body.shopping>.hint,
 #shop .ncol{position:absolute;display:flex;justify-content:center;pointer-events:none}
 #shop .ntag{display:block;max-width:100%;height:18px;padding:0 5px;border-radius:3px;background:var(--ntag);color:var(--ntag-ink);box-shadow:inset 0 0 0 1px var(--ntag-edge),0 2px 0 rgba(0,0,0,.35);font:400 13px/18px var(--display);white-space:nowrap;overflow:hidden}   /* a long name (Landslide, Runaway) shrinks to fit its column (fitTags), never an ellipsis */
 #shop span.gor{position:absolute;display:block;width:20px;height:14px;text-align:center;font:500 12px/14px var(--num);color:#2a160e;background:#f3e2b8;border-radius:7px;box-shadow:0 0 0 1px #2a160e;pointer-events:none;z-index:12;opacity:1;visibility:visible}
-body.coaching #shop .rsell:not(.unps){display:none}   /* 12 December (Priya, Rio): no Sell inside the guide's lit spot while it runs */
+body.coaching #shop .rsell:not(.unpk .rsell){display:none}   /* 12 December (Priya, Rio): no Sell inside the guide's lit spot while it runs */
 #shop .ntag.brk{outline:2px dashed var(--ntag-ink);outline-offset:-4px}   /* a breaking pin (?breaking=): plain again after the number on its tag */
 #shop .ntag{padding:0 6px;box-shadow:inset 0 0 0 1px var(--ntag-edge),inset 0 2px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.45)}   /* 16 December, 22:39 (Josh: "a rectangular plate behind it and then have the uncommon and rare ones be different fills"): every name on a bevelled plate; uncommon a blue plate, rare a gold one (the card's Uncommon and Rare tag colours) */
 #shop .ntag.r-u{background:linear-gradient(#8adcf8,#3fb0e6);color:#0c2a38;box-shadow:inset 0 0 0 1px #1c6a94,inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(12,42,56,.35),0 2px 0 rgba(0,0,0,.45)}
@@ -1253,7 +1253,7 @@ img.sw{width:12px;height:16px;image-rendering:pixelated;vertical-align:-3px;marg
 i.lp{display:inline-flex;gap:2px;vertical-align:1px;margin-right:2px}i.lp>i{width:5px;height:5px;background:#ffd866;box-shadow:0 0 0 1px #3b261c}
 p.rl{margin:0 0 3px}#shopInfo p.rl{margin:0 0 3px}
 #shopInfo .psell{display:block;margin-top:5px}#shopInfo:has(.unpb) .psell,#shopInfo .unpb{display:inline-block;margin:5px 8px 0 0}#shopInfo .unpb{background:transparent;border:2px solid var(--chalk);color:var(--chalk)}#shopInfo .unpb.poor{opacity:.45}#shopInfo .unps{margin-top:6px}
-#shopInfo .unpw{flex:1;min-width:0}#shopInfo .unpr{display:flex;gap:8px;margin-top:14px}#shopInfo .unpk{flex:1;min-width:0;min-height:84px;display:flex;align-items:center;gap:8px;padding:4px 8px;border:2px solid var(--chalk);border-radius:8px;background:transparent;color:var(--chalk);font:400 15px/1.15 var(--display);text-align:left}
+#shopInfo .unpw{flex:1;min-width:0}#shopInfo .unpr{display:flex;gap:8px;margin-top:6px}#shopInfo .unpk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:5px 7px 7px;border:2px solid var(--dim);border-radius:8px}#shopInfo .unpk span{display:flex;align-items:center;gap:7px;color:var(--chalk);font:400 14px/1.1 var(--display)}#shopInfo .unpk span b{font-weight:400}#shopInfo .unpk .rsell{margin:0;padding:0 6px}#shopInfo .rsell.alt{background:transparent;border:2px solid var(--chalk);color:var(--chalk)}
 #scUnpair{position:absolute;z-index:11;border:0;padding:0;background:none;touch-action:manipulation}#scUnpair img{position:absolute;left:50%;margin-left:-24px;image-rendering:pixelated}#scUnpair.off img{opacity:.6}#shopInfo .unpk .lvl{margin-left:6px}#shop .pc.unpd{opacity:.3}#shop .pc.unpl img{filter:drop-shadow(0 0 0 #ffd866) drop-shadow(0 0 3px #ffd866)}
 /* pin-from-icon lab (tools/pin-from-icon/) */
 .icp{display:flex;flex-direction:column;gap:2px;flex:none;align-self:center}
@@ -5641,9 +5641,10 @@ function layout(){art0();org();const W=BX.clientWidth||innerWidth||390,H=BX.clie
   // the gear cabinet: a glass-fronted case standing on the counter front's right end; the gear stands on its floor, lit from above
   const CWg=run.gearOffer2&&!K.balls?CW*2+14:CW;
   l.ustn=null;const pz=(run.pinOffers||[])[5],pzW=pz&&pz.prize&&!pz.bought?PW+20:0,free=rw0-2*side-CW-CWg-pzW,gp=ev(free/(pzW?4:3));
+  if(!K.gear&&!K.balls&&!run.night&&!(typeof frHide==='function'&&frHide('gear'))&&run.rack.some(it=>rulesOf(it).length>1)){const floor=l.railY+(small?10:6),top=ev(l.dishY+(small?0:4)),q=ev((rw0-2*side-CW-pzW)/3);l.ustn={x:pzW?ev(x0+2*q+pzW):ev(x0+(rw0-2*side-CW)/2),y:top,w:CW,h:floor+8-top,floor,pz:q};}
   if(K.gear){const cx0=K.balls?ev(x0+rw0-2*side-CWg):ev(x0+rw0-2*side-CWg-gp),   /* Josh, 23 December, 23:30: "something that's like an unpair station on the left and the glass case on the right" */ucx=ev(x0+gp+(pzW?pzW+gp:0)),   /* with no balls (11 December, 21:03) the cabinet stands in the middle of the counter */floor=l.railY+(small?10:6),top=ev(l.dishY+(small?0:4));
     l.gcab={x:cx0,y:top,w:CWg,h:floor+8-top,floor};if(!K.balls)l.ustn={x:ucx,y:top,w:CW,h:floor+8-top,floor};l.gearX=ev(cx0+CWg/2);l.gearXs=CWg>CW?[ev(cx0+CWg*.27),ev(cx0+CWg*.73)]:[l.gearX];}else{l.gcab=null;l.gearX=null;l.gearXs=[];}
-  l.prizeX=ev(x0+Math.max(PW/2+6,Math.min((bx0-x0)/2,PW+10)));if(l.ustn&&pzW)l.prizeX=ev(x0+gp+pzW/2);l.prizeTop=ev(l.railY+4-PHT*PZS);   // the prize platform (Josh, 11 December): a won claw pin waits here and is dragged like any shop pin
+  l.prizeX=ev(x0+Math.max(PW/2+6,Math.min((bx0-x0)/2,PW+10)));if(l.ustn&&pzW)l.prizeX=ev(x0+(l.ustn.pz||gp)+pzW/2);l.prizeTop=ev(l.railY+4-PHT*PZS);   // the prize platform (Josh, 11 December): a won claw pin waits here and is dragged like any shop pin
   // your rack: the deck fills what is left between the counter and the buttons
   const dy=l.scene.y+l.scene.h+G,dB=l.footY-G;l.deck={x:ix,y:dy,w:iw,h:dB-dy};
   l.fx=ix+2;l.fy=dy+2;l.fw=iw-4;l.fh=ev(dB-dy-4);
@@ -5795,7 +5796,7 @@ function render(anim){renderPieces(anim);warm();drawOv();drawTrophies();setCash(
   if(!skipAsk){const bo=bossOf(n1());$('shopNext').innerHTML=`<span class="nx">${bo?bossImg(lvlBoss(n1()))+bo.name:kindName(n1())}</span><span class="nr">reach <b>${tgtOf(n1())}</b><i class="tri"></i></span>`;fitLabel($('shopNext').querySelector('.nx'));}}
 const n1=()=>run.game+(run.opening?0:1);
 // a whole new look: lay out again (the size, or which furniture stands, changed), the floor, the window, then the pieces
-function full(anim){const K=kit(),key=[BX.clientWidth,BX.clientHeight,K.gear,K.balls,!!(run&&run.gearOffer2),(run&&run.pinOffers||[]).filter((o,i)=>i<5&&o).length].join();   /* 17 December (Josh's screenshot): the cabinet's width follows the second gear offer; the key missed it, so a shop that gained one drew both in a one-wide case */if(key!==LKEY||!L){LKEY=key;layout();place();ROOMKEY='';}
+function full(anim){const K=kit(),key=[BX.clientWidth,BX.clientHeight,K.gear,K.balls,!K.gear&&!!run&&run.rack.some(it=>rulesOf(it).length>1),!!(run&&run.gearOffer2),(run&&run.pinOffers||[]).filter((o,i)=>i<5&&o).length].join();   /* 17 December (Josh's screenshot): the cabinet's width follows the second gear offer; the key missed it, so a shop that gained one drew both in a one-wide case */if(key!==LKEY||!L){LKEY=key;layout();place();ROOMKEY='';}
   L.K=K;drawBg();drawRoom();render(anim);
   // warm what the first drag would otherwise make on its first target change: the ring outlines, the ghost image
   const sc=mk(48,24).getContext('2d');for(const hw of [PHW,PHW+.45,PHW-.45,slotHW(L.bw),slotHW(26)])for(const dsh of [false,true])ring1(sc,24,12,'#000',dsh,hw);
@@ -6143,27 +6144,35 @@ function unpArt(){if(UNPA)return UNPA;const c=document.createElement('canvas');c
   half(9,-1,'#5ed67a','#23803c');half(14,1,'#b28cff','#6a45b8');x.fillStyle='#1c0f08';x.fillRect(6,4,3,1);x.fillRect(15,4,3,1);x.fillRect(4,21,6,1);x.fillRect(14,21,6,1);
   x.fillStyle='#ffd866';for(const [m,o] of [[-1,8],[1,15]]){x.fillRect(m<0?o-6:o+1,1,6,1);x.fillRect(m<0?o-5:o+5,0,1,3);x.fillRect(m<0?o-6:o+6,1,1,1);}return UNPA=c.toDataURL();}
 // opened from the station: with a pair's card up it goes straight to that pair, else it asks for one
-function unpOpen(){const pre=UNPRE;UNPRE=null;if(pre!=null&&run.rack[pre]&&rulesOf(run.rack[pre]).length>1&&run.cash>=UNPAIRC){unpStart(pre);return;}
+function unpOpen(){   // it always says what it does first, even with a pair's card open: the tap after that pays
   tapClear();unpOff();const any=run.rack.some(it=>rulesOf(it).length>1),can=any&&run.cash>=UNPAIRC;UNP={i:null,k:null,at:null};
-  unpCard(`<img class="scs" src="${unpArt()}" alt="" style="width:48px;height:44px;margin-top:8px"><div style="flex:1;min-width:0"><h3>Unpair<small>$${UNPAIRC}</small></h3><p>It takes one pin out of a pair. Both pins keep their levels, and you choose where the pin you took out goes.</p><p class="up">${can?'Tap the pair you want to take apart.':any?'You need $'+UNPAIRC+' for it.':'You don’t have a pair yet.'}</p></div>`);
+  unpCard(`<img class="scs" src="${unpArt()}" alt="" style="width:48px;height:44px;margin-top:8px"><div style="flex:1;min-width:0"><h3>Unpair<small>$${UNPAIRC}</small></h3><p>It takes a pair apart, back into two pins. Both keep their levels, and the second one takes the place of a plain pin.</p><p class="up">${can?'Tap the pair you want to take apart.':any?'You need $'+UNPAIRC+' for it.':'You don’t have a pair yet.'}</p></div>`);
   if(!can){if(any)tapDeny({bad:'cash'});UNP=null;CARDK={k:'unpair',i:null};return;}readout(null,'Tap one of your pairs');unpLight();}
-let UNPRE=null;
-// ---------- Unpair: pick the pin that comes out, then tap where it goes; nothing is paid until the button by that pin (or Sell) is tapped ----------
 let UNP=null;
-function unpOff(){if(!UNP)return;UNP=null;buyAskOff();goAtPinOff();SH.querySelectorAll('.unpd,.unpl').forEach(e=>e.classList.remove('unpd','unpl'));clearChips();readout(null);}
+function unpOff(){if(!UNP)return;UNP=null;SH.querySelectorAll('.unpd,.unpl').forEach(e=>e.classList.remove('unpd','unpl'));clearChips();readout(null);}
 function unpCard(h){CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:'unpair',i:UNP.i};reachLight(null);cardSpot('rack');CARD.querySelector('.x').addEventListener('click',()=>{unpOff();hideCard();});}
-function unpStart(i){tapClear();UNP={i,k:null,at:null};const R=rulesOf(run.rack[i]);
-  unpCard(`<div class="unpw"><h3>Which pin comes out?</h3><div class="unpr">${R.map(q=>`<button type="button" class="unpk" data-k="${q.k}">${imgH(counterPin(q.k,[]),PN[0],PN[1],Math.min(2,PSC))}<span>${short(PINS[q.k].name)}${q.lv>1?`<b class="lvl">L${q.lv}</b>`:''}</span></button>`).join('')}</div></div>`);
-  readout(null,'Unpair · $'+UNPAIRC);CARD.querySelectorAll('.unpk').forEach(b=>b.addEventListener('click',()=>unpPick(b.dataset.k)));unpLight();}
-function unpLight(){run.rack.forEach((it,b)=>{const e=rackEl(b);if(!e)return;e.classList.remove('unpd','unpl');if(UNP.i==null)e.classList.add(rulesOf(it).length>1?'unpl':'unpd');else if(b===UNP.i)e.classList.add('unpl');else if(UNP.k&&(!unpairAt(UNP.i,UNP.k,b)||UNP.at!=null&&b!==UNP.at))e.classList.add('unpd');else if(UNP.at===b)e.classList.add('unpl');});}
-function unpPick(k){UNP.k=k;UNP.at=null;const it=run.rack[UNP.i],n=short(PINS[k].name),h=halfOf(it,k),v=pinSellVal(h),any=run.rack.some((q,b)=>unpairAt(UNP.i,k,b));
-  unpCard(`${imgH(counterPin(k,[]),PN[0],PN[1],PSC)}<div style="flex:1;min-width:0"><h3>${n}${h.lv>1?`<b class="lvl">L${h.lv}</b>`:''}</h3><p>${any?'It can go on any pin that is still lit. A plain pin makes way for it, and a special pin pairs with it or levels up.':'None of your other pins has room for it, so it can only be sold.'}</p><button type="button" class="rsell unps">Sell it <b>+$${v}</b></button></div>`);
-  CARD.querySelector('.unps').addEventListener('click',()=>unpDo('sell'));readout(null,any?'Tap where '+n+' goes':'Unpair · $'+UNPAIRC);unpLight();
-  clearChips();run.rack.forEach((q,b)=>{const m=unpairAt(UNP.i,k,b);if(m&&m.verb!=='Place')chipAt(b,m.verb==='Pair'?'pr':'lv',m.verb==='Pair'?'Pair':'Level up');});}
-function unpTap(b){if(!UNP||!UNP.k)return;buyAskOff();const m=unpairAt(UNP.i,UNP.k,b);if(!m)return;if(UNP.at===b){unpDo(b);return;}UNP.at=b;unpLight();SH.querySelectorAll('.hchip').forEach(e=>e.style.visibility=+e.dataset.i===b?'':'hidden');goAtPin(b,m.verb+' · $'+UNPAIRC,()=>unpDo(b));}
-function unpDo(b){const {i,k}=UNP,v=pinSellVal(halfOf(run.rack[i],k)),m=b==='sell'?null:unpairAt(i,k,b),why=shopUnpair(i,k,b);if(why){tapDeny({bad:why});return;}
-  window.PPLOG&&PPLOG('tap','unpair',b==='sell'?'sell':m.verb);if(b==='sell')SND.sell({value:v});else sndDrop({k:'rack',i},{kind:'spot',i:b,verb:m.verb,teal:m.verb==='Pair',gold:m.verb==='Level up',merge:m.verb!=='Place'},m.verb==='Level up');
-  DUPE=null;$('shopUndo').disabled=false;unpOff();hideCard();render();}
+// 24 December, 06:55 (Josh, after using it: "it wasn't clear that I had to tap another pin to place it and it made me pay to place it"): one tap pays and does it. The second pin of the pair hops
+// onto the nearest plain pin's spot, and since moving and pairing on the rack are free, it goes on from there by the usual drag. Only a rack with no plain pin left has to ask.
+const unpWhy=()=>run.rack.some(it=>!rulesOf(it).length);
+function unpStart(i){const it=run.rack[i];if(!it||rulesOf(it).length<2)return;if(run.cash<UNPAIRC){tapDeny({bad:'cash'});return;}tapClear();unpOff();
+  if(!unpWhy()){unpFull(i);return;}
+  const me=COUNTER.at('spot',i),far=b=>{const q=COUNTER.at('spot',b);return Math.hypot(q.l+q.w/2-me.l-me.w/2,(q.t+q.h)-(me.t+me.h));},to=run.rack.map((q,b)=>b).filter(b=>!rulesOf(run.rack[b]).length).sort((x,y)=>far(x)-far(y))[0],k=it.t2;
+  if(shopUnpair(i,k,to))return;unpDone('unpaired');hideCard();render();unpHop(i,to);HELD=null;readout(null,'Drag a pin to move it');clearTimeout(unpHop.t);unpHop.t=setTimeout(()=>{if(!SH.hidden&&!UNP&&!TAPS2&&!D&&CARD.hidden)readout(null);},3200);}
+function unpDone(w){window.PPLOG&&PPLOG('tap','unpair',w);DUPE=null;$('shopUndo').disabled=false;}
+// the hop: the new pin's own picture flies from the pair to its spot, and both light up as it lands
+function unpHop(i,to){const A=rackEl(i),B=rackEl(to);if(!A||!B)return;const im=B.querySelector('img'),a=A.getBoundingClientRect(),b=B.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;sndDrop({k:'rack',i},{kind:'spot',i:to,verb:'Place'},false);
+  const glow=()=>{for(const e of [A,B]){e.classList.add('unpl');setTimeout(()=>e.classList.remove('unpl'),1100);}};if(matchMedia('(prefers-reduced-motion:reduce)').matches||!im.animate){glow();return;}
+  B.style.zIndex=20;const f=im.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.5}px,${dy*.5-46}px)`,offset:.5},{transform:'translate(0,0)'}],{duration:460,easing:'cubic-bezier(.35,.1,.4,1)'});f.onfinish=f.oncancel=()=>{B.style.zIndex='';glow();};}
+// every pin on the rack is special: nothing is paid until one of these is tapped. Each half can be sold, or put with a pin that isn't paired yet
+function unpFull(i){UNP={i,k:null};const it=run.rack[i],R=rulesOf(it);
+  unpCard(`<div class="unpw"><h3>There’s no room for both pins</h3><p>You have no plain pin left, so choose where one of them goes. Unpairing costs $${UNPAIRC}.</p><div class="unpr">${R.map(q=>{const h=halfOf(it,q.k),any=run.rack.some((x,b)=>unpairAt(i,q.k,b));
+    return `<div class="unpk"><span>${imgH(counterPin(q.k,[]),PN[0],PN[1],1)}<b>${short(PINS[q.k].name)}</b></span><button type="button" class="rsell" data-sell="${q.k}">Sell <b>+$${pinSellVal(h)}</b></button>${any?`<button type="button" class="rsell alt" data-pair="${q.k}">Pair it</button>`:''}</div>`;}).join('')}</div></div>`);
+  readout(null,'Unpair · $'+UNPAIRC);unpLight();CARD.querySelectorAll('[data-sell]').forEach(b=>b.addEventListener('click',()=>unpDo(b.dataset.sell,'sell')));CARD.querySelectorAll('[data-pair]').forEach(b=>b.addEventListener('click',()=>unpPick(b.dataset.pair)));}
+function unpLight(){run.rack.forEach((it,b)=>{const e=rackEl(b);if(!e)return;e.classList.remove('unpd','unpl');if(UNP.i==null)e.classList.add(rulesOf(it).length>1?'unpl':'unpd');else if(b===UNP.i)e.classList.add('unpl');else if(UNP.k&&!unpairAt(UNP.i,UNP.k,b))e.classList.add('unpd');});}
+function unpPick(k){UNP.k=k;hideCard();readout(null,'Pair it with · $'+UNPAIRC);unpLight();clearChips();run.rack.forEach((q,b)=>{const m=unpairAt(UNP.i,k,b);if(m)chipAt(b,m.verb==='Pair'?'pr':'lv',m.verb==='Pair'?'Pair':'Level up');});}
+function unpTap(b){if(UNP&&UNP.k&&unpairAt(UNP.i,UNP.k,b))unpDo(UNP.k,b);}
+function unpDo(k,b){const i=UNP.i,v=pinSellVal(halfOf(run.rack[i],k)),m=b==='sell'?null:unpairAt(i,k,b),why=shopUnpair(i,k,b);if(why){tapDeny({bad:why});return;}
+  if(b==='sell')SND.sell({value:v});else sndDrop({k:'rack',i},{kind:'spot',i:b,verb:m.verb,teal:m.verb==='Pair',gold:m.verb==='Level up',merge:true},m.verb==='Level up');unpDone(b==='sell'?'sell':m.verb);unpOff();hideCard();render();}
 let RSEL=null;   // the ring read on an open pin card, kept when the card is drawn again (a relayout redraws it)
 // a tapped ring: its name and rule, and Sell +$N beside them (Josh, 9 December, from the drop lab: "Sell on the card"; nothing shows until a ring
 // is tapped; tap it again to close). The Sell chute is gone; dragging a ring still moves it to another pin.
@@ -6201,8 +6210,8 @@ function chipNew(){for(const c of ['lv','pr','rp']){const es=SH.querySelectorAll
 // ---------- wiring ----------
 const above=()=>['demoSheet','log','rackSheet','lenSheet','elsewhere'].some(id=>$(id)&&!$(id).hidden);
 document.addEventListener('pointerdown',e=>{if(SH.hidden||above())return;const el=e.target.closest('.pc');
-  if(e.target.closest('#scUnpair')){UNPRE=CARDK&&CARDK.k==='rack'?CARDK.i:null;return;}
-  if(UNP){if(e.target.closest('#shopInfo')||e.target.closest('#scGo')||e.target.closest('#scFoot'))return;if(el&&el.dataset.k==='rack'&&UNP.i==null){if(rulesOf(run.rack[+el.dataset.i]).length>1)unpStart(+el.dataset.i);return;}if(el&&el.dataset.k==='rack'&&UNP.k){unpTap(+el.dataset.i);return;}unpOff();hideCard();if(!el)return;}
+  if(e.target.closest('#scUnpair'))return;
+  if(UNP){if(e.target.closest('#shopInfo'))return;if(el&&el.dataset.k==='rack'&&UNP.i==null){if(rulesOf(run.rack[+el.dataset.i]).length>1)unpStart(+el.dataset.i);return;}if(el&&el.dataset.k==='rack'&&UNP.k){unpTap(+el.dataset.i);return;}unpOff();hideCard();if(!el)return;}
   if(!el||!SH.contains(el)){if(!CARD.hidden&&!e.target.closest('#shopInfo')&&!e.target.closest('#shopResult button'))hideCard();if(TAPS2&&!e.target.closest('#shopInfo')&&!e.target.closest('button'))tapClear();return;}down(e);});
 addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);
 SH.addEventListener('click',e=>{if(e.target.closest('#scUnpair')&&!above())unpOpen();});
@@ -6213,12 +6222,10 @@ $('shopReroll').addEventListener('click',()=>{if(UNP){unpOff();hideCard();}if(AN
 // button now asks once, over the bottom buttons: Buy places it (and stays, so it can be seen and undone), Leave it goes on without it. A pin you can't pay for isn't asked about.
 const buyWait=()=>{if(!TAPS2||TAPS2.sel.k!=='pin'||typeof TAPS2.at!=='number')return null;const o=run.pinOffers[TAPS2.sel.i],t=o&&!o.bought&&judgeFor(TAPS2.sel,TAPS2.at);return t&&!t.bad?{o,t}:null;};
 function buyAsk(w){const b=$('buyAsk');b.querySelector('span').textContent='Buy '+PINS[w.o.t].name.replace(/ pin$/i,'')+' first?';$('buyYes').textContent='Buy · $'+w.o.cost;$('scFoot').classList.add('asking');b.hidden=false;fitLabel(b.querySelector('span'));}
-// an unpair with its place picked but not paid for is asked about the same way
-function unpAsk(){const m=unpairAt(UNP.i,UNP.k,UNP.at),b=$('buyAsk');b.querySelector('span').textContent='Move '+short(PINS[UNP.k].name)+' first?';$('buyYes').textContent=m.verb+' · $'+UNPAIRC;$('scFoot').classList.add('asking');b.hidden=false;fitLabel(b.querySelector('span'));}
 function buyAskOff(){const b=$('buyAsk');if(!b||b.hidden)return;b.hidden=true;$('scFoot').classList.remove('asking');}
-$('buyYes').addEventListener('click',()=>{if(UNP&&UNP.at!=null){const b=UNP.at;buyAskOff();unpDo(b);return;}const w=buyWait();buyAskOff();if(w)tapDo(TAPS2.sel,w.t);});
+$('buyYes').addEventListener('click',()=>{const w=buyWait();buyAskOff();if(w)tapDo(TAPS2.sel,w.t);});
 $('buyNo').addEventListener('click',()=>{buyAskOff();unpOff();tapClear();hideCard();skipAsk=true;$('shopNext').click();});
-$('shopNext').addEventListener('click',e=>{if(UNP&&UNP.at!=null){e.stopImmediatePropagation();unpAsk();return;}unpOff();const bw=buyWait();if(bw){e.stopImmediatePropagation();buyAsk(bw);return;}if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
+$('shopNext').addEventListener('click',e=>{unpOff();const bw=buyWait();if(bw){e.stopImmediatePropagation();buyAsk(bw);return;}if(!skipAsk&&!run.bought&&run.offers.some(o=>run.cash>=o.cost)){skipAsk=true;const b=e.currentTarget;b.innerHTML='<span class="nx">Leave with nothing?</span>';fitLabel(b.querySelector('.nx'));return;}/* a smaller type to fit the button (review: as plain text it ran off both ends of the narrower button) */
   for(const it of run.rack)if(isT(it,'pledge'))it.pl=run.npBuy?0:Math.min(NP.pledge[lvOf(it,'pledge')],(it.pl||0)+1);   // Pledge counts the shops left without a pin or gear bought
   if(!run.bought)run.seen.push('bought nothing');
   const nb=[TAPS.shop&&TAPS.shop+' card tap'+(TAPS.shop>1?'s':''),NOTE.back&&NOTE.back+' drag'+(NOTE.back>1?'s':'')+' back',NOTE.poor&&NOTE.poor+' not enough cash',NOTE.undo&&NOTE.undo+' undo'+(NOTE.undo>1?'s':'')].filter(Boolean);if(nb.length)run.seen.push('shop: '+nb.join(', '));   // one short line a shop (Josh, 8 December)
@@ -9489,7 +9496,7 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 // edits"); until then the level's picture stays for all three. Today's moving parts are off for a look with a picture (they were drawn for the
 // old picture). Data: window.BDART, refreshed by tools/ship/build.js.
 (function(){
-  const D=window.BDART||{};let left=0;
+  const D=window.BDART||{};let left=0;window.BD_LEFT=()=>left;
   const clearBd=()=>{for(const kk in THEME){const o=THEME[kk];if(o&&o.bg)for(const key in o.bg)if(key.startsWith('bd'))delete o.bg[key];}};
   for(const id in D){const lk=LOOKS.byId[id];if(!lk)continue;const d=D[id],wall=d.region==='wall',orig=lk.wall,IMG=[],CACHE={};
     d.steps.forEach((src,i)=>{if(!src)return;left++;const im=new Image();im.onload=()=>{IMG[i]=im;for(const s in CACHE)delete CACHE[s];if(--left<=0)clearBd();else clearBd();};im.src=src;});
@@ -9756,7 +9763,11 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 (function(){var need=['PVART','READ','BOSSART','PCM_LOOKS','BDART','PINART','PINART_ON'];window.TL_MISSING=need.filter(function(k){return !window[k];});
   window.TL_WHOLE=true;clearTimeout(window.TL_WAIT_T);var b=document.getElementById('tlCut');if(b)b.remove();
   if(location.hash==='#tlr')try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}
-  document.documentElement.classList.remove('tlwait');})();
+  // 24 December (Josh, continuing from his Home Screen: "Old pin styles often come back"): a run saved in the shop, on the win card or at the prize machine was put on the screen by the game's own
+  // script, before the art blocks below it had run, and nothing drew it again. So it is put back once more here, with all the art in, and only then does the page show.
+  var show=function(){document.documentElement.classList.remove('tlwait');},t0=Date.now(),back=function(){if(window.BD_LEFT&&BD_LEFT()>0&&Date.now()-t0<1500){setTimeout(back,15);return;}
+    try{var d=JSON.parse(LSX.getItem(SAVE)||'null');if(d&&/^(win|shop|claw)$/.test(d.screen)&&g&&g.mode==='over')loadRun();else{board();strip();topBar();}}catch(e){console.error(e);}show();};
+  setTimeout(back,0);})();
 </script>
 <!--PAGE-WHOLE-END-->
 <!--TONIGHT-START-->
@@ -9872,7 +9883,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='b5f58b0354';
+window.TL_BUILD='7a7c5ae99f';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, morning: old pins on Continue, Unpair in one tap, text size on iPhone
+- A run saved in the shop was drawn by the game's script before the art blocks lower in the file had run, and nothing redrew it. The PAGE-WHOLE script at the end now runs `loadRun()` again with the art in, then shows the page. `tools/continue-test.js` (in `npm test`) covers shop, win card, prize machine and lane over a slow line.
+- Unpair: `unpStart` does it all; `unpHop` is the flight; `unpFull` and `unpPick` are for a rack with no plain pin.
+- iPhones enlarge long lines by themselves unless a page sets `text-size-adjust`. No page did. It is now the first line of style in the game, the cover, the friends cover and the labs page. Chrome doesn't do this, so only Josh's phone can confirm it.
+
 ## 24 December, after midnight: Unpair, Sleeper, Head to head's scoreboard
 - Unpair: `shopUnpair`, `unpairAt`, `halfOf` (rules) and `unpOpen`, `unpStart`, `unpPick`, `unpTap` (screens) in the game file; `tools/unpair-test.js`. The station's picture (`unpArt`) is drawn in code, a stand-in.
 - Sleeper is `snooze` in the code, because `sleeper` is Survivor's key. Lab only, in `tools/new-pins/build.py`.
