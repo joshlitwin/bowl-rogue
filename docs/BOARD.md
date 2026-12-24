@@ -1,10 +1,10 @@
 # Board
-Updated 24 December 2026, 16:07. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, 16:11. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Is Sleeper worth its $6, and does it go in?** (24 Dec) Its look is settled. [Play it in the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Until he says, it stays in the lab.
 - **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins, in the [pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
-- **Does the saw through the neck go in as the Unpair picture?** (24 Dec) [Beside today's stand-in, in the shop](https://github.com/joshlitwin/bowl-rogue/blob/main/assets/pixellab/unpair-station/saw-in-shop.png). Suggested: yes, the cut sits where a pair joins. Until he says, the stand-in stays.
+- **PixelLab takes for the Unpair station, round 3** (24 Dec). He doesn't like the saw and wants one more try. [Four new prompts](https://github.com/joshlitwin/bowl-rogue/blob/main/assets/pixellab/unpair-station/PROMPT.md) for him to run. Suggested first: the nesting pin. When he sends images, they go into the real shop. Until then the stand-in stays.
 
 ## In progress
 

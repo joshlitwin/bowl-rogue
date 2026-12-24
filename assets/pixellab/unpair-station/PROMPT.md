@@ -4,6 +4,30 @@ Josh marked the sketches (`labs/unpair-station/`): Maybe to Bench vise, No to Li
 
 **Settings:** Pro, create object, 1 direction, 32x32, sidescroller view, transparent background. Style image: `assets/pixellab/gear-set/reduced/brake.png`, the shop's own hand brake, because it is iron and red like the vise. A 32 px sheet was 64 frames for 10 generations last time (gear set, 13 December).
 
+## Round 3 (24 December, 16:10): different kinds of picture, more specific
+
+Josh on the hand-drawn saw: "No I still don't like it - we can try once more on PixelLab with a bit of divergence and more specificity". Turned down so far: Lifting stand, Broken chain, Pry bar, the lathe, the bench of three pins, the saw (PixelLab's and the hand-drawn one). Bench vise was a Maybe and PixelLab never drew it.
+
+Settings: 32x32, 1 direction, **sidescroller**. Style images: `ref/pin-32.png` (the game's own shop pin, brought to 32 px, so the shape comes out right) and `gear-set/reduced/brake.png`. If it takes only one, the pin for the nesting pin and the photo, the brake for the wishbone and the vise. The ideas are Claude's.
+
+**Nesting pin**
+
+Pixel art game item, 32x32, flat front view, upright, centred. A wooden nesting doll shaped exactly like a bowling pin, with no face, opened at the waist. The bottom half is a hollow purple cup with a cream rim, standing on the floor. A smaller, whole green bowling pin stands inside it, showing from the waist up. The purple top half, with its round head and two red neck stripes, lies on the floor to the right. Glossy paint, light from the top left, dark brown outline #2a160e, 8 flat colours, transparent background.
+
+**Torn photo**
+
+Pixel art game item, 32x32, flat front view, centred. One old photograph with a thick cream border, torn in two from top to bottom with a jagged white edge. The left half leans left and shows one green bowling pin on a dark brown background. The right half leans right and shows one purple bowling pin on the same background. A clear gap of 3 pixels between the halves. Dark brown outline #2a160e, 8 flat colours, transparent background, no people, no writing.
+
+**Wishbone**
+
+Pixel art game item, 32x32, flat front view, centred. One big cream wishbone, an upside-down V with a round knob at the top, snapped just below the knob so the two arms have come apart. The left arm ends in a green painted tip, the right arm ends in a purple painted tip. Thick chunky arms 4 pixels wide, two small splinters at the break. Light from the top left, dark brown outline #2a160e, 7 flat colours, transparent background, no hands.
+
+**Bench vise, on its own**
+
+Pixel art game item, 32x32, flat side view, centred. One heavy cast-iron bench vise bolted to a short wooden block. Two square jaws at the top stand open with an empty gap between them. A thick screw runs out to the right and ends in a T-shaped steel handle with a red grip. Dark grey iron with light grey edges, light from the top left, dark brown outline #2a160e, 7 flat colours, transparent background. Nothing in the jaws.
+
+If the vise is good, the pin goes in its jaws by hand.
+
 ## Round 2 (24 December, 15:56): shorter, one thing each
 
 Round 1 came back as a lathe and a bench of three pins (`raw/round1-*.png`); Josh: "No big winners here". The prompt asked for a vise, a block, a cut pin and a gap in 32 px, and PixelLab drew neither the vise nor the cut. The export says low top-down view. Tried by hand: the lathe with a two-colour pin cut at the neck, squeezed to the case's 26 px. The pin turned into two blobs, so a machine and a cut pin together don't fit. The pin has to be big and the tool small.
