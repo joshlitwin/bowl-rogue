@@ -66,10 +66,10 @@ r("const fl=fell.filter(q=>!q.gfall&&spotNear(P,q))","const fl=fell.filter(q=>!q
 before("  {const all=kept.concat(fresh);for(const p of all)if(isT(p.item,'mirror'))","""  // Caddie: next to the most valuable other pin, on the nearest free spot that isn't ahead of it (else any), and never moved if it's there already
   for(const C of kept.filter(p=>isT(p.item,'caddie')&&!p.stand)){const all=kept.concat(fresh),O=all.filter(q=>q!==C&&notRot(q)&&!isT(q.item,'caddie'));if(!O.length)continue;const best=O.reduce((a,q)=>q.v>a.v||q.v===a.v&&q.k<a.k?q:a);if(spotNear(C,best))continue;
     const cand=[[-1,-1],[1,-1],[-2,0],[2,0],[-1,1],[1,1]].map(([dc,dk])=>({c:best.c+dc,k:best.k+dk})).filter(o=>o.c>=-3&&o.c<=3&&o.k>=0&&o.k<=LK()&&blockers(all.filter(q=>q!==C)).every(b=>RD(b.x-colX(o.c),b.y-rowY(o.k))>=40)).map(o=>Object.assign(o,{d:(o.k>best.k?1000:0)+RD(colX(o.c)-C.x,rowY(o.k)-C.y)})).sort((a,b)=>a.d-b.d);
-    if(cand.length){C.caddied=1;C.c=cand[0].c;C.k=cand[0].k;C.x=colX(C.c);C.y=rowY(C.k);}}
+    if(cand.length){C.caddied=best;C.c=cand[0].c;C.k=cand[0].k;C.x=colX(C.c);C.y=rowY(C.k);}}
 """)
 before("  return{pins:kept.concat(fresh),kept,fresh,broke,swept,","  if(ownLv('handicap'))for(const p of kept.concat(fresh))if(notRot(p))p.v=Math.min(NP.handiCap,p.v);\n")
-r("return{pins:kept.concat(fresh),kept,fresh,broke,swept,","return{pins:kept.concat(fresh),kept,fresh,broke,swept,rivaled,")
+r("return{pins:kept.concat(fresh),kept,fresh,broke,swept,","return{pins:kept.concat(fresh),kept,fresh,broke,swept,rivaled,pushed,")
 # scoring
 r("n:Math.min(SHIELDCAP[Math.max(1,lvOf(p.item,'shield'))],p.v*TUNE.shieldX)})));if(b){","n:asleep(p)?0:Math.min(SHIELDCAP[Math.max(1,lvOf(p.item,'shield'))],p.v*TUNE.shieldX)})));if(b&&b.n){")
 r("function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};","function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};fell.forEach(zzz);const ROT=fell.filter(p=>!notRot(p)&&!p.gfall);if(BOSS&&BOSS.rotten){fell=fell.filter(notRot);left=left.filter(notRot);}   /* black pins count for nothing but their cost: a strike is all of yours down */\n  ")
@@ -86,7 +86,8 @@ r("const NOTEK={'Spare change':'spare',","const NOTEK={'Red pin':'red',Snowball:
 # String: when the ball and the pins are still, the best pin left is pulled down (so it is never one the ball was about to hit)
 r("function tick(s){stepSim(s,1/240);","""function tick(s){stepSim(s,1/240);for(const p of s.pins)if(p.down&&!p.zz)zzz(p);
   if(s.done&&!s.strung){const S=s.pins.filter(p=>p.down&&isT(p.item,'string'));if(S.length){s.strung=1;const n=Math.max(...S.map(p=>lvOf(p.item,'string'))),U=s.pins.filter(p=>!p.down&&!p.gone&&notRot(p)).sort((a,b)=>b.v-a.v||b.k-a.k).slice(0,n);
-    if(U.length){s.done=false;for(const q of U){q.by='string';q.ord=s.ord=(s.ord||0)+1;q.down=true;q.vx=0;q.vy=-60;}simEv(s,'string',S[0],{pins:U});}}}
+    if(U.length){s.done=false;s.strU=U;s.strAt=s.t+.2;simEv(s,'string',S[0],{pins:U});}}}
+  if(s.strU){if(s.t<s.strAt)s.done=false;else{s.done=false;for(const q of s.strU){q.by='string';q.ord=s.ord=(s.ord||0)+1;q.down=true;q.vx=0;q.vy=-60;}s.strU=null;}}   // a fifth of a second for the thread to reach them, then the pull
   """)
 # Red pin: which pin has the red signal this frame
 before("function resolve(){const hold0=","""function redPick(P){for(const p of P)delete p.red;if(!P.some(p=>!p.broke&&!p.down&&isT(p.item,'red')))return;const O=P.filter(p=>!p.broke&&!p.down&&notRot(p)&&!isT(p.item,'red')&&!(p.item&&p.item.duck));if(O.length)O[Math.floor(rng()*O.length)].red=1;}
@@ -96,13 +97,22 @@ function npAfter(fell,st,r){for(const p of fell)if(isT(p.item,'regular')&&!p.gfa
   for(const p of st.broke)if(isT(p.item,'regular')){dropRule(p.item,'regular');delete p.item.rg;st.fresh.concat(st.kept).filter(q=>q.item===p.item).forEach(rekey);r.notes.push('Snowball is plain now');}
   for(const p of st.kept)if(isT(p.item,'prospect')&&(p.b||0)>=NP.prospect[lvOf(p.item,'prospect')]){const it=p.item,l=lvOf(it,'prospect'),mate=rulesOf(it).map(o=>o.k).find(k=>k!=='prospect'),has=new Set(run.rack.flatMap(i=>rulesOf(i).map(o=>o.k))),
       all=Object.keys(PINS).filter(k=>PINS[k].tier==='r'&&pinSold(k)&&k!=='handicap'&&!(mate&&noPair(k,mate))),pool=all.filter(k=>!has.has(k)),k=(pool.length?pool:all)[Math.floor(rng()*(pool.length||all.length))];
-      if(it.t==='prospect'){it.t=k;it.lv=l>2?2:1;}else{it.t2=k;it.lv2=l>2?2:1;}rekey(p);r.notes.push('Prospect is now '+PINS[k].name);fxAdd('spot',{p,t:-.3,dur:2.2,tint:1,col:'#ffd866'});}}
+      const was=p.kind;if(it.t==='prospect'){it.t=k;it.lv=l>2?2:1;}else{it.t2=k;it.lv2=l>2?2:1;}rekey(p);r.notes.push('Prospect is now '+PINS[k].name);fxAdd('pick',{p,was,t:-.1,dur:2,col:'#ffd866'});}}
 """)
 r("if(st){famBroke(st,r);topBroke(st);}","npAfter(fell,st,r);if(st){famBroke(st,r);topBroke(st);}")
 r("g.frame+=burn?2:1;g.mode='step';board();setBtn();","redPick(st.pins);g.frame+=burn?2:1;climbSet();g.mode='step';board();setBtn();")
 # drawn: the red signal; the Caddie slides across
 after("  if(arcs)arc(0);\n","  if(snz(p)&&!p.down&&!p.broke&&cm.id==='lane'){const zx=X+4,zy=Y-lift-15-(still?0:Math.floor(lastT/700)%2);px(c,zx-1,zy-1,5,5,'#1a1c48');px(c,zx,zy,3,1,'#dfe6ff');px(c,zx+1,zy+1,1,1,'#dfe6ff');px(c,zx,zy+2,3,1,'#dfe6ff');}   // asleep: one Z by its head, clear of its neighbours\n  if(p.red&&!p.down&&!p.broke){const hy2=Y-lift-(cm.id==='lane'?18:13),t=still?1:Math.floor(lastT/320)%3;for(let n=0;n<2;n++){c.globalAlpha=t===n?.95:.5;const w=2+n*2,y=hy2-n*2;px(c,X-w+1,y-1,w*2-1,1,'#ff3a2c');px(c,X-w,y,1,1,'#ff3a2c');px(c,X+w,y,1,1,'#ff3a2c');if(n)for(const q of [-1,1])px(c,X+q*(w+1),y+1,1,1,'#ff3a2c');}c.globalAlpha=1;}   // the Red pin's pick: a signal above it, not a red signal, which a pair would wear like a second pin (Josh, 24 December)\n")
-r("const K=pinKey(o,p.kind,p.item);","const K=pinKey(o,isT(p.item,'snooze')&&snz(p)?String(p.kind).replace('snooze','dozing'):p.kind,p.item);if(isT(p.item,'snooze')&&!p.down)Y-=snzHop(p);")
+r("const K=pinKey(o,p.kind,p.item);","const K=pinKey(o,fxWas(p)?fxWas(p):isT(p.item,'snooze')&&snz(p)?String(p.kind).replace('snooze','dozing'):p.kind,p.item);if(isT(p.item,'snooze')&&!p.down)Y-=snzHop(p);")
+# ================= the new pins' animations (tools/new-pins/fx.js) =================
+r("    else if(e.k==='clank')fxAdd('clank',{p:e.p,dur:.3});","    else if(e.k==='clank')fxAdd('clank',{p:e.p,dur:.3});\n    else if(e.k==='string')for(const q of e.pins)fxAdd('thread',{p:q,from:fxHome(e.p),dur:.85});   // String: its thread shoots out, loops the pin and yanks it down")
+r("!['encore','messenger','foul'].includes(q.rk)","!['encore','messenger','foul','red','house'].includes(q.rk)")
+r("if(D)fxAdd('dice',","if(D&&!NPFX.copy)fxAdd('dice',")
+before("  // what comes from the pins that fell, whether or not there is another ball\n","  npMoments(fell,left,st,r,now);\n")
+r("'splash','dust','hop'].includes(f.k)).map","'splash','dust','hop','cadrun','earn'].includes(f.k)).map")
+r("if(k==='bow')return{rot:","if(k==='cadrun')return{dy:-Math.round(Math.abs(Math.sin(u*9.42))*4),rot:.12*Math.sin(u*18.85)};if(k==='bow')return{rot:")
+fxcode=open(R+'/tools/new-pins/fx.js',encoding='utf8').read()
+before("const toastEl=$('toast');\n",fxcode)
 # its number: pale blue on midnight while it sleeps, on the lane and in the magnifier
 r("tn=fxTint(p);if(tn)px(c,X-Math.floor(w/2)-2","tn=fxTint(p),zz=!tn&&isT(p.item,'snooze')&&snz(p);if(tn)px(c,X-Math.floor(w/2)-2")
 r("w+2,7,tn||'rgba(20,10,6,.72)');txt(c,s,X-Math.floor(w/2),ty,tn?FXE:col);}","w+2,7,tn||(zz?'#1a1c48':'rgba(20,10,6,.72)'));txt(c,s,X-Math.floor(w/2),ty,tn?FXE:zz?'#a9b8ff':col);}")
@@ -136,7 +146,7 @@ r("run.bought=true;pstat(pkey('gear',o.t),'b');","run.bought=true;run.npBuy=true
 before("  if(!run.bought)run.seen.push('bought nothing');","  for(const it of run.rack)if(isT(it,'pledge'))it.pl=run.npBuy?0:Math.min(NP.pledge[lvOf(it,'pledge')],(it.pl||0)+1);   // Pledge counts the shops left without a pin or gear bought\n")
 # a game's start: Handicap's points, the locked-in pins, black pins, the red signal. A reopened save (TIPHOLD) must not spend what the next game is owed
 after("  toastEl.className='toast';\n  if(!BOSS&&run.cond){","") if False else None
-before("  toastEl.className='toast';\n  if(!BOSS&&run.cond)","""  if(!TIPHOLD){const L=run.rack.filter(it=>it.lk);if(L.length){const put=[];for(const it of L){const o=it.lk,q=mkPin(o.c,Math.min(o.k,LK()),Math.max(startV(it),o.v),it);if(blockers(put).every(b=>RD(b.x-q.x,b.y-q.y)>=30)){q.rb=true;put.push(q);fxAdd('spot',{p:q,t:-.4,dur:2.2,tint:1,col:'#fff2b0'});}delete it.lk;}
+before("  toastEl.className='toast';\n  if(!BOSS&&run.cond)","""  if(!TIPHOLD){const L=run.rack.filter(it=>it.lk);if(L.length){const put=[];for(const it of L){const o=it.lk,q=mkPin(o.c,Math.min(o.k,LK()),Math.max(startV(it),o.v),it);if(blockers(put).every(b=>RD(b.x-q.x,b.y-q.y)>=30)){q.rb=true;put.push(q);fxAdd('lock',{p:q,t:-.4-put.length*.14,dur:1.95});}delete it.lk;}
       const bl=q=>blockers(put.concat(stay)).every(b=>RD(b.x-q.x,b.y-q.y)>=40),stay=[];for(const p of g.pins)if(!put.some(q=>q.item===p.item)&&bl(p))stay.push(p);const out=put.concat(stay);g.pins=out.concat(refill(out,run.rack.filter(it=>!out.some(q=>q.item===it))));}}
   if(BOSS&&BOSS.rotten)g.pins=g.pins.concat(refill(g.pins,Array.from({length:BOSS.rotten},()=>({t:'plain',rot:1,lv:1,pw:[]}))));
   {const h=ownLv('handicap');if(h){g.head=Math.round(run.target*NP.handi[h]);for(const p of g.pins)if(notRot(p))p.v=Math.min(NP.handiCap,p.v);}}

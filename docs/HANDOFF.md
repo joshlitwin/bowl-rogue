@@ -4,6 +4,13 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 10:45: the new pins' animations and clips
+- `tools/new-pins/fx.js` holds one effect for each of the eight, Doubles' sliding copy (`NPFX.copy`) and the gold outline on pins that earn a bonus (`NPFX.earn`, off unless `?earn=on`). `build.py` puts it in the pins lab only; the game file wasn't touched. Scoring effects take turns half a second apart.
+- One timing change: String's thread takes a fifth of a second to reach its pin before the pull.
+- `tools/pin-demos/film.js` films with Playwright where puppeteer is missing: see `tools/pin-demos/pw.js`. `Q=earn=on` adds to the page's address; `name@variant` entries are filmed only when named.
+- `tools/new-pins/animations.py` builds the picks page.
+- For when the pins go into the game: at 360x600 Bulldozer's message on the rack is 7px taller with its Watch button, which `tools/pin-demos/test.js` fails on. It did before this round too.
+
 ## 24 December, 10:00: Sleeper's two looks, the Red pin's signal, the rack sheet's height
 - Lab: `tools/new-pins/sleeper.py` draws both looks (`snooze`, `dozing` in the art); `snz` and `snzHop` in `build.py` choose which one shows. `tools/new-pins/sleeper-look.js` checks it in Chrome.
 - Game: `showRack` tries six sizes (`RFIT`) until the buttons fit. `node tools/rack-fit-test.js` checks heights from 553 to 860; run it with `npm test` after changing that sheet. Friends got it in v20.

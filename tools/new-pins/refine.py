@@ -74,13 +74,19 @@ def pus_flat(p):   # the push pin's head and collar on an ordinary bowling pin b
         if .43<=v<.48 or p.big and .84<=v<.88:return MAG[0]
         return C(MAG,l)
     p.fill(f);return p if p.big else p.rows(1,7,['.lllll.','ddddddd','.......','.......','.......','.......','.......','.lllll.'],l='ffbcf6',d='6c1266')
-def pus_dozer(p):   # bulldozer yellow with a black and yellow striped blade across the belly
-    p.fill(lambda x,y,l,u,v:C(YEL,l))
-    for x,y in p.m-p.rim:
-        v=y/(p.h-1)
-        if .50<v<.80:p.im.putpixel((x,y),(*(hx('1c1a20') if ((x+y)//(3 if p.big else 2))%2 else C(YEL,p.lit(x,y),1)),255))
-        elif p.big and (.47<v<=.50 or .80<=v<.83):p.im.putpixel((x,y),(*C(I.STEEL,p.lit(x,y)),255))
-    return p
+ORA=ramp('7a2c06 b84a0a ee6c14 ff8c30 ffb870');BLADE=ramp('4a5460 7c8894 b4c0cc dce6ee ffffff');TRACK=ramp('141318 1e1c24 2e2b36 454150 6a6678')
+def pus_blade(body):   # a cab window, a steel blade across the belly, black tracks. No stripes: yellow with black stripes is Runaway (Josh, 24 December)
+    def draw(p):
+        p.fill(lambda x,y,l,u,v:(C(TRACK,l) if ((x+1)//(2 if p.big else 1))%2 or v<.88 else TRACK[0]) if v>.84 else C(body,l))
+        for x,y in p.m-p.rim:
+            v=y/(p.h-1);q=None
+            if p.big and .10<v<.21:q=hx('a8dcf0') if .13<v<.17 and 6<=x<=8 else hx('20303c')
+            elif not p.big and .09<v<.2:q=hx('20303c')
+            elif .52<v<.80:q=BLADE[4] if v<.56 else BLADE[0] if v>.75 else C(BLADE,p.lit(x,y))
+            if q:p.im.putpixel((x,y),(*q,255))
+        return p
+    return draw
+pus_dozer=pus_blade(ORA);pus_yellow=pus_blade(YEL)
 def beer(p,body,hi):
     def f(x,y,l,u,v):
         drip=.44+(.07 if (x//(3 if p.big else 2))%2 else 0)

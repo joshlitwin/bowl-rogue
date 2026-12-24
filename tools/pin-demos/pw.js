@@ -1,0 +1,8 @@
+// Lets the filming and test scripts run where puppeteer isn't installed but Playwright is (Josh's Mac, 24 December): the few puppeteer calls they use, on playwright-core.
+// usage: PLAYWRIGHT=/path/to/playwright-core PUPPETEER=$PWD/tools/pin-demos/pw.js CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node tools/pin-demos/film.js ...
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright-core');
+const src=(f,a)=>typeof f==='string'?f:`(${f})(${a.map(x=>x===undefined?'undefined':JSON.stringify(x)).join(',')})`;
+function wrap(page){const P={errors:[],on(k,f){if(k==='request')P._rq=f;else page.on(k,f);},setViewport:v=>page.setViewportSize({width:v.width,height:v.height}),evaluateOnNewDocument:f=>page.addInitScript(f),evaluate:(f,...a)=>page.evaluate(src(f,a)),
+  setRequestInterception:()=>page.route('**/*',(r,q)=>{const R={url:()=>q.url(),respond:o=>r.fulfill({status:o.status,contentType:o.contentType,body:o.body}),continue:()=>r.continue()};return P._rq?P._rq(R):r.continue();}),
+  goto:(u,o)=>page.goto(u,o),screenshot:o=>page.screenshot(o),close:()=>page.context().close(),click:s=>page.click(s),$:s=>page.$(s),$eval:(s,f,...a)=>page.$eval(s,f,...a),waitForSelector:(s,o)=>page.waitForSelector(s),reload:o=>page.reload(o),url:()=>page.url(),mouse:page.mouse,keyboard:page.keyboard,raw:page};return P;}
+module.exports={launch:async o=>{const b=await chromium.launch({executablePath:o.executablePath,args:o.args,headless:true}),np=async()=>wrap(await (await b.newContext({viewport:{width:390,height:700},hasTouch:true,deviceScaleFactor:o.scale||1,reducedMotion:process.env.REDUCED?'reduce':'no-preference'})).newPage());return{newPage:np,pages:async()=>[await np()],close:()=>b.close()};}};
