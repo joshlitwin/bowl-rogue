@@ -4,6 +4,9 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 11:04: animations, round 3
+- `npMoments` in `tools/new-pins/fx.js`: with two or more bonuses on a ball only the biggest animates (`NPFX.calm`, `?calm=none` for outlines only). `npBack` moves a fallen pin's outline and number to where it now stands, so no ghosts are left.
+
 ## 24 December, 10:40: Head to head's score row, Skip, the league's past nights, Sleeper in PixelLab
 - Lab: `h2hDraw` (the score row), `h2hCard` (the card), `h2hHow` (the Hares' made-up breakdown) in `tools/new-pins/build.py`; check with `tools/new-pins/h2h-look.js`.
 - Game: `skipUI` and `#clawSkip` (`tools/claw-skip-test.js`). League: `strip`, `drawPast`, `pull` in the league script; `tools/league/days-test.js` runs it against a stand-in board. The Google Sheet's script didn't change: it already answers for any night. Boards two nights old are kept on the phone (`boards` in the league's store, 21 nights).

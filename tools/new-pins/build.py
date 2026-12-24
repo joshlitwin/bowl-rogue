@@ -113,6 +113,7 @@ r("'splash','dust','hop'].includes(f.k)).map","'splash','dust','hop','cadrun','e
 r("function pinPose(p){if(still||!g.fx)return null;","function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='snowroll'&&f.np===p&&f.t<f.dur*.72)return{hide:1};   // Snowball comes back out of its snowball\n  ")
 # Doubles' number comes up at Doubles, not at the pin it copied, which then looked paid twice (Josh, 24 December)
 r("const nm=k[1].replace(/^Doubles: /,''),sp=Object.assign({},tallySpot(nm,fell)","const nm=k[1].replace(/^Doubles: /,''),sp=Object.assign({},tallySpot(/^Doubles: /.test(k[1])?'Doubles':nm,fell)")
+r("fl.push({at:at+.16,v:+k[2],","fl.push({at:at+.16,nt:k[1],v:+k[2],")
 r("if(k==='bow')return{rot:","if(k==='cadrun')return{dy:-Math.round(Math.abs(Math.sin(u*9.42))*4),rot:.12*Math.sin(u*18.85)};if(k==='bow')return{rot:")
 fxcode=open(R+'/tools/new-pins/fx.js',encoding='utf8').read()
 before("const toastEl=$('toast');\n",fxcode)
