@@ -10,7 +10,7 @@ SET=[('rival','Rival ball','The Bulls','#ffd866',[('Dark, head down',0),('Deep r
  ('rotten','Rotten pins','The Skunks','#5ac85a',[('Scowl',0),('Snarl',5),('Smug, green eyes',6),('Chin up, fangs',7)]),
  ('oneway','One way','The Geese','#8fd3ff',[('Hissing up',0),('Neck curled to strike',1),('Cold stare',2),('Neck low, coming at you',3)]),
  ('climb','Head to head','The Hares','#ffa848',[('Ears back, narrow eyes',0),('Black-tipped ears up',1),('Bent ear, cocky',6),('Grey, gritted teeth',3)])]
-NOW={'rival':3,'rotten':1,'oneway':1,'climb':3}   # Claude's suggestions, in the pins lab until he picks
+NOW={'rival':3,'rotten':0,'oneway':1,'climb':0}   # his picks, 24 December
 hx=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
 def beak(im):
     """the small geese came back with grey beaks and the large ones with orange: the small ones follow"""

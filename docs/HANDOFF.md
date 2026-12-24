@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 14:00: friends v21, boss looks picked
+- Friends v21 is out with the saves fix, the new pins and bosses and the league changes. The thank you line in `changelog.json` can now be 110 characters. Five short lines and a long thank you is what fits at 360x600.
+- `TN_NEWFROM` is 2026-12-25. On the 24th v20, v21 and the main game deal the same league.
+
 ## 24 December, 13:00: eight pins and three bosses go into the game
 - `tools/new-pins/build.py` now holds only what is still in the lab (Sleeper, Messenger, Pledge, Handicap, Rotten pins) as edits on top of the game. `fx.js` is gone: it is in the game, above `toastEl`. The drawn pins and the three mascots were copied in from `art.json`; when he picks other boss designs, the `BOSSART` and `PLB` entries for `rival`, `oneway` and `climb` in the game need changing as well as `NOW` in `bosses.py`.
 - `heldBack(k)`: the new pins and bosses stay out of the league until `TN_NEWFROM` (a night, '' is never) and out of a new player's first run. Checked: the league dealt the same as friends v20 on six nights, and first runs drew the same bosses and shops as before.

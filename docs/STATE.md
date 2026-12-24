@@ -5,7 +5,7 @@ Picking this up in a new session? [`docs/BOARD.md`](BOARD.md) says what is waiti
 Last updated 8 December 2026 (the shop is now the Pro shop counter, below). Before that, 4 December (evening: the pin and power refresh). Before that, 3 December (late evening). Before that, 28 November. Everything up to that date, in the order it happened, is in [`docs/history/STATE-to-2026-11-28.md`](history/STATE-to-2026-11-28.md).
 
 ## What the game is now
-**24 December: eight new pins and three new bosses.** Beacon (`red`), Prospect, Lock-in, Snowball (`regular`), String, House minimum, Caddie, Bulldozer (`push`), 54 pins in all; Rival ball, One way, Head to head (`climb`). Pins that earn a bonus wear a gold outline, and several bonuses on a ball play one after another. The league and a new player's first run don't have them yet (`heldBack`, `TN_NEWFROM`). Sleeper, Messenger, Pledge, Handicap and Rotten pins are still in `labs/new-pins/`.
+**24 December: eight new pins and three new bosses.** Beacon (`red`), Prospect, Lock-in, Snowball (`regular`), String, House minimum, Caddie, Bulldozer (`push`), 54 pins in all; Rival ball, One way, Head to head (`climb`). Pins that earn a bonus wear a gold outline, and several bonuses on a ball play one after another. The league has them from the night of 25 December (`TN_NEWFROM`); a new player's first run doesn't meet them (`heldBack`). Sleeper, Messenger, Pledge, Handicap and Rotten pins are still in `labs/new-pins/`.
 
 **20 December: the game is `labs/first-run-guide/`** (the cover's Play), with the guide for a new player's first run and Grown pins' saves. Settled labs are in `labs/archive/`. See `docs/history/HANDOFF-to-2026-12-22.md` (20 December, afternoon) for the cleanup. What follows below is older.
 
