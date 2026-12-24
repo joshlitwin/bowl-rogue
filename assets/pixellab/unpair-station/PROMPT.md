@@ -16,6 +16,8 @@ Settings: 32x32, 1 direction, **sidescroller** view, `gear-set/reduced/brake.png
 
 Ending: Flat side view, bold chunky pixel art item, dark brown outline, transparent background, nothing else in the picture.
 
+**Came back** (16:05): the saw through the neck, one frame, `raw/round2-hacksaw.png`. "It's ok, not great". The idea reads but the pin is an eggplant, leaning, and 27 px wide. Redrawn by hand with a proper pin: `tools/unpair-station/saw.py`.
+
 # Round 1, already run
 
 ## Bench vise
