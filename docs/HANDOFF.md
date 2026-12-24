@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, after midnight: Unpair, Sleeper, Head to head's scoreboard
+- Unpair: `shopUnpair`, `unpairAt`, `halfOf` (rules) and `unpOpen`, `unpStart`, `unpPick`, `unpTap` (screens) in the game file; `tools/unpair-test.js`. The station's picture (`unpArt`) is drawn in code, a stand-in.
+- Sleeper is `snooze` in the code, because `sleeper` is Survivor's key. Lab only, in `tools/new-pins/build.py`.
+- Head to head: `climbNow`, `h2hDraw`. Ice and High stakes are `gone` in the lab.
+
 ## 23 December, 20:00: the play mark, and the clips tested
 - The clip test and what is still weak: `docs/playtests/2026-12-23-clips/REPORT.md`.
 - `tools/pin-demos/test.js` had skipped every second shop card; it now opens each one and checks the reach map too.
