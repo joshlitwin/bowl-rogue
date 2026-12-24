@@ -4,7 +4,7 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
-## 24 December, 10:45: the new pins' animations and clips
+## 24 December, 10:20: the new pins' animations and clips
 - `tools/new-pins/fx.js` holds one effect for each of the eight, Doubles' sliding copy (`NPFX.copy`) and the gold outline on pins that earn a bonus (`NPFX.earn`, off unless `?earn=on`). `build.py` puts it in the pins lab only; the game file wasn't touched. Scoring effects take turns half a second apart.
 - One timing change: String's thread takes a fifth of a second to reach its pin before the pull.
 - `tools/pin-demos/film.js` films with Playwright where puppeteer is missing: see `tools/pin-demos/pw.js`. `Q=earn=on` adds to the page's address; `name@variant` entries are filmed only when named.

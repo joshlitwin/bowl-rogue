@@ -1,5 +1,5 @@
 # Board
-Updated 24 December 2026, 10:45. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, 10:20. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **New pin animations** (24 Dec), on [the picks page](https://joshlitwin.github.io/bowl-rogue/labs/new-pin-animations/): each of the eight pins moving, a new name for Red, Bulldozer in orange or yellow, a Doubles without dice, and a gold outline on pins that earn a bonus.
