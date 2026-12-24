@@ -2,7 +2,7 @@
 Updated 24 December 2026, 11:50. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Friends v21** (24 Dec): the league fix for a page left open overnight (what most likely cost Cheryl her run), Skip on the prize machine, the league's past nights with See scores, and Open frame's clearer card. Until he says, friends stay on v20.
+- **Friends v21** (24 Dec): the fix for Cheryl's lost saves (Continue opening an old run, a finished league not kept), the league's past nights with See scores, Skip on the prize machine, and Open frame's clearer card. Its What's new is written. Not to be built until he says; until then friends on v20 can still lose saves after a lot of play.
 - **The four new bosses' looks** (24 Dec), on [the boss designs page](https://joshlitwin.github.io/bowl-rogue/labs/boss-designs/): four each for the Bulls, Skunks, Geese and Hares. The suggested ones are in the pins lab until he picks.
 - **Is Sleeper worth its $6, and does it go in?** (24 Dec) Its look is settled. Until he says, it stays in the lab.
 - **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins, in the pins lab. Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.

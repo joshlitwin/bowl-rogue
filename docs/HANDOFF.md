@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 11:50: saves that failed without a word
+- Every ball ever bowled was kept in `advten-log`, 740 characters and up each, so about 3,500 balls filled Safari's 5 MB. After that every `setItem` threw and was swallowed: Continue opened the last save that had fitted, and `tnLeave` couldn't file a finished league. The overnight fix of 11:04 was a real fault but not hers.
+- `LSX` in the game now drops the logs and retries, then keeps the value in memory. `LOGMOST` 400. `node tools/storage-full-test.js [page]`, which also shows the fault on friends v20 (`play/game/index.html`).
+- Her league row was typed into the Sheet (total in game 1, version `by hand`), under her device's id, so another run from her phone that night won't post over it.
+
 ## 24 December, 11:50: the new bosses in PixelLab, Sleeper's lashes
 - `assets/pixellab/new-bosses/README.md`; `tools/new-pins/bosses.py` and `bosses.json`. At 64 px one Create Object sheet gives 16 frames for 10 generations, a quarter of what the first boss cards cost.
 - Forcing a second boss card open while the first still runs leaves the mascot blank. Two draw loops restart its entrance. Players can't do it; tests that jump between bosses should clear storage and use a fresh page.

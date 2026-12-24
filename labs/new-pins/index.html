@@ -1407,7 +1407,15 @@ addEventListener('load',()=>{try{
 // Grown pins lab (10 December, night; docs/design/grown/): every key this page keeps is its own. advten-… is read and written as advten-grown-…, so the game's
 // save (advten-save), log and progress and the Pair lab's (advten-pair-…) are never touched; the run is advten-grown-save, a build attempt advten-grown-kit-save
 var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=function(k){return typeof k==='string'&&k.indexOf('advten-')===0&&k.indexOf('advten-np-')!==0?'advten-np-'+k.slice(7):k;};   /* 20 December (one game): the game keeps Grown pins' keys, so a run, records and balls from Grown pins carry over */
-  return{getItem:function(k){return S?S.getItem(m(k)):null;},setItem:function(k,v){if(S)S.setItem(m(k),v);},removeItem:function(k){if(S)S.removeItem(m(k));},key:m};})();
+  // 24 December (Cheryl: Continue opened an old run, a finished league was never filed): the phone's storage was full, and every save after that failed without a word. A save that doesn't
+  // fit now drops this page's logs and tries again; if it still doesn't fit it is kept in O while the page is open, so nothing shows as never played. Test: tools/storage-full-test.js
+  var O={},LOGS=['advten-log','advten-tut-log','advten-zoomlog3'];
+  return{getItem:function(k){k=m(k);return k in O?O[k]:S?S.getItem(k):null;},
+    setItem:function(k,v){if(!S)return;var K=m(k);try{S.setItem(K,v);delete O[K];return;}catch(e){}
+      if(LOGS.indexOf(k)>=0)return;   // a log is never worth a save
+      for(var i=0;i<LOGS.length;i++)try{S.removeItem(m(LOGS[i]));}catch(e){}
+      try{S.setItem(K,v);delete O[K];}catch(e){O[K]=String(v);}},
+    removeItem:function(k){k=m(k);delete O[k];if(S)S.removeItem(k);},key:m};})();
 </script>
 <script>
 // ---------- First run: the guide reveals the game (labs/first-run-guide/, 19 December; Josh's Yes pick on labs/first-run-picks/) ----------
@@ -3635,6 +3643,7 @@ const GEAR={
 const TUT=(()=>{try{return new URLSearchParams(location.search).get('tutorial')==='1';}catch(e){return false;}})(),TUTSEED=12,   // the walkthrough's run: Pin quota is level 1's boss (the plainest rule to meet first)
   LOGKEY=TUT?'advten-tut-log':'advten-log';
 let LOG=[];try{LOG=JSON.parse(LSX.getItem(LOGKEY)||'[]');}catch(e){}
+const LOGMOST=400;if(LOG.length>LOGMOST){LOG=LOG.slice(-LOGMOST);try{LSX.removeItem(LOGKEY);LSX.setItem(LOGKEY,JSON.stringify(LOG));}catch(e){}}   // the last 400 balls, two or three runs: it used to keep every ball ever bowled and filled the phone's storage (24 December)
 let runNo=LOG.length?LOG[LOG.length-1].run:0;
 const T={speed:.45,win:80,bend:90,risk:1,two:true,cam:'lane'};
 try{if(LSX.getItem('pinrun-cam')==='top')T.cam='top';}catch(e){}
@@ -3846,7 +3855,7 @@ function tagsDraw(){const el=$('pinTags');if(!el)return;const now=performance.no
   b.addEventListener('pointerdown',e=>{if(b.disabled)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}THOLD=true;namesBtn();});
   for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,off);b.addEventListener('contextmenu',e=>e.preventDefault());})();
 function setBtn(){swapBtn();nextBtn();namesBtn();ballWarm();$('unready').hidden=!(g.mode==='aim'&&g.ready);document.body.classList.toggle('armed',g.mode==='aim'&&g.ready);const b=$('throw');b.disabled=g.mode!=='aim';b.classList.toggle('live',g.mode==='aim'&&g.ready);b.textContent=g.mode==='aim'&&!g.ready?'READY':'THROW';}
-function saveLog(){try{LSX.setItem(LOGKEY,JSON.stringify(LOG));}catch(e){}}
+function saveLog(){if(LOG.length>LOGMOST)LOG.splice(0,LOG.length-LOGMOST);try{LSX.setItem(LOGKEY,JSON.stringify(LOG));}catch(e){}}
 const tri=p=>4*Math.abs((((p%1)+1)%1)-.5)-1;
 function zone(){return Math.min(.6,T.win/1000*4*needleHz());}
 function fixBend(){const mid=(g.sx+g.ex)/2;g.bend=clamp(2*(g.bx-mid),-T.bend,T.bend);g.bx=mid+g.bend/2;}
@@ -9937,7 +9946,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     el('tnNote').textContent=(rows.length?'Tap a name to see the build.':'')+(top&&top[1]>1?' '+top[0]+' has won '+top[1]+' of the last '+near.length+' nights.':'');
     el('tnShare').hidden=true;el('tnGo').textContent='Back to tonight';};
   const lines=(rows,at,cup)=>rows.map((x,i)=>i).filter(i=>i<SHOW-(at>=SHOW?1:0)||i===at).map(i=>'<button type="button" class="tr'+(rows[i].me?' me':'')+(i===0?' first':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+esc(rows[i].name)+(cup&&i===0?'<img alt="" src="'+cupIcon()+'">':'')+'</span><b>'+num(rows[i].p)+'</b></button>').join('');
-  const build=rows=>{const O=el('tnBuild'),x=rows[open];O.hidden=!x;if(x)O.innerHTML='<div class="bt"><span>'+esc(x.name)+'</span><small>'+(x.s||[]).map(num).join(' + ')+'</small></div><div class="bl">'+(esc(buildText(x.build))||'Ten plain pins')+'</div>';};
+  const build=rows=>{const O=el('tnBuild'),x=rows[open];O.hidden=!x;if(x)O.innerHTML='<div class="bt"><span>'+esc(x.name)+'</span><small>'+(x.s||[]).map(num).join(' + ')+'</small></div><div class="bl">'+(esc(buildText(x.build))||(x.build&&x.build.r?'Ten plain pins':'The build wasn’t saved.'))+'</div>';};
   const text=()=>{const k=run&&run.night||tnNight(),R=tnStore().nights[k];if(!R)return '';const at=board&&board.rows?board.rows.findIndex(x=>x.me):-1;
     return ['Temperance Lanes, tonight’s league',day(k,{weekday:'long',day:'numeric',month:'long'}),num(R.p)+' points'+(at>=0?', number '+(at+1)+' of '+board.rows.length:''),R.s.map(num).join(' + '),LINK].join('\n');};
   window.TN_text=text;
@@ -10015,7 +10024,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='a6d6fd1a93';
+window.TL_BUILD='8af69c469e';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
