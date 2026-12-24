@@ -15,21 +15,24 @@ def before(a,b):r(a,b+a)
 # ================= RULES: the pins =================
 before("const PINS={\n","""// ---------- the new pins (23 December, Josh's picks from labs/pin-ideas-2 plus Push). Numbers by level, in one place ----------
 var NP={ice:[0,8,12,16],redX:[0,3,4,5],redCap:[0,40,60,80],prospect:[0,4,3,3],lockCap:[0,16,24,32],pledge:[0,4,5,6],regular:[0,15,20,25],stakes:.2,stakesPay:[0,3,5,7],house:[0,3,4,6],handi:[0,.2,.25,.3],handiCap:16,actCap:[0,20,35,50]};
-const NPK=['ice','red','prospect','lockin','pledge','regular','string','stakes','house','handicap','action','caddie','push'];
+const NPK=['snooze','red','prospect','lockin','pledge','regular','string','house','handicap','action','caddie','push'];   // Ice and High stakes are out (Josh, 23 December, 23:15); their rules stay below, off the shelf
+// Sleeper (Josh, 23 December, 23:27): it sleeps every second frame it stands, awake when it comes out. Hit asleep it scores nothing and wins nothing
+NP.snoozeCap=[0,64,96,128];const asleep=p=>!!p&&!!p.item&&!p.zz&&isT(p.item,'snooze')&&(p.b||0)%2===1,zzz=p=>{if(p.down&&asleep(p)){p.zz=1;p.v=0;}};
 const ownLv=k=>typeof run!=='undefined'&&run&&run.rack?Math.max(0,...run.rack.filter(it=>isT(it,k)).map(it=>lvOf(it,k))):0;   // the best level of a kind on the rack, 0 with none
 const notRot=p=>!(p.item&&p.item.rot);   // a black pin (the Rotten pins boss) is never one of yours
 // two kinds that can't share a pin: two that count, High stakes with anything (it could never be sold), Ice with a pin whose rule is its own growth (or Mirror, which would refill it)
 const ICENO=['quick','runner','fading','glass','pledge','mirror'];
 const noPair=(a,b)=>XPK.includes(a)&&XPK.includes(b)||a==='stakes'||b==='stakes'||a==='ice'&&ICENO.includes(b)||b==='ice'&&ICENO.includes(a);
 """)
-before("  // the twelve rares (ported from the game","""  ice:{np:1,fam:1,tier:'u',name:'Ice pin',cost:5,text:(l=1)=>`It starts and comes back worth ${NP.ice[l]}. Each frame it’s left standing, it loses half its value. Anything that would help it grow stops it melting that frame.`},
+before("  // the twelve rares (ported from the game","""  snooze:{np:1,fam:1,tier:'u',name:'Sleeper pin',cost:6,text:(l=1)=>`Grows ×4 a frame, up to ${NP.snoozeCap[l]}. It falls asleep every second frame, and scores nothing if you knock it down asleep.`},
+  ice:{gone:1,np:1,fam:1,tier:'u',name:'Ice pin',cost:5,text:(l=1)=>`It starts and comes back worth ${NP.ice[l]}. Each frame it’s left standing, it loses half its value. Anything that would help it grow stops it melting that frame.`},
   red:{np:1,fam:1,tier:'u',name:'Red pin',cost:7,text:(l=1)=>`While it stands, one other pin gets a red head each frame. Knock that pin down and it scores ${NP.redX[l]} times its value, for up to ${NP.redCap[l]} extra.`},
   prospect:{np:1,fam:1,tier:'u',name:'Prospect pin',cost:6,text:(l=1)=>`If it’s left standing ${NP.prospect[l]} frames in a row in one game, it turns into a random rare pin for the rest of the run${l>2?', already at level 2':''}.`},
   lockin:{np:1,fam:1,tier:'r',name:'Lock-in pin',cost:8,text:(l=1)=>`If it’s standing when you win a game, your best three standing pins start the next game where they stood. Each keeps ${l>2?'its value':'half its value'}, up to ${NP.lockCap[l]}.`},
   pledge:{np:1,fam:1,tier:'r',name:'Pledge pin',cost:8,text:(l=1)=>`Each shop you leave without buying a pin or gear makes it grow one step faster and raises its limit by 16, for up to ${['','four','five','six'][l]} shops. Buying a pin or gear takes all of that away.`},
   regular:{np:1,fam:1,tier:'u',name:'Regular pin',cost:6,text:(l=1)=>`Each time it falls, it scores 1 more from then on, for the rest of the run, up to ${NP.regular[l]} more. If it crosses the red line, it turns plain.`},
   string:{np:1,fam:1,tier:'u',name:'String pin',cost:6,text:(l=1)=>l<2?'When it falls, it pulls down your most valuable standing pin, and that pin scores too.':`When it falls, it pulls down your ${l>2?'three':'two'} most valuable standing pins, and they score too.`},
-  stakes:{np:1,fam:1,tier:'u',name:'High stakes pin',cost:6,text:(l=1)=>`While you own it, every target is 20% higher and every game you win pays $${NP.stakesPay[l]} more. It can’t be paired.`},
+  stakes:{gone:1,np:1,fam:1,tier:'u',name:'High stakes pin',cost:6,text:(l=1)=>`While you own it, every target is 20% higher and every game you win pays $${NP.stakesPay[l]} more. It can’t be paired.`},
   house:{np:1,fam:1,tier:'u',name:'House minimum pin',cost:6,text:(l=1)=>`While it stands, every pin you knock down scores at least ${NP.house[l]}.`},
   handicap:{np:1,fam:1,tier:'r',name:'Handicap pin',cost:8,text:(l=1)=>`You start each game with ${Math.round(NP.handi[l]*100)}% of the target already scored. None of your pins can be worth more than ${NP.handiCap}.`},
   action:{np:1,fam:1,tier:'r',name:'Messenger pin',cost:8,text:(l=1)=>`While it stands, pins knocked down by anything but the ball score twice, for up to ${NP.actCap[l]} extra a ball.`},
@@ -43,7 +46,8 @@ r("for(const k of fresh?['tk','hld','leg']:['xp','tk','hld','leg'])","for(const 
 # growth and limits
 r("const LVGROW={runner:1,anchor:1,glass:1,fading:1};","const LVGROW={runner:1,anchor:1,glass:1,fading:1,caddie:1};")
 r("return it.t2?Math.max(g1(it.t),g1(it.t2)):g1(it.t);}","return (it.t2?Math.max(g1(it.t),g1(it.t2)):g1(it.t))+(isT(it,'pledge')?it.pl||0:0);}")
-before("  if(neverAdv(p,ctx))c=ADV.CAP;","  if(isT(p.item,'pledge'))c=Math.max(c,ADV.CAP+16*(p.item.pl||0));\n")
+before("const LVGROW=","PT.snooze={gx:4,cap:64};\n")
+before("  if(neverAdv(p,ctx))c=ADV.CAP;","  if(isT(p.item,'snooze'))c=Math.max(c,NP.snoozeCap[lvOf(p.item,'snooze')]);\n  if(isT(p.item,'pledge'))c=Math.max(c,ADV.CAP+16*(p.item.pl||0));\n")
 r("if(item&&item.leg)v+=item.leg;return Math.min(TUNE.retMax,v);}","if(item&&item.leg)v+=item.leg;return Math.max(iceV(item),Math.min(TUNE.retMax,v));}")
 before("const startV=item=>{","const iceV=item=>item&&isT(item,'ice')?NP.ice[lvOf(item,'ice')]:0;   // Ice starts and comes back past the usual 8 at levels 2 and 3\n")
 r("const retW=(item,w)=>Math.min(TUNE.retMax,Math.max(startV0(item),w)+(item&&item.leg||0));","const retW=(item,w)=>Math.max(iceV(item),Math.min(TUNE.retMax,Math.max(startV0(item),w)+(item&&item.leg||0)));")
@@ -65,11 +69,12 @@ before("  {const all=kept.concat(fresh);for(const p of all)if(isT(p.item,'mirror
 before("  return{pins:kept.concat(fresh),kept,fresh,broke,swept,","  if(ownLv('handicap'))for(const p of kept.concat(fresh))if(notRot(p))p.v=Math.min(NP.handiCap,p.v);\n")
 r("return{pins:kept.concat(fresh),kept,fresh,broke,swept,","return{pins:kept.concat(fresh),kept,fresh,broke,swept,rivaled,")
 # scoring
-r("function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};","function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const ROT=fell.filter(p=>!notRot(p)&&!p.gfall);if(BOSS&&BOSS.rotten){fell=fell.filter(notRot);left=left.filter(notRot);}   /* black pins count for nothing but their cost: a strike is all of yours down */\n  ")
+r("n:Math.min(SHIELDCAP[Math.max(1,lvOf(p.item,'shield'))],p.v*TUNE.shieldX)})));if(b){","n:asleep(p)?0:Math.min(SHIELDCAP[Math.max(1,lvOf(p.item,'shield'))],p.v*TUNE.shieldX)})));if(b&&b.n){")
+r("function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};","function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};fell.forEach(zzz);const ROT=fell.filter(p=>!notRot(p)&&!p.gfall);if(BOSS&&BOSS.rotten){fell=fell.filter(notRot);left=left.filter(notRot);}   /* black pins count for nothing but their cost: a strike is all of yours down */\n  ")
 before("  if(strike){\n    {const b=bestOf(fell.filter(p=>isT(p.item,'crown')","""  if(fell.length){const pay=(b,nm,rk)=>{if(b&&b.n>0){pts+=b.n;notes.push(nm+' +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins||[],rk});}},real=fell.filter(p=>!p.gfall);
     pay(bestOf(left.filter(p=>isT(p.item,'red')).map(q=>{const l=lvOf(q.item,'red'),L=real.filter(p=>p.red);return{src:q,pins:L,n:Math.min(NP.redCap[l],L.reduce((a,p)=>a+p.v,0)*(NP.redX[l]-1))};})),'Red pin','red');
     pay(bestOf(real.filter(p=>isT(p.item,'regular')).map(p=>({src:p,n:p.item.rg||0}))),'Regular','regular');
-    pay(bestOf(left.filter(p=>isT(p.item,'house')).map(q=>{const m=NP.house[lvOf(q.item,'house')],L=real.filter(p=>p.v<m);return{src:q,pins:L,n:L.reduce((a,p)=>a+m-p.v,0)};})),'House minimum','house');
+    pay(bestOf(left.filter(p=>isT(p.item,'house')).map(q=>{const m=NP.house[lvOf(q.item,'house')],L=real.filter(p=>p.v<m&&!p.zz);return{src:q,pins:L,n:L.reduce((a,p)=>a+m-p.v,0)};})),'House minimum','house');
     pay(bestOf(left.filter(p=>isT(p.item,'action')).map(q=>{const L=real.filter(p=>p.by!=='ball');return{src:q,pins:L,n:Math.min(NP.actCap[lvOf(q.item,'action')],L.reduce((a,p)=>a+p.v,0))};})),'Messenger','action');}
 """)
 before("  return{pts,m:1,score:pts+flat,strike,cleared:strike,","  if(ROT.length){const n=ROT.reduce((a,p)=>a+p.v,0)*(NP.rotX||1);flat-=n;notes.push('Rotten pin −'+n);}\n")
@@ -77,7 +82,7 @@ r("'Share':'messenger','Wreath':'wreath'};","'Share':'messenger','Wreath':'wreat
 r("Late harvest|Doubles: .+?) \\+\\d+$/.test(notes[i])","Late harvest|Red pin|Regular|House minimum|Messenger|Doubles: .+?) \\+\\d+$/.test(notes[i])")
 r("const NOTEK={'Spare change':'spare',","const NOTEK={'Red pin':'red',Regular:'regular','House minimum':'house',Messenger:'action','Spare change':'spare',")
 # String: when the ball and the pins are still, the best pin left is pulled down (so it is never one the ball was about to hit)
-r("function tick(s){stepSim(s,1/240);","""function tick(s){stepSim(s,1/240);
+r("function tick(s){stepSim(s,1/240);","""function tick(s){stepSim(s,1/240);for(const p of s.pins)if(p.down&&!p.zz)zzz(p);
   if(s.done&&!s.strung){const S=s.pins.filter(p=>p.down&&isT(p.item,'string'));if(S.length){s.strung=1;const n=Math.max(...S.map(p=>lvOf(p.item,'string'))),U=s.pins.filter(p=>!p.down&&!p.gone&&notRot(p)).sort((a,b)=>b.v-a.v||b.k-a.k).slice(0,n);
     if(U.length){s.done=false;for(const q of U){q.by='string';q.ord=s.ord=(s.ord||0)+1;q.down=true;q.vx=0;q.vy=-60;}simEv(s,'string',S[0],{pins:U});}}}
   """)
@@ -94,7 +99,7 @@ function npAfter(fell,st,r){for(const p of fell)if(isT(p.item,'regular')&&!p.gfa
 r("if(st){famBroke(st,r);topBroke(st);}","npAfter(fell,st,r);if(st){famBroke(st,r);topBroke(st);}")
 r("g.frame+=burn?2:1;g.mode='step';board();setBtn();","redPick(st.pins);g.frame+=burn?2:1;climbSet();g.mode='step';board();setBtn();")
 # drawn: the red head; the Caddie slides across
-after("  if(arcs)arc(0);\n","  if(p.red&&!p.down&&!p.broke){const y=Y-lift-(cm.id==='lane'?16:11);px(c,X-1,y,3,5,'#e0281c');px(c,X-1,y,1,2,'#ff8a78');}   // the Red pin's pick\n")
+after("  if(arcs)arc(0);\n","  if(asleep(p)&&!p.down&&!p.broke&&cm.id==='lane'){const t=still?0:Math.floor(lastT/500)%3;c.globalAlpha=.45;for(let y=Y-lift-16;y<=Y-lift;y++)for(let x=X-4;x<=X+4;x++)if((x+y)&1)px(c,x,y,1,1,'#2a2a5a');c.globalAlpha=1;for(let i=0;i<=t;i++){const zx=X+5+i*3,zy=Y-lift-13-i*4;px(c,zx,zy,3,1,'#dfe6ff');px(c,zx+1,zy+1,1,1,'#dfe6ff');px(c,zx,zy+2,3,1,'#dfe6ff');}}   // asleep: dimmed, Zs rising\n  if(p.red&&!p.down&&!p.broke){const y=Y-lift-(cm.id==='lane'?16:11);px(c,X-1,y,3,5,'#e0281c');px(c,X-1,y,1,2,'#ff8a78');}   // the Red pin's pick\n")
 r("p.y0=o?o.y:p.y-ADV.STEP;","p.y0=o?o.y:p.y-ADV.STEP;if(o&&p.caddied){p.x0=o.x;p.x=o.x;}delete p.caddied;")
 r("else p.y=p.y0+(pinY(p)-p.y0)*e;}","else{p.y=p.y0+(pinY(p)-p.y0)*e;if(p.x0!==undefined)p.x=p.x0+(colX(p.c)-p.x0)*e;}}")
 r("{for(const p of S.pins){p.y=pinY(p);p.alpha=1;delete p.y0;","{for(const p of S.pins){p.y=pinY(p);p.x=colX(p.c);delete p.x0;p.alpha=1;delete p.y0;")
@@ -125,6 +130,9 @@ before("  toastEl.className='toast';\n  if(!BOSS&&run.cond)","""  if(!TIPHOLD){c
 r('· reach ${run.target}</h3><p>${bossRule(k)}','· reach ${BOSS&&BOSS.climb?tgtOf(run.game):run.target}</h3><p>${bossRule(k)}')
 r('<strong class="nm">${BOSS.name}</strong><b>${kindName(run.game)} · reach ${run.target}</b>','<strong class="nm">${BOSS.name}</strong><b>${kindName(run.game)} · reach ${BOSS.climb?tgtOf(run.game):run.target}</b>')
 # ================= RULES: the bosses =================
+r('<div class="stage">','<style>.stage>.toast{z-index:12}#h2h{position:absolute;z-index:1;left:10px;right:74px;top:4px;height:40px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;border:2px solid var(--chalk);border-radius:6px;background:var(--ink);color:var(--chalk);pointer-events:none}#h2h[hidden]{display:none}#h2h div{display:grid;grid-template-columns:auto auto;column-gap:7px;align-items:center}#h2h span{grid-column:1/-1;font:400 11px/1 var(--display);color:var(--dim)}#h2h b{font:500 21px/1 var(--num);min-width:24px}#h2h small{font:500 14px/1 var(--num);color:var(--dim);min-width:26px}#h2h small.neg{color:#ff6a52}#h2h p{margin:0;font:400 14px/1.1 var(--display);text-align:center;white-space:nowrap}#h2h p.up{color:#8fe08a}#h2h p.dn{color:#ff8a70}</style><div class="stage"><div id="h2h" hidden aria-live="polite"></div>')
+r("function goalBar(t){$('tot').textContent=t<0?'−'+(-t):t;","function goalBar(t){$('tot').textContent=t<0?'−'+(-t):t;if(BOSS&&BOSS.climb){const T=run.target,m=Math.max(Math.abs(t),T,1);$('fill').style.width=Math.min(100,Math.abs(t)/m*100)+'%';$('goal').className='goal'+(t<0?' debt':t>=T&&g&&g.frame>0?' made':'');[...$('bonus').children].forEach(e=>e.className='');return;}")
+r("if((!g)||g.mode==='over'||(run.target>0&&!run.night&&total()>=run.target))return 0;","if((!g)||g.mode==='over'||(run.target>0&&!run.night&&!(BOSS&&BOSS.climb)&&total()>=run.target))return 0;")
 before("  bare:{name:'Bare rack',","""  // four more (23 December, Josh's picks from labs/pin-ideas-2)
   rival:{name:'Rival ball',rival:[3,6,9],kills:'place'},      // after these frames the other team bowls down the marked strip; what it hits falls and scores nothing
   rotten:{name:'Rotten pins',rotten:3,kills:'spread'},        // black pins among yours: knocking one down costs its value, crossing is free
@@ -137,7 +145,19 @@ const rivalAt=f=>{if(!BOSS||!BOSS.rival||!run)return null;const i=BOSS.rival.fin
 var RIVALR=46;   // how far from the strip's middle its ball reaches (lane units): its own column and the pins either side
 // Head to head: their score once they have bowled frame f (from 0), with one bad frame. They bowl first each frame, so the number over the bar is the one to match by its end
 const climbAt=f=>{const full=tgtOf(run.game),W=[8,11,9,13,10,12,9,11,8,9];W[3+tnHash('climb|'+run.n+'|'+run.game)%5]=2;const s=W.reduce((a,b)=>a+b,0);return f>=9?full:Math.round(full*W.slice(0,f+1).reduce((a,b)=>a+b,0)/s);};
-function climbSet(end){if(!BOSS||!BOSS.climb||!g||!run)return;const t=climbAt(end?99:g.frame);if(run.target!==t){run.target=t;}}
+// the number to match is their score after as many frames as you have bowled; they start on 0 and answer each of your throws (a gutter ball gives them two frames)
+const climbNow=f=>f>0?climbAt(f-1):0;
+function climbSet(end){if(!BOSS||!BOSS.climb||!g||!run)return;const t=end?climbAt(99):climbNow(g.frame);if(run.target!==t){run.target=t;}}
+// the scoreboard over the lane: You and them, what each last throw added, and who is ahead. Theirs goes up once yours has landed
+let H2H='',H2T=null;
+function h2hDraw(){const el=$('h2h');if(!el)return;const on=!!(BOSS&&BOSS.climb&&g&&run&&g.frames&&!document.body.classList.contains('shopping'));el.hidden=!on;if(!on){H2H='';H2T=null;return;}
+  const busy=g.mode==='roll'||g.mode==='step'||g.tally&&!g.tally.landed,n=g.mode==='over'?10:g.frame;if(H2T===null||H2T>n||!busy)H2T=n;const f=H2T,you=barTot(),them=g.mode==='over'&&!busy?climbAt(99):climbNow(f);
+  let k=-1;g.frames.forEach((q,i)=>{if(q.balls.length)k=i;});const mine=k<0?null:g.frames[k].balls.reduce((a,b)=>a+b,0),base=k<0?0:climbNow(k),d=you-them,num=v=>v<0?'−'+(-v):String(v);
+  const key=[you,them,mine,f].join();if(key===H2H)return;const was=H2H.split(',')[1];H2H=key;
+  const add=(v,s)=>`<small${v<0?' class="neg"':''}>${s?(v<0?'−':'+')+Math.abs(v):''}</small>`;
+  el.innerHTML=`<div><span>You</span><b>${num(you)}</b>${add(mine,mine!==null&&!busy)}</div><p class="${d>0?'up':d<0?'dn':''}">${d>0?d+' ahead':d<0?-d+' behind':'Level'}</p><div><span>Hares</span><b id="h2them">${them}</b>${add(them-base,f>0&&!busy)}</div>`;
+  if(was!==undefined&&was!==''&&+was!==them)bumpSoft($('h2them'),1.5);}
+setInterval(()=>{try{h2hDraw();}catch(e){}},120);
 const lateB=gi=>{""")
 after("{swept=left;left=[];}\n","""  let rivaled=[];{const rv=BOSS&&BOSS.rival&&rivalAt(ballNo-1);if(rv&&(ballNo===rv.after||ctx.burn&&ballNo+1===rv.after)){const on=p=>Math.abs(p.x-colX(rv.c))<=RIVALR;for(const p of left)if(on(p)&&p.shield>0)p.shield--;else if(on(p))rivaled.push(p);left=left.filter(p=>!rivaled.includes(p));}}   // Rival ball: what stands on the strip falls and scores nothing; a shield blocks it and pays nothing
 """)
@@ -166,7 +186,7 @@ r("  drawFellFx(o,cm);\n  if(g.mode==='aim'){const s=cm.proj(g.bx,HY.bend)","  d
 before("  bare:{rule:'Knocked-down pins always","""  rival:{rule:'After frames 3, 6 and 9, the other team rolls a ball down the marked strip. Pins it knocks down score nothing.',hard:'big pins left standing'},
   rotten:{rule:'Three black pins stand among yours and grow like yours. Knocking one down costs you its value. They cross the red line for free.',hard:'wide hits'},
   oneway:{rule:'A pin that crosses the red line costs its value as usual, and it’s out for the rest of the game.',hard:'letting pins cross'},
-  climb:{rule:'The other team bowls too, and their score goes up every frame. You need at least as many points as they have after the last frame.',hard:'one big ball'},
+  climb:{rule:'The other team bowls a frame after each of yours, and the scoreboard shows both scores. You need at least as many points as they have after the last frame.',hard:'one big ball'},
 """)
 before("const TEAM={short:","for(const k of ['rival','rotten','oneway','climb'])CR_SMALL[k]=CR_SMALL.quota;   // covered by the crests below as soon as the page has loaded\n")
 before("Object.assign(TEAM,{\"bare\"","Object.assign(TEAM,{rival:'The Bulls',rotten:'The Skunks',oneway:'The Geese',climb:'The Hares'});\n")

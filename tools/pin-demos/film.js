@@ -16,6 +16,7 @@ const S={
  prize:[['stand'],[-2,1,32],{cash:20,nv:32}],forfeit:[['fall'],[1,2,8]],doubles:[['twosD'],[1,2,8],{with:['spare',[-2,1]]}],channel:[['miss'],[1,2,8],{drop:[[-3,0],[-1,0],[-2,1],[-1,2]]}],dwood:[['othercross'],[-1,2,8]],respot:[['strike'],[0,1,4]],legacy:[['fall'],[1,2,8]],
  messenger:[['share2'],[0,3,16],{nv:2}],foul:[['foul'],[-2,1,4]],openf:[['near'],[-2,1,4]],rake:[['fall'],[1,2,8]],rookie:[['fall'],[0,1,1],{few:1}],edge:[['gutter'],[-1,2,8]],lantern:[['near'],[-1,2,4]],head:[['fall'],[0,1,4],{few:1}],pull:[['fall'],[1,2,8]],kick:[['kick'],[1,2,8]]};
 const NEW={   // the New pins lab's page
+ snooze:[['fall','stand','stand','fall'],[0,1,4],{few:1,b:1}],
  ice:[['stand','stand'],[0,1,8],{few:1}],red:[['red'],[-2,1,4]],prospect:[['stand','stand','stand','stand'],[0,0,1],{few:1,drop:[[0,1]]}],lockin:[['stand','next'],[-1,1,8],{drop:[[-2,1]]}],regular:[['fall','fall','fall'],[0,1,1],{few:1}],string:[['string'],[1,2,8],{extra:[[-3,3,32]]}],house:[['stand'],[-1,2,4],{nv:1}],
  action:[['chain'],[-3,1,1]],caddie:[['caddie'],[-3,1,2],{few:1,extra:[[2,1,32]],drop:[[2,1]]}],push:[['push'],[1,2,8]]};
 const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
