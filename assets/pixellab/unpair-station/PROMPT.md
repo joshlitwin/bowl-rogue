@@ -28,6 +28,8 @@ Pixel art game item, 32x32, flat side view, centred. One heavy cast-iron bench v
 
 If the vise is good, the pin goes in its jaws by hand.
 
+**Came back** (16:47): the nesting pin, `raw/round3-nesting-pin.png`, with the game's pin shape. All cream and green, and 27x30, too big for the case. `tools/unpair-station/nesting.py` trims it to 26x25 and paints it six ways for `labs/unpair-station/`. A green pin inside read as a wine bottle, so none has one.
+
 ## Round 2 (24 December, 15:56): shorter, one thing each
 
 Round 1 came back as a lathe and a bench of three pins (`raw/round1-*.png`); Josh: "No big winners here". The prompt asked for a vise, a block, a cut pin and a gap in 32 px, and PixelLab drew neither the vise nor the cut. The export says low top-down view. Tried by hand: the lathe with a two-colour pin cut at the neck, squeezed to the case's 26 px. The pin turned into two blobs, so a machine and a cut pin together don't fit. The pin has to be big and the tool small.
