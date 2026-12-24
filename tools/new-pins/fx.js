@@ -10,7 +10,7 @@ Object.assign(FXART,{
   cardback:[['wwwwwww','wrRrRrw','wRrRrRw','wrRrRrw','wRrRrRw','wrRrRrw','wRrRrRw','wrRrRrw','wwwwwww'],{w:'#ffffff',r:'#c8202a',R:'#f07078'}]});
 for(const k of ['signal','pick','lock','snowroll','thread','deal','club','dozer','copy','earn'])PFXMID.add(k);
 const fxWas=p=>{const f=(g.fx||[]).find(f=>f.k==='pick'&&f.p===p);return f&&!still&&f.t<f.dur*.6?f.was:null;};   // Prospect keeps its old look until the pickaxe has cracked it open
-function npMoments(fell,left,st,r,now){const home=q=>({...fxHome(q.p),pin:fxLook(q.p)});
+function npMoments(fell,left,st,r,now){g.fx=g.fx||[];const home=q=>({...fxHome(q.p),pin:fxLook(q.p)});
   for(const q of r.paid||[]){const k=q.rk;
     if(k==='red')q.pins.forEach((p,i)=>fxAdd('signal',{...fxHome(p),from:fxHome(q.p),pin:fxLook(p),n:NP.redX[lvOf(q.p.item,'red')],t:-i*.1,dur:1}));   // Beacon: its beam finds the pin's spot, and its number is multiplied there
     else if(k==='regular'){const B=st&&st.fresh.find(p=>p.item===q.p.item);fxAdd('snowroll',{...fxHome(q.p),n:q.n,to:B?fxHome(B):null,np:B||null,dur:1});}   // Snowball: a snowball rolls from where it fell to the spot it comes back on, growing, and the pin is inside (Josh, 24 December: "The snowball should roll towards where the pin ends up")

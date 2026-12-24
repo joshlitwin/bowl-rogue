@@ -56,3 +56,4 @@
 - **Unpair costs $4** (24 December, 08:16): "4 seems good".
 - **Sleeper pin** (his idea, 23 December, 23:27; 23:29: "run sleepers through the bot and add it to the pins lab"). Grows ×4 a frame up to 64, 96, 128, asleep every second frame it stands, scores nothing when knocked down asleep. $6, uncommon. Numbers in `docs/design/pin-ideas-2/NUMBERS.md`.
 - **Sleeper isn't ready** (24 December, 08:16): "sleeper still needs work". It stays in the lab.
+- **Skip the prize machine** (24 December, 09:57): "you should be able to skip the prize machine if you really want". A Skip button before the grab, and with a won pin that isn't placed yet, so a prize never has to replace a pin. Two taps, since the prize is gone.

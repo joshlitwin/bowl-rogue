@@ -660,7 +660,7 @@ img.przghost.ok{opacity:1;filter:drop-shadow(0 0 3px #ffd866) drop-shadow(0 6px 
 @media (prefers-reduced-motion:reduce){#claw #clawMsg.drag img.pinpic{animation:none}}
 #claw #clawMsg h3 small{font-family:var(--body);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-left:3px}
 .strip img.pinpic{width:auto;height:42px}
-#claw #clawShake:disabled,#claw #clawGo:disabled{opacity:.4} #clawMsg p.cue{margin:0;flex:1;text-align:center;opacity:.75}
+#claw #clawSkip{flex:0 1 auto;padding-left:14px;padding-right:14px}#claw #clawSkip.ask{border-color:#ff6a52;color:#ff8a70}#claw #clawShake.mini{display:none}#claw #clawShake:disabled,#claw #clawGo:disabled{opacity:.4} #clawMsg p.cue{margin:0;flex:1;text-align:center;opacity:.75}
 #claw .hchip{position:absolute;z-index:40;transform:translate(-50%,-100%);pointer-events:none;font:700 12px/1 var(--num);font-style:normal;padding:3px 6px 4px;border-radius:9px;white-space:nowrap;box-shadow:0 0 0 2px rgba(20,10,6,.85),0 2px 0 rgba(0,0,0,.4)}#claw .hchip.lv{background:#ffd866;color:#2a160e}#claw .hchip.pr{background:#3ec8c0;color:#06201e;font-size:15px;padding:1px 7px 2px}#claw .hchip.rp{background:#ff8a3c;color:#2a0e04;font-size:14px;padding:2px 6px 3px}#claw .hchip.on{transform:translate(-50%,-100%) scale(1.3)}#claw .rd .hchip{position:static;display:inline-block;transform:none;vertical-align:1px;margin-right:2px}   /* Grown pins: the claw drop readouts */
 /* ---- first-time tips (advten-tips): one short line over the lane, pulses on things that already exist ---- */
 .tipline{position:absolute;left:50%;top:2px;transform:translateX(-50%);max-width:92%;padding:4px 9px 5px;background:var(--ink);color:var(--chalk);border:2px solid var(--coin);border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.5);font:500 14px/1.2 var(--body);width:max-content;text-align:center;pointer-events:none}
@@ -1715,7 +1715,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <canvas class="clawcase" id="clawCase" role="img" aria-label="A claw machine with three prizes on stands, seen from the front"></canvas>
   <div class="deck" id="clawDeck" hidden><div class="rackmap" id="clawMap"></div></div>
   <div class="strip" id="clawMsg" aria-live="polite"></div>
-  <div class="row"><button id="clawShake" type="button">New prizes</button><button class="main" id="clawGo" type="button" disabled>Grab</button></div>
+  <div class="row"><button id="clawShake" type="button">New prizes</button><button id="clawSkip" type="button" hidden>Skip</button><button class="main" id="clawGo" type="button" disabled>Grab</button></div>
 </div></div>
 <div class="sheet" id="over" hidden><div class="box eg">
   <div class="shead"><h2 id="overTitle"></h2><b class="chip" id="overCash"></b></div>
@@ -3115,7 +3115,7 @@ const PINS={
   legacy:{fam:1,tier:'r',name:'Relay pin',cost:8,text:(l=1)=>`When it falls, pins knocked down ${l>1?REACH(l):'next to it'} are worth 1 more for the rest of the run (2 more at most).`},
   messenger:{fam:1,tier:'r',name:'Share pin',cost:8,text:(l=1)=>`When it knocks other pins down, they score its value if that’s higher than theirs. Up to ${2+l} pins a frame.`},
   foul:{fam:1,tier:'r',name:'Foul line pin',cost:9,text:(l=1)=>`While it stands, pins you knock down in the front row score ${['','triple','four times','five times'][l]}, for up to ${FOULCAP[l]} extra a ball. Pins that cross the red line cost triple.`},
-  openf:{fam:1,tier:'r',name:'Open frame pin',cost:9,text:(l=1)=>`Each frame that isn’t a strike, standing pins ${l>1?REACH(l):'next to it'} grow once more.`},
+  openf:{fam:1,tier:'r',name:'Open frame pin',cost:9,text:(l=1)=>`Standing or knocked down, it makes the standing pins ${l>1?REACH(l):'next to it'} grow once more on every frame that isn’t a strike.`},
   rake:{fam:1,tier:'r',name:'Rake pin',cost:8,text:(l=1)=>`When it falls, every standing pin moves to the back row and ${l>1?'triples':'doubles'}. Then it’s out for the game${l>2?', after its second fall':''}.`},   // Josh, 19 December ("Rake doubles"): levels shifted down one
   bench:{fam:1,tier:'c',name:'Bench pin',cost:4,text:(l=1)=>`Doesn’t advance in a game’s first ${['','three','four','five'][l]} frames.`},
   rookie:{fam:1,tier:'c',name:'Student pin',cost:4,text:(l=1)=>`Each time it falls, it comes back worth 1 more, for the rest of the game, up to ${5+l}.`},
@@ -4178,7 +4178,13 @@ function showClaw(){const C=run.claw;if(C&&!C.took)C.prizes=trimPrizes(C.prizes)
   CL={items:clawSet(shown,!C.seenFall),mode:C.took?'got':'fall',claw:{x:CHOME,z:0,drop:0,open:1},sel:null,t:0,shake:0,phase:null,carry:null,last:0,door:da?{art:da,w:da.width,h:da.height}:null};
   if(!C.seenFall){C.seenFall=true;for(const p of C.prizes)pstat(pkey(p.kind,p.t),'z');progSave();run.seen.push('prize counter: '+C.prizes.map(p=>prizeOf(p.kind,p.t).name).join('; '));}
   if(C.took)clawGot(true);else clawUI();saveRun('claw');if(!clawRAF)clawRAF=requestAnimationFrame(clawLoop);}
-function clawUI(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'),un=!!(C.took&&C.placed&&C.undo);sh.hidden=!!C.took&&!un;sh.textContent=un?'Undo':'New prizes';sh.disabled=un?false:C.shook||CL.mode!=='idle';
+// Skip (Josh, 24 December: "you should be able to skip the prize machine if you really want"): before the grab, or with a won pin that isn't placed. Two taps, since the prize is gone. Not under a guide line
+let SKIPASK=false;
+function skipUI(){const b=$('clawSkip'),C=run&&run.claw;if(!b||!C)return;const guided=typeof GD!=='undefined'&&GD&&!GD.over&&GD.cur&&!$('coach').hidden;b.hidden=!!guided||!CL||(C.took?C.placed||CL.mode!=='got':CL.mode!=='idle');if(b.hidden)SKIPASK=false;b.textContent=SKIPASK?'Leave the prize?':'Skip';b.classList.toggle('ask',SKIPASK);$('clawShake').classList.toggle('mini',SKIPASK);}
+$('clawSkip').addEventListener('click',()=>{const C=run.claw;if(!C||!CL||$('clawSkip').hidden)return;if(!SKIPASK){SKIPASK=true;skipUI();return;}SKIPASK=false;run.seen.push(C.took?'left '+prizeOf(C.took.kind,C.took.t,C.took.lv).name+' at the prize machine':'skipped the prize machine');C.sel=null;C.skipped=true;clawDone();});
+$('claw').addEventListener('pointerdown',e=>{if(SKIPASK&&e.target.id!=='clawSkip'){SKIPASK=false;skipUI();}},true);
+function clawUI(){try{clawUI0();}finally{skipUI();}}
+function clawUI0(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'),un=!!(C.took&&C.placed&&C.undo);sh.hidden=!!C.took&&!un;sh.textContent=un?'Undo':'New prizes';sh.disabled=un?false:C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
     const go=WORDCHIPS()&&place&&v&&!v.bad;b.innerHTML=!place||go?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':WORDCHIPS()?'Tap a pin to place it':'Drag it onto a pin';b.disabled=place&&(go||!(v&&!v.bad));   // the pick modes (Josh, 15 December, 07:54): the confirm is on the card, the main button waits   // Josh, 11 December: the button says the prize is free
     m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v||place&&WORDCHIPS())m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v?(v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:'')+v.line:'&nbsp;'}</p>`);   // 16 December, 20:17 (Josh's video): the line and the button keep their room while nothing is picked, so the card doesn't change height and the machine doesn't jump
@@ -9652,12 +9658,16 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 #tnBuild .bl{font:400 14px/1.4 var(--body);color:var(--chalk)}
 #tnName{display:flex;gap:8px;align-items:center}#tnName[hidden]{display:none}#tnName input{flex:1;min-width:0;height:44px;padding:0 12px;border:2px solid var(--dim);border-radius:6px;background:var(--ink);color:var(--chalk);font:500 18px/1 var(--body)}
 #tnSheet .row button{min-width:0}
+#tnDays{display:flex;gap:4px}#tnDays[hidden]{display:none}#tnDays button{flex:1 1 0;min-width:0;min-height:46px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--ink);border:2px solid transparent;border-radius:6px;box-shadow:none;letter-spacing:0;color:var(--dim);font:500 12px/1 var(--body);white-space:nowrap}
+#tnDays button b{font:500 15px/1 var(--num);color:var(--chalk)}#tnDays button.won b{color:var(--coin)}#tnDays button[aria-pressed=true]{border-color:var(--coin);color:var(--chalk)}#tnDays button.ar{flex:0 0 34px;color:var(--chalk);font-size:20px}#tnDays button:disabled{opacity:.3}
+#tnBoard .tr img{width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;margin-left:7px}
 #win .tagb.bad{background:var(--red);color:#fff8e8}
 #tnName button{align-self:stretch;min-width:72px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:var(--accent);color:var(--ink);font:400 16px/1 var(--display);cursor:pointer}
 #tnSheet .row:has(#tnShare:not([hidden])) button{flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap}
 </style>
 <div class="sheet" id="tnSheet" hidden><div class="box">
   <div class="shead"><h2>Tonight’s league</h2><b class="chip" id="tnDay"></b></div>
+  <div id="tnDays" role="group" aria-label="Nights" hidden></div>
   <p id="tnSay"></p>
   <div id="tnMe" hidden></div>
   <form id="tnName" hidden><input id="tnNameIn" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="Your name for the league"><button class="main" type="submit">Post</button></form>
@@ -9680,6 +9690,25 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
   const me=()=>{let i=kept('id');if(!i){i=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);kept('id',i);}return i;};
   const pinN=k=>PINS[k]?PINS[k].name.replace(/ pin$/,''):'',buildText=b=>{if(!b)return '';const P=(b.r||[]).filter(Boolean).map(p=>pinN(p[0])+(p[1]>1?' '+p[1]:'')+(p[2]?' with '+pinN(p[2])+(p[3]>1?' '+p[3]:''):'')).filter(Boolean),G=(b.g||[]).filter(k=>GEAR[k]).map(k=>GEAR[k].name);return P.concat(G).join(', ');};
   let board=null,state='',open=-1;
+  // past nights (Josh, 24 December: "it would be nice if people could page back and see who won on different days"): a strip of nights with your place in each; a tap shows that night's board
+  const FIRST='2026-12-21',DAYS=7,step=(k,n)=>new Date(Date.parse(k+'T12:00:00Z')+n*864e5).toISOString().slice(0,10),PB={};let view=null,end=null;
+  const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),since=(a,b)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5);
+  const past=k=>PB[k]||(PB[k]=(kept('boards')||{})[k]||null);
+  const pull=k=>{if(!TL_LEAGUE||PB[k]==='load'||Array.isArray(past(k)))return;PB[k]='load';call(null,k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;PB[k]=d.rows;
+    if(since(k,tnNight())>1){const K=Object.assign({},kept('boards'),{[k]:d.rows});for(const x of Object.keys(K).sort().slice(0,-21))delete K[x];kept('boards',K);}}).catch(()=>{PB[k]='fail';}).then(()=>{if(!el('tnSheet').hidden)draw();});};   // a night's board is final two mornings later (a late score can still arrive the day after), so it is kept on the phone from then on
+  const strip=()=>{const T=tnNight(),D=el('tnDays'),n=since(FIRST,T)+1;D.hidden=!TL_LEAGUE||n<2;if(D.hidden)return;if(!end||end>T)end=T;const more=n>DAYS,c=more?5:n,L=Array.from({length:c},(_,i)=>step(end,i-c+1)).filter(k=>k>=FIRST);
+    const tile=k=>{const rows=k===T?board&&board.rows:past(k),at=Array.isArray(rows)?rows.findIndex(x=>x.me):-1;return '<button type="button" data-k="'+k+'" class="'+(at===0&&k!==T?'won':'')+'" aria-pressed="'+((view||T)===k)+'" aria-label="'+day(k,{weekday:'long',day:'numeric',month:'long'})+(at>=0?', you were '+nth(at+1):'')+'">'+(k===T?'Tonight':day(k,{weekday:'short'}).replace('.','')+' '+day(k,{day:'numeric'}))+'<b>'+(at>=0?nth(at+1):'–')+'</b></button>';};
+    D.innerHTML=(more?'<button type="button" class="ar" data-go="-1" aria-label="Earlier nights"'+(L[0]<=FIRST?' disabled':'')+'>‹</button>':'')+L.map(tile).join('')+(more?'<button type="button" class="ar" data-go="1" aria-label="Later nights"'+(end>=T?' disabled':'')+'>›</button>':'');for(const k of L)if(k!==T)pull(k);};
+  const drawPast=k=>{const P=past(k),rows=Array.isArray(P)?P:[],at=rows.findIndex(x=>x.me),R=tnStore().nights[k],w=rows[0],p=w?w.p:0,tie=rows.filter(x=>x.p===p).length>1;
+    el('tnDay').textContent=day(k,{weekday:'short',day:'numeric'}).replace('.','');
+    el('tnSay').textContent=!w?(Array.isArray(P)?'Nobody bowled this night.':P==='fail'?'This night could not be reached.':'Reading the board.'):(at===0?'You won':w.name+' won')+' with '+num(p)+' points.'+(at>0?' You came '+nth(at+1)+' of '+rows.length+'.':at<0?' You didn’t bowl this night.':rows.length>1?' '+rows[1].name+' was next with '+num(rows[1].p)+'.':'');
+    const mine=at>=0?rows[at]:R;el('tnMe').hidden=!mine;if(mine)el('tnMe').innerHTML='<span>'+(mine.s||[]).map(num).join(' + ')+'</span><b>'+num(mine.p)+'</b>';el('tnName').hidden=true;el('tnBossRow').hidden=true;
+    el('tnBoard').hidden=!rows.length;el('tnBoard').innerHTML=lines(rows,at,true);build(rows);
+    const near=[];for(let i=1;i<=DAYS;i++){const q=step(tnNight(),-i);if(q>=FIRST&&Array.isArray(past(q))&&past(q)[0])near.push(past(q)[0].name);}const top=near.map(n=>[n,near.filter(x=>x===n).length]).sort((a,b)=>b[1]-a[1])[0];
+    el('tnNote').textContent=(rows.length?'Tap a name to see the build.':'')+(top&&top[1]>1?' '+top[0]+' has won '+top[1]+' of the last '+near.length+' nights.':'');
+    el('tnShare').hidden=true;el('tnGo').textContent='Back to tonight';};
+  const lines=(rows,at,cup)=>rows.map((x,i)=>i).filter(i=>i<SHOW-(at>=SHOW?1:0)||i===at).map(i=>'<button type="button" class="tr'+(rows[i].me?' me':'')+(i===0?' first':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+esc(rows[i].name)+(cup&&i===0?'<img alt="" src="'+cupIcon()+'">':'')+'</span><b>'+num(rows[i].p)+'</b></button>').join('');
+  const build=rows=>{const O=el('tnBuild'),x=rows[open];O.hidden=!x;if(x)O.innerHTML='<div class="bt"><span>'+esc(x.name)+'</span><small>'+(x.s||[]).map(num).join(' + ')+'</small></div><div class="bl">'+(esc(buildText(x.build))||'Ten plain pins')+'</div>';};
   const text=()=>{const k=run&&run.night||tnNight(),R=tnStore().nights[k];if(!R)return '';const at=board&&board.rows?board.rows.findIndex(x=>x.me):-1;
     return ['Temperance Lanes, tonight’s league',day(k,{weekday:'long',day:'numeric',month:'long'}),num(R.p)+' points'+(at>=0?', number '+(at+1)+' of '+board.rows.length:''),R.s.map(num).join(' + '),LINK].join('\n');};
   window.TN_text=text;
@@ -9691,22 +9720,23 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     return fetch(TL_LEAGUE+(body?'':'?night='+k+'&id='+encodeURIComponent(me())),Object.assign(q,{signal:c.signal})).then(x=>x.json()).finally(()=>clearTimeout(t));};
   const load=()=>{const k=tnNight(),R=tnStore().nights[k];if(!TL_LEAGUE)return;state='load';draw();const post=R&&R.name&&!R.sent;
     call(post?{night:k,id:me(),name:R.name,s:R.s,build:R.build,v:window.TL_VERSION||'live'}:null,k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;board=d;state='';if(post){const D=tnStore();if(D.nights[k]){D.nights[k].sent=1;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}}}draw();}).catch(()=>{state='fail';draw();});};
-  const draw=()=>{const k=tnNight(),R=tnStore().nights[k],B=el('tnBoard'),rows=board&&board.rows||[],bk=run.bosses[0];
+  const draw=()=>{el('tnSheet').querySelector('h2').textContent=view?'League':'Tonight’s league';strip();if(view)return drawPast(view);const k=tnNight(),R=tnStore().nights[k],B=el('tnBoard'),rows=board&&board.rows||[],bk=run.bosses[0];
     el('tnDay').textContent=day(k,{weekday:'short',day:'numeric'}).replace('.','');
     el('tnSay').textContent=R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.'):'You have $'+TN_CASH+' and ten pins to choose from. Build your rack, then bowl three whole games. '+(tnFresh()?'A shop with new pins opens':'The same shop is open')+' between games, and your three scores add up.';
     el('tnMe').hidden=!R;if(R)el('tnMe').innerHTML='<span>'+R.s.map(num).join(' + ')+'</span><b>'+num(R.p)+'</b>';
     el('tnName').hidden=!(R&&!R.name&&TL_LEAGUE);
     el('tnBossRow').hidden=!!R;if(!R)el('tnBossRow').innerHTML=bossImg(bk,'big')+'<span><b>'+esc(BOSSES[bk].name)+'</b>'+bossText(bk)+'</span>';
-    B.hidden=!TL_LEAGUE;const at=rows.findIndex(x=>x.me),show=rows.map((x,i)=>i).filter(i=>i<SHOW-(at>=SHOW?1:0)||i===at);
-    B.innerHTML=rows.length?show.map(i=>'<button type="button" class="tr'+(rows[i].me?' me':'')+(i===0?' first':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+esc(rows[i].name)+'</span><b>'+num(rows[i].p)+'</b></button>').join('')
+    B.hidden=!TL_LEAGUE;const at=rows.findIndex(x=>x.me);
+    B.innerHTML=rows.length?lines(rows,at)
       :'<div class="msg">'+(state==='load'?'Reading the board.':state==='fail'?'The board could not be reached. Your score is safe and will be posted next time you open the league.':'Nobody has posted a score tonight.')+'</div>';
-    const O=el('tnBuild'),x=rows[open];O.hidden=!(x&&R);if(x&&R)O.innerHTML='<div class="bt"><span>'+esc(x.name)+'</span><small>'+(x.s||[]).map(num).join(' + ')+'</small></div><div class="bl">'+(esc(buildText(x.build))||'Ten plain pins')+'</div>';
+    build(R?rows:[]);
     el('tnNote').textContent=R?(rows.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Everyone gets the same '+(tnFresh()?'shops':'ten pins')+'. Only your first run each night counts, and leaving it early counts too.';
     el('tnShare').hidden=!R;el('tnGo').textContent=R?'Practice':'Start';};
-  window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;draw();el('tnSheet').hidden=false;load();};
+  window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;view=end=null;draw();el('tnSheet').hidden=false;load();};
   window.tnEnd=()=>{clearSave();if(run.tnCount)return tnOpen();   // practice: its score, beside the one that counted
     const p=run.nsc.reduce((a,b)=>a+b,0),s=run.nsc.map(num).join(' + ');tnOpen();el('tnSay').textContent='That practice run scored '+num(p)+'. Your score for tonight stays the same.';void s;};
-  el('tnGo').addEventListener('click',()=>{el('tnSheet').hidden=true;showShop();});el('tnShare').addEventListener('click',e=>share(e.currentTarget));
+  el('tnGo').addEventListener('click',()=>{if(view){view=null;end=null;open=-1;draw();return;}el('tnSheet').hidden=true;showShop();});
+  el('tnDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open=-1;if(b.dataset.go){end=step(end,5*b.dataset.go);if(end<step(FIRST,4))end=step(FIRST,4);if(end>tnNight())end=tnNight();}else{view=b.dataset.k===tnNight()?null:b.dataset.k;if(view&&PB[view]==='fail'){PB[view]=null;pull(view);}}draw();});el('tnShare').addEventListener('click',e=>share(e.currentTarget));
   el('tnCover').addEventListener('click',()=>{location.href=LINK;});
   el('tnBoard').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;const i=+b.dataset.i;open=open===i?-1:i;draw();});
   el('tnName').addEventListener('submit',e=>{e.preventDefault();const n=el('tnNameIn').value.replace(/\s+/g,' ').trim().slice(0,10);if(!n)return;kept('name',n);const D=tnStore(),R=D.nights[tnNight()];if(R){R.name=n;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(x){}}el('tnNameIn').blur();load();});
@@ -9747,7 +9777,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='c9f85d76a8';
+window.TL_BUILD='7ed81b2a3f';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

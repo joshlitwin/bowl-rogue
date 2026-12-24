@@ -1,11 +1,12 @@
 # Board
-Updated 24 December 2026, 10:36. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, 10:55. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **New pin animations, round 2** (24 Dec), on [the picks page](https://joshlitwin.github.io/bowl-rogue/labs/new-pin-animations/): the three he asked to change. Caddie hands over a club, Snowball rolls to where its pin comes back, and many at once with a clearer Doubles.
-- **Sleeper, second round** (24 Dec), in [the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Can he tell awake from asleep now, and is it worth its $6? Until he says, it stays in the lab.
-- **Head to head with both scores** (24 Dec), same lab. In or out, and is "Head to head" the name? Until he answers, it stays in the lab.
-- **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins. Same lab. Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
+- **Sleeper's look** (24 Dec), five PixelLab pairs on [the Sleeper designs page](https://joshlitwin.github.io/bowl-rogue/labs/sleeper-designs/). Suggested: the blue nightcap, which is in the pins lab until he picks. Also still open: is it worth its $6?
+- **Head to head, second round** (24 Dec), in [the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). In or out, and is "Head to head" the name? Until he answers, it stays in the lab.
+- **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins, in the pins lab. Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
+- **Friends v21** (24 Dec): send friends Skip on the prize machine, the league's past nights with See scores, and Open frame's clearer card? Until he says, they stay on v20.
 
 ## In progress
 - **The eight new pins**: names and looks settled (Red is now Beacon, Bulldozer is orange), six animations settled, with Doubles' sliding copy and the gold bonus outline. Round 2 of the rest is waiting on him. The Unpair station's picture is still a stand-in with no design.

@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 10:40: Head to head's score row, Skip, the league's past nights, Sleeper in PixelLab
+- Lab: `h2hDraw` (the score row), `h2hCard` (the card), `h2hHow` (the Hares' made-up breakdown) in `tools/new-pins/build.py`; check with `tools/new-pins/h2h-look.js`.
+- Game: `skipUI` and `#clawSkip` (`tools/claw-skip-test.js`). League: `strip`, `drawPast`, `pull` in the league script; `tools/league/days-test.js` runs it against a stand-in board. The Google Sheet's script didn't change: it already answers for any night. Boards two nights old are kept on the phone (`boards` in the league's store, 21 nights).
+- PixelLab: `assets/pixellab/sleeper/README.md`.
+
 ## 24 December, 10:36: animations, round 2
 - Red is the Beacon pin; its key in the code stays `red`. `NPFX.earn` (the gold outline) is on by default in the pins lab.
 - `tallyPlan` in the game file puts Doubles' number at the pin it copied, or pushes it off to the side. `build.py` puts it at Doubles in the lab; the main game still has the old placing until the pins go in, along with the dice and Doubles' old clip.

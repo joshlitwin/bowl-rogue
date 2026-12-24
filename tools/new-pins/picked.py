@@ -3,12 +3,12 @@
 #   python3 tools/new-pins/picked.py && python3 tools/new-pins/art.py && python3 tools/new-pins/build.py
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import refine as F,round4 as G,sleeper as Z
+import refine as F,round4 as G,sleeper_takes as Z
 P=F.Pin;D=lambda f:(f(P(1)).im,f(P(0)).im)
 PICK={'red':(D(F.red_glass),'ff7a4a e02020 a81418 5a0c12'),'prospect':(F.T.make('prospect-b'),'ffd84c 566476 3e4a5a 27303c'),'lockin':(D(F.lock_dial),'f8cc4c 454456 2e2d3a 14131a'),
  'string':(D(F.str_clean),'dcb0ff b05cf8 8a34dc 4e1a86'),'house':(D(F.hou_dealer),'ffffff e0202a 2e2d3a 14131a'),'push':(D(F.pus_dozer),'ffb870 ee6c14 b4c0cc 1e1c24'),
  'regular':(D(G.snow),'ffffff d4e2f2 1f9a90 4a5c80'),'caddie':(D(G.cad_straps),'f8f4ea 3cae66 1e8a4c 0e4a2a'),
- 'snooze':(D(Z.awake),'ffe08a ffc84a 5a78d8 2c3a86'),'dozing':(D(Z.asleep),'86a4f4 343c8c 232866 0e1030')}   # Sleeper awake and asleep: not his pick yet
+ 'snooze':(Z.both('cap-blue-awake'),'ffdf80 ffce48 64b4ec 1f5c9c'),'dozing':(Z.both('cap-blue-asleep'),'98d4fa 28588e 183c66 07142f')}   # Sleeper awake and asleep: not his pick yet
 def pack(im):
     pal=[];d=''
     for r,g,b,a in im.convert('RGBA').getdata():
