@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <!--TL-RELEASE-HEAD-START-->
 <script>
-// Temperance Lanes release v19: added by tools/release/build.js; the game below is labs/first-run-guide/index.html unchanged except where the build says
-window.TL_VERSION="v19";
+// Temperance Lanes release v20: added by tools/release/build.js; the game below is labs/first-run-guide/index.html unchanged except where the build says
+window.TL_VERSION="v20";
 // no other query parameter reaches the game (every other ?switch in it is for labs and tests): the address is cleaned before any game script reads it
 // the cover's links pass ?tutorial=1, ?new=1 and ?tonight=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
 (function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new','tonight'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
@@ -580,6 +580,7 @@ img.gl.boss.big{width:36px;height:36px}
 .bgrid{position:relative;flex:none}
 #rackGrid{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:6px;border:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--deck) 0 25px,var(--deck-line) 25px 26px)}
 .brow{display:flex;gap:8px;justify-content:center}
+#rackSheet.tight{padding:8px 16px}#rackSheet.tight #rackGrid{gap:5px;padding:7px 4px}#rackSheet.tight .box{gap:9px;padding:14px 16px}#rackSheet.tight #rackPows:empty{display:none}#rackSheet.tighter #rackGrid{gap:3px;padding:4px}#rackSheet.tighter .box{gap:7px;padding:10px 14px}#rackSheet.tighter .bpin{padding:1px 6px}
 .bpin{display:flex;align-items:flex-end;justify-content:center;min-width:44px;padding:3px 6px;border:2px solid transparent;border-radius:6px;background:rgba(0,0,0,.16)}
 .bpin img.bpi{display:block;image-rendering:pixelated}
 .bpin .pinimg{width:18px;height:36px;image-rendering:pixelated;margin-bottom:1px}
@@ -6262,7 +6263,10 @@ function rollShelf(){const gt=gate();
 // below, every power you hold with its count, then your ball and gear. Tap a pin, a power or a piece of gear for its rule; a power lights the pins that hold it
 let rsel=null,rgsel=null,rpw=null;
 const BROWS=[[6,7,8,9],[3,4,5],[1,2],[0]];
-function showRack(){const m=$('rackMsg');$('rackCash').textContent='$'+run.cash;$('rackTitle').textContent=VIEW;$('rackSheet').hidden=false;const PH=innerHeight>=660?36:26;   // pins in the build view: each wears its powers as bands, free slots as grooves
+// the rack sheet fits whatever height the browser leaves (24 December, Josh in Chrome on his iPhone: "I can't reach the new run buttons"): the pins get smaller until its buttons are inside
+let RFIT=0;function showRack(){const S=$('rackSheet'),b=S.querySelector('.box');for(;;RFIT++){S.classList.toggle('tight',RFIT>1);S.classList.toggle('tighter',RFIT>3);showRack1();if(RFIT>=5||b.scrollHeight<=b.clientHeight)break;}}
+addEventListener('resize',()=>{if(!$('rackSheet').hidden){RFIT=0;showRack();}});
+function showRack1(){const m=$('rackMsg');$('rackCash').textContent='$'+run.cash;$('rackTitle').textContent=VIEW;$('rackSheet').hidden=false;const PH=[36,31,28,26,24,21][RFIT];   // pins in the build view: each wears its powers as bands, free slots as grooves
   const grid=$('rackGrid'),cnt=powerCounts();
   grid.innerHTML=BROWS.map(r=>`<div class="brow">${r.filter(i=>run.rack[i]).map(i=>{const it=run.rack[i],pw=pwOf(it);
     const sp=bigPin(PH,kindOf(it),pw,{slots:pw.length>0});
@@ -6274,7 +6278,7 @@ function showRack(){const m=$('rackMsg');$('rackCash').textContent='$'+run.cash;
   drawGear($('rackGear'),k=>{rgsel=rgsel===k?null:k;rsel=null;rpw=null;showRack();},rgsel,true);
   m.className='strip'+(rsel===null&&!rgsel&&!rpw?' tally':'');
   $('rackSheet').classList.toggle('reading',rsel!==null);m.innerHTML=rsel!==null?pinInfo(rsel):rgsel?gearInfo(rgsel):'<span>Pins double each frame</span><span><i>Strike</i>'+(('back worth 2'))+'</span>';}   // 11 December: shorter, so the Strike label shows at 360 wide too
-function openBuild(){allBtn();rsel=null;rgsel=null;rpw=null;newAsk=false;$('rackNew').textContent='New run';tipsAsk=false;$('rackTips').textContent='Tips again';$('rackTips').classList.remove('ask');$('rackTips').hidden=TIPS.off;showRack();}
+function openBuild(){allBtn();RFIT=0;rsel=null;rgsel=null;rpw=null;newAsk=false;$('rackNew').textContent='New run';tipsAsk=false;$('rackTips').textContent='Tips again';$('rackTips').classList.remove('ask');$('rackTips').hidden=TIPS.off;showRack();}
 $('rackBtn').addEventListener('click',openBuild);
 $('clawRack').addEventListener('click',openBuild);   // Josh, 17 December, 09:49: "when you're in the prize machine screen, you should be able to view your rack to remember what you have"
 $('rackClose').addEventListener('click',()=>$('rackSheet').hidden=true);
@@ -9782,7 +9786,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='7a7c5ae99f';
+window.TL_BUILD='c9f85d76a8';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

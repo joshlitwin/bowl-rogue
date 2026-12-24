@@ -6,7 +6,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 
 ## 24 December, 10:00: Sleeper's two looks, the Red pin's signal, the rack sheet's height
 - Lab: `tools/new-pins/sleeper.py` draws both looks (`snooze`, `dozing` in the art); `snz` and `snzHop` in `build.py` choose which one shows. `tools/new-pins/sleeper-look.js` checks it in Chrome.
-- Game: `showRack` tries six sizes (`RFIT`) until the buttons fit. `node tools/rack-fit-test.js` checks heights from 553 to 860; run it with `npm test` after changing that sheet. The friends release v19 still has the old sheet.
+- Game: `showRack` tries six sizes (`RFIT`) until the buttons fit. `node tools/rack-fit-test.js` checks heights from 553 to 860; run it with `npm test` after changing that sheet. Friends got it in v20.
 
 ## 24 December, 09:13: six new pins settled, round 4 for the other two
 - `tools/new-pins/picked.py` writes the settled sprites to `picked.json`; `art.py` puts them over its stand-ins, then `build.py` builds the pins lab. Run them in that order after a pick.
