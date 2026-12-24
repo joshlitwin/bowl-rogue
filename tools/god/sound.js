@@ -109,13 +109,13 @@ const GODSND=(()=>{
     far:[2.2,2,(K,t,v)=>{const w=K.filt('lowpass',1900,.6,K.wet);K.pin(t,.3,{k:[1,.891,.749,1.189][v],ring:.13,to:w});},[0,1,2,3]],
     rollfar:[6.2,1,(K,t)=>{const am=K.gain(1,K.dry),lf=K.ac.createOscillator(),lg=K.gain(.4,am.gain);lf.frequency.setValueAtTime(5.2,t);lf.frequency.linearRampToValueAtTime(7.4,t+5);lf.connect(lg);lf.start(t);lf.stop(t+6);
       K.nz(t,{ft:'lowpass',f:120,pts:[[2.6,260],[5.4,110]],a:2.4,hold:.5,d:2.6,g:.9,to:am});K.nz(t,{f:240,pts:[[2.6,430],[5.4,210]],q:2.2,a:2.4,hold:.4,d:2.5,g:.4,to:am});}],
-    boom:[1.5,1,(K,t)=>{const b=K.gain(.55,K.drive(2.2,K.wet));K.tone(t,{f:128,f2:41,slide:.1,a:.002,d:.5,g:1,to:b});K.tone(t,{f:246,f2:110,slide:.07,a:.001,d:.16,g:.5,to:b});K.nz(t,{ft:'lowpass',f:900,d:.05,g:.6,to:b});K.iron(t,165,.2,.16,b);K.nz(t,{f:2300,q:.8,d:.035,g:.5,to:b});}],
-    crackd:[1.3,1,(K,t,v)=>{const w=K.gain(.8,K.wet);[[0,1,1],[.009,.7,.84],[.021,.5,1.17]].forEach(([dt,g,k])=>K.pin(t+dt,.34*g,{k:k*(v?.93:1),ring:.07,to:w}));K.nz(t,{f:1700,q:.6,d:.13,g:.34,to:w});K.nz(t,{ft:'highpass',f:4200,d:.07,g:.12,to:w});K.thump(t,190,.09,.4,w);},[0,1]],
+    boom:[1.5,1,(K,t)=>{const b=K.gain(.55,K.drive(2.2,K.wet));K.tone(t,{f:128,f2:41,slide:.1,a:.002,d:.5,g:1,to:b});K.tone(t,{f:246,f2:110,slide:.07,a:.001,d:.16,g:.5,to:b});K.nz(t,{ft:'lowpass',f:900,d:.05,g:.6,to:b});K.iron(t,165,.2,.16,b);K.nz(t,{f:1700,q:.7,d:.045,g:.8,to:b});K.pin(t,.42,{k:.5,ring:.13,to:K.wet});K.pin(t+.006,.26,{k:.84,ring:.06,to:K.wet});}],
+    crackd:[1.3,1,(K,t,v)=>{const w=K.gain(.8,K.wet);[[0,1,1],[.009,.7,.84],[.021,.5,1.17]].forEach(([dt,g,k])=>K.pin(t+dt,.62*g,{k:k*(v?.93:1),ring:.075,to:w}));K.nz(t,{f:1900,q:.6,d:.14,g:.62,to:w});K.nz(t,{ft:'highpass',f:4200,d:.09,g:.28,to:w});K.thump(t,190,.09,.4,w);},[0,1]],
     tickd:[.09,1,(K,t,v)=>{const k=[1,1.35,.8][v];K.tone(t,{f:980*k,a:.001,d:.028,g:.3});K.tone(t,{f:2310*k,a:.001,d:.014,g:.16});K.nz(t,{f:3600,q:1.2,d:.012,g:.24});},[0,1,2]],
     brush:[.3,1,(K,t,v)=>{K.nz(t,{ft:'highpass',f:v?5200:7000,a:v?.02:.003,d:v?.17:.05,g:.3});},[0,1]],
     pipe:[.9,1,(K,t)=>{const w=K.gain(.8,K.wet);K.tone(t,{f:172,f2:165,a:.002,d:.34,g:.7,to:w});K.tone(t,{f:172*2.76,a:.001,d:.12,g:.2,to:w});K.nz(t,{f:520,q:1.4,d:.035,g:.6,to:w});K.thump(t,130,.12,.4,w);}],                      // the ball return, struck like a drum: it sounds E3
     clank:[1.6,2,(K,t)=>{K.iron(t,330,.55,.3,K.wet);K.iron(t+.07,247,.4,.18,K.wet);K.thump(t,95,.14,.4,K.wet);}],
-    wash:[2.6,2,(K,t)=>{K.nz(t,{ft:'highpass',f:3800,a:.004,d:1.7,g:.24,to:K.wet});K.nz(t,{f:2400,q:.6,d:.5,g:.2,to:K.wet});for(let i=0;i<9;i++)K.pin(t+.02+i*.055+hash(i,3)*.03,.12*(1-i/11),{k:.8+hash(i,5)*.7,to:K.pan(hash(i,9)*1.6-.8,K.wet)});}],
+    wash:[2.6,2,(K,t)=>{K.nz(t,{ft:'highpass',f:3800,a:.004,d:1.7,g:.24,to:K.wet});K.nz(t,{f:2400,q:.6,d:.5,g:.2,to:K.wet});for(let i=0;i<9;i++)K.pin(t+.02+i*.055+hash(i,3)*.03,.2*(1-i/11),{k:.8+hash(i,5)*.7,to:K.pan(hash(i,9)*1.6-.8,K.wet)});}],
     lift:[2.4,2,(K,t)=>{K.nz(t,{ft:'highpass',f:2600,a:.004,d:2,g:.22,to:K.wet});K.bell(t,{f:hz(76),r:1.41,idx:2,d:1.6,g:.08,to:K.wet});K.pin(t,.2,{to:K.wet});},null,true],
     toll:[3.4,2,(K,t)=>{const f=hz(52);K.bell(t,{f,r:1.41,idx:2.2,d:2.6,g:.3,to:K.wet});K.bell(t,{f:f*2.4,r:1.41,idx:1.1,d:1.4,g:.09,to:K.wet});K.tone(t,{f:f/2,a:.004,d:2,g:.2,to:K.wet});K.nz(t,{f:1500,d:.02,g:.2,to:K.wet});}],
     bassn:[.62,1,(K,t,v)=>{const f=hz(v),b=K.drive(2.4,K.filt('lowpass',2600,.5));const lp=K.ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=2.2;lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(420,t+.2);lp.connect(b);
@@ -292,8 +292,8 @@ const GODSND=(()=>{
   // a low riff on one root, in eighths: the accents of the rack walk up, the note below keeps the engine running, and the last one leans on the next bar
   function bassBar(r,t,root,n,g,busy){const up=root===41?[0,4,7,-1]:root===40?[0,3,5,1]:root===36?[0,4,7,2]:root===38?[0,3,7,2]:root===45?[0,3,7,-2]:[0,5,4,-2],seq=[up[0],0,busy?12:null,0,up[1],0,busy?12:0,up[2],0,up[3]],ac=[1,.55,.6,.6,.92,.55,.6,.88,.55,.85];
     seq.forEach((iv,k)=>{if(iv==null)return;let m=root+iv;if(m>50)m-=12;const z=[28,34,40,46].reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a);put(r,t+k*E,'bassn',z,g*ac[k],Math.pow(2,(m-z)/12),r.dryB);});}
-  function drums(r,t,k,s,g,n){k.forEach((e,i)=>put(r,t+e*E,'boom',null,g*(i&&e%1?.55:e===0?1:.86)));s.forEach((e,i)=>put(r,t+e*E,'crackd',n+i&1,g*.72*(e===9?.8:1)));}
-  function ticks(r,t,n,g,six){for(let k=0;k<(six?20:10);k++){const e=six?k/2:k,acc=R.includes(e);if(!acc&&hash(n,k)<.12)continue;put(r,t+e*E,'tickd',acc?1:k%2?2:0,g*(acc?1:e%1?.42:.62)*(.88+.24*hash(k,n)));}}
+  function drums(r,t,k,s,g,n){k.forEach((e,i)=>put(r,t+e*E,'boom',null,g*(i&&e%1?.55:e===0?1:.86)));s.forEach((e,i)=>put(r,t+e*E,'crackd',n+i&1,g*.8*(e===9?.8:1)));}
+  function ticks(r,t,n,g,six){for(let k=0;k<(six?20:10);k++){const e=six?k/2:k,acc=R.includes(e);if(!acc&&hash(n,k)<.12)continue;put(r,t+e*E,'tickd',acc?1:k%2?2:0,g*2.1*(acc?1:e%1?.42:.62)*(.88+.24*hash(k,n)));}}
 
   function act1(r,t,n,lv){const far=lv===1?1:lv===2?.45:0,q=n%16,H=lv===1?1:.7,odd=(n>>4)%2;
     // the heart: two beats to the bar, slow and a little late on the second knock
@@ -328,16 +328,16 @@ const GODSND=(()=>{
     // drums: under the god, the act 2 beat; when both sing, a stroke on every beat of the five
     if(ph===3&&b===7)drums(r,t,[0],[7,8,8.5,9,9.5],.9,m);else if(b===7)drums(r,t,[0,3,8,9],[1,6,8.5,9.5],.92,m);
     else if(soft)drums(r,t,[0],[7],.6,m);else if(top)drums(r,t,[0,2,6,7,...(b%2?[8.5]:[])],[4,9],.88,m);else drums(r,t,b%2?[0,2.5,7]:[0,3,7],[4,9],.88,m);
-    if(b===7||b===3&&top)put(r,t+6*E,'tumble',null,.4);ticks(r,t,m,soft?.2:.27,!soft);for(let k=0;k<10;k++)put(r,t+k*E,'brush',k%5===2?1:0,(k%5===2?.3:k%2?.12:.2)*(warm?1:.8),1,r.halfB);
+    if(b===7||b===3&&top)put(r,t+6*E,'tumble',null,.4);ticks(r,t,m,soft?.2:.27,!soft);for(let k=0;k<10;k++)put(r,t+k*E,'brush',k%5===2?1:0,(k%5===2?.5:k%2?.2:.34)*(warm?1:.8),1,r.halfB);
     bassBar(r,t,root,m,soft?.3:.4,top);
     // the choir, wide; the octave under it only for the god
-    notes.forEach((k,i)=>sing(r,t,'choir',k,BAR-.05,(warm?.095:top?.125:.095)*(soft?.75:1),{a:.16,r:.32},r.wetB));if(!warm)sing(r,t,'choir',root<40?root+12:root,BAR-.05,top?.12:.09,{a:.2,r:.3});
+    notes.forEach((k,i)=>sing(r,t,'choir',k,BAR-.05,(warm?.08:top?.125:.095)*(soft?.75:1),{a:.16,r:.32},r.wetB));if(!warm)sing(r,t,'choir',root<40?root+12:root,BAR-.05,top?.12:.09,{a:.2,r:.3});
     // the league's organ: a warm bed when the alley answers and all through the climb, short chords off the beat under the god
-    if(warm||top)notes.concat(notes[0]-12).forEach(k=>sing(r,t,'organ',k,BAR-.08,warm?.085:.06,{a:.03,r:.12},r.trem));else if(b%2)[2,5,8].forEach(e=>notes.forEach(k=>sing(r,t+e*E,'organ',k,E*.5,.07,{a:.008,r:.09},r.trem)));
-    if(warm||top){[1,3,6,8].forEach((e,i)=>put(r,t+e*E,'vibe',null,(warm?.1:.06)*(i%2?.8:1),hz(notes[(i+b)%notes.length]+12)/hz(72),r.halfB));}
+    if(warm||top)notes.concat(notes[0]-12).forEach(k=>sing(r,t,'organ',k,BAR-.08,warm?.065:.06,{a:.03,r:.12},r.trem));else if(b%2)[2,5,8].forEach(e=>notes.forEach(k=>sing(r,t+e*E,'organ',k,E*.5,.07,{a:.008,r:.09},r.trem)));
+    if(warm||top){[1,3,6,8].forEach((e,i)=>put(r,t+e*E,'vibe',null,(warm?.16:.09)*(i%2?.8:1),hz(notes[(i+b)%notes.length]+12)/hz(72),r.halfB));}
     // the tune: horns and choir for the god and the climb, the organ and the vibes for the alley
     tune.forEach(([e,k,d],i)=>{const x=t+e*E,L=d*E-.03;
-      if(warm){sing(r,x,'organ',k,L,soft?.15:.2,{a:.012,r:.1},r.trem);put(r,x,'vibe',null,.3,hz(k)/hz(72),r.halfB);if(!soft)sing(r,x,'horn',k-12,L,.13,{a:.03,r:.18,lp:1500,lp2:2200});}
+      if(warm){sing(r,x,'organ',k,L,soft?.2:.28,{a:.012,r:.1},r.trem);put(r,x,'vibe',null,.5,hz(k)/hz(72),r.halfB);if(!soft)sing(r,x,'horn',k-12,L,.13,{a:.03,r:.18,lp:1500,lp2:2200});}
       else{const lo=ph===0;sing(r,x,'horn',k,L,lo?.2:.23,{a:.022,r:.2,lp:2200,lp2:4200,lslide:Math.min(L,.25)});sing(r,x,'horn',k-12,L,lo?.2:.15,{a:.03,r:.2,lp:1800});sing(r,x,'choir',k,L,lo?.13:.19,{a:.06,r:.28});if(top)put(r,x,'vibe',null,.17,hz(k)/hz(72)*(k<77?2:1),r.halfB);}});
     if(ph===3&&b===7)put(r,t+3*E,'groan',null,.34);if(ph===0&&b===2)put(r,t,'groan',null,.26);}
 
@@ -346,7 +346,7 @@ const GODSND=(()=>{
   let want=0,grid=null,timer=null;
   function startMusic(c){let t0=c.currentTime+.1;if(grid&&grid.t<c.currentTime+BAR+.2&&c.currentTime<grid.until)while(grid.t<t0)grid.t+=BAR;if(grid&&c.currentTime<grid.until&&grid.t>=t0)t0=grid.t;grid=null;
     M={run:Run(c),t:t0,n:0,cur:0,want,from:[0,0,0,0]};const p=M.run.fade.gain;p.setValueAtTime(0,c.currentTime);p.linearRampToValueAtTime(1,t0+.25);S().band.stop(.25);}
-  function tick(){const c=ctx();if(!live(c)||!buses())return;const now=c.currentTime,ok=musOk();
+  function tick(){const c=ctx();if(!live(c)||!buses())return;if(M&&M.run.c!==c)M=null;if(cut&&cut.run.c!==c)cut=null;const now=c.currentTime,ok=musOk();
     if(want&&ok&&!M)startMusic(c);if(M&&(!want||!ok)){M.run.end(want?.25:.7);M=null;}
     if(M){if(M.t<now-.05){M.run.q=[];M.t=now+.1;M.n=Math.ceil(M.n/8)*8;}while(M.t<now+.45)build();M.run.flush(now);}
     if(cut){if(!ok&&!cut.off){cut.off=true;cut.run.end(.25);}else if(!cut.off){cut.run.flush(now);}}

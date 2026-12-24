@@ -1,6 +1,6 @@
 // ================= the god's game (24 December, docs/design/god-fight.md): ten frames after the last boss, in three acts =================
 // 1 It wakes, frames 1 to 3 (the line climbs after 2). 2 It bowls back, frames 4 to 7. 3 You bowl at the eye, frames 8 to 10.
-const GF={LINE:2,BOWL:[4,5,6],EYE:7,HP:1500,guards:4,x:2,min:100,start:3,roll:1.25,gather:2.6,blow:1.9,px:[8,21],drift:30,Y:43,r:52};
+const GF={LINE:2,BOWL:[4,5,6],EYE:7,HP:1500,guards:4,x:2,min:100,start:3,roll:1.25,gather:2.6,blow:1.9,px:[14,25],drift:37,Y:47,r:56};
 const godF=()=>!!(BOSS&&BOSS.god==='fight'),gfAct=f=>f<=3?1:f<=GF.EYE?2:3;   // f: the frame being played, 1 for the first
 const gfFrame=()=>g?Math.min(g.frame+1,ballsLeftMax()):1;
 let GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};   // what only the picture needs
@@ -33,15 +33,17 @@ function gfBlow(){const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.d
   if(part)g.hitEye=true;for(const p of fell)if(p.item.was){g.freed=(g.freed||0)+1;(run.freed=run.freed||[]).push(p.item.was);const i=(run.lost||[]).indexOf(p.item.was);if(i>=0)run.lost.splice(i,1);}
   g.pw+=GF.x*back;if(back)gfPlay('freed',{n:fell.length});
   const name=part===1?'Right in the pupil':part===.5?'You hit the iris':part?'You hit the white':'It missed the eye';
-  g.toast='x';toastEl.className='toast ball';$('toast').innerHTML=`<strong>${name}</strong>${dmg?`<b class="one">${dmg}</b>`:''}${back?`<p class="god">${fell.length>1?fell.length+' of your pins came':'One of your pins came'} back. The ball hits for ${g.pw} now.</p>`:''}`;g.toastT=2.4;g.toastHold=true;g.tally=null;
+  g.toast='x';toastEl.className='toast ball';$('toast').innerHTML=`<strong>${name}</strong>${dmg?`<b class="one">${dmg}</b>`:''}${back?`<p class="god">${fell.length>1?fell.length+' of your pins came':'One of your pins came'} back.${g.frame<ballsLeftMax()-1&&!(part&&total()>=run.target)?` The ball hits for ${g.pw} now.`:''}</p>`:''}`;g.toastT=2.4;g.toastHold=true;g.tally=null;
   if(g.pend){g.pend=null;}g.last=g.trail;g.sim=null;g.part=undefined;
   const dead=g.hitEye&&part>0&&total()>=run.target,last=dead||g.frame>=ballsLeftMax()-1;
-  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame);board();setBtn();if(dead){GFS.dead=lastT;gfPlay('die');gfMusic(0);}g.endWait=still||BOTPAGE?0:dead?5.2:2.6;g.wonAt=null;if(!(g.endWait>0))endGame();return;}
+  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame);board();setBtn();if(dead){GFS.dead=lastT;g.toastHold=false;g.toastT=1.3;for(const p of left)if(p.item&&p.item.was){g.freed=(g.freed||0)+1;(run.freed=run.freed||[]).push(p.item.was);const i=(run.lost||[]).indexOf(p.item.was);if(i>=0)run.lost.splice(i,1);}g.pins=[];gfPlay('die');gfMusic(0);}g.endWait=still||BOTPAGE?0:dead?5.2:2.6;g.wonAt=null;if(!(g.endWait>0))endGame();return;}
   g.frame++;g.pins=left;g.pins=gfGuards();g.et=undefined;g.mode='aim';g.ready=false;g.t0=performance.now();board();topBar();hint();setBtn();saveRun('aim');endWarn();}
 // the ball goes up off the end of the lane into the eye
 function gfLeap(dt){g.leap.t+=dt;if(g.leap.t<(still?.1:.42))return;const L=g.leap;g.leap=null;g.part=L.part;if(L.part){GFS.hurt=lastT;GFS.hp0=L.part;gfPlay('blow',{part:L.part});}else gfPlay('miss');g.mode='settle';g.wait=still||BOTPAGE?.05:L.part?.9:.4;}
 // ---- the picture's state ----
-function gfState(){const f=gfFrame(),act=g.gath||g.pw?3:gfAct(f),now=lastT/1000;if(GFS.act!==act){GFS.act=act;GFS.t0=now;}
+// the scene's still drawings are made ahead, one a frame while nothing moves, so no act opens with a hitch
+let GWARM=1;const gfWarm=()=>{try{if(GWARM<4&&typeof GODSC!=='undefined'&&GODSC.warm&&GODSC.warm(GWARM))GWARM++;}catch(_){GWARM=4;}};
+function gfState(){if(g.mode==='aim')gfWarm();const f=gfFrame(),act=g.gath||g.pw?3:gfAct(f),now=lastT/1000;if(GFS.act!==act){GFS.act=act;GFS.t0=now;}
   const S={act,at:g.gath?g.gath.t:now-GFS.t0,t:now,open:act===1?.12:act===2?.5:1,look:[0,.2],hurt:clamp(1-(lastT-GFS.hurt)/900,0,1),line:{y:LINEY(),flash:clamp(1-(lastT-GODFLASH)/900,0,1)},strip:null,bowl:null,charge:g.gath?clamp(g.gath.t/(GF.gather*.8),0,1):g.pw?1:0,power:g.pw||0,hp:clamp(1-total()/Math.max(1,run.target),0,1),dead:GFS.dead?clamp((lastT-GFS.dead)/4200,0,1):0,still,eye:null,lost:(run.lost||[]).length};
   if(act===3){const x=gfEyeX(gfEyeT());S.eye={X:Math.round(x),Y:GF.Y,r:GF.r};}
   const st=g.step&&g.step.rv?{c:g.step.rv.c,after:g.frame}:gfStrip(g.frame);if(st&&g.mode!=='over'&&act<3){S.strip={c:st.c,warn:st.after===g.frame+1||g.step&&g.step.rv?1:.45};S.look=[st.c/3,.5];}
@@ -53,14 +55,22 @@ function gfDraw(cm){if(g.gath){const a=g.gath,B=cm.proj(180,G.SY);a.from.forEach
   if(g.leap){const u=clamp(g.leap.t/.42,0,1),X=g.leap.X+(g.leap.ex-g.leap.X)*0,Y=70+(GF.Y-70)*u,r=Math.max(2,Math.round(5-2*u));disc(c,Math.round(X),Math.round(Y),r+1,'#fff2d8');disc(c,Math.round(X),Math.round(Y),r,'#ffb040');}}
 let GFO=null;const pinSprite=(kind,it)=>GFO?GFO.pins[pinKey(GFO,kind,it)]||null:null;
 // a kept pin wears its own shape in black: its art by lightness on a cold dark ramp, a dull red at the neck
-function gfDark(sp){const k=document.createElement('canvas');k.width=sp.width;k.height=sp.height;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(sp,0,0);const im=q.getImageData(0,0,k.width,k.height),D=im.data,R=[[8,4,14],[22,14,32],[40,28,56],[66,50,86],[112,92,140]];for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=(D[i]*3+D[i+1]*5+D[i+2]*2)/2550,c=R[Math.min(4,Math.floor(l*5.2))];D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];}q.putImageData(im,0,0);return k;}
+function gfDark(sp){const k=document.createElement('canvas');k.width=sp.width;k.height=sp.height;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(sp,0,0);const im=q.getImageData(0,0,k.width,k.height),D=im.data,R=[[8,4,14],[22,14,32],[40,28,56],[66,50,86],[112,92,140]];for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=(D[i]*3+D[i+1]*5+D[i+2]*2)/2550,c=R[Math.min(4,Math.floor(l*5.2))];D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];}
+  {const W=k.width,A=new Uint8Array(W*k.height);for(let i=0;i<A.length;i++)A[i]=D[i*4+3]?1:0;for(let y=0;y<k.height;y++)for(let x=0;x<W;x++){const i=y*W+x;if(A[i]&&(x===0||x===W-1||!A[i-1]||!A[i+1]||y===0||!A[i-W])){D[i*4]=122;D[i*4+1]=98;D[i*4+2]=160;}}}/* a cold rim, so it stands off the dark behind it */q.putImageData(im,0,0);return k;}
 // ---- from the last win into the god's game ----
 const gfSeen=()=>{try{return LSX.getItem('advten-god-cut')==='1';}catch(_){return false;}};
-function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.bosses[5]='god';run.god19=1;run.gs={};run.freed=[];GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSay('Everything you score hurts it.');};
-  if(typeof GODCUT==='undefined'||BOTPAGE||GFNOCUT){go();return;}const host=document.createElement('div');host.id='godcut';document.body.appendChild(host);try{LSX.setItem('advten-god-cut','1');}catch(_){}
+// a film over the whole page: the cutscene, the ending. It cleans up after itself however it ends
+function gfFilm(F,then){if(!F||BOTPAGE||GFNOCUT){then();return;}const host=document.createElement('div');host.id='godcut';document.body.appendChild(host);let ended=false;
+  const done=()=>{if(ended)return;ended=true;try{F.stop();}catch(_){}host.remove();then();};const kinds=L=>(L||[]).map(o=>o.t).filter(k=>k&&PINS[k]);
+  const wt=setInterval(()=>{gfWarm();if(ended||GWARM>1)clearInterval(wt);},40);
+  try{F.start({host,rack:run.rack.map(it=>it.t),lost:kinds(run.lost),freed:kinds(run.freed),pin:k=>{try{return bigPin(42,PINS[k]?k:'plain',[]).cv;}catch(_){return null;}},art:window.GODART||{},still,snd:gfPlay,done});}catch(e){console.error('film',e);done();}}
+// after the god: the league is yours either way. Beaten, the ending plays first
+function gfAfter(won){gfMusic(0);if(!won&&run.b18)run.bosses[5]=run.b18;const F=won&&typeof GODEND!=='undefined'?GODEND:null;gfFilm(F,()=>{showChamp();const n=(run.freed||[]).length,k=(run.lost||[]).length,h=$('champ').querySelector('.chHead');if(!h)return;let e=$('champGod');if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
+    e.textContent=won?(n?(n>1?n+' of your lost pins came home.':'One of your lost pins came home.'):'The god under the lanes is asleep.'):'The god under the lanes is still awake.';fitEg($('champ').firstElementChild);});}
+function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[5];run.bosses[5]='god';run.god19=1;run.gs={};run.freed=[];GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSay('Everything you score hurts it.');};
+  if(typeof GODCUT==='undefined'||BOTPAGE||GFNOCUT){go();return;}try{LSX.setItem('advten-god-cut','1');}catch(_){}
   try{if(typeof GODSND!=='undefined')GODSND.cutMusic(true);}catch(_){}
-  let ended=false;const done=()=>{if(ended)return;ended=true;try{GODCUT.stop();if(typeof GODSND!=='undefined')GODSND.cutMusic(false);}catch(_){}host.remove();go();};
-  GODCUT.start({host,rack:run.rack.map(it=>it.t),lost:(run.lost||[]).map(o=>o.t),pin:k=>{try{return bigPin(42,PINS[k]?k:'plain',[]).cv;}catch(_){return null;}},art:window.GODART||{},still,snd:gfPlay,done});}
+  gfFilm(GODCUT,()=>{try{if(typeof GODSND!=='undefined')GODSND.cutMusic(false);}catch(_){}go();});}
 // ---- the god's health, where the score bar is in other games ----
 let GHP=null;
 function gfBar(){const on=godF()&&!!run&&!!run.god19;if(document.body.classList.contains('gf')!==on)document.body.classList.toggle('gf',on);if(!on)return;if(!GHP){const el=document.querySelector('.goal');if(!el)return;const d=document.createElement('div');d.id='godhp';d.innerHTML='<i><u></u><s></s></i><b></b>';d.setAttribute('role','img');el.appendChild(d);GHP={d,u:d.querySelector('u'),s:d.querySelector('s'),b:d.querySelector('b'),v:null};}

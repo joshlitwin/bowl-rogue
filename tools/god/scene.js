@@ -202,7 +202,7 @@ const GODSC=(()=>{
     // arrows coming down it, toward the player
     for(let Y=Math.round(YY(2));Y<278;Y++){const k=212.5*(Y+47.5)/96140,m=fr((yOf(Y)-(st?0:t*46))/60)*60;if(m<20){const cw=m/20*30;for(const sd of [-1,1])px(c,Math.round(90+(x+sd*(30-cw)-180)*k-1),Y,Math.max(1,Math.round(k*7)),1,full?'#9c3026':'#74261f');}}}
   // ---------- the great ball ----------
-  const BR=50,BY0=-30,BY1=690,bowlY=u=>mix(BY0,BY1,u);
+  const BR=50,BY0=-30,BY1=690,bowlY=u=>mix(BY0,BY1,u),bowlU=y=>(y-BY0)/(BY1-BY0);   // where it is at u, and the u at which it reaches a row
   const HO=[[-.27,.24],[.27,.24],[0,-.27]].map(([a,b])=>{const l=Math.hypot(a,b,1);return[a/l,b/l,1/l];}),BP=U('08040c 160a22 281640 402860 64489a 9c80d0'),BX=U('0a0204 4a0c0c d02c1e ff5a3a ffb088');
   function ballCv(r,ro){const N=36,f=((Math.round(ro/TAU*N)%N)+N)%N;return keep('b'+r+'_'+f,()=>{const A=f/N*TAU,S=Math.sin(A),K=Math.cos(A);return paint(r*2+1,r*2+1,(X,Y)=>{const x=(X-r)/(r+.3),y=(r-Y)/(r+.3),q=x*x+y*y;if(q>1)return 0;const z=Math.sqrt(1-q),oy=y*K-z*S*-1,oz=z*K-y*S,ed=Math.sqrt(q);
       // the ball's own marks, turned with it: three holes on one side, a shut red lid on the other
@@ -302,4 +302,4 @@ const GODSC=(()=>{
     if(n===2)for(let l=1;l<9;l++)if(did('d'+l,()=>dawnCv(l)))return false;
     for(let i=0;i<4;i++)if(did('p'+n+i,()=>{WK=WK||mk(W,H);back(WK.getContext('2d'),null,{act:n+1,at:9,t:i*.7,hp:1,line:{y:320,flash:0}});}))return false;
     return true;}
-  return{back,front,eyeAt,bowlY,bowlAt,warm,LANE:HL,REST,pin};})();
+  return{back,front,eyeAt,bowlY,bowlU,REACH,bowlAt,warm,LANE:HL,REST,pin};})();

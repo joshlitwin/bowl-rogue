@@ -18,6 +18,9 @@ r("for(const k of ['rival','rotten','oneway','climb','godline',","for(const k of
 i=s.index('"godline":"data:image');j=s.index('"',s.index('data:image',i));s=s[:i]+'"god":'+s[i+len('"godline":'):j+1]+','+s[i:]
 i=s.index('Object.assign(PLB,{"godline":')+len('Object.assign(PLB,{');k=s.index(',"godfaces"',i);s=s[:i]+'"god":'+s[i+len('"godline":'):k]+','+s[i:]
 FIGHT=rd(H+'/fight.js')
+import subprocess
+for f in('eye','fight','setup_fight','scene','cut','end','sound'):   # a file that doesn't parse stops the build
+    if os.path.exists(H+'/'+f+'.js') and f!='setup_fight':subprocess.run(['node','--check',H+'/'+f+'.js'],check=True)
 before("let GODSAID='';",FIGHT)
 r("if(l)BOSS.lastk=l;else delete BOSS.lastk;}\n  else if(BOSS.god==='faces')","if(l)BOSS.lastk=l;else delete BOSS.lastk;}\n  else if(BOSS.god==='fight'){if(f>GF.LINE)BOSS.lastk=3;else delete BOSS.lastk;}\n  else if(BOSS.god==='faces')")
 r("if(!BOSS||BOSS.god!=='line')return advance0(","if(!BOSS||BOSS.god!=='line'&&BOSS.god!=='fight')return advance0(")
@@ -40,12 +43,12 @@ r("run.target>0&&!run.night&&!(BOSS&&BOSS.climb),bctx","run.target>0&&!run.night
 r("if(!last&&run.target>0&&!run.night&&!(BOSS&&BOSS.climb)&&total()+net>=run.target)last=true;","if(!last&&run.target>0&&!run.night&&!(BOSS&&BOSS.climb)&&!godF()&&total()+net>=run.target)last=true;")
 r("run.target>0&&!run.night&&!(BOSS&&BOSS.climb)&&total()>=run.target))return 0;","run.target>0&&!run.night&&!(BOSS&&BOSS.climb)&&!godF()&&total()>=run.target))return 0;")
 r("function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target||!!run.night,","function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target&&(!godF()||!!g.hitEye)||!!run.night,")
-r("const nx=won&&final&&!BOTPAGE?showChamp:showOver;","const nx=won&&final&&!run.god19&&!GFSKIP?gfOpen:won&&final&&!BOTPAGE?showChamp:showOver;if(won&&final&&run.god19){gfMusic(0);showChamp();return;}if(!won&&run.god19){gfMusic(0);run.end.god=1;}")
+r("const nx=won&&final&&!BOTPAGE?showChamp:showOver;","const nx=won&&final&&!run.god19&&!GFSKIP?gfOpen:won&&final&&!BOTPAGE?showChamp:showOver;if(run.god19&&!BOTPAGE){gfAfter(won);return;}")
 before("function endGame(){","let GFSKIP=false;\n")
 r("function stepAnim(dt){const S=g.step;","function stepAnim(dt){const S=g.step;const GR=S.rv&&godF();")
 r("const a=Math.min(1,S.t/.35),e=a*a*(3-2*a),b=clamp((S.t-(S.sweep||S.rv?.75:.3))/.3,0,1);","const a=clamp((S.t-(GR?GF.roll:0))/.35,0,1),e=a*a*(3-2*a),b=clamp((S.t-(GR?GF.roll+.1:S.sweep||S.rv?.75:.3))/.3,0,1);")
-r("if(S.rv){const u=clamp(S.t/.7,0,1);S.rv.y=G.SY-(G.SY-G.BACK+20)*u;}","if(GR){const u=clamp(S.t/GF.roll,0,1);S.rv.y=G.BACK-20+(G.SY-G.BACK+60)*u*u;if(!S.gs){S.gs=1;gfPlay('bowlback');}}else if(S.rv){const u=clamp(S.t/.7,0,1);S.rv.y=G.SY-(G.SY-G.BACK+20)*u;}")
-r("const hit=S.rv&&S.rv.y<=p.y0+20;","const hit=S.rv&&(GR?S.rv.y>=p.y0-26:S.rv.y<=p.y0+20);if(hit&&GR&&!p.rvHit)gfPlay('crush');")
+r("if(S.rv){const u=clamp(S.t/.7,0,1);S.rv.y=G.SY-(G.SY-G.BACK+20)*u;}","if(GR){const u=clamp(S.t/GF.roll,0,1);S.rv.y=typeof GODSC!=='undefined'&&GODSC.bowlY?GODSC.bowlY(u):G.BACK-20+(G.SY-G.BACK+60)*u*u;if(!S.gs){S.gs=1;gfPlay('bowlback');}}else if(S.rv){const u=clamp(S.t/.7,0,1);S.rv.y=G.SY-(G.SY-G.BACK+20)*u;}")
+r("const hit=S.rv&&S.rv.y<=p.y0+20;","const hit=S.rv&&(GR?S.rv.y>=p.y0-10:S.rv.y<=p.y0+20);if(hit&&GR&&!p.rvHit)gfPlay('crush');")
 r("if(S.t>=(S.sweep||S.rv?1.05:.65)){","if(S.t>=(GR?GF.roll+.45:S.sweep||S.rv?1.05:.65)){")
 r("g.pins=S.pins;g.step=null;g.mode='aim';g.ready=false;","g.pins=S.pins;g.step=null;gfPlan();if(godF()&&g.frame>=GF.EYE&&!g.pw){gfGather();return;}g.mode='aim';g.ready=false;")
 r("if(g.sim.done){g.mode='settle';g.wait=.55;sndRollStop();}}","if(g.pw&&godF()&&g.et===undefined&&g.sim.ball.y<G.BACK+10&&!g.sim.ball.gutter)g.et=lastT/1000;\n    if(g.sim.done){sndRollStop();if(g.pw&&godF()){const p=gfPart();if(g.et===undefined)g.et=lastT/1000;g.leap={t:p?0:9,part:p,X:gfBallX(g.sim.ball.x),ex:gfEyeX(g.et)};g.mode='leap';}else{g.mode='settle';g.wait=.55;}}}\n  else if(g.mode==='leap')gfLeap(dt);\n  else if(g.mode==='gather')gfGatherTick(dt);")
@@ -78,7 +81,7 @@ r("var LABPICK={boss:'godline',rack:'growers'};","var LABPICK={rack:'growers',at
 r("run.bosses[5]=LABPICK.boss;","run.bosses[5]=LABPICK.boss||run.bosses[5];run.lost=GLOST[LABPICK.rack].map(a=>({t:a[0],lv:a[1]}));")
 r("run.seen.push('last game: '+BOSSES[LABPICK.boss].name+', '+K.name);","run.seen.push('god fight, '+K.name);")
 css="""#godcut{position:fixed;inset:0;z-index:200;background:#000}
-#godhp{display:none}body.gf .goal>*{visibility:hidden}body.gf .goal{position:relative}body.gf #godhp{display:flex;visibility:visible;position:absolute;inset:0 14px;align-items:center;gap:8px}body.gf3 #camBtn,body.gf3 #lens,body.gf3 #zoomBtn{visibility:hidden}
+#champGod{margin:4px 0 0;font:400 15px/1.3 var(--body);color:#ffb088}#godhp{display:none}body.gf .goal>*{visibility:hidden}body.gf .goal{position:relative}body.gf #godhp{display:flex;visibility:visible;position:absolute;inset:0 14px;align-items:center;gap:8px}body.gf3 #camBtn,body.gf3 #lens,body.gf3 #zoomBtn{visibility:hidden}
 #godhp i{flex:1;height:14px;border:2px solid #2a0c0c;border-radius:2px;background:#1a0808;position:relative;overflow:hidden;box-shadow:0 0 0 2px #8a1812}#godhp i u,#godhp i s{position:absolute;left:0;top:0;bottom:0;width:100%}#godhp i u{background:#ffb088;transition:width .7s steps(14) .35s}#godhp i s{background:linear-gradient(180deg,#ff5a3a 0 4px,#d02c1e 4px 8px,#8a1812 8px)}
 #godhp b{min-width:44px;text-align:right;font:500 20px/1 var(--num);color:#ffb088;font-variant-numeric:tabular-nums}
 body.gf .toast,body.gf[data-card=top] .toast.ball,body.gf[data-card=top] .toast.ball:has(p.bd),body.gf[data-card=top] .toast.ball:has(p.god),body.gf[data-card=top] .toast.ball:has(p.god):has(p.bd){top:56%;transform:translateY(-50%)}
@@ -91,6 +94,6 @@ AD=R+'/assets/pixellab/god-fight/reduced'
 if os.path.isdir(AD):
     for f in sorted(os.listdir(AD)):
         if f.endswith('.png'):ART[f[:-4]]='data:image/png;base64,'+base64.b64encode(open(AD+'/'+f,'rb').read()).decode()
-parts='<script>window.GODART={};for(const [k,u] of Object.entries('+json.dumps(ART)+')){const i=new Image();i.src=u;GODART[k]=i;}</script>\n<script>\n'+rd(H+'/eye.js')+opt('scene.js')+'\n</script>\n<script>\n'+opt('cut.js')+'\n</script>\n<script>\n'+opt('sound.js')+'\n</script>\n'
+parts='<script>window.GODART={};for(const [k,u] of Object.entries('+json.dumps(ART)+')){const i=new Image();i.src=u;GODART[k]=i;}</script>\n<script>\n'+rd(H+'/eye.js')+opt('scene.js')+'\n</script>\n<script>\n'+opt('cut.js')+'\n</script>\n<script>\n'+opt('end.js')+'\n</script>\n<script>\n'+opt('sound.js')+'\n</script>\n'
 i=s.rindex('</body>');s=s[:i]+parts+s[i:]
 os.makedirs(os.path.dirname(OUT),exist_ok=True);open(OUT,'w',encoding='utf8').write(s);print('labs/god-fight/index.html',len(s)//1024,'KB','scene' if opt('scene.js') else '-','cut' if opt('cut.js') else '-','sound' if opt('sound.js') else '-',list(ART))

@@ -1765,7 +1765,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
 #labBoss,#labRack{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#labBoss button,#labRack button{min-width:0;min-height:74px;padding:6px 2px;border:2px solid transparent;border-radius:6px;background:rgba(0,0,0,.24);color:var(--chalk);font:400 14px/1.15 var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #labBoss button[aria-pressed=true],#labRack button[aria-pressed=true]{border-color:var(--accent);background:rgba(216,106,40,.22)}#labBoss img{width:36px;height:36px;image-rendering:pixelated}#labRack span{display:flex}#labRack img{height:38px;margin:0 -2px;image-rendering:pixelated}
 #intro:has(.gfl) .bosspic{height:110px;min-height:0}#godcut{position:fixed;inset:0;z-index:200;background:#000}
-#godhp{display:none}body.gf .goal>*{visibility:hidden}body.gf .goal{position:relative}body.gf #godhp{display:flex;visibility:visible;position:absolute;inset:0 14px;align-items:center;gap:8px}body.gf3 #camBtn,body.gf3 #lens,body.gf3 #zoomBtn{visibility:hidden}
+#champGod{margin:4px 0 0;font:400 15px/1.3 var(--body);color:#ffb088}#godhp{display:none}body.gf .goal>*{visibility:hidden}body.gf .goal{position:relative}body.gf #godhp{display:flex;visibility:visible;position:absolute;inset:0 14px;align-items:center;gap:8px}body.gf3 #camBtn,body.gf3 #lens,body.gf3 #zoomBtn{visibility:hidden}
 #godhp i{flex:1;height:14px;border:2px solid #2a0c0c;border-radius:2px;background:#1a0808;position:relative;overflow:hidden;box-shadow:0 0 0 2px #8a1812}#godhp i u,#godhp i s{position:absolute;left:0;top:0;bottom:0;width:100%}#godhp i u{background:#ffb088;transition:width .7s steps(14) .35s}#godhp i s{background:linear-gradient(180deg,#ff5a3a 0 4px,#d02c1e 4px 8px,#8a1812 8px)}
 #godhp b{min-width:44px;text-align:right;font:500 20px/1 var(--num);color:#ffb088;font-variant-numeric:tabular-nums}
 body.gf .toast,body.gf[data-card=top] .toast.ball,body.gf[data-card=top] .toast.ball:has(p.bd),body.gf[data-card=top] .toast.ball:has(p.god),body.gf[data-card=top] .toast.ball:has(p.god):has(p.bd){top:56%;transform:translateY(-50%)}
@@ -2221,7 +2221,7 @@ const godNow=()=>BOSS&&BOSS.god&&g?g.frame+1:0;
 function advance(left,fell,rnd,ballNo,ctx){if(!BOSS||BOSS.god!=='line'&&BOSS.god!=='fight')return advance0(left,fell,rnd,ballNo,ctx);const l0=BOSS.lastk;godAct(ballNo+1+(ctx&&ctx.burn?1:0));try{return advance0(left,fell,rnd,ballNo,ctx);}finally{if(l0)BOSS.lastk=l0;else delete BOSS.lastk;}}
 // ================= the god's game (24 December, docs/design/god-fight.md): ten frames after the last boss, in three acts =================
 // 1 It wakes, frames 1 to 3 (the line climbs after 2). 2 It bowls back, frames 4 to 7. 3 You bowl at the eye, frames 8 to 10.
-const GF={LINE:2,BOWL:[4,5,6],EYE:7,HP:1500,guards:4,x:2,min:100,start:3,roll:1.25,gather:2.6,blow:1.9,px:[8,21],drift:30,Y:43,r:52};
+const GF={LINE:2,BOWL:[4,5,6],EYE:7,HP:1500,guards:4,x:2,min:100,start:3,roll:1.25,gather:2.6,blow:1.9,px:[14,25],drift:37,Y:47,r:56};
 const godF=()=>!!(BOSS&&BOSS.god==='fight'),gfAct=f=>f<=3?1:f<=GF.EYE?2:3;   // f: the frame being played, 1 for the first
 const gfFrame=()=>g?Math.min(g.frame+1,ballsLeftMax()):1;
 let GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};   // what only the picture needs
@@ -2254,15 +2254,17 @@ function gfBlow(){const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.d
   if(part)g.hitEye=true;for(const p of fell)if(p.item.was){g.freed=(g.freed||0)+1;(run.freed=run.freed||[]).push(p.item.was);const i=(run.lost||[]).indexOf(p.item.was);if(i>=0)run.lost.splice(i,1);}
   g.pw+=GF.x*back;if(back)gfPlay('freed',{n:fell.length});
   const name=part===1?'Right in the pupil':part===.5?'You hit the iris':part?'You hit the white':'It missed the eye';
-  g.toast='x';toastEl.className='toast ball';$('toast').innerHTML=`<strong>${name}</strong>${dmg?`<b class="one">${dmg}</b>`:''}${back?`<p class="god">${fell.length>1?fell.length+' of your pins came':'One of your pins came'} back. The ball hits for ${g.pw} now.</p>`:''}`;g.toastT=2.4;g.toastHold=true;g.tally=null;
+  g.toast='x';toastEl.className='toast ball';$('toast').innerHTML=`<strong>${name}</strong>${dmg?`<b class="one">${dmg}</b>`:''}${back?`<p class="god">${fell.length>1?fell.length+' of your pins came':'One of your pins came'} back.${g.frame<ballsLeftMax()-1&&!(part&&total()>=run.target)?` The ball hits for ${g.pw} now.`:''}</p>`:''}`;g.toastT=2.4;g.toastHold=true;g.tally=null;
   if(g.pend){g.pend=null;}g.last=g.trail;g.sim=null;g.part=undefined;
   const dead=g.hitEye&&part>0&&total()>=run.target,last=dead||g.frame>=ballsLeftMax()-1;
-  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame);board();setBtn();if(dead){GFS.dead=lastT;gfPlay('die');gfMusic(0);}g.endWait=still||BOTPAGE?0:dead?5.2:2.6;g.wonAt=null;if(!(g.endWait>0))endGame();return;}
+  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame);board();setBtn();if(dead){GFS.dead=lastT;g.toastHold=false;g.toastT=1.3;for(const p of left)if(p.item&&p.item.was){g.freed=(g.freed||0)+1;(run.freed=run.freed||[]).push(p.item.was);const i=(run.lost||[]).indexOf(p.item.was);if(i>=0)run.lost.splice(i,1);}g.pins=[];gfPlay('die');gfMusic(0);}g.endWait=still||BOTPAGE?0:dead?5.2:2.6;g.wonAt=null;if(!(g.endWait>0))endGame();return;}
   g.frame++;g.pins=left;g.pins=gfGuards();g.et=undefined;g.mode='aim';g.ready=false;g.t0=performance.now();board();topBar();hint();setBtn();saveRun('aim');endWarn();}
 // the ball goes up off the end of the lane into the eye
 function gfLeap(dt){g.leap.t+=dt;if(g.leap.t<(still?.1:.42))return;const L=g.leap;g.leap=null;g.part=L.part;if(L.part){GFS.hurt=lastT;GFS.hp0=L.part;gfPlay('blow',{part:L.part});}else gfPlay('miss');g.mode='settle';g.wait=still||BOTPAGE?.05:L.part?.9:.4;}
 // ---- the picture's state ----
-function gfState(){const f=gfFrame(),act=g.gath||g.pw?3:gfAct(f),now=lastT/1000;if(GFS.act!==act){GFS.act=act;GFS.t0=now;}
+// the scene's still drawings are made ahead, one a frame while nothing moves, so no act opens with a hitch
+let GWARM=1;const gfWarm=()=>{try{if(GWARM<4&&typeof GODSC!=='undefined'&&GODSC.warm&&GODSC.warm(GWARM))GWARM++;}catch(_){GWARM=4;}};
+function gfState(){if(g.mode==='aim')gfWarm();const f=gfFrame(),act=g.gath||g.pw?3:gfAct(f),now=lastT/1000;if(GFS.act!==act){GFS.act=act;GFS.t0=now;}
   const S={act,at:g.gath?g.gath.t:now-GFS.t0,t:now,open:act===1?.12:act===2?.5:1,look:[0,.2],hurt:clamp(1-(lastT-GFS.hurt)/900,0,1),line:{y:LINEY(),flash:clamp(1-(lastT-GODFLASH)/900,0,1)},strip:null,bowl:null,charge:g.gath?clamp(g.gath.t/(GF.gather*.8),0,1):g.pw?1:0,power:g.pw||0,hp:clamp(1-total()/Math.max(1,run.target),0,1),dead:GFS.dead?clamp((lastT-GFS.dead)/4200,0,1):0,still,eye:null,lost:(run.lost||[]).length};
   if(act===3){const x=gfEyeX(gfEyeT());S.eye={X:Math.round(x),Y:GF.Y,r:GF.r};}
   const st=g.step&&g.step.rv?{c:g.step.rv.c,after:g.frame}:gfStrip(g.frame);if(st&&g.mode!=='over'&&act<3){S.strip={c:st.c,warn:st.after===g.frame+1||g.step&&g.step.rv?1:.45};S.look=[st.c/3,.5];}
@@ -2274,14 +2276,22 @@ function gfDraw(cm){if(g.gath){const a=g.gath,B=cm.proj(180,G.SY);a.from.forEach
   if(g.leap){const u=clamp(g.leap.t/.42,0,1),X=g.leap.X+(g.leap.ex-g.leap.X)*0,Y=70+(GF.Y-70)*u,r=Math.max(2,Math.round(5-2*u));disc(c,Math.round(X),Math.round(Y),r+1,'#fff2d8');disc(c,Math.round(X),Math.round(Y),r,'#ffb040');}}
 let GFO=null;const pinSprite=(kind,it)=>GFO?GFO.pins[pinKey(GFO,kind,it)]||null:null;
 // a kept pin wears its own shape in black: its art by lightness on a cold dark ramp, a dull red at the neck
-function gfDark(sp){const k=document.createElement('canvas');k.width=sp.width;k.height=sp.height;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(sp,0,0);const im=q.getImageData(0,0,k.width,k.height),D=im.data,R=[[8,4,14],[22,14,32],[40,28,56],[66,50,86],[112,92,140]];for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=(D[i]*3+D[i+1]*5+D[i+2]*2)/2550,c=R[Math.min(4,Math.floor(l*5.2))];D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];}q.putImageData(im,0,0);return k;}
+function gfDark(sp){const k=document.createElement('canvas');k.width=sp.width;k.height=sp.height;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(sp,0,0);const im=q.getImageData(0,0,k.width,k.height),D=im.data,R=[[8,4,14],[22,14,32],[40,28,56],[66,50,86],[112,92,140]];for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=(D[i]*3+D[i+1]*5+D[i+2]*2)/2550,c=R[Math.min(4,Math.floor(l*5.2))];D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];}
+  {const W=k.width,A=new Uint8Array(W*k.height);for(let i=0;i<A.length;i++)A[i]=D[i*4+3]?1:0;for(let y=0;y<k.height;y++)for(let x=0;x<W;x++){const i=y*W+x;if(A[i]&&(x===0||x===W-1||!A[i-1]||!A[i+1]||y===0||!A[i-W])){D[i*4]=122;D[i*4+1]=98;D[i*4+2]=160;}}}/* a cold rim, so it stands off the dark behind it */q.putImageData(im,0,0);return k;}
 // ---- from the last win into the god's game ----
 const gfSeen=()=>{try{return LSX.getItem('advten-god-cut')==='1';}catch(_){return false;}};
-function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.bosses[5]='god';run.god19=1;run.gs={};run.freed=[];GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSay('Everything you score hurts it.');};
-  if(typeof GODCUT==='undefined'||BOTPAGE||GFNOCUT){go();return;}const host=document.createElement('div');host.id='godcut';document.body.appendChild(host);try{LSX.setItem('advten-god-cut','1');}catch(_){}
+// a film over the whole page: the cutscene, the ending. It cleans up after itself however it ends
+function gfFilm(F,then){if(!F||BOTPAGE||GFNOCUT){then();return;}const host=document.createElement('div');host.id='godcut';document.body.appendChild(host);let ended=false;
+  const done=()=>{if(ended)return;ended=true;try{F.stop();}catch(_){}host.remove();then();};const kinds=L=>(L||[]).map(o=>o.t).filter(k=>k&&PINS[k]);
+  const wt=setInterval(()=>{gfWarm();if(ended||GWARM>1)clearInterval(wt);},40);
+  try{F.start({host,rack:run.rack.map(it=>it.t),lost:kinds(run.lost),freed:kinds(run.freed),pin:k=>{try{return bigPin(42,PINS[k]?k:'plain',[]).cv;}catch(_){return null;}},art:window.GODART||{},still,snd:gfPlay,done});}catch(e){console.error('film',e);done();}}
+// after the god: the league is yours either way. Beaten, the ending plays first
+function gfAfter(won){gfMusic(0);if(!won&&run.b18)run.bosses[5]=run.b18;const F=won&&typeof GODEND!=='undefined'?GODEND:null;gfFilm(F,()=>{showChamp();const n=(run.freed||[]).length,k=(run.lost||[]).length,h=$('champ').querySelector('.chHead');if(!h)return;let e=$('champGod');if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
+    e.textContent=won?(n?(n>1?n+' of your lost pins came home.':'One of your lost pins came home.'):'The god under the lanes is asleep.'):'The god under the lanes is still awake.';fitEg($('champ').firstElementChild);});}
+function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[5];run.bosses[5]='god';run.god19=1;run.gs={};run.freed=[];GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSay('Everything you score hurts it.');};
+  if(typeof GODCUT==='undefined'||BOTPAGE||GFNOCUT){go();return;}try{LSX.setItem('advten-god-cut','1');}catch(_){}
   try{if(typeof GODSND!=='undefined')GODSND.cutMusic(true);}catch(_){}
-  let ended=false;const done=()=>{if(ended)return;ended=true;try{GODCUT.stop();if(typeof GODSND!=='undefined')GODSND.cutMusic(false);}catch(_){}host.remove();go();};
-  GODCUT.start({host,rack:run.rack.map(it=>it.t),lost:(run.lost||[]).map(o=>o.t),pin:k=>{try{return bigPin(42,PINS[k]?k:'plain',[]).cv;}catch(_){return null;}},art:window.GODART||{},still,snd:gfPlay,done});}
+  gfFilm(GODCUT,()=>{try{if(typeof GODSND!=='undefined')GODSND.cutMusic(false);}catch(_){}go();});}
 // ---- the god's health, where the score bar is in other games ----
 let GHP=null;
 function gfBar(){const on=godF()&&!!run&&!!run.god19;if(document.body.classList.contains('gf')!==on)document.body.classList.toggle('gf',on);if(!on)return;if(!GHP){const el=document.querySelector('.goal');if(!el)return;const d=document.createElement('div');d.id='godhp';d.innerHTML='<i><u></u><s></s></i><b></b>';d.setAttribute('role','img');el.appendChild(d);GHP={d,u:d.querySelector('u'),s:d.querySelector('s'),b:d.querySelector('b'),v:null};}
@@ -4251,10 +4261,10 @@ function resolve(){if(g.part!==undefined&&godF())return gfBlow();const hold0=tot
   redPick(st.pins);g.frame+=burn?2:1;godAct(g.frame+1);climbSet();g.mode='step';board();setBtn();
 }
 function stepAnim(dt){const S=g.step;const GR=S.rv&&godF();{const cap=typeof guideCap==='function'?guideCap():null;if(cap!==null&&S.t+dt>cap)dt=Math.max(0,cap-S.t);}S.t+=dt;const a=clamp((S.t-(GR?GF.roll:0))/.35,0,1),e=a*a*(3-2*a),b=clamp((S.t-(GR?GF.roll+.1:S.sweep||S.rv?.75:.3))/.3,0,1);
-  if(GR){const u=clamp(S.t/GF.roll,0,1);S.rv.y=G.BACK-20+(G.SY-G.BACK+60)*u*u;if(!S.gs){S.gs=1;gfPlay('bowlback');}}else if(S.rv){const u=clamp(S.t/.7,0,1);S.rv.y=G.SY-(G.SY-G.BACK+20)*u;}   // the other team's ball rolls up the strip
+  if(GR){const u=clamp(S.t/GF.roll,0,1);S.rv.y=typeof GODSC!=='undefined'&&GODSC.bowlY?GODSC.bowlY(u):G.BACK-20+(G.SY-G.BACK+60)*u*u;if(!S.gs){S.gs=1;gfPlay('bowlback');}}else if(S.rv){const u=clamp(S.t/.7,0,1);S.rv.y=G.SY-(G.SY-G.BACK+20)*u;}   // the other team's ball rolls up the strip
   if(S.sweep){const u=clamp(S.t/.7,0,1);S.barY=LINEY()+10-(LINEY()+10-(G.BACK-12))*u*u*(3-2*u);}   // the bar sweeps from the line into the pit
   for(const p of S.pins){if(p.vs){const n=p.vs.length-1;p.show=p.vs[Math.min(n,Math.floor(clamp((S.t-.12)/.36,0,1)*n+.5))];}if(p.y0===undefined)continue;if(p.fresh){p.alpha=b;p.y=p.y0+(pinY(p)-p.y0)*b;}else{p.y=p.y0+(pinY(p)-p.y0)*e;if(p.x0!==undefined)p.x=p.x0+(colX(p.c)-p.x0)*e;}}
-  for(const p of S.broke){if(p.rv){const hit=S.rv&&(GR?S.rv.y>=p.y0-26:S.rv.y<=p.y0+20);if(hit&&GR&&!p.rvHit)gfPlay('crush');if(hit&&!p.rvHit){p.rvHit=1;fxAdd('shatter',{x:p.x,y:p.y0,t:0,dur:.6,cols:shatterCols(p)});}p.alpha=hit?0:1;}else if(p.swept){p.y=Math.min(p.y0,S.barY-12);p.alpha=clamp((p.y-G.BACK)/24,0,1);}else{p.y=p.y0+(p.y1-p.y0)*e;p.alpha=(p.godt?1-clamp((S.t-.2)/.4,0,1):p.caught?1-clamp((S.t-.3)/.18,0,1):S.t<.3?1:0);}}
+  for(const p of S.broke){if(p.rv){const hit=S.rv&&(GR?S.rv.y>=p.y0-10:S.rv.y<=p.y0+20);if(hit&&GR&&!p.rvHit)gfPlay('crush');if(hit&&!p.rvHit){p.rvHit=1;fxAdd('shatter',{x:p.x,y:p.y0,t:0,dur:.6,cols:shatterCols(p)});}p.alpha=hit?0:1;}else if(p.swept){p.y=Math.min(p.y0,S.barY-12);p.alpha=clamp((p.y-G.BACK)/24,0,1);}else{p.y=p.y0+(p.y1-p.y0)*e;p.alpha=(p.godt?1-clamp((S.t-.2)/.4,0,1):p.caught?1-clamp((S.t-.3)/.18,0,1):S.t<.3?1:0);}}
   if(S.t>=(GR?GF.roll+.45:S.sweep||S.rv?1.05:.65)){for(const p of S.pins){p.y=pinY(p);p.x=colX(p.c);delete p.x0;p.alpha=1;delete p.y0;delete p.vs;delete p.show;}g.pins=S.pins;g.step=null;gfPlan();if(godF()&&g.frame>=GF.EYE&&!g.pw){gfGather();return;}g.mode='aim';g.ready=false;g.t0=performance.now();hint();setBtn();saveRun('aim');tipsAim();endWarn();lastFrameCard();
     if(BOSS&&BOSS.sweep&&sweepWarn()){ruleToast(`${bossImg('sweep')}Sweep after this frame`,'');g.toastT=2.4;}}}
 // ---------- end screens. The win card is the Counting tally: the score counts up along a bar past the target notch, then one line per thing that paid,
@@ -4633,7 +4643,7 @@ function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total
     run.cash+=earn;runTot().cash+=earn;run.rerolls=0;run.moves=0;   /* Move's price starts again each shop (Josh, 3 December) */run.bought=false;run.npBuy=false;topBar();tipsShopVisit();rollOffers();
     run.pay={t,target:run.target,extra,jar,earn,hit,base:run.night?TN_PAY:PAY[run.game%3],fresh:true,left:g.left||0,toll:run.tips||0,balls:gameBalls()};pending=null;sel=null;gsel=null;if(BOSS&&!still&&!BOTPAGE)bossDown(showWin);else showWin();return;}
   if(run.night&&typeof tnLeave==='function')tnLeave(run,won);
-  run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;const nx=won&&final&&!run.god19&&!GFSKIP?gfOpen:won&&final&&!BOTPAGE?showChamp:showOver;if(won&&final&&run.god19){gfMusic(0);showChamp();return;}if(!won&&run.god19){gfMusic(0);run.end.god=1;}if(run.night)tnEnd();else if(won&&BOSS&&!still&&!BOTPAGE)bossDown(nx);else nx();}
+  run.end={t,target:run.target,won,boss:BOSS?lvlBoss(run.game):null,balls:gameBalls(),prog:progCommit(run,won)};osel=null;ogsel=null;oprog=null;const nx=won&&final&&!run.god19&&!GFSKIP?gfOpen:won&&final&&!BOTPAGE?showChamp:showOver;if(run.god19&&!BOTPAGE){gfAfter(won);return;}if(run.night)tnEnd();else if(won&&BOSS&&!still&&!BOTPAGE)bossDown(nx);else nx();}
 // Top pins (Josh, 18 December, 07:01: "their top three pins for that run and what they scored for them"): over the run, the points each
 // special pin earned, by its name as the game shows it (a pair is one pin: "Foul line + Parachute"): its own value when it falls on a ball that
 // scores, what its rules paid (scoreAdv tags each payout with the rule and the pin it came from), and a Runaway's points as it crosses.
@@ -10394,7 +10404,7 @@ const GODSC=(()=>{
     // arrows coming down it, toward the player
     for(let Y=Math.round(YY(2));Y<278;Y++){const k=212.5*(Y+47.5)/96140,m=fr((yOf(Y)-(st?0:t*46))/60)*60;if(m<20){const cw=m/20*30;for(const sd of [-1,1])px(c,Math.round(90+(x+sd*(30-cw)-180)*k-1),Y,Math.max(1,Math.round(k*7)),1,full?'#9c3026':'#74261f');}}}
   // ---------- the great ball ----------
-  const BR=50,BY0=-30,BY1=690,bowlY=u=>mix(BY0,BY1,u);
+  const BR=50,BY0=-30,BY1=690,bowlY=u=>mix(BY0,BY1,u),bowlU=y=>(y-BY0)/(BY1-BY0);   // where it is at u, and the u at which it reaches a row
   const HO=[[-.27,.24],[.27,.24],[0,-.27]].map(([a,b])=>{const l=Math.hypot(a,b,1);return[a/l,b/l,1/l];}),BP=U('08040c 160a22 281640 402860 64489a 9c80d0'),BX=U('0a0204 4a0c0c d02c1e ff5a3a ffb088');
   function ballCv(r,ro){const N=36,f=((Math.round(ro/TAU*N)%N)+N)%N;return keep('b'+r+'_'+f,()=>{const A=f/N*TAU,S=Math.sin(A),K=Math.cos(A);return paint(r*2+1,r*2+1,(X,Y)=>{const x=(X-r)/(r+.3),y=(r-Y)/(r+.3),q=x*x+y*y;if(q>1)return 0;const z=Math.sqrt(1-q),oy=y*K-z*S*-1,oz=z*K-y*S,ed=Math.sqrt(q);
       // the ball's own marks, turned with it: three holes on one side, a shut red lid on the other
@@ -10494,7 +10504,10 @@ const GODSC=(()=>{
     if(n===2)for(let l=1;l<9;l++)if(did('d'+l,()=>dawnCv(l)))return false;
     for(let i=0;i<4;i++)if(did('p'+n+i,()=>{WK=WK||mk(W,H);back(WK.getContext('2d'),null,{act:n+1,at:9,t:i*.7,hp:1,line:{y:320,flash:0}});}))return false;
     return true;}
-  return{back,front,eyeAt,bowlY,bowlAt,warm,LANE:HL,REST,pin};})();
+  return{back,front,eyeAt,bowlY,bowlU,REACH,bowlAt,warm,LANE:HL,REST,pin};})();
+
+</script>
+<script>
 
 </script>
 <script>
@@ -10612,13 +10625,13 @@ const GODSND=(()=>{
     far:[2.2,2,(K,t,v)=>{const w=K.filt('lowpass',1900,.6,K.wet);K.pin(t,.3,{k:[1,.891,.749,1.189][v],ring:.13,to:w});},[0,1,2,3]],
     rollfar:[6.2,1,(K,t)=>{const am=K.gain(1,K.dry),lf=K.ac.createOscillator(),lg=K.gain(.4,am.gain);lf.frequency.setValueAtTime(5.2,t);lf.frequency.linearRampToValueAtTime(7.4,t+5);lf.connect(lg);lf.start(t);lf.stop(t+6);
       K.nz(t,{ft:'lowpass',f:120,pts:[[2.6,260],[5.4,110]],a:2.4,hold:.5,d:2.6,g:.9,to:am});K.nz(t,{f:240,pts:[[2.6,430],[5.4,210]],q:2.2,a:2.4,hold:.4,d:2.5,g:.4,to:am});}],
-    boom:[1.5,1,(K,t)=>{const b=K.gain(.55,K.drive(2.2,K.wet));K.tone(t,{f:128,f2:41,slide:.1,a:.002,d:.5,g:1,to:b});K.tone(t,{f:246,f2:110,slide:.07,a:.001,d:.16,g:.5,to:b});K.nz(t,{ft:'lowpass',f:900,d:.05,g:.6,to:b});K.iron(t,165,.2,.16,b);K.nz(t,{f:2300,q:.8,d:.035,g:.5,to:b});}],
-    crackd:[1.3,1,(K,t,v)=>{const w=K.gain(.8,K.wet);[[0,1,1],[.009,.7,.84],[.021,.5,1.17]].forEach(([dt,g,k])=>K.pin(t+dt,.34*g,{k:k*(v?.93:1),ring:.07,to:w}));K.nz(t,{f:1700,q:.6,d:.13,g:.34,to:w});K.nz(t,{ft:'highpass',f:4200,d:.07,g:.12,to:w});K.thump(t,190,.09,.4,w);},[0,1]],
+    boom:[1.5,1,(K,t)=>{const b=K.gain(.55,K.drive(2.2,K.wet));K.tone(t,{f:128,f2:41,slide:.1,a:.002,d:.5,g:1,to:b});K.tone(t,{f:246,f2:110,slide:.07,a:.001,d:.16,g:.5,to:b});K.nz(t,{ft:'lowpass',f:900,d:.05,g:.6,to:b});K.iron(t,165,.2,.16,b);K.nz(t,{f:1700,q:.7,d:.045,g:.8,to:b});K.pin(t,.42,{k:.5,ring:.13,to:K.wet});K.pin(t+.006,.26,{k:.84,ring:.06,to:K.wet});}],
+    crackd:[1.3,1,(K,t,v)=>{const w=K.gain(.8,K.wet);[[0,1,1],[.009,.7,.84],[.021,.5,1.17]].forEach(([dt,g,k])=>K.pin(t+dt,.62*g,{k:k*(v?.93:1),ring:.075,to:w}));K.nz(t,{f:1900,q:.6,d:.14,g:.62,to:w});K.nz(t,{ft:'highpass',f:4200,d:.09,g:.28,to:w});K.thump(t,190,.09,.4,w);},[0,1]],
     tickd:[.09,1,(K,t,v)=>{const k=[1,1.35,.8][v];K.tone(t,{f:980*k,a:.001,d:.028,g:.3});K.tone(t,{f:2310*k,a:.001,d:.014,g:.16});K.nz(t,{f:3600,q:1.2,d:.012,g:.24});},[0,1,2]],
     brush:[.3,1,(K,t,v)=>{K.nz(t,{ft:'highpass',f:v?5200:7000,a:v?.02:.003,d:v?.17:.05,g:.3});},[0,1]],
     pipe:[.9,1,(K,t)=>{const w=K.gain(.8,K.wet);K.tone(t,{f:172,f2:165,a:.002,d:.34,g:.7,to:w});K.tone(t,{f:172*2.76,a:.001,d:.12,g:.2,to:w});K.nz(t,{f:520,q:1.4,d:.035,g:.6,to:w});K.thump(t,130,.12,.4,w);}],                      // the ball return, struck like a drum: it sounds E3
     clank:[1.6,2,(K,t)=>{K.iron(t,330,.55,.3,K.wet);K.iron(t+.07,247,.4,.18,K.wet);K.thump(t,95,.14,.4,K.wet);}],
-    wash:[2.6,2,(K,t)=>{K.nz(t,{ft:'highpass',f:3800,a:.004,d:1.7,g:.24,to:K.wet});K.nz(t,{f:2400,q:.6,d:.5,g:.2,to:K.wet});for(let i=0;i<9;i++)K.pin(t+.02+i*.055+hash(i,3)*.03,.12*(1-i/11),{k:.8+hash(i,5)*.7,to:K.pan(hash(i,9)*1.6-.8,K.wet)});}],
+    wash:[2.6,2,(K,t)=>{K.nz(t,{ft:'highpass',f:3800,a:.004,d:1.7,g:.24,to:K.wet});K.nz(t,{f:2400,q:.6,d:.5,g:.2,to:K.wet});for(let i=0;i<9;i++)K.pin(t+.02+i*.055+hash(i,3)*.03,.2*(1-i/11),{k:.8+hash(i,5)*.7,to:K.pan(hash(i,9)*1.6-.8,K.wet)});}],
     lift:[2.4,2,(K,t)=>{K.nz(t,{ft:'highpass',f:2600,a:.004,d:2,g:.22,to:K.wet});K.bell(t,{f:hz(76),r:1.41,idx:2,d:1.6,g:.08,to:K.wet});K.pin(t,.2,{to:K.wet});},null,true],
     toll:[3.4,2,(K,t)=>{const f=hz(52);K.bell(t,{f,r:1.41,idx:2.2,d:2.6,g:.3,to:K.wet});K.bell(t,{f:f*2.4,r:1.41,idx:1.1,d:1.4,g:.09,to:K.wet});K.tone(t,{f:f/2,a:.004,d:2,g:.2,to:K.wet});K.nz(t,{f:1500,d:.02,g:.2,to:K.wet});}],
     bassn:[.62,1,(K,t,v)=>{const f=hz(v),b=K.drive(2.4,K.filt('lowpass',2600,.5));const lp=K.ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=2.2;lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(420,t+.2);lp.connect(b);
@@ -10795,8 +10808,8 @@ const GODSND=(()=>{
   // a low riff on one root, in eighths: the accents of the rack walk up, the note below keeps the engine running, and the last one leans on the next bar
   function bassBar(r,t,root,n,g,busy){const up=root===41?[0,4,7,-1]:root===40?[0,3,5,1]:root===36?[0,4,7,2]:root===38?[0,3,7,2]:root===45?[0,3,7,-2]:[0,5,4,-2],seq=[up[0],0,busy?12:null,0,up[1],0,busy?12:0,up[2],0,up[3]],ac=[1,.55,.6,.6,.92,.55,.6,.88,.55,.85];
     seq.forEach((iv,k)=>{if(iv==null)return;let m=root+iv;if(m>50)m-=12;const z=[28,34,40,46].reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a);put(r,t+k*E,'bassn',z,g*ac[k],Math.pow(2,(m-z)/12),r.dryB);});}
-  function drums(r,t,k,s,g,n){k.forEach((e,i)=>put(r,t+e*E,'boom',null,g*(i&&e%1?.55:e===0?1:.86)));s.forEach((e,i)=>put(r,t+e*E,'crackd',n+i&1,g*.72*(e===9?.8:1)));}
-  function ticks(r,t,n,g,six){for(let k=0;k<(six?20:10);k++){const e=six?k/2:k,acc=R.includes(e);if(!acc&&hash(n,k)<.12)continue;put(r,t+e*E,'tickd',acc?1:k%2?2:0,g*(acc?1:e%1?.42:.62)*(.88+.24*hash(k,n)));}}
+  function drums(r,t,k,s,g,n){k.forEach((e,i)=>put(r,t+e*E,'boom',null,g*(i&&e%1?.55:e===0?1:.86)));s.forEach((e,i)=>put(r,t+e*E,'crackd',n+i&1,g*.8*(e===9?.8:1)));}
+  function ticks(r,t,n,g,six){for(let k=0;k<(six?20:10);k++){const e=six?k/2:k,acc=R.includes(e);if(!acc&&hash(n,k)<.12)continue;put(r,t+e*E,'tickd',acc?1:k%2?2:0,g*2.1*(acc?1:e%1?.42:.62)*(.88+.24*hash(k,n)));}}
 
   function act1(r,t,n,lv){const far=lv===1?1:lv===2?.45:0,q=n%16,H=lv===1?1:.7,odd=(n>>4)%2;
     // the heart: two beats to the bar, slow and a little late on the second knock
@@ -10831,16 +10844,16 @@ const GODSND=(()=>{
     // drums: under the god, the act 2 beat; when both sing, a stroke on every beat of the five
     if(ph===3&&b===7)drums(r,t,[0],[7,8,8.5,9,9.5],.9,m);else if(b===7)drums(r,t,[0,3,8,9],[1,6,8.5,9.5],.92,m);
     else if(soft)drums(r,t,[0],[7],.6,m);else if(top)drums(r,t,[0,2,6,7,...(b%2?[8.5]:[])],[4,9],.88,m);else drums(r,t,b%2?[0,2.5,7]:[0,3,7],[4,9],.88,m);
-    if(b===7||b===3&&top)put(r,t+6*E,'tumble',null,.4);ticks(r,t,m,soft?.2:.27,!soft);for(let k=0;k<10;k++)put(r,t+k*E,'brush',k%5===2?1:0,(k%5===2?.3:k%2?.12:.2)*(warm?1:.8),1,r.halfB);
+    if(b===7||b===3&&top)put(r,t+6*E,'tumble',null,.4);ticks(r,t,m,soft?.2:.27,!soft);for(let k=0;k<10;k++)put(r,t+k*E,'brush',k%5===2?1:0,(k%5===2?.5:k%2?.2:.34)*(warm?1:.8),1,r.halfB);
     bassBar(r,t,root,m,soft?.3:.4,top);
     // the choir, wide; the octave under it only for the god
-    notes.forEach((k,i)=>sing(r,t,'choir',k,BAR-.05,(warm?.095:top?.125:.095)*(soft?.75:1),{a:.16,r:.32},r.wetB));if(!warm)sing(r,t,'choir',root<40?root+12:root,BAR-.05,top?.12:.09,{a:.2,r:.3});
+    notes.forEach((k,i)=>sing(r,t,'choir',k,BAR-.05,(warm?.08:top?.125:.095)*(soft?.75:1),{a:.16,r:.32},r.wetB));if(!warm)sing(r,t,'choir',root<40?root+12:root,BAR-.05,top?.12:.09,{a:.2,r:.3});
     // the league's organ: a warm bed when the alley answers and all through the climb, short chords off the beat under the god
-    if(warm||top)notes.concat(notes[0]-12).forEach(k=>sing(r,t,'organ',k,BAR-.08,warm?.085:.06,{a:.03,r:.12},r.trem));else if(b%2)[2,5,8].forEach(e=>notes.forEach(k=>sing(r,t+e*E,'organ',k,E*.5,.07,{a:.008,r:.09},r.trem)));
-    if(warm||top){[1,3,6,8].forEach((e,i)=>put(r,t+e*E,'vibe',null,(warm?.1:.06)*(i%2?.8:1),hz(notes[(i+b)%notes.length]+12)/hz(72),r.halfB));}
+    if(warm||top)notes.concat(notes[0]-12).forEach(k=>sing(r,t,'organ',k,BAR-.08,warm?.065:.06,{a:.03,r:.12},r.trem));else if(b%2)[2,5,8].forEach(e=>notes.forEach(k=>sing(r,t+e*E,'organ',k,E*.5,.07,{a:.008,r:.09},r.trem)));
+    if(warm||top){[1,3,6,8].forEach((e,i)=>put(r,t+e*E,'vibe',null,(warm?.16:.09)*(i%2?.8:1),hz(notes[(i+b)%notes.length]+12)/hz(72),r.halfB));}
     // the tune: horns and choir for the god and the climb, the organ and the vibes for the alley
     tune.forEach(([e,k,d],i)=>{const x=t+e*E,L=d*E-.03;
-      if(warm){sing(r,x,'organ',k,L,soft?.15:.2,{a:.012,r:.1},r.trem);put(r,x,'vibe',null,.3,hz(k)/hz(72),r.halfB);if(!soft)sing(r,x,'horn',k-12,L,.13,{a:.03,r:.18,lp:1500,lp2:2200});}
+      if(warm){sing(r,x,'organ',k,L,soft?.2:.28,{a:.012,r:.1},r.trem);put(r,x,'vibe',null,.5,hz(k)/hz(72),r.halfB);if(!soft)sing(r,x,'horn',k-12,L,.13,{a:.03,r:.18,lp:1500,lp2:2200});}
       else{const lo=ph===0;sing(r,x,'horn',k,L,lo?.2:.23,{a:.022,r:.2,lp:2200,lp2:4200,lslide:Math.min(L,.25)});sing(r,x,'horn',k-12,L,lo?.2:.15,{a:.03,r:.2,lp:1800});sing(r,x,'choir',k,L,lo?.13:.19,{a:.06,r:.28});if(top)put(r,x,'vibe',null,.17,hz(k)/hz(72)*(k<77?2:1),r.halfB);}});
     if(ph===3&&b===7)put(r,t+3*E,'groan',null,.34);if(ph===0&&b===2)put(r,t,'groan',null,.26);}
 
@@ -10849,7 +10862,7 @@ const GODSND=(()=>{
   let want=0,grid=null,timer=null;
   function startMusic(c){let t0=c.currentTime+.1;if(grid&&grid.t<c.currentTime+BAR+.2&&c.currentTime<grid.until)while(grid.t<t0)grid.t+=BAR;if(grid&&c.currentTime<grid.until&&grid.t>=t0)t0=grid.t;grid=null;
     M={run:Run(c),t:t0,n:0,cur:0,want,from:[0,0,0,0]};const p=M.run.fade.gain;p.setValueAtTime(0,c.currentTime);p.linearRampToValueAtTime(1,t0+.25);S().band.stop(.25);}
-  function tick(){const c=ctx();if(!live(c)||!buses())return;const now=c.currentTime,ok=musOk();
+  function tick(){const c=ctx();if(!live(c)||!buses())return;if(M&&M.run.c!==c)M=null;if(cut&&cut.run.c!==c)cut=null;const now=c.currentTime,ok=musOk();
     if(want&&ok&&!M)startMusic(c);if(M&&(!want||!ok)){M.run.end(want?.25:.7);M=null;}
     if(M){if(M.t<now-.05){M.run.q=[];M.t=now+.1;M.n=Math.ceil(M.n/8)*8;}while(M.t<now+.45)build();M.run.flush(now);}
     if(cut){if(!ok&&!cut.off){cut.off=true;cut.run.end(.25);}else if(!cut.off){cut.run.flush(now);}}
