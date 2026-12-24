@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 11:50: the new bosses in PixelLab, Sleeper's lashes
+- `assets/pixellab/new-bosses/README.md`; `tools/new-pins/bosses.py` and `bosses.json`. At 64 px one Create Object sheet gives 16 frames for 10 generations, a quarter of what the first boss cards cost.
+- Forcing a second boss card open while the first still runs leaves the mascot blank. Two draw loops restart its entrance. Players can't do it; tests that jump between bosses should clear storage and use a fresh page.
+
 ## 24 December, 11:26: bonuses in order
 - `NPFX.shows` is how many bonuses animate on a ball and `NPFX.gap` the seconds between them. A gap over .36 also spaces out their numbers in the tally. Settled: all in order, `shows:9,gap:.6`. This replaces the two biggest in the note below. `?shows=2&gap=.36` plays the old way.
 - The score card lists every bonus whatever animates. It comes up once the count lands and stays until the next touch.

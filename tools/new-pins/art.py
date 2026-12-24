@@ -137,6 +137,9 @@ for k,im in C.items():
         if h not in p:p.append(h)
         s.append(p.index(h))
     crests[k]=dict(w=32,h=32,p=p,s=s);b=io.BytesIO();im.resize((64,64),0).save(b,'PNG');bossart[k]='data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+_f=R+'/tools/new-pins/bosses.json'   # the PixelLab bosses (tools/new-pins/bosses.py) in place of the drawn stand-ins
+if os.path.exists(_f):
+    for k,q in json.load(open(_f)).items():crests[k]=q['crest'];bossart[k]=q['art']
 json.dump(dict(pins=pins,pal=pal,crests=crests,bossart=bossart),open(R+'/tools/new-pins/art.json','w'),separators=(',',':'))
 sh=Image.new('RGB',(15*62+20,330),'#c88a48')
 def put(k,z,x,y,f):

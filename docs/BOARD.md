@@ -1,17 +1,17 @@
 # Board
-Updated 24 December 2026, 11:30. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, 11:50. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Friends v21** (24 Dec): the league fix for a page left open overnight (what most likely cost Cheryl her run), Skip on the prize machine, the league's past nights with See scores, and Open frame's clearer card. Until he says, friends stay on v20.
-- **Sleeper's look** (24 Dec), five PixelLab pairs on [the Sleeper designs page](https://joshlitwin.github.io/bowl-rogue/labs/sleeper-designs/). Suggested: the blue nightcap, which is in the pins lab until he picks. Also still open: is it worth its $6?
-- **Head to head, second round** (24 Dec), in [the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). In or out, and is "Head to head" the name? Until he answers, it stays in the lab.
+- **The four new bosses' looks** (24 Dec), on [the boss designs page](https://joshlitwin.github.io/bowl-rogue/labs/boss-designs/): four each for the Bulls, Skunks, Geese and Hares. The suggested ones are in the pins lab until he picks.
+- **Is Sleeper worth its $6, and does it go in?** (24 Dec) Its look is settled. Until he says, it stays in the lab.
 - **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins, in the pins lab. Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
 
 ## In progress
 - **The eight new pins**: names, looks, animations and clips are all settled and in the pins lab, ready to go into the game. The Unpair station's picture is still a stand-in with no design.
 
 ## Next
-- **Put the eight new pins into the game** with the bosses Rival ball and One way, from the RULES half of `tools/new-pins/build.py`. Their effects are in `tools/new-pins/fx.js`; the clips are already filmed.
+- **Put the eight new pins into the game** with the bosses Rival ball, One way and Head to head (once their looks are picked), from the RULES half of `tools/new-pins/build.py`. Their effects are in `tools/new-pins/fx.js`; the clips are already filmed.
 
 ## For later
 - **New tagline for the hub.** His example, 22 Dec: "A bowling game that goes way past 300." Open to other ideas.

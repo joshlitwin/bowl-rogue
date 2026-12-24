@@ -27,8 +27,20 @@ LANE={'cap-blue-awake':(cap(GLD,SKY),{9:'wkw.wkw',10:'wkw.wkw'}),'cap-blue-aslee
  'moon-asleep':(lambda x,y,l:C(NVY,l),{2:'....s..',8:'....M..',9:'.s..MM.',10:'.....MM',11:'.....MM',12:'s....MM',13:'....MM.',14:'..MMM..'}),
  'sunface-awake':(lambda x,y,l:C(YEL,l),{7:'...o...',8:'.o.o.o.',9:'..YYY..',10:'oYkYkYo',11:'.YYYYY.',12:'oYkkkYo',13:'..YYY..',14:'.o.o.o.'}),
  'moonface-asleep':(lambda x,y,l:C(NVY,l),{8:'...nn..',9:'....nn.',10:'.ee.nnn',11:'....nnn',12:'....nnn',13:'....nn.',14:'..nnn..'})}
+# Josh, 24 December: "The blue nightcap asleep needs eyelashes (it looks like a shirt with boobs)". Two shut lids, closer together, each a pale curve with three lashes under it
+LIDS=['l.....l..l.....l','.lllll....lllll.','.l.l.l....l.l.l.','l..l..l..l..l..l']
+def lashes(a):
+    a=a.copy();px=a.load();body=I.hx('183c66')
+    for y in range(26,34):
+        for x in range(3,a.width-4):
+            if px[x,y][3] and sum(px[x,y][:3])<60 and px[x-1,y][3] and px[x+1,y][3]:px[x,y]=(*body,255)   # the drawn eyes off
+    x0=(a.width-16)//2
+    for j,row in enumerate(LIDS):
+        for i,c in enumerate(row):
+            if c=='l':px[x0+i,26+j]=(*I.hx('dfe6ff'),255)
+    return a
 def both(n):
-    a,b=shop(n);f,rows=LANE[n];b=T.grid(T.body(b,f),rows,**K);b.save(f'{PL}/sprites/r2/{n}-l9.png');return a,b
+    a,b=shop(n);a=lashes(a) if n=='cap-blue-asleep' else a;f,rows=LANE[n];b=T.grid(T.body(b,f),rows,**K);a.save(f'{PL}/sprites/r2/{n}-shop.png');b.save(f'{PL}/sprites/r2/{n}-l9.png');return a,b
 def pair(x,y,gap):
     o=Image.new('RGBA',(x.width+gap+y.width,max(x.height,y.height)));o.paste(x,(0,o.height-x.height));o.paste(y,(x.width+gap,o.height-y.height));return o
 if __name__=='__main__':
