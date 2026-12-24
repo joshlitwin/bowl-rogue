@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 08:55: sketches for the eight new pins
+- `tools/new-pins/ideas.py` draws them in code at the real sizes and measures each against every pin in the game by colour. Dropped as look-alikes on the lane or too weak: Red with white bands (Runner), Regular as a coffee mug (Plain), House minimum as a front door.
+- The game file wasn't touched. This session had no PixelLab, so no generations were spent.
+
 ## 24 December, morning: old pins on Continue, Unpair in one tap, text size on iPhone
 - A run saved in the shop was drawn by the game's script before the art blocks lower in the file had run, and nothing redrew it. The PAGE-WHOLE script at the end now runs `loadRun()` again with the art in, then shows the page. `tools/continue-test.js` (in `npm test`) covers shop, win card, prize machine and lane over a slow line.
 - Unpair: `unpStart` does it all; `unpHop` is the flight; `unpFull` and `unpPick` are for a rack with no plain pin.
