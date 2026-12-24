@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 10:36: animations, round 2
+- Red is the Beacon pin; its key in the code stays `red`. `NPFX.earn` (the gold outline) is on by default in the pins lab.
+- `tallyPlan` in the game file puts Doubles' number at the pin it copied, or pushes it off to the side. `build.py` puts it at Doubles in the lab; the main game still has the old placing until the pins go in, along with the dice and Doubles' old clip.
+- `keep:1` in `film.js` lets the last ball's numbers finish. Without it a clip loses any that come late.
+
 ## 24 December, 10:20: the new pins' animations and clips
 - `tools/new-pins/fx.js` holds one effect for each of the eight, Doubles' sliding copy (`NPFX.copy`) and the gold outline on pins that earn a bonus (`NPFX.earn`, off unless `?earn=on`). `build.py` puts it in the pins lab only; the game file wasn't touched. Scoring effects take turns half a second apart.
 - One timing change: String's thread takes a fifth of a second to reach its pin before the pull.

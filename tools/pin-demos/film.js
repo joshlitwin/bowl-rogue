@@ -22,7 +22,7 @@ const NEW={   // the New pins lab's page
  // named only (key@name): Doubles' new effect, and two bonuses on one ball for the gold outline (Q=earn=on)
  'doubles@copy':[['twosD'],[1,2,8],{with:['spare',[-2,1]]}],'house@bonus':[['bonus'],[-1,2,4],{nv:1,with:['regular',[1,2]],wrg:9}],
  // many at once, to look for clutter
- 'house@pile':[['pile'],[-3,2,8],{more:[['regular',[0,2],4],['push',[1,1],4],['string',[2,2],2],['red',[-3,0],2],['caddie',[3,0],2],['doubles',[-1,1],2]],hold:66}]};
+ 'house@pile':[['pile'],[-3,2,8],{more:[['regular',[0,2],4],['push',[1,1],4],['string',[2,2],2],['red',[-3,0],2],['caddie',[3,0],2],['doubles',[-1,1],2]],hold:66,keep:1}]};
 const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
 (async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await L.browser();
  for(const [page,T] of [['labs/first-run-guide/index.html',S],['labs/new-pins/index.html',NEW]]){const keys=Object.keys(T).filter(k=>only.length?only.includes(k):!k.includes('@'));if(!keys.length)continue;
@@ -55,7 +55,7 @@ const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
        g.mode='aim';g.ready=true;g.phase=.25;const T=Math.random;Math.random=()=>.5;throwBall();Math.random=T;return[sx,ex,bend];}}
      return null;},k,need,o);
     if(!hit){fail=need;break;}
-    for(let i=0;i<700;i++){await L.steps(p,1);const s=await p.evaluate(()=>({m:g.mode,y:g.sim?g.sim.ball.y:0}));if(s.m==='aim'){await p.evaluate(()=>{g.mode='hold';g.last=null;g.toast=null;g.toastT=0;});break;}if(s.m==='over')break;if(i%2===0&&(s.m!=='roll'||s.y<430))await snap();}
+    for(let i=0;i<700;i++){await L.steps(p,1);const s=await p.evaluate(()=>({m:g.mode,y:g.sim?g.sim.ball.y:0}));if(s.m==='aim'){await p.evaluate(k=>{g.mode='hold';g.last=null;if(!k){g.toast=null;g.toastT=0;}},!!o.keep);break;}if(s.m==='over')break;if(i%2===0&&(s.m!=='roll'||s.y<430))await snap();}
     await hold(need===seq[seq.length-1]?o.hold||42:16);}
    if(fail){bad.push(k+' ('+fail+')');console.log(k,'NO BALL FOUND for',fail);continue;}
    const f=path.join(OUT,id.replace('@','-')+'.mp4');execFileSync('ffmpeg',['-y','-loglevel','error','-framerate',String(FPS),'-i',D+'/f%04d.png','-vf',`scale=${W*Z}:${H*Z}:flags=neighbor`,'-c:v','libx264','-profile:v','main','-pix_fmt','yuv420p','-crf','27','-preset','slow','-tune','animation','-movflags','+faststart',f]);

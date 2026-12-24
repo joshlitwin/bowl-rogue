@@ -28,7 +28,7 @@ const noPair=(a,b)=>XPK.includes(a)&&XPK.includes(b)||a==='stakes'||b==='stakes'
 """)
 before("  // the twelve rares (ported from the game","""  snooze:{np:1,fam:1,tier:'u',name:'Sleeper pin',cost:6,text:(l=1)=>`Grows ×4 a frame, up to ${NP.snoozeCap[l]}. It’s awake one frame and asleep the next. Knocked down asleep, it scores nothing.`},
   ice:{gone:1,np:1,fam:1,tier:'u',name:'Ice pin',cost:5,text:(l=1)=>`It starts and comes back worth ${NP.ice[l]}. Each frame it’s left standing, it loses half its value. Anything that would help it grow stops it melting that frame.`},
-  red:{np:1,fam:1,tier:'u',name:'Red pin',cost:7,text:(l=1)=>`While it stands, one other pin gets a red signal each frame. Knock that pin down and it scores ${NP.redX[l]} times its value, for up to ${NP.redCap[l]} extra.`},
+  red:{np:1,fam:1,tier:'u',name:'Beacon pin',cost:7,text:(l=1)=>`While it stands, one other pin gets a red signal each frame. Knock that pin down and it scores ${NP.redX[l]} times its value, for up to ${NP.redCap[l]} extra.`},
   prospect:{np:1,fam:1,tier:'u',name:'Prospect pin',cost:6,text:(l=1)=>`If it’s left standing ${NP.prospect[l]} frames in a row in one game, it turns into a random rare pin for the rest of the run${l>2?', already at level 2':''}.`},
   lockin:{np:1,fam:1,tier:'r',name:'Lock-in pin',cost:8,text:(l=1)=>`If it’s standing when you win a game, your best three standing pins start the next game where they stood. Each keeps ${l>2?'its value':'half its value'}, up to ${NP.lockCap[l]}.`},
   pledge:{np:1,fam:1,tier:'r',name:'Pledge pin',cost:8,text:(l=1)=>`Each shop you leave without buying a pin or gear makes it grow one step faster and raises its limit by 16, for up to ${['','four','five','six'][l]} shops. Buying a pin or gear takes all of that away.`},
@@ -74,22 +74,22 @@ r("return{pins:kept.concat(fresh),kept,fresh,broke,swept,","return{pins:kept.con
 r("n:Math.min(SHIELDCAP[Math.max(1,lvOf(p.item,'shield'))],p.v*TUNE.shieldX)})));if(b){","n:asleep(p)?0:Math.min(SHIELDCAP[Math.max(1,lvOf(p.item,'shield'))],p.v*TUNE.shieldX)})));if(b&&b.n){")
 r("function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};","function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};fell.forEach(zzz);const ROT=fell.filter(p=>!notRot(p)&&!p.gfall);if(BOSS&&BOSS.rotten){fell=fell.filter(notRot);left=left.filter(notRot);}   /* black pins count for nothing but their cost: a strike is all of yours down */\n  ")
 before("  if(strike){\n    {const b=bestOf(fell.filter(p=>isT(p.item,'crown')","""  if(fell.length){const pay=(b,nm,rk)=>{if(b&&b.n>0){pts+=b.n;notes.push(nm+' +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins||[],rk});}},real=fell.filter(p=>!p.gfall);
-    pay(bestOf(left.filter(p=>isT(p.item,'red')).map(q=>{const l=lvOf(q.item,'red'),L=real.filter(p=>p.red);return{src:q,pins:L,n:Math.min(NP.redCap[l],L.reduce((a,p)=>a+p.v,0)*(NP.redX[l]-1))};})),'Red pin','red');
+    pay(bestOf(left.filter(p=>isT(p.item,'red')).map(q=>{const l=lvOf(q.item,'red'),L=real.filter(p=>p.red);return{src:q,pins:L,n:Math.min(NP.redCap[l],L.reduce((a,p)=>a+p.v,0)*(NP.redX[l]-1))};})),'Beacon','red');
     pay(bestOf(real.filter(p=>isT(p.item,'regular')).map(p=>({src:p,n:p.item.rg||0}))),'Snowball','regular');
     pay(bestOf(left.filter(p=>isT(p.item,'house')).map(q=>{const m=NP.house[lvOf(q.item,'house')],L=real.filter(p=>p.v<m&&!p.zz);return{src:q,pins:L,n:L.reduce((a,p)=>a+m-p.v,0)};})),'House minimum','house');
     pay(bestOf(left.filter(p=>isT(p.item,'action')).map(q=>{const L=real.filter(p=>p.by!=='ball');return{src:q,pins:L,n:Math.min(NP.actCap[lvOf(q.item,'action')],L.reduce((a,p)=>a+p.v,0))};})),'Messenger','action');}
 """)
 before("  return{pts,m:1,score:pts+flat,strike,cleared:strike,","  if(ROT.length){const n=ROT.reduce((a,p)=>a+p.v,0)*(NP.rotX||1);flat-=n;notes.push('Rotten pin −'+n);}\n")
-r("'Share':'messenger','Wreath':'wreath'};","'Share':'messenger','Wreath':'wreath','Red pin':'red','Snowball':'regular','House minimum':'house','Messenger':'action'};")
-r("Late harvest|Doubles: .+?) \\+\\d+$/.test(notes[i])","Late harvest|Red pin|Snowball|House minimum|Messenger|Doubles: .+?) \\+\\d+$/.test(notes[i])")
-r("const NOTEK={'Spare change':'spare',","const NOTEK={'Red pin':'red',Snowball:'regular','House minimum':'house',Messenger:'action','Spare change':'spare',")
+r("'Share':'messenger','Wreath':'wreath'};","'Share':'messenger','Wreath':'wreath','Beacon':'red','Snowball':'regular','House minimum':'house','Messenger':'action'};")
+r("Late harvest|Doubles: .+?) \\+\\d+$/.test(notes[i])","Late harvest|Beacon|Snowball|House minimum|Messenger|Doubles: .+?) \\+\\d+$/.test(notes[i])")
+r("const NOTEK={'Spare change':'spare',","const NOTEK={Beacon:'red',Snowball:'regular','House minimum':'house',Messenger:'action','Spare change':'spare',")
 # String: when the ball and the pins are still, the best pin left is pulled down (so it is never one the ball was about to hit)
 r("function tick(s){stepSim(s,1/240);","""function tick(s){stepSim(s,1/240);for(const p of s.pins)if(p.down&&!p.zz)zzz(p);
   if(s.done&&!s.strung){const S=s.pins.filter(p=>p.down&&isT(p.item,'string'));if(S.length){s.strung=1;const n=Math.max(...S.map(p=>lvOf(p.item,'string'))),U=s.pins.filter(p=>!p.down&&!p.gone&&notRot(p)).sort((a,b)=>b.v-a.v||b.k-a.k).slice(0,n);
     if(U.length){s.done=false;s.strU=U;s.strAt=s.t+.2;simEv(s,'string',S[0],{pins:U});}}}
   if(s.strU){if(s.t<s.strAt)s.done=false;else{s.done=false;for(const q of s.strU){q.by='string';q.ord=s.ord=(s.ord||0)+1;q.down=true;q.vx=0;q.vy=-60;}s.strU=null;}}   // a fifth of a second for the thread to reach them, then the pull
   """)
-# Red pin: which pin has the red signal this frame
+# Beacon (key red): which pin has the red signal this frame
 before("function resolve(){const hold0=","""function redPick(P){for(const p of P)delete p.red;if(!P.some(p=>!p.broke&&!p.down&&isT(p.item,'red')))return;const O=P.filter(p=>!p.broke&&!p.down&&notRot(p)&&!isT(p.item,'red')&&!(p.item&&p.item.duck));if(O.length)O[Math.floor(rng()*O.length)].red=1;}
 const rekey=p=>{p.P=famP(p.item);p.kind=kindOf(p.item);};
 // after a ball's advance: Prospect turns, a Snowball that crossed turns plain, a Snowball that fell scores more next time
@@ -102,7 +102,7 @@ function npAfter(fell,st,r){for(const p of fell)if(isT(p.item,'regular')&&!p.gfa
 r("if(st){famBroke(st,r);topBroke(st);}","npAfter(fell,st,r);if(st){famBroke(st,r);topBroke(st);}")
 r("g.frame+=burn?2:1;g.mode='step';board();setBtn();","redPick(st.pins);g.frame+=burn?2:1;climbSet();g.mode='step';board();setBtn();")
 # drawn: the red signal; the Caddie slides across
-after("  if(arcs)arc(0);\n","  if(snz(p)&&!p.down&&!p.broke&&cm.id==='lane'){const zx=X+4,zy=Y-lift-15-(still?0:Math.floor(lastT/700)%2);px(c,zx-1,zy-1,5,5,'#1a1c48');px(c,zx,zy,3,1,'#dfe6ff');px(c,zx+1,zy+1,1,1,'#dfe6ff');px(c,zx,zy+2,3,1,'#dfe6ff');}   // asleep: one Z by its head, clear of its neighbours\n  if(p.red&&!p.down&&!p.broke){const hy2=Y-lift-(cm.id==='lane'?18:13),t=still?1:Math.floor(lastT/320)%3;for(let n=0;n<2;n++){c.globalAlpha=t===n?.95:.5;const w=2+n*2,y=hy2-n*2;px(c,X-w+1,y-1,w*2-1,1,'#ff3a2c');px(c,X-w,y,1,1,'#ff3a2c');px(c,X+w,y,1,1,'#ff3a2c');if(n)for(const q of [-1,1])px(c,X+q*(w+1),y+1,1,1,'#ff3a2c');}c.globalAlpha=1;}   // the Red pin's pick: a signal above it, not a red signal, which a pair would wear like a second pin (Josh, 24 December)\n")
+after("  if(arcs)arc(0);\n","  if(snz(p)&&!p.down&&!p.broke&&cm.id==='lane'){const zx=X+4,zy=Y-lift-15-(still?0:Math.floor(lastT/700)%2);px(c,zx-1,zy-1,5,5,'#1a1c48');px(c,zx,zy,3,1,'#dfe6ff');px(c,zx+1,zy+1,1,1,'#dfe6ff');px(c,zx,zy+2,3,1,'#dfe6ff');}   // asleep: one Z by its head, clear of its neighbours\n  if(p.red&&!p.down&&!p.broke){const hy2=Y-lift-(cm.id==='lane'?18:13),t=still?1:Math.floor(lastT/320)%3;for(let n=0;n<2;n++){c.globalAlpha=t===n?.95:.5;const w=2+n*2,y=hy2-n*2;px(c,X-w+1,y-1,w*2-1,1,'#ff3a2c');px(c,X-w,y,1,1,'#ff3a2c');px(c,X+w,y,1,1,'#ff3a2c');if(n)for(const q of [-1,1])px(c,X+q*(w+1),y+1,1,1,'#ff3a2c');}c.globalAlpha=1;}   // Beacon's pick: a signal above it, not a red signal, which a pair would wear like a second pin (Josh, 24 December)\n")
 r("const K=pinKey(o,p.kind,p.item);","const K=pinKey(o,fxWas(p)?fxWas(p):isT(p.item,'snooze')&&snz(p)?String(p.kind).replace('snooze','dozing'):p.kind,p.item);if(isT(p.item,'snooze')&&!p.down)Y-=snzHop(p);")
 # ================= the new pins' animations (tools/new-pins/fx.js) =================
 r("    else if(e.k==='clank')fxAdd('clank',{p:e.p,dur:.3});","    else if(e.k==='clank')fxAdd('clank',{p:e.p,dur:.3});\n    else if(e.k==='string')for(const q of e.pins)fxAdd('thread',{p:q,from:fxHome(e.p),dur:.85});   // String: its thread shoots out, loops the pin and yanks it down")
@@ -110,6 +110,9 @@ r("!['encore','messenger','foul'].includes(q.rk)","!['encore','messenger','foul'
 r("if(D)fxAdd('dice',","if(D&&!NPFX.copy)fxAdd('dice',")
 before("  // what comes from the pins that fell, whether or not there is another ball\n","  npMoments(fell,left,st,r,now);\n")
 r("'splash','dust','hop'].includes(f.k)).map","'splash','dust','hop','cadrun','earn'].includes(f.k)).map")
+r("function pinPose(p){if(still||!g.fx)return null;","function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='snowroll'&&f.np===p&&f.t<f.dur*.72)return{hide:1};   // Snowball comes back out of its snowball\n  ")
+# Doubles' number comes up at Doubles, not at the pin it copied, which then looked paid twice (Josh, 24 December)
+r("const nm=k[1].replace(/^Doubles: /,''),sp=Object.assign({},tallySpot(nm,fell)","const nm=k[1].replace(/^Doubles: /,''),sp=Object.assign({},tallySpot(/^Doubles: /.test(k[1])?'Doubles':nm,fell)")
 r("if(k==='bow')return{rot:","if(k==='cadrun')return{dy:-Math.round(Math.abs(Math.sin(u*9.42))*4),rot:.12*Math.sin(u*18.85)};if(k==='bow')return{rot:")
 fxcode=open(R+'/tools/new-pins/fx.js',encoding='utf8').read()
 before("const toastEl=$('toast');\n",fxcode)

@@ -14,10 +14,10 @@ setup([I('ice'),null,null,null,I('push')]);at(0).x=at(4).x;{const st=adv([4]);ok
 setup([I('fuse'),I('ice')]);at(0).k=4;at(0).x=colX(0);at(0).y=rowY(4);{const st=adv([9]);ok(st.fused&&val(st,1)===4,'a Fuse does not raise Ice');}
 setup([I('rake'),I('ice')]);{const st=adv([0]);ok(val(st,1)===8,'a Rake does not double Ice');}
 ok(pairVerdict('ice',I('quick')).bad&&pairVerdict('glass',I('ice')).bad&&!pairVerdict('ice',I('slow')).bad,'Ice pairs with Slow, not with Quick growth or Glass');
-// Red pin
-setup([null,null,null,null,I('red')]);ok(g.pins.filter(p=>p.red).length===1&&!at(4).red,'Red pin gives one other pin a red signal');g.pins.forEach(p=>delete p.red);at(0,8).red=1;{const r=sc([0]);ok(r.pts===8*NP.redX[1],'a red signal worth 8 scores '+8*NP.redX[1]+', got '+r.pts);}
+// Beacon
+setup([null,null,null,null,I('red')]);ok(g.pins.filter(p=>p.red).length===1&&!at(4).red,'Beacon gives one other pin a red signal');g.pins.forEach(p=>delete p.red);at(0,8).red=1;{const r=sc([0]);ok(r.pts===8*NP.redX[1],'a red signal worth 8 scores '+8*NP.redX[1]+', got '+r.pts);}
 setup([null,null,null,null,I('red')]);g.pins.forEach(p=>delete p.red);at(0,32).red=1;ok(sc([0]).pts===32+NP.redCap[1],'its extra stops at '+NP.redCap[1]);
-setup([null,null,null,null,I('red')]);g.pins.forEach(p=>delete p.red);at(0,8).red=1;ok(sc([0,4]).pts===9,'nothing extra when the Red pin fell too');
+setup([null,null,null,null,I('red')]);g.pins.forEach(p=>delete p.red);at(0,8).red=1;ok(sc([0,4]).pts===9,'nothing extra when the Beacon fell too');
 // Snowball
 setup([I('regular',1,{rg:7})]);ok(sc([0]).pts===8,'Snowball worth 1 after 7 falls scores 8');setup([I('regular',1,{rg:NP.regular[1]})]);{const st=null,r={notes:[]};npAfter([Object.assign(at(0),{down:true})],null,r);ok(run.rack[0].rg===NP.regular[1],'it stops at '+NP.regular[1]);}
 setup([I('regular',1,{rg:9})]);{const p=at(0);p.k=4;p.y=rowY(4);const st=adv([9]),r={notes:[]};npAfter([],st,r);ok(st.broke.length===1&&run.rack[0].t==='plain'&&run.rack[0].rg===undefined&&st.fresh.find(q=>q.item===run.rack[0]).kind==='p5','over the line it turns plain');}
