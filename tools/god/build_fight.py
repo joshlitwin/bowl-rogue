@@ -55,7 +55,7 @@ r("if(g.sim.done){g.mode='settle';g.wait=.55;sndRollStop();}}","if(g.pw&&godF()&
 r("if(!notRot(p))","if(!notRot(p))",s.count("if(!notRot(p))")) if s.count("if(!notRot(p))") else None
 # a pin that crosses is remembered, in every game of the run
 r("function topBroke(st){","function topBroke(st){if(st)for(const p of st.broke)if(!(godF()&&gfSlips(p.item)))gfKeep(p.item);")
-r("GODFLASH=lastT;}}","GODFLASH=lastT;}else if(godF()&&g.frame+1<=GF.LINE&&g.frame+2+(burn?1:0)>GF.LINE){GODFLASH=lastT;gfPlay('climb');$('toast').insertAdjacentHTML('beforeend','<p class=\"god\">The red line climbed a row.</p>');g.toast=g.toast||'x';g.toastT=Math.max(g.toastT,2.4);g.toastHold=true;}\n   else if(godF()&&g.frame+1<=3&&g.frame+2+(burn?1:0)>3){gfMusic(2);gfPlay('open');$('toast').insertAdjacentHTML('beforeend','<p class=\"god\">Now it bowls back. Its ball takes the marked strip.</p>');g.toast=g.toast||'x';g.toastT=Math.max(g.toastT,2.8);g.toastHold=true;}\n   if(godF()&&st&&st.broke.some(p=>p.item&&!p.item.rot&&!p.item.duck&&!gfSlips(p.item)))gfPlay('goblack');}")
+r("GODFLASH=lastT;}}","GODFLASH=lastT;}else if(godF()&&g.frame+1<=GF.LINE&&g.frame+2+(burn?1:0)>GF.LINE){GODFLASH=lastT;gfPlay('climb');$('toast').insertAdjacentHTML('beforeend','<p class=\"god\">The red line climbed a row.</p>');g.toast=g.toast||'x';g.toastT=Math.max(g.toastT,2.4);g.toastHold=true;}\n   if(godF()&&g.frame+1<=3&&g.frame+2+(burn?1:0)>3){gfMusic(2);gfPlay('open');$('toast').insertAdjacentHTML('beforeend','<p class=\"god\">Now it bowls back. After your throw, its ball takes the red strip and halves every pin it hits.</p>');g.toast=g.toast||'x';g.toastT=Math.max(g.toastT,2.8);g.toastHold=true;}\n   if(godF()&&st&&st.broke.some(p=>p.item&&!p.item.rot&&!p.item.duck&&!gfSlips(p.item)))gfPlay('goblack');}")
 r("function gfGather(){","function gfGather(){gfMusic(3);")
 # saved with the game: the power, the freed pins, what it kept
 r("g:{phase:g.phase,","g:{pw:g.pw,hitEye:!!g.hitEye,freed:g.freed||0,phase:g.phase,")
@@ -69,8 +69,13 @@ r("liveScore(p.v);liveCard(p.v);}","if(!free){liveScore(p.v);liveCard(p.v);}else
 r("  if(fx)drawFx(cm);else c.drawImage(hallBg(o,cm,hg).cv,0,0);","  GFO=o;const GS=godF()&&lane&&typeof GODSC!=='undefined'?gfState():null;\n  if(GS)GODSC.back(c,cm,GS);else if(fx)drawFx(cm);else c.drawImage(hallBg(o,cm,hg).cv,0,0);")
 r("  if(!fx)hallLive(o,cm,hg,(lastT-HALL.t0)/1000);\n  drawClosed(o,cm);drawRival(o,cm);\n  {const ly=LINEY();","  if(!fx&&!GS)hallLive(o,cm,hg,(lastT-HALL.t0)/1000);\n  if(!GS){drawClosed(o,cm);drawRival(o,cm);}\n  if(!GS){const ly=LINEY();")
 r("  drawFellFx(o,cm);drawRivalBall(o,cm);","  drawFellFx(o,cm);if(!GS)drawRivalBall(o,cm);")
-before("  drawGodEye(o,cm);\n","  if(GS){gfDraw(cm);GODSC.front(c,cm,GS);}\n")
+before("  drawGodEye(o,cm);\n","  if(GS){gfDraw(cm);GODSC.front(c,cm,GS);gfCharge(cm);}\n")
 r("function draw(){\n","function draw(){\n  gfBar();\n")
+# a black pin says what hitting it does: a loss while it is the god's, a gain once you bowl at the eye
+r("pv>1&&g.mode!=='roll'&&g.mode!=='settle'){const s=String(pv),","(pv>1||gfRot(p))&&g.mode!=='roll'&&g.mode!=='settle'){const s=gfRot(p)?gfSign(pv):String(pv),")
+r("(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',tn=fxTint(p)","gfRot(p)?(g.pw?'#6ee08a':'#ff5a4a'):(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8',tn=fxTint(p)")
+r("pv=p.show!==undefined?p.show:p.v,str=String(pv),sx=","pv=p.show!==undefined?p.show:p.v,str=gfRot(p)?gfSign(pv):String(pv),sx=")
+r("q.fillStyle=tn?FXE:zz?'#a9b8ff':(p.k===LK()","q.fillStyle=tn?FXE:gfRot(p)?(g.pw?'#6ee08a':'#ff5a4a'):zz?'#a9b8ff':(p.k===LK()")
 # ===== the lab: its own saves and sheet =====
 r("k.indexOf('advten-')===0&&k.indexOf('advten-god-')!==0?'advten-god-'+k.slice(7):k","k.indexOf('advten-')===0&&k.indexOf('advten-gf-')!==0?'advten-gf-'+k.slice(7):k")
 r('<title>The last game · Temperance Lanes</title>','<title>The god under the lanes · Temperance Lanes</title>')

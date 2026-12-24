@@ -10,3 +10,5 @@ function labStart(at){try{LSX.setItem('advten-lab-pick',JSON.stringify(LABPICK))
   if(at==='cut'){gfOpen();return;}const c0=typeof GODCUT;GFNOCUT=true;gfOpen();GFNOCUT=false;if(at==='eye'){g.frame=GF.EYE;for(let i=0;i<GF.EYE;i++){g.frames[i].balls.push(i?120:60);g.frames[i].marks.push('3');}for(const p of g.pins)if(!(p.item&&p.item.rot))p.v=48;godAct(8);gfGather();}}
 let GFNOCUT=false;
 $('labGo').addEventListener('click',()=>labStart('cut'));$('labWin').addEventListener('click',()=>labStart('win'));$('labFight').addEventListener('click',()=>labStart('fight'));$('labEye').addEventListener('click',()=>labStart('eye'));
+// in the lab, the champions screen's button is another go at the god
+$('champAgain').addEventListener('click',e=>{if(run&&run.god19){e.stopImmediatePropagation();egStop();$('champ').hidden=true;labOpen();}},true);
