@@ -4,6 +4,9 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 11:15: the league past 5 in the morning
+- `owed`, `postLate`, `mark` in the league script; `node tools/league/overnight-test.js [page]` plays both cases against the real `Code.gs`, on any build.
+
 ## 24 December, 11:04: animations, round 3
 - `npMoments` in `tools/new-pins/fx.js`: with two or more bonuses on a ball only the biggest animates (`NPFX.calm`, `?calm=none` for outlines only). `npBack` moves a fallen pin's outline and number to where it now stands, so no ghosts are left.
 

@@ -9927,7 +9927,8 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
   const drawPast=k=>{const P=past(k),rows=Array.isArray(P)?P:[],at=rows.findIndex(x=>x.me),R=tnStore().nights[k],w=rows[0],p=w?w.p:0,tie=rows.filter(x=>x.p===p).length>1;
     el('tnDay').textContent=day(k,{weekday:'short',day:'numeric'}).replace('.','');
     el('tnSay').textContent=!w?(Array.isArray(P)?'Nobody bowled this night.':P==='fail'?'This night could not be reached.':'Reading the board.'):(at===0?'You won':w.name+' won')+' with '+num(p)+' points.'+(at>0?' You came '+nth(at+1)+' of '+rows.length+'.':at<0?' You didn’t bowl this night.':rows.length>1?' '+rows[1].name+' was next with '+num(rows[1].p)+'.':'');
-    const mine=at>=0?rows[at]:R;el('tnMe').hidden=!mine;if(mine)el('tnMe').innerHTML='<span>'+(mine.s||[]).map(num).join(' + ')+'</span><b>'+num(mine.p)+'</b>';el('tnName').hidden=true;el('tnBossRow').hidden=true;
+    const due=k===owed();if(due&&at<0)el('tnSay').textContent='You finished this night’s league with '+num(R.p)+' points.'+(PB[k]==='load'?' Posting your score.':R.name?' It could not be posted. Tap the night to try again.':' It counts, and you can still post it.');
+    const mine=at>=0?rows[at]:R;el('tnMe').hidden=!mine;if(mine)el('tnMe').innerHTML='<span>'+(mine.s||[]).map(num).join(' + ')+'</span><b>'+num(mine.p)+'</b>';el('tnName').hidden=!(due&&!R.name&&at<0);el('tnBossRow').hidden=true;
     el('tnBoard').hidden=!rows.length;el('tnBoard').innerHTML=lines(rows,at,true);build(rows);
     const near=[];for(let i=1;i<=DAYS;i++){const q=step(tnNight(),-i);if(q>=FIRST&&Array.isArray(past(q))&&past(q)[0])near.push(past(q)[0].name);}const top=near.map(n=>[n,near.filter(x=>x===n).length]).sort((a,b)=>b[1]-a[1])[0];
     el('tnNote').textContent=(rows.length?'Tap a name to see the build.':'')+(top&&top[1]>1?' '+top[0]+' has won '+top[1]+' of the last '+near.length+' nights.':'');
@@ -9945,6 +9946,12 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     return fetch(TL_LEAGUE+(body?'':'?night='+k+'&id='+encodeURIComponent(me())),Object.assign(q,{signal:c.signal})).then(x=>x.json()).finally(()=>clearTimeout(t));};
   const load=()=>{const k=tnNight(),R=tnStore().nights[k];if(!TL_LEAGUE)return;state='load';draw();const post=R&&R.name&&!R.sent;
     call(post?{night:k,id:me(),name:R.name,s:R.s,build:R.build,v:window.TL_VERSION||'live'}:null,k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;board=d;state='';if(post){const D=tnStore();if(D.nights[k]){D.nights[k].sent=1;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}}}draw();}).catch(()=>{state='fail';draw();});};
+  // a league finished after it turned over (24 December, Cheryl: "when I finished round 3 it reset me like I never played"): the page had been open since the night before, so the score was filed under
+  // that night, never posted, and the sheet opened on the new one. Now it opens on the night you finished, and last night's score can still be posted (the board takes one a night late)
+  const owed=()=>{const k=step(tnNight(),-1),R=tnStore().nights[k];return R&&!R.sent&&k>=FIRST?k:null;};
+  const mark=(k,o)=>{const D=tnStore();if(!D.nights[k])return;Object.assign(D.nights[k],o);try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}};
+  const postLate=k=>{const R=tnStore().nights[k];if(!R||!R.name||R.sent||!TL_LEAGUE)return;PB[k]='load';draw();
+    call({night:k,id:me(),name:R.name,s:R.s,build:R.build,v:window.TL_VERSION||'live'},k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;PB[k]=d.rows;mark(k,{sent:1});}).catch(()=>{PB[k]='fail';}).then(draw);};
   const draw=()=>{el('tnSheet').querySelector('h2').textContent=view?'League':'Tonight’s league';strip();if(view)return drawPast(view);const k=tnNight(),R=tnStore().nights[k],B=el('tnBoard'),rows=board&&board.rows||[],bk=run.bosses[0];
     el('tnDay').textContent=day(k,{weekday:'short',day:'numeric'}).replace('.','');
     el('tnSay').textContent=R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.'):'You have $'+TN_CASH+' and ten pins to choose from. Build your rack, then bowl three whole games. '+(tnFresh()?'A shop with new pins opens':'The same shop is open')+' between games, and your three scores add up.';
@@ -9957,14 +9964,17 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     build(R?rows:[]);
     el('tnNote').textContent=R?(rows.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Everyone gets the same '+(tnFresh()?'shops':'ten pins')+'. Only your first run each night counts, and leaving it early counts too.';
     el('tnShare').hidden=!R;el('tnGo').textContent=R?'Practice':'Start';};
-  window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;view=end=null;draw();el('tnSheet').hidden=false;load();};
-  window.tnEnd=()=>{clearSave();if(run.tnCount)return tnOpen();   // practice: its score, beside the one that counted
+  window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;view=end=null;const o=owed();if(o&&(late===o||kept('late')!==o)){view=o;kept('late',o);}draw();el('tnSheet').hidden=false;load();if(o&&tnStore().nights[o].name)postLate(o);};
+  let late=null;
+  window.tnEnd=()=>{clearSave();if(run.tnCount){late=run.night;tnOpen();late=null;return;}   // practice: its score, beside the one that counted
     const p=run.nsc.reduce((a,b)=>a+b,0),s=run.nsc.map(num).join(' + ');tnOpen();el('tnSay').textContent='That practice run scored '+num(p)+'. Your score for tonight stays the same.';void s;};
-  el('tnGo').addEventListener('click',()=>{if(view){view=null;end=null;open=-1;draw();return;}el('tnSheet').hidden=true;showShop();});
-  el('tnDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open=-1;if(b.dataset.go){end=step(end,5*b.dataset.go);if(end<step(FIRST,4))end=step(FIRST,4);if(end>tnNight())end=tnNight();}else{view=b.dataset.k===tnNight()?null:b.dataset.k;if(view&&PB[view]==='fail'){PB[view]=null;pull(view);}}draw();});el('tnShare').addEventListener('click',e=>share(e.currentTarget));
+  el('tnGo').addEventListener('click',()=>{if(view){view=null;end=null;open=-1;draw();return;}if(run.night!==tnNight()){tnOpen();return;}el('tnSheet').hidden=true;showShop();});
+  el('tnDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open=-1;if(b.dataset.go){end=step(end,5*b.dataset.go);if(end<step(FIRST,4))end=step(FIRST,4);if(end>tnNight())end=tnNight();}else{view=b.dataset.k===tnNight()?null:b.dataset.k;if(view&&PB[view]==='fail'){PB[view]=null;if(view===owed()&&tnStore().nights[view].name)postLate(view);else pull(view);}}draw();});el('tnShare').addEventListener('click',e=>share(e.currentTarget));
   el('tnCover').addEventListener('click',()=>{location.href=LINK;});
   el('tnBoard').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;const i=+b.dataset.i;open=open===i?-1:i;draw();});
-  el('tnName').addEventListener('submit',e=>{e.preventDefault();const n=el('tnNameIn').value.replace(/\s+/g,' ').trim().slice(0,10);if(!n)return;kept('name',n);const D=tnStore(),R=D.nights[tnNight()];if(R){R.name=n;try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(x){}}el('tnNameIn').blur();load();});
+  el('tnName').addEventListener('submit',e=>{e.preventDefault();const n=el('tnNameIn').value.replace(/\s+/g,' ').trim().slice(0,10);if(!n)return;kept('name',n);mark(view||tnNight(),{name:n});el('tnNameIn').blur();if(view)postLate(view);else load();});
+  // back to a page left open overnight: with no ball bowled yet, or in practice, it moves on to the new night; a run that counts is finished and goes to its own night
+  document.addEventListener('visibilitychange',()=>{if(document.hidden||!run||!run.night||run.night===tnNight()||run.tot&&run.tot.balls&&!run.tnDone&&!run.end&&!tnStore().nights[run.night])return;tnOpen();});
   el('tnNameIn').value=kept('name')||'';
   if(run&&run.opening&&!run.bought||run&&run.tnDone)tnOpen();
   // Menu, New run: leaving a run that has begun counts it
@@ -10002,7 +10012,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='7ed81b2a3f';
+window.TL_BUILD='a6d6fd1a93';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
