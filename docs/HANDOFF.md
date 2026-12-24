@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 23 December, 20:00: the play mark, and the clips tested
+- The clip test and what is still weak: `docs/playtests/2026-12-23-clips/REPORT.md`.
+- `tools/pin-demos/test.js` had skipped every second shop card; it now opens each one and checks the reach map too.
+
 ## 23 December, 16:00: Echo and Charity, and a preview for Josh
 - `famScore` measures Echo and Charity with `spotNear`, as Relay already did. `npm test` now checks the payout against the card's reach.
 - `play-preview/` is the next friends release, built with `node tools/release/build.js v17 --out play-preview --counter ''`. v17 went to `play/` at 17:45, so the folder now only sends visitors there.
