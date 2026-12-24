@@ -1,0 +1,18 @@
+// The sketches in the real shop, at both phone sizes: the game page with only the station's picture swapped in its source. The same shop every time (seeded). Not real touch.
+//   node tools/unpair-station/shop-shots.js OUT_DIR     (OUT_DIR/sketches.json from sketch.py; game fonts in /tmp/gamefonts as for tools/shot.js)
+const fs=require('fs'),path=require('path'),pp=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer'),OUT=process.argv[2],S={Today:null,...JSON.parse(fs.readFileSync(OUT+'/sketches.json'))};
+const F='/tmp/gamefonts/node_modules/@fontsource',f=(p,n,a,w)=>`@font-face{font-family:'${a}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(F,p,'files',n)).toString('base64')})}`;
+const css=f('fugaz-one','fugaz-one-latin-400-normal.woff2','Fugaz One',400)+[400,500,600,700].map(w=>f('jost',`jost-latin-${w}-normal.woff2`,'Jost',w)).join(''),wait=m=>new Promise(r=>setTimeout(r,m));
+const GAME=path.resolve(__dirname,'../../labs/first-run-guide/index.html'),src=fs.readFileSync(GAME,'utf8');
+const put=(t,a,b)=>{if(!t.includes(a))throw new Error('not in the game: '+a);return t.split(a).join(b);};
+const swap=u=>u?put(put(put(src,'let UNPA=null;',`let UNPA='${u}';`),'style="width:48px;height:44px','style="width:52px;height:52px'),'#scUnpair img{position:absolute;left:50%;margin-left:-24px','#scUnpair img{position:absolute;left:50%;margin-left:-26px'):src;
+(async()=>{const b=await pp.launch({headless:'new',executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files']}),M={};
+  for(const [W,H] of [[390,700],[360,600]])for(const [n,u] of Object.entries(S)){const p=await b.newPage(),k=n.toLowerCase().replace(/ /g,'-');p.on('pageerror',e=>{console.log('page error',e.message);process.exitCode=1;});await p.setViewport({width:W,height:H,deviceScaleFactor:2});await p.setRequestInterception(true);
+    p.on('request',r=>{const q=r.url();if(q.startsWith('file://'+GAME))return r.respond({status:200,contentType:'text/html; charset=utf-8',body:swap(u)});if(q.startsWith('https://fonts.googleapis.com'))return r.respond({status:200,contentType:'text/css',body:css});if(/^https?:/.test(q))return r.respond({status:404,body:''});r.continue();});
+    await p.evaluateOnNewDocument(()=>{try{localStorage.clear();}catch(e){}let s=7;Math.random=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};});
+    await p.goto('file://'+GAME+'?mute=1&fr=off&guide=off&tips=off&progress=off&new=1');await wait(1200);await p.evaluate(()=>{$('lenGo').click();const l=$('labGo');if(l)l.click();});await wait(600);
+    await p.evaluate(()=>{let s=11;Math.random=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};run.game=5;rollOffers();run.gearOffer2=null;run.cash=12;run.rack=[{t:'spare',t2:'quick'},{t:'echo',t2:'tall'}].concat(Array.from({length:8},()=>({t:'plain'}))).map(q=>Object.assign(newItem(q.t),q));SHOPUNDO=null;g.mode='over';showShop();});await wait(700);
+    const r=await p.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),q=R('#shop .ustc'),t=R('#shop .gcab:not(.ustc)'),c=R('#shop .ustc .gin'),i=R('#scUnpair img');return{over:Math.max(0,c.left-i.left,i.right-c.right),img:document.querySelector('#scUnpair img').src.length,clip:{x:Math.max(0,q.left-26),y:q.top-16,width:t.right-q.left+52,height:q.height+48}};});
+    await p.screenshot({path:`${OUT}/${W}-${k}.png`,clip:r.clip});await p.screenshot({path:`${OUT}/${W}-${k}-station.png`,clip:{x:r.clip.x+20,y:r.clip.y+4,width:78,height:104}});
+    M[W+' '+n]=`past the case ${r.over}px, picture ${r.img} chars`;await p.close();}
+  console.log(M);await b.close();})().catch(e=>{console.log(e);process.exit(1);});

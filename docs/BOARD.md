@@ -1,12 +1,12 @@
 # Board
-Updated 24 December 2026, 14:00. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, 14:17. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Is Sleeper worth its $6, and does it go in?** (24 Dec) Its look is settled. Until he says, it stays in the lab.
-- **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins, in the pins lab. Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
+- **Is Sleeper worth its $6, and does it go in?** (24 Dec) Its look is settled. [Play it in the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Until he says, it stays in the lab.
+- **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins, in the [pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
+- **Which picture for the Unpair station** (24 Dec). [Four sketches in the shop](https://joshlitwin.github.io/bowl-rogue/labs/unpair-station/). Suggested: Broken chain, because it shows two whole pins coming apart and none of it sits under the price. Until he picks, the stand-in stays; the pick then goes to PixelLab.
 
 ## In progress
-- The Unpair station's picture is still a stand-in with no design.
 
 ## Next
 

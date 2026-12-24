@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, afternoon: sketches for the Unpair station
+- `tools/unpair-station/`: `sketch.py` draws them, `shop-shots.js` shoots each in the real shop, `build.py` makes the page. The game is untouched. The stand-in splits a pin down the middle, but a pair wears one pin's head on the other's body, so the sketches cut at the neck or show two whole pins.
+- They are 26x26 like the gear (the stand-in is 24x22). Putting one in means `unpArt`, both `width:48px;height:44px` and the -24px margin on `#scUnpair img`; `swap` in `shop-shots.js` does exactly that. About the top two rows sit under the price.
+- The shop redraws itself, so swapping the `<img>` from a test doesn't last.
+
 ## 24 December, 14:00: friends v21, boss looks picked
 - Friends v21 is out with the saves fix, the new pins and bosses and the league changes. The thank you line in `changelog.json` can now be 110 characters. Five short lines and a long thank you is what fits at 360x600.
 - `TN_NEWFROM` is 2026-12-25. On the 24th v20, v21 and the main game deal the same league.
