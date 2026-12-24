@@ -1,6 +1,6 @@
 # Prompt for the PixelLab session: the eight new pins (24 December 2026)
 
-For a Claude session that can use PixelLab. Josh picked from the sketches on 24 December, 08:42 (`docs/decisions/look-and-art.md`), so this is ready to run.
+For a Claude session that can use PixelLab. Josh picked from the sketches on 24 December, 08:42 (`docs/decisions/look-and-art.md`). Drawn the same day: see `README.md` here. Don't run it again.
 
 **Make:** one PixelLab sheet of 16 frames, and a page for him to pick from. Five pins have an agreed idea and get two takes each. Regular, House minimum and Caddie had every sketch turned down, so each gets two new ideas, one take each. Those six ideas are Claude's; he hasn't seen them.
 

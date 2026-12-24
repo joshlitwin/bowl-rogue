@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # Design round for the eight new pins (24 December): three sketched ideas each, at the shop's and the lane's real pin sizes. Sketches of ideas, not final art:
-# the picked ones are drawn in PixelLab (assets/pixellab/new-pins/PROMPT.md). Builds labs/new-pin-designs/ and prints each idea's nearest pin on the lane.
+# the picked ones are drawn in PixelLab (assets/pixellab/new-pins/PROMPT.md). Prints each idea's nearest pin on the lane.
+# labs/new-pin-designs/ now shows the PixelLab takes, built by takes.py from the same ideas.html; this script no longer writes it.
 #   python3 tools/new-pins/ideas.py [SHEET.png]
 import json,math,os,sys,io,base64
 from PIL import Image,ImageDraw
+if not hasattr(Image.Image,'get_flattened_data'):Image.Image.get_flattened_data=Image.Image.getdata   # Pillow before 12
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/../..';CH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 hx=lambda s:tuple(int(s[i:i+2],16) for i in(0,2,4));ramp=lambda s:[hx(c) for c in s.split()]
 def art(f):t=open(R+f,encoding='utf8').read();i=t.index('window.PINART={')+14;return json.JSONDecoder().raw_decode(t[i:])[0]
@@ -206,4 +208,3 @@ if __name__=='__main__':
                 for q,c in enumerate(('#6b4a5e','#3f3868')):d.rectangle((x+q*50,y+330,x+q*50+50,y+390),fill=c);W.paste(z,(x+q*50+16,y+342),z)
                 d.text((x+4,y+4),nm,fill='#000')
         W.save(sys.argv[1])
-    os.makedirs(R+'/labs/new-pin-designs',exist_ok=True);open(R+'/labs/new-pin-designs/index.html','w').write(open(H+'/ideas.html').read().replace('__DATA__',json.dumps(D)))
