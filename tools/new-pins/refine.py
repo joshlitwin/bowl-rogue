@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # New pin designs, round 3 (24 December): the Maybes from the PixelLab takes cleaned up, and new ideas for Push, House minimum and a golf Caddie,
-# all drawn in code (no generations). Prospect is settled (branching gold). Builds labs/new-pin-designs/ from refine.html.   python3 tools/new-pins/refine.py [SHEET.png]
+# all drawn in code (no generations). Prospect is settled (branching gold). round4.py builds the page now.   python3 tools/new-pins/refine.py [SHEET.png]
 import sys,os,json,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import takes as T
@@ -148,5 +148,4 @@ if __name__=='__main__':
             for q,c in enumerate(('#6b4a5e','#3f3868')):d.rectangle((x+q*46,385,x+q*46+46,440),fill=c);W.paste(z,(x+q*46+14,394),z)
             d.text((x+2,4),nm[:15],fill='#000')
         W.save(sys.argv[1])
-    h=T.H+'/refine.html'
-    if os.path.exists(h):open(T.RT+'/labs/new-pin-designs/index.html','w').write(open(h).read().replace('__DATA__',json.dumps(D)))
+    # the page is round 4's now (round4.py), so nothing is written here

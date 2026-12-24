@@ -100,6 +100,11 @@ P=dict(snooze=(['f0ecff','c8c0ee','9a90cc','5a5290'],m_snooze),ice=(['e8fbff','b
 pins={};pal={}
 for k,(ramp,m) in P.items():
     pins[k]={'shop':pack(draw('shop',ramp,m),0),'l9':pack(draw('l9',ramp,m),0),'bhw':PL['bhw']};pal[k]=dict(w='#'+ramp[0],l='#'+ramp[1],m='#'+ramp[2],d='#'+ramp[3],R='#'+ramp[1],r='#'+ramp[3])
+# the ones Josh has picked (24 December) wear their real art: tools/new-pins/picked.py writes it
+_f=R+'/tools/new-pins/picked.json'
+if os.path.exists(_f):
+    for k,q in json.load(open(_f)).items():
+        a=q['pal'];pins[k]=dict(shop=q['shop'],l9=q['l9'],bhw=PL['bhw']);pal[k]=dict(w='#'+a[0],l='#'+a[1],m='#'+a[2],d='#'+a[3],R='#'+a[1],r='#'+a[3])
 # ---- the crests, 32 by 32: a dark round patch, the animal's head on it
 def crest(fn,bg,rim):
     im=Image.new('RGBA',(32,32),(0,0,0,0));d=ImageDraw.Draw(im);d.ellipse((0,0,31,31),fill='#1a0e08');d.ellipse((1,1,30,30),fill=rim);d.ellipse((3,3,28,28),fill=bg);fn(d);return im

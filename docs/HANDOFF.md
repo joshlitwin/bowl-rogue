@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 09:13: six new pins settled, round 4 for the other two
+- `tools/new-pins/picked.py` writes the settled sprites to `picked.json`; `art.py` puts them over its stand-ins, then `build.py` builds the pins lab. Run them in that order after a pick.
+- Push is the Bulldozer pin. Its key in the code stays `push`, so saves carry over.
+
 ## 24 December, 09:03: new pins, round 3
 - `tools/new-pins/refine.py` draws it in code, no generations; `refine.html` is the page, with a notes box saved beside the picks. `takes.py` no longer writes the page.
 - A resize doesn't redraw while a note is being typed: a phone's keyboard resizes the page and would close the box.

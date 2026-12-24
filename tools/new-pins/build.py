@@ -37,7 +37,7 @@ before("  // the twelve rares (ported from the game","""  snooze:{np:1,fam:1,tie
   handicap:{np:1,fam:1,tier:'r',name:'Handicap pin',cost:8,text:(l=1)=>`You start each game with ${Math.round(NP.handi[l]*100)}% of the target already scored. None of your pins can be worth more than ${NP.handiCap}.`},
   action:{np:1,fam:1,tier:'r',name:'Messenger pin',cost:8,text:(l=1)=>`While it stands, pins knocked down by anything but the ball score twice, for up to ${NP.actCap[l]} extra a ball.`},
   caddie:{np:1,fam:1,tier:'u',name:'Caddie pin',cost:6,text:(l=1)=>`After each ball, it moves next to your most valuable other pin if there’s room.${l>1?` It grows ×${l+1} a frame.`:''}`},
-  push:{np:1,fam:1,tier:'c',name:'Push pin',cost:4,text:(l=1)=>`When it falls, the standing pins ${l>1?REACH(l):'next to it'} advance one extra row and grow one extra time.`},
+  push:{np:1,fam:1,tier:'c',name:'Bulldozer pin',cost:4,text:(l=1)=>`When it falls, the standing pins ${l>1?REACH(l):'next to it'} advance one extra row and grow one extra time.`},
 """)
 # pairs
 r("if(XPK.includes(k)&&XPK.includes(R[0].k))return","if(noPair(k,R[0].k))return",2)
