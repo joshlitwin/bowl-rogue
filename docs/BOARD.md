@@ -2,6 +2,7 @@
 Updated 23 December 2026, evening. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
+- **Build Unpair after all?** (he asked again on 23 Dec, 23:26, after saying No on the picks page that morning). [Mara's study](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/pin-ideas-2/reports/splitter-mara.md). Suggested: Unpair for $4 on a pair's card; the half you take out goes on a plain pin, onto an unpaired pin to make a new pair, or is sold. No store of extra pins. Until he answers, pairs stay permanent.
 - **Three new pins without an answer** (23 Dec): Messenger, Pledge, Handicap. [The lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/) can start with any of them. Suggested: Messenger and Pledge wait, Handicap out. Until he answers, they stay in the lab.
 - **The two bosses he hasn't played** (23 Dec): Rotten pins, and Head to head ("Their score climbs", which also needs his yes on the name). Suggested: play Head to head first. Same lab.
 
