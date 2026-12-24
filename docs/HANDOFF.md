@@ -4,6 +4,13 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 17:21: the ancient god, first playable
+- `tools/god/build.py` puts three gods on top of `labs/new-pins/index.html`, so run `tools/new-pins/build.py` first. Rules are in `rules.js`, racks in `racks.js`. Checks: `rules-test.js`, `look.js`, `bot.js`.
+- `godAct(frame)` writes the current rule onto `BOSS`. `advance` is wrapped, so a look ahead (Next, the bot) never leaves the line moved.
+- `run.rs` changes as a run is played. Anything drawn from it for a whole game has to be kept on the run (`run.gf`).
+- With two or three rows left, `refill` could find no spot and a pin left the game. The lab has a third, closer pass. The game's own Short line boss has four rows and wasn't checked for it.
+- Unpair's picture went into the game the same afternoon: `UNPA`, 26x26.
+
 ## 24 December, afternoon: sketches for the Unpair station
 - `tools/unpair-station/`: `sketch.py` draws them, `shop-shots.js` shoots each in the real shop, `build.py` makes the page. The game is untouched. The stand-in splits a pin down the middle, but a pair wears one pin's head on the other's body, so the sketches cut at the neck or show two whole pins.
 - They are 26x26 like the gear (the stand-in is 24x22). Putting one in means `unpArt`, both `width:48px;height:44px` and the -24px margin on `#scUnpair img`; `swap` in `shop-shots.js` does exactly that. About the top two rows sit under the price.

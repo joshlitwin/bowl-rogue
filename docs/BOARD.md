@@ -1,12 +1,12 @@
 # Board
-Updated 24 December 2026, 17:05. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, 17:21. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
+- **Which ancient god** (24 Dec). [Play all three](https://joshlitwin.github.io/bowl-rogue/labs/last-game/), straight into game 18 with a finished rack. Suggested: The red line moves, because it is the only one that hurts every rack. Until he picks, no art, name or story gets made.
 - **Is Sleeper worth its $6, and does it go in?** (24 Dec) Its look is settled. [Play it in the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Until he says, it stays in the lab.
 - **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins, in the [pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
 
 ## In progress
-- **The ancient god as the final boss.** Making the three shapes in `docs/design/pin-ideas-2/reports/bosses-sol.md` (section 4) playable in a lab.
 
 ## Next
 
