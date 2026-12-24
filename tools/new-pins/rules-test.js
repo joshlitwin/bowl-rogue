@@ -15,7 +15,7 @@ setup([I('fuse'),I('ice')]);at(0).k=4;at(0).x=colX(0);at(0).y=rowY(4);{const st=
 setup([I('rake'),I('ice')]);{const st=adv([0]);ok(val(st,1)===8,'a Rake does not double Ice');}
 ok(pairVerdict('ice',I('quick')).bad&&pairVerdict('glass',I('ice')).bad&&!pairVerdict('ice',I('slow')).bad,'Ice pairs with Slow, not with Quick growth or Glass');
 // Red pin
-setup([null,null,null,null,I('red')]);ok(g.pins.filter(p=>p.red).length===1&&!at(4).red,'Red pin gives one other pin a red head');g.pins.forEach(p=>delete p.red);at(0,8).red=1;{const r=sc([0]);ok(r.pts===8*NP.redX[1],'a red head worth 8 scores '+8*NP.redX[1]+', got '+r.pts);}
+setup([null,null,null,null,I('red')]);ok(g.pins.filter(p=>p.red).length===1&&!at(4).red,'Red pin gives one other pin a red signal');g.pins.forEach(p=>delete p.red);at(0,8).red=1;{const r=sc([0]);ok(r.pts===8*NP.redX[1],'a red signal worth 8 scores '+8*NP.redX[1]+', got '+r.pts);}
 setup([null,null,null,null,I('red')]);g.pins.forEach(p=>delete p.red);at(0,32).red=1;ok(sc([0]).pts===32+NP.redCap[1],'its extra stops at '+NP.redCap[1]);
 setup([null,null,null,null,I('red')]);g.pins.forEach(p=>delete p.red);at(0,8).red=1;ok(sc([0,4]).pts===9,'nothing extra when the Red pin fell too');
 // Snowball

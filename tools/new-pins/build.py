@@ -18,15 +18,17 @@ var NP={ice:[0,8,12,16],redX:[0,3,4,5],redCap:[0,40,60,80],prospect:[0,4,3,3],lo
 const NPK=['snooze','red','prospect','lockin','pledge','regular','string','house','handicap','action','caddie','push'];   // Ice and High stakes are out (Josh, 23 December, 23:15); their rules stay below, off the shelf
 // Sleeper (Josh, 23 December, 23:27): it sleeps every second frame it stands, awake when it comes out. Hit asleep it scores nothing and wins nothing
 NP.snoozeCap=[0,64,96,128];const asleep=p=>!!p&&!!p.item&&!p.zz&&isT(p.item,'snooze')&&(p.b||0)%2===1,zzz=p=>{if(p.down&&asleep(p)){p.zz=1;p.v=0;}};
+// which look it wears: as it advances it keeps the last frame's look for a third of a second, then changes with a hop, so the change is seen
+const snz=p=>{const a=!!p&&(asleep(p)||!!p.zz);if(!p||p.dz===undefined||p.down||a===p.dz)return a;if(p.dzt===undefined)p.dzt=lastT;return lastT-p.dzt<330?p.dz:a;},snzHop=p=>{const u=p.dzt===undefined||still||p.down?1:(lastT-p.dzt-330)/260;return u>0&&u<1?Math.round(4*Math.sin(u*Math.PI)):0;};
 const ownLv=k=>typeof run!=='undefined'&&run&&run.rack?Math.max(0,...run.rack.filter(it=>isT(it,k)).map(it=>lvOf(it,k))):0;   // the best level of a kind on the rack, 0 with none
 const notRot=p=>!(p.item&&p.item.rot);   // a black pin (the Rotten pins boss) is never one of yours
 // two kinds that can't share a pin: two that count, High stakes with anything (it could never be sold), Ice with a pin whose rule is its own growth (or Mirror, which would refill it)
 const ICENO=['quick','runner','fading','glass','pledge','mirror'];
 const noPair=(a,b)=>XPK.includes(a)&&XPK.includes(b)||a==='stakes'||b==='stakes'||a==='ice'&&ICENO.includes(b)||b==='ice'&&ICENO.includes(a);
 """)
-before("  // the twelve rares (ported from the game","""  snooze:{np:1,fam:1,tier:'u',name:'Sleeper pin',cost:6,text:(l=1)=>`Grows ×4 a frame, up to ${NP.snoozeCap[l]}. It falls asleep every second frame, and scores nothing if you knock it down asleep.`},
+before("  // the twelve rares (ported from the game","""  snooze:{np:1,fam:1,tier:'u',name:'Sleeper pin',cost:6,text:(l=1)=>`Grows ×4 a frame, up to ${NP.snoozeCap[l]}. It’s awake one frame and asleep the next. Knocked down asleep, it scores nothing.`},
   ice:{gone:1,np:1,fam:1,tier:'u',name:'Ice pin',cost:5,text:(l=1)=>`It starts and comes back worth ${NP.ice[l]}. Each frame it’s left standing, it loses half its value. Anything that would help it grow stops it melting that frame.`},
-  red:{np:1,fam:1,tier:'u',name:'Red pin',cost:7,text:(l=1)=>`While it stands, one other pin gets a red head each frame. Knock that pin down and it scores ${NP.redX[l]} times its value, for up to ${NP.redCap[l]} extra.`},
+  red:{np:1,fam:1,tier:'u',name:'Red pin',cost:7,text:(l=1)=>`While it stands, one other pin gets a red signal each frame. Knock that pin down and it scores ${NP.redX[l]} times its value, for up to ${NP.redCap[l]} extra.`},
   prospect:{np:1,fam:1,tier:'u',name:'Prospect pin',cost:6,text:(l=1)=>`If it’s left standing ${NP.prospect[l]} frames in a row in one game, it turns into a random rare pin for the rest of the run${l>2?', already at level 2':''}.`},
   lockin:{np:1,fam:1,tier:'r',name:'Lock-in pin',cost:8,text:(l=1)=>`If it’s standing when you win a game, your best three standing pins start the next game where they stood. Each keeps ${l>2?'its value':'half its value'}, up to ${NP.lockCap[l]}.`},
   pledge:{np:1,fam:1,tier:'r',name:'Pledge pin',cost:8,text:(l=1)=>`Each shop you leave without buying a pin or gear makes it grow one step faster and raises its limit by 16, for up to ${['','four','five','six'][l]} shops. Buying a pin or gear takes all of that away.`},
@@ -86,7 +88,7 @@ r("function tick(s){stepSim(s,1/240);","""function tick(s){stepSim(s,1/240);for(
   if(s.done&&!s.strung){const S=s.pins.filter(p=>p.down&&isT(p.item,'string'));if(S.length){s.strung=1;const n=Math.max(...S.map(p=>lvOf(p.item,'string'))),U=s.pins.filter(p=>!p.down&&!p.gone&&notRot(p)).sort((a,b)=>b.v-a.v||b.k-a.k).slice(0,n);
     if(U.length){s.done=false;for(const q of U){q.by='string';q.ord=s.ord=(s.ord||0)+1;q.down=true;q.vx=0;q.vy=-60;}simEv(s,'string',S[0],{pins:U});}}}
   """)
-# Red pin: which pin has the red head this frame
+# Red pin: which pin has the red signal this frame
 before("function resolve(){const hold0=","""function redPick(P){for(const p of P)delete p.red;if(!P.some(p=>!p.broke&&!p.down&&isT(p.item,'red')))return;const O=P.filter(p=>!p.broke&&!p.down&&notRot(p)&&!isT(p.item,'red')&&!(p.item&&p.item.duck));if(O.length)O[Math.floor(rng()*O.length)].red=1;}
 const rekey=p=>{p.P=famP(p.item);p.kind=kindOf(p.item);};
 // after a ball's advance: Prospect turns, a Snowball that crossed turns plain, a Snowball that fell scores more next time
@@ -98,9 +100,22 @@ function npAfter(fell,st,r){for(const p of fell)if(isT(p.item,'regular')&&!p.gfa
 """)
 r("if(st){famBroke(st,r);topBroke(st);}","npAfter(fell,st,r);if(st){famBroke(st,r);topBroke(st);}")
 r("g.frame+=burn?2:1;g.mode='step';board();setBtn();","redPick(st.pins);g.frame+=burn?2:1;climbSet();g.mode='step';board();setBtn();")
-# drawn: the red head; the Caddie slides across
-after("  if(arcs)arc(0);\n","  if(asleep(p)&&!p.down&&!p.broke&&cm.id==='lane'){const t=still?0:Math.floor(lastT/500)%3;c.globalAlpha=.45;for(let y=Y-lift-16;y<=Y-lift;y++)for(let x=X-4;x<=X+4;x++)if((x+y)&1)px(c,x,y,1,1,'#2a2a5a');c.globalAlpha=1;for(let i=0;i<=t;i++){const zx=X+5+i*3,zy=Y-lift-13-i*4;px(c,zx,zy,3,1,'#dfe6ff');px(c,zx+1,zy+1,1,1,'#dfe6ff');px(c,zx,zy+2,3,1,'#dfe6ff');}}   // asleep: dimmed, Zs rising\n  if(p.red&&!p.down&&!p.broke){const y=Y-lift-(cm.id==='lane'?16:11);px(c,X-1,y,3,5,'#e0281c');px(c,X-1,y,1,2,'#ff8a78');}   // the Red pin's pick\n")
-r("p.y0=o?o.y:p.y-ADV.STEP;","p.y0=o?o.y:p.y-ADV.STEP;if(o&&p.caddied){p.x0=o.x;p.x=o.x;}delete p.caddied;")
+# drawn: the red signal; the Caddie slides across
+after("  if(arcs)arc(0);\n","  if(snz(p)&&!p.down&&!p.broke&&cm.id==='lane'){const zx=X+4,zy=Y-lift-15-(still?0:Math.floor(lastT/700)%2);px(c,zx-1,zy-1,5,5,'#1a1c48');px(c,zx,zy,3,1,'#dfe6ff');px(c,zx+1,zy+1,1,1,'#dfe6ff');px(c,zx,zy+2,3,1,'#dfe6ff');}   // asleep: one Z by its head, clear of its neighbours\n  if(p.red&&!p.down&&!p.broke){const hy2=Y-lift-(cm.id==='lane'?18:13),t=still?1:Math.floor(lastT/320)%3;for(let n=0;n<2;n++){c.globalAlpha=t===n?.95:.5;const w=2+n*2,y=hy2-n*2;px(c,X-w+1,y-1,w*2-1,1,'#ff3a2c');px(c,X-w,y,1,1,'#ff3a2c');px(c,X+w,y,1,1,'#ff3a2c');if(n)for(const q of [-1,1])px(c,X+q*(w+1),y+1,1,1,'#ff3a2c');}c.globalAlpha=1;}   // the Red pin's pick: a signal above it, not a red signal, which a pair would wear like a second pin (Josh, 24 December)\n")
+r("const K=pinKey(o,p.kind,p.item);","const K=pinKey(o,isT(p.item,'snooze')&&snz(p)?String(p.kind).replace('snooze','dozing'):p.kind,p.item);if(isT(p.item,'snooze')&&!p.down)Y-=snzHop(p);")
+# its number: pale blue on midnight while it sleeps, on the lane and in the magnifier
+r("tn=fxTint(p);if(tn)px(c,X-Math.floor(w/2)-2","tn=fxTint(p),zz=!tn&&isT(p.item,'snooze')&&snz(p);if(tn)px(c,X-Math.floor(w/2)-2")
+r("w+2,7,tn||'rgba(20,10,6,.72)');txt(c,s,X-Math.floor(w/2),ty,tn?FXE:col);}","w+2,7,tn||(zz?'#1a1c48':'rgba(20,10,6,.72)'));txt(c,s,X-Math.floor(w/2),ty,tn?FXE:zz?'#a9b8ff':col);}")
+r("const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)'","const tn=fxTint(p),zz=!tn&&isT(it,'snooze')&&snz(p);q.fillStyle=tn||(zz?'#1a1c48':'rgba(20,10,6,.88)')")
+r("q.fillStyle=tn?FXE:(p.k===LK()","q.fillStyle=tn?FXE:zz?'#a9b8ff':(p.k===LK()")
+# a pin with the red signal wears its number above it
+r("  pinLabel(cm,p,X,Y-lift,Y);}","  pinLabel(cm,p,X,Y-lift-(p.red?4:0),Y);}")
+r("top=(Math.round(e.Y)-16-v.y)*s;","top=(Math.round(e.Y)-16-(p.red?4:0)-v.y)*s;")
+# its card on the lane shows and says which it is, and what comes next
+r("function kindOf(it,slot){","let DOZE=false;\nfunction kindOf(it,slot){if(DOZE&&it&&isT(it,'snooze')){DOZE=false;const k=kindOf(it,slot).replace('snooze','dozing');DOZE=true;return k;}")
+r("let ht=itemInfo(q.item,30,`<small>worth ${q.v}</small>`);","DOZE=asleep(q);let ht;try{ht=itemInfo(q.item,30,`<small>worth ${q.v}</small>`);}finally{DOZE=false;}")
+before("  if(run.gear.wedges&&ptOf(q).step!==0&&g.frame<ballsLeftMax()-1)","  if(isT(q.item,'snooze')){const i=ht.lastIndexOf('</div>');ht=ht.slice(0,i)+`<p class=\"now\">${asleep(q)?'Asleep now. Awake next frame.':'Awake now. Asleep next frame.'}</p>`+ht.slice(i);}\n")
+r("p.y0=o?o.y:p.y-ADV.STEP;","p.y0=o?o.y:p.y-ADV.STEP;if(o&&isT(p.item,'snooze'))p.dz=asleep(o);if(o&&p.caddied){p.x0=o.x;p.x=o.x;}delete p.caddied;")
 r("else p.y=p.y0+(pinY(p)-p.y0)*e;}","else{p.y=p.y0+(pinY(p)-p.y0)*e;if(p.x0!==undefined)p.x=p.x0+(colX(p.c)-p.x0)*e;}}")
 r("{for(const p of S.pins){p.y=pinY(p);p.alpha=1;delete p.y0;","{for(const p of S.pins){p.y=pinY(p);p.x=colX(p.c);delete p.x0;p.alpha=1;delete p.y0;")
 # what a pin remembers, on its card
@@ -119,7 +134,7 @@ r("run.bought=false;topBar();tipsShopVisit();rollOffers();","run.bought=false;ru
 r("shopSnap();run.cash-=o.cost;o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');","shopSnap();run.cash-=o.cost;o.bought=true;run.bought=true;if(!o.prize)run.npBuy=true;pstat(pkey('pin',o.t),'b');")
 r("run.bought=true;pstat(pkey('gear',o.t),'b');","run.bought=true;run.npBuy=true;pstat(pkey('gear',o.t),'b');")
 before("  if(!run.bought)run.seen.push('bought nothing');","  for(const it of run.rack)if(isT(it,'pledge'))it.pl=run.npBuy?0:Math.min(NP.pledge[lvOf(it,'pledge')],(it.pl||0)+1);   // Pledge counts the shops left without a pin or gear bought\n")
-# a game's start: Handicap's points, the locked-in pins, black pins, the red head. A reopened save (TIPHOLD) must not spend what the next game is owed
+# a game's start: Handicap's points, the locked-in pins, black pins, the red signal. A reopened save (TIPHOLD) must not spend what the next game is owed
 after("  toastEl.className='toast';\n  if(!BOSS&&run.cond){","") if False else None
 before("  toastEl.className='toast';\n  if(!BOSS&&run.cond)","""  if(!TIPHOLD){const L=run.rack.filter(it=>it.lk);if(L.length){const put=[];for(const it of L){const o=it.lk,q=mkPin(o.c,Math.min(o.k,LK()),Math.max(startV(it),o.v),it);if(blockers(put).every(b=>RD(b.x-q.x,b.y-q.y)>=30)){q.rb=true;put.push(q);fxAdd('spot',{p:q,t:-.4,dur:2.2,tint:1,col:'#fff2b0'});}delete it.lk;}
       const bl=q=>blockers(put.concat(stay)).every(b=>RD(b.x-q.x,b.y-q.y)>=40),stay=[];for(const p of g.pins)if(!put.some(q=>q.item===p.item)&&bl(p))stay.push(p);const out=put.concat(stay);g.pins=out.concat(refill(out,run.rack.filter(it=>!out.some(q=>q.item===it))));}}
@@ -191,7 +206,7 @@ before("  bare:{rule:'Knocked-down pins always","""  rival:{rule:'After frames 3
 before("const TEAM={short:","for(const k of ['rival','rotten','oneway','climb'])CR_SMALL[k]=CR_SMALL.quota;   // covered by the crests below as soon as the page has loaded\n")
 before("Object.assign(TEAM,{\"bare\"","Object.assign(TEAM,{rival:'The Bulls',rotten:'The Skunks',oneway:'The Geese',climb:'The Hares'});\n")
 r("fine:{T:3.2,still:1.9},pick:","rival:{T:3,still:1},rotten:{T:3,still:1},oneway:{T:3,still:1},climb:{T:3,still:1},fine:{T:3.2,still:1.9},pick:")
-# saves: black pins, the red head
+# saves: black pins, the red signal
 r("run.rack.includes(p.item)||p.item&&p.item.duck&&!p.down)","run.rack.includes(p.item)||p.item&&(p.item.duck||p.item.rot)&&!p.down)")
 r("i:p.item&&p.item.duck?-1:run.rack.indexOf(p.item),duck:","i:p.item&&(p.item.duck||p.item.rot)?-1:run.rack.indexOf(p.item),red:p.red?1:undefined,rot:p.item&&p.item.rot?1:undefined,duck:")
 r("q.pins.filter(o=>o.duck||run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,o.duck?","q.pins.filter(o=>o.duck||o.rot||run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,o.rot?{t:'plain',rot:1,lv:1,pw:[]}:o.duck?")

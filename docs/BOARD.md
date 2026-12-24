@@ -1,8 +1,8 @@
 # Board
-Updated 24 December 2026, 09:38. Only what is true now. Finished lines are deleted.
+Updated 24 December 2026, 10:00. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **What Sleeper needs** (24 Dec, 08:16: "sleeper still needs work"), in [the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). What felt off when he played it? Until he says, it stays in the lab as it is.
+- **Sleeper, second round** (24 Dec), in [the pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Can he tell awake from asleep now, and is it worth its $6? Until he says, it stays in the lab.
 - **Head to head with both scores** (24 Dec), same lab. In or out, and is "Head to head" the name? Until he answers, it stays in the lab.
 - **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins. Same lab. Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
 
