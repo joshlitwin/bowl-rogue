@@ -28,7 +28,7 @@ before("  // the twelve rares (ported from the game","""  snooze:{fam:1,tier:'u'
   handicap:{fam:1,tier:'r',name:'Handicap pin',cost:8,text:(l=1)=>`You start each game with ${Math.round(NP.handi[l]*100)}% of the target already scored. None of your pins can be worth more than ${NP.handiCap}.`},
   action:{fam:1,tier:'r',name:'Messenger pin',cost:8,text:(l=1)=>`While it stands, pins knocked down by anything but the ball score twice, for up to ${NP.actCap[l]} extra a ball.`},
 """)
-r("for(const k of fresh?['tk','hld','leg','rg']:['xp','tk','hld','leg','rg'])","for(const k of fresh?['tk','hld','leg','pl','rg']:['xp','tk','hld','leg','pl','rg'])")
+r("for(const k of fresh?['tk','hld','leg','rg','xp']:['xp','fu','tk','hld','leg','rg'])","for(const k of fresh?['tk','hld','leg','pl','rg','xp']:['xp','fu','tk','hld','leg','pl','rg'])")
 r("return it.t2?Math.max(g1(it.t),g1(it.t2)):g1(it.t);}","return (it.t2?Math.max(g1(it.t),g1(it.t2)):g1(it.t))+(isT(it,'pledge')?it.pl||0:0);}")
 before("const LVGROW=","PT.snooze={gx:4,cap:64};\n")
 before("  if(neverAdv(p,ctx))c=ADV.CAP;","  if(isT(p.item,'snooze'))c=Math.max(c,NP.snoozeCap[lvOf(p.item,'snooze')]);\n  if(isT(p.item,'pledge'))c=Math.max(c,ADV.CAP+16*(p.item.pl||0));\n")
