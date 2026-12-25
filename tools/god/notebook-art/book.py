@@ -36,7 +36,7 @@ def last_before():
     lane(s,77,-15,20,72,86,80,n=9,fade=.45,ends=(.6,.95));dark(s,77,-60,101,76,-15,p=2.2,solid=.36)
     eye(s,77,-52,52,1,lashes=9,lh=.52);s.fill(circle(41,43,30),0);ball(s,41,43,26)
     s.red(bez((61,25),(112,18),(78,-49)),2.2,0,.62);s.red(circle(77,-52,19,-100,275),2,.66,1)
-    write(s,'Save some pins.',12,93,6.6);write(s,'They go into your ball.',12,111,6.4)
+    write(s,'Standing pins',12,93,6.6);write(s,'go into your ball.',12,111,6.6)
     return fin(R,s,'last_before')
 def glimpse_before():
     R,s=base('glim0',Hand((135,170,14),6))

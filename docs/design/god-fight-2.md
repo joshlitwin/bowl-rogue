@@ -12,6 +12,8 @@ Josh played the four versions in `labs/god-rounds/` and found them "more confusi
 **Three throws at the eye** (health 1400): seven throws, then your standing pins go into your ball for the last three. Hurt it all the way down early and the eye opens early; it still takes one hit to finish it.
 **The eye behind the pins** (health 1000): the eye opens on throws 3, 6, 9 and 10, behind the pins. A ball that reaches it counts three times in the middle, twice round it. It can go down on any throw.
 
+**The mechanic** (Josh, 24 December, 22:50) stands under your ball while you aim and says one short line a throw, a second one after it when there is news, and ducks when you press READY. Her words are `K3SAY` in `round2.js`. No page to read first: her notebook opens once, on throw 3 or throw 7, as it matters. A pin the god stares at is safe once your ball touches it. The score at the eye is the plain sum, 57 × 2, with 30 and 15 as the least for a hit.
+
 **Its attacks**
 | Attack | What happens after your throw |
 |---|---|

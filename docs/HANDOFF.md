@@ -139,3 +139,9 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 ## 24 December, 23:10
 - Main game: Student and Fading keep their own counts so every pin pairs (`tools/all-pairs-test.js`, in `npm test`); Shield's card; Main menu on Run over and League champions; the prize card shows what a level brings (`lvDiff` marks new words). Not in the friends version.
 - Labs: start screen plays by itself; the sixteen arrivals went through a review panel; `labs/god-fight-2/` is the god fight's second round (`docs/design/god-fight-2.md`).
+
+## 25 December, 01:10
+- Friends v22, v22.1, v22.2 are out. The arrivals and the start screen are put into the game and both covers by `tools/arrivals/install.py` (run it after changing a scene; `--check` says if something is behind). Tests: `tools/arrivals/game-test.js [play]`.
+- `?unlocks=1` and `?settings=1` open only that page and save no run (`PAGEQ`).
+- Anything that adds something between the covers and the game must allow for the start screen: the first touch while the lights come on only finishes them.
+- The god fight: `tools/god/play.js` is the players' tool; their two rounds are in `docs/playtests/2026-12-24-god/`.

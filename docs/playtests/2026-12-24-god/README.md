@@ -30,3 +30,12 @@ Brief: `BRIEF.md`. Tool: `tools/god/play.js`. Each played both fights on the Slo
 - Nobody knew it was a god until the win card.
 
 **Loved**: the giant eye with its numbers on it and doing the sum, the eye holding still, growing a pin for the next opening, the pins coming home, the great ball.
+
+## Second round, with the mechanic beside you (25 December, about 00:30)
+Brief: `BRIEF-2.md`. The same five, knowing nothing of the first round.
+
+- **Attacks**: all five knew every one before it landed. The stare is the clearest, "Ha! It can't have that one" the favourite line. All five read every line she said.
+- **Results**: three throws at the eye, four won and Kai lost with 276 left. The eye behind the pins, four won and Rio lost with 327 left.
+- **Would play again**: the eye behind the pins, Dana, Priya, Kai and Walt. Three throws at the eye, Rio. Everyone called the three throws the better finale; its plan arrives too late.
+- **Fixed after it**: she covered the score card and the ball's number; her lines followed each other too fast; one pin when there were several; the plan for the last three throws is now said on throw 1 and again on throw 5; the eye stays nearly shut until it opens; missing it says so; every pin that will be lost is red, not only the front row.
+- **Left**: "It's a god" is now her first line, but was only noticed on the win card; the losing film's crowd and confetti read as a win to Kai; the count of pins that came home can differ from what was shown.
