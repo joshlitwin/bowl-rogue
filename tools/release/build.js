@@ -93,7 +93,7 @@ s=s.replace("location.href=new URL('../../',location.href).href;","location.href
 // ---- 3. fonts: the files the game asks Google for (Fugaz One 400; Jost 400, 500, 700), latin and latin-ext like Google's own CSS
 const FAM=[['fugaz-one','Fugaz One',[400]],['jost','Jost',[400,500,700]]];const faces=[];   // each face: [family, weight, the CSS with the path from play/]
 fs.mkdirSync(path.join(OUT,'fonts'),{recursive:true});
-for(const [pkg,fam,ws] of FAM){const dir=path.join(FONTS,pkg);need(fs.existsSync(dir),`no ${dir}: cd /tmp/gamefonts && npm i @fontsource/fugaz-one @fontsource/jost`);
+for(const [pkg,fam,ws] of FAM){const dir=path.join(FONTS,pkg);need(fs.existsSync(dir),`no ${dir}: cd /tmp/gamefonts && npm i @fontsource/fugaz-one@5.3.1 @fontsource/jost@5.3.1`);
   const to=path.join(OUT,'fonts',pkg);fs.mkdirSync(to,{recursive:true});fs.copyFileSync(path.join(dir,'LICENSE'),path.join(to,'LICENSE'));
   const ver=JSON.parse(fs.readFileSync(path.join(dir,'package.json'),'utf8')).version;fs.writeFileSync(path.join(to,'SOURCE.txt'),`@fontsource/${pkg} ${ver} (npm), files copied unmodified. Licence: SIL Open Font License 1.1, see LICENSE.\n`);
   for(const w of ws){const css=fs.readFileSync(path.join(dir,w+'.css'),'utf8');

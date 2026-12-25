@@ -79,3 +79,4 @@
 - **Friends v19** (24 December, 08:16): "yes", to sending friends the old-pins and text size fixes, with Unpair.
 - **Friends v20** (24 December, 09:57): "Pls fix v19 ya". The cut-off rack buttons only.
 - **Friends v21** (24 December, 13:32): "Build it and add a note thanking Cheryl for being a power player and discovering an issue that messed with the saves on the changelog". And 13:36: "You can update everyone's league": the new pins and bosses join the league from the night of 25 December (`TN_NEWFROM`), since the 24th already had scores on the old shops.
+- **Friends v24** (25 December, 17:03): "Yes", to a new friends version with the mechanic's visits. Only the visits; the fonts stay at @fontsource 5.3.1. Friends stays at v24 until he says.
