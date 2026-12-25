@@ -1775,7 +1775,7 @@ body .toast p.god,body .toast.ball p.god{grid-column:1/-1;grid-row:auto;flex-bas
 <div class="sheet" id="labSheet" hidden><div class="box">
   <div class="shead"><h2>The god under the lanes</h2></div>
   <h3>Your rack</h3><div id="labRack"></div>
-  <p id="labLine"></p><div class="row"><button id="labWin" type="button">Win game 18 first</button><button class="main" id="labGo" type="button">Play it all</button></div><div class="row"><button id="labFight" type="button">Skip to the fight</button><button id="labEye" type="button">Skip to the eye</button></div>
+  <p id="labLine"></p><div class="row"><button id="labWin" type="button">Win game 18 first</button><button class="main" id="labGo" type="button">Play it all</button></div><div class="row"><button id="labFight" type="button">The fight</button><button id="labEye" type="button">The eye</button><button id="labEnd" type="button">The ending</button></div>
 </div></div>
 <div class="sheet" id="lenSheet" hidden><div class="box">
   <div class="shead"><h2>New run</h2></div><div id="diffOpts" role="radiogroup" aria-label="Difficulty"></div><button type="button" id="ballPick"></button><div class="row"><button id="lenBack" type="button">Back</button><button class="main" id="lenGo" type="button">Start</button></div>
@@ -2221,22 +2221,29 @@ const godNow=()=>BOSS&&BOSS.god&&g?g.frame+1:0;
 function advance(left,fell,rnd,ballNo,ctx){if(!BOSS||BOSS.god!=='line'&&BOSS.god!=='fight')return advance0(left,fell,rnd,ballNo,ctx);const l0=BOSS.lastk;godAct(ballNo+1+(ctx&&ctx.burn?1:0));try{return advance0(left,fell,rnd,ballNo,ctx);}finally{if(l0)BOSS.lastk=l0;else delete BOSS.lastk;}}
 // ================= the god's game (24 December, docs/design/god-fight.md): ten frames after the last boss, in three acts =================
 // 1 It wakes, frames 1 to 3 (the line climbs after 2). 2 It bowls back, frames 4 to 7. 3 You bowl at the eye, frames 8 to 10.
-const GF={LINE:2,BOWL:[4,5,6],EYE:7,HP:1500,guards:4,x:2,min:100,start:3,roll:1.25,gather:2.6,blow:1.9,px:[14,25],drift:37,Y:47,r:56};
+// Overtime's two extra frames go to the second act: three balls at the eye, whatever you carry
+const gfOver=()=>!!(run&&run.gear&&run.gear.overtime);
+const GF={LINE:2,get BOWL(){return gfOver()?[4,5,6,7,8]:[4,5,6];},get EYE(){return gfOver()?9:7;},HP:1200,guards:4,x:2,min:100,start:3,roll:1.25,gather:2.6,blow:1.9,px:[14,25],drift:37,Y:47,r:56};
 const godF=()=>!!(BOSS&&BOSS.god==='fight'),gfAct=f=>f<=3?1:f<=GF.EYE?2:3;   // f: the frame being played, 1 for the first
 const gfFrame=()=>g?Math.min(g.frame+1,ballsLeftMax()):1;
 let GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};   // what only the picture needs
 // the pins it kept: every pin that crossed the line in this run (the newest 40), so it can bring them back
-const gfKeep=it=>{if(!run||!it||it.rot||it.duck||typeof it.t!=='string')return;(run.lost=run.lost||[]).push(it.t2?{t:it.t,lv:it.lv||1,t2:it.t2,lv2:it.lv2||1}:{t:it.t,lv:it.lv||1});if(run.lost.length>40)run.lost.shift();};
+const gfKeep=it=>{if(!run||!it||it.rot||it.duck||typeof it.t!=='string')return;run.lostN=(run.lostN||0)+1;(run.lost=run.lost||[]).push(it.t2?{t:it.t,lv:it.lv||1,t2:it.t2,lv2:it.lv2||1,id:run.lostN}:{t:it.t,lv:it.lv||1,id:run.lostN});if(run.lost.length>40)run.lost.shift();};
 // a black pin: yours once, its own kind remembered
 const gfBlack=was=>({t:'plain',rot:1,lv:1,pw:[],was:was||undefined});
 const gfSlips=it=>isT(it,'runaway')||isT(it,'fuse')||isT(it,'rent');
-const gfTake=n=>{const L=run.lost||[],on=new Set((g&&g.pins||[]).map(p=>p.item&&p.item.was).filter(Boolean)),o=L.slice().reverse().filter(w=>!on.has(w)).slice(0,n);while(o.length<n)o.push({t:'plain',lv:1});return o;};   // the ones it took last, none twice at once
+// each lost pin has a number, since a reload makes copies
+const gfIds=()=>{for(const o of run.lost||[])if(!o.id)o.id=run.lostN=(run.lostN||0)+1;};
+const gfHome=w=>{g.freed=(g.freed||0)+1;if(!w.id)return;(run.freed=run.freed||[]).push(w);run.lost=(run.lost||[]).filter(o=>o.id!==w.id);};
+const gfTake=n=>{gfIds();const L=run.lost||[],on=new Set((g&&g.pins||[]).map(p=>p.item&&p.item.was&&p.item.was.id).filter(Boolean)),o=L.slice().reverse().filter(w=>!on.has(w.id)).slice(0,n);while(o.length<n)o.push({t:'plain',lv:1});return o;};   // the ones it took last, none twice at once
 // the great ball's strip: it goes for the most worth standing in one column and its neighbours, and says so before you throw
 function gfPlan(){if(!godF()||!g)return;run.gs=run.gs||{};const n=GF.BOWL.find(k=>k>g.frame);if(n===undefined||n>g.frame+2||run.gs[n]!==undefined)return;const last=run.gs[n-1];let best=0,bv=-1;
   for(let c=-2;c<=2;c++){if(c===last)continue;const v=g.pins.filter(p=>!p.down&&!p.broke&&!(p.item&&p.item.rot)&&Math.abs(p.x-colX(c))<=RIVALR).reduce((a,p)=>a+p.v,0)+(2-Math.abs(c))*.1;if(v>bv){bv=v;best=c;}}run.gs[n]=best;}
 const gfStrip=f=>{const n=GF.BOWL.find(k=>f<k);return n===undefined||n>f+2||!run||!run.gs||run.gs[n]===undefined?null:{c:run.gs[n],after:n};};
 // ---- act 3 ----
-const gfEyeT=()=>g.et===undefined?lastT/1000:g.et;   // the eye's clock stops while a ball is landing on it
+let GCL=0,GCP=0;   // its own clock, kept in the save, so a reload throws at the same eye
+const gfClock=()=>{const d=lastT-GCP;GCP=lastT;if(d>0)GCL+=Math.min(d,100)/1000;return GCL;};
+const gfEyeT=()=>g.et===undefined?gfClock():g.et;   // the eye's clock stops while a ball is landing on it
 const gfEyeX=t=>90+GF.drift*Math.sin(t*1.05)+GF.drift*.35*Math.sin(t*2.3+1);
 const gfBallX=x=>90+(x-180)*212.5/(851-G.BACK);
 const gfGuardAt=[[-1,1],[1,1],[0,2],[-2,2],[2,2],[-3,1],[3,1],[0,0]];
@@ -2244,20 +2251,20 @@ function gfGuards(){const have=g.pins.filter(p=>p.item&&p.item.rot&&!p.down&&!p.
   const more=gfTake(Math.max(0,want-out.length));for(const w of more){const s=free.shift();out.push(mkPin(s[0],s[1],gfWorth(w),gfBlack(w)));}return out;}
 const gfWorth=w=>w.t==='plain'?8:16*Math.min(3,w.lv||1)+(w.t2?16*Math.min(3,w.lv2||1):0);
 // your standing pins leap into the ball: their worth is its power
-function gfGather(){gfMusic(3);const up=g.pins.filter(p=>!p.down&&!p.broke&&!(p.item&&p.item.rot));g.pw=Math.max(GF.min,GF.x*up.reduce((a,p)=>a+p.v,0));g.gath={t:0,from:up.map(p=>({x:p.x,y:p.y,v:p.v,kind:p.kind,item:p.item}))};g.pins=g.pins.filter(p=>p.item&&p.item.rot);const G2=gfGuards();g.gath.guards=G2;g.pins=[];g.mode='gather';g.ready=false;setBtn();gfPlay('gather');
+function gfGather(){gfMusic(3);const up=g.pins.filter(p=>!p.down&&!p.broke&&!(p.item&&p.item.rot));g.pw=Math.max(GF.min,GF.x*up.reduce((a,p)=>a+p.v,0));g.gath={t:0,from:up.map(p=>({x:p.x,y:p.y,v:p.v,kind:p.kind,item:p.item}))};g.pins=g.pins.filter(p=>p.item&&p.item.rot);const G2=gfGuards();g.gath.guards=G2;g.pins=[];g.mode='gather';g.ready=false;setBtn();gfPlay('gather',{count:up.length});
   gfSay('Your pins are in the ball now, and it hits for '+g.pw+'.</p><p class="god">The black pins were yours. Knock them loose and they add to it.');}
 function gfGatherTick(dt){const a=g.gath;a.t+=dt;if(a.t<(still?.6:GF.gather))return;g.pins=a.guards;g.gath=null;g.mode='aim';g.t0=performance.now();g.et=undefined;hint();setBtn();board();saveRun('aim');}
 // where this ball met the eye: 1 the pupil, .5 the iris, .25 the white, 0 not at all
 function gfPart(){const b=g.sim&&g.sim.ball;if(!b||b.gutter||b.stuck)return 0;const d=Math.abs(gfBallX(b.x)-gfEyeX(gfEyeT()));return d<=GF.px[0]?1:d<=GF.px[1]?.5:d<=GF.r-4?.25:0;}
 function gfBlow(){const fell=g.pins.filter(p=>p.down),left=g.pins.filter(p=>!p.down),part=g.part||0,dmg=Math.round(g.pw*part),back=fell.reduce((a,p)=>a+p.v,0),f=g.frames[g.frame];g.live=0;
   f.balls.push(dmg);f.marks.push(part===1?'X':part?String(Math.round(part*4)):'-');f.nt=[];f.pt=f.sc=dmg;f.cs=0;f.pv=[];{const T=runTot();T.pts+=dmg;T.best=Math.max(T.best,dmg);T.balls++;}
-  if(part)g.hitEye=true;for(const p of fell)if(p.item.was){g.freed=(g.freed||0)+1;(run.freed=run.freed||[]).push(p.item.was);const i=(run.lost||[]).indexOf(p.item.was);if(i>=0)run.lost.splice(i,1);}
+  if(part)g.hitEye=true;for(const p of fell)if(p.item.was)gfHome(p.item.was);
   g.pw+=GF.x*back;if(back)gfPlay('freed',{n:fell.length});
   const name=part===1?'Right in the pupil':part===.5?'You hit the iris':part?'You hit the white':'It missed the eye';
   g.toast='x';toastEl.className='toast ball';$('toast').innerHTML=`<strong>${name}</strong>${dmg?`<b class="one">${dmg}</b>`:''}${back?`<p class="god">${fell.length>1?fell.length+' of your pins came':'One of your pins came'} back.${g.frame<ballsLeftMax()-1&&!(part&&total()>=run.target)?` The ball hits for ${g.pw} now.`:''}</p>`:''}`;g.toastT=2.4;g.toastHold=true;g.tally=null;
   if(g.pend){g.pend=null;}g.last=g.trail;g.sim=null;g.part=undefined;
   const dead=g.hitEye&&part>0&&total()>=run.target,last=dead||g.frame>=ballsLeftMax()-1;
-  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame);board();setBtn();if(dead){GFS.dead=lastT;g.toastHold=false;g.toastT=1.3;for(const p of left)if(p.item&&p.item.was){g.freed=(g.freed||0)+1;(run.freed=run.freed||[]).push(p.item.was);const i=(run.lost||[]).indexOf(p.item.was);if(i>=0)run.lost.splice(i,1);}g.pins=[];gfPlay('die');gfMusic(0);}g.endWait=still||BOTPAGE?0:dead?(typeof GODEND==='undefined'?5.2:2.75):2.6;g.wonAt=null;if(!(g.endWait>0))endGame();return;}
+  if(last){g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame);board();setBtn();if(dead){GFS.dead=lastT;g.toastHold=false;g.toastT=1.3;for(const p of left)if(p.item&&p.item.was)gfHome(p.item.was);g.pins=[];gfPlay('die');gfMusic(0);}g.endWait=still||BOTPAGE?0:dead?(typeof GODEND==='undefined'?5.2:2.75):2.6;g.wonAt=null;saveRun('godend');if(!(g.endWait>0))endGame();return;}
   g.frame++;g.pins=left;g.pins=gfGuards();g.et=undefined;g.mode='aim';g.ready=false;g.t0=performance.now();board();topBar();hint();setBtn();saveRun('aim');endWarn();}
 // the ball goes up off the end of the lane into the eye
 function gfLeap(dt){g.leap.t+=dt;if(g.leap.t<(still?.1:.42))return;const L=g.leap;g.leap=null;g.part=L.part;if(L.part){g.scar={X:L.X,at:lastT};GFS.hurt=lastT;GFS.hp0=L.part;gfPlay('blow',{part:L.part});}else gfPlay('miss');g.mode='settle';g.wait=still||BOTPAGE?.05:L.part?.9:.4;}
@@ -2275,8 +2282,8 @@ const gfPlay=(n,a)=>{try{if(typeof GODSND!=='undefined')GODSND.play(n,a);}catch(
 const gfRot=p=>godF()&&!!(p.item&&p.item.rot),gfSign=v=>g.pw?'+'+GF.x*v:'-'+v;
 const gfWould=()=>g.pw||Math.max(GF.min,GF.x*g.pins.reduce((a,p)=>a+(p.down||p.broke||p.item&&p.item.rot?0:p.v),0));
 let GCH={v:0,at:-9e9};
-function gfCharge(cm){if(g.mode==='over'||g.gath&&g.gath.t<.4)return;const v=gfWould();if(v!==GCH.v){GCH={v,at:lastT};}const s=String(v),w=s.length*8-2,X=4,Y=262,up=lastT-GCH.at<500;px(c,X,Y-2,w+22,15,'#1a0808');px(c,X,Y-2,w+22,1,'#8a1812');px(c,X,Y+12,w+22,1,'#8a1812');
-  disc(c,X+8,Y+5,5,'#1c1210');disc(c,X+8,Y+5,4,g.pw?'#ffb040':'#d83a2a');px(c,X+6,Y+3,1,1,'#1c1210');px(c,X+8,Y+2,1,1,'#1c1210');px(c,X+8,Y+5,1,1,'#1c1210');txt(c,s,X+17,Y,up?'#fff6d0':g.pw?'#ffd866':'#ffb088',2);}
+function gfCharge(cm){if(g.mode==='over'||g.gath&&g.gath.t<.4)return;const v=gfWould();if(v!==GCH.v)GCH={v,at:lastT,down:v<GCH.v};const s=String(v),w=s.length*8-2,X=4,Y=262,up=lastT-GCH.at<500;px(c,X,Y-2,w+22,15,'#1a0808');px(c,X,Y-2,w+22,1,'#8a1812');px(c,X,Y+12,w+22,1,'#8a1812');
+  disc(c,X+8,Y+5,5,'#1c1210');disc(c,X+8,Y+5,4,g.pw?'#ffb040':'#d83a2a');px(c,X+6,Y+3,1,1,'#1c1210');px(c,X+8,Y+2,1,1,'#1c1210');px(c,X+8,Y+5,1,1,'#1c1210');txt(c,s,X+17,Y,up?(GCH.down?'#b48cff':'#fff6d0'):g.pw?'#ffd866':'#ffb088',2);}
 // your pins on their way into the ball, and the ball on its way into the eye
 function gfDraw(cm){if(g.gath){const a=g.gath,B=cm.proj(180,G.SY);a.from.forEach((p,i)=>{const q=cm.proj(p.x,p.y),u=clamp((a.t-.25-i*.07)/.7,0,1),e=u*u*(3-2*u);if(u>=1)return;const X=q.X+(B.X-q.X)*e,Y=q.Y+(B.Y-q.Y)*e-Math.sin(u*Math.PI)*54,sp=pinSprite(p.kind,p.item);if(sp)c.drawImage(sp,Math.round(X-sp.width/2),Math.round(Y-sp.height+2));else px(c,X-3,Y-14,6,14,'#fff2d8');for(let k=1;k<4;k++){const w=clamp(e-k*.05,0,1);px(c,q.X+(B.X-q.X)*w,q.Y+(B.Y-q.Y)*w-Math.sin(w*Math.PI)*54-6,2,2,k%2?'#ffd866':'#ff8a3a');}});}
   if(g.scar&&lastT-g.scar.at<1700&&lastT-g.scar.at>250){const X=Math.round(g.scar.X),Y=GF.Y,b=Math.floor(lastT/120)%2;disc(c,X,Y,4,'#1a0808');disc(c,X,Y,3,b?'#fff6d0':'#ff5a3a');px(c,X-8,Y,4,1,'#fff6d0');px(c,X+5,Y,4,1,'#fff6d0');}   // where the ball went in
@@ -2290,24 +2297,27 @@ const gfSeen=()=>{try{return LSX.getItem('advten-god-cut')==='1';}catch(_){retur
 // a film over the whole page: the cutscene, the ending. It cleans up after itself however it ends
 const gfFilmO=()=>{const kinds=L=>(L||[]).map(o=>o.t).filter(k=>k&&PINS[k]);return{rack:run.rack.map(it=>it.t),lost:kinds(run.lost),freed:kinds(run.freed),pin:k=>{try{return bigPin(42,PINS[k]?k:'plain',[]).cv;}catch(_){return null;}},art:window.GODART||{},still,snd:gfPlay,rect:()=>$('lane').getBoundingClientRect()};};
 // the film is made ready a job at a time while the last boss is being played
-let GCW=null,GEW=false,GWT=0;function gfCutWarm(){if(!run||run.game!==17||BOTPAGE||g.mode!=='aim'||lastT-GWT<300)return;GWT=lastT;if(run.god19){if(g.pw&&!GEW&&typeof GODEND!=='undefined')try{GEW=GODEND.step(gfFilmO());}catch(_){GEW=true;}return;}if(GCW===true||typeof GODCUT==='undefined'||!GODCUT.warm)return;try{if(!GCW)GCW=gfFilmO();if(GODCUT.warm(GCW))GCW=true;}catch(_){GCW=true;}}
+let GCW=null,GEW=false,GWT=0;function gfCutWarm(){if(!run||run.game!==17||BOTPAGE||g.mode!=='aim'||lastT-GWT<300)return;GWT=lastT;if(run.god19){if(g.pw&&!GEW&&typeof GODEND!=='undefined')try{GEW=GODEND.step(gfFilmO());}catch(_){GEW=true;}return;}if(GCW===true||typeof GODCUT==='undefined'||!GODCUT.warm)return;try{if(!GCW){GCW=gfFilmO();if(typeof GODSND!=='undefined'&&GODSND.prep)GODSND.prep();}if(GODCUT.warm(GCW))GCW=true;}catch(_){GCW=true;}}
 function gfFilm(F,then,begin){if(!F||BOTPAGE||GFNOCUT){then();return;}const host=document.createElement('div');host.id='godcut';document.body.appendChild(host);let ended=false;
   const done=()=>{if(ended)return;ended=true;try{F.stop();}catch(_){}host.remove();then();};
   const o=gfFilmO(F);o.host=host;o.done=done;if(begin)o.begin=begin;
   const wt=setInterval(()=>{gfWarm();if(ended||GWARM>1)clearInterval(wt);},40);
   try{F.start(o);}catch(e){console.error('film',e);done();}}
 // after the god: the league is yours either way. Beaten, the ending plays first
-function gfAfter(won){gfMusic(0);if(!won&&run.b18)run.bosses[5]=run.b18;const F=won&&typeof GODEND!=='undefined'?GODEND:null;gfFilm(F,()=>{showChamp();const n=(run.freed||[]).length,k=(run.lost||[]).length,h=$('champ').querySelector('.chHead');if(!h)return;let e=$('champGod');if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
+function gfAfter(won){if(run.end18){if(won){run.end.prog=run.end.prog||run.end18.prog;}else run.end=run.end18;}   // the league was won either way: Your rack says so
+  gfMusic(0);g.mode='over';saveRun('godend');if(!won&&run.b18)run.bosses[5]=run.b18;const F=won&&typeof GODEND!=='undefined'?GODEND:null;gfFilm(F,()=>{gfMusic(0);clearSave();showChamp();const n=(run.freed||[]).length,k=(run.lost||[]).length,h=$('champ').querySelector('.chHead');if(!h)return;let e=$('champGod');if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
     $('champAgain').textContent='Fight again';e.textContent=won?(n?(n>1?n+' of your lost pins came home.':'One of your lost pins came home.'):'The god under the lanes is asleep.'):'You won the league, but the god under the lanes is still awake.';fitEg($('champ').firstElementChild);});}
-function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[5];run.bosses[5]='god';run.god19=1;stage=stageOf(run.game);setChrome(stage);run.gs={};run.freed=[];GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSay('Everything you score hurts it.</p><p class="god">For the last three throws, the pins still standing go into your ball. Save some.');};
+function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[5];run.bosses[5]='god';run.god19=1;run.end18=run.end;stage=stageOf(run.game);setChrome(stage);run.gs={};run.freed=[];GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSay('Everything you score hurts it.</p><p class="god">For the last three throws, the pins still standing go into your ball. Save some.');};
   if(typeof GODCUT==='undefined'||BOTPAGE||GFNOCUT){go();return;}try{LSX.setItem('advten-god-cut','1');}catch(_){}
   try{if(typeof GODSND!=='undefined'&&GODSND.setCut&&GODCUT.MARKS)GODSND.setCut(GODCUT.MARKS);}catch(_){}
+  saveRun('godopen');
   gfFilm(GODCUT,()=>{try{if(typeof GODSND!=='undefined')GODSND.cutMusic(false);}catch(_){}go();},()=>{try{if(typeof GODSND!=='undefined')GODSND.cutMusic(true);}catch(_){}});}
 // ---- the god's health, where the score bar is in other games ----
-let GHP=null;
-function gfBar(){gfCutWarm();const on=godF()&&!!run&&!!run.god19;if(document.body.classList.contains('gf')!==on)document.body.classList.toggle('gf',on);if(!on)return;if(!GHP){const el=document.querySelector('.goal');if(!el)return;const d=document.createElement('div');d.id='godhp';d.innerHTML='<i><u></u><s></s></i><b></b>';d.setAttribute('role','img');el.appendChild(d);GHP={d,u:d.querySelector('u'),s:d.querySelector('s'),b:d.querySelector('b'),v:null};}
+let GHP=null,GCAM=null;   // the fight is only drawn in the lane view; the top view comes back after it
+function gfBar(){gfCutWarm();const on=godF()&&!!run&&!!run.god19;if(document.body.classList.contains('gf')!==on)document.body.classList.toggle('gf',on);if(on&&T.cam!=='lane'){GCAM=T.cam;T.cam='lane';drag=null;topBar();}
+  if(!on){document.body.classList.remove('gf3');if(GCAM){T.cam=GCAM;GCAM=null;topBar();}return;}if(!GHP){const el=document.querySelector('.goal');if(!el)return;const d=document.createElement('div');d.id='godhp';d.innerHTML='<i><u></u><s></s></i><b></b>';d.setAttribute('role','img');el.appendChild(d);GHP={d,u:d.querySelector('u'),s:d.querySelector('s'),b:d.querySelector('b'),v:null};}
   if(document.body.classList.contains('gf3')!==!!(g.pw||g.gath))document.body.classList.toggle('gf3',!!(g.pw||g.gath));
-  const T=Math.max(1,run.target),left=Math.max(0,T-Math.round(liveTot()));if(left===GHP.v)return;GHP.v=left;const w=clamp(left/T*100,0,100)+'%';GHP.s.style.width=w;GHP.u.style.width=w;GHP.b.textContent=left;GHP.d.setAttribute('aria-label','The god has '+left+' of '+T+' left');}
+  const HP=Math.max(1,run.target),left=Math.max(0,HP-Math.round(liveTot()));if(left===GHP.v)return;GHP.v=left;const w=clamp(left/HP*100,0,100)+'%';GHP.s.style.width=w;GHP.u.style.width=w;GHP.b.textContent=left;GHP.d.setAttribute('aria-label','The god has '+left+' of '+HP+' left');}
 let GODSAID='';
 const godTakes=f=>GTAKE.includes(f);
 // what it did as this frame ended, in one sentence for the score card
@@ -3866,7 +3876,7 @@ function tick(s){stepSim(s,1/240);for(const p of s.pins)if(p.down&&!p.zz)zzz(p);
 // what one ball is worth: points from the pins that fell, times Mult
 function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;const tnPrev=run;run=null;if(tnOn())setRunLen(3);const tnN=tnOn()?tnNight():'';if(tnN&&typeof tnLeave==='function')tnLeave(tnPrev);const rs=tnN?tnHash(tnN):(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,night:tnN||undefined,n:runNo,diff:!tnN&&diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:tnN?3:L>4?L:undefined,opening:tnN?1:undefined,lv:tnN?[tnHash(tnN+'|alley')%8]:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:tnN?TN_CASH:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);{const K=GRACKS[LABPICK.rack];run.game=17;run.cash=0;run.bosses[5]=LABPICK.boss||run.bosses[5];run.lost=GLOST[LABPICK.rack].map(a=>({t:a[0],lv:a[1]}));for(const [i,t,l,t2,l2] of K.pins)run.rack[i]=Object.assign(newItem(t),{lv:l},t2?{t2,lv2:l2}:{});for(const k of K.gear)run.gear[k]=true;run.seen.push('god fight, '+K.name);}run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();if(run.night){g.mode='over';g.toastT=0;g.toast=null;toastEl.className='toast';rollOffers();}}
-function tgtOf(i){if(run&&run.god19&&i===17){const D=diffOf(run);return Math.round(GF.HP*(D.step?diffMul(D,5,6):1)/50)*50;}if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];const t=D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b,x=(bossOf(i)&&bossOf(i).climb||1);return x===1?t:Math.round(t*x/5)*5;}
+function tgtOf(i){if(run&&run.god19&&i===17){const D=diffOf(run);return Math.round(GF.HP*(1+(D.step||0)*2.5)/50)*50;}if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];const t=D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b,x=(bossOf(i)&&bossOf(i).climb||1);return x===1?t:Math.round(t*x/5)*5;}
 function startGame(){tnDraw('game');run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   run.tips=0;
   run.nextLayout=null;run.layoutPaid=0;
@@ -3953,7 +3963,7 @@ let WARMK='';
 function ballWarm(){try{if(!run)return;const id=lookId(run.ball),key=id+T.cam+RB;if(key===WARMK)return;const rs=new Set();for(let y=G.SY;y>=0;y-=6)rs.add(ballR(CAM[T.cam].proj(180,y).k));WARMK=key;BALLART.warm(id,[...rs]);}catch(e){}}   // (before the cameras exist, on the very first call, there is nothing to size by yet)
 // remembering which pin is which (2 December study, labs/pin-memory/): ?memo= any of hold (Aa button: hold for every pin's name), start (names for a moment as each game starts or the run reopens),
 // always (small names on every typed pin while you aim), back (Your rack opens when you come back to a run). Without ?memo=, what the study page set on this device (advten-memo), else none.
-function namesBtn(){const b=$('names');if(!b)return;b.hidden=true;const can=!!(g&&g.mode==='aim');if(!can)THOLD=false;b.disabled=!can;b.setAttribute('aria-pressed',String(THOLD));}
+function namesBtn(){const b=$('names');if(!b)return;b.hidden=true;const can=!!(g&&g.mode==='aim'&&!(run&&run.god19&&g.pw));if(!can)THOLD=false;b.disabled=!can;b.setAttribute('aria-pressed',String(THOLD));}
 function tagsDraw(){const el=$('pinTags');if(!el)return;const now=performance.now(),open=!!document.querySelector('.sheet:not([hidden])');
   if(TAGP&&g&&g.mode==='aim'&&!open&&!fx){TAGP=false;TAGT=now+2800;}
   const on=!!(run&&g&&g.pins)&&!open&&!fx&&(THOLD||(now<TAGT&&g.mode!=='roll')||(false));
@@ -8853,7 +8863,7 @@ function saveRun(screen){if(!run||!g||LOCKED)return;try{
   const pins=g.pins.filter(p=>!p.broke&&(run.rack.includes(p.item)||p.item&&(p.item.duck||p.item.rot)&&!p.down)).map(p=>({c:p.c,k:p.k,v:p.v,stand:!!p.stand,i:p.item&&(p.item.duck||p.item.rot)?-1:run.rack.indexOf(p.item),red:p.red?1:undefined,rot:p.item&&p.item.rot?1:undefined,was:p.item&&p.item.was||undefined,duck:p.item&&p.item.duck?1:undefined,shield:p.shield||0,w:p.w||0,b:p.b||0,wk:p.wk||0,cracked:!!p.cracked,hold:!!p.hold,rb:!!p.rb}));
   const r=Object.assign({},run);delete r.offers;
   LSX.setItem(SAVE,JSON.stringify({v:1,at:Date.now(),screen,run:r,stage:stageOf(run.game),boss:BOSS&&BOSS.tent?{tent:BOSS.tent,posts:BOSS.posts}:null,
-    g:{pw:g.pw,hitEye:!!g.hitEye,freed:g.freed||0,phase:g.phase,frames:g.frames,frame:g.frame,chain:g.chain||0,netUsed:!!g.netUsed,homeUsed:!!g.homeUsed,tollUsed:g.tollUsed||0,seedUsed:g.seedUsed||0,misses:g.misses||0,heldM:g.heldM||0,saved:g.saved||0,brakeUsed:!!g.brakeUsed,brake:!!g.brake,holds:g.holds,call:g.call||0,heldN:g.heldN||0,breaks:g.breaks||0,rackBalls:g.rackBalls||0,sx:g.sx,ex:g.ex,bend:g.bend,left:g.left||0,lastLine:g.lastLine,gutN:g.gutN||0,open:g.open||0,respotUsed:g.respotUsed||0,burnt:g.burnt?[...g.burnt].map(it=>run.rack.indexOf(it)).filter(i=>i>=0):[],rake1:g.rake1?[...g.rake1].map(it=>run.rack.indexOf(it)).filter(i=>i>=0):[],pins}}));}catch(e){}}
+    g:{eye:GCL,pw:g.pw,hitEye:!!g.hitEye,freed:g.freed||0,phase:g.phase,frames:g.frames,frame:g.frame,chain:g.chain||0,netUsed:!!g.netUsed,homeUsed:!!g.homeUsed,tollUsed:g.tollUsed||0,seedUsed:g.seedUsed||0,misses:g.misses||0,heldM:g.heldM||0,saved:g.saved||0,brakeUsed:!!g.brakeUsed,brake:!!g.brake,holds:g.holds,call:g.call||0,heldN:g.heldN||0,breaks:g.breaks||0,rackBalls:g.rackBalls||0,sx:g.sx,ex:g.ex,bend:g.bend,left:g.left||0,lastLine:g.lastLine,gutN:g.gutN||0,open:g.open||0,respotUsed:g.respotUsed||0,burnt:g.burnt?[...g.burnt].map(it=>run.rack.indexOf(it)).filter(i=>i>=0):[],rake1:g.rake1?[...g.rake1].map(it=>run.rack.indexOf(it)).filter(i=>i>=0):[],pins}}));}catch(e){}}
 function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch(e){}
   if(!d||d.v!==1||!d.run||!Array.isArray(d.run.rack))return false;
   if(KIT==='tonight'&&d.run.night!==tnNight()){if(typeof tnLeave==='function')tnLeave(d.run);return false;}   // last night's unfinished run is over
@@ -8867,11 +8877,14 @@ function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch
     godAct((d.g.frame||0)+1);if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;BOSS.sign=(d.boss.posts||[]).find(o=>o.sign)||null;}
     const q=d.g;Object.assign(g,{pw:q.pw,hitEye:!!q.hitEye,freed:q.freed||0,holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,homeUsed:!!q.homeUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,misses:q.misses||0,heldM:q.heldM||0,saved:q.saved||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine,gutN:q.gutN||0,open:q.open||0,respotUsed:q.respotUsed||0,burnt:new Set((q.burnt||[]).map(i=>run.rack[i]).filter(Boolean)),rake1:new Set((q.rake1||[]).map(i=>run.rack[i]).filter(Boolean))});
     if(g.frame>0||(g.frames[0]&&g.frames[0].balls&&g.frames[0].balls.length)){g.toastT=0;g.toast=null;}   // reopened mid-game: no game-start card over the lane
-    g.pins=q.pins.filter(o=>o.duck||o.rot||run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,o.rot?{t:'plain',rot:1,lv:1,pw:[],was:o.was}:o.duck?{t:'plain',duck:1,lv:1,pw:[]}:run.rack[o.i],o.stand,{shield:o.shield,w:o.w,b:o.b,wk:o.wk||0});p.cracked=o.cracked;p.hold=!!o.hold;p.rb=!!o.rb;if(o.red)p.red=1;return p;});climbSet();
+    if(run.god19){GCL=q.eye||0;GCP=lastT;}g.pins=q.pins.filter(o=>o.duck||o.rot||run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,o.rot?{t:'plain',rot:1,lv:1,pw:[],was:o.was}:o.duck?{t:'plain',duck:1,lv:1,pw:[]}:run.rack[o.i],o.stand,{shield:o.shield,w:o.w,b:o.b,wk:o.wk||0});p.cracked=o.cracked;p.hold=!!o.hold;p.rb=!!o.rb;if(o.red)p.red=1;return p;});climbSet();
     pending=null;pick=null;sel=null;gsel=null;board();strip();topBar();hint();setBtn();
     if(d.screen==='win'||d.screen==='shop'||d.screen==='claw'){g.mode='over';g.toastT=0;if(d.screen==='win')showWin();else if(d.screen==='claw'&&run.claw&&!run.claw.done)showClaw();else showShop();}
+    else if(d.screen==='godopen'){g.mode='over';g.toastT=0;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>gfOpen());else gfOpen();}   // closed during the opening: it plays again
+    else if(d.screen==='godend'){g.mode='over';g.toastT=0;if(total()>=run.target&&g.hitEye)GFS.dead=-1e5;g.endWait=.4;g.wonAt=null;}   // closed after the last ball: what it did stands
     else if(d.screen==='thrown'&&typeof q.phase==='number'){g.phase=q.phase;g.ready=true;g.t0=performance.now();throwBall();}   // closed mid-roll: the same throw plays out
     else{saveRun('aim');if(BOSS&&g.frame===0&&!g.frames[0].balls.length)showIntro();else if(g.frame===0&&!g.frames[0].balls.length)tipsGame();}
+    if(run.god19&&d.screen!=='godend')gfMusic(gfAct(gfFrame()));
     return true;}catch(e){console.error(e);clearSave();return false;}}
 // New run from the Rack sheet: a second tap confirms, since it drops the saved run
 let newAsk=false;
@@ -9300,6 +9313,9 @@ $('labRack').addEventListener('click',e=>{const b=e.target.closest('button');if(
 function labStart(at){try{LSX.setItem('advten-lab-pick',JSON.stringify(LABPICK));}catch(e){}$('labSheet').hidden=true;newRun(6);stage=stageOf(run.game);setChrome(stage);if(at==='win'){if(BOSS)showIntro();return;}
   if(at==='cut'){gfOpen();return;}const c0=typeof GODCUT;GFNOCUT=true;gfOpen();GFNOCUT=false;if(at==='eye'){g.frame=GF.EYE;for(let i=0;i<GF.EYE;i++){g.frames[i].balls.push(i?120:60);g.frames[i].marks.push('3');}for(const p of g.pins)if(!(p.item&&p.item.rot))p.v=48;godAct(8);gfGather();}}
 let GFNOCUT=false;
+// the ending without having to win it
+function labEnd(){labStart('eye');g.gath=null;g.pins=[];g.hitEye=true;g.frame=9;g.frames[9].balls.push(run.target);g.frames[9].marks.push('X');for(const w of gfTake(3))gfHome(w);GFS.dead=-1e5;g.toastT=0;g.toastHold=false;g.mode='over';endGame();}
+$('labEnd').addEventListener('click',labEnd);
 $('labGo').addEventListener('click',()=>labStart('cut'));$('labWin').addEventListener('click',()=>labStart('win'));$('labFight').addEventListener('click',()=>labStart('fight'));$('labEye').addEventListener('click',()=>labStart('eye'));
 // in the lab, the champions screen's button is another go at the god
 $('champAgain').addEventListener('click',e=>{if(run&&run.god19){e.stopImmediatePropagation();egStop();$('champ').hidden=true;labOpen();}},true);
@@ -11127,7 +11143,7 @@ const finale=w=>{// a whip down: everything smears, and the lane is there
 // ---------- the reel ----------
 const REEL=[[0,BEAT1],[6.9,BEAT2],[8.4,BEAT3],[11,BEAT3B],[13.2,BEAT4],[15.8,BEAT4B],[17.4,BEAT4C],[18.4,BEAT4D],[20.5,BEAT5],[FT,BEAT6],[T7,BEAT7A],[T7+1.6,BEAT7B],[T8,BEAT8],[T9,BEAT9],[T10,BEAT10]];
 // the sounds, by the names GODSND knows
-const CUE=[[5.28,'flicker'],[5.74,'flicker'],...LAND.map((a,i)=>[8.4+a,'reverse',{n:i}]),[11.15,'seam'],[13.25,'tilt'],[17.82,'notebook'],[20.86,'split'],[21.5,'fall'],...[0,1,2,3,4].map(i=>[FT+FD*i+.28,'strata',{i}]),[T7+HIT-.02,'plunge'],[32.7,'drift'],[37.1,'hush'],[OPEN-1.05,'open'],[OPEN,'roar'],...[1.35,1.55,1.75,1.95,2.11,2.25,2.37,2.48,2.58,2.79].map((a,i)=>[T10+a,'land',{n:i,last:i===9}]),[T10+3.3,'title']].sort((a,b)=>a[0]-b[0]);
+const CUE=[[5.28,'flicker'],[5.74,'flicker'],...LAND.map((a,i)=>[8.4+a,'reverse',{n:i}]),[11.15,'seam'],[13.25,'tilt'],[17.82,'notebook'],[20.86,'split'],[21.5,'fall'],...[0,1,2,3,4].map(i=>[FT+FD*i+.28,'strata',{i}]),[T7+HIT-.02,'plunge'],[32.7,'drift'],[37.1,'hush'],[OPEN,'open'],[OPEN+1.8,'roar'],...[1.35,1.55,1.75,1.95,2.11,2.25,2.37,2.48,2.58,2.79].map((a,i)=>[T10+a,'land',{n:i,last:i===9}]),[T10+3.3,'title']].sort((a,b)=>a[0]-b[0]);
 // the calm version: one picture for each moment, held, with slow fades between
 const HOLD=[[1.95,null],[4.5,null],[8.3,'flicker'],[10.9,'reverse'],[12.75,'seam'],[15.3,'tilt'],[17.6,null],[20.35,'notebook'],[21.9,'split'],[FT+FD*.5,'fall'],[FT+FD*1.5,null],[FT+FD*2.5,null],[FT+FD*3.5,null],[FT+FD*4.45,null],[34.2,'drift'],[37.05,'hush'],[40.95,'open'],[T10+4.6,'title'],[LEN,null]],HL_=LEN/HOLD.length;
 const paint=t=>{T=FB;FB.ox=PADX;FB.oy=PADY;E={};all(BLACK);let i=REEL.length-1;while(i&&t<REEL[i][0])i--;REEL[i][1](t);T=FB;};
@@ -11758,6 +11774,7 @@ return{LEN,start,draw,stop,warm,step,TT,SCORE};
 // GODSND.music(level)     0 off, 1 to 3 by act: a layer comes in at the next bar
 // GODSND.cutMusic(on)     the cutscene's score from 0. Its timing is the table CUT just below (seconds); GODSND.setCut({open:39,...}) changes it before it starts
 // GODSND.play(name,args)  one sound now (args.at: an audio time). Returns its length in seconds, 0 when nothing plays
+// The ending needs no call of its own: its sounds bring a bed of music with them (rise starts it, burst resolves it). music(0) stops it, for a Skip
 // GODSND.prep()           gets the instruments ready ahead of time (off the main thread); it also happens by itself on the first call
 // GODSND.beat()           {bar,e,on}: where the music is, e in eighths 0..10, for anything on screen that wants to pulse with it
 // Everything is synthesized here, nothing is loaded. It plays through the game's own buses, so volume, mute, Sound off, the dip under a slam and the
@@ -11985,14 +12002,14 @@ const GODSND=(()=>{
   };
   // ===== the ending =====
   Object.assign(DEF,{
-    rise:[5.4,2,(K,t)=>{K.nz(t,{f:220,pts:[[4,1500]],q:.8,a:2.6,hold:.6,d:1.8,g:.4,to:K.wet});[[40,48],[47,55],[52,60],[59,67],[64,76]].forEach(([a,b],i)=>K.pad(t,'choir',a,3.9,.12,{a:2,r:1.2,bend:[[3.6,(b-a)*100]],to:K.pan((i%2?1:-1)*.15*i,K.wet)}));for(let i=0;i<22;i++){const x=t+.1+i*.19;K.iron(x,196,.04,.05,K.wet);K.nz(x,{f:1400,q:2,d:.015,g:.07,to:K.wet});}}],
+    rise:[5.4,2,(K,t)=>{K.nz(t,{f:220,pts:[[4,1500]],q:.8,a:2.6,hold:.6,d:1.8,g:.4,to:K.wet});[[40,48],[47,55],[52,60],[59,67],[64,76]].forEach(([a,b],i)=>K.pad(t,'choir',a,3.9,.06,{a:2,r:1.2,bend:[[3.6,(b-a)*100]],to:K.pan((i%2?1:-1)*.15*i,K.wet)}));for(let i=0;i<22;i++){const x=t+.1+i*.19;K.iron(x,196,.04,.05,K.wet);K.nz(x,{f:1400,q:2,d:.015,g:.07,to:K.wet});}}],
     lamp:[2,1,(K,t)=>{K.nz(t,{f:900,q:1.5,d:.025,g:.5,to:K.wet});K.thump(t,150,.06,.4,K.wet);K.bell(t+.03,{f:hz(72),r:4,idx:.6,d:1.1,g:.22,to:K.wet});K.bell(t+.06,{f:hz(84),r:2.76,idx:.4,d:.8,g:.07,to:K.wet});K.tone(t+.03,{type:'triangle',f:hz(60),a:.03,hold:.2,d:.7,g:.14,to:K.wet});}],
     burst:[3.4,2,(K,t)=>{const m=K.gain(.7,K.drive(2.4,K.wet));K.thump(t,170,.6,1,m,49);K.nz(t,{ft:'lowpass',f:8000,f2:600,d:.4,g:.9,to:m});for(let i=0;i<18;i++)K.pin(t+Math.pow(i/18,1.6)*1.1,.34*(1-i/24),{k:.55+.6*hash(i,12),to:K.pan(hash(i,13)*1.7-.85,K.wet)});[48,55,60,64,67,72].forEach(n=>{K.pad(t+.03,'organ',n,.7,.11,{a:.02,r:1.4,to:K.wet});K.pad(t+.03,'choir',n,.8,.1,{a:.1,r:1.5,to:K.wet});});K.nz(t,{ft:'highpass',f:4000,a:.003,d:1.3,g:.16,to:K.wet});}],
     cheer:[4,2,(K,t)=>{for(let i=0;i<9;i++){const f=520+190*i,x=t+.16*hash(i,20);K.nz(x,{f,pts:[[.5,f*1.25],[2.6,f*.85]],q:3.2,a:.25+.2*hash(i,21),hold:.5,d:2,g:.42/(1+.12*i),off:hash(i,22)*2.4,to:K.pan(hash(i,23)*1.6-.8,K.wet)});}for(let i=0;i<70;i++){const x=t+.2+2.8*hash(i,24);K.nz(x,{f:1100+900*hash(i,25),q:1.1,d:.018,g:.16*(1-(x-t)/3.6),to:K.pan(hash(i,26)*1.8-.9,K.wet)});}}],
     stand:[1,1,(K,t,v)=>{const f=hz(72+12*v);K.pin(t,.42,{ring:.08,to:K.wet});K.thump(t,140,.08,.4,K.wet);K.tone(t+.004,{type:'triangle',f,a:.002,d:.26,g:.2,to:K.wet});K.bell(t+.004,{f,r:4,idx:.5,d:.4,g:.09,to:K.wet});},[0,1]],
-    blink:[2.2,1,(K,t)=>{K.nz(t,{f:700,f2:300,q:2,a:.02,d:.07,g:.4,to:K.wet});K.tone(t,{f:420,f2:900,slide:.04,a:.004,d:.05,g:.14,to:K.wet});K.nz(t+.17,{f:420,f2:800,q:2,a:.03,d:.05,g:.3,to:K.wet});K.thump(t+.02,90,.4,.8,K.wet,41);[40,41].forEach(m=>K.tone(t+.05,{type:'sawtooth',f:hz(m),a:.1,d:1,g:.12,lp:700,to:K.wet}));}]});
+    blink:[2.2,1,(K,t)=>{K.nz(t,{f:700,f2:300,q:2,a:.02,d:.07,g:.9,to:K.wet});K.tone(t,{f:420,f2:900,slide:.04,a:.004,d:.06,g:.34,to:K.wet});K.nz(t+.17,{f:420,f2:800,q:2,a:.03,d:.05,g:.8,to:K.wet});K.thump(t+.02,100,.3,.5,K.wet,49);[52,53].forEach(m=>K.tone(t+.05,{type:'sawtooth',f:hz(m),a:.1,d:1,g:.14,lp:1500,lp2:400,to:K.wet}));}]});
   // how loud each sound of the god is, set against the game's own (measured with offline renders), and which ones make the music step back: [depth, seconds]
-  const LV={flicker:0.261,seam:0.329,tilt:0.802,reverse:0.471,notebook:0.848,split:0.351,fall:0.296,strata:0.42,plunge:0.471,drift:0.341,hush:0.567,open:1.5,roar:0.67,land:0.911,climb:0.477,goblack:0.701,wind:0.403,bowlback:0.377,crush:1.04,gather:0.655,blow:0.641,miss:0.911,freed:0.471,wound:0.533,die:0.492,title:0.467,rise:.5,lamp:.6,burst:.6,cheer:.7,stand:.6,blink:.7},
+  const LV={flicker:0.261,seam:0.329,tilt:0.802,reverse:0.471,notebook:0.848,split:0.499,fall:0.296,strata:0.42,plunge:0.466,drift:0.341,hush:0.567,open:1.5,roar:0.673,land:0.88,climb:0.45,goblack:0.701,wind:0.403,bowlback:0.385,crush:0.962,gather:0.654,blow:0.639,miss:0.911,freed:0.471,wound:0.533,die:0.492,title:0.464,rise:0.641,lamp:0.473,burst:0.616,cheer:0.705,stand:0.92,blink:0.819},
     DUCK={open:[.75,1],blow:[.35,1.1],die:[.12,8],roar:[.5,1.4],wound:[.5,.8],title:[.7,.5],crush:[.5,.5],split:[.7,1],freed:[.6,.7],climb:[.6,.7],goblack:[.6,.6],miss:[.55,1]};
   const MAXV={land:5,stand:5,lamp:3,gather:6,freed:4,goblack:4,crush:3,reverse:5,strata:3},ORDER=[];
 
@@ -12023,14 +12040,14 @@ const GODSND=(()=>{
   const SNAP={open:0,roar:1.8};                                                    // in the cutscene the eye's two sounds wait for the table: the silence before it is never broken, and it only roars once it has found you
   let fxLive=[],strN=0,crN=0;
   function choke(at,tc){for(const v of fxLive)if(v.end>at&&v.t<at){const p=v.g.gain;if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(at);else p.cancelScheduledValues(at);p.setTargetAtTime(0,at,tc);if(v.g.src)try{v.g.src.stop(at+tc*9);}catch(e){}v.end=at;}}
-  function play(name,a){a=a||{};const c=ctx();if(!DEF[name]||LV[name]==null||!live(c))return 0;prep();const out=fxOut();if(!out)return 0;const n=a.n|0;let t=Math.max(a.at!=null?a.at:0,c.currentTime+.012);if(cut&&SNAP[name]!=null)t=Math.max(t,cut.t0+cut.C.open+SNAP[name]);let v=null,g=1,rate=1;
+  function play(name,a){a=a||{};const c=ctx();if(!DEF[name]||LV[name]==null||!live(c))return 0;prep();if(name==='rise'||name==='burst'||name==='cheer'||name==='hush')bedOn(name);const out=fxOut();if(!out)return 0;const n=a.n|0;let t=Math.max(a.at!=null?a.at:0,c.currentTime+.012);if(cut&&SNAP[name]!=null)t=Math.max(t,cut.t0+cut.C.open+SNAP[name]);let v=null,g=1,rate=1;
     if(name==='gather'&&a.n==null){const k=clampN(a.count==null?8:a.count|0,1,16);for(let i=0;i<k;i++)play('gather',{n:i,at:t+.8+i*.07,g:.85});return .8+k*.07+1;}                     // called once for them all: one note as each pin lands in the ball
 
     if(name==='strata')v=clampN(a.i!=null?a.i|0:a.n!=null?n:strN++%5,0,4);else if(name==='blow'){const p=a.part==null?1:+a.part;v=p>=.75?1:p>=.4?.5:.25;g=v===1?1:v===.5?.95:.8;}
     else if(name==='land'){v=a.last?1:0;rate=v?1:Math.pow(2,[-5,-2,0,3,3,5,7,7,10,12][Math.min(9,n)]/12);}else if(name==='crush')v=crN++%2;else if(name==='freed')v=clampN(n-1>>1,0,2);
     else if(name==='gather'){const d=Math.min(10,n);v=Math.floor(d/5);rate=Math.pow(2,LADD[d%5]/12);}else if(name==='stand'){const d=clampN(a.i|0,0,9);v=Math.floor(d/5);rate=Math.pow(2,LADD[d%5]/12);}else if(name==='lamp')rate=Math.pow(2,LADD[clampN(n,0,4)]/12);
     else if(name==='reverse')rate=Math.pow(2,-[0,2,4,5,7,9,11,12][n%8]/12);else if(name==='bowlback'&&a.dur)rate=clampN(1.25/a.dur,.6,1.6);
-    fxLive=fxLive.filter(x=>x.end>c.currentTime);if(name==='hush')choke(t,.035);
+    fxLive=fxLive.filter(x=>x.end>c.currentTime);if(name==='freed'&&fxLive.some(x=>x.name==='freed'&&Math.abs(x.t-t)<.4))g*=.5;if(name==='hush')choke(t,.035);
     const same=fxLive.filter(x=>x.name===name),mx=MAXV[name]||2;if(same.length>=mx){const o=same[0];o.g.gain.setTargetAtTime(0,t,.02);o.end=t;}
     const L=lenOf(name,v)/rate,vg=hit(c,out,name,v,t,LV[name]*g*FX*(a.g==null?1:a.g),rate);fxLive.push({name,g:vg,t,end:t+L});
     const D=DUCK[name];if(D&&S().duck&&!(name==='blow'&&v===.25))S().duck(t,D[0],D[1]);return L;}
@@ -12121,9 +12138,10 @@ const GODSND=(()=>{
     if(M){if(M.t<now-.05){M.run.q=[];M.t=now+.1;M.n=Math.ceil(M.n/8)*8;}while(M.t<now+.45)build();M.run.flush(now);}
     if(cutAt!=null&&ok)startCut(c);
     if(cut){if(!ok){cutAt=cut.leave?null:wall()-(now-cut.t0);cut.run.end(.25);cut=null;}else if(cut.leave&&now>cut.leave&&!want){cut.run.end(.9);cut=null;}else cut.run.flush(now);}
-    if(!want&&!M&&!cut&&cutAt==null&&timer){clearInterval(timer);timer=null;}}
+    if(bed){if(bed.run&&bed.run.c!==c)bed=null;else if(!ok||now>bed.till)bedOn('stop');else if(bed.run)bed.run.flush(now);}
+    if(!want&&!M&&!cut&&!bed&&cutAt==null&&timer){clearInterval(timer);timer=null;}}
   const go=()=>{if(!timer&&typeof setInterval==='function')timer=setInterval(tick,70);tick();};
-  function music(level){level=clampN(level|0,0,3);if(!ctx()&&!level)want=0;const was=want;want=level;prep();
+  function music(level){level=clampN(level|0,0,3);if(!ctx()&&!level)want=0;const was=want;want=level;prep();if(bed)bedOn('stop');
     if(M&&level){M.want=level;const c=M.run.c,now=c.currentTime,room=M.t-now;if(level>was&&level>M.cur&&room>.45){const L=Math.min(2.2,room-.05);const t=M.t-L;hit(c,M.run.halfB,'lift',null,t,.5,1,2.4-L);}}   // a breath in, up to the bar where the layer enters
     go();}
 
@@ -12145,19 +12163,18 @@ const GODSND=(()=>{
     {const D=C.split-C.room,N=4;let t=at('room');const w=[1.25,1.08,.92,.75],s=w.reduce((a,b)=>a+b);w.forEach((x,b)=>{const L=D*x/s,e=L/10,g=.55+.15*b;const root=[40,41,43,45][b];R.forEach((k,i)=>P(t+k*e,i%2?'crackd':'boom',i%2?0:null,g*(i%2?.6:.9)));for(let k=0;k<(b>1?20:10);k++)P(t+k*e*(b>1?.5:1),'tickd',k%3,.16+.05*b);
         [0,1,3,4,5,7,8,9].forEach(k=>P(t+k*e,'bassn',40,(R.includes(k)?.44:.28)*g,Math.pow(2,(root+(k===9?1:0)-40)/12)));[root+12,root+19,root+24].forEach(m=>V(t,'choir',m,L-.05,.07+.035*b,{a:.3,r:.2,sw:.6}));[root,root+12].forEach(m=>R.forEach(k=>V(t+k*e,'horn',m,e*.7,.08+.03*b,{a:.012,r:.12,lp:1600+500*b},r.halfB)));t+=L;});
       const L=Math.min(2.3,D);r.add(at('split')+.4-L,x=>hit(r.c,r.halfB,'lift',null,x,.6,1,2.4-L));}
-    // 5 the lane splits: one blow, and the floor's low E trembling after it
-    {const X=at('split')+Math.min(.42,(C.fall-C.split)*.3),D=at('fall')-X;P(X,'boom',null,1.3);P(X,'wash',null,.6);[[28,.3],[40,.26],[41,.12]].forEach(([m,g])=>V(X,'bow',m,D-.1,g,{a:.02,r:.4,lp:1600,lp2:400}));[40,47,52,53].forEach(m=>V(X,'horn',m,D*.6,.14,{a:.02,r:.5,lp:3000,lp2:600}));}
+    // 5 the lane splits: a blow, the floor's low E trembling after it, and the bigger blow when the boards drop out
+    {const X=at('split')+Math.min(.42,(C.fall-C.split)*.3),D=at('fall')-X;{const Y=Math.max(X+.2,at('fall')-.9);P(X,'boom',null,.8);P(X,'crackd',1,.5);P(Y,'boom',null,1.5);P(Y,'wash',null,.7);P(Y,'clank',null,.6);[28,40,47,52,59].forEach(m=>V(Y,'horn',m,at('fall')-Y,.17,{a:.012,r:.3,lp:3800,lp2:700}));}[[28,.3],[40,.26],[41,.12]].forEach(([m,g])=>V(X,'bow',m,D-.1,g,{a:.02,r:.4,lp:1600,lp2:400}));[40,47,52,53].forEach(m=>V(X,'horn',m,D*.6,.14,{a:.02,r:.5,lp:3000,lp2:600}));}
     // 6 the fall: A, G, F, E, E, one for each alley (then a breath with no floor under it, up to the water), and over it a choir that never stops falling: as one voice sinks out of hearing another comes in on top
     {const D=C.water-C.fall-.46,n=5,L=D/n,e=L/10,t=at('fall');[[45,[57,60,64]],[43,[55,59,62]],[41,[53,57,60]],[40,[52,59,64]],[40,[53,59,65]]].forEach(([root,ns],b)=>{const x=t+b*L,g=.7+.08*b;R.forEach((k,i)=>P(x+k*e,i%2?'crackd':'boom',i%2?b&1:null,g*(i%2?.62:.9)));for(let k=0;k<20;k++)P(x+k*e/2,'tickd',(k*3)%3,(R.includes(k/2)?.3:.17));
         for(let k=0;k<10;k++)P(x+k*e,'bassn',40,(R.includes(k)?.4:.26),Math.pow(2,(root+(k%3===2?12:0)-40-(root+(k%3===2?12:0)>50?12:0))/12));ns.forEach(m=>V(x,'choir',m,L-.04,.09+.012*b,{a:.08,r:.2}));n4(ns[2]+12,ns[1]+12,ns[0]+12,ns[1]+12).forEach(([k,m,d])=>V(x+k*e,'horn',m,d*e-.03,.15+.015*b,{a:.02,r:.15,lp:2800}));});
       const G=6,step=D/G;for(let i=-2;i<G;i++){const a=Math.max(0,i*step),life=step*3,skip=a-i*step,d=Math.min(D,i*step+life)-a;if(d<.4)continue;const ct=-2400/life;r.add(t+a,x=>r.K.pad(x,'oh',76+ct*skip/100,d-.1,.12*(i===-2?.6:1),{a:skip?.4:step,r:.12,bend:[[d,ct*d]],lp:2600,to:r.wetB}));}
       const Lf=Math.min(2.3,D);r.add(at('water')-Lf,x=>hit(r.c,r.halfB,'lift',null,x,.5,1,2.4-Lf));}
-    // 7 the black water: everything stops at the surface. Then only a few far notes
-    {const p=r.out.gain;r.gate=(a,b)=>{p.setValueAtTime(MUS,a);p.linearRampToValueAtTime(0,a+.07);p.setValueAtTime(0,b-.02);p.linearRampToValueAtTime(MUS,b);};r.gate(at('water')+.02,at('water')+1.35);const D=C.move-C.water,x=at('water')+1.5;V(x,'oh',40,D-.8,.12,{a:1,r:1.2,lp:700});
-      [[0,88],[.32,83],[.55,89],[.8,84]].forEach(([u,m])=>P(x+u*(D-1.5),'vibe',null,.12,hz(m)/hz(72),r.wetB));}
-    // 8 they move: the cluster grows from one note, the heart quickens. Then nothing at all
-    {const D=C.hush-C.move,t=at('move');[[40,0],[47,.1],[52,.2],[53,.32],[59,.42],[60,.52],[64,.6],[65,.68],[71,.74]].forEach(([m,u],i)=>V(t+u*D,'oh',m>64?64+(m-64):m,D*(1-u)-.02,.17,{a:D*(1-u)*.8,r:.05,sw:.5,lp:900,lp2:4000}));V(t,'bow',28,D-.02,.26,{a:D*.7,r:.05,sw:.6,lp:300,lp2:1400});
-      let x=0,g=.62;while(x<D-.1){P(t+x,'heart',null,.45+.45*x/D);if(x+.16<D-.05)P(t+x+.16,'heart',null,.3+.3*x/D,1.12);x+=g;g=Math.max(.24,g*.84);}r.gate(at('hush')-.03,at('open')-.01);r.add(at('hush')-.05,x=>choke(x+.05,.03));}
+    // 7 the black water: everything stops at the surface, and the score says nothing at all
+    {const p=r.out.gain;r.gate=(a,b)=>{p.setValueAtTime(MUS,a);p.linearRampToValueAtTime(0,a+.07);p.setValueAtTime(0,b-.02);p.linearRampToValueAtTime(MUS,b);};r.gate(at('water')+.02,at('water')+1.35);}
+    // 8 they move: a heart, quickening, and the barest thread of voices. Then nothing at all
+    {const D=C.hush-C.move,t=at('move');[[40,0],[47,.1],[52,.2],[53,.32],[59,.42],[60,.52],[64,.6],[65,.68],[71,.74]].forEach(([m,u],i)=>V(t+u*D,'oh',m>64?64+(m-64):m,D*(1-u)-.02,.045,{a:D*(1-u)*.8,r:.05,sw:.5,lp:900,lp2:4000}));V(t,'bow',28,D-.02,.08,{a:D*.7,r:.05,sw:.6,lp:300,lp2:1400});
+      let x=0,g=.62;while(x<D-.1){P(t+x,'heart',null,.2+.25*x/D);if(x+.16<D-.05)P(t+x+.16,'heart',null,.13+.17*x/D,1.12);x+=g;g=Math.max(.24,g*.84);}r.gate(at('hush')-.03,at('open')-.01);r.add(at('hush')-.05,x=>choke(x+.05,.03));}
     // 9 it opens: all of it. The god's own four notes, on the rhythm the pins have been knocking all along
     {const t=at('open'),D=C.lane-C.open,e=Math.min(E*1.25,D/14);P(t,'boom',null,1.3);P(t,'wash',null,.8);P(t,'toll',null,.6);[[28,.4],[40,.36],[47,.26]].forEach(([m,g])=>V(t,'bow',m,D*.8,g,{a:.02,r:D*.25,lp:2200,lp2:600}));[[40,.17],[52,.17],[59,.17],[64,.17],[71,.15],[76,.12]].forEach(([m,g])=>V(t,'choir',m,D*.78,g,{a:.25,r:D*.25}));
       const s=t+Math.max(.9,D*.28);n4(64,67,65,64).forEach(([k,m,d])=>{if(s+k*e>at('lane')-.1)return;[m,m-12,m-24].forEach(q=>V(s+k*e,'horn',q,d*e-.02,.22,{a:.02,r:.4,lp:3400}));P(s+k*e,'boom',null,1);P(s+k*e,'crackd',0,.55);});}
@@ -12172,7 +12189,21 @@ const GODSND=(()=>{
     strN=0;want=0;prep();if(cut){cut.run.end(.1);cut=null;}if(M){M.run.end(.2);M=null;}cutAt=wall()-(from||0);go();}
   function startCut(c){const from=Math.max(0,wall()-cutAt),C=Object.assign({},CUT);cutAt=null;if(from>C.end)return;S().band.stop(.1);cut={C,t0:c.currentTime+.05-(offline(c)||from<.12?0:from),run:Run(c)};score(cut.run,cut.t0,C);cut.run.flush(c.currentTime);}
 
-  const GOD={music,cutMusic,play,prep,CUT,setCut:o=>Object.assign(CUT,o||{}),names:Object.keys(LV),busy:()=>!!(want||cut||cutAt!=null)&&musOk(),
+  // ---------- the ending's bed: 'rise' starts it, 'hush' takes it away, 'burst' (or 'cheer', in the calm version) brings it home to C, and it is gone 6.6 s later ----------
+  let bed=null;
+  function bedOn(name){const c=ctx();if(name==='hush'||name==='stop'){if(bed){if(bed.run)bed.run.end(name==='hush'?.12:.3);bed.run=null;if(name==='stop'||bed.home)bed=null;}return;}
+    if(!musOk()||!buses())return;const t=c.currentTime+.03;
+    if(name==='rise'){if(bed&&bed.run)bed.run.end(.2);const r=Run(c),e=.2338;bed={run:r,till:t+e*70+2};
+      // the lift goes up: one more voice each bar, on the rack's own rhythm
+      [['Am',[69]],['F',[69,72]],['C',[72,76]],['G',[71,74,79]],['Am',[72,76]],['F',[72,77]],['G',[74,79]]].forEach(([cn,top],b)=>{const x=t+b*e*10,[root,ns]=CH[cn],g=Math.min(1,.45+.18*b),D=e*10-.04;ns.forEach(m=>{sing(r,x,'organ',m,D,.1*g,{a:b?.06:1,r:.3},r.trem);if(b)sing(r,x,'oh',m,D,.13*g,{a:.3,r:.4});});
+        sing(r,x,'bow',root<40?root+12:root,D,.2*g,{a:.3,r:.4,lp:700},r.halfB);R.forEach((k,i)=>put(r,x+k*e,'vibe',null,.34*g,hz(top[i%top.length])/hz(72),r.wetB));if(b)for(let k=0;k<10;k++)put(r,x+k*e,'brush',k%5===2?1:0,.22*g);if(b>1)[0,5].forEach(k=>put(r,x+k*e,'heart',null,.3*g));});r.sort();}
+    else if(bed&&!bed.home){if(bed.run)bed.run.end(.12);const r=Run(c),e=E;bed={run:r,home:true,till:t+6.6};
+      [['C',n4(67,72,74,76)],['F',n4(77,76,74,72)],['C',[[0,76,8]]]].forEach(([cn,tn],b)=>{const x=t+b*BAR,[root,ns]=CH[cn],last=b===2,D=last?1.1:BAR-.05,o=last?{r:.85}:{r:.2};ns.concat(root+12).forEach(m=>sing(r,x,'organ',m,D,.1,Object.assign({a:.03},o),r.trem));ns.forEach(m=>sing(r,x,'choir',m+(m<55?12:0),D,.1,Object.assign({a:.12},o)));
+        tn.forEach(([k,m,d])=>{put(r,x+k*e,'vibe',null,.55,hz(m)/hz(72),r.halfB);sing(r,x+k*e,'organ',m,last?D:d*e-.03,.22,Object.assign({a:.012},last?o:{r:.1}),r.trem);sing(r,x+k*e,'horn',m-12,last?D:d*e-.03,.15,Object.assign({a:.03,lp:2600},last?o:{r:.15}),r.halfB);});
+        [0,2,4,6,8].slice(0,last?1:5).forEach((k,i)=>{const m=root+[0,4,7,9,7][i],z=m<37?34:m<43?40:46;put(r,x+k*e,'bassn',z,.34,Math.pow(2,(m-z)/12));});if(!last){for(let k=0;k<10;k++)put(r,x+k*e,'brush',k%5===2?1:0,.4);[0,7].forEach(k=>put(r,x+k*e,'boom',null,.5));[4,9].forEach(k=>put(r,x+k*e,'crackd',0,.42));}});r.sort();}
+    go();}
+
+  const GOD={music,cutMusic,play,prep,CUT,setCut:o=>Object.assign(CUT,o||{}),names:Object.keys(LV),busy:()=>!!(want||cut||bed||cutAt!=null)&&musOk(),
     beat:()=>{const c=ctx();if(!M||!c)return{on:false,bar:0,e:0};const x=(c.currentTime-(M.t-M.n*BAR))/E;return{on:x>=0,bar:Math.max(0,Math.floor(x/10)),e:((x%10)+10)%10};},
     BAR,E,_:{tick,LV,DEF,baked,hit,get M(){return M;},get cut(){return cut;}}};
   return GOD;})();

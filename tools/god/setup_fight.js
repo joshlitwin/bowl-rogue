@@ -9,6 +9,9 @@ $('labRack').addEventListener('click',e=>{const b=e.target.closest('button');if(
 function labStart(at){try{LSX.setItem('advten-lab-pick',JSON.stringify(LABPICK));}catch(e){}$('labSheet').hidden=true;newRun(6);stage=stageOf(run.game);setChrome(stage);if(at==='win'){if(BOSS)showIntro();return;}
   if(at==='cut'){gfOpen();return;}const c0=typeof GODCUT;GFNOCUT=true;gfOpen();GFNOCUT=false;if(at==='eye'){g.frame=GF.EYE;for(let i=0;i<GF.EYE;i++){g.frames[i].balls.push(i?120:60);g.frames[i].marks.push('3');}for(const p of g.pins)if(!(p.item&&p.item.rot))p.v=48;godAct(8);gfGather();}}
 let GFNOCUT=false;
+// the ending without having to win it
+function labEnd(){labStart('eye');g.gath=null;g.pins=[];g.hitEye=true;g.frame=9;g.frames[9].balls.push(run.target);g.frames[9].marks.push('X');for(const w of gfTake(3))gfHome(w);GFS.dead=-1e5;g.toastT=0;g.toastHold=false;g.mode='over';endGame();}
+$('labEnd').addEventListener('click',labEnd);
 $('labGo').addEventListener('click',()=>labStart('cut'));$('labWin').addEventListener('click',()=>labStart('win'));$('labFight').addEventListener('click',()=>labStart('fight'));$('labEye').addEventListener('click',()=>labStart('eye'));
 // in the lab, the champions screen's button is another go at the god
 $('champAgain').addEventListener('click',e=>{if(run&&run.god19){e.stopImmediatePropagation();egStop();$('champ').hidden=true;labOpen();}},true);

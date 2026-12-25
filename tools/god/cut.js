@@ -604,7 +604,7 @@ const finale=w=>{// a whip down: everything smears, and the lane is there
 // ---------- the reel ----------
 const REEL=[[0,BEAT1],[6.9,BEAT2],[8.4,BEAT3],[11,BEAT3B],[13.2,BEAT4],[15.8,BEAT4B],[17.4,BEAT4C],[18.4,BEAT4D],[20.5,BEAT5],[FT,BEAT6],[T7,BEAT7A],[T7+1.6,BEAT7B],[T8,BEAT8],[T9,BEAT9],[T10,BEAT10]];
 // the sounds, by the names GODSND knows
-const CUE=[[5.28,'flicker'],[5.74,'flicker'],...LAND.map((a,i)=>[8.4+a,'reverse',{n:i}]),[11.15,'seam'],[13.25,'tilt'],[17.82,'notebook'],[20.86,'split'],[21.5,'fall'],...[0,1,2,3,4].map(i=>[FT+FD*i+.28,'strata',{i}]),[T7+HIT-.02,'plunge'],[32.7,'drift'],[37.1,'hush'],[OPEN-1.05,'open'],[OPEN,'roar'],...[1.35,1.55,1.75,1.95,2.11,2.25,2.37,2.48,2.58,2.79].map((a,i)=>[T10+a,'land',{n:i,last:i===9}]),[T10+3.3,'title']].sort((a,b)=>a[0]-b[0]);
+const CUE=[[5.28,'flicker'],[5.74,'flicker'],...LAND.map((a,i)=>[8.4+a,'reverse',{n:i}]),[11.15,'seam'],[13.25,'tilt'],[17.82,'notebook'],[20.86,'split'],[21.5,'fall'],...[0,1,2,3,4].map(i=>[FT+FD*i+.28,'strata',{i}]),[T7+HIT-.02,'plunge'],[32.7,'drift'],[37.1,'hush'],[OPEN,'open'],[OPEN+1.8,'roar'],...[1.35,1.55,1.75,1.95,2.11,2.25,2.37,2.48,2.58,2.79].map((a,i)=>[T10+a,'land',{n:i,last:i===9}]),[T10+3.3,'title']].sort((a,b)=>a[0]-b[0]);
 // the calm version: one picture for each moment, held, with slow fades between
 const HOLD=[[1.95,null],[4.5,null],[8.3,'flicker'],[10.9,'reverse'],[12.75,'seam'],[15.3,'tilt'],[17.6,null],[20.35,'notebook'],[21.9,'split'],[FT+FD*.5,'fall'],[FT+FD*1.5,null],[FT+FD*2.5,null],[FT+FD*3.5,null],[FT+FD*4.45,null],[34.2,'drift'],[37.05,'hush'],[40.95,'open'],[T10+4.6,'title'],[LEN,null]],HL_=LEN/HOLD.length;
 const paint=t=>{T=FB;FB.ox=PADX;FB.oy=PADY;E={};all(BLACK);let i=REEL.length-1;while(i&&t<REEL[i][0])i--;REEL[i][1](t);T=FB;};

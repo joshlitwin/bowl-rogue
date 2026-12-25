@@ -2,6 +2,7 @@
 // GODSND.music(level)     0 off, 1 to 3 by act: a layer comes in at the next bar
 // GODSND.cutMusic(on)     the cutscene's score from 0. Its timing is the table CUT just below (seconds); GODSND.setCut({open:39,...}) changes it before it starts
 // GODSND.play(name,args)  one sound now (args.at: an audio time). Returns its length in seconds, 0 when nothing plays
+// The ending needs no call of its own: its sounds bring a bed of music with them (rise starts it, burst resolves it). music(0) stops it, for a Skip
 // GODSND.prep()           gets the instruments ready ahead of time (off the main thread); it also happens by itself on the first call
 // GODSND.beat()           {bar,e,on}: where the music is, e in eighths 0..10, for anything on screen that wants to pulse with it
 // Everything is synthesized here, nothing is loaded. It plays through the game's own buses, so volume, mute, Sound off, the dip under a slam and the
@@ -229,14 +230,14 @@ const GODSND=(()=>{
   };
   // ===== the ending =====
   Object.assign(DEF,{
-    rise:[5.4,2,(K,t)=>{K.nz(t,{f:220,pts:[[4,1500]],q:.8,a:2.6,hold:.6,d:1.8,g:.4,to:K.wet});[[40,48],[47,55],[52,60],[59,67],[64,76]].forEach(([a,b],i)=>K.pad(t,'choir',a,3.9,.12,{a:2,r:1.2,bend:[[3.6,(b-a)*100]],to:K.pan((i%2?1:-1)*.15*i,K.wet)}));for(let i=0;i<22;i++){const x=t+.1+i*.19;K.iron(x,196,.04,.05,K.wet);K.nz(x,{f:1400,q:2,d:.015,g:.07,to:K.wet});}}],
+    rise:[5.4,2,(K,t)=>{K.nz(t,{f:220,pts:[[4,1500]],q:.8,a:2.6,hold:.6,d:1.8,g:.4,to:K.wet});[[40,48],[47,55],[52,60],[59,67],[64,76]].forEach(([a,b],i)=>K.pad(t,'choir',a,3.9,.06,{a:2,r:1.2,bend:[[3.6,(b-a)*100]],to:K.pan((i%2?1:-1)*.15*i,K.wet)}));for(let i=0;i<22;i++){const x=t+.1+i*.19;K.iron(x,196,.04,.05,K.wet);K.nz(x,{f:1400,q:2,d:.015,g:.07,to:K.wet});}}],
     lamp:[2,1,(K,t)=>{K.nz(t,{f:900,q:1.5,d:.025,g:.5,to:K.wet});K.thump(t,150,.06,.4,K.wet);K.bell(t+.03,{f:hz(72),r:4,idx:.6,d:1.1,g:.22,to:K.wet});K.bell(t+.06,{f:hz(84),r:2.76,idx:.4,d:.8,g:.07,to:K.wet});K.tone(t+.03,{type:'triangle',f:hz(60),a:.03,hold:.2,d:.7,g:.14,to:K.wet});}],
     burst:[3.4,2,(K,t)=>{const m=K.gain(.7,K.drive(2.4,K.wet));K.thump(t,170,.6,1,m,49);K.nz(t,{ft:'lowpass',f:8000,f2:600,d:.4,g:.9,to:m});for(let i=0;i<18;i++)K.pin(t+Math.pow(i/18,1.6)*1.1,.34*(1-i/24),{k:.55+.6*hash(i,12),to:K.pan(hash(i,13)*1.7-.85,K.wet)});[48,55,60,64,67,72].forEach(n=>{K.pad(t+.03,'organ',n,.7,.11,{a:.02,r:1.4,to:K.wet});K.pad(t+.03,'choir',n,.8,.1,{a:.1,r:1.5,to:K.wet});});K.nz(t,{ft:'highpass',f:4000,a:.003,d:1.3,g:.16,to:K.wet});}],
     cheer:[4,2,(K,t)=>{for(let i=0;i<9;i++){const f=520+190*i,x=t+.16*hash(i,20);K.nz(x,{f,pts:[[.5,f*1.25],[2.6,f*.85]],q:3.2,a:.25+.2*hash(i,21),hold:.5,d:2,g:.42/(1+.12*i),off:hash(i,22)*2.4,to:K.pan(hash(i,23)*1.6-.8,K.wet)});}for(let i=0;i<70;i++){const x=t+.2+2.8*hash(i,24);K.nz(x,{f:1100+900*hash(i,25),q:1.1,d:.018,g:.16*(1-(x-t)/3.6),to:K.pan(hash(i,26)*1.8-.9,K.wet)});}}],
     stand:[1,1,(K,t,v)=>{const f=hz(72+12*v);K.pin(t,.42,{ring:.08,to:K.wet});K.thump(t,140,.08,.4,K.wet);K.tone(t+.004,{type:'triangle',f,a:.002,d:.26,g:.2,to:K.wet});K.bell(t+.004,{f,r:4,idx:.5,d:.4,g:.09,to:K.wet});},[0,1]],
-    blink:[2.2,1,(K,t)=>{K.nz(t,{f:700,f2:300,q:2,a:.02,d:.07,g:.4,to:K.wet});K.tone(t,{f:420,f2:900,slide:.04,a:.004,d:.05,g:.14,to:K.wet});K.nz(t+.17,{f:420,f2:800,q:2,a:.03,d:.05,g:.3,to:K.wet});K.thump(t+.02,90,.4,.8,K.wet,41);[40,41].forEach(m=>K.tone(t+.05,{type:'sawtooth',f:hz(m),a:.1,d:1,g:.12,lp:700,to:K.wet}));}]});
+    blink:[2.2,1,(K,t)=>{K.nz(t,{f:700,f2:300,q:2,a:.02,d:.07,g:.9,to:K.wet});K.tone(t,{f:420,f2:900,slide:.04,a:.004,d:.06,g:.34,to:K.wet});K.nz(t+.17,{f:420,f2:800,q:2,a:.03,d:.05,g:.8,to:K.wet});K.thump(t+.02,100,.3,.5,K.wet,49);[52,53].forEach(m=>K.tone(t+.05,{type:'sawtooth',f:hz(m),a:.1,d:1,g:.14,lp:1500,lp2:400,to:K.wet}));}]});
   // how loud each sound of the god is, set against the game's own (measured with offline renders), and which ones make the music step back: [depth, seconds]
-  const LV={flicker:0.261,seam:0.329,tilt:0.802,reverse:0.471,notebook:0.848,split:0.351,fall:0.296,strata:0.42,plunge:0.471,drift:0.341,hush:0.567,open:1.5,roar:0.67,land:0.911,climb:0.477,goblack:0.701,wind:0.403,bowlback:0.377,crush:1.04,gather:0.655,blow:0.641,miss:0.911,freed:0.471,wound:0.533,die:0.492,title:0.467,rise:.5,lamp:.6,burst:.6,cheer:.7,stand:.6,blink:.7},
+  const LV={flicker:0.261,seam:0.329,tilt:0.802,reverse:0.471,notebook:0.848,split:0.499,fall:0.296,strata:0.42,plunge:0.466,drift:0.341,hush:0.567,open:1.5,roar:0.673,land:0.88,climb:0.45,goblack:0.701,wind:0.403,bowlback:0.385,crush:0.962,gather:0.654,blow:0.639,miss:0.911,freed:0.471,wound:0.533,die:0.492,title:0.464,rise:0.641,lamp:0.473,burst:0.616,cheer:0.705,stand:0.92,blink:0.819},
     DUCK={open:[.75,1],blow:[.35,1.1],die:[.12,8],roar:[.5,1.4],wound:[.5,.8],title:[.7,.5],crush:[.5,.5],split:[.7,1],freed:[.6,.7],climb:[.6,.7],goblack:[.6,.6],miss:[.55,1]};
   const MAXV={land:5,stand:5,lamp:3,gather:6,freed:4,goblack:4,crush:3,reverse:5,strata:3},ORDER=[];
 
@@ -267,14 +268,14 @@ const GODSND=(()=>{
   const SNAP={open:0,roar:1.8};                                                    // in the cutscene the eye's two sounds wait for the table: the silence before it is never broken, and it only roars once it has found you
   let fxLive=[],strN=0,crN=0;
   function choke(at,tc){for(const v of fxLive)if(v.end>at&&v.t<at){const p=v.g.gain;if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(at);else p.cancelScheduledValues(at);p.setTargetAtTime(0,at,tc);if(v.g.src)try{v.g.src.stop(at+tc*9);}catch(e){}v.end=at;}}
-  function play(name,a){a=a||{};const c=ctx();if(!DEF[name]||LV[name]==null||!live(c))return 0;prep();const out=fxOut();if(!out)return 0;const n=a.n|0;let t=Math.max(a.at!=null?a.at:0,c.currentTime+.012);if(cut&&SNAP[name]!=null)t=Math.max(t,cut.t0+cut.C.open+SNAP[name]);let v=null,g=1,rate=1;
+  function play(name,a){a=a||{};const c=ctx();if(!DEF[name]||LV[name]==null||!live(c))return 0;prep();if(name==='rise'||name==='burst'||name==='cheer'||name==='hush')bedOn(name);const out=fxOut();if(!out)return 0;const n=a.n|0;let t=Math.max(a.at!=null?a.at:0,c.currentTime+.012);if(cut&&SNAP[name]!=null)t=Math.max(t,cut.t0+cut.C.open+SNAP[name]);let v=null,g=1,rate=1;
     if(name==='gather'&&a.n==null){const k=clampN(a.count==null?8:a.count|0,1,16);for(let i=0;i<k;i++)play('gather',{n:i,at:t+.8+i*.07,g:.85});return .8+k*.07+1;}                     // called once for them all: one note as each pin lands in the ball
 
     if(name==='strata')v=clampN(a.i!=null?a.i|0:a.n!=null?n:strN++%5,0,4);else if(name==='blow'){const p=a.part==null?1:+a.part;v=p>=.75?1:p>=.4?.5:.25;g=v===1?1:v===.5?.95:.8;}
     else if(name==='land'){v=a.last?1:0;rate=v?1:Math.pow(2,[-5,-2,0,3,3,5,7,7,10,12][Math.min(9,n)]/12);}else if(name==='crush')v=crN++%2;else if(name==='freed')v=clampN(n-1>>1,0,2);
     else if(name==='gather'){const d=Math.min(10,n);v=Math.floor(d/5);rate=Math.pow(2,LADD[d%5]/12);}else if(name==='stand'){const d=clampN(a.i|0,0,9);v=Math.floor(d/5);rate=Math.pow(2,LADD[d%5]/12);}else if(name==='lamp')rate=Math.pow(2,LADD[clampN(n,0,4)]/12);
     else if(name==='reverse')rate=Math.pow(2,-[0,2,4,5,7,9,11,12][n%8]/12);else if(name==='bowlback'&&a.dur)rate=clampN(1.25/a.dur,.6,1.6);
-    fxLive=fxLive.filter(x=>x.end>c.currentTime);if(name==='hush')choke(t,.035);
+    fxLive=fxLive.filter(x=>x.end>c.currentTime);if(name==='freed'&&fxLive.some(x=>x.name==='freed'&&Math.abs(x.t-t)<.4))g*=.5;if(name==='hush')choke(t,.035);
     const same=fxLive.filter(x=>x.name===name),mx=MAXV[name]||2;if(same.length>=mx){const o=same[0];o.g.gain.setTargetAtTime(0,t,.02);o.end=t;}
     const L=lenOf(name,v)/rate,vg=hit(c,out,name,v,t,LV[name]*g*FX*(a.g==null?1:a.g),rate);fxLive.push({name,g:vg,t,end:t+L});
     const D=DUCK[name];if(D&&S().duck&&!(name==='blow'&&v===.25))S().duck(t,D[0],D[1]);return L;}
@@ -365,9 +366,10 @@ const GODSND=(()=>{
     if(M){if(M.t<now-.05){M.run.q=[];M.t=now+.1;M.n=Math.ceil(M.n/8)*8;}while(M.t<now+.45)build();M.run.flush(now);}
     if(cutAt!=null&&ok)startCut(c);
     if(cut){if(!ok){cutAt=cut.leave?null:wall()-(now-cut.t0);cut.run.end(.25);cut=null;}else if(cut.leave&&now>cut.leave&&!want){cut.run.end(.9);cut=null;}else cut.run.flush(now);}
-    if(!want&&!M&&!cut&&cutAt==null&&timer){clearInterval(timer);timer=null;}}
+    if(bed){if(bed.run&&bed.run.c!==c)bed=null;else if(!ok||now>bed.till)bedOn('stop');else if(bed.run)bed.run.flush(now);}
+    if(!want&&!M&&!cut&&!bed&&cutAt==null&&timer){clearInterval(timer);timer=null;}}
   const go=()=>{if(!timer&&typeof setInterval==='function')timer=setInterval(tick,70);tick();};
-  function music(level){level=clampN(level|0,0,3);if(!ctx()&&!level)want=0;const was=want;want=level;prep();
+  function music(level){level=clampN(level|0,0,3);if(!ctx()&&!level)want=0;const was=want;want=level;prep();if(bed)bedOn('stop');
     if(M&&level){M.want=level;const c=M.run.c,now=c.currentTime,room=M.t-now;if(level>was&&level>M.cur&&room>.45){const L=Math.min(2.2,room-.05);const t=M.t-L;hit(c,M.run.halfB,'lift',null,t,.5,1,2.4-L);}}   // a breath in, up to the bar where the layer enters
     go();}
 
@@ -389,19 +391,18 @@ const GODSND=(()=>{
     {const D=C.split-C.room,N=4;let t=at('room');const w=[1.25,1.08,.92,.75],s=w.reduce((a,b)=>a+b);w.forEach((x,b)=>{const L=D*x/s,e=L/10,g=.55+.15*b;const root=[40,41,43,45][b];R.forEach((k,i)=>P(t+k*e,i%2?'crackd':'boom',i%2?0:null,g*(i%2?.6:.9)));for(let k=0;k<(b>1?20:10);k++)P(t+k*e*(b>1?.5:1),'tickd',k%3,.16+.05*b);
         [0,1,3,4,5,7,8,9].forEach(k=>P(t+k*e,'bassn',40,(R.includes(k)?.44:.28)*g,Math.pow(2,(root+(k===9?1:0)-40)/12)));[root+12,root+19,root+24].forEach(m=>V(t,'choir',m,L-.05,.07+.035*b,{a:.3,r:.2,sw:.6}));[root,root+12].forEach(m=>R.forEach(k=>V(t+k*e,'horn',m,e*.7,.08+.03*b,{a:.012,r:.12,lp:1600+500*b},r.halfB)));t+=L;});
       const L=Math.min(2.3,D);r.add(at('split')+.4-L,x=>hit(r.c,r.halfB,'lift',null,x,.6,1,2.4-L));}
-    // 5 the lane splits: one blow, and the floor's low E trembling after it
-    {const X=at('split')+Math.min(.42,(C.fall-C.split)*.3),D=at('fall')-X;P(X,'boom',null,1.3);P(X,'wash',null,.6);[[28,.3],[40,.26],[41,.12]].forEach(([m,g])=>V(X,'bow',m,D-.1,g,{a:.02,r:.4,lp:1600,lp2:400}));[40,47,52,53].forEach(m=>V(X,'horn',m,D*.6,.14,{a:.02,r:.5,lp:3000,lp2:600}));}
+    // 5 the lane splits: a blow, the floor's low E trembling after it, and the bigger blow when the boards drop out
+    {const X=at('split')+Math.min(.42,(C.fall-C.split)*.3),D=at('fall')-X;{const Y=Math.max(X+.2,at('fall')-.9);P(X,'boom',null,.8);P(X,'crackd',1,.5);P(Y,'boom',null,1.5);P(Y,'wash',null,.7);P(Y,'clank',null,.6);[28,40,47,52,59].forEach(m=>V(Y,'horn',m,at('fall')-Y,.17,{a:.012,r:.3,lp:3800,lp2:700}));}[[28,.3],[40,.26],[41,.12]].forEach(([m,g])=>V(X,'bow',m,D-.1,g,{a:.02,r:.4,lp:1600,lp2:400}));[40,47,52,53].forEach(m=>V(X,'horn',m,D*.6,.14,{a:.02,r:.5,lp:3000,lp2:600}));}
     // 6 the fall: A, G, F, E, E, one for each alley (then a breath with no floor under it, up to the water), and over it a choir that never stops falling: as one voice sinks out of hearing another comes in on top
     {const D=C.water-C.fall-.46,n=5,L=D/n,e=L/10,t=at('fall');[[45,[57,60,64]],[43,[55,59,62]],[41,[53,57,60]],[40,[52,59,64]],[40,[53,59,65]]].forEach(([root,ns],b)=>{const x=t+b*L,g=.7+.08*b;R.forEach((k,i)=>P(x+k*e,i%2?'crackd':'boom',i%2?b&1:null,g*(i%2?.62:.9)));for(let k=0;k<20;k++)P(x+k*e/2,'tickd',(k*3)%3,(R.includes(k/2)?.3:.17));
         for(let k=0;k<10;k++)P(x+k*e,'bassn',40,(R.includes(k)?.4:.26),Math.pow(2,(root+(k%3===2?12:0)-40-(root+(k%3===2?12:0)>50?12:0))/12));ns.forEach(m=>V(x,'choir',m,L-.04,.09+.012*b,{a:.08,r:.2}));n4(ns[2]+12,ns[1]+12,ns[0]+12,ns[1]+12).forEach(([k,m,d])=>V(x+k*e,'horn',m,d*e-.03,.15+.015*b,{a:.02,r:.15,lp:2800}));});
       const G=6,step=D/G;for(let i=-2;i<G;i++){const a=Math.max(0,i*step),life=step*3,skip=a-i*step,d=Math.min(D,i*step+life)-a;if(d<.4)continue;const ct=-2400/life;r.add(t+a,x=>r.K.pad(x,'oh',76+ct*skip/100,d-.1,.12*(i===-2?.6:1),{a:skip?.4:step,r:.12,bend:[[d,ct*d]],lp:2600,to:r.wetB}));}
       const Lf=Math.min(2.3,D);r.add(at('water')-Lf,x=>hit(r.c,r.halfB,'lift',null,x,.5,1,2.4-Lf));}
-    // 7 the black water: everything stops at the surface. Then only a few far notes
-    {const p=r.out.gain;r.gate=(a,b)=>{p.setValueAtTime(MUS,a);p.linearRampToValueAtTime(0,a+.07);p.setValueAtTime(0,b-.02);p.linearRampToValueAtTime(MUS,b);};r.gate(at('water')+.02,at('water')+1.35);const D=C.move-C.water,x=at('water')+1.5;V(x,'oh',40,D-.8,.12,{a:1,r:1.2,lp:700});
-      [[0,88],[.32,83],[.55,89],[.8,84]].forEach(([u,m])=>P(x+u*(D-1.5),'vibe',null,.12,hz(m)/hz(72),r.wetB));}
-    // 8 they move: the cluster grows from one note, the heart quickens. Then nothing at all
-    {const D=C.hush-C.move,t=at('move');[[40,0],[47,.1],[52,.2],[53,.32],[59,.42],[60,.52],[64,.6],[65,.68],[71,.74]].forEach(([m,u],i)=>V(t+u*D,'oh',m>64?64+(m-64):m,D*(1-u)-.02,.17,{a:D*(1-u)*.8,r:.05,sw:.5,lp:900,lp2:4000}));V(t,'bow',28,D-.02,.26,{a:D*.7,r:.05,sw:.6,lp:300,lp2:1400});
-      let x=0,g=.62;while(x<D-.1){P(t+x,'heart',null,.45+.45*x/D);if(x+.16<D-.05)P(t+x+.16,'heart',null,.3+.3*x/D,1.12);x+=g;g=Math.max(.24,g*.84);}r.gate(at('hush')-.03,at('open')-.01);r.add(at('hush')-.05,x=>choke(x+.05,.03));}
+    // 7 the black water: everything stops at the surface, and the score says nothing at all
+    {const p=r.out.gain;r.gate=(a,b)=>{p.setValueAtTime(MUS,a);p.linearRampToValueAtTime(0,a+.07);p.setValueAtTime(0,b-.02);p.linearRampToValueAtTime(MUS,b);};r.gate(at('water')+.02,at('water')+1.35);}
+    // 8 they move: a heart, quickening, and the barest thread of voices. Then nothing at all
+    {const D=C.hush-C.move,t=at('move');[[40,0],[47,.1],[52,.2],[53,.32],[59,.42],[60,.52],[64,.6],[65,.68],[71,.74]].forEach(([m,u],i)=>V(t+u*D,'oh',m>64?64+(m-64):m,D*(1-u)-.02,.045,{a:D*(1-u)*.8,r:.05,sw:.5,lp:900,lp2:4000}));V(t,'bow',28,D-.02,.08,{a:D*.7,r:.05,sw:.6,lp:300,lp2:1400});
+      let x=0,g=.62;while(x<D-.1){P(t+x,'heart',null,.2+.25*x/D);if(x+.16<D-.05)P(t+x+.16,'heart',null,.13+.17*x/D,1.12);x+=g;g=Math.max(.24,g*.84);}r.gate(at('hush')-.03,at('open')-.01);r.add(at('hush')-.05,x=>choke(x+.05,.03));}
     // 9 it opens: all of it. The god's own four notes, on the rhythm the pins have been knocking all along
     {const t=at('open'),D=C.lane-C.open,e=Math.min(E*1.25,D/14);P(t,'boom',null,1.3);P(t,'wash',null,.8);P(t,'toll',null,.6);[[28,.4],[40,.36],[47,.26]].forEach(([m,g])=>V(t,'bow',m,D*.8,g,{a:.02,r:D*.25,lp:2200,lp2:600}));[[40,.17],[52,.17],[59,.17],[64,.17],[71,.15],[76,.12]].forEach(([m,g])=>V(t,'choir',m,D*.78,g,{a:.25,r:D*.25}));
       const s=t+Math.max(.9,D*.28);n4(64,67,65,64).forEach(([k,m,d])=>{if(s+k*e>at('lane')-.1)return;[m,m-12,m-24].forEach(q=>V(s+k*e,'horn',q,d*e-.02,.22,{a:.02,r:.4,lp:3400}));P(s+k*e,'boom',null,1);P(s+k*e,'crackd',0,.55);});}
@@ -416,7 +417,21 @@ const GODSND=(()=>{
     strN=0;want=0;prep();if(cut){cut.run.end(.1);cut=null;}if(M){M.run.end(.2);M=null;}cutAt=wall()-(from||0);go();}
   function startCut(c){const from=Math.max(0,wall()-cutAt),C=Object.assign({},CUT);cutAt=null;if(from>C.end)return;S().band.stop(.1);cut={C,t0:c.currentTime+.05-(offline(c)||from<.12?0:from),run:Run(c)};score(cut.run,cut.t0,C);cut.run.flush(c.currentTime);}
 
-  const GOD={music,cutMusic,play,prep,CUT,setCut:o=>Object.assign(CUT,o||{}),names:Object.keys(LV),busy:()=>!!(want||cut||cutAt!=null)&&musOk(),
+  // ---------- the ending's bed: 'rise' starts it, 'hush' takes it away, 'burst' (or 'cheer', in the calm version) brings it home to C, and it is gone 6.6 s later ----------
+  let bed=null;
+  function bedOn(name){const c=ctx();if(name==='hush'||name==='stop'){if(bed){if(bed.run)bed.run.end(name==='hush'?.12:.3);bed.run=null;if(name==='stop'||bed.home)bed=null;}return;}
+    if(!musOk()||!buses())return;const t=c.currentTime+.03;
+    if(name==='rise'){if(bed&&bed.run)bed.run.end(.2);const r=Run(c),e=.2338;bed={run:r,till:t+e*70+2};
+      // the lift goes up: one more voice each bar, on the rack's own rhythm
+      [['Am',[69]],['F',[69,72]],['C',[72,76]],['G',[71,74,79]],['Am',[72,76]],['F',[72,77]],['G',[74,79]]].forEach(([cn,top],b)=>{const x=t+b*e*10,[root,ns]=CH[cn],g=Math.min(1,.45+.18*b),D=e*10-.04;ns.forEach(m=>{sing(r,x,'organ',m,D,.1*g,{a:b?.06:1,r:.3},r.trem);if(b)sing(r,x,'oh',m,D,.13*g,{a:.3,r:.4});});
+        sing(r,x,'bow',root<40?root+12:root,D,.2*g,{a:.3,r:.4,lp:700},r.halfB);R.forEach((k,i)=>put(r,x+k*e,'vibe',null,.34*g,hz(top[i%top.length])/hz(72),r.wetB));if(b)for(let k=0;k<10;k++)put(r,x+k*e,'brush',k%5===2?1:0,.22*g);if(b>1)[0,5].forEach(k=>put(r,x+k*e,'heart',null,.3*g));});r.sort();}
+    else if(bed&&!bed.home){if(bed.run)bed.run.end(.12);const r=Run(c),e=E;bed={run:r,home:true,till:t+6.6};
+      [['C',n4(67,72,74,76)],['F',n4(77,76,74,72)],['C',[[0,76,8]]]].forEach(([cn,tn],b)=>{const x=t+b*BAR,[root,ns]=CH[cn],last=b===2,D=last?1.1:BAR-.05,o=last?{r:.85}:{r:.2};ns.concat(root+12).forEach(m=>sing(r,x,'organ',m,D,.1,Object.assign({a:.03},o),r.trem));ns.forEach(m=>sing(r,x,'choir',m+(m<55?12:0),D,.1,Object.assign({a:.12},o)));
+        tn.forEach(([k,m,d])=>{put(r,x+k*e,'vibe',null,.55,hz(m)/hz(72),r.halfB);sing(r,x+k*e,'organ',m,last?D:d*e-.03,.22,Object.assign({a:.012},last?o:{r:.1}),r.trem);sing(r,x+k*e,'horn',m-12,last?D:d*e-.03,.15,Object.assign({a:.03,lp:2600},last?o:{r:.15}),r.halfB);});
+        [0,2,4,6,8].slice(0,last?1:5).forEach((k,i)=>{const m=root+[0,4,7,9,7][i],z=m<37?34:m<43?40:46;put(r,x+k*e,'bassn',z,.34,Math.pow(2,(m-z)/12));});if(!last){for(let k=0;k<10;k++)put(r,x+k*e,'brush',k%5===2?1:0,.4);[0,7].forEach(k=>put(r,x+k*e,'boom',null,.5));[4,9].forEach(k=>put(r,x+k*e,'crackd',0,.42));}});r.sort();}
+    go();}
+
+  const GOD={music,cutMusic,play,prep,CUT,setCut:o=>Object.assign(CUT,o||{}),names:Object.keys(LV),busy:()=>!!(want||cut||bed||cutAt!=null)&&musOk(),
     beat:()=>{const c=ctx();if(!M||!c)return{on:false,bar:0,e:0};const x=(c.currentTime-(M.t-M.n*BAR))/E;return{on:x>=0,bar:Math.max(0,Math.floor(x/10)),e:((x%10)+10)%10};},
     BAR,E,_:{tick,LV,DEF,baked,hit,get M(){return M;},get cut(){return cut;}}};
   return GOD;})();

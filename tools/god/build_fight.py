@@ -31,7 +31,7 @@ r("{item:{t:'plain',rot:1,lv:1,pw:[]}})","{item:{t:'plain',rot:1,lv:1,pw:[],was:
 r("return it&&it.rot?'rot':","return it&&it.rot?(it.was&&it.was.t!=='plain'?'blk:'+(it.was.t2?it.was.t+'+'+it.was.t2:it.was.t):'rot'):")
 r("function pinKey(o,kind,it){","function pinKey(o,kind,it){if(kind&&kind.slice(0,4)==='blk:'&&!o.pins[kind]){const b=kind.slice(4);pinKey(o,b,null);const s=o.pins[b];if(!s)return'rot';o.pins[kind]=gfDark(s);if(o.pins[b+'r'])o.pins[kind+'r']=gfDark(o.pins[b+'r']);if(o.pins[b+'l'])o.pins[kind+'l']=gfDark(o.pins[b+'l']);}")
 r("if(BOSS&&BOSS.rotten)g.pins=g.pins.concat(","if(godF()&&!TIPHOLD){run.gs={};g.pins=g.pins.concat(refill(g.pins,gfTake(GF.start).map(gfBlack)).map(p=>{p.v=4;return p;}));gfPlan();}\n  if(BOSS&&BOSS.rotten)g.pins=g.pins.concat(")
-r("function tgtOf(i){","function tgtOf(i){if(run&&run.god19&&i===17){const D=diffOf(run);return Math.round(GF.HP*(D.step?diffMul(D,5,6):1)/50)*50;}")
+r("function tgtOf(i){","function tgtOf(i){if(run&&run.god19&&i===17){const D=diffOf(run);return Math.round(GF.HP*(1+(D.step||0)*2.5)/50)*50;}")
 r("const kindName=gi=>('Game '+(gi+1));","const kindName=gi=>run&&run.god19&&gi===17?'The last game':('Game '+(gi+1));")
 # its ball knocks a pin back to the start with half its worth
 r("  let bared=0;if(BOSS&&BOSS.bare)","  if(godF()&&rivaled.length)for(const p of fresh){const o=rivaled.find(q=>q.item===p.item);if(o){p.v=Math.max(p.v,o.v>>1);p.rb=p.v>1;}}\n  let bared=0;if(BOSS&&BOSS.bare)")
@@ -95,6 +95,11 @@ css="""#godcut{position:fixed;inset:0;z-index:200;background:#000}
 body.gf .toast,body.gf[data-card=top] .toast.ball,body.gf[data-card=top] .toast.ball:has(p.bd),body.gf[data-card=top] .toast.ball:has(p.god),body.gf[data-card=top] .toast.ball:has(p.god):has(p.bd){top:56%;transform:translateY(-50%)}
 """
 r("#labLine{min-height",css+"#labLine{min-height")
+r("g:{pw:g.pw,","g:{eye:GCL,pw:g.pw,")
+r("g.pins=q.pins.filter(o=>o.duck||o.rot","if(run.god19){GCL=q.eye||0;GCP=lastT;}g.pins=q.pins.filter(o=>o.duck||o.rot")
+r("    else if(d.screen==='thrown'&&","    else if(d.screen==='godopen'){g.mode='over';g.toastT=0;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>gfOpen());else gfOpen();}   // closed during the opening: it plays again\n    else if(d.screen==='godend'){g.mode='over';g.toastT=0;if(total()>=run.target&&g.hitEye)GFS.dead=-1e5;g.endWait=.4;g.wonAt=null;}   // closed after the last ball: what it did stands\n    else if(d.screen==='thrown'&&")
+r("    return true;}catch(e){console.error(e);clearSave();return false;}}","    if(run.god19&&d.screen!=='godend')gfMusic(gfAct(gfFrame()));\n    return true;}catch(e){console.error(e);clearSave();return false;}}")
+r("const can=!!(g&&g.mode==='aim');if(!can)THOLD","const can=!!(g&&g.mode==='aim'&&!(run&&run.god19&&g.pw));if(!can)THOLD")   # nothing advances in front of the eye
 # ===== the parts =====
 opt=lambda f:rd(H+'/'+f) if os.path.exists(H+'/'+f) else ''
 ART={}
