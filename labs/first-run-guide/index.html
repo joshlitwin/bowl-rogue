@@ -4413,7 +4413,7 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
   const T=$('winTrack');T.className='lvls rv';T.dataset.at=t+300;egTrack(T,n,null);
   $('winNext').innerHTML=(run.claw&&!run.claw.done?'Prize machine':'Shop')+'<i class="tri r"></i>';
   box.classList.toggle('dress',true);
-  if(typeof frWin==='function')frWin();winRecap(false);egPlayWin();saveRun('win');}
+  if(typeof frWin==='function')frWin();winRecap(false);egPlayWin();saveRun('win');if(typeof winWarm==='function')winWarm();}
 // 10 December (Josh: "the end of a game page is a bit ugly"): two new looks for the win card, ?win=ticket (the default here) and ?win=open; ?win=boxes is the old card.
 // One surface instead of seven boxes. The frames row is the game's own score sheet: balls thrown carry their mark, frames not needed show a coin when they paid.
 function egPlayWin(fin){egPlay($('winCard'),fin,[$('winCash')]);}
@@ -6179,7 +6179,9 @@ function pickSpot(){const x=D.px,y=D.py;
 // what a drop on s does, by the game's rules: verb, price, whether it can't (too little cash, a full pin, a level-3 copy)
 function judge(s){const d=D;if(!s)return null;const t={s,kind:s.kind,i:s.i};
   if(s.kind==='spot'){const it=run.rack[s.i];
-    if(d.k==='pin'){const o=run.pinOffers[d.i];t.c=o.cost;t.price=o.cost?'$'+o.cost:null;Object.assign(t,pairVerdict(o.t,it));if(t.verb==='Replace pair'){const b=replBack(it);t.price=t.price&&netTx(o.cost,b);t.c=o.cost-b;}}   // tour lines, 9 December (Josh's picks): Place and Fit read Buy, as balls and gear do   // Josh, 8 December: the readout warns that a levelled pin loses its level
+    if(d.k==='pin'){const o=run.pinOffers[d.i];t.c=o.cost;t.price=o.cost?'$'+o.cost:null;Object.assign(t,pairVerdict(o.t,it));if(t.verb==='Replace pair'){const b=replBack(it);t.price=t.price&&netTx(o.cost,b);t.c=o.cost-b;}
+      else if(t.verb==='Pair'&&!t.bad&&run.cash<o.cost&&!replGuided()){const b=replBack(it);if(run.cash+b>=o.cost)Object.assign(t,{verb:'Replace',repl:true,teal:false,price:netTx(o.cost,b),c:o.cost-b});}}   // too dear to pair, but the old pin's money covers it: Replace alone
+       // tour lines, 9 December (Josh's picks): Place and Fit read Buy, as balls and gear do   // Josh, 8 December: the readout warns that a levelled pin loses its level
     else if(d.k==='rack'){const m=(rackMerge(d.i,s.i));if(m){t.verb=m.verb;t.merge=true;if(m.verb==='Pair')t.teal=true;else t.gold=true;t.c=RACKPAIRC;t.price=RACKPAIRC?'$'+RACKPAIRC:null;}else{t.verb='Trade places';t.price=null;t.c=0;}}
     else{const full=pwOf(it).length>=3,c=d.k==='pow'?run.powOffers[d.i].cost:moveCost();t.c=c;t.price='$'+c;t.verb=d.k==='pow'?'Buy':'Move power';
       if(full){t.full=true;t.bad='full';}else if(pwOf(it).length===2)t.gold=true;}}
@@ -10216,7 +10218,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='8250d591f2';
+window.TL_BUILD='a9a81fe880';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
@@ -14858,6 +14860,8 @@ const visTop=()=>{const T=run.top||{};return run.rack.map(ruleName).filter(nm=>T
 // while she talks and nothing moves, the next alley's arrival draws its pictures, so it starts at once out of the shop (they are kept; ARR.start would draw them behind black)
 function visWarm(G,o){const id=(run.looks||[])[Math.floor(G/3)],lk=LOOKS.byId[id];if(!lk||!ARR.has(id))return;const s=ARR.S[id],k=document.createElement('canvas'),lane=document.createElement('canvas'),q=k.getContext('2d'),N=14;k.width=180;k.height=Math.max(300,Math.min(390,Math.ceil(180*innerHeight/Math.max(1,innerWidth))));lane.width=180;lane.height=300;let i=0;
   const step=()=>{if(o.gone||i>=N)return;try{ARR.draw(id,q,s.len*i/N,{name:lk.alley||lk.name,lane});}catch(e){}i++;setTimeout(step,30);};step();}
+// the same after every boss, once the win card has counted up and sits still, so the alleys she doesn't visit start at once too
+function winWarm(){const G=run.game+1;if(!BOSS||run.night||run.first||BOTPAGE&&!window.ARRTEST)return;setTimeout(()=>{if(run&&run.game+1===G&&!$('win').hidden&&!winTallying())visWarm(G,{get gone(){return $('win').hidden;}});},2600);}
 function visit(gi,then){const V=VISITS[gi];if(!V||!run||run.night||run.first||BOTPAGE&&!window.ARRTEST||(run.visits||[]).includes(gi)&&!window.ARRTEST){then();return;}const top=visTop();if(typeof TUT!=='undefined'&&TUT||gi===9&&!top||gi===15&&run.bosses.length!==6){then();return;}(run.visits=run.visits||[]).push(gi);
   const v=V[((run.rs>>>0)>>gi)&1],k=run.bosses[gi/3-1],w=v[1]({team:(TEAM[k]||'').replace(/^The /,''),pin:top&&visPin(top),n:top&&top.n}),o=document.createElement('div');o.id='visit';o.setAttribute('role','dialog');o.setAttribute('aria-label',w);
   o.innerHTML='<img alt="" src="'+VISPOSE[v[0]]+'"><p>'+w.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p>';document.body.appendChild(o);try{SND.tick(3);}catch(e){}const t0=performance.now();setTimeout(()=>{if(!o.gone)visWarm(gi,o);},750);

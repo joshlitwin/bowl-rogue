@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 25 December, 18:40: her visits move to the win card, Replace shows one number
+- `visit(run.game+1,go)` is called by the win card's button; `arrive()` knows nothing of her any more. `visWarm` draws the next arrival's pictures ahead, from `winWarm` on every boss win card and again while she talks. On a desktop the arrival now moves 50 to 260 ms after the shop's Next; not timed on a phone.
+- `netTx(cost, back)` writes every Replace price. In `judge`, a pin you can't afford to pair but can afford to replace becomes a Replace.
+- Friends v24 still has both the old way.
+
 ## 25 December, 15:25: the mechanic's visits go in, the pins lab closes
 - `tools/arrivals/visits.js` goes into the game with the arrivals (`install.py`); her pictures come from `poses.py`, shared with the lab. `node tools/arrivals/visits-test.js` plays all of them at both sizes and puts pictures in `/tmp/rev/`.
 - In the lab the line about your best pin read `run.tot`, but the run keeps its top pins in `run.top`, so after the third boss she never came in a real run. The lab's button filled in a made-up pin, which hid it.
