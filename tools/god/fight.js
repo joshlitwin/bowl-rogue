@@ -53,7 +53,7 @@ function gfAfter(won){gfMusic(0);g.mode='over';saveRun('godend');gfFilm(won?GODE
 function gfBack(){if(run.b18)run.bosses[run.bosses.length-1]=run.b18;if(run.end18)run.end=run.end18;if(run.tot18)run.tot=run.tot18;run.top=run.top18;}
 // the champions card says how it went
 function gfCardLine(){let e=$('champGod');const h=$('champ').querySelector('.chHead'),w=run&&run.gfw,t=h.querySelector('h2');t.textContent=w===1?'The god sleeps':'League champions';if(w===undefined){if(e)e.remove();return;}if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
-  const n=g&&g.k3?g.k3.hits:0;e.textContent=w?'You put the god under the lanes back to sleep.':'You won the league, but the god under the lanes is still awake.'+(n?' You hit its eye '+(n>1?'twice':'once')+'.':'');}
+  const n=g&&g.k3?g.k3.hits:0;e.textContent=w?'You put the god under the lanes back to sleep.':'You beat all six bosses, but the god under the lanes is still awake.'+(n?' You hit its eye '+(n>1?'twice':'once')+'.':'');}
 function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[run.bosses.length-1];run.bosses[run.bosses.length-1]='god';run.god19=1;if(!run.end18){run.end18=run.end;run.tot18=Object.assign({},run.tot);run.top18=run.top&&JSON.parse(JSON.stringify(run.top));}stage=stageOf(run.game);setChrome(stage);GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};delete run.k3try;startGame();g.toast=null;g.toastT=0;gfMusic(1);k3Open();saveRun('aim');};
   if(BOTPAGE||GFNOCUT){go();return;}try{if(GODSND.setCut&&GODCUT.MARKS)GODSND.setCut(GODCUT.MARKS);}catch(_){}
   saveRun('godopen');gfFilm(GODCUT,()=>{try{GODSND.cutMusic(false);}catch(_){}go();},()=>{try{GODSND.cutMusic(true);}catch(_){}});}

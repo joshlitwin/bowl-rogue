@@ -68,3 +68,4 @@
 - **Open frame's card** (24 December, 10:20): "does open frame need to be knocked down or standing to work - description isnt clear". Either way, and its card now says so.
 - **Shield's card** (24 December, 21:58): "the description on shield is a bit confusing." Now "The first time it is hit, it stays standing and scores three times its value, up to 48. The next hit knocks it down, and it comes back with a new shield."
 - **Main menu from a finished run** (24 December, 22:06): "Also think you should be able to go back to the main menu from a win". On Run over, Run complete and League champions.
+- **League means the daily league only** (25 December, 13:05), on the friends note "for anyone who wins the league": "That is actually not correct. It is the game for people who beat all six bosses. The league is a different part of the game." Winning a run is beating all six bosses, in player text and in replies to him.

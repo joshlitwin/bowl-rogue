@@ -157,5 +157,5 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 - `tools/god/play.js` starts the playtesters from the lab.
 
 ## 25 December, 13:30
-- Friends v23 is out with the god fight.
+- Friends v23 went out with the god fight; v23.1 has Replace and the corrected note.
 - Replace beside Pair (`replPin`, `replAlt`, `#clawRepl`): same money as Sell then Place, checked for every pin by `tools/replace-test.js` (in `npm test`). Hidden while the first run's guide is asking for something.
