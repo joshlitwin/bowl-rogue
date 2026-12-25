@@ -10,5 +10,5 @@ function arrShow(o){const host=document.createElement('div');host.id='arrive';ho
 function arrive(then){if(typeof VISITS!=='undefined'&&run&&!run.night&&VISITS[run.game]&&!(run.visits||[]).includes(run.game)&&!(BOTPAGE&&!window.ARRTEST)){const T=[g.toast,g.toastT];g.toast=null;g.toastT=0;visit(run.game,()=>{g.toast=T[0];g.toastT=T[1];arrive0(then);});return;}arrive0(then);}
 function arrive0(then){const id=run&&arrId();if(!id||!ARR.has(id)||BOTPAGE&&!window.ARRTEST){then&&then();return;}let seen={};try{seen=JSON.parse(LSX.getItem(ARRSEEN)||'{}');}catch(e){}const L=Math.floor(run.game/3),brief=!!seen[id];seen[id]=(seen[id]||0)+1;try{LSX.setItem(ARRSEEN,JSON.stringify(seen));}catch(e){}
   const T=[g.toast,g.toastT];g.toast=null;g.toastT=0;arrShow({id,name:alleyOf(run.game),brief,hint:L===2||L===4||L===5,done:()=>{if(g.toast===null){g.toast=T[0];g.toastT=T[1];}then&&then();}});}
-// whether an arrival plays here: not before a boss, not in the league, not for the bots, and only where there is one
-const arrOn=()=>typeof ARR!=='undefined'&&!!run&&!run.night&&!BOSS&&!(BOTPAGE&&!window.ARRTEST)&&ARR.has(arrId());
+// whether an arrival plays here: not before a boss, not in the league, not in a new player's very first run (the guide is enough), not for the bots, and only where there is one
+const arrOn=()=>typeof ARR!=='undefined'&&!!run&&!run.night&&!run.first&&!BOSS&&!(BOTPAGE&&!window.ARRTEST)&&ARR.has(arrId());
