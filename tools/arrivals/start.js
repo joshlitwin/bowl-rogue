@@ -1,10 +1,12 @@
-// ================= the start screen (24 December, docs/design/arrivals.md): the cover asleep at dusk, and your first touch throws the switch =================
+// ================= the start screen (24 December, docs/design/arrivals.md): the cover asleep at dusk, and its lights coming on by themselves =================
 // It lies over the living cover, a pixel for a pixel: what is still dark is painted in its night colour, what has come on is clear and shows the cover underneath.
-// Once a visit (sessionStorage); a second touch turns everything on. Under reduced motion the lights come on in four steps. ?lights=off plays it again; ?t=1.2 holds a moment (tools).
+// Josh, 24 December, 21:33: "Start screen shouldn't need a tap, just animate it from the launch". It plays once a visit (sessionStorage); a touch turns everything on at once.
+// A phone gives no sound before a touch, so the first touch anywhere brings the band in. Under reduced motion the lights come on in four steps. ?lights=off plays it again; ?t=1.2 holds a moment (tools).
 const START=(()=>{
-  const Q=new URLSearchParams(location.search),HOLD=Q.has('t')?+Q.get('t'):null,ui=document.querySelector('.ui'),ask=document.getElementById('lights'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+  const Q=new URLSearchParams(location.search),HOLD=Q.has('t')?+Q.get('t'):null,ui=document.querySelector('.ui'),calm=matchMedia('(prefers-reduced-motion: reduce)');
   const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),h=(a,b=0)=>{let q=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967296;};
-  const END=3.3,UIAT=2.75;let k=null,c=null,M=null,t0=null,on=false,raf=0,last=-1;
+  const END=3.3,UIAT=2.75,BEAT=.55;   // BEAT: how long the place is dark before the switch
+  let k=null,c=null,M=null,t0=null,on=false,raf=0,last=-1;
   // when each thing comes on, in seconds after the switch
   const LETT=10,AT={title:.32,lanes:1.02,sign:1.2,roof:1.75,win:1.95,door:2.35,lot:2.4,line:2.6};
   function map(){const cv=document.getElementById('scene'),W=cv.width,H=cv.height;if(!W||!frames)return false;const p=window.COVERALIVE&&COVERALIVE.at()||{x0:0,y0:0},D=frames[0].data,B=frames[1].data;
@@ -40,14 +42,15 @@ const START=(()=>{
   // a tube takes a try or two to catch
   const lit=(j,t)=>{const a=t-M.T[j];if(a<0)return 0;const q=M.G[j];if(!q||a>.42)return 1;const n=Math.floor(a/.045);if(n===0)return 2;return n<9&&h(q*7,n)<[0,.1,.75,.6,.2,.5,.12,.05,.3][n]?0:1;};
   function paint(t){const{W,H,T,N,D}=M,im=c.createImageData(W,H),O=im.data;for(let j=0;j<W*H;j++){if(T[j]<0)continue;const s=t<0?0:lit(j,t);if(s===1)continue;const i=j*4;if(s===2){const v=cl(((D[i]*.4+D[i+1]*.5+D[i+2]*.1)/255-.2)*.9);O[i]=D[i]+(255-D[i])*v;O[i+1]=D[i+1]+(250-D[i+1])*v;O[i+2]=D[i+2]+(235-D[i+2])*v;O[i+3]=255;}else{O[i]=N[i];O[i+1]=N[i+1];O[i+2]=N[i+2];O[i+3]=255;}}c.putImageData(im,0,0);}
-  function finish(){on=true;cancelAnimationFrame(raf);k.remove();ask.remove();document.body.classList.remove('dusk','waking');ui.inert=false;try{sessionStorage.setItem('tl-lights','1');}catch(e){}}
+  function finish(){on=true;cancelAnimationFrame(raf);k.remove();document.body.classList.remove('dusk','waking');ui.inert=false;try{sessionStorage.setItem('tl-lights','1');}catch(e){}}
   function tick(now){if(on)return;const t=(now-t0)/1000,s=calm.matches?[-1,1.1,1.9,2.4,9][Math.min(4,Math.floor(t/.4))]:Math.floor(t*30)/30;if(s!==last){last=s;paint(s);}if(t>UIAT)document.body.classList.remove('dusk');if(t>=END||s===9){finish();return;}raf=requestAnimationFrame(tick);}
-  function go(e){if(on)return;if(e&&e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;if(e){e.preventDefault();e.stopPropagation();}if(t0!==null){if(performance.now()-t0>450){STARTSND.all();finish();}return;}t0=performance.now();document.body.classList.add('waking');STARTSND.go(AT);raf=requestAnimationFrame(tick);}
-  function init(){let been=false;try{been=sessionStorage.getItem('tl-lights')==='1';}catch(e){}if(been&&!Q.has('lights')&&HOLD===null||typeof CARD!=='undefined'&&CARD){on=true;ask.remove();document.body.classList.remove('dusk');return;}
-    k=document.createElement('canvas');k.id='dark';k.setAttribute('aria-hidden','true');c=k.getContext('2d');document.getElementById('scene').after(k);if(!map()){on=true;k.remove();ask.remove();document.body.classList.remove('dusk');return;}
+  function go(e){if(on)return;if(e&&e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;if(e){e.preventDefault();e.stopPropagation();}TAPAT=performance.now();finish();STARTSND.all();}
+  let TAPAT=-1e9;function begin(){if(on||t0!==null)return;t0=performance.now()+BEAT*1000;document.body.classList.add('waking');STARTSND.go(AT);raf=requestAnimationFrame(tick);}
+  function init(){let been=false;try{been=sessionStorage.getItem('tl-lights')==='1';}catch(e){}if(been&&!Q.has('lights')&&HOLD===null||typeof CARD!=='undefined'&&CARD){on=true;document.body.classList.remove('dusk');STARTSND.wait();return;}
+    k=document.createElement('canvas');k.id='dark';k.setAttribute('aria-hidden','true');c=k.getContext('2d');document.getElementById('scene').after(k);if(!map()){on=true;k.remove();document.body.classList.remove('dusk');STARTSND.wait();return;}
     if(HOLD!==null){paint(HOLD);if(HOLD>UIAT)document.body.classList.remove('dusk');if(HOLD>=0)document.body.classList.add('waking');return;}
-    ui.inert=true;paint(-1);ask.hidden=false;document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-(t0||0)<700){e.preventDefault();e.stopPropagation();}},true);
-    let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(t0===null?-1:last);},140);});}
+    ui.inert=true;paint(-1);STARTSND.wait();if(document.hidden)document.addEventListener('visibilitychange',function v(){if(!document.hidden){document.removeEventListener('visibilitychange',v);begin();}});else begin();document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-TAPAT<450){e.preventDefault();e.stopPropagation();}},true);
+    let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(last);},140);});}
   // Play goes in at the door
   document.getElementById('play').addEventListener('click',e=>{if(!on||e.metaKey||e.ctrlKey||e.shiftKey||calm.matches||!window.COVERALIVE||!COVERALIVE.at())return;e.preventDefault();const to=e.currentTarget.href,cv=document.getElementById('scene'),a=COVERALIVE.at(),s=cv.offsetWidth/cv.width,x=(a.x0+141)*s,y=(a.y0+224)*s;
     cv.style.transformOrigin=x+'px '+y+'px';document.body.classList.add('inside');const w=document.createElement('div');w.id='warm';document.body.appendChild(w);STARTSND.door();const n0=performance.now();(function f(n){const u=cl((n-n0)/820),v=u*u*u;cv.style.transform='translate('+(innerWidth/2-x)*v*.9+'px,'+(innerHeight/2-y)*v*.9+'px) scale('+(1+v*26)+')';w.style.opacity=u<.55?0:Math.floor((u-.55)/.45*6)/5;if(u<1)requestAnimationFrame(f);else location.href=to;})(n0);});

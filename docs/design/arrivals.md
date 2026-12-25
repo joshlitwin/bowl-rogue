@@ -36,7 +36,7 @@ Only with `o.hint` (the third, fifth and sixth alley of a run). Each alley has o
 | lake | Cherry Beach | Full moon, boats. The tide goes out, all of it, further than it should. The boats settle on their sides with a sigh. The lighthouse beam comes round over wet sand, ribs, bottles, and on the third sweep, boards. The name is on the harbour buoy. | on the second sweep the wet sand is full of pins, and on the third it isn't |
 
 ## The start screen
-The cover as it is, coming on for the night. Dark lot, the lake, the building asleep. A switch thrown, and the sign finds itself: the tubes stutter, TEMPERANCE a letter at a time, LANES, the arrows start to run, the windows fill. It settles into today's living cover. "Tap to bowl". The tap is the first sound: a ball away down a lane, a strike, the band comes in, and Play and the rest come up. Play goes in at the door. No hints here.
+The cover as it is, coming on for the night. Dark lot, the lake, the building asleep. A switch thrown, and the sign finds itself: the tubes stutter, TEMPERANCE a letter at a time, LANES, the arrows start to run, the windows fill. It settles into today's living cover and Play comes up. Nothing to tap: it runs from the launch (Josh, 21:33), and a touch turns everything on at once. Play goes in at the door. No hints here. A phone allows no sound before a touch, so the lights are silent and the band comes in at the first one.
 
 ## Contract
 `tools/arrivals/engine.js` (read it all, it is short) and one file a scene:

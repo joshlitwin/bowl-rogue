@@ -83,20 +83,14 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 #dark{position:fixed;top:0;left:0;image-rendering:pixelated;display:block;pointer-events:none}
 .ui{transition:transform .28s steps(7),opacity .28s steps(4)}
 body.dusk .ui{transform:translateY(calc(var(--px)*10));opacity:0;pointer-events:none}
-#lights{position:fixed;left:0;right:0;bottom:max(38px,calc(env(safe-area-inset-bottom) + 30px));margin:auto;width:max-content;max-width:94vw;min-height:48px;padding:0 18px;border:0;background:none;color:#ffd9a0;font:400 min(21px,5.6vw)/48px var(--display);letter-spacing:.03em;text-shadow:0 2px 0 #1d100a;cursor:pointer;animation:lights 2.4s steps(6) infinite}
-#lights:focus{outline:none}#lights:focus-visible{outline:2px solid #ffd866}
-body.waking #lights{display:none}
-@keyframes lights{0%,100%{opacity:1}50%{opacity:.45}}
-#warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
+body.waking #warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
 body.inside .ui{opacity:0;transition:opacity .15s}
-@media (prefers-reduced-motion:reduce){#lights{animation:none}.ui{transition:none}}
-</style>
+@media (prefers-reduced-motion:reduce){</style>
 </head>
 <body class="dusk">
 <canvas id="scene" aria-hidden="true"></canvas>
 <h1 class="sr">Temperance Lanes</h1>
 <p class="sr">A bowling roguelike</p>
-<button id="lights" type="button" hidden>Tap to turn the lights on</button>
 <nav class="ui" aria-label="Play">
   <div class="rec" id="rec" hidden></div>
   <div class="go"><a class="play" id="play" href="labs/arrivals/?play=1">Play</a><a class="league" id="tonight" href="labs/first-run-guide/?tonight=1">League</a></div>
@@ -1277,22 +1271,26 @@ const STARTSND=(()=>{let S=null,c=null,B=null,bar=0,next=0,iv=0;const set=(()=>{
   let nb=null;const noise=(t,f,o)=>{if(!nb){nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const q=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();q.buffer=nb;b.type=o.ft||'bandpass';b.frequency.value=f;b.Q.value=o.q||1;env(g,t,o.a||.001,o.g,o.d);q.connect(b);b.connect(g);g.connect(B);q.start(t,(f*7%1000)/1500);q.stop(t+(o.a||0)+o.d+.05);};
   const tube=(t,i,big)=>{noise(t,3200+i*170,{g:.16,d:.03,q:3});tone(t,1180*Math.pow(2,[0,2,4,7,9,12,14,16,19,21][i%10]/12)/2,{g:.05,d:.35});if(big)tone(t,120,{w:'sawtooth',g:.03,d:.5,a:.02});noise(t+.09,2600,{g:.06,d:.02,q:4});};
   function band(t){if(!set.music||!S||!S.band)return;next=t;const sg='bright',q=S.music&&S.music.loops[sg],len=240/((q&&q.bpm)||112);const f=()=>{if(c.state!=='running'||document.hidden)return;if(next<c.currentTime)next=c.currentTime+.1;while(next<c.currentTime+1.2){try{S.band.render(next,.8,'shop',bar%12,sg);}catch(e){clearInterval(iv);return;}bar++;next+=len;}};f();iv=setInterval(f,300);}
-  return{go(A){wake();if(!S)return;const t=c.currentTime+.03;if(set.fx){
+  // the band, from the first touch of the page (none before it: a phone allows no sound), once the lights are on
+  let waiting=false;const wait=()=>{if(waiting)return;waiting=true;const f=e=>{removeEventListener('pointerup',f,true);removeEventListener('keydown',f,true);if(e.target&&e.target.closest&&e.target.closest('a'))return;wake();if(S)band(c.currentTime+.15);};addEventListener('pointerup',f,true);addEventListener('keydown',f,true);};
+  return{wait,go(A){if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;wake();if(!S||c.state!=='running')return;const t=c.currentTime+.03;if(set.fx){
       noise(t,900,{g:.8,d:.05,q:.8});tone(t,150,{to:46,g:.9,d:.22});noise(t+.07,2200,{g:.35,d:.03,q:2});   // the switch
       tone(t+.12,60,{w:'sawtooth',g:.035,a:.4,d:3});tone(t+.12,120,{w:'triangle',g:.05,a:.5,d:3});           // the hum comes up
       for(let i=0;i<10;i++)tube(t+A.title+i*.062,i,i===0);for(let i=0;i<5;i++)tube(t+A.lanes+i*.075,i+5,i===4);
       for(let i=0;i<9;i++)noise(t+A.sign+i*.085,1500+i*160,{g:.1,d:.025,q:3});for(let i=0;i<3;i++){noise(t+A.win+i*.15,1100,{g:.22,d:.04,q:1.5});tone(t+A.win+i*.15,392*[1,1.26,1.5][i],{g:.05,d:.6});}tone(t+A.door,784,{g:.07,d:.9});
       try{const r=S.roll&&S.roll(1.1,{open:true,at:t+1.55});if(r&&r.stop)r.stop(t+2.62);S.impact&&S.impact(.8,{at:t+2.62});for(let k=0;k<9;k++)S.pin&&S.pin(3+k%5,{at:t+2.62+k*.045});}catch(e){}}
       band(t+2.8);},
-    all(){},door(){if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();
+    all(){},door(){wake();if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();
 
-// ================= the start screen (24 December, docs/design/arrivals.md): the cover asleep at dusk, and your first touch throws the switch =================
+// ================= the start screen (24 December, docs/design/arrivals.md): the cover asleep at dusk, and its lights coming on by themselves =================
 // It lies over the living cover, a pixel for a pixel: what is still dark is painted in its night colour, what has come on is clear and shows the cover underneath.
-// Once a visit (sessionStorage); a second touch turns everything on. Under reduced motion the lights come on in four steps. ?lights=off plays it again; ?t=1.2 holds a moment (tools).
+// Josh, 24 December, 21:33: "Start screen shouldn't need a tap, just animate it from the launch". It plays once a visit (sessionStorage); a touch turns everything on at once.
+// A phone gives no sound before a touch, so the first touch anywhere brings the band in. Under reduced motion the lights come on in four steps. ?lights=off plays it again; ?t=1.2 holds a moment (tools).
 const START=(()=>{
-  const Q=new URLSearchParams(location.search),HOLD=Q.has('t')?+Q.get('t'):null,ui=document.querySelector('.ui'),ask=document.getElementById('lights'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+  const Q=new URLSearchParams(location.search),HOLD=Q.has('t')?+Q.get('t'):null,ui=document.querySelector('.ui'),calm=matchMedia('(prefers-reduced-motion: reduce)');
   const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),h=(a,b=0)=>{let q=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967296;};
-  const END=3.3,UIAT=2.75;let k=null,c=null,M=null,t0=null,on=false,raf=0,last=-1;
+  const END=3.3,UIAT=2.75,BEAT=.55;   // BEAT: how long the place is dark before the switch
+  let k=null,c=null,M=null,t0=null,on=false,raf=0,last=-1;
   // when each thing comes on, in seconds after the switch
   const LETT=10,AT={title:.32,lanes:1.02,sign:1.2,roof:1.75,win:1.95,door:2.35,lot:2.4,line:2.6};
   function map(){const cv=document.getElementById('scene'),W=cv.width,H=cv.height;if(!W||!frames)return false;const p=window.COVERALIVE&&COVERALIVE.at()||{x0:0,y0:0},D=frames[0].data,B=frames[1].data;
@@ -1328,14 +1326,15 @@ const START=(()=>{
   // a tube takes a try or two to catch
   const lit=(j,t)=>{const a=t-M.T[j];if(a<0)return 0;const q=M.G[j];if(!q||a>.42)return 1;const n=Math.floor(a/.045);if(n===0)return 2;return n<9&&h(q*7,n)<[0,.1,.75,.6,.2,.5,.12,.05,.3][n]?0:1;};
   function paint(t){const{W,H,T,N,D}=M,im=c.createImageData(W,H),O=im.data;for(let j=0;j<W*H;j++){if(T[j]<0)continue;const s=t<0?0:lit(j,t);if(s===1)continue;const i=j*4;if(s===2){const v=cl(((D[i]*.4+D[i+1]*.5+D[i+2]*.1)/255-.2)*.9);O[i]=D[i]+(255-D[i])*v;O[i+1]=D[i+1]+(250-D[i+1])*v;O[i+2]=D[i+2]+(235-D[i+2])*v;O[i+3]=255;}else{O[i]=N[i];O[i+1]=N[i+1];O[i+2]=N[i+2];O[i+3]=255;}}c.putImageData(im,0,0);}
-  function finish(){on=true;cancelAnimationFrame(raf);k.remove();ask.remove();document.body.classList.remove('dusk','waking');ui.inert=false;try{sessionStorage.setItem('tl-lights','1');}catch(e){}}
+  function finish(){on=true;cancelAnimationFrame(raf);k.remove();document.body.classList.remove('dusk','waking');ui.inert=false;try{sessionStorage.setItem('tl-lights','1');}catch(e){}}
   function tick(now){if(on)return;const t=(now-t0)/1000,s=calm.matches?[-1,1.1,1.9,2.4,9][Math.min(4,Math.floor(t/.4))]:Math.floor(t*30)/30;if(s!==last){last=s;paint(s);}if(t>UIAT)document.body.classList.remove('dusk');if(t>=END||s===9){finish();return;}raf=requestAnimationFrame(tick);}
-  function go(e){if(on)return;if(e&&e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;if(e){e.preventDefault();e.stopPropagation();}if(t0!==null){if(performance.now()-t0>450){STARTSND.all();finish();}return;}t0=performance.now();document.body.classList.add('waking');STARTSND.go(AT);raf=requestAnimationFrame(tick);}
-  function init(){let been=false;try{been=sessionStorage.getItem('tl-lights')==='1';}catch(e){}if(been&&!Q.has('lights')&&HOLD===null||typeof CARD!=='undefined'&&CARD){on=true;ask.remove();document.body.classList.remove('dusk');return;}
-    k=document.createElement('canvas');k.id='dark';k.setAttribute('aria-hidden','true');c=k.getContext('2d');document.getElementById('scene').after(k);if(!map()){on=true;k.remove();ask.remove();document.body.classList.remove('dusk');return;}
+  function go(e){if(on)return;if(e&&e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;if(e){e.preventDefault();e.stopPropagation();}TAPAT=performance.now();finish();STARTSND.all();}
+  let TAPAT=-1e9;function begin(){if(on||t0!==null)return;t0=performance.now()+BEAT*1000;document.body.classList.add('waking');STARTSND.go(AT);raf=requestAnimationFrame(tick);}
+  function init(){let been=false;try{been=sessionStorage.getItem('tl-lights')==='1';}catch(e){}if(been&&!Q.has('lights')&&HOLD===null||typeof CARD!=='undefined'&&CARD){on=true;document.body.classList.remove('dusk');STARTSND.wait();return;}
+    k=document.createElement('canvas');k.id='dark';k.setAttribute('aria-hidden','true');c=k.getContext('2d');document.getElementById('scene').after(k);if(!map()){on=true;k.remove();document.body.classList.remove('dusk');STARTSND.wait();return;}
     if(HOLD!==null){paint(HOLD);if(HOLD>UIAT)document.body.classList.remove('dusk');if(HOLD>=0)document.body.classList.add('waking');return;}
-    ui.inert=true;paint(-1);ask.hidden=false;document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-(t0||0)<700){e.preventDefault();e.stopPropagation();}},true);
-    let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(t0===null?-1:last);},140);});}
+    ui.inert=true;paint(-1);STARTSND.wait();if(document.hidden)document.addEventListener('visibilitychange',function v(){if(!document.hidden){document.removeEventListener('visibilitychange',v);begin();}});else begin();document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-TAPAT<450){e.preventDefault();e.stopPropagation();}},true);
+    let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(last);},140);});}
   // Play goes in at the door
   document.getElementById('play').addEventListener('click',e=>{if(!on||e.metaKey||e.ctrlKey||e.shiftKey||calm.matches||!window.COVERALIVE||!COVERALIVE.at())return;e.preventDefault();const to=e.currentTarget.href,cv=document.getElementById('scene'),a=COVERALIVE.at(),s=cv.offsetWidth/cv.width,x=(a.x0+141)*s,y=(a.y0+224)*s;
     cv.style.transformOrigin=x+'px '+y+'px';document.body.classList.add('inside');const w=document.createElement('div');w.id='warm';document.body.appendChild(w);STARTSND.door();const n0=performance.now();(function f(n){const u=cl((n-n0)/820),v=u*u*u;cv.style.transform='translate('+(innerWidth/2-x)*v*.9+'px,'+(innerHeight/2-y)*v*.9+'px) scale('+(1+v*26)+')';w.style.opacity=u<.55?0:Math.floor((u-.55)/.45*6)/5;if(u<1)requestAnimationFrame(f);else location.href=to;})(n0);});

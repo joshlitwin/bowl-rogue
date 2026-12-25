@@ -6,11 +6,13 @@ const STARTSND=(()=>{let S=null,c=null,B=null,bar=0,next=0,iv=0;const set=(()=>{
   let nb=null;const noise=(t,f,o)=>{if(!nb){nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const q=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();q.buffer=nb;b.type=o.ft||'bandpass';b.frequency.value=f;b.Q.value=o.q||1;env(g,t,o.a||.001,o.g,o.d);q.connect(b);b.connect(g);g.connect(B);q.start(t,(f*7%1000)/1500);q.stop(t+(o.a||0)+o.d+.05);};
   const tube=(t,i,big)=>{noise(t,3200+i*170,{g:.16,d:.03,q:3});tone(t,1180*Math.pow(2,[0,2,4,7,9,12,14,16,19,21][i%10]/12)/2,{g:.05,d:.35});if(big)tone(t,120,{w:'sawtooth',g:.03,d:.5,a:.02});noise(t+.09,2600,{g:.06,d:.02,q:4});};
   function band(t){if(!set.music||!S||!S.band)return;next=t;const sg='bright',q=S.music&&S.music.loops[sg],len=240/((q&&q.bpm)||112);const f=()=>{if(c.state!=='running'||document.hidden)return;if(next<c.currentTime)next=c.currentTime+.1;while(next<c.currentTime+1.2){try{S.band.render(next,.8,'shop',bar%12,sg);}catch(e){clearInterval(iv);return;}bar++;next+=len;}};f();iv=setInterval(f,300);}
-  return{go(A){wake();if(!S)return;const t=c.currentTime+.03;if(set.fx){
+  // the band, from the first touch of the page (none before it: a phone allows no sound), once the lights are on
+  let waiting=false;const wait=()=>{if(waiting)return;waiting=true;const f=e=>{removeEventListener('pointerup',f,true);removeEventListener('keydown',f,true);if(e.target&&e.target.closest&&e.target.closest('a'))return;wake();if(S)band(c.currentTime+.15);};addEventListener('pointerup',f,true);addEventListener('keydown',f,true);};
+  return{wait,go(A){if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;wake();if(!S||c.state!=='running')return;const t=c.currentTime+.03;if(set.fx){
       noise(t,900,{g:.8,d:.05,q:.8});tone(t,150,{to:46,g:.9,d:.22});noise(t+.07,2200,{g:.35,d:.03,q:2});   // the switch
       tone(t+.12,60,{w:'sawtooth',g:.035,a:.4,d:3});tone(t+.12,120,{w:'triangle',g:.05,a:.5,d:3});           // the hum comes up
       for(let i=0;i<10;i++)tube(t+A.title+i*.062,i,i===0);for(let i=0;i<5;i++)tube(t+A.lanes+i*.075,i+5,i===4);
       for(let i=0;i<9;i++)noise(t+A.sign+i*.085,1500+i*160,{g:.1,d:.025,q:3});for(let i=0;i<3;i++){noise(t+A.win+i*.15,1100,{g:.22,d:.04,q:1.5});tone(t+A.win+i*.15,392*[1,1.26,1.5][i],{g:.05,d:.6});}tone(t+A.door,784,{g:.07,d:.9});
       try{const r=S.roll&&S.roll(1.1,{open:true,at:t+1.55});if(r&&r.stop)r.stop(t+2.62);S.impact&&S.impact(.8,{at:t+2.62});for(let k=0;k<9;k++)S.pin&&S.pin(3+k%5,{at:t+2.62+k*.045});}catch(e){}}
       band(t+2.8);},
-    all(){},door(){if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();
+    all(){},door(){wake();if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();

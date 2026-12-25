@@ -17,17 +17,11 @@ r('</style>\n</head>','''/* the start screen */
 #dark{position:fixed;top:0;left:0;image-rendering:pixelated;display:block;pointer-events:none}
 .ui{transition:transform .28s steps(7),opacity .28s steps(4)}
 body.dusk .ui{transform:translateY(calc(var(--px)*10));opacity:0;pointer-events:none}
-#lights{position:fixed;left:0;right:0;bottom:max(38px,calc(env(safe-area-inset-bottom) + 30px));margin:auto;width:max-content;max-width:94vw;min-height:48px;padding:0 18px;border:0;background:none;color:#ffd9a0;font:400 min(21px,5.6vw)/48px var(--display);letter-spacing:.03em;text-shadow:0 2px 0 #1d100a;cursor:pointer;animation:lights 2.4s steps(6) infinite}
-#lights:focus{outline:none}#lights:focus-visible{outline:2px solid #ffd866}
-body.waking #lights{display:none}
-@keyframes lights{0%,100%{opacity:1}50%{opacity:.45}}
-#warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
+body.waking #warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
 body.inside .ui{opacity:0;transition:opacity .15s}
-@media (prefers-reduced-motion:reduce){#lights{animation:none}.ui{transition:none}}
-</style>
+@media (prefers-reduced-motion:reduce){</style>
 </head>''')
 r('<body>\n<canvas id="scene"','<body class="dusk">\n<canvas id="scene"')
-r('<nav class="ui" aria-label="Play">','<button id="lights" type="button" hidden>Tap to turn the lights on</button>\n<nav class="ui" aria-label="Play">')
 r("render();setTimeout(flicker,5000);});","render();setTimeout(flicker,5000);START.init();});")
 i=s.rindex('</script>');s=s[:i]+'\n'+mk+'\nconst SNDSETUP=SND=>{'+setup+'};\n'+rd(H+'/start_sound.js')+'\n'+rd(H+'/start.js')+'\n'+s[i:]
 os.makedirs(R+'/labs/start-screen',exist_ok=True);open(R+'/labs/start-screen/index.html','w',encoding='utf8').write(s);print('labs/start-screen/index.html',len(s)//1024,'KB')
