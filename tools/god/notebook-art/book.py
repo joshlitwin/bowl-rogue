@@ -57,6 +57,46 @@ def glimpse_after():
     dark(s,66,-34,132,114,64,p=2.4,solid=.36);half(s,58,6,96,.5,(.5,.62),lashes=9,tilt=.06,seed=4)
     write(s,'It blinked.',12,93,6.6);write(s,'Go again.',12,111,6.6);s.red([(11,117.5),(30,116),(48,116.6),(67,114.6)],2)
     return fin(R,s,'glimpse_after')
-ALL=(last_before,glimpse_before,last_after,glimpse_after)
+# ---- the attacks, for a reader who wants them (Josh, 25 December: "she could offer you to read it before and learn the attacks (cryptic)") ----
+def pick():
+    R,s=base('last0',Hand((131,164,14),4))
+    lane(s,77,-15,20,72,92,84,n=9,fade=.45,ends=(.6,.95));dark(s,77,-66,101,70,-15,p=2.2,solid=.36)
+    eye(s,77,-62,48,1,look=(.35,.9),lashes=9,lh=.42)
+    for u,v,k in((44,30,33),(77,26,31),(60,53,38),(94,53,38),(110,30,33)):
+        pin(s,u,v,k)
+    s.red(circle(94,36,25,-100,275),2,0,.7);s.red(bez((90,-36),(98,-20),(94,6)),2,.7,1)
+    write(s,'It picks',12,95,6.6);write(s,'a favourite.',12,113,6.6)
+    return fin(R,s,'pick')
+def menhir(s,u,v,w,h,lean=0):
+    P=[(u-w*.5,v),(u-w*.47+lean*.4,v-h*.5),(u-w*.34+lean,v-h*.88),(u-w*.2+lean,v-h*.9),(u-w*.08+lean,v-h),(u+w*.12+lean,v-h*.95),(u+w*.3+lean,v-h*.8),(u+w*.44+lean*.4,v-h*.4),(u+w*.5,v)]
+    s.fill(P,0);m=s.mask(P);c=s.S(np.array((u+lean*.5,v-h/2)));t=np.where(m,np.clip((s.xx-c[0])/w+.42,0,1),0)
+    s.lines(t,.3,4,0,2,1,.05,3,3);s.lines(t,.5,4,2,2,1,.05,4,3);s.fill(m&(t>.74),3)
+    for a,b in zip(P,P[1:]):s.stroke([a,b],1.8,3,(1,1))
+    s.stroke([(u-w*.2,v-h*.62),(u,v-h*.5),(u-w*.05,v-h*.36)],1.2,3)
+    for k in range(6):
+        x=u-w*.85+k*w*.32;s.stroke([(x,v+3+(k%2)*3),(x+w*.15,v-5-(k%3)*2),(x+w*.3,v+4)],1.3,3)
+def under():
+    R,s=base('glim0',Hand((135,170,14),6))
+    lane(s,76,-104,34,76,82,96,n=9,fade=.2,ends=(.9,.95))
+    menhir(s,50,8,30,64,3);menhir(s,102,44,34,76,-4)
+    s.red([(28,16),(40,20),(56,17),(74,19)],2,0,.4);s.red([(76,53),(94,57),(112,54),(130,56)],2,.5,1)
+    write(s,'Something sleeps',12,97,6.6);write(s,'under the boards.',12,115,6.6)
+    return fin(R,s,'under')
+def bowls():
+    R,s=base('last0',Hand((131,164,14),4))
+    lane(s,77,-15,20,72,92,84,n=9,fade=.45,ends=(.6,.95));dark(s,77,-52,96,72,-15,p=2.2,solid=2.);s.fill(circle(77,-42,41),0);ball(s,77,-42,36)
+    for u,v,k in((58,40,34),(98,38,34),(76,62,40)):
+        pin(s,u,v,k)
+    s.red(bez((52,-6),(44,24),(34,66)),2.2,0,.5);s.red(bez((102,-6),(112,24),(120,66)),2.2,.5,1)
+    write(s,'It bowls, too.',12,104,6.6)
+    return fin(R,s,'bowls')
+def thrice():
+    R,s=base('glim0',Hand((135,170,14),6))
+    dark(s,77,-30,120,112,64,p=2.4,solid=.36);eye(s,77,-22,66,1,lashes=9,lh=.5)
+    for k,x in enumerate((114,125,136)):
+        s.red([(x,84),(x-1,92),(x-2,100),(x-3,108)],2.6,k*.36,k*.36+.24)
+    write(s,'Hurt it enough',12,93,6.6);write(s,'and it looks up.',12,111,6.6)
+    return fin(R,s,'thrice')
+ALL=(pick,under,bowls,thrice,glimpse_after)   # the fight's pages in her order, then the one after a loss (last_before, glimpse_before and last_after belong to 24 December's two versions)
 if __name__=='__main__':
     ims=[f()[0] for f in ALL];Image.fromarray(np.hstack(ims).astype('uint8')).resize((2160,900),0).save('four.png')

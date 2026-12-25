@@ -1,3 +1,4 @@
+import os;H0=os.path.dirname(os.path.abspath(__file__))
 from book import *;import zlib,base64
 P=[f() for f in ALL];cols=np.unique(np.vstack([a.reshape(-1,3) for p in P for a in p[:2]]),axis=0);print(len(cols),'colours')
 cols=cols[np.argsort(cols@[3,6,1])];key={tuple(c):i for i,c in enumerate(cols)};ix=lambda a:np.array([key[tuple(c)] for c in a.reshape(-1,3)],np.uint8).reshape(H,W)
@@ -7,13 +8,13 @@ for o,b,r in P:
 c=zlib.compressobj(9,zlib.DEFLATED,-15,9);d=c.compress(raw+ext)+c.flush();b=base64.b64encode(d).decode();print(len(raw+ext),len(b))
 pal=''.join('%02x%02x%02x'%tuple(c) for c in cols)
 js='''// ================= the mechanic's notebook for the god (24 December): her pocket book lying open on the lane boards, one drawing to a spread =================
-// GODNOTE2.page(kind,when,t) gives a fresh opaque canvas 180x300, the whole view: boards, book, hand, pencil. Show it at whole multiples.
-//   kind: 'last' (save pins for the last ball) or 'glimpse' (hit the eye when it opens). when: 'before' the fight or 'after' a loss.
+// GODNOTE2.page(kind,t) gives a fresh opaque canvas 180x300, the whole view: boards, book, hand, pencil. Show it at whole multiples.
+//   kind: 'pick', 'under', 'bowls' (its three attacks), 'thrice' (its eye opens three times), 'after' (a loss).
 //   t: seconds since the page came up. The red pencil draws itself from .5 to 1.3, all else is still. Leave t out for the finished page.
 // The pictures were sculpted and inked by a script and are kept here as one packed string: colour numbers into PAL, a row of each page in turn,
 // then for each page the red pencil's pixels (place, the colour under it, when it gets there). The words are part of the pictures.
 const GODNOTE2=(()=>{
-const W=180,H=300,PAGES=['last-before','glimpse-before','last-after','glimpse-after'],T0=.5,T1=1.3;
+const W=180,H=300,PAGES=['pick','under','bowls','thrice','after'],T0=.5,T1=1.3;
 const PAL='%s';
 const DATA='%s';
 // a small inflate (raw deflate), so the pages are ready the moment they are asked for
@@ -35,13 +36,13 @@ let art=null;
 const load=()=>{if(art)return art;const s=atob(DATA),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);const d=unpack(a,%d),n=PAGES.length;
   const rgb=PAL.match(/../g).map(h=>parseInt(h,16));let p=W*H*n;
   art={rgb,page:PAGES.map((_,k)=>{const px=new Uint8Array(W*H);for(let y=0;y<H;y++)px.set(d.subarray((y*n+k)*W,(y*n+k+1)*W),y*W);const m=d[p]<<8|d[p+1];p+=2;const red=d.subarray(p,p+m*4);p+=m*4;return{px,red};})};return art;};
-const page=(kind,when,t)=>{const{rgb,page:all}=load(),k=Math.max(0,PAGES.indexOf((kind==='glimpse'?'glimpse':'last')+(when==='after'?'-after':'-before'))),{px,red}=all[k];
+const page=(kind,t)=>{const{rgb,page:all}=load(),k=Math.max(0,PAGES.indexOf(kind)),{px,red}=all[k];
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),im=c.createImageData(W,H),D=im.data;
   const put=(i,q)=>{q*=3;i*=4;D[i]=rgb[q];D[i+1]=rgb[q+1];D[i+2]=rgb[q+2];D[i+3]=255;};
   for(let i=0;i<px.length;i++)put(i,px[i]);
   if(t!=null&&t<T1){let u=Math.max(0,(t-T0)/(T1-T0));u=u*u*(3-2*u)*255;for(let i=0;i<red.length;i+=4)if(red[i+3]>=u)put(red[i]<<8|red[i+1],red[i+2]);}
   c.putImageData(im,0,0);return cv;};
-return{page,W,H};})();
+return{page,W,H,PAGES};})();
 '''%(pal,b,len(raw+ext))
-open('/home/claude/bowl-rogue/tools/god/notebook.js','w').write(js)
+open(H0+'/../notebook.js','w').write(js)
 np.save('truth.npy',np.stack([p[0] for p in P]).astype('uint8'))
