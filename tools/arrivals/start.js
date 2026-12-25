@@ -53,8 +53,5 @@ const START=(()=>{
     if(HOLD!==null){paint(HOLD);if(HOLD>UIAT)document.body.classList.remove('dusk');if(HOLD>=0)document.body.classList.add('waking');return;}
     ui.inert=true;paint(-1);STARTSND.wait();if(document.hidden)document.addEventListener('visibilitychange',function v(){if(!document.hidden){document.removeEventListener('visibilitychange',v);begin();}});else begin();document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-TAPAT<450){e.preventDefault();e.stopPropagation();}},true);
     let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(last);},140);});}
-  // Play goes in at the door
-  document.getElementById('play').addEventListener('click',e=>{if(!on||e.metaKey||e.ctrlKey||e.shiftKey||calm.matches||!window.COVERALIVE||!COVERALIVE.at())return;e.preventDefault();const to=e.currentTarget.href,cv=document.getElementById('scene'),a=COVERALIVE.at(),s=cv.offsetWidth/cv.width,x=(a.x0+141)*s,y=(a.y0+224)*s;
-    cv.style.transformOrigin=x+'px '+y+'px';document.body.classList.add('inside');const w=document.createElement('div');w.id='warm';document.body.appendChild(w);STARTSND.door();const n0=performance.now();(function f(n){const u=cl((n-n0)/820),v=u*u*u;cv.style.transform='translate('+(innerWidth/2-x)*v*.9+'px,'+(innerHeight/2-y)*v*.9+'px) scale('+(1+v*26)+')';w.style.opacity=u<.55?0:Math.floor((u-.55)/.45*6)/5;if(u<1)requestAnimationFrame(f);else location.href=to;})(n0);});
-  addEventListener('pageshow',e=>{if(e.persisted){const w=document.getElementById('warm');if(w)w.remove();document.body.classList.remove('inside');document.getElementById('scene').style.transform='';}});
+  // Play just opens the game: the move in at the door came out (Josh, 24 December, 23:56: "I really don't like how continue zooms you into the door ... So hokey")
   return{init};})();

@@ -67,7 +67,7 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 .play:focus-visible,.play:hover{background:#e84a32}
 .play:focus-visible{outline:var(--px) solid #ffd866;outline-offset:var(--px)}
 .play:active{transform:translateY(var(--px));box-shadow:inset 0 calc(var(--px)*-1) 0 #8a2418,0 0 0 var(--px) #2a160e}
-.labs{font:500 13px/1 var(--num);letter-spacing:.04em;white-space:nowrap;color:var(--dim);text-decoration:none;padding:10px clamp(7px,2.2vw,16px) 17px}
+.labs{font:500 13px/1 var(--num);letter-spacing:.04em;white-space:nowrap;color:var(--dim);text-decoration:none;padding:10px clamp(4px,1.2vw,14px) 17px}
 .labs:focus-visible,.labs:hover{color:var(--chalk)}
 .links{display:flex;justify-content:center}
 .labs[hidden]{display:none}
@@ -83,8 +83,6 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 #dark{position:fixed;top:0;left:0;image-rendering:pixelated;display:block;pointer-events:none}
 .ui{transition:transform .28s steps(7),opacity .28s steps(4)}
 body.dusk .ui{transform:translateY(calc(var(--px,2px)*10));opacity:0;pointer-events:none}
-body.waking #warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
-body.inside .ui{opacity:0;transition:opacity .15s}
 /*START-CSS-END*/
 </style>
 </head>
@@ -95,7 +93,7 @@ body.inside .ui{opacity:0;transition:opacity .15s}
 <nav class="ui" aria-label="Play">
   <div class="rec" id="rec" hidden></div>
   <div class="go"><a class="play" id="play" href="labs/arrivals/?play=1">Play</a><a class="league" id="tonight" href="labs/first-run-guide/?tonight=1">League</a></div>
-  <div class="links"><a class="labs" id="tutorial" href="labs/first-run-guide/?tutorial=1&amp;new=1">Tutorial</a><a class="labs" id="fresh" href="labs/first-run-guide/?new=1">New run</a><a class="labs" id="friends" href="play/" title="The friends build (what friends play)">Friends</a><a class="labs" id="labs" href="labs/" aria-label="Labs (locked)"><svg class="lock" viewBox="0 0 7 9" aria-hidden="true"><path d="M2 0h3v1h1v3h1v5H0V4h1V1h1zM2 2v2h3V2z M3 5v2h1V5z" fill="currentColor" fill-rule="evenodd"/></svg>Labs</a></div>
+  <div class="links"><a class="labs" id="tutorial" href="labs/first-run-guide/?tutorial=1&amp;new=1">Tutorial</a><a class="labs" id="fresh" href="labs/first-run-guide/?new=1">New run</a><a class="labs" id="unlocks" href="labs/first-run-guide/?unlocks=1">Unlocks</a><a class="labs" id="settings" href="labs/first-run-guide/?settings=1">Settings</a><a class="labs" id="friends" href="play/" title="The friends build (what friends play)">Friends</a><a class="labs" id="labs" href="labs/" aria-label="Labs (locked)"><svg class="lock" viewBox="0 0 7 9" aria-hidden="true"><path d="M2 0h3v1h1v3h1v5H0V4h1V1h1zM2 2v2h3V2z M3 5v2h1V5z" fill="currentColor" fill-rule="evenodd"/></svg>Labs</a></div>
 </nav>
 <script>
 // records kept by the game (Grown pins since 11 December: advten-grown-progress): furthest game, best ball, best run total
@@ -1281,7 +1279,7 @@ const STARTSND=(()=>{let S=null,c=null,B=null,bar=0,next=0,iv=0;const set=(()=>{
       for(let i=0;i<9;i++)noise(t+A.sign+i*.085,1500+i*160,{g:.1,d:.025,q:3});for(let i=0;i<3;i++){noise(t+A.win+i*.15,1100,{g:.22,d:.04,q:1.5});tone(t+A.win+i*.15,392*[1,1.26,1.5][i],{g:.05,d:.6});}tone(t+A.door,784,{g:.07,d:.9});
       try{const r=S.roll&&S.roll(1.1,{open:true,at:t+1.55});if(r&&r.stop)r.stop(t+2.62);S.impact&&S.impact(.8,{at:t+2.62});for(let k=0;k<9;k++)S.pin&&S.pin(3+k%5,{at:t+2.62+k*.045});}catch(e){}}
       band(t+2.8);},
-    all(){},door(){wake();if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();
+    all(){}};})();
 
 // ================= the start screen (24 December, docs/design/arrivals.md): the cover asleep at dusk, and its lights coming on by themselves =================
 // It lies over the living cover, a pixel for a pixel: what is still dark is painted in its night colour, what has come on is clear and shows the cover underneath.
@@ -1338,10 +1336,7 @@ const START=(()=>{
     if(HOLD!==null){paint(HOLD);if(HOLD>UIAT)document.body.classList.remove('dusk');if(HOLD>=0)document.body.classList.add('waking');return;}
     ui.inert=true;paint(-1);STARTSND.wait();if(document.hidden)document.addEventListener('visibilitychange',function v(){if(!document.hidden){document.removeEventListener('visibilitychange',v);begin();}});else begin();document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-TAPAT<450){e.preventDefault();e.stopPropagation();}},true);
     let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(last);},140);});}
-  // Play goes in at the door
-  document.getElementById('play').addEventListener('click',e=>{if(!on||e.metaKey||e.ctrlKey||e.shiftKey||calm.matches||!window.COVERALIVE||!COVERALIVE.at())return;e.preventDefault();const to=e.currentTarget.href,cv=document.getElementById('scene'),a=COVERALIVE.at(),s=cv.offsetWidth/cv.width,x=(a.x0+141)*s,y=(a.y0+224)*s;
-    cv.style.transformOrigin=x+'px '+y+'px';document.body.classList.add('inside');const w=document.createElement('div');w.id='warm';document.body.appendChild(w);STARTSND.door();const n0=performance.now();(function f(n){const u=cl((n-n0)/820),v=u*u*u;cv.style.transform='translate('+(innerWidth/2-x)*v*.9+'px,'+(innerHeight/2-y)*v*.9+'px) scale('+(1+v*26)+')';w.style.opacity=u<.55?0:Math.floor((u-.55)/.45*6)/5;if(u<1)requestAnimationFrame(f);else location.href=to;})(n0);});
-  addEventListener('pageshow',e=>{if(e.persisted){const w=document.getElementById('warm');if(w)w.remove();document.body.classList.remove('inside');document.getElementById('scene').style.transform='';}});
+  // Play just opens the game: the move in at the door came out (Josh, 24 December, 23:56: "I really don't like how continue zooms you into the door ... So hokey")
   return{init};})();
 /*START-END*/
 </script>

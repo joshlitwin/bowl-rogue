@@ -15,4 +15,4 @@ const STARTSND=(()=>{let S=null,c=null,B=null,bar=0,next=0,iv=0;const set=(()=>{
       for(let i=0;i<9;i++)noise(t+A.sign+i*.085,1500+i*160,{g:.1,d:.025,q:3});for(let i=0;i<3;i++){noise(t+A.win+i*.15,1100,{g:.22,d:.04,q:1.5});tone(t+A.win+i*.15,392*[1,1.26,1.5][i],{g:.05,d:.6});}tone(t+A.door,784,{g:.07,d:.9});
       try{const r=S.roll&&S.roll(1.1,{open:true,at:t+1.55});if(r&&r.stop)r.stop(t+2.62);S.impact&&S.impact(.8,{at:t+2.62});for(let k=0;k<9;k++)S.pin&&S.pin(3+k%5,{at:t+2.62+k*.045});}catch(e){}}
       band(t+2.8);},
-    all(){},door(){wake();if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();
+    all(){}};})();

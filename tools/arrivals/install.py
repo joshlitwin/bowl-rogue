@@ -27,9 +27,7 @@ s=block(s,'ARRIVALS','\n'.join(rd(f) for f in P),'');put('labs/first-run-guide/i
 mk=G[G.index('function makeSND(){'):G.index('const SND=makeSND();')];i=G.index('SND.use({"release"');setup=G[i:G.index('const SNDSET=')]
 CSS='''#dark{position:fixed;top:0;left:0;image-rendering:pixelated;display:block;pointer-events:none}
 .ui{transition:transform .28s steps(7),opacity .28s steps(4)}
-body.dusk .ui{transform:translateY(calc(var(--px,2px)*10));opacity:0;pointer-events:none}
-body.waking #warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
-body.inside .ui{opacity:0;transition:opacity .15s}'''
+body.dusk .ui{transform:translateY(calc(var(--px,2px)*10));opacity:0;pointer-events:none}'''
 for f in('index.html','tools/release/cover.html'):
     s=rd(R+'/'+f);js=mk+'\nconst SNDSETUP=SND=>{'+setup+'};\n'+rd(H+'/start_sound.js')+'\n'+rd(H+'/start.js')
     if 'release' in f:js=js.replace("'advten-grown-sound'","'tl-play-advten-grown-sound'").replace("'tl-lights'","'tl-play-lights'")

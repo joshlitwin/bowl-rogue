@@ -499,7 +499,8 @@ img.gl.boss.big{width:36px;height:36px}
 .ul.on{border-color:var(--accent)}
 #unlockLine .rmap{display:none}#unlockLine .rch{text-decoration:none}
 #unlockLine{min-height:52px;margin:6px 2px 0;font:400 13px/1.25 var(--body);color:var(--dim)}#unlockLine b{color:var(--chalk)}
-#menuReset.warn{border-color:var(--go);color:var(--go)}
+#menuDeep{display:none;margin-top:14px;text-align:center}body.pg-settings #menuDeep{display:block}body.pg-settings #menuNew,body.pg-settings #menuCover{display:none}#menuReset{background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 2px;min-height:0;font:500 15px/1.2 var(--num);color:inherit;opacity:.75}body.pg{background:#0e0704}body.pg>*:not(.sheet):not(#demoSheet){visibility:hidden}body.pg .sheet{background:#0e0704}body.pg #elsewhere{background:#0e0704}
+#menuReset.warn{opacity:1;border-color:var(--go);color:var(--go)}
 #styleGrid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:5px 1px 3px;border-radius:8px;border:2px solid transparent;background:rgba(0,0,0,.22);color:var(--dim)}
 #styleGrid button.on{border-color:var(--accent);background:rgba(216,106,40,.16)}
 #styleGrid button.pk{border-color:var(--dim)}
@@ -1446,7 +1447,8 @@ function frHide(k){return!frShown(k);}
 function frT1(){return FR.on&&typeof run!=='undefined'&&!!run&&frRun1()?50:0;}
 function frReveal(k){if(!FR.on||FR.seen.indexOf(k)>=0)return;FR.seen.push(k);frSave();try{if(typeof TIPLOG!=='undefined'&&TIPLOG)TIPLOG.push('fr:'+k);}catch(e){}}
 // the first run's first game skips the New run sheet (House, the house ball); the sheet comes from the second run
-function frFirst(){if(!FR.on||FR.started)return false;FR.started=true;frSave();return true;}
+var PAGEQ=(()=>{try{const q=new URLSearchParams(location.search);return q.get('unlocks')==='1'?'unlocks':q.get('settings')==='1'?'settings':'';}catch(e){return'';}})();   // Unlocks and Settings from the main menu (Josh, 24 December): only that page, and no run is started or saved
+function frFirst(){if(PAGEQ)FR.on=false;if(!FR.on||FR.started)return false;FR.started=true;frSave();return true;}
 // the guided first run is the first run on this device (FR.r1, its run number); a second run gets the full game (Josh, 19 December, 15:22)
 function frRun1(){return FR.on&&typeof run!=='undefined'&&!!run&&(FR.r1==null||run.n===FR.r1);}
 // Josh, 15:22: "probably no gear in your first run - maybe less pins to choose from and intentionally seeding the less complicated ones". The first run's
@@ -1775,11 +1777,12 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="row"><button id="rackMenu" type="button">Menu</button><button id="rackLog" type="button">Log</button><button id="rackNew" type="button" hidden>New run</button><button class="main" id="rackClose" type="button">Done</button></div>
 </div></div>
 <div class="sheet" id="menuSheet" hidden><div class="box">
-  <div class="shead"><h2>Menu</h2></div>
+  <div class="shead"><h2 id="menuH">Menu</h2></div>
   <div class="sndopts"><button id="sndFx" type="button" aria-pressed="true"><i></i><span>Sound</span><b>On</b></button><button id="sndMus" type="button" aria-pressed="true"><i></i><span>Music</span><b>On</b></button><button id="guideTgl" type="button" aria-pressed="true" hidden><i></i><span>Guide</span><b>On</b></button></div>
   <div class="row"><button id="menuNew" type="button">New run</button><button id="menuCover" type="button">Main menu</button></div>
-  <div class="row"><button id="menuUnlocks" type="button">Unlocks</button><button id="menuReset" type="button">Reset progress</button></div>
+  <button id="menuUnlocks" type="button" hidden>Unlocks</button>
   <div class="row"><button class="main" id="menuDone" type="button">Done</button></div>
+  <div id="menuDeep"><button id="menuReset" type="button">Reset progress</button></div>
 </div></div>
 <div id="demoSheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="demoName" hidden><div class="dbox"><div class="dhead" id="demoHead"></div><button type="button" class="x" aria-label="Close">×</button><div class="dvid"><video id="demoVid" muted loop playsinline preload="auto" aria-label="A short clip of this pin on the lane"></video><div class="dnote" id="demoNote" hidden></div></div><p id="demoText"></p></div></div>
 <div class="sheet" id="unlockSheet" hidden><div class="box">
@@ -3710,7 +3713,7 @@ function tick(s){stepSim(s,1/240);
       simEv(s,'bomb',p,{x:ox,y:oy,reach,hit});}}}}
 // what one ball is worth: points from the pins that fell, times Mult
 function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;const tnPrev=run;run=null;if(tnOn())setRunLen(3);const tnN=tnOn()?tnNight():'';if(tnN&&typeof tnLeave==='function')tnLeave(tnPrev);const rs=tnN?tnHash(tnN):(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
-  run={rs,night:tnN||undefined,n:runNo,diff:!tnN&&diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:tnN?3:L>4?L:undefined,opening:tnN?1:undefined,lv:tnN?[tnHash(tnN+'|alley')%8]:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:tnN?TN_CASH:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();if(run.night){g.mode='over';g.toastT=0;g.toast=null;toastEl.className='toast';rollOffers();}}
+  run={rs,night:tnN||undefined,n:runNo,diff:!tnN&&diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:tnN?3:L>4?L:undefined,opening:tnN?1:undefined,lv:tnN?[tnHash(tnN+'|alley')%8]:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:tnN?TN_CASH:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();if(run.night){g.mode='over';g.toastT=0;g.toast=null;toastEl.className='toast';rollOffers();saveRun('aim');}}   // the shop is stocked after the first save of the run, so it is saved again: opened, left and opened again, the shelf was empty (Josh, 24 December)
 function tgtOf(i){if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];const t=D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b,x=(bossOf(i)&&bossOf(i).climb||1);return x===1?t:Math.round(t*x/5)*5;}
 function startGame(){tnDraw('game');run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   run.tips=0;
@@ -8670,7 +8673,7 @@ $('rackTips').addEventListener('click',e=>{const b=e.currentTarget;if(!tipsAsk){
 const KITQ=tnOn()?'tonight':new URLSearchParams(location.search).get('kit'),KIT=KITS[KITQ]?KITQ:null;
 const SAVE=KIT==='tonight'?'advten-tonight-save':KIT?'advten-kit-save':LENQ>4?'advten-len'+LENQ+'-save':'advten-save';   // Pair lab: stored as advten-pair-save, advten-pair-kit-save, advten-pair-len6-save (LSX)
 function clearSave(){try{LSX.removeItem(SAVE);}catch(e){}}
-function saveRun(screen){if(!run||!g||LOCKED)return;try{
+function saveRun(screen){if(!run||!g||LOCKED||PAGEQ)return;try{
   const pins=g.pins.filter(p=>!p.broke&&(run.rack.includes(p.item)||p.item&&p.item.duck&&!p.down)).map(p=>({c:p.c,k:p.k,v:p.v,stand:!!p.stand,i:p.item&&p.item.duck?-1:run.rack.indexOf(p.item),red:p.red?1:undefined,duck:p.item&&p.item.duck?1:undefined,shield:p.shield||0,w:p.w||0,b:p.b||0,wk:p.wk||0,cracked:!!p.cracked,hold:!!p.hold,rb:!!p.rb}));
   const r=Object.assign({},run);delete r.offers;
   LSX.setItem(SAVE,JSON.stringify({v:1,at:Date.now(),screen,run:r,stage:stageOf(run.game),boss:BOSS&&BOSS.tent?{tent:BOSS.tent,posts:BOSS.posts}:null,
@@ -8683,6 +8686,7 @@ function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch
     if(run.gear)for(const k of Object.keys(run.gear))if(!GEAR[k])delete run.gear[k];moveBalls(run);runNo=Math.max(runNo,run.n||0);
     if(!run.night)for(const o of run.pinOffers||[])if(o&&!o.bought&&!o.prize){if(o.t==='crown'&&o.cost===7)o.cost=PINS.crown.cost;   /* 23 December: a shop saved before Crown's new price and Furnace's leaving */
       if(o.t==='furnace'){const k=Object.keys(PINS).find(k=>PINS[k].tier==='u'&&pinSold(k)&&pinOpen(k)&&!run.pinOffers.some(x=>x.t===k))||'slow';Object.assign(o,{t:k,name:PINS[k].name,text:PINS[k].text(1),cost:PINS[k].cost});}}
+    if(run.night&&run.opening&&!(run.pinOffers&&run.pinOffers.length))rollOffers();   /* and a night saved that way before gets its shop */
     composeOffers();applyKit();stage=d.stage||stageOf(run.game);fx=null;setChrome(stage);
     const keep={tips:run.tips,seen:run.seen,offerNote:run.offerNote,rs:run.rs};TIPHOLD=true;startGame();TIPHOLD=false;Object.assign(run,keep);
     if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;BOSS.sign=(d.boss.posts||[]).find(o=>o.sign)||null;}
@@ -9160,7 +9164,7 @@ $('menuReset').addEventListener('click',e=>{const b=e.currentTarget;if(!RESETASK
   try{for(const k of [PROG_KEY,SAVE,'advten-save','advten-len6-save','advten-len8-save','advten-guide','advten-tut-guide',TIPS_KEY,'advten-gutline'])LSX.removeItem(k);}catch(_){}
   try{localStorage.removeItem(FR_KEY);}catch(_){}
   try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running (a save at the ball, the guide) writes a key back before the reload
-  location.replace(location.pathname);});
+  location.replace(PAGEQ?new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]:location.pathname);});
 $('menuDone').addEventListener('click',()=>{RESETASK=false;const b=$('menuReset');b.textContent='Reset progress';b.classList.remove('warn');});
 function styleOpen(){STYLEPEEK=null;STYLENEW=(PROG.styleNew||[]).slice();styleRender();$('styleSheet').hidden=false;
   if(STYLENEW.length){PROG.styleNew=[];progSave();}}   // seen: the dots go once the picker has shown them
@@ -9169,7 +9173,8 @@ $('styleGrid').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('styleDone').addEventListener('click',()=>{$('styleSheet').hidden=true;ballPickSet();});
 function ballPickSet(){const b=$('ballPick'),k=styleNow();b.innerHTML=`<span class="bl">Ball</span><img src="${styleIcon(k,7)}" alt=""><b>${STYLEBY[k].name}</b><i aria-hidden="true">›</i>`;b.classList.toggle('new',!!(PROG.styleNew||[]).length);b.setAttribute('aria-label','Your ball: '+STYLEBY[k].name+'. Choose another');}
 $('ballPick').addEventListener('click',styleOpen);
-if(!loadRun()){const fr0=typeof frFirst==='function'&&frFirst();newRun(lenPickOn()?6:undefined);if(lenPickOn()&&!fr0)askRun(false);}else memoBack();   // first run: House and the house ball, straight onto the lane
+if(!loadRun()){const fr0=typeof frFirst==='function'&&frFirst();newRun(lenPickOn()?6:undefined);if(lenPickOn()&&!fr0)askRun(false);}else memoBack();
+if(PAGEQ){document.body.classList.add('pg','pg-'+PAGEQ);addEventListener('load',()=>{document.querySelectorAll('.sheet').forEach(e=>e.hidden=true);if(PAGEQ==='unlocks'){unlockOpen();$('unlockDone').addEventListener('click',()=>toCover());$('styleDone').addEventListener('click',()=>unlockOpen());}else{$('menuH').textContent='Settings';openMenu();$('menuDone').addEventListener('click',()=>toCover());}});}   // first run: House and the house ball, straight onto the lane
 fit();requestAnimationFrame(loop);
 // one live tab: the newest tab to open the game takes the run; any older tab stops saving and asks to be reloaded, so two tabs can't preview a reroll or a throw
 var LOCKED=false;const TAB=Math.random().toString(36).slice(2);
@@ -9967,7 +9972,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='3afeaf7558';
+window.TL_BUILD='b24fa130dd';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

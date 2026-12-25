@@ -83,8 +83,6 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 #dark{position:fixed;top:0;left:0;image-rendering:pixelated;display:block;pointer-events:none}
 .ui{transition:transform .28s steps(7),opacity .28s steps(4)}
 body.dusk .ui{transform:translateY(calc(var(--px,2px)*10));opacity:0;pointer-events:none}
-body.waking #warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
-body.inside .ui{opacity:0;transition:opacity .15s}
 /*START-CSS-END*/
 </style>
 </head>
@@ -1281,7 +1279,7 @@ const STARTSND=(()=>{let S=null,c=null,B=null,bar=0,next=0,iv=0;const set=(()=>{
       for(let i=0;i<9;i++)noise(t+A.sign+i*.085,1500+i*160,{g:.1,d:.025,q:3});for(let i=0;i<3;i++){noise(t+A.win+i*.15,1100,{g:.22,d:.04,q:1.5});tone(t+A.win+i*.15,392*[1,1.26,1.5][i],{g:.05,d:.6});}tone(t+A.door,784,{g:.07,d:.9});
       try{const r=S.roll&&S.roll(1.1,{open:true,at:t+1.55});if(r&&r.stop)r.stop(t+2.62);S.impact&&S.impact(.8,{at:t+2.62});for(let k=0;k<9;k++)S.pin&&S.pin(3+k%5,{at:t+2.62+k*.045});}catch(e){}}
       band(t+2.8);},
-    all(){},door(){wake();if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();
+    all(){}};})();
 
 // ================= the start screen (24 December, docs/design/arrivals.md): the cover asleep at dusk, and its lights coming on by themselves =================
 // It lies over the living cover, a pixel for a pixel: what is still dark is painted in its night colour, what has come on is clear and shows the cover underneath.
@@ -1338,10 +1336,7 @@ const START=(()=>{
     if(HOLD!==null){paint(HOLD);if(HOLD>UIAT)document.body.classList.remove('dusk');if(HOLD>=0)document.body.classList.add('waking');return;}
     ui.inert=true;paint(-1);STARTSND.wait();if(document.hidden)document.addEventListener('visibilitychange',function v(){if(!document.hidden){document.removeEventListener('visibilitychange',v);begin();}});else begin();document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-TAPAT<450){e.preventDefault();e.stopPropagation();}},true);
     let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(last);},140);});}
-  // Play goes in at the door
-  document.getElementById('play').addEventListener('click',e=>{if(!on||e.metaKey||e.ctrlKey||e.shiftKey||calm.matches||!window.COVERALIVE||!COVERALIVE.at())return;e.preventDefault();const to=e.currentTarget.href,cv=document.getElementById('scene'),a=COVERALIVE.at(),s=cv.offsetWidth/cv.width,x=(a.x0+141)*s,y=(a.y0+224)*s;
-    cv.style.transformOrigin=x+'px '+y+'px';document.body.classList.add('inside');const w=document.createElement('div');w.id='warm';document.body.appendChild(w);STARTSND.door();const n0=performance.now();(function f(n){const u=cl((n-n0)/820),v=u*u*u;cv.style.transform='translate('+(innerWidth/2-x)*v*.9+'px,'+(innerHeight/2-y)*v*.9+'px) scale('+(1+v*26)+')';w.style.opacity=u<.55?0:Math.floor((u-.55)/.45*6)/5;if(u<1)requestAnimationFrame(f);else location.href=to;})(n0);});
-  addEventListener('pageshow',e=>{if(e.persisted){const w=document.getElementById('warm');if(w)w.remove();document.body.classList.remove('inside');document.getElementById('scene').style.transform='';}});
+  // Play just opens the game: the move in at the door came out (Josh, 24 December, 23:56: "I really don't like how continue zooms you into the door ... So hokey")
   return{init};})();
 /*START-END*/
 </script>
