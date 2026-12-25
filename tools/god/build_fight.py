@@ -45,6 +45,7 @@ r("run.target>0&&!run.night&&!(BOSS&&BOSS.climb)&&total()>=run.target))return 0;
 r("function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target||!!run.night,","function endGame(){tallyDone();$('gameWon').classList.remove('on');const t=total(),won=t>=run.target&&(!godF()||!!g.hitEye)||!!run.night,")
 r("const nx=won&&final&&!BOTPAGE?showChamp:showOver;","const nx=won&&final&&!run.god19&&!GFSKIP?gfOpen:won&&final&&!BOTPAGE?showChamp:showOver;if(run.god19&&!BOTPAGE){gfAfter(won);return;}")
 before("function endGame(){","let GFSKIP=false;\n")
+r("function stageOf(gi){return","function stageOf(gi){if(run&&run.god19)return'rec';return")   # the god's own red, on a reload too
 r("function scoreHelp(){ballCardOff();","function scoreHelp(){if(run&&run.god19&&(g.pw||!$('toast').querySelector('strong')))return;ballCardOff();")   # the ball scores differently at the eye
 
 r("function stepAnim(dt){const S=g.step;","function stepAnim(dt){const S=g.step;const GR=S.rv&&godF();")

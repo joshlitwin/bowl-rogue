@@ -2299,7 +2299,7 @@ function gfFilm(F,then,begin){if(!F||BOTPAGE||GFNOCUT){then();return;}const host
 // after the god: the league is yours either way. Beaten, the ending plays first
 function gfAfter(won){gfMusic(0);if(!won&&run.b18)run.bosses[5]=run.b18;const F=won&&typeof GODEND!=='undefined'?GODEND:null;gfFilm(F,()=>{showChamp();const n=(run.freed||[]).length,k=(run.lost||[]).length,h=$('champ').querySelector('.chHead');if(!h)return;let e=$('champGod');if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
     $('champAgain').textContent='Fight again';e.textContent=won?(n?(n>1?n+' of your lost pins came home.':'One of your lost pins came home.'):'The god under the lanes is asleep.'):'You won the league, but the god under the lanes is still awake.';fitEg($('champ').firstElementChild);});}
-function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[5];run.bosses[5]='god';run.god19=1;run.gs={};run.freed=[];GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSay('Everything you score hurts it.</p><p class="god">For the last three throws, the pins still standing go into your ball. Save some.');};
+function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[5];run.bosses[5]='god';run.god19=1;stage=stageOf(run.game);setChrome(stage);run.gs={};run.freed=[];GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSay('Everything you score hurts it.</p><p class="god">For the last three throws, the pins still standing go into your ball. Save some.');};
   if(typeof GODCUT==='undefined'||BOTPAGE||GFNOCUT){go();return;}try{LSX.setItem('advten-god-cut','1');}catch(_){}
   try{if(typeof GODSND!=='undefined'&&GODSND.setCut&&GODCUT.MARKS)GODSND.setCut(GODCUT.MARKS);}catch(_){}
   gfFilm(GODCUT,()=>{try{if(typeof GODSND!=='undefined')GODSND.cutMusic(false);}catch(_){}go();},()=>{try{if(typeof GODSND!=='undefined')GODSND.cutMusic(true);}catch(_){}});}
@@ -3237,7 +3237,7 @@ function levelStages(n,rs){const a=(LVST[n]||LVST[4]).slice();
     a[4]=f.includes('sinkhole')&&!f.includes('palm')?6:f.includes('palm')&&!f.includes('sinkhole')?5:hash(rs|0,0x6a1)<.5?5:6;}
   if(STAGEQ)STAGEQ.forEach((s,i)=>{if(i<a.length)a[i]=STAGES.indexOf(s);});
   return a;}
-function stageOf(gi){return STAGES[LVS[Math.min(LVS.length-1,Math.floor(gi/3))]];}
+function stageOf(gi){if(run&&run.god19)return'rec';return STAGES[LVS[Math.min(LVS.length-1,Math.floor(gi/3))]];}
 // four levels; in each, a small game, a big game and a boss game
 const KINDS=['Small','Big','Boss'],PAY=[5,6,8];   // internal kinds (the bots read these); players see NAMES
 // UI round 2 switches (docs/design/ui-round-2/): ?names= the three games of a level, ?view= the build view's name, ?info= where a pin's explanation shows in the shop
@@ -9297,7 +9297,7 @@ function labRender(){$('labLine').innerHTML='You have just won the league with o
   $('labRack').innerHTML=Object.keys(GRACKS).map(k=>`<button type="button" data-k="${k}" aria-pressed="${LABPICK.rack===k}"><span>${GRACKS[k].show.map(t=>`<img src="${bigPin(40,t,[]).cv.toDataURL()}" alt="">`).join('')}</span>${GRACKS[k].name}</button>`).join('');}
 function labOpen(){try{const d=JSON.parse(LSX.getItem('advten-lab-pick')||'null');if(d&&GRACKS[d.rack])LABPICK={rack:d.rack};}catch(e){}labRender();$('labSheet').hidden=false;}
 $('labRack').addEventListener('click',e=>{const b=e.target.closest('button');if(b){LABPICK.rack=b.dataset.k;labRender();}});
-function labStart(at){try{LSX.setItem('advten-lab-pick',JSON.stringify(LABPICK));}catch(e){}$('labSheet').hidden=true;newRun(6);if(at==='win'){if(BOSS)showIntro();return;}
+function labStart(at){try{LSX.setItem('advten-lab-pick',JSON.stringify(LABPICK));}catch(e){}$('labSheet').hidden=true;newRun(6);stage=stageOf(run.game);setChrome(stage);if(at==='win'){if(BOSS)showIntro();return;}
   if(at==='cut'){gfOpen();return;}const c0=typeof GODCUT;GFNOCUT=true;gfOpen();GFNOCUT=false;if(at==='eye'){g.frame=GF.EYE;for(let i=0;i<GF.EYE;i++){g.frames[i].balls.push(i?120:60);g.frames[i].marks.push('3');}for(const p of g.pins)if(!(p.item&&p.item.rot))p.v=48;godAct(8);gfGather();}}
 let GFNOCUT=false;
 $('labGo').addEventListener('click',()=>labStart('cut'));$('labWin').addEventListener('click',()=>labStart('win'));$('labFight').addEventListener('click',()=>labStart('fight'));$('labEye').addEventListener('click',()=>labStart('eye'));
