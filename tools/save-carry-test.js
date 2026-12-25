@@ -38,7 +38,7 @@ const STATE=`JSON.stringify({game:run.game,frame:g.frame,total:total(),cash:run.
   say(saved.game>=1&&/advten-grown-len6-save/.test(keys.join()),`old Grown pins saved a run in game ${saved.game+1}, ball ${saved.frame+1}, total ${saved.total}, $${saved.cash}, rack ${saved.rack}; keys ${keys.join(' ')}`);
   say(!errs.length,'old Grown pins: no page errors '+errs.join(' | '));
   // B. the cover on that device: Continue, and Play opens the game
-  await p.goto(base(),{waitUntil:'load'});await sleep(800);
+  await p.goto(base(),{waitUntil:'load'});await sleep(4300);
   const cov=await p.evaluate(()=>({t:document.getElementById('play').textContent.trim(),h:document.getElementById('play').getAttribute('href')}));
   say(/^Continue/.test(cov.t)&&/^labs\/first-run-guide\//.test(cov.h),`cover says "${cov.t}", Play opens ${cov.h}`);
   await p.click('#play');await sleep(2500);const errs2=[];p.on('pageerror',e=>errs2.push(e.message));
@@ -49,7 +49,7 @@ const STATE=`JSON.stringify({game:run.game,frame:g.frame,total:total(),cash:run.
   await p.screenshot({path:'/tmp/save-carry-continue.png'});
   // C. the Tutorial from that device: a first run of its own
   const before=await p.evaluate(()=>localStorage.getItem('advten-grown-len6-save'));
-  await p.goto(base(),{waitUntil:'load'});await sleep(500);await p.click('#tutorial');await sleep(2500);
+  await p.goto(base(),{waitUntil:'load'});await sleep(4300);await p.click('#tutorial');await sleep(2500);
   const tut=await p.evaluate(()=>({on:FR.on,key:FR_KEY,goal:!document.getElementById('frGoal').hidden,game:run.game}));
   say(tut.on&&tut.key==='advten-grown-tutfr'&&tut.game===0,`the Tutorial plays a first run (FR on ${tut.on}, key ${tut.key}, goal screen ${tut.goal}, game ${tut.game+1})`);
   const after=await p.evaluate(()=>localStorage.getItem('advten-grown-len6-save'));const strip=x=>{const d=JSON.parse(x);delete d.at;return JSON.stringify(d);};
@@ -60,7 +60,7 @@ const STATE=`JSON.stringify({game:run.game,frame:g.frame,total:total(),cash:run.
   say(!errs2.length,'the game: no page errors '+errs2.join(' | '));await b.close();
   // E. a fresh device: the cover's Play opens the game with a first run
   b=await launch();p=(await b.pages())[0];await block(p);const errs3=[];p.on('pageerror',e=>errs3.push(e.message));
-  await p.goto(base(),{waitUntil:'load'});await sleep(600);const ct=await p.evaluate(()=>document.getElementById('play').textContent.trim());
+  await p.goto(base(),{waitUntil:'load'});await sleep(4300);const ct=await p.evaluate(()=>document.getElementById('play').textContent.trim());
   await p.click('#play');await sleep(2500);const f2=await p.evaluate(()=>({on:FR.on,goal:!document.getElementById('frGoal').hidden,wd:navigator.webdriver}));
   say(ct==='Play'&&f2.on&&f2.goal,`fresh device: cover says "${ct}", the game starts a first run (FR on ${f2.on}, goal screen ${f2.goal}, webdriver ${f2.wd})`);
   await p.screenshot({path:'/tmp/save-carry-fresh.png'});say(!errs3.length,'fresh device: no page errors '+errs3.join(' | '));await b.close();

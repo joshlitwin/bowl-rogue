@@ -115,7 +115,7 @@ const HEAD=`<!--TL-RELEASE-HEAD-START-->
 window.TL_VERSION=${JSON.stringify(version)};
 // no other query parameter reaches the game (every other ?switch in it is for labs and tests): the address is cleaned before any game script reads it
 // the cover's links pass ?tutorial=1, ?new=1 and ?tonight=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
-(function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new','tonight'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
+(function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new','tonight','unlocks','settings'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
   var t=k.toString();history.replaceState(history.state,'',location.pathname+(t?'?'+t:'')+location.hash);}}catch(e){}})();
 // the release's own storage: every key is kept as ${PREFIX}<key>, so the live game on this site (advten-…) is never read or written
 window.TL_STORE=(function(){var L=null;try{L=window.localStorage;L.getItem('${PREFIX}probe');}catch(e){L=null;}var P=${JSON.stringify(PREFIX)},M={};

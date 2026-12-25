@@ -22,7 +22,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const PROG=JSON.stringify({rec:{game:5,ball:212,run:1840}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/bowl-rogue/play/`;
   const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-gpu','--hide-scrollbars']});
-  const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+  const p=await b.newPage();await p.evaluateOnNewDocument(()=>{try{sessionStorage.setItem('tl-lights','1');sessionStorage.setItem('tl-play-lights','1');}catch(e){}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
   const open=async(set)=>{await p.goto(url,{waitUntil:'load'});await p.evaluate(s=>{localStorage.clear();for(const k in s)localStorage.setItem(k,s[k]);},set||{});await p.reload({waitUntil:'load'});await wait(500);};
   const look=()=>p.evaluate(()=>{const n=document.getElementById('news'),r=n.getBoundingClientRect(),pl=document.getElementById('play').getBoundingClientRect(),
       ln=document.getElementById('line').getBoundingClientRect(),lk=document.querySelector('.links').getBoundingClientRect(),cx=pl.left+pl.width/2,cy=pl.top+pl.height/2;
@@ -45,6 +45,6 @@ const PROG=JSON.stringify({rec:{game:5,ball:212,run:1840}});
     await open({'tl-play-release-news-seen':PREV});s=await look();ok('a version noted but never played: no note'+at,!s.shown&&s.seen===V,s);
     // a run saved and no records yet counts as played
     await open({'tl-play-advten-grown-len6-save':JSON.stringify({run:{game:0,len:6}}),'tl-play-release-news-seen':PREV});s=await look();ok('a run saved counts as played'+at,s.shown,s);
-    await p.click('#play');await wait(400);ok('Play opens the game with the note up'+at,/\/play\/game\/$/.test(p.url()),p.url());}
+    await p.click('#play');await wait(2500);ok('Play opens the game with the note up'+at,/\/play\/game\/$/.test(p.url()),p.url());}
   ok('no page errors',!errs.length,errs);
   await b.close();server.close();console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();

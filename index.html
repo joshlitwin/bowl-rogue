@@ -67,7 +67,7 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 .play:focus-visible,.play:hover{background:#e84a32}
 .play:focus-visible{outline:var(--px) solid #ffd866;outline-offset:var(--px)}
 .play:active{transform:translateY(var(--px));box-shadow:inset 0 calc(var(--px)*-1) 0 #8a2418,0 0 0 var(--px) #2a160e}
-.labs{font:500 13px/1 var(--num);letter-spacing:.04em;white-space:nowrap;color:var(--dim);text-decoration:none;padding:10px clamp(7px,2.2vw,16px) 17px}
+.labs{font:500 13px/1 var(--num);letter-spacing:.04em;white-space:nowrap;color:var(--dim);text-decoration:none;padding:10px clamp(4px,1.2vw,14px) 17px}
 .labs:focus-visible,.labs:hover{color:var(--chalk)}
 .links{display:flex;justify-content:center}
 .labs[hidden]{display:none}
@@ -79,16 +79,23 @@ body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synth
 .rec span{display:flex;align-items:baseline;gap:6px;padding:3px 8px 2px;background:#2a160e}
 .rec small{font:400 10px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .rec b{font:500 15px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--chalk)}
+/*START-CSS-START*/
+#dark{position:fixed;top:0;left:0;image-rendering:pixelated;display:block;pointer-events:none}
+.ui{transition:transform .28s steps(7),opacity .28s steps(4)}
+body.dusk .ui{transform:translateY(calc(var(--px,2px)*10));opacity:0;pointer-events:none}
+body.waking #warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
+body.inside .ui{opacity:0;transition:opacity .15s}
+/*START-CSS-END*/
 </style>
 </head>
-<body>
+<body class="dusk">
 <canvas id="scene" aria-hidden="true"></canvas>
 <h1 class="sr">Temperance Lanes</h1>
 <p class="sr">A bowling roguelike</p>
 <nav class="ui" aria-label="Play">
   <div class="rec" id="rec" hidden></div>
   <div class="go"><a class="play" id="play" href="labs/first-run-guide/">Play</a><a class="league" id="tonight" href="labs/first-run-guide/?tonight=1">League</a></div>
-  <div class="links"><a class="labs" id="tutorial" href="labs/first-run-guide/?tutorial=1&amp;new=1">Tutorial</a><a class="labs" id="fresh" href="labs/first-run-guide/?new=1">New run</a><a class="labs" id="friends" href="play/" title="The friends build (what friends play)">Friends</a><a class="labs" id="labs" href="labs/" aria-label="Labs (locked)"><svg class="lock" viewBox="0 0 7 9" aria-hidden="true"><path d="M2 0h3v1h1v3h1v5H0V4h1V1h1zM2 2v2h3V2z M3 5v2h1V5z" fill="currentColor" fill-rule="evenodd"/></svg>Labs</a></div>
+  <div class="links"><a class="labs" id="tutorial" href="labs/first-run-guide/?tutorial=1&amp;new=1">Tutorial</a><a class="labs" id="fresh" href="labs/first-run-guide/?new=1">New run</a><a class="labs" id="unlocks" href="labs/first-run-guide/?unlocks=1">Unlocks</a><a class="labs" id="settings" href="labs/first-run-guide/?settings=1">Settings</a><a class="labs" id="friends" href="play/" title="The friends build (what friends play)">Friends</a><a class="labs" id="labs" href="labs/" aria-label="Labs (locked)"><svg class="lock" viewBox="0 0 7 9" aria-hidden="true"><path d="M2 0h3v1h1v3h1v5H0V4h1V1h1zM2 2v2h3V2z M3 5v2h1V5z" fill="currentColor" fill-rule="evenodd"/></svg>Labs</a></div>
 </nav>
 <script>
 // records kept by the game (Grown pins since 11 December: advten-grown-progress): furthest game, best ball, best run total
@@ -583,7 +590,760 @@ function flicker(){
     ctx.putImageData(frames[(i+1)%2],0,0);setTimeout(step,seq[i++]+40);})();
 }
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,80);});
-Promise.race([Promise.all([COVERART.decode().catch(()=>{}),ALIVE.ready]),new Promise(r=>setTimeout(r,2500))]).then(()=>{render();setTimeout(flicker,5000);});
+Promise.race([Promise.all([COVERART.decode().catch(()=>{}),ALIVE.ready]),new Promise(r=>setTimeout(r,2500))]).then(()=>{render();setTimeout(flicker,5000);START.init();});
+/*START-START*/
+function makeSND(){
+  const S={ctx:null,vol:{master:.8,fx:1,music:.6},muted:false,
+    pick:{climb:true},        // event -> variant name, or 'off' for no sound. Filled by def() below; set with SND.use()
+    variants:{},defaults:{climb:true,music:'hall'},
+    maxPinVoices:6,pinGap:.022};
+  let ac=null,pre,comp,shaper,out,fxBus,fxParts=[],musBus,musDuck,dry,wet,noiseBuf,voices=[],lastPin=-9;
+  const mtof=m=>440*Math.pow(2,(m-69)/12);
+  const PENT=[0,2,4,7,9];                       // C major pentatonic: any stack of pin chimes is consonant
+  const pent=d=>{d=Math.max(0,d);return mtof(72+PENT[d%5]+12*Math.floor(d/5));};
+  const step=v=>Math.max(0,Math.min(5,Math.round(Math.log2(Math.max(1,v)))));   // pin value 1,2,4,8,16,32 -> 0..5
+
+  // the effects bus, and "wet": the same bus plus a short slap, the sound of a long wooden room. Two taps, one feedback loop.
+  function fxChain(){fxBus=ac.createGain();fxBus.gain.value=S.vol.fx;fxBus.connect(pre);dry=fxBus;wet=ac.createGain();wet.connect(fxBus);
+    const send=ac.createGain(),d1=ac.createDelay(.3),d2=ac.createDelay(.3),lp=ac.createBiquadFilter(),fb=ac.createGain();send.gain.value=.3;
+    d1.delayTime.value=.083;d2.delayTime.value=.127;lp.type='lowpass';lp.frequency.value=2200;fb.gain.value=.33;
+    wet.connect(send);send.connect(d1);d1.connect(lp);lp.connect(d2);d2.connect(fb);fb.connect(d1);lp.connect(fxBus);d2.connect(fxBus);fxParts=[fxBus,wet,send,d1,d2,lp,fb];}
+  S.init=function(ctx,opt){
+    if(ac)return S;opt=opt||{};
+    const AC=window.AudioContext||window.webkitAudioContext;if(!ctx&&!AC)return S;
+    ac=S.ctx=ctx||new AC({latencyHint:'interactive'});
+    // one shared noise buffer (2 s), from a fixed seed so renders repeat
+    noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+    {const d=noiseBuf.getChannelData(0);let s=0x2545F491;for(let i=0;i<d.length;i++){s^=s<<13;s^=s>>>17;s^=s<<5;d[i]=((s>>>0)/4294967296)*2-1;}}
+    // buses: effects and music -> pre -> compressor -> soft clip (hard ceiling) -> master volume -> speakers
+    out=ac.createGain();out.connect(ac.destination);
+    pre=ac.createGain();
+    if(opt.limiter===false)pre.connect(out);
+    else{
+      comp=ac.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.12;
+      // the curve is straight up to 0.7 and bends to a ceiling of 0.97; it is drawn over inputs of -2..2 (hence the 0.5 gain in front)
+      const half=ac.createGain();half.gain.value=.5;shaper=ac.createWaveShaper();
+      const N=2049,c=new Float32Array(N),T=.7,C=.97;for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*2,a=Math.abs(x);c[i]=Math.sign(x)*(a<=T?a:T+(C-T)*Math.tanh((a-T)/(C-T)));}
+      shaper.curve=c;pre.connect(comp);comp.connect(half);half.connect(shaper);shaper.connect(out);
+    }
+    musDuck=ac.createGain();musDuck.connect(pre);musBus=ac.createGain();musBus.connect(musDuck);
+    fxChain();S.setVolume();return S;
+  };
+  // call from the first touchend/click; iPhone Safari keeps the context suspended until then
+  S.unlock=function(){S.init();if(ac&&ac.state!=='running'&&ac.resume)ac.resume();return S;};
+  S.now=()=>ac?ac.currentTime+.012:0;
+  S.setVolume=function(v){Object.assign(S.vol,v||{});if(!ac)return;const t=ac.currentTime;
+    out.gain.setTargetAtTime(S.muted?0:S.vol.master,t,.015);fxBus.gain.setTargetAtTime(S.vol.fx,t,.015);musBus.gain.setTargetAtTime(S.vol.music,t,.015);};
+  S.mute=function(on){S.muted=on===undefined?!S.muted:!!on;S.setVolume();return S.muted;};
+  // silence every effect that is sounding or queued (leaving a screen, or before auditioning another sound). Music carries on.
+  S.cut=function(){if(!ac)return;const old=fxParts,t=ac.currentTime;old[0].gain.cancelScheduledValues(t);old[0].gain.setTargetAtTime(0,t,.008);
+    setTimeout(()=>old.forEach(n=>{try{n.disconnect();}catch(e){}}),300);fxChain();voices=[];lastPin=-9;};
+  // set the chosen candidate for each event: {pin:'wood',strike:'crash',gutter:'off',climb:true,music:'cool',...}. 'off' is no sound.
+  // Anything missing or unknown goes back to the default, so a saved set can be applied as it is.
+  S.use=function(p){p=p||{};for(const k in S.variants){const v=p[k];S.pick[k]=(v==='off'||S.variants[k].includes(v))?v:S.defaults[k];}
+    S.pick.climb=p.climb==null?S.defaults.climb:!!p.climb;S.music.pick=(p.music==='off'||S.music.loops[p.music])?p.music:S.defaults.music;return S.pick;};
+  const T=o=>o&&o.at!=null?o.at:S.now();
+  // stop a running sound from wherever its level is now
+  const fade=(p,at,tc)=>{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(at);else p.cancelScheduledValues(at);p.setTargetAtTime(0,at,tc);};
+
+  // ---- building blocks: a pitched tone, a filtered noise burst, a bell, a mallet ----
+  // env: attack a, hold, then an exponential decay d. The gain rests at 0, so a source that starts a sample early cannot click.
+  function env(g,t,a,hold,d,peak){g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);if(hold)g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+d);return t+a+hold+d;}
+  function tone(t,o){const a=o.a||.003,hold=o.hold||0,d=o.d||.1,os=ac.createOscillator(),g=ac.createGain();os.type=o.type||'sine';
+    os.frequency.value=o.f;if(o.f2){os.frequency.setValueAtTime(o.f,t);os.frequency.exponentialRampToValueAtTime(o.f2,t+(o.slide||a+hold+d));}
+    if(o.det)os.detune.value=o.det;const end=env(g,t,a,hold,d,o.g||.1);
+    if(o.lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;if(o.lp2){f.frequency.setValueAtTime(o.lp,t);f.frequency.exponentialRampToValueAtTime(o.lp2,end);}os.connect(f);f.connect(g);}else os.connect(g);
+    g.connect(o.dest||dry);os.start(t);os.stop(end+.02);return end;}
+  function nz(t,o){const a=o.a||.002,hold=o.hold||0,d=o.d||.05,src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+    src.buffer=noiseBuf;src.loop=true;f.type=o.ft||'bandpass';f.frequency.value=o.f||1000;if(o.f2){f.frequency.setValueAtTime(o.f||1000,t);f.frequency.exponentialRampToValueAtTime(o.f2,t+a+hold+d);}f.Q.value=o.q||.7;
+    const end=env(g,t,a,hold,d,o.g||.1);src.connect(f);f.connect(g);g.connect(o.dest||dry);src.start(t,(o.off!=null?o.off:(t*7.31)%1.7));src.stop(end+.02);return end;}
+  // two-operator FM: ratio 3.5 rings like a small bell, 4 like a vibraphone bar, 1.41 like struck metal, 1 like an electric piano
+  function bell(t,o){const d=o.d||.3,f=o.f,car=ac.createOscillator(),mod=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();
+    car.frequency.value=f;mod.frequency.value=f*(o.ratio||3.5);const idx=(o.idx==null?1:o.idx)*f;
+    mg.gain.setValueAtTime(idx,t);mg.gain.exponentialRampToValueAtTime(Math.max(.01,idx*.02),t+d*.7);
+    const end=env(g,t,o.a||.002,0,d,o.g||.1);mod.connect(mg);mg.connect(car.frequency);car.connect(g);g.connect(o.dest||dry);
+    car.start(t);mod.start(t);car.stop(end+.02);mod.stop(end+.02);return end;}
+  // a stab: several saws through one closing lowpass
+  function stab(t,notes,d,g,dest,open){const f=ac.createBiquadFilter(),vg=ac.createGain();f.type='lowpass';f.Q.value=1;
+    f.frequency.setValueAtTime(open||3800,t);f.frequency.exponentialRampToValueAtTime(700,t+d);const end=env(vg,t,.004,d*.25,d*.75,g);
+    for(const [i,m] of notes.entries()){const os=ac.createOscillator();os.type='sawtooth';os.frequency.value=mtof(m);os.detune.value=(i%2?5:-5);os.connect(f);os.start(t);os.stop(end+.02);}
+    f.connect(vg);vg.connect(dest||wet);return end;}
+  const thump=(t,f,d,g,dest)=>tone(t,{f,f2:f*.55,d,g,dest});
+  // the crack of wood on wood: three short pitched knocks (so every crack is the same loudness) under a broadband click
+  function crack(t,g,dest,deep){const k=deep||1;tone(t,{f:620*k,a:.001,d:.05,g,dest});tone(t,{f:1480*k,a:.001,d:.035,g:g*.7,dest});tone(t,{f:2350*k,a:.001,d:.02,g:g*.35,dest});
+    nz(t,{f:1100,q:.7,d:.03,g:g*.8,dest});nz(t,{ft:'highpass',f:2600,d:.012,g:g*.7,dest});}
+  // a wooden bar struck with a soft mallet: the note, a short fourth harmonic and the tap of the mallet
+  function mallet(t,f,d,g,dest){tone(t,{f,a:.002,d,g,dest});tone(t,{f:f*4,a:.001,d:Math.min(.09,d*.3),g:g*.3,dest});nz(t,{f:Math.min(6000,f*3),q:2,d:.012,g:g*.4,dest});return t+d;}
+  const sq=(t,f,d,g,dest,hold)=>tone(t,{type:'square',f,d,g,hold,lp:5200,dest});           // the arcade voice
+  const clink=(t,f,g,dest,d)=>bell(t,{f,ratio:1.41,idx:1.2,d:d||.06,g,dest});              // a coin
+  // a sound that runs until it is stopped: g is its level, srcs what to stop
+  function runner(t,dur,o,g,srcs,onStop){let ended=false;const stop=at=>{if(ended)return;ended=true;at=at==null?S.now():at;fade(g.gain,at,.015);srcs.forEach(n=>{try{n.stop(at+.15);}catch(e){}});if(onStop)onStop(at);};
+    if(dur&&!(o&&o.open))stop(t+dur+.001);return {stop,dur:dur||0};}
+
+  // ---- voice limiting for pins: at most maxPinVoices at once, never two onsets closer than pinGap ----
+  function pinVoice(t,dur,rank){
+    if(t<lastPin+S.pinGap&&t>lastPin-.5)t=lastPin+S.pinGap;lastPin=t;
+    voices=voices.filter(v=>v.end>ac.currentTime);
+    const live=voices.filter(v=>v.t<=t&&v.end>t);
+    if(live.length>=S.maxPinVoices){const v=live.sort((a,b)=>a.rank-b.rank||a.t-b.t)[0];v.g.gain.setTargetAtTime(0,t,.012);v.end=t+.06;}   // steal the least valuable
+    const g=ac.createGain();g.gain.value=1/(1+.16*Math.min(live.length,S.maxPinVoices));g.connect(wet);
+    voices.push({t,end:t+dur,g,rank});return {t,dest:g};
+  }
+
+  // def(event, {variant: (t,arg,o)=>length}, hasArg): the first variant listed is the default.
+  // With no AudioContext (jsdom, the bots), before the first touch, or when the pick is 'off', every event is a no-op.
+  const LOOPED={roll:1,clawMove:1};
+  function def(name,vars,hasArg){const keys=Object.keys(vars);S.variants[name]=keys;S.defaults[name]=S.pick[name]=keys[0];
+    S[name]=function(a,o){if(!hasArg){o=a;a=undefined;}const f=vars[(o&&o.variant)||S.pick[name]];
+      if(!ac||!f)return LOOPED[name]?{stop(){},dur:0}:0;return f(T(o),a,o||{});};}
+
+  // ================= LANE =================
+  // the ball lands on the lane
+  def('release',{
+    thud(t){thump(t,105,.15,.34);nz(t,{ft:'lowpass',f:520,d:.06,g:.2});nz(t,{f:430,q:2,d:.07,g:.6});nz(t+.004,{f:1900,q:2,d:.02,g:.13});return .12;},
+    whoosh(t){nz(t,{f:500,f2:3200,q:1.5,a:.06,d:.14,g:.6});sq(t,196,.05,.09);tone(t,{type:'square',f:196,f2:784,slide:.16,a:.02,hold:.1,d:.06,g:.07,lp:4000});return .22;},
+    mallet(t){mallet(t,mtof(48),.42,.34,wet);mallet(t,mtof(55),.3,.12,wet);return .4;}});
+  // the ball rolling. dur is a guess at the throw's length; with {open:true} it runs until .stop() at the first pin hit.
+  function rumble(t,dur,o,away){
+    const src=ac.createBufferSource(),lp=ac.createBiquadFilter(),body=ac.createBiquadFilter(),g=ac.createGain(),bg=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),am=ac.createGain();
+    src.buffer=noiseBuf;src.loop=true;lp.type='lowpass';lp.Q.value=.6;body.type='bandpass';body.frequency.value=330;body.Q.value=1.4;bg.gain.value=1.6;
+    lfo.type='sine';lg.gain.value=.22;am.gain.value=.78;lfo.connect(lg);lg.connect(am.gain);     // the wobble of a ball that is not quite round
+    src.connect(lp);lp.connect(am);src.connect(body);body.connect(bg);bg.connect(am);am.connect(g);g.connect(dry);
+    g.gain.value=0;g.gain.setValueAtTime(.0001,t);
+    if(away){lp.frequency.setValueAtTime(950,t);lp.frequency.exponentialRampToValueAtTime(320,t+dur);lfo.frequency.setValueAtTime(13,t);lfo.frequency.linearRampToValueAtTime(9,t+dur);
+      g.gain.linearRampToValueAtTime(.5,t+.06);g.gain.exponentialRampToValueAtTime(.12,t+dur);}
+    else{lp.frequency.setValueAtTime(340,t);lp.frequency.exponentialRampToValueAtTime(1000,t+dur);lfo.frequency.setValueAtTime(8,t);lfo.frequency.linearRampToValueAtTime(15,t+dur);
+      g.gain.linearRampToValueAtTime(.2,t+.08);g.gain.linearRampToValueAtTime(.55,t+dur);}
+    src.start(t,.3);lfo.start(t);return runner(t,dur,o,g,[src,lfo]);}
+  def('roll',{
+    build:(t,dur,o)=>rumble(t,dur||1.4,o,false),        // swells toward the pins: tension
+    away:(t,dur,o)=>rumble(t,dur||1.4,o,true),          // fades down the lane: what a bowler hears
+    // a synth tone that climbs and trembles faster as the ball nears the pins
+    riser(t,dur,o){dur=dur||1.4;const a=ac.createOscillator(),b=ac.createOscillator(),f=ac.createBiquadFilter(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();
+      a.type='sawtooth';b.type='square';a.frequency.setValueAtTime(110,t);a.frequency.exponentialRampToValueAtTime(392,t+dur);b.frequency.setValueAtTime(165,t);b.frequency.exponentialRampToValueAtTime(588,t+dur);
+      f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(3600,t+dur);lfo.type='sine';lfo.frequency.setValueAtTime(7,t);lfo.frequency.exponentialRampToValueAtTime(22,t+dur);
+      lg.gain.value=.4;am.gain.value=.6;lfo.connect(lg);lg.connect(am.gain);a.connect(f);b.connect(f);f.connect(am);am.connect(g);g.connect(dry);
+      g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.05);g.gain.linearRampToValueAtTime(.13,t+dur);
+      a.start(t);b.start(t);lfo.start(t);return runner(t,dur,o,g,[a,b,lfo]);},
+    // the ball ticking across the boards: dry wooden ticks, closer together and higher as it goes
+    boards(t,dur,o){dur=dur||1.4;const g=ac.createGain();g.gain.value=0;g.gain.setValueAtTime(1,t);g.connect(dry);
+      let tt=t,gap=.15,k=0;const end=t+dur*((o&&o.open)?1.8:1);
+      while(tt<end-.02&&k<60){const u=Math.min(1,(tt-t)/dur),f=520+520*u;tone(tt,{f,a:.001,d:.035,g:.13+.1*u,dest:g});tone(tt,{f:f*2.7,a:.001,d:.015,g:.05+.04*u,dest:g});nz(tt,{f:1400+1200*u,q:1.5,d:.012,g:.1+.06*u,dest:g});tt+=gap;gap=Math.max(.045,gap*.9);k++;}
+      nz(t,{ft:'lowpass',f:300,a:.1,hold:Math.max(.05,dur-.3),d:.2,g:.12,dest:g});return runner(t,dur,o,g,[]);}},true);
+  // the ball meets the rack. power 0..1
+  def('impact',{
+    crack(t,power){const p=.85*(power==null?1:Math.max(.2,power));
+      nz(t,{ft:'highpass',f:1400,d:.035,g:.36*p,dest:wet});nz(t,{f:820,q:1.6,d:.09,g:.5*p,dest:wet});crack(t+.006,.2*p,wet,.85);thump(t,115,.13,.48*p);return .5;},
+    punch(t,power){const p=power==null?1:Math.max(.2,power);tone(t,{type:'square',f:520,f2:65,slide:.15,a:.002,d:.2,g:.34*p,lp:3000,dest:wet});tone(t,{type:'sawtooth',f:780,f2:98,slide:.15,a:.002,d:.16,g:.14*p,lp:3000,dest:wet});nz(t,{ft:'highpass',f:2600,d:.03,g:.14*p,dest:wet});
+      thump(t,130,.12,.35*p);return .5;},
+    drum(t,power){const p=power==null?1:Math.max(.2,power);tone(t,{f:147,f2:98,slide:.08,a:.003,d:.6,g:.42*p,dest:wet});tone(t,{f:294,a:.003,d:.35,g:.16*p,dest:wet});bell(t,{f:196,ratio:1.5,idx:1.4,d:.4,g:.14*p,dest:wet});
+      tone(t,{f:1750,a:.001,d:.02,g:.2*p,dest:wet});nz(t,{ft:'highpass',f:3000,d:.015,g:.2*p,dest:wet});return .7;}},true);
+  // nothing hit: the ball drops into the channel. Flat, not a joke sound
+  def('gutter',{
+    clunk(t){nz(t,{ft:'lowpass',f:320,d:.09,g:.3});thump(t,74,.22,.3);tone(t,{f:185,d:.28,g:.2});tone(t,{f:392,d:.22,g:.16});tone(t,{f:940,d:.03,g:.12});          // hollow clunk
+      nz(t+.08,{f:420,f2:240,q:.8,a:.05,hold:.15,d:.4,g:.5});return .6;},                                                                              // rolling off down the channel
+    blips(t){tone(t,{type:'square',f:330,d:.11,g:.22,lp:2200});tone(t+.13,{type:'square',f:220,hold:.05,d:.14,g:.22,lp:2200});return .34;},
+    mallet(t){mallet(t,mtof(52),.3,.26,wet);mallet(t+.2,mtof(48),.7,.3,wet);return .9;}});
+  // standing pins advance one row. Quiet, because it plays every ball
+  def('advance',{
+    shuffle(t,count){const k=Math.min(1,.6+(count==null?5:count)*.05);                                                                               // a pinsetter shuffle
+      tone(t,{type:'triangle',f:68,f2:98,a:.04,hold:.2,d:.1,g:.09*k,lp:400});
+      for(let i=0;i<3;i++){tone(t+.02+i*.095,{f:410+i*40,a:.001,d:.03,g:.1*k});nz(t+.02+i*.095,{f:1100,q:.8,d:.012,g:.1*k});}
+      crack(t+.33,.07*k,dry,.9);thump(t+.33,95,.07,.14*k);return .4;},
+    synth(t,count){const k=Math.min(1,.6+(count==null?5:count)*.05);sq(t,392,.05,.11*k);sq(t+.07,523,.07,.11*k);return .16;},
+    mallet(t,count){const k=Math.min(1,.6+(count==null?5:count)*.05);mallet(t,mtof(55),.16,.2*k);mallet(t+.11,mtof(57),.5,.2*k);return .6;}},true);
+  // a pin passes the red line and costs its value: the one unpleasant sound. Bigger cost: lower and longer
+  def('breakThrough',{
+    thud(t,cost){const s=step(cost==null?4:cost),h=.06*s,len=.2+h;nz(t,{ft:'highpass',f:3200,d:.02,g:.14});
+      thump(t,104-6*s,.22+.09*s,.4+.03*s);tone(t,{type:'sawtooth',f:58-3*s,hold:h,d:.2,g:.24,lp:420});tone(t,{type:'square',f:116-6*s,hold:h,d:.18,g:.13,lp:1300});nz(t,{ft:'lowpass',f:260,d:.12,g:.25});return len;},
+    alarm(t,cost){const s=step(cost==null?4:cost),n=2+(s>=2?1:0)+(s>=4?1:0),gap=.1+.02*s,base=440*Math.pow(2,-s/12);nz(t,{ft:'highpass',f:3200,d:.02,g:.12});
+      for(let i=0;i<n;i++)tone(t+i*gap,{type:'square',f:base*Math.pow(2,-i*3/12),hold:gap*.45,d:gap*.4,g:.11+.006*s,lp:1800});thump(t,90,.16,.3);return n*gap+.03;},
+    bell(t,cost){const s=step(cost==null?4:cost),f=mtof(67-2*s),d=.22+.24*s,g=.15+.012*s;nz(t,{ft:'highpass',f:3200,d:.02,g:.12});                 // a cracked bell: two bells that do not agree. Dry: no room on the unpleasant sound
+      bell(t,{f,ratio:1.41,idx:2.6,d,g});bell(t,{f:f*1.065,ratio:1.41,idx:2,d:.2+d*.35,g:g*.7});thump(t,110,.1,.25);return d*.5+.12;}},true);
+  // the ball comes back up the return
+  def('ballReturn',{
+    rumble(t){nz(t,{ft:'lowpass',f:150,f2:260,a:.5,hold:.25,d:.2,g:.3});nz(t,{f:300,f2:480,q:1.2,a:.5,hold:.25,d:.2,g:.3});
+      thump(t+.86,98,.12,.34);crack(t+.86,.15,wet,.72);thump(t+1.0,104,.07,.15);crack(t+1.0,.07,dry,.76);return 1.2;},
+    synth(t){tone(t,{type:'sawtooth',f:82,f2:330,a:.3,hold:.3,d:.1,g:.2,lp:900,lp2:2600});tone(t,{type:'square',f:123,f2:494,a:.3,hold:.3,d:.1,g:.1,lp:2400});sq(t+.74,659,.07,.16,wet);sq(t+.84,988,.2,.16,wet);return 1.05;},
+    bells(t){[48,55,60].forEach((m,k)=>bell(t+k*.24,{f:mtof(m),ratio:3.5,idx:.9,d:.5,g:.14,dest:wet}));mallet(t+.74,mtof(72),.5,.2,wet);return 1.25;}});
+  // a power on a pin fires
+  def('power',{
+    zap(t){tone(t,{type:'sawtooth',f:2400,f2:240,slide:.12,a:.002,d:.14,g:.11,lp:5000});nz(t,{ft:'highpass',f:4200,d:.05,g:.12});sq(t+.1,1568,.05,.05);return .16;},
+    chime(t){bell(t,{f:pent(7),ratio:3.5,idx:1.2,d:.5,g:.13,dest:wet});tone(t,{f:pent(7)*2,d:.3,g:.04,dest:wet});bell(t+.07,{f:pent(9),ratio:3.5,idx:1,d:.45,g:.08,dest:wet});return .55;},
+    clack(t){[0,.045].forEach((dt,k)=>{nz(t+dt,{f:1900-500*k,q:3,d:.016,g:.5});tone(t+dt,{f:560-150*k,a:.001,d:.03,g:.16});});thump(t+.045,150,.06,.3);return .1;}});
+  def('tap',{
+    tick(t){tone(t,{f:1320,f2:880,d:.028,g:.14});nz(t,{ft:'highpass',f:3000,d:.008,g:.06});return .03;},
+    knock(t){tone(t,{f:330,a:.001,d:.05,g:.2});tone(t,{f:790,a:.001,d:.03,g:.1});nz(t,{f:700,q:1,d:.02,g:.12});return .05;},
+    bell(t){bell(t,{f:2093,ratio:3.5,idx:.8,d:.16,g:.1});return .16;}});
+
+  // ================= SCORING =================
+  // one pin falls and scores its value. n is its order in this ball (0 for the first); with climb on, each pin starts a scale step above the last.
+  // The ladder adds things as the value doubles, it does not only go up in pitch:
+  //   wood:   1 crack  2 +chime  4 +octave  8 +a fifth  16 three-note run and room  32 five-note run, shimmer, low thump
+  //   arcade: 1 blip   2 two     4 three    8 four +sub 16 six-note run             32 eight-note run, held coin tone, sparkle
+  //   till:   one more bell per step; 16 adds the drawer, 32 a bell-tree shimmer
+  //   pins:   no notes at all: more pins knocking, then a thump, then the rack rattling
+  const PIN={
+    wood(t,d,i,deg,o){crack(t,.075+.012*i,d,1-.03*i+(((o.n||0)*37)%7-3)*.012);   // no two pins in a cascade knock at quite the same pitch
+      if(i>=1)bell(t+.006,{f:pent(deg),d:.14+.1*i,g:.09+.03*i,idx:.5+.2*i,dest:d});
+      if(i>=2)tone(t+.006,{f:pent(deg)*2,d:.1+.05*i,g:.035+.008*i,dest:d});
+      if(i===3)bell(t+.05,{f:pent(deg+3),d:.4,g:.11,idx:1,dest:d});
+      if(i>=4){const run=i===4?[-2,2,5]:[-2,2,5,7,10];run.forEach((s,k)=>bell(t+.045*(k+1),{f:pent(Math.max(0,deg+s)),d:k===run.length-1?(i===4?.6:.85):.3,g:.1+.012*k,idx:1.4,dest:d}));}
+      if(i===5){thump(t,118,.16,.45,d);nz(t+.2,{ft:'highpass',f:6200,a:.03,d:.5,g:.045,dest:d});tone(t+.27,{f:pent(deg+10)*2,d:.6,g:.03,dest:d});}},
+    arcade(t,d,i,deg){const n=[1,2,3,4,6,8][i],gap=i>=4?.034:.042,g=.075+.006*i+(i>=4?.03:0),seq=[0,2,4,5,7,9,10,12];   // steps along the pentatonic
+      for(let k=0;k<n;k++)tone(t+k*gap,{type:'square',f:pent(deg+seq[k]-(i>=4?2:0)),d:k===n-1?[.06,.1,.16,.22,.42,.05][i]:gap*1.1,g,lp:5200,dest:d});
+      nz(t,{ft:'highpass',f:2400,d:.01,g:.08,dest:d});
+      if(i>=3)tone(t,{type:'triangle',f:pent(deg)/4,d:.12+.04*i,g:.16,dest:d});
+      if(i===5){const te=t+n*gap;tone(te,{type:'square',f:pent(deg+10),hold:.2,d:.6,g:.07,lp:5200,dest:d});tone(te,{type:'square',f:pent(deg+10)*1.005,hold:.2,d:.6,g:.05,lp:5200,dest:d});nz(te,{ft:'highpass',f:6500,a:.02,d:.4,g:.05,dest:d});}},
+    till(t,d,i,deg){const n=i+1,gap=.052;
+      for(let k=0;k<n;k++){const last=k===n-1;bell(t+k*gap,{f:pent(deg+5+(k%2?2:0)+Math.floor(k/2)),ratio:1.41,idx:1.6,d:last?[.16,.28,.4,.52,.64,.95][i]:.09,g:.07+.012*i,dest:d});}
+      nz(t,{ft:'highpass',f:4200,d:.012,g:.1,dest:d});
+      if(i>=4){thump(t,130,.09,.3,d);nz(t,{ft:'lowpass',f:600,d:.05,g:.2,dest:d});}
+      if(i===5)bell(t+n*gap,{f:pent(deg+10),ratio:1.41,idx:1.2,d:1.3,g:.1,dest:d});
+      if(i===5)for(let k=0;k<8;k++)bell(t+n*gap+k*.04,{f:pent(deg+12-k%3)*2,ratio:2.76,idx:.8,d:.35,g:.04,dest:d});},
+    pins(t,d,i,deg,o){const n=[1,2,3,4,6,9][i],j=((o.n||0)*37)%7-3;
+      for(let k=0;k<n;k++){const dt=k?.05*k+.012*((k*5)%3):0;crack(t+dt,(.07+.02*i)*(k?.75-.04*k:1),d,(1-.05*i)*(1-.06*((k*3)%4))+j*.012);}
+      if(i>=1)tone(t,{f:300-18*i,a:.001,d:.07+.04*i,g:.08+.03*i,dest:d});                                   // the pin's hollow body
+      if(i>=3)thump(t,125-6*i,.1+.03*i,.2+.07*(i-3),d);
+      if(i>=2)nz(t+.03,{f:900,f2:500,q:.8,a:.02,hold:.08*(i-1),d:.2+.04*i,g:.1+.035*(i-1),dest:d});}};  // the rack rattling on
+  {const vars={};for(const k of Object.keys(PIN))vars[k]=(t,value,o)=>{const i=step(value),climb=o.climb==null?S.pick.climb:o.climb,deg=i+(climb?Math.min(o.n||0,4):0),L=[.09,.26,.36,.5,.75,1.05][i];
+      const vc=pinVoice(t,L,i);PIN[k](vc.t,vc.dest,i,deg,o);return L;};def('pin',vars,true);}
+  // several pins in quick succession. values in the order they fall, spread over spanMs. (The game just calls pin() as each one falls.)
+  S.cascade=function(values,spanMs,o){if(!ac)return 0;const t=T(o),n=values.length,span=(spanMs||400)/1000;
+    values.forEach((v,k)=>{const u=n>1?k/(n-1):0;S.pin(v,Object.assign({},o,{n:k,at:t+span*Math.pow(u,1.25)}));});return span+1.05;};
+  // every pin on the board. mult is the ball's multiplier (2 for a plain strike); each step above 1 adds to it.
+  function rack(t,n){S.duck(t,.35,.9+n*.14);[0,.018,.041,.07,.096,.13].forEach((dt,k)=>crack(t+dt,.15-.014*k,wet,1.15-.07*k));           // the rack going over
+    nz(t,{ft:'highpass',f:900,f2:3500,a:.01,d:.45,g:.18,dest:wet});thump(t,84,.34,.45);return t+.13;}
+  const steps=mult=>Math.max(2,Math.min(8,Math.round(mult||2)))-1;
+  def('strike',{
+    // a chord stamped on once per multiplier step, each a scale step higher, the last one held
+    crash(t,mult){const n=steps(mult),roots=[60,62,64,67,69,72,74];let te=rack(t,n);
+      for(let j=0;j<n;j++){const last=j===n-1,r=roots[Math.min(j,6)];
+        thump(te,96+6*j,.1,.4);nz(te,{ft:'highpass',f:2000,d:.02,g:.14,dest:wet});
+        stab(te,[r,r+7,r+12,r+16],last?.85:.16,last?.085:.075,wet,last?4600:3400);
+        if(last){bell(te,{f:mtof(r+24),d:.9,g:.07,idx:1.2,dest:wet});bell(te+.07,{f:mtof(r+31),d:.8,g:.05,idx:1.2,dest:wet});nz(te+.02,{ft:'highpass',f:6000,a:.04,d:.7,g:.045,dest:wet});te+=.9;}
+        else te+=.15;}
+      return te-t;},
+    // a run of blips per step, then a trill and a held note
+    arcade(t,mult){const n=steps(mult);let te=rack(t,n);
+      for(let j=0;j<n;j++){const last=j===n-1,base=5+2*j;
+        for(let k=0;k<6;k++)tone(te+k*.036,{type:'square',f:pent(base+k),d:.05,g:.075+.006*j,lp:5200,dest:wet});
+        tone(te,{type:'triangle',f:pent(base)/4,d:.2,g:.2+.02*j,dest:wet});te+=.216;
+        if(last){for(let k=0;k<8;k++)tone(te+k*.05,{type:'square',f:pent(base+(k%2?7:5)),d:.06,g:.07+.004*j,lp:5200,dest:wet});
+          tone(te+.4,{type:'square',f:pent(base+7),hold:.12,d:.45,g:.075,lp:5200,dest:wet});tone(te+.4,{type:'triangle',f:pent(base+7)/(j>=3?8:4),d:.5+.06*j,g:.2+.03*j,dest:wet});
+          nz(te+.4,{ft:'highpass',f:6500,a:.02,d:.5,g:.05,dest:wet});te+=1.0;}}
+      return te-t;},
+    // no notes: pins tumbling and the pinsetter coming down once per step, then the sweep
+    rattle(t,mult){const n=steps(mult);let te=rack(t,n);const span=.45+.2*n,k9=10+5*n;
+      for(let k=0;k<k9;k++){const u=k/k9,tt=te+span*Math.pow(u,1.3);crack(tt,.12*(1-.6*u),wet,.6+.5*((k*7)%5)/5);if(k%3===0)thump(tt,100+((k*13)%40),.06,.2*(1-.5*u));}
+      for(let j=0;j<n;j++){const tt=te+.2+j*.2;thump(tt,72-2*j,.16,.5);nz(tt,{ft:'lowpass',f:420,d:.07,g:.4,dest:wet});nz(tt,{f:1700,q:3,d:.02,g:.2,dest:wet});tone(tt,{f:230,a:.001,d:.08,g:.2,dest:wet});}
+      te+=.2+n*.2;nz(te,{f:380,f2:900,q:1.2,a:.12,hold:.2,d:.25,g:.4,dest:wet});thump(te+.5,80,.2,.4);crack(te+.5,.1,wet,.7);return te+.95-t;},
+    // one big bell per step, climbing, and two rung together at the end
+    peal(t,mult){const n=steps(mult),notes=[72,76,79,84,88,91,96];let te=rack(t,n);
+      for(let j=0;j<n;j++){const f=mtof(notes[Math.min(j,6)]);bell(te,{f:f/2,ratio:2,idx:2.2,d:1.1,g:.12+.01*j,dest:wet});bell(te,{f,ratio:3.5,idx:1,d:.7,g:.05,dest:wet});nz(te,{ft:'highpass',f:3500,d:.015,g:.1,dest:wet});thump(te,96+4*j,.1,.3);te+=.2;}
+      const f=mtof(notes[Math.min(n,6)]);bell(te,{f:f/2,ratio:2,idx:2.4,d:1.3+.25*n,g:.12+.02*n,dest:wet});bell(te,{f:f*.75,ratio:2,idx:2,d:1.2+.25*n,g:.08+.02*n,dest:wet});bell(te,{f:mtof(60),ratio:2,idx:1.5,d:1.0+.25*n,g:.03+.035*n,dest:wet});bell(te+.02,{f:f*2,ratio:3.5,idx:.8,d:1.0,g:.04,dest:wet});thump(te,92,.2,.4);
+      return te+1.3-t;}},true);
+  // the game's target is reached
+  def('win',{
+    bells(t){S.duck(t,.4,1.2);[72,76,79,84].forEach((m,k)=>{bell(t+k*.1,{f:mtof(m),d:.35,g:.12,idx:1,dest:wet});tone(t+k*.1,{type:'triangle',f:mtof(m-12),d:.2,g:.1,dest:wet});});
+      stab(t+.42,[60,67,72,76],.8,.075,wet,4200);bell(t+.42,{f:mtof(88),d:.8,g:.07,dest:wet});thump(t+.42,98,.2,.4);return 1.25;},
+    arcade(t){S.duck(t,.4,1.2);[60,64,67,72,76,79,84].forEach((m,k)=>sq(t+k*.06,mtof(m),.07,.12,wet));const te=t+.44;
+      for(let k=0;k<6;k++)sq(te+k*.05,mtof(k%2?88:84),.06,.11,wet);sq(te+.3,mtof(96),.4,.11,wet,.15);tone(te+.3,{type:'triangle',f:mtof(48),d:.5,g:.2,dest:wet});return 1.3;},
+    alley(t){S.duck(t,.4,1.0);[0,.03,.07,.12].forEach((dt,k)=>crack(t+dt,.14-.02*k,wet,1.1-.08*k));thump(t,90,.25,.4);                                  // pins, then the bell on the counter, twice
+      [.26,.5].forEach(dt=>{clink(t+dt,2093,.16,wet,.7);bell(t+dt,{f:3136,ratio:2.76,idx:.6,d:.5,g:.06,dest:wet});nz(t+dt,{ft:'highpass',f:4000,d:.01,g:.1,dest:wet});});return 1.2;}});
+  def('bossAppear',{
+    grind(t){S.duck(t,.25,1.6);thump(t,58,1.1,.7);nz(t,{ft:'lowpass',f:300,d:.25,g:.4,dest:wet});
+      const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.Q.value=3;f.frequency.setValueAtTime(180,t);f.frequency.exponentialRampToValueAtTime(950,t+.7);f.frequency.exponentialRampToValueAtTime(160,t+1.6);
+      env(g,t,.25,.6,.75,.2);[41.2,43.65,82.6,164.8,174.6].forEach(fr=>{const os=ac.createOscillator();os.type='sawtooth';os.frequency.value=fr;os.connect(f);os.start(t);os.stop(t+1.7);});f.connect(g);g.connect(wet);   // E and F a semitone apart, grinding
+      stab(t+.7,[46,52,58,64],.7,.07,wet,2200);return 1.6;},                                              // a tritone on top
+    siren(t){S.duck(t,.25,1.5);for(let k=0;k<6;k++)tone(t+k*.2,{type:'square',f:k%2?233:330,a:.01,hold:.12,d:.07,g:.12,lp:2600,dest:wet});
+      tone(t,{type:'sawtooth',f:55,a:.05,hold:1.0,d:.3,g:.3,lp:500,dest:wet});thump(t,70,.3,.5);return 1.5;},
+    toll(t){S.duck(t,.25,2.2);[[0,52],[.95,51]].forEach(([dt,m])=>{const f=mtof(m);bell(t+dt,{f,ratio:1.41,idx:3,d:1.5,g:.26,dest:wet});bell(t+dt,{f:f*2.4,ratio:1.41,idx:1.5,d:.9,g:.08,dest:wet});thump(t+dt,82,.3,.4);nz(t+dt,{ft:'highpass',f:2500,d:.02,g:.12,dest:wet});});return 2.4;}});
+  def('bossBeaten',{
+    chords(t){S.duck(t,.3,2.2);thump(t,60,.6,.55);[0,.02,.05,.09].forEach((dt,k)=>crack(t+dt,.16-.02*k,wet,1-.08*k));
+      [67,72,76,79,84,88].forEach((m,k)=>{bell(t+.16+k*.085,{f:mtof(m),d:.35,g:.11,idx:1,dest:wet});tone(t+.16+k*.085,{type:'triangle',f:mtof(m-12),d:.18,g:.09,dest:wet});});
+      stab(t+.7,[53,60,65,69],.45,.075,wet,3800);stab(t+1.05,[55,62,67,71],.3,.075,wet,3800);stab(t+1.3,[60,67,72,76,79],1.0,.08,wet,5000);
+      bell(t+1.3,{f:mtof(96),d:1.0,g:.06,dest:wet});nz(t+1.32,{ft:'highpass',f:6000,a:.05,d:.8,g:.05,dest:wet});thump(t+1.3,90,.3,.5);return 2.3;},
+    arcade(t){S.duck(t,.3,2.0);thump(t,70,.4,.5);let tt=t+.05,gap=.07;for(let k=0;k<14;k++){sq(tt,pent(k),.06,.075,wet);tt+=gap;gap=Math.max(.03,gap*.9);}
+      [[60,64,67],[65,69,72],[67,71,74]].forEach((ch,j)=>{const tc=tt+.05+j*.22;ch.forEach(m=>sq(tc,mtof(m+12),.14,.05,wet,.04));tone(tc,{type:'triangle',f:mtof(ch[0]-12),d:.2,g:.2,dest:wet});});
+      const te=tt+.75;for(let k=0;k<8;k++)sq(te+k*.05,mtof(k%2?91:96),.06,.07,wet);sq(te+.4,mtof(96),.5,.08,wet,.2);tone(te+.4,{type:'triangle',f:mtof(48),d:.6,g:.22,dest:wet});nz(te+.4,{ft:'highpass',f:6500,a:.02,d:.5,g:.05,dest:wet});return te+1.0-t;},
+    peal(t){S.duck(t,.3,2.6);thump(t,60,.6,.5);[0,.02,.05].forEach((dt,k)=>crack(t+dt,.15-.02*k,wet,1-.08*k));const row=[84,79,76,72,79,84,76,72];        // bells rung in turn, then all four together
+      row.forEach((m,k)=>{const f=mtof(m);bell(t+.14+k*.15,{f:f/2,ratio:2,idx:2.2,d:.9,g:.12,dest:wet});bell(t+.14+k*.15,{f,ratio:3.5,idx:.8,d:.5,g:.04,dest:wet});});
+      const te=t+.14+8*.15+.08;[72,76,79,84].forEach(m=>bell(te,{f:mtof(m)/2,ratio:2,idx:2.4,d:1.6,g:.1,dest:wet}));bell(te,{f:mtof(96),ratio:3.5,idx:.8,d:1.2,g:.04,dest:wet});thump(te,88,.3,.5);return te+1.4-t;}});
+  // the run ends
+  def('runOver',{
+    lights(t){S.duck(t,.2,2.2);[69,65,62,57].forEach((m,k)=>{const tt=t+k*.3;tone(tt,{type:'triangle',f:mtof(m),d:.5,g:.16,lp:1600-320*k,dest:wet});tone(tt,{f:mtof(m-12),d:.55,g:.13,dest:wet});nz(tt,{f:900-150*k,q:2,d:.03,g:.14,dest:wet});});   // the house lights going down, one bank at a time
+      thump(t+1.25,70,.55,.6);nz(t+1.25,{ft:'lowpass',f:240,d:.3,g:.3,dest:wet});return 1.7;},
+    powerdown(t){S.duck(t,.2,1.8);tone(t,{type:'square',f:523,f2:49,slide:1.3,a:.01,hold:.9,d:.4,g:.11,lp:3200,lp2:300,dest:wet});tone(t,{type:'sawtooth',f:392,f2:37,slide:1.3,a:.01,hold:.9,d:.4,g:.09,lp:2400,lp2:250,dest:wet});
+      for(let k=0;k<7;k++)nz(t+.12*k*(1+.12*k),{ft:'highpass',f:3000,d:.012,g:.09-.008*k,dest:wet});thump(t+1.3,64,.4,.5);return 1.6;},
+    breakers(t){S.duck(t,.2,1.8);                                                                                  // three breakers thrown, the hum dropping out with each
+      const a=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();a.type='sawtooth';a.frequency.setValueAtTime(120,t);a.frequency.setValueAtTime(120,t+.84);a.frequency.exponentialRampToValueAtTime(52,t+1.5);
+      f.type='lowpass';f.frequency.value=1300;f.Q.value=1;g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+.42);g.gain.linearRampToValueAtTime(.1,t+.44);g.gain.setValueAtTime(.1,t+.84);g.gain.linearRampToValueAtTime(.055,t+.86);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);
+      a.connect(f);f.connect(g);g.connect(wet);a.start(t);a.stop(t+1.65);
+      [.02,.42,.84].forEach((dt,k)=>{thump(t+dt,96-8*k,.12,.5);nz(t+dt,{f:1600-300*k,q:3,d:.02,g:.5,dest:wet});nz(t+dt,{ft:'lowpass',f:500,d:.06,g:.3,dest:wet});tone(t+dt,{f:420-60*k,a:.001,d:.05,g:.2,dest:wet});});return 1.6;}});
+
+  // ================= SHOP AND CLAW =================
+  def('buy',{
+    till(t){nz(t,{ft:'lowpass',f:520,d:.05,g:.35});thump(t,140,.07,.4);nz(t+.01,{f:1700,q:3,d:.025,g:.12});                 // the drawer, then the bell
+      bell(t+.07,{f:2093,ratio:1.41,idx:1.5,d:.55,g:.11,dest:wet});bell(t+.07,{f:3136,ratio:2.76,idx:.6,d:.4,g:.05,dest:wet});return .65;},
+    coin(t){tone(t,{type:'square',f:988,d:.07,g:.17,lp:5200});tone(t+.075,{type:'square',f:1319,hold:.08,d:.3,g:.17,lp:5200});return .35;},
+    mallet(t){[60,64,67].forEach((m,k)=>mallet(t+k*.055,mtof(m),k===2?.5:.3,.2,wet));return .6;},
+    slot(t){clink(t,3300,.14,dry,.05);[.05,.085,.115].forEach((dt,k)=>{tone(t+dt,{f:900-150*k,a:.001,d:.02,g:.12});nz(t+dt,{f:2400,q:3,d:.01,g:.12});});                      // a coin down the slot and into the box
+      thump(t+.17,150,.07,.4);nz(t+.17,{f:700,q:1.5,d:.04,g:.4});clink(t+.18,2500,.07,dry,.09);return .26;}});
+  def('sell',{
+    till(t){nz(t,{ft:'lowpass',f:520,d:.05,g:.35});thump(t,140,.07,.4);[.07,.13,.18,.24].forEach((dt,k)=>clink(t+dt,2700+((k*811)%1500),.09-.012*k,wet,.07));return .35;},        // the drawer, coins counted out
+    coin(t){tone(t,{type:'square',f:1319,d:.07,g:.16,lp:5200});tone(t+.075,{type:'square',f:988,hold:.06,d:.2,g:.16,lp:5200});return .3;},
+    mallet(t){[67,64,60].forEach((m,k)=>mallet(t+k*.07,mtof(m),k===2?.5:.25,.2,wet));return .6;}});
+  def('last',{bell(t){[76,71,76,71].forEach((m,k)=>tone(t+k*.16,{type:'triangle',f:mtof(m),a:.002,d:.22,g:.16}));return .7;}});   // the last frame: a level-crossing bell, four strokes
+  def('deny',{
+    buzz(t){[0,.13].forEach(dt=>{tone(t+dt,{type:'square',f:112,d:.075,g:.22,lp:1200});nz(t+dt,{ft:'lowpass',f:400,d:.03,g:.15});});return .22;},
+    knock(t){[0,.12].forEach((dt,k)=>{tone(t+dt,{f:290-30*k,a:.001,d:.06,g:.3});tone(t+dt,{f:700,a:.001,d:.03,g:.12});nz(t+dt,{f:600,q:1,d:.025,g:.25});});return .2;},      // knuckles on the counter
+    mallet(t){mallet(t,mtof(54),.1,.2);mallet(t,mtof(48),.1,.2);return .1;}});                                                                                  // one damped note, a tritone: no
+  // a power goes onto a pin
+  def('place',{
+    snap(t){nz(t,{ft:'highpass',f:2200,d:.014,g:.2});thump(t,150,.05,.25);tone(t+.01,{f:420,f2:1250,slide:.16,a:.01,hold:.1,d:.08,g:.08});
+      bell(t+.16,{f:pent(7),d:.3,g:.1,idx:1,dest:wet});return .6;},
+    arcade(t){for(let k=0;k<5;k++)sq(t+k*.035,pent(2+k),k===4?.16:.04,.14,dry,k===4?.05:0);return .36;},
+    clamp(t){[0,.045,.09].forEach((dt,k)=>{nz(t+dt,{f:2600,q:4,d:.01,g:.3});tone(t+dt,{f:1100+90*k,a:.001,d:.012,g:.08});});                                      // a ratchet, then the clamp closing
+      thump(t+.15,135,.07,.4);nz(t+.15,{f:900,q:1.5,d:.03,g:.35});bell(t+.15,{f:880,ratio:2.76,idx:2,d:.07,g:.1});return .24;}});
+  // the claw travelling. Returns a handle; call .stop() when it arrives (or pass a length)
+  def('clawMove',{
+    motor(t,dur,o){const g=ac.createGain(),f=ac.createBiquadFilter(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),a=ac.createOscillator(),b=ac.createOscillator();     // a small geared motor
+      a.type='sawtooth';b.type='sawtooth';a.frequency.setValueAtTime(70,t);a.frequency.exponentialRampToValueAtTime(96,t+.12);b.frequency.setValueAtTime(105,t);b.frequency.exponentialRampToValueAtTime(144.5,t+.12);
+      f.type='lowpass';f.frequency.value=1100;f.Q.value=2;lfo.type='square';lfo.frequency.value=24;lg.gain.value=.25;am.gain.value=.75;lfo.connect(lg);lg.connect(am.gain);
+      a.connect(f);b.connect(f);f.connect(am);am.connect(g);g.connect(dry);g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.085,t+.04);
+      nz(t,{f:1500,q:3,d:.015,g:.08});a.start(t);b.start(t);lfo.start(t);return runner(t,dur,o,g,[a,b,lfo],at=>nz(at,{f:1300,q:3,d:.02,g:.07}));},
+    blips(t,dur,o){const g=ac.createGain(),f=ac.createBiquadFilter(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),l2=ac.createOscillator(),l2g=ac.createGain(),a=ac.createOscillator();   // stepping blips, two pitches
+      a.type='square';a.frequency.value=440;l2.type='square';l2.frequency.value=3;l2g.gain.value=150;l2.connect(l2g);l2g.connect(a.detune);
+      lfo.type='square';lfo.frequency.value=12;lg.gain.value=.5;am.gain.value=.5;lfo.connect(lg);lg.connect(am.gain);f.type='lowpass';f.frequency.value=3200;
+      a.connect(f);f.connect(am);am.connect(g);g.connect(dry);g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+.02);
+      a.start(t);lfo.start(t);l2.start(t);return runner(t,dur,o,g,[a,lfo,l2]);},
+    pulse(t,dur,o){const g=ac.createGain(),lfo=ac.createOscillator(),inv=ac.createGain(),srcs=[lfo];lfo.type='sine';lfo.frequency.value=3.5;inv.gain.value=-1;lfo.connect(inv);                // two soft notes taking turns
+      [[523.25,1],[783.99,-1]].forEach(([fr,sign])=>{const os=ac.createOscillator(),h=ac.createOscillator(),hg=ac.createGain(),am=ac.createGain(),lg=ac.createGain();os.frequency.value=fr;h.frequency.value=fr*2;hg.gain.value=.25;
+        am.gain.value=.5;lg.gain.value=.5;(sign>0?lfo:inv).connect(lg);lg.connect(am.gain);os.connect(am);h.connect(hg);hg.connect(am);am.connect(g);os.start(t);h.start(t);srcs.push(os,h);});
+      g.connect(dry);g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.085,t+.05);lfo.start(t);return runner(t,dur,o,g,srcs);}},true);
+  def('clawGrab',{
+    servo(t){tone(t,{type:'sawtooth',f:310,f2:140,a:.02,hold:.14,d:.08,g:.07,lp:1300});
+      [.25,.31].forEach((dt,k)=>{bell(t+dt,{f:1850-250*k,ratio:2.76,idx:2,d:.05,g:.12});nz(t+dt,{ft:'highpass',f:3000,d:.01,g:.1});});thump(t+.31,120,.08,.25);return .4;},
+    pinch(t){tone(t,{type:'square',f:1175,f2:294,slide:.14,a:.005,d:.16,g:.17,lp:4500});sq(t+.2,784,.09,.18);return .3;},
+    clang(t){bell(t,{f:740,ratio:2.76,idx:3,d:.5,g:.14,dest:wet});bell(t+.004,{f:1108,ratio:1.41,idx:2,d:.35,g:.09,dest:wet});nz(t,{ft:'highpass',f:3500,d:.012,g:.2,dest:wet});thump(t,140,.06,.2);return .55;}});
+  // Shake: the prizes jump in the case
+  def('clawShake',{
+    rattle(t){for(let k=0;k<9;k++){const tt=t+k*.055+(k%3)*.012;thump(tt,110+(k*37)%60,.05,.22);nz(tt,{f:500+(k*211)%700,q:3,d:.03,g:.6,dest:wet});}return .8;},
+    jiggle(t){for(let k=0;k<10;k++)sq(t+k*.06,k%2?523:392,.045,.13);return .62;},
+    bells(t){for(let k=0;k<16;k++)bell(t+k*.05+(k%3)*.01,{f:2400+((k*977)%2600),ratio:2.76,idx:1,d:.12,g:.11,dest:wet});return .95;}});
+  // the prize drops into the tray, then the payout: the slot-machine moment
+  function tumble(t){[[0,1],[.17,.5],[.27,.28]].forEach(([dt,a])=>{thump(t+dt,125,.1,.6*a);nz(t+dt,{ft:'lowpass',f:900,d:.05,g:.4*a,dest:wet});nz(t+dt,{f:2300,q:4,d:.02,g:.12*a,dest:wet});});return t+.36;}   // it tumbles in and settles
+  def('prize',{
+    bells(t){S.duck(t,.3,1.9);const tj=tumble(t);
+      for(let k=0;k<12;k++)bell(tj+k*.05,{f:pent(k%2?9:7),ratio:3.5,idx:1.4,d:.12,g:.05+.006*k,dest:wet});           // bell trill, getting louder
+      for(let k=0;k<14;k++)bell(tj+.1+k*.047+(k%3)*.008,{f:2600+((k*733)%2300),ratio:1.41,idx:1.2,d:.06,g:.028,dest:wet});   // coins
+      const tc=tj+.62;stab(tc,[72,76,79,84],.9,.06,wet,5200);[84,88,91,96].forEach((m,k)=>bell(tc+k*.03,{f:mtof(m),d:1.0,g:.07,idx:1.2,dest:wet}));
+      thump(tc,100,.25,.5);nz(tc+.02,{ft:'highpass',f:6000,a:.04,d:.8,g:.05,dest:wet});return tc+1.0-t;},
+    arcade(t){S.duck(t,.3,1.9);let tt=tumble(t),gap=.06;for(let k=0;k<16;k++){tone(tt,{type:'square',f:pent(2+k),d:.055,g:.07,lp:5200,dest:wet});tt+=gap;gap=Math.max(.026,gap*.9);}   // a run that speeds up as it climbs
+      tone(tt,{type:'square',f:pent(15),d:.07,g:.08,lp:5200,dest:wet});tone(tt+.075,{type:'square',f:pent(17),hold:.25,d:.5,g:.08,lp:5200,dest:wet});tone(tt+.075,{type:'triangle',f:pent(2)/2,d:.6,g:.2,dest:wet});
+      nz(tt+.075,{ft:'highpass',f:6500,a:.03,d:.6,g:.05,dest:wet});return tt+.85-t;},
+    coins(t){S.duck(t,.3,1.6);const tj=tumble(t);                                                                                                  // no tune: coins pouring into the tray
+      for(let k=0;k<26;k++){const u=k/26,tt=tj+1.0*Math.pow(u,.8)+((k*7)%5)*.006;clink(tt,2300+((k*733)%3000),.075*(1-.5*u),wet,.07);if(k%4===0){tone(tt,{f:700+((k*53)%300),a:.001,d:.025,g:.12*(1-.5*u),dest:wet});nz(tt,{f:1200,q:2,d:.015,g:.14,dest:wet});}}
+      clink(tj+1.12,2093,.09,wet,.35);return 1.75;}});
+
+  // ================= MUSIC =================
+  // music dips under the big stings so they read
+  S.duck=function(t,depth,len){if(!ac)return;musDuck.gain.setTargetAtTime(depth,t,.03);musDuck.gain.setTargetAtTime(1,t+len,.3);};
+  // Three sketches for level 1, the early evening hall. All in C, the key of the pin chimes. Each has four parts: bass, keys, lead, drums.
+  // A loop is {bpm,swing,bars,bar(b,t,dest,P,B,pos)}: b the bar, P the parts that are on, B a beat in seconds, pos(p) a position in beats (x.5 is the swung off-beat) as seconds.
+  const M=S.music={on:false,level:0,pick:'hall',parts:{bass:true,keys:true,lead:true,drums:true},loops:{}};
+  // hall: 12 bars at 92, swung. Walking bass, soft keys, a few vibraphone notes, brushes.   C Am Dm G | C Am F G | Em Am Dm G
+  {const keys=[[52,55,59],[52,55,60],[53,57,60],[53,57,62],[52,55,59],[52,55,60],[52,57,60],[53,57,62],[50,55,59],[52,55,60],[53,57,60],[53,59,62]],
+    bass=[[36,40,43,44],[45,43,40,39],[38,41,45,44],[43,41,38,35],[36,43,40,44],[45,48,43,40],[41,45,48,42],[43,47,50,51],[52,50,47,46],[45,48,52,51],[50,48,45,44],[43,41,38,37]],
+    vibes=[[[.5,76],[2,79],[3,76]],[[0,72,1],[2.5,69]],[[.5,74],[2,77],[3,74]],[[0,71,1],[2.5,74]],[[.5,76],[2,79],[3,81]],[[0,84,1],[2.5,81],[3.5,79]],
+      [[.5,81],[2,77],[3,72]],[[0,74,1]],[[.5,71],[2,76],[3,79]],[[0,76,1],[2.5,72]],[[.5,74],[2,72],[3,69]],[[0,67,1],[2.5,71]]];
+   M.loops.hall={bpm:92,swing:.62,bars:12,bar(b,t,dest,P,B,pos){
+    if(P.bass)bass[b].forEach((m,k)=>{const tt=t+k*B;tone(tt,{type:'triangle',f:mtof(m),a:.012,d:B*1.05,g:.15,lp:900,dest});tone(tt,{f:mtof(m),a:.012,d:B*.9,g:.08,dest});tone(tt,{f:mtof(m+12),a:.012,d:B*.6,g:.045,dest});});   // the octave on top is what a phone speaker plays of the bass
+    if(P.keys)[[0,2.4,.05],[b%2?1.5:2.5,.5,.035]].forEach(([p,len,g])=>keys[b].forEach(m=>tone(t+pos(p),{type:'triangle',f:mtof(m),a:.012,hold:len*B*.35,d:len*B*.65,g,lp:1100,dest})));
+    if(P.lead)vibes[b].forEach(([p,m,long])=>bell(t+pos(p),{f:mtof(m),ratio:4,idx:.45,a:.004,d:long?1.5:.9,g:.075,dest}));
+    if(P.drums)for(let k=0;k<8;k++){const p=k/2,back=k===2||k===6;nz(t+pos(p),{ft:'highpass',f:back?4200:6500,a:back?.012:.003,d:back?.11:.03,g:back?.04:(k%2?.018:.012),off:(k*.173)%1.5,dest});}}};}
+  // cool: 8 bars at 76, straight. One long bass note a bar, electric-piano chords left to ring, a high bell now and then, a rim tick.   Cmaj9 Am7 Fmaj7 G6 | Cmaj9 Em7 Fmaj7 G
+  {const keys=[[55,59,62,64],[55,57,60,64],[53,57,60,64],[55,57,60,62],[55,59,62,64],[52,55,59,62],[53,57,60,64],[50,55,59,62]],root=[36,45,41,43,36,40,41,43],
+    lead=[[[1,79],[2.5,76]],[[1.5,72,1]],[[1,81],[3,79]],[[2,74,1]],[[1,79],[2.5,83]],[[1.5,79,1]],[[1,76],[3,72]],[[2,74,1]]];
+   M.loops.cool={bpm:76,swing:.5,bars:8,roots:root,bar(b,t,dest,P,B,pos){
+    if(P.bass){const m=root[b];tone(t,{type:'triangle',f:mtof(m),a:.02,hold:B*1.2,d:B*1.6,g:.16,lp:700,dest});tone(t,{f:mtof(m+12),a:.02,hold:B*.8,d:B*1.4,g:.06,dest});
+      tone(t+pos(3.5),{type:'triangle',f:mtof(m+7),a:.012,d:B*.45,g:.09,lp:800,dest});tone(t+pos(3.5),{f:mtof(m+19),a:.012,d:B*.4,g:.03,dest});}
+    if(P.keys)keys[b].forEach((m,k)=>{bell(t+k*.018,{f:mtof(m),ratio:1,idx:.7,a:.006,d:B*3.4,g:.04,dest});tone(t+k*.018,{f:mtof(m+12),a:.006,d:B*1.2,g:.008,dest});});
+    if(P.lead)lead[b].forEach(([p,m,long])=>{bell(t+pos(p),{f:mtof(m),ratio:2,idx:.35,a:.004,d:long?2.4:1.5,g:.055,dest});tone(t+pos(p),{f:mtof(m+12),a:.004,d:.5,g:.012,dest});});
+    if(P.drums){tone(t+pos(2),{f:1650,a:.001,d:.02,g:.045,dest});nz(t+pos(2),{f:2200,q:2,d:.02,g:.05,off:.4,dest});[1.5,3.5].forEach((p,k)=>nz(t+pos(p),{ft:'highpass',f:7000,a:.004,d:.05,g:.014,off:.2+k*.3,dest}));}}};}
+  // bright: 12 bars at 112, shuffled. A bouncing bass, organ stabs off the beat, a mallet riff, kick, clap and hat.   C C F C | F F C Am | Dm G C G
+  {const root=[36,36,41,36,41,41,36,45,38,43,36,43],minor=[0,0,0,0,0,0,0,1,1,0,0,0],
+    riff=[[[0,79],[.5,76],[1.5,79],[3,84]],[[0,81],[1,79],[2.5,76]],[[0,81],[.5,77],[1.5,81],[3,84]],[[0,79],[2,76],[3.5,74]],[[0,77],[.5,81],[1.5,84],[3,81]],[[0,84],[1,81],[2.5,77]],
+      [[0,79],[.5,76],[1.5,72],[3,76]],[[0,76],[1,72],[2.5,69]],[[0,74],[.5,77],[1.5,81],[3,77]],[[0,79],[1,74],[2.5,71]],[[0,76],[.5,79],[1.5,84],[3,88]],[[0,86],[2.5,79],[3.5,83]]];
+   M.loops.bright={bpm:112,swing:.64,bars:12,roots:root,bar(b,t,dest,P,B,pos){const r=root[b],mi=minor[b],third=mi?3:4;
+    if(P.bass)[0,third,7,mi?10:9].forEach((iv,k)=>{const tt=t+k*B,m=r+iv;tone(tt,{type:'triangle',f:mtof(m),a:.008,d:B*.7,g:.15,lp:1000,dest});tone(tt,{f:mtof(m+12),a:.008,d:B*.5,g:.06,dest});
+      if(k%2===0)tone(t+pos(k+.5),{type:'triangle',f:mtof(m+12),a:.006,d:B*.25,g:.06,lp:1200,dest});});
+    if(P.keys)[1.5,3.5].forEach(p=>[r+24+third,r+31,r+36].forEach(m=>tone(t+pos(p),{type:'square',f:mtof(m),a:.006,hold:.05,d:.12,g:.014,lp:1900,dest})));
+    if(P.lead)riff[b].forEach(([p,m])=>mallet(t+pos(p),mtof(m),.32,.065,dest));
+    if(P.drums){[0,2].forEach(p=>{tone(t+pos(p),{f:150,f2:62,slide:.06,a:.002,d:.1,g:.16,dest});nz(t+pos(p),{f:900,q:1,d:.01,g:.03,off:.1,dest});});
+      [1,3].forEach((p,k)=>{nz(t+pos(p),{f:1700,q:1.2,a:.002,d:.08,g:.07,off:.5+k*.2,dest});nz(t+pos(p)+.012,{f:2100,q:1.5,d:.05,g:.04,off:.9,dest});});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:7500,a:.002,d:k%2?.02:.035,g:k%2?.02:.012,off:(k*.211)%1.5,dest});}}};}
+  // ---- one song per level look (sound round 2, 9 December). Every one keeps to the notes of C major (a mode of it), so the pins' ladder
+  // (C pentatonic) is always in tune with the band. roots: the bass note of each bar (the boss layer rides on them). flavor: the voice the
+  // game-won notes take in that level.
+  // beacon (The Weather Beacon): 8 bars at 100, straight, D dorian. A rolling arpeggio like a swell, bass rocking root to octave, a horn
+  // that holds every other bar and a high blink of a bell (the beacon), a low tom and a shaker.   Dm Am C G | Dm Am F G
+  {const ch=[[62,65,69],[60,64,69],[60,64,67],[59,62,67],[62,65,69],[60,64,69],[60,65,69],[59,62,67]],root=[38,45,36,43,38,45,41,43];
+   M.loops.beacon={bpm:100,swing:.5,bars:8,roots:root,flavor:'mallet',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass){tone(t,{type:'triangle',f:mtof(r),a:.015,hold:B*.6,d:B*1.1,g:.15,lp:800,dest});tone(t,{f:mtof(r+12),a:.015,d:B*.8,g:.05,dest});
+      tone(t+pos(2.5),{type:'triangle',f:mtof(r+12),a:.01,d:B*.5,g:.08,lp:900,dest});tone(t+pos(3.5),{type:'triangle',f:mtof(r+7),a:.01,d:B*.5,g:.08,lp:900,dest});}
+    if(P.keys){const arp=[c[0],c[1],c[2],c[0]+12,c[2],c[1],c[0],c[1]];arp.forEach((m,k)=>tone(t+pos(k/2),{type:'triangle',f:mtof(m),a:.01,d:B*.9,g:.026+.006*(k===0),lp:1500,dest}));}
+    if(P.lead){if(b%2===0)tone(t,{type:'square',f:mtof(c[2]-12),a:.25,hold:B*2.2,d:B*1.2,g:.022,lp:900,dest});bell(t+pos(3),{f:mtof(c[0]+24),ratio:2.76,idx:.5,a:.003,d:.9,g:.035,dest});}
+    if(P.drums){tone(t,{f:95,f2:70,slide:.12,a:.003,d:.22,g:.12,dest});nz(t+pos(2),{f:1900,q:3,d:.03,g:.05,dest});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:6000,a:.01,d:.05,g:k%2?.016:.01,off:(k*.37)%1.5,dest});}}};}
+  // chip (The Computer, The Deep Tank, The Pin Field): 8 bars at 104, straight, A minor. A pulsing eighth-note bass, a square arpeggio two
+  // octaves up, a short square tune, kick, snare and hat.   Am F C G | Am F G Em
+  {const ch=[[57,60,64],[57,60,65],[55,60,64],[55,59,62],[57,60,64],[57,60,65],[55,59,62],[55,59,64]],root=[45,41,36,43,45,41,43,40],
+    tune=[[[0,76],[1,79],[2,81]],[[0,77],[1.5,76]],[[0,79],[1,76],[2,72]],[[0,74],[1.5,71]],[[0,76],[.5,79],[1,81],[2,84]],[[0,81],[1,77],[2,76]],[[0,74],[1,76],[2,79]],[[0,76,1]]];
+   M.loops.chip={bpm:104,swing:.5,bars:8,roots:root,flavor:'square',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass)for(let k=0;k<8;k++)tone(t+pos(k/2),{type:'triangle',f:mtof(r+(k%2?12:0)),a:.004,d:B*.42,g:k%2?.08:.14,lp:1100,dest});
+    if(P.keys)for(let k=0;k<8;k++)tone(t+pos(k/2),{type:'square',f:mtof(c[k%3]+12),a:.003,hold:.03,d:B*.3,g:.011,lp:2400,dest});
+    if(P.lead)tune[b].forEach(([p,m,long])=>tone(t+pos(p),{type:'square',f:mtof(m),a:.004,hold:long?B*1.5:B*.35,d:B*.4,g:.026,lp:3200,dest}));
+    if(P.drums){[0,2].forEach(p=>tone(t+pos(p),{f:150,f2:52,slide:.07,a:.002,d:.14,g:.16,dest}));[1,3].forEach(p=>nz(t+pos(p),{f:1800,q:.9,a:.002,d:.09,g:.07,dest}));
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:8000,a:.002,d:.025,g:k%2?.014:.02,dest});}}};}
+  // palm (The Palm House): 8 bars at 96, straight, a bossa in F lydian. Root and fifth in the bass, soft electric-piano chords off the beat,
+  // a vibraphone line, a rim on the clave and a shaker; no kick.   Fmaj7 Em7 Dm7 Cmaj7 | Fmaj7 Em7 Dm7 G6
+  {const ch=[[57,60,64,65],[55,59,62,64],[53,57,60,64],[55,59,62,64],[57,60,64,65],[55,59,62,64],[53,57,60,64],[55,59,62,64]],root=[41,40,38,36,41,40,38,43],
+    line=[[[0,81,1]],[[1.5,79],[3,76]],[[0,77,1]],[[1.5,76],[3,72]],[[0,81],[1.5,84],[3,83]],[[0,79,1]],[[1.5,77],[3,74]],[[0,74],[2,79,1]]];
+   M.loops.palm={bpm:96,swing:.5,bars:8,roots:root,flavor:'vibes',bar(b,t,dest,P,B,pos){const r=root[b];
+    if(P.bass)[[0,0,.8],[1.5,7,.45],[2,0,.8],[3.5,7,.45]].forEach(([p,iv,l])=>{tone(t+pos(p),{type:'triangle',f:mtof(r+iv),a:.01,d:B*l,g:.14,lp:850,dest});tone(t+pos(p),{f:mtof(r+iv+12),a:.01,d:B*l*.7,g:.045,dest});});
+    if(P.keys)[.5,1.5,3].forEach((p,k)=>ch[b].forEach(m=>bell(t+pos(p),{f:mtof(m),ratio:1,idx:.6,a:.005,d:k===2?B*1.4:B*.7,g:.022,dest})));
+    if(P.lead)line[b].forEach(([p,m,long])=>bell(t+pos(p),{f:mtof(m),ratio:4,idx:.45,a:.004,d:long?1.6:.8,g:.065,dest}));
+    if(P.drums){(b%2?[1,2]:[0,1.5,3]).forEach(p=>{tone(t+pos(p),{f:1650,a:.001,d:.02,g:.05,dest});nz(t+pos(p),{f:2300,q:2,d:.02,g:.05,dest});});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:6500,a:.012,d:.06,g:k%2?.018:.011,off:(k*.29)%1.5,dest});}}};}
+  // deep (The Sinkhole): 8 bars at 84, straight, E phrygian. A low held bass that leans on the F above it, a dark held chord, slow drips of
+  // a mallet, a heartbeat on the low drum.   Em Em F Em | Am Am F G
+  {const ch=[[52,55,59],[52,55,59],[53,57,60],[52,55,59],[57,60,64],[57,60,64],[53,57,60],[55,59,62]],root=[40,40,41,40,45,45,41,43],
+    drip=[[[1.5,71]],[[2.5,76]],[[1.5,72]],[[3,71]],[[1.5,76]],[[2.5,79]],[[1.5,77]],[[2,74],[3,71]]];
+   M.loops.deep={bpm:84,swing:.5,bars:8,roots:root,flavor:'mallet',bar(b,t,dest,P,B,pos){const r=root[b];
+    if(P.bass){tone(t,{f:mtof(r-12),a:.05,hold:B*2.4,d:B*1.4,g:.07,dest});tone(t,{type:'triangle',f:mtof(r),a:.04,hold:B*2.2,d:B*1.2,g:.1,lp:700,dest});tone(t,{f:mtof(r+12),a:.04,hold:B*1.6,d:B*1,g:.04,dest});
+      if(b%4===3)tone(t+pos(3.5),{type:'triangle',f:mtof(r+1),a:.01,d:B*.5,g:.07,lp:700,dest});}
+    if(P.keys)ch[b].forEach(m=>tone(t,{type:'sawtooth',f:mtof(m-12),a:.4,hold:B*2.6,d:B*1,g:.02,lp:700,dest}));
+    if(P.lead)drip[b].forEach(([p,m])=>{mallet(t+pos(p),mtof(m),1.2,.08,dest);mallet(t+pos(p)+B*.75,mtof(m),.8,.03,dest);});
+    if(P.drums){[0,.5].forEach((p,k)=>tone(t+pos(p),{f:78,f2:52,slide:.1,a:.004,d:.2,g:k?.08:.13,dest}));nz(t+pos(3),{ft:'highpass',f:5000,d:.015,g:.02,dest});}}};}
+  // orbit (Arrival, The Eclipse, The View From Orbit): 8 bars at 80, straight, F lydian. A soft sine bass, bells turning in eighths high up
+  // and ringing long, a slow chorused pad, a hat that barely ticks.   Fmaj7#11 Fmaj7#11 Em7 Am7 | Fmaj7#11 Fmaj7#11 Dm7 G
+  {const ch=[[65,69,71,76],[65,69,71,76],[64,67,71,74],[64,67,69,72],[65,69,71,76],[65,69,71,76],[62,65,69,72],[62,67,71,74]],root=[41,41,40,45,41,41,38,43];
+   M.loops.orbit={bpm:80,swing:.5,bars:8,roots:root,flavor:'glass',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass){tone(t,{f:mtof(r),a:.08,hold:B*2.6,d:B*1.2,g:.08,dest});tone(t,{type:'triangle',f:mtof(r+12),a:.08,hold:B*1.6,d:B*1,g:.06,lp:900,dest});}
+    if(P.keys)[0,1,2,3,2,1,3,0].forEach((i,k)=>bell(t+pos(k/2),{f:mtof(c[i]+12),ratio:2,idx:.3,a:.004,d:1.6,g:.026,dest}));
+    if(P.lead)if(b%2===0)[c[1]+12,c[3]+12].forEach(m=>[-7,7].forEach(det=>tone(t,{type:'triangle',f:mtof(m),det,a:B*1.2,hold:B*4,d:B*2,g:.018,lp:2600,dest})));
+    if(P.drums){tone(t,{f:70,f2:48,slide:.15,a:.01,d:.3,g:.08,dest});[1.5,3.5].forEach(p=>nz(t+pos(p),{ft:'highpass',f:9000,a:.004,d:.04,g:.01,dest}));}}};}
+  M.loops.hall.flavor='vibes';M.loops.cool.flavor='glass';M.loops.bright.flavor='mallet';
+  // each song's level, matched to the hall's (13.4 dB under a ball's loudest moment, measured with tools/sound-game-render.js)
+  Object.assign(M.loops.cool,{gain:.8});Object.assign(M.loops.chip,{gain:2.3});Object.assign(M.loops.orbit,{gain:.9});Object.assign(M.loops.beacon,{gain:1.27});
+  Object.assign(M.loops.palm,{gain:2.2});Object.assign(M.loops.deep,{gain:.74});Object.assign(M.loops.bright,{gain:1.9});
+  let mRun=null,mTimer=null,mBar=0,mT0=0;
+  M.loop=v=>M.loops[v||M.pick]||null;
+  const mq=L=>{const B=60/L.bpm;return {B,bar:4*B,pos:p=>{const w=Math.floor(p);return (w+(p-w>=.5?L.swing:0))*B;}};};
+  M.loopLen=v=>{const L=M.loop(v);return L?L.bars*4*60/L.bpm:0;};
+  M.bar=function(b,t,dest,v){const L=M.loop(v);if(!L)return;const q=mq(L);L.bar(b%L.bars,t,dest,M.parts,q.B,q.pos);};
+  // start the level's loop (the pick, or the one named). With the pick 'off' there is no music.
+  M.start=function(level,v){if(v)M.pick=v;const L=M.loop();if(!ac||M.on||!L)return;M.on=true;M.level=level||0;mRun=ac.createGain();mRun.gain.value=1;mRun.connect(musBus);mBar=0;mT0=ac.currentTime+.08;
+    const bl=mq(L).bar,tick=()=>{if(!M.on)return;if(mT0+mBar*bl<ac.currentTime-.05){mBar=0;mT0=ac.currentTime+.08;}   // the tab was asleep: start the loop again from bar 1
+      while(mT0+mBar*bl<ac.currentTime+.45){M.bar(mBar,mT0+mBar*bl,mRun);mBar++;}};
+    tick();mTimer=setInterval(tick,120);};
+  M.stop=function(){if(!M.on)return;M.on=false;clearInterval(mTimer);const r=mRun;mRun=null;r.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>r.disconnect(),700);};
+  M.at=()=>{const L=M.loop();return M.on&&ac&&L?Math.floor(Math.max(0,ac.currentTime-mT0)/mq(L).bar)%L.bars:-1;};        // the bar now playing
+  M.render=function(t,bars,v){const L=M.loop(v);if(!ac||!L)return;const bl=mq(L).bar;for(let b=0;b<bars;b++)M.bar(b,t+b*bl,musBus,v);};       // for offline renders
+
+  // ================= IN THE GAME (9 December) =================
+  // Everything above is the Sound Lab's block (labs/sound/index.html) as it was. What the game adds, from docs/design/sound/RESEARCH.md: the ball's
+  // ladder; new candidates where none of the lab's fitted the research (each listed after the lab's own, so the lab's defaults stand); the score
+  // card's sounds (Points tick, Mult bump, the slam, the score bar); the shop's small sounds; run won; a Sound off switch; and the band (the hall
+  // loop, arranged for the lane, the shop and bosses). Picks and reasons: docs/design/sound/PICKS.md. Nobody has heard any of it yet.
+  // A sound that repeats without meaning gets a small random pitch from its own generator, so the game's Math.random is never touched.
+  let jr=0x6D2B79F5;const jit=k=>{jr^=jr<<13;jr^=jr>>>17;jr^=jr<<5;return 1+k*(((jr>>>0)/4294967296)*2-1);};
+  // the ball's ladder: C major pentatonic from C5, capped at C7 (two octaves). Pin falls, Points ticks and Mult bumps all stand on it.
+  const TOP=10,lad=d=>pent(Math.min(TOP,Math.max(0,Math.round(d)))),lmidi=d=>{d=Math.max(0,Math.round(d));return 72+PENT[d%5]+12*Math.floor(d/5);};
+  S.ladder={n:0};S.newBall=function(){S.ladder.n=0;};
+  // the music dips under a sting; a later dip replaces an earlier one instead of being cut short by its return
+  S.duck=function(t,depth,len){if(!ac)return;const p=musDuck.gain;if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t);p.setTargetAtTime(depth,t,.03);p.setTargetAtTime(1,t+len,.3);};
+  // more candidates for one of the lab's events: the lab's own are kept (called through as they were), the new ones follow them
+  function extend(name,nv,hasArg){const old=S[name],vars={};
+    for(const k of S.variants[name])vars[k]=(t,a,o)=>{const q=Object.assign({},o,{at:t,variant:k});return hasArg?old(a,q):old(q);};
+    Object.assign(vars,nv);def(name,vars,hasArg);}
+  // a coin: two notes, the second a fourth up (B5 to E6, the Mario coin), struck metal (FM 1.41), with a short register shimmer
+  function ching(t,f1,f2,g){clink(t,f1,g,wet,.06);clink(t+.06,f2,g,wet,.35);nz(t+.06,{ft:'highpass',f:5000,d:.02,g:g*.6});return t+.45;}
+  // a Hammond-like organ chord: drawbar partials (0.5 1 1.5 2 3 4 times each note), a swell, a 6.5 Hz tremolo
+  function organ(t,notes,hold,g,dest){const v=ac.createGain(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),a=.22,rel=.55,end=t+a+hold+rel;
+    lfo.frequency.value=6.5;lg.gain.value=.15;am.gain.value=.85;lfo.connect(lg);lg.connect(am.gain);
+    v.gain.value=0;v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.setValueAtTime(g,t+a+hold);v.gain.exponentialRampToValueAtTime(.0001,end);
+    const DB=[[.5,.6],[1,1],[1.5,.5],[2,.6],[3,.3],[4,.2]],k=1/(notes.length*3.2);
+    for(const m of notes){const f=mtof(m);for(const [r,w] of DB){if(f*r>5000)continue;const os=ac.createOscillator(),og=ac.createGain();os.frequency.value=f*r;og.gain.value=w*k;os.connect(og);og.connect(v);os.start(t);os.stop(end+.02);}}
+    v.connect(am);am.connect(dest||wet);lfo.start(t);lfo.stop(end+.02);return end;}
+
+  // ---- the lane ----
+  // A pin falls, on the ladder: pin n of the ball plays step n from C5 (C D E G A, two octaves); its value adds layers, not pitch:
+  //   1 a wooden knock and a mallet note   2 + the octave   4 + a bar a fifth up   8 + a bell under it   16 + a three-note run   32 + a five-note run and a shimmer
+  // The knock alone gets a small random pitch; the note never does. Past the cap (an eleventh pin) the note holds at C7 and gets brighter.
+  extend('pin',{ladder(t,value,o){const i=step(value),n=o.n!=null?o.n:S.ladder.n++,f=lad(n),over=n>TOP,L=[.18,.24,.32,.5,.75,1.05][i],nn=Math.min(n,TOP);
+    const vc=pinVoice(t,L,i),d=vc.dest;t=vc.t;
+    crack(t,.055+.008*i,d,jit(.05));
+    tone(t+.003,{type:'triangle',f,a:.002,d:.14+.03*i,g:.085,dest:d});tone(t+.003,{f:f*4,a:.001,d:.04,g:.022,dest:d});             // the mallet: the note and its fourth harmonic
+    if(i>=1||over)tone(t+.003,{f:f*2,a:.002,d:.08+.03*i,g:over?.045:.03,dest:d});
+    if(i>=2)bell(t+.025,{f:pent(nn+3),ratio:4,idx:.6,d:.2+.05*i,g:.045,dest:d});
+    if(i>=3)bell(t,{f,ratio:3.5,idx:1,d:.5,g:.05,dest:d});
+    if(i>=4){const run=i===4?[1,2,3]:[1,2,3,4,5];run.forEach((s,k)=>bell(t+.05*(k+1),{f:pent(nn+s),ratio:4,idx:.8,d:k===run.length-1?.55:.18,g:.05+.006*k,dest:d}));}
+    if(i===5){nz(t+.25,{ft:'highpass',f:6000,a:.03,d:.5,g:.03,dest:d});tone(t,{type:'triangle',f:f/2,d:.25,g:.08,dest:d});}
+    return L;}},true);
+  // Standing pins advance: the lab's pinsetter shuffle; o.near (a pin now stands in the front row, one advance from the red line) adds one quiet low tick
+  {const old=S.advance;extend('advance',{setter(t,count,o){old(count,{at:t,variant:'shuffle'});
+    if(o.near){tone(t+.42,{type:'triangle',f:196,a:.002,d:.09,g:.09,lp:900});tone(t+.42,{f:392,a:.001,d:.04,g:.04});return .55;}return .4;}},true);}
+
+  // ---- the score card: Two counters, then the slam ----
+  // Points box tick: one per step of the count, a small dry chip on the ball's ladder. Tick j replays the step pin j had, so the count is the
+  // cascade again, quick and small. Past the cap: the top note, brighter.
+  def('tick',{chip(t,j){j=Math.max(0,j|0);const f=lad(j),over=j>TOP;
+    nz(t,{f:3600,q:1.4,d:.008,g:.07});tone(t,{type:'triangle',f,a:.001,d:.032,g:.07});tone(t,{f:f*2,a:.001,d:.02,g:over?.05:.025});return .04;}},true);
+  // Mult bump: rounder and lower, an octave under the ladder (it carries on above the ticks): a wooden thock and a small bell (FM 3.5).
+  // o.x2 (a ×2 Mult): a brighter bell, at 0.7 of the level (Balatro sets its xMult at 0.7).
+  def('mult',{thock(t,j,o){j=Math.max(0,j|0);const f=pent(Math.min(j,TOP+5))/2,k=o.x2?.7:1;
+    tone(t,{f,a:.002,d:.16,g:.16*k,dest:wet});tone(t,{type:'triangle',f:f*2,a:.001,d:.05,g:.06*k});nz(t,{f:Math.min(2400,f*3),q:1.5,d:.014,g:.12*k});
+    bell(t+.004,{f:o.x2?f*4:f*2,ratio:3.5,idx:o.x2?2:1.5,d:o.x2?.3:.17,g:.075*k,dest:wet});return .2;}},true);
+  // Strike: in the game it plays on the score card's Strike Mult bump, so a strike is heard as the biggest bump of the card. The rack going
+  // over, then one chord stab per Mult step, each a ladder step higher, in voicings that stay inside C pentatonic (sixth and fourth chords),
+  // the last held. o.deg: the ladder step it stands on.
+  extend('strike',{stab(t,mult,o){const n=steps(mult),d0=o.deg!=null?Math.min(o.deg,TOP):5;let te=rack(t,n)-.07;
+    for(let j=0;j<n;j++){const last=j===n-1,d=d0+j,ch=[lmidi(d)-24,lmidi(d+2)-24,lmidi(d+4)-24,lmidi(d)-12];
+      stab(te,ch,last?.6:.12,last?.08:.065,wet,last?4200:3200);thump(te,100+5*j,.09,.3);tone(te,{type:'triangle',f:mtof(ch[0]),a:.002,d:.12,g:.08});
+      if(last){bell(te,{f:pent(Math.min(d+5,TOP+5)),ratio:3.5,idx:1,d:.7,g:.05,dest:wet});te+=.6;}else te+=.09;}
+    return te-t;}},true);
+  // The slam: the Points and Mult boxes slide together and the total lands. o.score: what the ball made (after any crossing cost); o.need: what
+  // the game still needed before it; o.lead: how long the boxes slide before they meet (the whoosh). Bigger balls add layers and length, not level:
+  //   under a quarter of the need: the thump   a quarter up: + a chord stab (C G C)   the need or more: + a coin ching and a longer tail
+  //   twice the need: + an organ swell   five times: + a second, higher ching.   Zero or less: the thump only, lower and shorter.
+  def('slam',{land(t,_,o){const sc=+o.score||0,need=Math.max(1,+o.need||1),r=sc/need,lead=o.lead==null?.17:Math.max(0,o.lead),tc=t+lead,neg=sc<=0;
+    if(lead>.03)nz(t,{f:300,f2:2600,q:1.2,a:lead*.85,d:.03,g:neg?.05:.11});
+    if(!neg)S.duck(tc,.45,.45);
+    nz(tc,{ft:'lowpass',f:4000,d:.008,g:neg?.14:.25});
+    tone(tc,{f:neg?100:122,f2:neg?38:46,slide:.13,a:.002,d:neg?.24:.34,g:neg?.38:.5});
+    tone(tc,{type:'triangle',f:neg?170:240,f2:neg?110:150,slide:.12,a:.002,d:neg?.12:.16,g:neg?.14:.2});tone(tc,{f:neg?330:480,a:.001,d:.05,g:neg?.05:.08});   // the thump's body, where a phone speaker plays
+    if(neg||r<.25)return lead+(neg?.26:.36);
+    let end=lead+.62;stab(tc,[60,67,72],.45+.1*Math.min(3,Math.log2(1+r)),.075,wet,3000);
+    if(r>=1){ching(tc+.05,988,1319,.08);end=lead+.95;}
+    if(r>=2){organ(tc+.05,[48,60,64,67],r>=5?1.25:.9,.12,wet);end=lead+(r>=5?2.1:1.75);}
+    if(r>=5){ching(tc+.42,1319,1760,.07);end=Math.max(end,lead+1.85);}
+    return end;}});
+  // The score bar counts up to the new total: one soft register "ka-chunk" as it starts, then quiet. o.down (a crossing cost took more than the
+  // ball made): two low notes falling instead
+  def('bar',{chunk(t,_,o){if(o.down){tone(t,{type:'triangle',f:392,d:.12,g:.1,lp:1400});tone(t+.11,{type:'triangle',f:330,hold:.04,d:.2,g:.1,lp:1100});tone(t,{f:196,d:.2,g:.07});return .35;}
+    nz(t,{f:2600,q:3,d:.012,g:.09});tone(t,{f:900,a:.001,d:.02,g:.045});
+    nz(t+.05,{ft:'lowpass',f:700,d:.05,g:.2});tone(t+.05,{f:150,f2:110,d:.09,g:.18});tone(t+.05,{type:'triangle',f:330,d:.06,g:.075});return .2;}});
+  // Target reached: four vibraphone notes up the ladder (C E G C) onto a held organ chord and a bell. o.over (the total over the target) of 2 or more:
+  // the organ holds longer and a ching rings
+  // Sound round 2: four shapes up the ladder taken in turn (C E G C, E G C E, G A C E, C G C E), in the voice of the level's song
+  const WINSH=[[0,2,3,5],[2,3,5,7],[3,4,5,7],[0,3,5,7]];let winN=0;
+  const winV=(t,f,fl)=>fl==='mallet'?mallet(t,f,.4,.12,wet):fl==='square'?sq(t,f,.13,.075,wet):fl==='glass'?bell(t,{f,ratio:2.76,idx:.6,d:.7,g:.09,dest:wet}):bell(t,{f,ratio:4,idx:.9,d:.5,g:.1,dest:wet});
+  extend('win',{vibes(t,_,o){const over=+o.over||1,sh=WINSH[winN++%WINSH.length],fl=S.flavor();S.duck(t,.4,over>=2?1.8:1.3);
+    sh.forEach((d,k)=>{const f=pent(d);winV(t+k*.085,f,fl);tone(t+k*.085,{type:'triangle',f:f/2,d:.18,g:.07,dest:wet});});
+    const tc=t+.34;organ(tc,[48,60,64,67,72],over>=2?.9:.45,.15,wet);bell(tc,{f:pent(7),ratio:3.5,idx:1.1,d:.9,g:.06,dest:wet});tone(tc,{type:'triangle',f:262,d:.3,g:.08,dest:wet});
+    if(over>=2)ching(tc+.28,1319,1760,.07);return over>=2?1.95:1.45;}});
+  // Sound round 2: a boss appears (Josh: the tolling bell "does not work for me at all"). The bosses are rival teams with crests, so:
+  // rivals: the rival team walks in. A snare roll that builds, then two brass hits, the second bigger, over a low drum and a cymbal.
+  // lights: the arena lights coming on, bank by bank: three heavy relay clunks, each with a lower brass swell, then the hit.
+  extend('bossAppear',{
+    rivals(t){S.duck(t,.2,2.6);const R=1.05;for(let k=0;k<26;k++){const x=k/26,tt=t+R*(1-Math.pow(1-x,1.35));nz(tt,{f:1900,q:.9,a:.002,d:.045,g:.015+.09*x*x,dest:wet});}
+      stab(t+R,[45,52,57,60,64],.32,.085,wet,2600);thump(t+R,80,.25,.4);
+      const t2=t+R+.42;stab(t2,[41,48,53,57,60,65],1.1,.11,wet,3200);thump(t2,62,.5,.6);tone(t2,{type:'sawtooth',f:mtof(29),a:.01,hold:.5,d:.6,g:.09,lp:300,dest:wet});
+      nz(t2,{ft:'highpass',f:5200,a:.004,d:1.1,g:.09,dest:wet});nz(t2,{f:2600,q:.7,d:.2,g:.08,dest:wet});return 2.6;},
+    lights(t){S.duck(t,.2,2.6);[0,.42,.84].forEach((dt,k)=>{thump(t+dt,74-6*k,.22,.5);nz(t+dt,{ft:'lowpass',f:420,d:.12,g:.35,dest:wet});nz(t+dt+.01,{f:3200,q:3,d:.02,g:.12,dest:wet});
+        tone(t+dt+.03,{type:'sawtooth',f:mtof(45-5*k),a:.06,hold:.2,d:.25,g:.05,lp:700,dest:wet});});
+      const th=t+1.3;stab(th,[41,48,53,57,60],1,.1,wet,3000);thump(th,58,.6,.6);nz(th,{ft:'highpass',f:5200,a:.004,d:.9,g:.07,dest:wet});return 2.4;}});
+  // Sound round 2: pins hit, in turn three ways (the crack a little deeper or brighter each time), so ball after ball isn't the same knock
+  let impN=0;const IMP=[[.85,115,1400],[.78,108,1250],[.93,122,1600]];
+  extend('impact',{cracks(t,power){const p=.85*(power==null?1:Math.max(.2,power)),[dk,th,hp]=IMP[impN++%IMP.length];
+      nz(t,{ft:'highpass',f:hp,d:.035,g:.36*p,dest:wet});nz(t,{f:820*dk/.85,q:1.6,d:.09,g:.5*p,dest:wet});crack(t+.006,.2*p,wet,dk);thump(t,th,.13,.48*p);return .5;}},true);
+  // The run is won: the whole band. The rack, a run up the whole ladder, the organ chord held long, a C6/9 stab, bells, a ching; the music dips under it
+  def('runWon',{band(t){rack(t,3);S.duck(t,.22,3.6);
+    for(let k=0;k<=TOP;k++)bell(t+.15+k*.05,{f:pent(k),ratio:4,idx:.9,d:k===TOP?1.2:.3,g:.06+.004*k,dest:wet});
+    const tc=t+.75;organ(tc,[36,48,55,60,64,67,72],2.2,.18,wet);stab(tc,[60,64,69,74,79],.9,.07,wet,5000);
+    [84,88,91,96].forEach((m,k)=>bell(tc+.3+k*.12,{f:mtof(m),ratio:3.5,idx:1,d:1.6,g:.05,dest:wet}));
+    ching(tc+.85,1319,1760,.09);thump(tc,90,.35,.45);tone(tc,{type:'triangle',f:262,d:.4,g:.12,dest:wet});return 3.8;}});
+  // Run over: no fanfare. One low, soft electric-piano chord (Fmaj7 over a low F), dry. The music sinks with it (SND.band.fall)
+  extend('runOver',{dusk(t){S.duck(t,.3,2.4);[53,57,60,64].forEach((m,k)=>bell(t+k*.035,{f:mtof(m),ratio:1,idx:1.1,d:2.2,g:.065}));bell(t,{f:mtof(41),ratio:1,idx:1.4,d:2.4,g:.09});return 2.4;}});
+
+  // ---- the shop (the Pro shop counter) ----
+  // a piece lifted off the counter: a light tick, about a third of a pin
+  def('pickUp',{lift(t){const r=jit(.08);nz(t,{f:2600*r,q:2,d:.012,g:.06});tone(t,{type:'triangle',f:900*r,f2:1300*r,a:.002,d:.035,g:.045});return .05;}});
+  // Purchase: the piece set down on the rack (a wooden clack), the register key, then a coin on its rising fourth (B5 to E6) in a metal voice
+  extend('buy',{register(t){crack(t,.06,dry,.8*jit(.03));thump(t,150,.05,.18);tone(t,{type:'triangle',f:300,a:.001,d:.04,g:.06});
+    nz(t+.04,{f:2400,q:3,d:.01,g:.06});ching(t+.07,988,1319,.08);return .5;}});
+  // the coin alone, for paying while placing a power (a fit or a move)
+  def('coin',{ching(t){ching(t,988,1319,.07);return .42;}});
+  // A piece is sold: two to five coins into the till (more for a dearer piece), each a little apart in pitch, then the drawer's chunk. o.value: the sale
+  extend('sell',{coins(t,_,o){const n=Math.max(2,Math.min(5,1+Math.ceil((+o.value||2)/2)));
+    for(let k=0;k<n;k++)clink(t+k*.06,(2400+((k*613)%900))*jit(.1),.07,wet,.08);
+    const td=t+n*.06+.02;nz(td,{ft:'lowpass',f:600,d:.05,g:.25});thump(td,140,.07,.25);tone(td,{type:'triangle',f:280,d:.06,g:.08});return td-t+.15;}});
+  // Can't afford it: two short low notes falling a semitone, muffled. No buzzer
+  extend('deny',{flat(t){tone(t,{type:'square',f:330,d:.06,g:.07,lp:1200});tone(t+.075,{type:'square',f:311,hold:.02,d:.09,g:.07,lp:1200});return .2;}});
+  // Level up a pin: two notes converge on its bell (one from above, one from below), then a higher bell. The bell's step rises with the new
+  // level (level 2 G5, level 3 A5); level 3 adds a shimmer
+  def('levelUp',{converge(t,lv){lv=Math.max(2,lv|0);const d=lv+1,f=lad(d);
+    tone(t,{type:'triangle',f:f*1.5,f2:f,slide:.12,a:.005,hold:.07,d:.06,g:.06});tone(t,{type:'triangle',f:f/1.5,f2:f,slide:.12,a:.005,hold:.07,d:.06,g:.06});
+    bell(t+.13,{f,ratio:4,idx:1,d:.45,g:.11,dest:wet});bell(t+.26,{f:lad(d+2),ratio:3.5,idx:1,d:.5,g:.09,dest:wet});
+    if(lv>=3)for(let k=0;k<6;k++)bell(t+.3+k*.035,{f:pent(Math.min(15,d+5+k%3)),ratio:2.76,idx:.6,d:.15,g:.025,dest:wet});
+    return .8;}},true);
+  // Reroll: a wheel's ratchet, seven ticks slowing down, then a coin
+  def('reroll',{wheel(t){let tt=t,gap=.026;for(let k=0;k<7;k++){nz(tt,{f:2200,q:4,d:.01,g:.12-.008*k});tone(tt,{f:1050-30*k,a:.001,d:.012,g:.04});tt+=gap;gap*=1.15;}
+    clink(tt+.02,1319,.07,wet,.22);return tt+.25-t;}});
+  // Undo: the lift turned round, a short falling tick and swish
+  def('undo',{back(t){nz(t,{f:3000,f2:900,q:1.5,a:.01,d:.07,g:.07});tone(t,{type:'triangle',f:1500,f2:700,slide:.08,a:.002,d:.07,g:.05});return .09;}});
+  // Button tap: a very short dry click, a little apart in pitch each time, low
+  extend('tap',{click(t){const r=jit(.05);tone(t,{f:1250*r,f2:950*r,a:.001,d:.018,g:.06});nz(t,{ft:'highpass',f:3200*r,d:.006,g:.04});return .02;}});
+
+  // ---- levels and Sound off ----
+  // S.trim: a gain per event, so the picks (whose levels were never matched in the lab) sit in one mix: pins and the score card forward, the
+  // lane's texture and the shop's small sounds back (set from tools/sound-game-render.js's measurements; docs/design/sound/PICKS.md).
+  // An event's sound is built in one synchronous call, so its buses are swapped for trimmed ones while it is built.
+  S.trim={};const trimBus={};
+  function trimmed(k,fn){const tv=S.trim[k];if(!ac||tv==null||tv===1)return fn();let tb=trimBus[k];
+    if(!tb||tb.fx!==fxBus||tb.wet!==wet){const d=ac.createGain(),w=ac.createGain();d.connect(fxBus);w.connect(wet);tb=trimBus[k]={fx:fxBus,wet,d,w};}
+    tb.d.gain.value=tv;tb.w.gain.value=tv;const D=dry,W=wet;dry=tb.d;wet=tb.w;try{return fn();}finally{dry=D;wet=W;}}
+  // Sound off: every effect a no-op (the music has its own switch)
+  S.fxOff=false;
+  for(const k of Object.keys(S.variants)){const f=S[k];S[k]=function(a,o){if(S.fxOff)return LOOPED[k]?{stop(){},dur:0}:0;return trimmed(k,()=>f(a,o));};}
+  S.setFx=function(on){S.fxOff=!on;if(!on)S.cut();return !S.fxOff;};
+
+  // ---- the band: the lab's hall loop (12 bars at 92, swung: walking bass, keys, vibes, brushes), arranged by screen ----
+  // One piece that never restarts between screens (Balatro's way): each part has its own level, and a change of screen moves the levels in about
+  // 0.3 s. Lane: the whole combo. Shop (and the win card, the prize counter, Run complete): bass, keys and brushes, no vibes, quieter. Boss: a held
+  // organ in open fifths under the bass, drums and half the vibes; the keys nearly out. Against fatigue the vibes play every other pass, and
+  // every fourth pass the first eight bars are bass and drums alone. A pass is about 31 s; the cycle about two minutes.
+  // Sound round 2 (9 December): the song follows the level's look (SONGS, set by the game with setSong), changing at the next bar; and a boss
+  // game adds the drive: a kick on every beat, the bass in driving eighths, a snare on two and four, a stab every other bar, a riser into each
+  // fourth bar. Josh: boss music "a bit more intense".
+  const ROOT=[36,45,38,43,36,45,41,43,40,45,38,43],PARTS=['bass','keys','lead','drums','organ','drive'],
+    ARR={lane:{bass:1,keys:1,lead:1,drums:1,organ:0,drive:0},shop:{bass:.75,keys:.8,lead:0,drums:.4,organ:0,drive:0},boss:{bass:.9,keys:.25,lead:.5,drums:1,organ:.8,drive:1}};
+  M.loops.hall.roots=ROOT;
+  const SONGS={rec:'hall',night:'cool',computer:'chip',arrival:'orbit',beacon:'beacon',palm:'palm',sinkhole:'deep',lake:'bright'};
+  const BD=S.band={on:false,mode:'lane',arr:ARR,song:'hall',songs:SONGS};let bRun=null,bLP=null,bP=null,bTimer=null,bT0=0,bN=0,bQ=null,bSG=null;
+  const songL=k=>M.loops[k||BD.song]||M.loops.hall;
+  S.flavor=()=>songL().flavor||'vibes';
+  function drive(b,t,dest,L,q){const r=(L.roots||ROOT)[b%(L.roots||ROOT).length],lo=36+(r%12),B=q.B;
+    for(let k=0;k<4;k++)tone(t+k*B,{f:140,f2:48,slide:.08,a:.002,d:.16,g:k%2?.15:.2,dest});
+    for(let k=0;k<8;k++)tone(t+k*B/2,{type:'sawtooth',f:mtof(lo),a:.004,hold:B*.12,d:B*.3,g:k%2?.035:.05,lp:420,dest});
+    [1,3].forEach(k=>{nz(t+k*B,{f:1700,q:.8,a:.002,d:.14,g:.09,dest});nz(t+k*B,{ft:'highpass',f:4500,d:.08,g:.03,dest});});
+    if(b%2===0)stab(t,[lo+12,lo+19,lo+24],.3,.05,dest,2400);
+    if(b%4===3)nz(t+B*2,{f:700,f2:5000,q:1.2,a:B*1.8,d:.05,g:.035,dest});}
+  BD.barAt=function(n,t,P,mode,song){const L=songL(song),q=mq(L),b=n%L.bars,pass=Math.floor(n/L.bars),sparse=pass%4===3&&b<Math.min(8,L.bars-2),R=L.roots||ROOT;
+    L.bar(b,t,P.bass,{bass:true},q.B,q.pos);L.bar(b,t,P.drums,{drums:true},q.B,q.pos);
+    if(!sparse)L.bar(b,t,P.keys,{keys:true},q.B,q.pos);
+    if(!sparse&&pass%2===0)L.bar(b,t,P.lead,{lead:true},q.B,q.pos);
+    if((mode||BD.mode)==='boss'){const r=48+(R[b]%12);organ(t,[r,r+7,r+12],q.bar-.3,.05,P.organ);if(P.drive)drive(b,t,P.drive,L,q);}};
+  // the next level's song comes in at the next bar (no restart of the band, no gap)
+  BD.setSong=function(k){if(!M.loops[k]||k===BD.song)return;if(!BD.on||!bQ){BD.song=k;return;}const nt=bT0+bN*bQ.bar;BD.song=k;bQ=mq(songL());bT0=nt;bN=0;if(bSG)bSG.gain.setTargetAtTime(songL().gain||1,Math.max(ac.currentTime,nt-.05),.03);};
+  BD.start=function(mode){if(mode&&ARR[mode])BD.mode=mode;if(!ac||BD.on)return false;const L=songL(),q=mq(L),t0=ac.currentTime;BD.on=true;bQ=q;
+    bRun=ac.createGain();bSG=ac.createGain();bSG.gain.value=L.gain||1;bLP=ac.createBiquadFilter();bLP.type='lowpass';bLP.frequency.value=16000;bRun.connect(bSG);bSG.connect(bLP);bLP.connect(musBus);
+    bRun.gain.value=0;bRun.gain.setValueAtTime(.0001,t0);bRun.gain.exponentialRampToValueAtTime(1,t0+1.2);      // it comes in softly
+    bP={};for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[BD.mode][k];g.connect(bRun);bP[k]=g;}
+    bN=0;bT0=t0+.1;const P=bP;
+    const tick=()=>{if(!BD.on||bP!==P)return;if(bT0+bN*bQ.bar<ac.currentTime-.05){bN=0;bT0=ac.currentTime+.1;}   // the tab was asleep: from bar 1 again
+      while(bT0+bN*bQ.bar<ac.currentTime+.45){BD.barAt(bN,bT0+bN*bQ.bar,P);bN++;}};
+    tick();bTimer=setInterval(tick,120);return true;};
+  BD.setMode=function(m){if(!ARR[m]||m===BD.mode)return;BD.mode=m;if(!bP)return;const t=ac.currentTime;for(const k of PARTS)bP[k].gain.setTargetAtTime(ARR[m][k],t,.1);};
+  BD.stop=function(tc){if(!BD.on)return;BD.on=false;clearInterval(bTimer);const r=bRun,l=bLP,sg=bSG;bRun=bLP=bP=bSG=null;tc=tc||.08;fade(r.gain,ac.currentTime,tc);
+    setTimeout(()=>{try{r.disconnect();sg.disconnect();l.disconnect();}catch(e){}},tc*9000+300);};
+  // Run over: the music sinks. Balatro drops its music an octave and half the speed; a synthesized band can't bend the notes it has already
+  // queued, so here its top closes down to 250 Hz over 1.6 s as it fades out
+  BD.fall=function(){if(!BD.on)return;const t=ac.currentTime;bLP.frequency.setValueAtTime(bLP.frequency.value,t);bLP.frequency.exponentialRampToValueAtTime(250,t+1.6);BD.stop(.55);};
+  // for offline renders: bars of the band in one arrangement
+  BD.render=function(t,bars,mode,from,song){if(!ac)return;const L=songL(song),q=mq(L),P={},sg=ac.createGain();sg.gain.value=L.gain||1;sg.connect(musBus);for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[mode||'lane'][k];g.connect(sg);P[k]=g;}
+    for(let b=0;b<bars;b++)BD.barAt((from||0)+b,t+b*q.bar,P,mode||'lane',song);};
+  return S;
+}
+
+const SNDSETUP=SND=>{SND.use({"release":"thud","roll":"away","impact":"cracks","gutter":"clunk","advance":"setter","breakThrough":"bell","ballReturn":"rumble","power":"clack","pin":"ladder","strike":"stab","win":"vibes","bossAppear":"rivals","bossBeaten":"chords","runOver":"dusk","buy":"register","sell":"coins","deny":"flat","place":"clamp","clawMove":"motor","clawGrab":"servo","clawShake":"rattle","prize":"bells","tap":"click","climb":true,"music":"hall"});
+SND.setVolume({master:.8,fx:1,music:.42});
+Object.assign(SND.trim,{release:.65,roll:.22,impact:1.8,gutter:.56,advance:.37,breakThrough:.8,ballReturn:.5,power:.7,pin:2.8,tick:1.9,mult:2.4,strike:.8,win:1.6,runOver:.6,
+  pickUp:2.7,buy:2,coin:2,place:.8,sell:1.6,deny:.85,levelUp:1.4,reroll:2,undo:2.5,tap:1.6,clawMove:.45,clawGrab:.8,clawShake:.7,bossAppear:.6});   // bossAppear: the rival team's hits (sound round 2) sit with the boss-beaten fanfare
+};
+// the start screen's sound: the switch, the tubes, a ball and a rack somewhere inside, then the game's own band, quietly. The game's Sound and Music switches hold here too
+const STARTSND=(()=>{let S=null,c=null,B=null,bar=0,next=0,iv=0;const set=(()=>{try{const d=JSON.parse(localStorage.getItem('advten-grown-sound')||'null');return{fx:!(d&&d.fx===false),music:!(d&&d.music===false)};}catch(e){return{fx:true,music:true};}})();
+  function wake(){if(S||!set.fx&&!set.music)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}c=new AC();S=makeSND();S.init(c);SNDSETUP(S);S.setFx(set.fx);if(c.state!=='running')c.resume();B=c.createGain();B.gain.value=.5;const l=c.createDynamicsCompressor();B.connect(l);l.connect(c.destination);}catch(e){S=null;}}
+  const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);};
+  const tone=(t,f,o)=>{const q=c.createOscillator(),g=c.createGain();q.type=o.w||'sine';q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+o.d*.7);env(g,t,o.a||.002,o.g,o.d);q.connect(g);g.connect(B);q.start(t);q.stop(t+(o.a||0)+o.d+.05);};
+  let nb=null;const noise=(t,f,o)=>{if(!nb){nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const q=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();q.buffer=nb;b.type=o.ft||'bandpass';b.frequency.value=f;b.Q.value=o.q||1;env(g,t,o.a||.001,o.g,o.d);q.connect(b);b.connect(g);g.connect(B);q.start(t,(f*7%1000)/1500);q.stop(t+(o.a||0)+o.d+.05);};
+  const tube=(t,i,big)=>{noise(t,3200+i*170,{g:.16,d:.03,q:3});tone(t,1180*Math.pow(2,[0,2,4,7,9,12,14,16,19,21][i%10]/12)/2,{g:.05,d:.35});if(big)tone(t,120,{w:'sawtooth',g:.03,d:.5,a:.02});noise(t+.09,2600,{g:.06,d:.02,q:4});};
+  function band(t){if(!set.music||!S||!S.band)return;next=t;const sg='bright',q=S.music&&S.music.loops[sg],len=240/((q&&q.bpm)||112);const f=()=>{if(c.state!=='running'||document.hidden)return;if(next<c.currentTime)next=c.currentTime+.1;while(next<c.currentTime+1.2){try{S.band.render(next,.8,'shop',bar%12,sg);}catch(e){clearInterval(iv);return;}bar++;next+=len;}};f();iv=setInterval(f,300);}
+  // the band, from the first touch of the page (none before it: a phone allows no sound), once the lights are on
+  let waiting=false;const wait=()=>{if(waiting)return;waiting=true;const f=e=>{removeEventListener('pointerup',f,true);removeEventListener('keydown',f,true);if(e.target&&e.target.closest&&e.target.closest('a'))return;wake();if(S)band(c.currentTime+.15);};addEventListener('pointerup',f,true);addEventListener('keydown',f,true);};
+  return{wait,go(A){if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;wake();if(!S||c.state!=='running')return;const t=c.currentTime+.03;if(set.fx){
+      noise(t,900,{g:.8,d:.05,q:.8});tone(t,150,{to:46,g:.9,d:.22});noise(t+.07,2200,{g:.35,d:.03,q:2});   // the switch
+      tone(t+.12,60,{w:'sawtooth',g:.035,a:.4,d:3});tone(t+.12,120,{w:'triangle',g:.05,a:.5,d:3});           // the hum comes up
+      for(let i=0;i<10;i++)tube(t+A.title+i*.062,i,i===0);for(let i=0;i<5;i++)tube(t+A.lanes+i*.075,i+5,i===4);
+      for(let i=0;i<9;i++)noise(t+A.sign+i*.085,1500+i*160,{g:.1,d:.025,q:3});for(let i=0;i<3;i++){noise(t+A.win+i*.15,1100,{g:.22,d:.04,q:1.5});tone(t+A.win+i*.15,392*[1,1.26,1.5][i],{g:.05,d:.6});}tone(t+A.door,784,{g:.07,d:.9});
+      try{const r=S.roll&&S.roll(1.1,{open:true,at:t+1.55});if(r&&r.stop)r.stop(t+2.62);S.impact&&S.impact(.8,{at:t+2.62});for(let k=0;k<9;k++)S.pin&&S.pin(3+k%5,{at:t+2.62+k*.045});}catch(e){}}
+      band(t+2.8);},
+    all(){},door(){wake();if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();
+
+// ================= the start screen (24 December, docs/design/arrivals.md): the cover asleep at dusk, and its lights coming on by themselves =================
+// It lies over the living cover, a pixel for a pixel: what is still dark is painted in its night colour, what has come on is clear and shows the cover underneath.
+// Josh, 24 December, 21:33: "Start screen shouldn't need a tap, just animate it from the launch". It plays once a visit (sessionStorage); a touch turns everything on at once.
+// A phone gives no sound before a touch, so the first touch anywhere brings the band in. Under reduced motion the lights come on in four steps. ?lights=off plays it again; ?t=1.2 holds a moment (tools).
+const START=(()=>{
+  const Q=new URLSearchParams(location.search),HOLD=Q.has('t')?+Q.get('t'):null,ui=document.querySelector('.ui'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+  const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),h=(a,b=0)=>{let q=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967296;};
+  const END=2.95,UIAT=2.4,BEAT=.45;   // BEAT: how long the place is dark before the switch
+  let k=null,c=null,M=null,t0=null,on=false,raf=0,last=-1;
+  // when each thing comes on, in seconds after the switch
+  const LETT=10,AT={title:.22,lanes:.86,sign:1.02,line:1.3,roof:1.46,win:1.62,door:2.06,lot:2.1}, // the door comes on last, then Play (review panel, 24 December)
+    BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],od=(x,y)=>BAY[(y&3)*4+(x&3)]/16;
+  function map(){const cv=document.getElementById('scene'),W=cv.width,H=cv.height;if(!W||!frames)return false;const p=window.COVERALIVE&&COVERALIVE.at()||{x0:0,y0:0},D=frames[0].data,B=frames[1].data;
+    // the title's rows, found from the picture: everything over the art that is not sky
+    const sky=i=>{const r=D[i],g=D[i+1],b=D[i+2];return Math.abs(r-23)<5&&Math.abs(g-27)<5&&Math.abs(b-54)<6;};
+    const rows=[];for(let y=0;y<p.y0+72&&y<H;y++){let n=0;for(let x=10;x<W-10;x++)if(!sky((y*W+x)*4))n++;rows.push(n);}
+    const bands=[];let s=-1;rows.forEach((n,y)=>{if(n>5&&s<0)s=y;if(n<=5&&s>=0){if(y-s>4)bands.push([s,y]);s=-1;}});
+    let la=1e9,lb=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(D[i]!==B[i]||D[i+1]!==B[i+1]){if(y<la)la=y;if(y>lb)lb=y;}}   // LANES, from its lit and dark frames
+    const tTop=bands.length?bands[0][0]:0,tBot=Math.max(tTop,la-1);let x0=W,x1=0;for(let y=tTop;y<tBot;y++)for(let x=0;x<W;x++)if(!sky((y*W+x)*4)){x0=Math.min(x0,x);x1=Math.max(x1,x);}
+    let l0=W,l1=0;for(let x=0;x<W;x++)for(let y=la;y<=lb;y++){const i=(y*W+x)*4;if(D[i]!==B[i]){l0=Math.min(l0,x);l1=Math.max(l1,x);}}
+    const gaps=[];{let ink=[];for(let x=l0;x<=l1;x++){let n=0;for(let y=la;y<=lb;y++){const i=(y*W+x)*4;if(D[i]!==B[i])n++;}ink.push(n);}window.LANESINK=ink;for(let q=1;q<5;q++){const c0=Math.round(q*(l1-l0+1)/5);let b=c0,bv=1e9;for(let x=c0-6;x<=c0+6;x++){const v=(ink[x]||0)*4+Math.abs(x-c0)*.3;if(v<bv){bv=v;b=x;}}gaps.push(l0+b);}}
+    const tag=bands.filter(b=>b[0]>lb-3)[0];
+    const T=new Float32Array(W*H).fill(-1),G=new Uint16Array(W*H),N=new Uint8ClampedArray(W*H*4);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=y*W+x,i=j*4,r=D[i],g=D[i+1],b=D[i+2],L=(r*.35+g*.5+b*.15)/255;let t=-1,q=0,col=null;const X=x-p.x0,Y=y-p.y0;
+      const night=(m,a)=>[r*m*.92+a*.55,g*m+a*.5,b*m*1.15+a],glass=()=>{const v=.1+L*.2;return[v*150+8,v*120+6,v*150+14];};
+      if(y<tBot+1&&y>=tTop-1&&!sky(i)){const e=Math.floor((x-x0)/Math.max(1,x1-x0+1)*LETT);t=AT.title+e*.062;q=1+e;const core=L>.55;col=core?[86,60,58]:L>.3?[58,38,42]:null;}
+      else if(y>=la-1&&y<=lb+1&&!sky(i)&&Y<78){const e=gaps.filter(g=>x>=g).length;t=e===2?AT.sign+.52:AT.lanes+e*.075;q=20+e;const i2=i;col=L>.4?[92,70,46]:L>.24?[58,42,38]:null;}
+      else if(tag&&y>=tag[0]-1&&y<=tag[1]+1&&!sky(i)&&Y<78){t=AT.line;col=L>.5?[92,86,92]:null;}
+      else if(Y>=76&&X<63&&Y<191.5&&X>11){const pin=X>=34&&X<=50&&Y<123,warm=r>120&&r-b>55,skyish=(r===244&&g===147&&Y>=135)||(r===249&&g===182&&Y>=139)||(r===196||r===195)&&!(X>35&&X<46&&Y>156)&&!(X>50&&Y>138&&Y<153);
+        if(pin&&(r>180&&g>170&&b>140||X>=38&&X<=46&&Y>=85&&Y<=97&&r>150)){t=AT.sign+.34;q=40;col=night(.3,26);}
+        else if(warm&&!skyish||r===135&&g===58||r===172&&g===57||r===115&&g===33){let u;if(X>=30&&Y>=154&&X>28+ (Y>180?9:0)&&!(X<36&&Y>178))u=Y>155&&Y<168&&X>35&&X<58&&Y<169&&!(Y>166)?.93:.6+cl((X-30)/32)*.3;else if(X<34&&!(Y>=113&&Y<148&&X>21))u=(191-Y)/86*.42;else if(X>46||Y>138&&X>26)u=.5+cl((Y-112)/42)*.36;else u=.88;
+          t=AT.sign+u*.85;q=41+Math.floor(u*5);col=glass();}}
+      if(t<0&&Y>=186.5&&X>=55&&!(X<60&&Y>192)){
+        if(Y<192.5&&X<192){t=AT.roof+cl((X-55)/137)*.32;q=0;col=r>150?glass():night(.4,10);}
+        else if(X>=65&&X<120&&Y>=201&&Y<227&&!(X<66&&Y>224)){const e=X<82?0:X<99?1:2;t=AT.win+e*.15;q=60+e;const bar=L<.3||X===81||X===82||X===98||X===99;col=Y<202||Y>=224||X<66||L<.13?glass():(X+Y*1.3+e*9)%46<7?[52,46,66]:[34,29,46];}
+        else if(X>=131&&X<150&&Y>=213&&Y<236||X>=126&&X<158&&Y>=212&&Y<224&&(r>250&&g>200||b<120&&r>240)){t=AT.door;q=64;col=glass();}
+        else if(X>=184&&Y>=203&&Y<210&&r>200){t=AT.win+.4;q=65;col=glass();}
+        else if(Y<242){t=X<122?AT.win+.05+Math.abs(X-92)*.003+od(x,y)*.06:AT.door+Math.abs(X-141)*.004+od(x,y)*.06;col=Y>=226&&r-b>70&&r>140&&!(X>=126&&Y<237&&r<200)&&!(X>=60&&X<120&&Y<231)?[50,43,54]:night(.3,13);}}
+      if(t<0&&Y>=176&&X>=150&&Y<187&&L>.12){t=AT.roof+.2;col=night(.4,12);}
+      if(t<0&&Y>=211&&L>.09){const lit=r>200&&r-b>60||r===151&&g===87;const near=X<104?AT.win+.12:AT.door+.06;t=lit?near+od(x,y)*.1:AT.lot+Math.hypot(X-125,(Y-238)*1.6)*.0028+od(x,y)*.16;col=lit?[54,46,56]:night(.62,7);}
+      if(t<0&&X>=33&&X<50&&Y>=191&&Y<232&&L>.12){t=AT.sign+.6;col=night(.45,10);}
+      if(t<0)continue;T[j]=t;G[j]=q;const o=col||[D[0],D[1],D[2]];N[i]=o[0];N[i+1]=o[1];N[i+2]=o[2];N[i+3]=255;}
+    M={W,H,T,G,N,D};k.width=W;k.height=H;k.style.cssText=cv.style.cssText;k.style.display='block';last=-1;return true;}
+  // a tube takes a try or two to catch
+  const lit=(j,t)=>{const a=t-M.T[j];if(a<0)return 0;const q=M.G[j];if(!q||a>.42)return 1;const n=Math.floor(a/.045);if(n===0)return 2;return n<9&&h(q*7,n)<[0,.1,.75,.6,.2,.5,.12,.05,.3][n]?0:1;};
+  function paint(t){const{W,H,T,N,D}=M,im=c.createImageData(W,H),O=im.data;for(let j=0;j<W*H;j++){if(T[j]<0)continue;const s=t<0?0:lit(j,t);if(s===1)continue;const i=j*4;if(s===2){const v=cl(((D[i]*.4+D[i+1]*.5+D[i+2]*.1)/255-.2)*.9);O[i]=D[i]+(255-D[i])*v;O[i+1]=D[i+1]+(250-D[i+1])*v;O[i+2]=D[i+2]+(235-D[i+2])*v;O[i+3]=255;}else{O[i]=N[i];O[i+1]=N[i+1];O[i+2]=N[i+2];O[i+3]=255;}}c.putImageData(im,0,0);}
+  function finish(){on=true;cancelAnimationFrame(raf);k.remove();document.body.classList.remove('dusk','waking');ui.inert=false;try{sessionStorage.setItem('tl-lights','1');}catch(e){}}
+  function tick(now){if(on)return;const t=(now-t0)/1000,s=calm.matches?[-1,1.1,1.9,2.4,9][Math.min(4,Math.floor(t/.4))]:Math.floor(t*30)/30;if(s!==last){last=s;paint(s);}if(t>UIAT)document.body.classList.remove('dusk');if(t>=END||s===9){finish();return;}raf=requestAnimationFrame(tick);}
+  function go(e){if(on)return;if(e&&e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;if(e){e.preventDefault();e.stopPropagation();}TAPAT=performance.now();finish();STARTSND.all();}
+  let TAPAT=-1e9;function begin(){if(on||t0!==null)return;t0=performance.now()+BEAT*1000;document.body.classList.add('waking');STARTSND.go(AT);raf=requestAnimationFrame(tick);}
+  function init(){let been=false;try{been=sessionStorage.getItem('tl-lights')==='1';}catch(e){}if(been&&!Q.has('lights')&&HOLD===null||typeof CARD!=='undefined'&&CARD){on=true;document.body.classList.remove('dusk');STARTSND.wait();return;}
+    k=document.createElement('canvas');k.id='dark';k.setAttribute('aria-hidden','true');c=k.getContext('2d');document.getElementById('scene').after(k);if(!map()){on=true;k.remove();document.body.classList.remove('dusk');STARTSND.wait();return;}
+    if(HOLD!==null){paint(HOLD);if(HOLD>UIAT)document.body.classList.remove('dusk');if(HOLD>=0)document.body.classList.add('waking');return;}
+    ui.inert=true;paint(-1);STARTSND.wait();if(document.hidden)document.addEventListener('visibilitychange',function v(){if(!document.hidden){document.removeEventListener('visibilitychange',v);begin();}});else begin();document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-TAPAT<450){e.preventDefault();e.stopPropagation();}},true);
+    let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(last);},140);});}
+  // Play goes in at the door
+  document.getElementById('play').addEventListener('click',e=>{if(!on||e.metaKey||e.ctrlKey||e.shiftKey||calm.matches||!window.COVERALIVE||!COVERALIVE.at())return;e.preventDefault();const to=e.currentTarget.href,cv=document.getElementById('scene'),a=COVERALIVE.at(),s=cv.offsetWidth/cv.width,x=(a.x0+141)*s,y=(a.y0+224)*s;
+    cv.style.transformOrigin=x+'px '+y+'px';document.body.classList.add('inside');const w=document.createElement('div');w.id='warm';document.body.appendChild(w);STARTSND.door();const n0=performance.now();(function f(n){const u=cl((n-n0)/820),v=u*u*u;cv.style.transform='translate('+(innerWidth/2-x)*v*.9+'px,'+(innerHeight/2-y)*v*.9+'px) scale('+(1+v*26)+')';w.style.opacity=u<.55?0:Math.floor((u-.55)/.45*6)/5;if(u<1)requestAnimationFrame(f);else location.href=to;})(n0);});
+  addEventListener('pageshow',e=>{if(e.persisted){const w=document.getElementById('warm');if(w)w.remove();document.body.classList.remove('inside');document.getElementById('scene').style.transform='';}});
+  return{init};})();
+/*START-END*/
 </script>
 </body>
 </html>

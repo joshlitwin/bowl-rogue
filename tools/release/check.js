@@ -37,7 +37,7 @@ const server=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')
 async function browser(name,{w,h,ua}){const dir='/tmp/tl-release-check/profile-'+name;fs.rmSync(dir,{recursive:true,force:true});
   const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',userDataDir:dir,args:['--no-sandbox','--disable-gpu','--hide-scrollbars','--autoplay-policy=no-user-gesture-required']});
   const p=(await b.pages())[0];await p.setViewport({width:w,height:h,deviceScaleFactor:2,isMobile:true,hasTouch:true});await p.setUserAgent(ua);
-  await p.evaluateOnNewDocument(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});
+  await p.evaluateOnNewDocument(()=>{try{sessionStorage.setItem('tl-lights','1');sessionStorage.setItem('tl-play-lights','1');}catch(e){}Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});
     // every write to storage, with the page that made it, so the check can list what the release touches
     const W=window.__writes=[];for(const fn of ['setItem','removeItem']){const o=Storage.prototype[fn];Storage.prototype[fn]=function(k){W.push(fn+' '+k);return o.apply(this,arguments);};}});
   const log={errors:[],console:[],requests:[]};p.on('pageerror',e=>log.errors.push(String(e)));
@@ -107,7 +107,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     if(w>=900)await p.setViewport({width:w,height:h,deviceScaleFactor:1,isMobile:false,hasTouch:false});
     await p.goto(base()+'play/',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await wait(1500);
     const c=await cover(p),f=path.join(COVERSHOTS,`cover-${w}x${h}.png`);await p.screenshot({path:f});
-    const want=['Play -> game/','LeagueBeat a boss -> null','Tutorial -> game/?tutorial=1&new=1','New run -> game/?new=1'];
+    const want=['Play -> game/','LeagueBeat a boss -> null','Tutorial -> game/?tutorial=1&new=1','New run -> game/?new=1','Unlocks -> game/?unlocks=1','Settings -> game/?settings=1'];
     say(!c.scroll&&c.onScreen&&JSON.stringify(c.links)===JSON.stringify(want)&&!/labs?/i.test(c.text)?'PASS':'FAIL',`cover ${w}x${h}: ${c.scroll?'SCROLLS':'no scroll'}, everything ${c.onScreen?'on screen':'NOT on screen'}, ${c.gap}px between the pitch and the buttons; links [${c.links.join(' | ')}]; text "${c.text}". ${f}`);
     const ext=log.requests.filter(u=>!u.startsWith(`http://127.0.0.1:${PORT}/`)&&!u.startsWith('data:')&&!u.startsWith('blob:'));
     say(ext.length||log.errors.length||log.console.length?'FAIL':'PASS',`cover ${w}x${h}: requests outside the site ${ext.length?ext.join(', '):'none'} (fonts: ${log.requests.filter(u=>u.endsWith('.woff2')).map(u=>u.split('/').pop()).join(', ')}); errors ${[...log.errors,...log.console].join(' | ')||'none'}`);

@@ -18,8 +18,8 @@ for f in P:
 r("k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k","k.indexOf('advten-')===0&&k.indexOf('advten-arr-')!==0?'advten-arr-'+k.slice(7):k")
 i=s.index('<head>')+6;s=s[:i]+"<script>/* the arrivals lab: no first run, guide or tips */(function(){var q=new URLSearchParams(location.search);['fr','guide','progress','tips'].forEach(function(k){if(!q.has(k))q.set(k,'off');});try{history.replaceState(null,'',location.pathname+'?'+q+location.hash);}catch(e){}})();</script>"+s[i:]
 s=re.sub(r'<title>[^<]*</title>','<title>Alley arrivals lab · Temperance Lanes</title>',s,1)
-# where it plays: a new alley in a run, in place of the quick change of look
-r("if(run.game%3===0&&run.game>0)startFx(stageOf(run.game));if(BOSS)showIntro();});","if(run.game%3===0&&run.game>0){if(typeof ARR!=='undefined'&&!(BOTPAGE&&!window.ARRTEST)&&!BOSS){stage=stageOf(run.game);fx=null;setChrome(stage);arrive();}else startFx(stageOf(run.game));}if(BOSS)showIntro();});")
+# the game has its own copy of all this since 25 December (install.py): the lab's takes its place
+s=re.sub(r'<script id="arrivals">.*?</script>\n','',s,flags=re.S)
 def rim(k):   # her braid was lost in the dark: a warm pixel down its left side
     from PIL import Image
     import io
