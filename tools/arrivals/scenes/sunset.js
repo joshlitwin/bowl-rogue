@@ -1,4 +1,4 @@
-// Riverdale Alley: a rooftop at the end of the day. The sun comes down onto the city, the windows light, the lamps over the painted wall come on; then we draw back and it was the alley's big window.
+// Riverdale Alley: a rooftop at the end of the day. The sun goes down behind the city, the windows light, the lamps over the painted wall come on; then we rise and draw back, find the sun again
 (()=>{const A=ARR.A,ID='sunset';
 // a small raster to paint with, once: hard pixels, no smoothing. g.cv() hands back a canvas
 const G=(w,h)=>{const d=new Array(w*h).fill(null),g={w,h,d,
@@ -18,15 +18,16 @@ const PIN=pr([[0,.42],[.03,.78],[.1,1],[.17,.86],[.27,.66],[.36,.84],[.5,1.55],[
 // light: a sheet of light is laid over the picture and multiplied in. sh(fill) starts one, add(sprite,x,y,strength) lays light on it, lay(c) puts it down
 const SH=(()=>{let q,k;return{start(fill){k=A.keep(ID+'-sheet',()=>A.mk(180,390));q=k.getContext('2d');q.globalCompositeOperation='source-over';q.globalAlpha=1;q.fillStyle=fill;q.fillRect(0,0,180,390);q.globalCompositeOperation='lighter';},add(im,x,y,a=1){if(a<=0)return;q.globalAlpha=Math.min(1,a);q.drawImage(im,Math.round(x),Math.round(y)+45);},box(x,y,w,h,col,a=1){q.globalAlpha=a;q.fillStyle=col;q.fillRect(Math.round(x),Math.round(y)+45,Math.round(w),Math.round(h));},lay(c){c.save();c.globalCompositeOperation='multiply';c.drawImage(k,0,-45);c.restore();}};})();
 const mul=(c,col,x=0,y=-45,w=180,h=390)=>{c.save();c.globalCompositeOperation='multiply';A.px(c,x,y,w,h,col);c.restore();};
+// over the roofs, and it was the alley's big window. The lane comes up from below at its own size; only the window shrinks.
 const {cl,sg,lerp,io,eo,ei,back,hash,thr,px,mix,ramp}=A;
 const INK='#1c1018',SKY=['#3c1c64','#52205e','#72245c','#981c50','#b81c48','#d03040','#e44834','#f07030','#f89838'],BR=['#2a1020','#3c1626','#54202c','#6c2a30','#843838','#a04a40'];
-const SX=88,SY0=70,SY1=178,HOR=206;
+const SX=88,HOR=206,PSX=85.6,PSY=31.7;   // where the sun is in the painting
 const tow=(g,x,w,base,h,k)=>{const y=base-h;g.r(x,y,w,h,k);if(w>12){g.r(x+3,y-5,w-6,5,k);if(w>18){g.r(x+6,y-11,w-12,6,k);g.r(x+(w>>1),y-24,2,14,k);}}else g.r(x+2,y-3,3,3,k);};
 const build=()=>{const K={};
   // far, middle and near rows of the city. The windows are lists, so they can come on one by one
   const city=(seed,w,base,lo,hi,c0,c1,gap)=>{const g=G(w,200),W=[];let x=-4,i=0;while(x<w){const bw=10+Math.floor(hash(i,seed)*22),h=lo+Math.floor(hash(i,seed+1)**1.6*(hi-lo));tow(g,x,bw,base,h,c0);for(let j=base-h+1;j<base;j++)g.p(x+bw-1,j,c1);g.each(x,base-h,1,h,()=>c1);if(gap)for(let yy=base-h+4;yy<base-4;yy+=gap+1)for(let xx=x+3;xx<x+bw-3;xx+=gap)if(hash(xx*7+yy,seed+3)>.62)W.push([xx,yy,hash(xx+yy*9,seed+4)]);x+=bw+(hash(i,seed+5)>.7?3:0);i++;}g.r(0,base,w,200-base,c0);return{cv:g.cv(),W};};
-  K.far=city(11,230,150,10,44,'#963058','#a83c5c',0);K.mid=city(23,230,150,16,66,'#64204e','#742856',5);
-  {const g=G(230,200);const near=city(37,230,150,14,40,INK,'#30162a',4);K.near=near;}
+  K.far=city(11,400,150,10,44,'#963058','#a83c5c',0);K.mid=city(23,400,150,16,66,'#64204e','#742856',5);
+  {K.near=city(37,400,150,14,40,INK,'#30162a',4);}
   // the tall one from the painting, with its beacon
   {const g=G(40,150),k=INK;g.r(17,0,3,30,k);g.r(14,24,9,10,k);g.r(10,34,17,20,k);g.r(6,48,25,102,k);g.r(3,74,31,76,k);g.r(0,100,38,50,k);g.r(33,75,1,75,'#381a30');g.r(30,49,1,26,'#381a30');K.tall=g.cv();K.tw=[];for(let y=40;y<148;y+=8)for(let x=10;x<30;x+=7)if(hash(x,y)>.3)K.tw.push([x,y,hash(x*3,y)]);}
   // clouds: flat bars with a lit under edge
@@ -34,7 +35,7 @@ const build=()=>{const K={};
   K.cl=[cloud(76,1),cloud(56,5),cloud(90,9),cloud(40,13)];
   K.sun=r=>0;K.sung=A.paint(ID+'sun',95,95,(x,y)=>{const d=Math.hypot(x-47,y-47);if(d>46.5)return null;const v=(y-47)/47;return d>45?'#fcb040':v>.62?'#f88828':v>.3?((y%6<2)?'#f88828':'#fcb030'):v>.05?(y%7<1?'#fcb030':'#fccc40'):'#fcd850';});
   // light round the sun, in rings
-  K.halo=A.paint(ID+'halo',220,220,(x,y)=>{const d=Math.hypot(x-110,y-110)/108;return d<1&&(1-d)*.95>thr(x,y)?(d<.62?'#fc9030':'#f06038'):null;});
+  K.halo=(()=>{const k=A.mk(220,220),q=k.getContext('2d');[[106,'#f06038',.16],[88,'#f47038',.2],[72,'#fc8830',.24],[59,'#fc9c34',.3]].forEach(([r,col,a])=>{q.globalAlpha=a;A.disc(q,110,110,r,col);});return k;})();   // clear rings: a dither would flicker as it sinks
   // the river under the city
   // our own roof: a brick wall with the name painted on it, and a water tower
   {const w=180,h=220,g=G(w,h);
@@ -60,63 +61,61 @@ const build=()=>{const K={};
   K.pool=A.paint(ID+'gp',120,90,(x,y)=>{const u=Math.abs(x-60)/(12+y*.62),v=y/90;return u<1?ramp(['#000000','#3c2008','#84501c','#d09040'],(1-u*u)*(1-v)*1.35,x,y):null;});
   const bird=k=>{const g=G(13,9);[[[0,1],[3,3],[6,5],[9,3],[12,1]],[[0,4],[3,3],[6,4],[9,3],[12,4]],[[1,8],[3,5],[6,3],[9,5],[11,8]]][k].forEach((p,i,a)=>{if(i)g.ln(a[i-1][0],a[i-1][1],p[0],p[1],INK,i===2||i===3?2:1);});return g.cv();};K.bird=[0,1,2].map(bird);
   {const g=G(9,8);g.ell(4,4,3,2,INK);g.r(1,1,3,3,INK);g.r(6,5,3,1,INK);K.sit=g.cv();}
-  // the window's own timber, for drawing back through it
-  K.tim=A.paint(ID+'tim',180,60,(x,y)=>y<2?'#8a4a2c':y<4?'#b8683c':y>57?'#0c0604':(y%14===0?'#2a140c':Math.sin(x*.09+Math.floor(y/14)*3)>.8?'#5c3018':'#4a2614'));
   return K;};
 const LIT=['#f8b030','#fcd860','#f07030'];
-// the whole view, 180 by 390, at a moment
-const view=(c,t,o,K)=>{const s=io(sg(t,.15,2.35)),sy=lerp(SY0,SY1,s),g=s*.9;   // g: how far the evening has gone
-  // sky: the flat bars of the painting, coming down as the light goes
-  const hs=[-45,-14,14,40,66,92,116,140,164];for(let i=0;i<9;i++){const y=hs[i]+i*0-(1-g)*(26-i*1.5);const a=SKY[i],k=Math.min(8,i+1);px(c,0,i?y:-45,180,260-y,mix(SKY[k],a,.35+.65*g));}
-  for(let i=1;i<9;i++){const y=Math.round(hs[i]-(1-g)*(26-i*1.5));for(let x=0;x<180;x+=2){px(c,x+(y&1),y-1,1,1,mix(SKY[Math.min(8,i+1)],SKY[i],.35+.65*g));px(c,x+(~y&1),y-3,(x>>1)%2,1,mix(SKY[Math.min(8,i+1)],SKY[i],.35+.65*g));}}
-  if(g>.5)for(let i=0;i<16;i++)if(hash(i,71)<(g-.5)*2.4&&Math.sin(t*3+i*2)>-.7)px(c,hash(i,72)*180,-44+hash(i,73)*66,1,1,'#fcd8a0');
+const LX=-90,LW=360;   // the view is drawn wider than the screen, for the side panes
+const sunAt=t=>{const u=sg(t,.15,3.5);return lerp(58,285,u*.55+io(u)*.45);};
+// the whole view at a moment. rise: how far we have gone up: the roofs drop, the sun doesn't
+const view=(c,t,o,K,rise=0,X0=0,X1=180)=>{const s=io(sg(t,.15,3.5)),sy=sunAt(t),g=s,w=X1-X0;
+  const hs=[-45,-14,14,40,66,92,116,140,164],dk=(a,k)=>mix(mix(SKY[k],a,.35+.65*g),'#2c1450',.42*g*(1-k/10));
+  for(let i=0;i<9;i++){const y=hs[i]-(1-g)*(26-i*1.5)+rise*.35,k=Math.min(8,i+1);px(c,X0,i?y:-45,w,345+45-(i?y:0),dk(SKY[i],k));}
+  for(let i=1;i<9;i++){const y=Math.round(hs[i]-(1-g)*(26-i*1.5)+rise*.35),k=dk(SKY[i],Math.min(8,i+1));for(let x=X0;x<X1;x+=2){px(c,x+(y&1),y-1,1,1,k);if((x>>1)&1)px(c,x+(~y&1),y-3,1,1,k);}}
+  if(g>.4)for(let i=0;i<22;i++)if(hash(i,71)<(g-.4)*2&&Math.sin(t*3+i*2)>-.7)px(c,hash(i,72)*180,-44+hash(i,73)*76,1,1,'#fcd8a0');
   c.drawImage(K.halo,SX-110,Math.round(sy)-110);c.drawImage(K.sung,SX-47,Math.round(sy)-47);
-  [[-10,22,3.4,0],[112,2,2.2,1],[80,64,4.6,2],[14,108,5.8,3],[140,118,5,1]].forEach(([x,y,v,k])=>c.drawImage(K.cl[k],Math.round(x+t*v),y));
-  // the city: three rows, sinking at three speeds as we rise a little on our heels
-  const up=(1-s);
-  const row=(R,y,x,cols,a,b)=>{c.drawImage(R.cv,x,y);for(const[wx,wy,h]of R.W){const at=a+(wx/230*.55+h*.45)*(b-a);if(t>at)px(c,wx+x,wy+y,2,t<at+.07?1:2,cols[h>.8?2:h>.45?1:0]);}};
-  row(K.far,Math.round(56+up*4),-20,LIT,9,9);row(K.mid,Math.round(66+up*8),-30,['#e87038','#f8a040','#d04848'],1.0,2.7);
-  c.drawImage(K.tall,137,Math.round(76+up*12));for(const[x,y,h]of K.tw){const at=1.0+(y/150*.4+h*.6)*1.2;if(t>at)px(c,137+x,y+Math.round(76+up*12),2,3,LIT[h>.6?1:0]);}if(t>1.6&&(t*1.3)%1<.5){px(c,154,Math.round(75+up*12),3,2,'#f83048');}
-  row(K.near,Math.round(76+up*12),-14,LIT,.8,2.5);
-  // the river: the sun's road on it, broken by the current
-  const ry=Math.round(HOR+up*12);px(c,0,ry,180,140,'#54205a');for(let y=0;y<50;y++){const Y=ry+y,k=y/50;const w=Math.max(2,(16+y*.5)*(.5+.5*Math.sin(y*1.7+t*3.1+hash(y,3)*6)));if(y%2===0||hash(y,5)>.5){px(c,SX-w+Math.sin(y*.9+t*2)*3,Y,w*2,1,y<14?'#f88828':y<30?'#e44834':'#b82c4c');if(hash(y,9)>.45)px(c,SX-w*.4,Y,w*.8,1,y<22?'#fcc840':'#f07030');}const q=hash(y,11)*180;px(c,(q+t*9*(1+k))%200-20,Y,14+k*20,1,y&1?'#74285f':'#40184e');}
-  px(c,0,ry,180,1,'#fc9838');px(c,0,ry-2,180,2,INK);
-  if(o.hint&&t>2.2&&t<2.62)px(c,0,ry+10,180,2,'#e81820');
+  [[-10,22,3.4,0],[112,2,2.2,1],[80,64,4.6,2],[14,108,5.8,3],[140,118,5,1],[-80,60,4,2],[205,70,4,0]].forEach(([x,y,v,k])=>{if(x+90>X0&&x<X1)c.drawImage(K.cl[k],Math.round(x+t*v),Math.round(y+rise*.35));});
+  const up=1-s,row=(R,y,x,cols,a,b)=>{c.drawImage(R.cv,x,y);for(const[wx,wy,h]of R.W){const X=wx+x;if(X<X0||X>X1)continue;const at=a+(((wx*.7)%180)/180*.5+h*.5)*(b-a);if(t>at)px(c,X,wy+y,2,t<at+.07?1:2,cols[h>.8?2:h>.45?1:0]);}},r=y=>Math.round(y+rise);
+  row(K.far,r(56+up*4),-110,LIT,9,9);row(K.mid,r(66+up*8),-110,['#e87038','#f8a040','#d04848'],1.0,3.0);
+  c.drawImage(K.tall,137,r(76+up*12));for(const[x,y,h]of K.tw){const at=1.0+(y/150*.4+h*.6)*1.7;if(t>at)px(c,137+x,y+r(76+up*12),2,3,LIT[h>.6?1:0]);}if(t>1.6&&(t*1.3)%1<.5)px(c,154,r(75+up*12),3,2,'#f83048');
+  row(K.near,r(76+up*12),-104,LIT,.8,2.9);
+  // the river: the sun's road on it goes out as the sun does
+  const ry=r(HOR+up*12),road=1-sg(t,1.9,3.0);px(c,X0,ry,w,345-ry,'#4a1c56');for(let y=0;y<50;y++){const Y=ry+y,k=y/50,W=Math.max(2,(16+y*.5)*(.5+.5*Math.sin(y*1.7+t*3.1+hash(y,3)*6)))*road;if(W>1&&(y%2===0||hash(y,5)>.5)){px(c,SX-W+Math.sin(y*.9+t*2)*3,Y,W*2,1,y<14?'#f88828':y<30?'#e44834':'#b82c4c');if(hash(y,9)>.45)px(c,SX-W*.4,Y,W*.8,1,y<22?'#fcc840':'#f07030');}const q=hash(y,11)*180;px(c,(q+t*9*(1+k))%200-20,Y,14+k*20,1,y&1?'#68285f':'#381848');}
+  px(c,X0,ry,w,1,mix('#fc9838','#8c3458',1-road));px(c,X0,ry-2,w,2,INK);
+  if(o.hint&&t>2.62&&t<3.0)px(c,0,ry+3,180,t>2.9?1:2,'#d81c24');
   // birds: a loose string of them, right to left
-  for(let i=0;i<9;i++){const x=212-(t-.1)*74-Math.abs(i-3)*11-hash(i,41)*6,y=78+(i-3)*7*(i<3?1:.8)-t*9+Math.sin(t*3+i)*3;if(x<-14||x>184)continue;const f=Math.floor((t*7+i*.37)%4);c.drawImage(K.bird[[0,1,2,1][f]],Math.round(x),Math.round(y));}
-  // our roof
-  const r2=Math.round(up*26),lamp=t>1.72?(t<1.78?.5:t<1.83?.15:1):0;
-  c.drawImage(K.gable,0,176+r2);
-  // two lines of old paint
-  const by=176+r2;const[w1,w2]=[o.name.split(' ').slice(0,-1).join(' '),o.name.split(' ').slice(-1)[0]];
-  A.name(c,w1,103,by+73,27,'#f8e4b8','#2a0c20');A.name(c,w2,103,by+102,26,'#fcb848','#2a0c20');
+  for(let i=0;i<9;i++){const x=212-(t-.1)*74-Math.abs(i-3)*11-hash(i,41)*6,y=78+(i-3)*7*(i<3?1:.8)-t*9+Math.sin(t*3+i)*3;if(x<-14||x>184)continue;c.drawImage(K.bird[[0,1,2,1][Math.floor((t*7+i*.37)%4)]],Math.round(x),Math.round(y));}
+  // our roof, and the neighbours'
+  const by=r(173+up*7),lamp=t>1.95?(t<2.01?.5:t<2.06?.15:1):0;
+  if(X1>180){px(c,180,by+58,X1-180,345,INK);px(c,180,by+58,X1-180,2,'#54202c');px(c,206,by+34,30,30,INK);px(c,206,by+34,30,1,'#54202c');}if(X0<0){px(c,X0,by+66,-X0,345,INK);px(c,X0,by+66,-X0,2,'#54202c');}
+  c.drawImage(K.gable,0,by);
+  const[w1,w2]=[o.name.split(' ').slice(0,-1).join(' '),o.name.split(' ').slice(-1)[0]];
+  A.name(c,w1,103,by+72,27,'#f8e4b8','#2a0c20');A.name(c,w2,103,by+99,25,'#fcb848','#2a0c20');
   // light over the wall
-  SH.start('#ffffff');{const q=A.keep(ID+'-sheet').getContext('2d');q.globalCompositeOperation='source-over';q.globalAlpha=1;q.fillStyle=mix('#f0c0a8','#9c7088',s);q.beginPath();
-    q.rect(8,by+45+46,172,300);q.rect(28,by+45+34,136,14);q.rect(52,by+45+22,88,14);q.fill();q.globalCompositeOperation='lighter';if(lamp)for(const x of[52,103,154]){q.globalAlpha=lamp;q.drawImage(K.pool,x-60,by+45+36);}}SH.lay(c);
-  for(const x of[52,103,154]){const y=by+(x===103?6:18)+ (x===103?0:0);c.drawImage(K.goose,x-6,y+(x===103?0:-1));if(lamp>.4){px(c,x-5,y+10,11,2,'#fcd860');px(c,x-3,y+12,7,1,'#fff4c0');}}
+  c.save();c.globalCompositeOperation='multiply';const L=A.keep(ID+'gl'+Math.round(g*24)+'/'+lamp,()=>{const k=A.mk(180,220),q=k.getContext('2d');q.fillStyle=mix('#f0c0a8','#80587c',Math.round(g*24)/24);q.beginPath();q.rect(8,46,172,174);q.rect(28,34,136,14);q.rect(52,22,88,14);q.fill();q.globalCompositeOperation='lighter';if(lamp)for(const x of[52,103,154]){q.globalAlpha=lamp;q.drawImage(K.pool,x-60,36);}return k;});c.drawImage(L,0,by);c.restore();
+  for(const x of[52,103,154]){const y=by+(x===103?6:17);c.drawImage(K.goose,x-6,y);if(lamp>.4){px(c,x-5,y+10,11,2,'#fcd860');px(c,x-3,y+12,7,1,'#fff4c0');}}
   // pigeons on the cap; the lamps coming on puts them up
-  for(let i=0;i<5;i++){const x0=[60,68,79,118,126][i],go=1.76+i*.04,u=t-go;if(u<0){c.drawImage(K.sit,x0,by+15-(hash(i,Math.floor(t*4))>.8?1:0));}else{const x=x0+u*(40+i*16)*(i<2?-1:1),y=by+12-u*96+u*u*18;if(y>-60)c.drawImage(K.bird[[0,1,2,1][Math.floor((t*13+i)%4)]],Math.round(x),Math.round(y));}}
+  for(let i=0;i<5;i++){const x0=[60,68,79,118,126][i],u=t-1.99-i*.04;if(u<0)c.drawImage(K.sit,x0,by+15-(hash(i,Math.floor(t*4))>.8?1:0));else{const x=x0+u*(40+i*16)*(i<2?-1:1),y=by+12-u*96+u*u*18;if(y>-60&&u<2)c.drawImage(K.bird[[0,1,2,1][Math.floor((t*13+i)%4)]],Math.round(x),Math.round(y));}}
   // the water tower, nearer than anything
-  c.drawImage(K.tower,-35,Math.round(118+up*44));
+  c.drawImage(K.tower,-35,r(118+up*30));
 };
-ARR.add(ID,{len:5.2,brief:3.2,stillAt:2.5,marks:{birds:.2,sun_sinks:.3,windows:.9,lamps_on:1.72,pigeons:1.78,sun_down:2.35,draw_back:3.15,window_frame:3.3,lane:4.3,settle:4.9},cues:[],
+const B0=3.05,B1=4.35,DS=[3.55,3.8];
+ARR.add(ID,{len:4.5,brief:2.4,stillAt:2.5,marks:{birds:.2,sun_sinks:.3,windows:.9,lamps_on:1.95,pigeons:2.0,sun_down:3.0,draw_back:B0,window_frame:3.2,lane:3.95,settle:B1},cues:[],
 draw(c,t,o){const K=A.keep(ID,build);
-  if(t<3.15){view(c,t,o,K);return;}
-  // drawing back: the view shrinks into the middle pane; the room comes in round it
-  if(t>=4.9){A.under(c,o);return;}
-  const u=io(sg(t,3.15,4.9)),e=Math.pow(u,.75);
-  const V=A.keep(ID+'v',()=>A.mk(180,390)),vc=V.getContext('2d');vc.setTransform(1,0,0,1,0,45);if(t<4.14){vc.save();view(vc,t,o,K);vc.restore();}
-  // the pane, in screen: from the whole screen to its place in the painting
-  const L=lerp(0,61,e),R=lerp(180,119,e),k=(R-L)/58,H0=36*k,open=io(sg(t,3.15,3.75)),oy=lerp(90-29*k*1,11,e);
-  let T=lerp(-45,11,e),B=T+H0;const T2=lerp(-45,lerp(20,11,e),open),B2=lerp(345,lerp(20,11,e)+H0,open);
-  const ly=T2-11*k,lx=L-61*k;
-  // the lane picture, as big as the pane says it is
-  px(c,0,-45,180,390,'#0a0604');c.imageSmoothingEnabled=false;
-  const im=o.lane||A.wall(o.id);const top=B2,sh=(300-47)*k;
-  c.drawImage(im,0,0,180,11,Math.round(lx),Math.round(T2-11*k),Math.round(180*k),Math.round(11*k));
-  c.drawImage(im,0,47,180,im.height-47,Math.round(lx),Math.round(B2),Math.round(180*k),Math.round((im.height-47)*k));
-  c.drawImage(im,0,11,180,36,Math.round(lx),Math.round(T2),Math.round(180*k),Math.round(B2-T2));
-  // our view inside the pane until it is small enough to be the painting
-  const f=sg(t,3.98,4.14);if(f<1){const q=lerp(1,.33,e),cw=(R-L)/q,ch=(B2-T2)/q,sx=cl(SX-(88-61)/58*cw,0,180-Math.min(180,cw)),cy=SY1+45-lerp(.572,.53,e)*ch;c.save();if(f>0){const m=A.keep(ID+'m',()=>A.mk(180,390)),mc=m.getContext('2d');mc.imageSmoothingEnabled=false;mc.globalCompositeOperation='source-over';mc.clearRect(0,0,180,390);mc.drawImage(V,sx,cl(cy,0,390-Math.min(390,ch)),Math.min(180,cw),Math.min(390,ch),Math.round(L),Math.round(T2)+45,Math.round(R-L),Math.round(B2-T2));mc.globalCompositeOperation='destination-out';const d=Math.floor(f*8);mc.drawImage(A.paint(ID+'d'+d,180,390,(x,y)=>thr(x,y)<(d+.5)/8?'#000000':null),0,0);c.drawImage(m,0,-45);}else c.drawImage(V,sx,cl(cy,0,390-Math.min(390,ch)),Math.min(180,cw),Math.min(390,ch),Math.round(L),Math.round(T2),Math.round(R-L),Math.round(B2-T2));c.restore();}
+  if(t<B0){view(c,t,o,K);return;}
+  if(t>=B1){A.under(c,o);return;}
+  const im=o.lane||A.wall(o.id),u=io(sg(t,B0,B1)),k=Math.exp((1-u)*Math.log(180/58)),e=(180/58-k)/(180/58-1);
+  // the window: its foot comes up with the lane, its head comes down to the painting's
+  const L=Math.round(lerp(0,61,e)),R=Math.round(lerp(180,119,e)),B=Math.round(lerp(345,47,u)),T=Math.round(Math.max(lerp(-45,11,io(sg(t,B0,3.6))),B-lerp(390,36,Math.pow(u,.7))));
+  // the view behind the glass. Its sun meets the painting's: same place, same size
+  const m=io(sg(t,B0,3.55)),q=lerp(1,k*15/47,m),sx=lerp(SX,90+(PSX-90)*k,m),sy0=sunAt(t),sy=lerp(sy0,B-(47-PSY)*k,m),rise=m*(sy0+31-HOR);
+  if(t<DS[1]){const V=A.keep(ID+'v',()=>A.mk(LW,390)),v=V.getContext('2d');v.setTransform(1,0,0,1,-LX,45);v.imageSmoothingEnabled=false;view(v,t,o,K,rise,LX,LX+LW);
+    px(c,0,-45,180,390,'#3c1c64');c.save();c.beginPath();c.rect(0,T,180,B-T);c.clip();const x=sx-(SX-LX)*q,y=sy-(sy0+45)*q;px(c,0,-45,180,Math.max(0,y+46),A.keep(ID+'top',()=>mix(mix(SKY[1],SKY[0],1),'#2c1450',.38)));c.drawImage(V,0,0,LW,390,Math.round(x),Math.round(y),Math.round(LW*q),Math.round(390*q));c.restore();}
+  // the painting comes up through it
+  const d=sg(t,DS[0],DS[1]);if(d>0){const M=A.keep(ID+'m',()=>A.mk(180,390)),n=M.getContext('2d');n.setTransform(1,0,0,1,0,0);n.imageSmoothingEnabled=false;n.globalCompositeOperation='source-over';const x=Math.round(90-90*k),w=Math.round(180*k),y=Math.round(B-36*k)+45;
+    {const C=['#4c2264','#42205f','#381c5c','#301a58','#281650'],h=14;for(let i=0;i<30;i++){const Y=y-(i+1)*h;px(n,0,Y,180,h,C[Math.min(4,i)]);if(i<4)for(let a=0;a<180;a+=2){px(n,a,Y,1,1,C[i+1]);if((a>>1)&1)px(n,a+1,Y+2,1,1,C[i+1]);}if(Y<-h)break;}for(let i=0;i<14;i++)px(n,hash(i,81)*180,y-8-hash(i,82)*110,1,1,'#fcd8a0');n.drawImage(K.cl[1],24,y-34);n.drawImage(K.cl[3],122,y-22);}n.drawImage(im,0,11,180,36,x,y,w,B+45-y);
+    if(d<1){const D=Math.floor(d*8);n.globalCompositeOperation='destination-out';n.drawImage(A.paint(ID+'d'+D,180,390,(a,b)=>thr(a,b)<(D+.5)/8?null:'#000000'),0,0);n.globalCompositeOperation='source-over';}c.save();c.beginPath();c.rect(0,T,180,B-T);c.clip();c.drawImage(M,0,-45);c.restore();}
+  // the frame, the ceiling over it, the sill and the lane
+  const f=a=>{const w=3;px(c,a-1,T,1,B-T,'#1c0e0a');px(c,a,T,w-1,B-T,'#2a1610');px(c,a+w-1,T,1,B-T,'#b8783a');};if(L>0){f(L-3);f(R);const s=Math.round(58*k);px(c,L-3-s-3,T,3,B-T,'#2a1610');px(c,R+s+3,T,3,B-T,'#2a1610');}
+  px(c,0,-45,180,T-11+45,'#0a0604');c.drawImage(im,0,0,180,11,0,T-11,180,11);
+  c.drawImage(im,0,47,180,253,0,B,180,253);px(c,0,B+253,180,100,'#0a0604');
 }});
 })();

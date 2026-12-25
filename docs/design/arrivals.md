@@ -54,3 +54,6 @@ ARR.add('lounge',{len:4.8,brief:2.6,stillAt:2,marks:{click1:.4,...},cues:[],draw
 
 ## Checks
 `node tools/arrivals/arrivals-test.js` (a run, skips, reloads, all sixteen), `start-test.js` (real touches on the start screen), `sheet.js` (contact sheets). Not tested: a phone, Safari, any sound by ear.
+
+## Polish round, 24 December, late
+Four reviewers who had made none of it (pixel art, animation, film, player comfort) went through every tenth of a second. What they agreed on and what changed: Beacon's rings flashed over more than half the screen, now it rides a lift down; College's lane no longer swaps halfway; Riverdale's sun sets and is found again in the window; Tower waits at a still door and a ball drops into gravity; Bluffs' cut is hidden by a pin passing the lens; Allan Gardens' leaves and hand are redrawn; Sherbourne ends in the puddle again. Names no longer cut off at 360x600, the short versions make sense alone. Known: some art is still enlarged in Riverdale (3.55 to 4.2) and Allan Gardens' push. Nobody has heard the sound, and no real phone was used.

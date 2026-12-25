@@ -1,13 +1,13 @@
 // Junction: you are the last pin. Up the conveyor, over the wheel, down the chute into the empty cup; the doors part and the rack is set down on the boards.
 (()=>{
   const K='#030201',G0='#1a1613',G1='#2e2926',G2='#4a433e',G3='#69625d',G4='#9f9083',G5='#d3c0ac',CR='#f3e4cc',B0='#2c1808',B1='#553210',B2='#7c4e19',B3='#b17223',B4='#e99d12',B5='#efbf71',B6='#fff0b8',R0='#5a0201',R1='#a00603',R2='#d82816',R3='#ff7a4a';
-  const LEN=5.5,VB=215,RW=78,SP=RW*Math.PI/4,TH=.6109,T1=1.3,TURN=2.45,T2=T1+TURN*RW/VB,TL=T2+.52,HOLD=3.55,DOOR=3.5,DOWN=3.7,LAND=4.5,UP=4.62,TAU=Math.PI*2;
+  const LEN=5.4,VB=215,RW=78,SP=RW*Math.PI/4,TH=.6109,T1=1.3,TURN=2.45,T2=T1+TURN*RW/VB,TL=T2+.52,HOLD=3.55,DOOR=3.5,DOWN=3.7,LAND=4.5,UP=4.62,TAU=Math.PI*2;
   const DX=Math.sin(TH),DY=-Math.cos(TH);   // up the belt
   const TX=0,TY=0,CX=TX+RW*Math.cos(TH),CY=TY+RW*Math.sin(TH);   // the wheel's middle; the belt meets it at 0,0
   // where a pin is when it has gone s along the line (0: it leaves the belt for the wheel)
   const Q=s=>{if(s<0)return[TX+DX*s,TY+DY*s,TH];const f=TH+s/RW;if(f<TH+TURN)return[CX-RW*Math.cos(f),CY-RW*Math.sin(f),f];const e=TH+TURN,q=(s-TURN*RW)/VB,u=Math.min(1,q/.52);return[CX-RW*Math.cos(e)+22*(1-Math.pow(1-Math.min(1,q/.22),2)),CY-RW*Math.sin(e)+VB*q+820*q*q,e+(TAU-e)*u*u*(3-2*u)];};
   const S=t=>(t-T1)*VB,END=Q(S(TL)),PX=[[54.5,73],[78.5,73],[102.5,73],[126.5,73],[64.5,83],[90.5,83],[116.5,83],[76.5,94],[104.5,94],[90.5,108]];
-  const big=b=>163+(b-90)*2.1,WX=END[0]-90.5,WY=END[1]-(big(108)-19);   // the deck's own corner in the world
+  const big=b=>175+(b-90)*2.1,WX=END[0]-90.5,WY=END[1]-(big(108)-19);   // the deck's own corner in the world
   const poly=(q,p,col)=>{q.fillStyle=col;let a=1e9,b=-1e9;for(const k of p){a=Math.min(a,k[1]);b=Math.max(b,k[1]);}for(let y=Math.ceil(a-.5);y<=b-.5;y++){const X=[];for(let i=0;i<p.length;i++){const m=p[i],n=p[(i+1)%p.length];if((m[1]<=y+.5)!==(n[1]<=y+.5))X.push(m[0]+(y+.5-m[1])/(n[1]-m[1])*(n[0]-m[0]));}X.sort((u,v)=>u-v);for(let i=0;i+1<X.length;i+=2){const x=Math.round(X[i]),w=Math.round(X[i+1])-x;if(w>0)q.fillRect(x,y,w,1);}}};
   const cv=(A,k,w,h,f)=>A.keep('machine'+k,()=>{const m=A.mk(w,h),q=m.getContext('2d');q.imageSmoothingEnabled=false;f(q,(x,y,w,h,c)=>A.px(q,x,y,w,h,c));return m;});
   const rivet=(r,x,y)=>{r(x,y,2,2,B5);r(x+1,y+1,2,2,K);r(x,y,2,2,B4);r(x,y,1,1,B6);};
@@ -50,7 +50,7 @@
   const clean=new WeakMap(),bare=(A,o)=>{if(!o.lane)return null;let k=clean.get(o.lane);if(k)return k;k=A.mk(180,300);const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(o.lane,0,0,180,300);const im=q.getImageData(0,0,180,300),D=im.data,s=new Uint8ClampedArray(D),w=y=>45+.314*(y-70);
       for(let y=52;y<127;y++)for(let x=38;x<144;x++){let X=x,Y=y;if(y<70)X=30;else if(Math.abs(x-90)>w(y)-3)continue;else{Y=127+(y-70)%6;X=90+(x-90)*w(Y)/w(y);if(Math.abs(X-90)<2)X=94;X=Math.round(X);}for(let i=0;i<3;i++)D[(y*180+x)*4+i]=s[(Y*180+X)*4+i];}q.putImageData(im,0,0);clean.set(o.lane,k);return k;};
   const puff=(c,A,x,y,u,n,sd,w)=>{if(u<=0||u>=1)return;for(let i=0;i<n;i++){const a=A.hash(i,sd),X=x+(a-.5)*w*(1+u*1.5),Y=y-u*(10+A.hash(i,sd+1)*16),R=(2+A.hash(i,sd+2)*4)*(1-u)*(.5+Math.min(1,u*6)*.5);if(R>.7){A.disc(c,X+1,Y+1,R,G3);A.disc(c,X,Y,R-.6,G5);}}};
-  ARR.add('machine',{len:LEN,brief:3.35,stillAt:3.2,marks:{belt:0,clack1:.2,clack2:.49,clack3:.77,wheel:T1,overTheTop:1.75,letGo:T2,cup:TL,rackFull:TL+.12,doorsPart:DOOR,lower:DOWN,setDown:LAND,liftAway:UP,land:5.35},cues:[],draw(c,t,o,A){
+  ARR.add('machine',{len:LEN,brief:3.1,stillAt:3.2,marks:{belt:0,clack1:.2,clack2:.49,clack3:.77,wheel:T1,overTheTop:1.75,letGo:T2,cup:TL,rackFull:TL+.12,doorsPart:DOOR,lower:DOWN,setDown:LAND,liftAway:UP,land:5.22},cues:[],draw(c,t,o,A){
     for(let n=0;n<15;n++)wheel(A,n);back(A);belt(A);cast(A,o.name);door(A,0);door(A,1);
     const s=S(t);
     const slot=i=>{const[x,b]=PX[9-i];return[90.5+(x-90.5)*2.15+WX,big(b)-19+WY];},fall=i=>{const u=s+i*SP,p=Q(u),q=i&&i<9?A.io(A.sg(u,S(TL)-SP*1.1,S(TL))):0;if(q>0){const e=slot(i);p[0]+=(e[0]-END[0])*q;p[1]+=(e[1]-END[1])*q;}return p;};
@@ -58,7 +58,7 @@
     let mx=0,my=0;for(let i=0;i<8;i++){const p=Q(Math.min(S(t-.02*i),S(TL)));mx+=p[0]/8;my+=p[1]/8;}
     const w1=A.io(A.sg(t,.85,1.75)),fr=A.io(A.sg(t,T2-.02,TL+.02)),ax=A.lerp(A.lerp(mx-74,CX-60,w1),WX,A.io(A.sg(t,T2-.3,T2+.14))),ay=A.lerp(A.lerp(my-168,CY-172,w1),WY,fr*fr);
     const cx=Math.round(ax),cy=Math.round(ay),deck=t>T2+.12;
-    if(cy<WY-1||cx!==Math.round(WX)){
+    if(t<4.1){
       const b=back(A),bx=-(((cx*.5)%256)+256)%256,by=-(((cy*.5)%256)+256)%256;for(let j=0;j<3;j++)for(let i=0;i<2;i++)c.drawImage(b,Math.round(bx)+i*256,Math.round(by)+j*256-45-(j?0:0));
       gear(c,A,150-cx*.72-20,250-cy*.72-60,40,11,s*.018,G1,G3);gear(c,A,60-cx*.72-20,80-cy*.72-60+10,24,8,-s*.026,G1,G3);
       const X=x=>x-cx,Y=y=>y-cy;
@@ -80,10 +80,10 @@
     // ---- the deck, seen from the front. dy: how far below the frame it still is
     const dy=Math.round(WY-cy),dn=A.io(A.sg(t,DOWN,LAND)),clk=t>LAND?Math.max(0,1-(t-LAND)/.12):0,up=A.ei(A.sg(t,UP,LEN-.1)),dp=A.sg(t,DOOR,DOOR+.75),dr=dp<.12?A.ei(dp/.12)*5:5+95*A.io((dp-.12)/.88),hit=t>TL?Math.exp(-(t-TL)*9)*Math.cos((t-TL)*38)*3:0,sh=clk?Math.round(clk*2)*(Math.floor(t*30)%2?1:-1):0;
     c.save();c.translate(Math.round(WX)-cx,dy);
-    if(dn<1){const k=t>DOOR?bare(A,o):null;A.px(c,0,-45,180,390,'#0a0604');if(k)c.drawImage(k,0,0);}else A.under(c,o);
+    if(dn<1){const k=t>DOOR?bare(A,o):null;A.px(c,0,t<3.86?-32:-45,180,390,'#0a0604');if(k)c.drawImage(k,0,0);}else A.under(c,o);
     if(dr<99){const L=Math.round(-2-dr),R=Math.round(90+dr);A.px(c,0,48,180,14,K);c.drawImage(door(A,0),L,48);c.drawImage(door(A,1),R,48);A.px(c,L+92,48,1,300,dr>1?B6:K);if(dr>1)A.px(c,R-1,48,1,300,B6);
     }
-    const pos=(i)=>{const[x,b]=PX[i];return[90.5+(x-90.5)*A.lerp(2.15,1,dn),A.lerp(big(b),b,dn)];},H=Math.round(A.lerp(38,17,dn)),cw=Math.max(8,Math.round(H*.42)),lift=up*230;
+    const pos=(i)=>{const[x,b]=PX[i];return[90.5+(x-90.5)*A.lerp(2.15,1,dn),A.lerp(big(b),b,dn)];},H=Math.round(A.lerp(38,17,dn)),cw=Math.max(8,Math.round(H*.42)),lift=up*165;
     const have=i=>t>=TL-(9-i)*SP/VB;
     const rows=[[0,1,2,3],[4,5,6],[7,8],[9]];
     rows.forEach((R,ri)=>{const pp=R.map(pos),y=pp[0][1]-H*.93-cw*.55+(ri===3?hit:hit*.3)-lift+sh,x0=pp[0][0]-cw,x1=pp[pp.length-1][0]+cw,bh=Math.max(3,Math.round(H*.17));
@@ -92,16 +92,17 @@
       if(t<UP||up<.9){if(dn<1)R.forEach((i,j)=>{if(have(i)){const p=A.pin('plain',H),[x,b]=pp[j];c.drawImage(p,Math.round(x-p.width/2),Math.round(b+(ri===3?hit:hit*.3)-p.height+1));}});}
       A.px(c,x0-1,y-1,x1-x0+2,bh+2,K);A.px(c,x0,y,x1-x0,bh,B3);A.px(c,x0,y,x1-x0,1,B6);A.px(c,x0,y+bh-1,x1-x0,1,B1);if(bh>4)for(let x=x0+4;x<x1-3;x+=9)A.px(c,x,y+2,2,2,B5);
       R.forEach((i,j)=>c.drawImage(cup(A,cw),Math.round(pp[j][0]-cw/2-2),Math.round(y+bh-1)));});
+    // the pins drop behind the casting and come out of its underside
+    for(const i of[2,1,0]){const u=s+i*SP;if(u>=S(TL)||i&&u<S(TL)-SP*1.1)continue;const p=fall(i);A.spr(c,rot(A,46,((Math.round(p[2]/TAU*64)%64)+64)%64),p[0]-WX,p[1]-WY);}
     // the casting, close to us: it stays behind as the rack goes down
-    const cyy=Math.round(-48-A.ei(A.sg(t,DOWN-.05,LAND-.15))*150+hit*.5);if(cyy>-200){c.drawImage(cast(A,o.name),0,cyy);
+    const cyy=Math.round(-36-A.ei(A.sg(t,3.86,4.46))*170+hit*.5);if(cyy>-200){c.drawImage(cast(A,o.name),0,cyy);
       // steam as the cup takes the pin
       puff(c,A,90,cyy+134,(t-TL)/.5,9,40,70);puff(c,A,18,cyy+132,(t-DOWN)/.6,6,60,30);puff(c,A,162,cyy+132,(t-DOWN)/.6,6,70,30);}
     puff(c,A,90,112,(t-LAND)/.5,12,80,60);
-    for(const i of[2,1,0]){const u=s+i*SP;if(u>=S(TL)||i&&u<S(TL)-SP*1.1)continue;const p=fall(i);A.spr(c,rot(A,46,((Math.round(p[2]/TAU*64)%64)+64)%64),p[0]-WX,p[1]-WY);}
     // two lamps that say the doors are about to go
     if(dr<60)for(const m of[0,1]){const x=m?164+dr*2:8-dr*2,g=t<DOOR+.3?.5+.5*Math.sin((t-TL)*7+m*Math.PI):.2,on=g>.45;for(let j=-26;j<=26;j++)for(let i=-26;i<=26;i++){const e=1-Math.hypot(i,j)/26;if(e>0&&A.thr(x+i+64,j+64)<e*g*.75)A.px(c,x+4+i,236+j,1,1,e>.5?R1:R0);}A.px(c,x-3,242,14,6,K);A.px(c,x-2,243,12,4,G3);A.px(c,x-2,243,12,1,G5);A.px(c,x-1,229,10,13,K);A.px(c,x,230,8,12,on?R2:R1);A.px(c,x+1,231,2,8,on?R3:R2);A.px(c,x+(on?3:5),233,2,5,on?B6:R0);}
     // one more than ten
-    if(o.hint&&t>2.98&&t<3.42){const u=t<3.1?A.eo(A.sg(t,2.98,3.1)):1-A.ei(A.sg(t,3.24,3.42)),x=Math.round(188-u*13);A.px(c,x-12,128,40,5,K);A.px(c,x-11,129,40,3,B4);A.px(c,x-11,129,40,1,B6);const p=A.pin('plain',38);c.drawImage(p,x-9,91);}
+    if(o.hint&&t>2.98&&t<3.42){const u=t<3.1?A.eo(A.sg(t,2.98,3.1)):1-A.ei(A.sg(t,3.24,3.42)),x=Math.round(188-u*13);A.px(c,x-12,140,40,5,K);A.px(c,x-11,141,40,3,B4);A.px(c,x-11,141,40,1,B6);const p=A.pin('plain',38);c.drawImage(p,x-9,103);}
     c.restore();
   }});
 })();

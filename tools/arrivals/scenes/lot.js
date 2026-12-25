@@ -1,4 +1,4 @@
-// Sherbourne Alley: after hours, wet asphalt. The world is upside down in a puddle; the neon finds its letters there first. A drop breaks it, we look up, and the light from the door is a lane wide.
+// Sherbourne Alley: after hours, wet asphalt. The world is upside down in a puddle; the neon finds its letters there first. A drop breaks it and we look up. The door opens, its light falls across the ground and we follow it back down to the water; another drop, and what settles there is the lane, upside down. We look up again.
 (()=>{const A=ARR.A,ID='lot';
 // a small raster to paint with, once: hard pixels, no smoothing. g.cv() hands back a canvas
 const G=(w,h)=>{const d=new Array(w*h).fill(null),g={w,h,d,
@@ -55,55 +55,66 @@ const build=()=>{const K={};
       return A.hex(v[0]*(a+W+n*1.0)+n*(sky?9:34),v[1]*(a*1.0+W*.82+n*.1),v[2]*(a*1.25+W*.45+n*.3)+n*(sky?4:13));});return o.cv();};
   K.off=lit(0);K.on=lit(1);
   // the ground: stones, wet, two painted lines, and the hole the puddle shows through
-  const wob=y=>Math.sin(y*.031+1)*8+Math.sin(y*.083)*3+Math.sin(y*.19+3)*1.2,hole=(x,y)=>{if(y<20)return y-21.5;if(y>318)return 316.5-y;const a=Math.min(1,(y-20)/46),b=Math.min(1,(318-y)/60),w=76*Math.sqrt(a*(2-a))*Math.sqrt(b*(2-b));return Math.min(x-(92-w+wob(y)*Math.min(a,b)),(92+w+wob(y+90)*Math.min(a,b))-x);};K.hole=hole;
-  const line=(x,y)=>Math.min(Math.abs(x-(90-31-y*.2)),Math.abs(x-(90+31+y*.2)))<1.4+y*.012;
-  const ground=on=>A.paint(ID+'gr'+on,180,440,(x,y)=>{const e=hole(x,y);if(e>0)return null;const k=hash(x,y),st=hash((x+(y>>1&1))>>1,y>>1),pt=Math.sin(x*.05+y*.021)+Math.sin(y*.047-x*.03)+Math.sin(x*.13+y*.09)*.4,L=line(x,y)&&hash(x>>1,y>>1)>.2;
-    let c=L?(k>.7?'#6c6470':'#8c8480'):y<3?INK:y<9?(y===3?'#5c5468':'#383040'):y===9?INK:st>.965?(hash(x>>1,y>>1)>.5?'#585468':'#444054'):k>.9?'#363242':pt>.7?(k>.5?'#2a2634':'#24202c'):pt<-.8?'#161220':'#1e1a26';
+  const wob=y=>Math.sin(y*.031+1)*8+Math.sin(y*.083)*3+Math.sin(y*.19+3)*1.2,hole=(x,y)=>{if(y<20||y>318)return -1.6-Math.hypot(y<20?20-y:y-318,Math.max(0,Math.abs(x-92)-(y<20?34:30)));const a=Math.min(1,(y-20)/46),b=Math.min(1,(318-y)/60),w=76*Math.sqrt(a*(2-a))*Math.sqrt(b*(2-b));return Math.min(x-(92-w+wob(y)*Math.min(a,b)),(92+w+wob(y+90)*Math.min(a,b))-x);};K.hole=hole;
+  // two painted lines, solid, their ends chipped off
+  const lineAt=(x,y)=>{const w=1.5+y*.011,n=Math.sin(y*.9)*.35;return Math.min(Math.abs(x-(90-31-y*.2)),Math.abs(x-(90+31+y*.2)))<w+n;},ends=(x,y)=>y>13+hash(x>>1,3)*7&&y<372+hash(x>>1,5)*9,line=(x,y)=>lineAt(x,y)&&ends(x,y);
+  const crack=A.keep(ID+'ck',()=>{const S=new Set();for(const[x0,y0,dx,dy,n]of[[-2,64,1,.55,34],[182,92,-1,.4,30],[-2,236,1,-.35,28],[182,268,-1,.62,40],[30,330,1,.25,70],[128,392,.5,-1,44]]){let x=x0,y=y0;for(let i=0;i<n;i++){const k=hash(i>>2,x0*7+y0);x+=dx+(k-.5)*1.1;y+=dy+(hash(i>>2,y0)-.5)*1.5;S.add(Math.round(x)+','+Math.round(y));if(i===Math.floor(n*.55)){let X=x,Y=y;for(let j=0;j<n*.3;j++){X+=dx*.5+(hash(j>>1,y0+5)-.5);Y-=dy*.8+.4;S.add(Math.round(X)+','+Math.round(Y));}}}}return S;});
+  // wet: a few shallow places that hold the light, long and flat
+  const WET=[[14,40,30,5],[150,46,34,6],[168,196,20,9],[6,150,17,8],[4,300,20,10],[52,352,54,11],[150,338,40,10],[120,384,60,9]],wet=(x,y)=>{let v=0;for(const[a,b,p,q]of WET){const d=1-Math.hypot((x-a)/p,(y-b)/q)-Math.sin(x*.21+b)*.12;if(d>v)v=d;}return v;};
+  const ground=on=>A.paint(ID+'gr'+on,180,440,(x,y)=>{const e=hole(x,y);if(e>0)return null;const m=Math.sin(x*.05+y*.021)+Math.sin(y*.047-x*.03),v=wet(x,y),ck=crack.has(x+','+y),ch=crack.has(x+','+(y-1)),L=line(x,y);
+    let c=y<3?INK:y<9?(y===3?'#5c5468':'#383040'):y===9?INK:L?(hash(x>>1,y>>2)>.9?'#74707c':'#a09890'):m>.8?'#25212d':m<-.9?'#19151f':'#1f1b27';
+    if(y>9&&v>0&&!L)c=v>.5?'#33405f':v>.16?'#2a3048':(y&1)?'#2a3048':'#0f0c16';if(y>9&&!v&&!L&&hash(x,y)>.988)c='#332e3e';
+    if(ck)c='#0b0910';else if(ch&&!L)c='#363042';
     if(e>-1.5)c=y>150?'#5c74b8':'#38508c';else if(e>-2.6)c='#0a0812';else if(e>-7)c=mix(c,'#0a0812',.5);
-    if(on){const d=cl(1-Math.abs(e)/40)*.75+(st>.965?.3:0),n=Math.floor(d*4+thr(x,y))/4,p=A.rgb(c);c=A.hex(p[0]*(1+n*.8)+n*26,p[1]*(1+n*.05)+n*2,p[2]*(1+n*.35)+n*13);}return c;});
+    if(on){const n=Math.floor((cl(1-Math.abs(e)/40)*.7+(v>.5?.45:v>.16?.3:0))*4+thr(x,y)*.9)/4,p=A.rgb(c);c=A.hex(p[0]*(1+n*.8)+n*26,p[1]*(1+n*.05)+n*2,p[2]*(1+n*.35)+n*13);}return c;});
   K.gr=[ground(0),ground(1)];
-  K.red=A.paint(ID+'red',180,440,(x,y)=>x>90&&y>150&&y<262&&hole(x,y)>1&&line(x,y)&&thr(x,y)<.62?'#d01824':null);K.lin=A.paint(ID+'lin',180,440,(x,y)=>hole(x,y)>1&&line(x,y)&&thr(x,y)<.3?'#586084':null);
+  K.red=A.paint(ID+'red',180,440,(x,y)=>x>90&&y>176&&y<222&&hole(x,y)>1&&line(x,y)&&thr(x,y)<.55?'#c01824':null);K.lin=A.paint(ID+'lin',180,440,(x,y)=>hole(x,y)>1&&line(x,y)&&thr(x,y)<.3?'#586084':null);
   // the light out of the door, as wide as a lane
-  K.wedge=A.paint(ID+'wd',180,200,(x,y)=>{const h=17+y*.42,d=(x-90)/h;if(Math.abs(d)>1)return null;const v=(1-y/190)*(Math.abs(d)>.94?.5:1)*(.75+.25*hash(Math.floor((d+1)*8),3)),k=thr(x,y);if(v<k*.95)return null;return d<-.25&&d>-.62?(k<.5?'#b01c78':'#5c2470'):d>.25&&d<.62?(k<.5?'#2094b8':'#24508c'):k<.4?'#3c5cac':'#28407c';});
-  K.motes=0;return K;};
+  // clear bands, no dither: a fine dither that moves on a moving picture flickers
+  K.wedge=(()=>{const flat=A.paint(ID+'wd',180,330,(x,y)=>{const d=(x-90)/(17+y*.3);if(Math.abs(d)>1)return null;const b=Math.floor((d+1)*5.5);return b===2||b===3?'#d048a0':b===7||b===8?'#38a8cc':b&1?'#5474b8':'#4460a4';}),k=A.mk(180,330),q=k.getContext('2d');for(let y=0;y<330;y+=22){q.globalAlpha=.8*(1-y/345);q.drawImage(flat,0,y,180,22,0,y,180,22);}
+    q.globalAlpha=1;q.globalCompositeOperation='destination-out';for(let y=20;y<319;y++){let x0=-1,x1=-1;for(let x=0;x<180;x++)if(hole(x,y)>0){if(x0<0)x0=x;x1=x;}if(x0>=0){q.globalAlpha=.3;q.fillStyle='#000';q.fillRect(x0,y,x1-x0+1,1);}}return k;})();
+  // the doorway once it is open: the lane's own light, no more than that
+  K.door=(()=>{const q=G(34,57);q.each(0,0,34,57,(x,y)=>{const u=Math.abs(x-16.5),f=y-20;if(y<9)return '#0a1024';if(y<17)return y<11?'#1c2c54':(x%5<2?'#e8d8c0':'#101a38');if(y<20)return '#0a1024';const w=6+f*.36,d=(x-16.5)/w;if(u>w)return '#101a38';return d<-.3&&d>-.7?'#d83c98':d>.3&&d<.7?'#40b8dc':(x+(y>>2))&1?'#5c80c8':'#4c6cb4';});return q.cv();})();
+return K;};
 // the neon: each letter stutters and holds
 const lt=(i,t)=>{const a=.16+i*.078,d=t-a;return d<0?0:d<.035?1:d<.075?0:d<.1?1:d<.13?.3:1;};
-const DROP=[[.42,46,78,20],[1.52,108,118,95],[1.95,60,196,34],[3.0,128,64,20],[3.5,70,50,18]];
+const DROP=[[.42,46,78,20],[1.52,108,118,95],[1.95,60,196,34],[3.84,88,150,210]],DOOR=3.15,DOWN=[3.28,3.84],LANE=3.84,ROLL=[4.32,4.88];
 // the lot, right way up, into its own sheet: 180 by 300, the ground at its foot
-const world=(t,o,K)=>{const k=A.keep(ID+'u',()=>A.mk(180,300)),q=k.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;const L=letters(o.name),W=o.name.split(' '),on=L.reduce((s,l)=>s+(lt(l[2],t)>.5?1:0),0)/L.length,fr=t>1.42?(t<1.46?.4:1):0;
-  q.drawImage(K.off,0,0);const n=Math.round((on*.6+fr*.4)*6)/6*(Math.sin(t*41)>.97?.8:1);if(n>0){q.globalAlpha=n;q.drawImage(K.on,0,0);q.globalAlpha=1;}
+const world=(t,o,K,open)=>{const k=A.keep(ID+'u',()=>A.mk(180,300)),q=k.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;const L=letters(o.name),W=o.name.split(' '),on=L.reduce((s,l)=>s+(lt(l[2],t)>.5?1:0),0)/L.length,fr=t>1.42?(t<1.46?.4:1):0;
+  q.drawImage(K.off,0,0);const n=Math.round((on*.6+fr*.4)*6)/6;if(n>0){q.globalAlpha=n;q.drawImage(K.on,0,0);q.globalAlpha=1;}
   // frame tubes
   const F=(x,y,w,h,col,e)=>{px(q,x,y,w,e,col);px(q,x,y+h-e,w,e,col);px(q,x,y,e,h,col);px(q,x+w-e,y,e,h,col);};if(fr){F(8,100,164,96,PK[3],5);F(9,101,162,94,PK[4],1);F(17,109,146,78,PK[5],1);F(16,108,148,80,PK[2],1);}else F(17,109,146,78,'#4a3448',1);
   // the letters
   const S=[24,26],Y=[134,166];W.slice(0,2).forEach((w,r)=>{const full=A.word(w,S[r],PK[5]),x0=Math.round(90-full.width/2);A.name(q,w,90,Y[r],S[r],'#54304c','#140818');
     L.filter(l=>l[0]===r).forEach(([,k,i])=>{const v=lt(i,t);if(v<.2)return;const a=k===1?0:A.word(w.slice(0,k-1),S[r],PK[5]).width-6,b=k===w.length?full.width+4:A.word(w.slice(0,k),S[r],PK[5]).width-6;q.save();q.beginPath();q.rect(x0+a-(k===1?3:0),Y[r]-30,b-a+(k===1?3:0),60);q.clip();A.name(q,w,90,Y[r],S[r],v>.5?PK[5]:PK[4],v>.5?PK[3]:PK[1]);q.restore();});});
+  if(open>0){const w=Math.round(17*Math.min(1,open));q.drawImage(K.door,17-w,0,2*w,57,90-w,243,2*w,57);px(q,90-w-2,243,2,57,'#8ca4e0');px(q,90+w,243,2,57,'#8ca4e0');}
   return[k,n];};
-ARR.add(ID,{len:5.3,brief:3.2,stillAt:2.95,marks:{drip:.42,buzz:.16,letter_first:.16,letter_last:1.25,frame_on:1.42,drop:1.52,look_up:1.95,up:2.7,door:3.25,light_out:3.35,go_in:3.75,through_door:4.4,settle:5.0},cues:[],
-draw(c,t,o){const K=A.keep(ID,build),W0=A.lane?A.wall(o.id):null;
-  const up=io(sg(t,1.95,2.72)),G0=Math.round(lerp(-38,256,up)+(t>2.72&&t<3.0?-Math.sin((t-2.72)/.28*Math.PI)*2:0)),u=io(sg(t,3.75,5.0)),k=Math.exp(u*Math.log(8.4)),z=u<=0?.2:(q=>lerp(q/Math.pow(1+q**6,1/6),1,ei(u)))(.2*k);
-  const B=A.keep(ID+'b',()=>A.mk(180,390)),b=B.getContext('2d');b.setTransform(1,0,0,1,0,45);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.imageSmoothingEnabled=false;
-  const open=back(sg(t,3.25,3.6),.7);
-  if(k<8.2){px(b,0,-45,180,390,INK);const[U,n]=world(t,o,K);
-    if(G0>-45)b.drawImage(U,0,G0-300);if(G0-300>-45){px(b,0,-45,180,G0-300+45,NV[1]);for(let i=0;i<8;i++)px(b,hash(i,31)*180,G0-300-hash(i,32)*40,1,1,'#7088c0');}
-    // in the water: the same, on its head, a row at a time
-    const D=DROP.map(([a,x,y,R])=>{const d=t-a;return d>0&&d<1.1?[x,y,R*eo(Math.min(1,d/.95)),(1-d/1.1)*(R>50?9:3),d]:null;}).filter(Boolean);
-    for(let y=18;y<320;y++){const Y=G0+y;if(Y<-46||Y>345)continue;const sy=cl(299-y,0,299),wv=Math.round(Math.sin(y*.23+t*2.4)*.8+(up>0&&up<1?Math.sin(y*.5+t*9)*1.2:0));b.drawImage(U,0,sy,180,1,wv,Y,180,1);
-      for(const[x,yy,r,a,d]of D){const dy=(y-yy)*1.5;if(Math.abs(dy)>=r)continue;const hw=Math.sqrt(r*r-dy*dy),sx=Math.max(0,Math.round(x-hw)),w=Math.min(180,Math.round(x+hw))-sx;if(w<1)continue;const off=Math.round(Math.sin(dy*.42-d*24)*a);b.drawImage(U,sx,cl(sy+Math.round(Math.cos(dy*.5-d*20)*a*.4),0,299),w,1,sx+off,Y,w,1);}}
-    b.save();b.globalCompositeOperation='multiply';px(b,0,Math.max(-45,G0+18),180,390,'#b4b0d4');b.restore();
-    b.drawImage(K.lin,0,G0);if(o.hint&&t>1.66&&t<2.02)b.drawImage(K.red,0,G0);
-    for(const[x,yy,r,a,d]of D){for(let e=0;e<(a>4?3:2);e++){const q=r-e*(4+r*.13);if(q<2)continue;const m=Math.ceil(q*4);for(let i=0;i<m;i++){const A2=i/m*Math.PI*2,X=x+Math.cos(A2)*q,Y=yy+Math.sin(A2)*q/1.5;if(K.hole(X,Y)>0&&(d<.6||thr(X|0,Y|0)>d-.5))px(b,X,G0+Y,1,1,Math.sin(A2)>0?(n>.4?PK[4]:'#8ca4e0'):(e?NV[3]:NV[4]));}}
-      if(d<.22&&a>1){const h=(a>5?16:6)*Math.sin(d/.22*Math.PI);px(b,x-1,G0+yy-h,2,h,'#c0d0fc');px(b,x-1,G0+yy-h-3,3,3,'#fff4dc');}}
-    // the drop on its way
-    for(const[a,x,y,R]of DROP){const f=sg(t,a-.3,a);if(f>0&&f<1&&R>50){const Y=lerp(-60,G0+y,f*f);px(b,x-1,Y-7,2,8,'#c0d0fc');px(b,x-1,Y,3,3,'#fff4dc');}}
-    b.drawImage(K.gr[0],0,G0);if(n>0){b.globalAlpha=n;b.drawImage(K.gr[1],0,G0);b.globalAlpha=1;}
-    // the door, and its light on the wet ground
-    if(open>0){const L=Math.round(200*eo(sg(t,3.3,3.75)));b.save();b.beginPath();b.rect(0,G0,180,L);b.clip();b.globalCompositeOperation='lighter';b.drawImage(K.wedge,0,G0);b.restore();
-      const w=Math.round(17*Math.min(1,open));px(b,90-w-2,G0-57,2,57,'#8ca4e0');px(b,90+w,G0-57,2,57,'#8ca4e0');b.save();b.globalCompositeOperation='lighter';px(b,69,G0-61,42,2,'#304880');b.restore();}
-    // moths at the lamp
-    for(let i=0;i<4;i++){const a=t*(3+i)+i*2;px(b,25+Math.cos(a)*(8+i*3)+Math.sin(a*2.3)*3,G0-205+Math.sin(a*1.4)*6+i,1,1,'#f8dc88');}}
-  // going in: the lot grows past us, the lane inside grows slower
-  const dy=lerp(227,150,u),dc=G0-28.5,sw=180/k,sh=390/k;
-  if(k<8.2){c.imageSmoothingEnabled=false;if(u<=0)c.drawImage(B,0,-45);else c.drawImage(B,90-90/k,cl(dc+45-(dy+45)/k,0,390-sh),sw,sh,0,-45,180,390);}
-  if(open>0){const w=17*Math.min(1,open)*k,h=28.5*k,cy=u<=0?dc:lerp(dc,150,u);c.save();c.beginPath();c.rect(Math.round(90-w),Math.round(cy-h),Math.round(2*w),Math.round(2*h));c.clip();px(c,0,-45,180,390,mix('#04060f','#0a0604',u));const im=o.lane||W0;c.drawImage(im,Math.round(90-90*z),Math.round(cy-150*z),Math.round(180*z),Math.round(300*z));if(t<3.55)mul(c,t<3.4?'#404878':'#a0a8d0');c.restore();}
+ARR.add(ID,{len:5.05,brief:2.75,stillAt:2.85,marks:{drip:.42,buzz:.16,letter_first:.16,letter_last:1.25,frame_on:1.42,drop:1.52,look_up:1.95,up:2.7,door:DOOR,light_out:3.22,drop_lane:LANE,go_in:ROLL[0],through_door:4.6,settle:ROLL[1]},cues:[],
+draw(c,t,o){const K=A.keep(ID,build),im=o.lane||A.wall(o.id);if(t>=ROLL[1]){A.under(c,o);return;}
+  // G: the row where the ground meets what stands on it. Up to the sign, down after the light, up to the lane
+  const up=io(sg(t,1.95,2.72)),down=io(sg(t,DOWN[0],DOWN[1])),roll=io(sg(t,ROLL[0],ROLL[1])),ln=t>=ROLL[0],G=Math.round(ln?lerp(-38,300,roll):lerp(lerp(-38,256,up)-(t>2.72&&t<3.0?Math.sin((t-2.72)/.28*Math.PI)*2:0),-38,down)),mv=ln?roll>0&&roll<1:up>0&&up<1||down>0&&down<1;
+  const open=io(sg(t,DOOR,DOOR+.4)),[U,n]=world(t,o,K,open);px(c,0,-45,180,390,INK);
+  // above the ground: the lot, and the second time the lane itself
+  if(ln)c.drawImage(im,0,G-300,180,300);else if(G>-45){c.drawImage(U,0,G-300);if(G-300>-45)px(c,0,-45,180,G-300+45,NV[1]);}
+  if(ln&&G>255)px(c,0,-45,180,G-300+45,'#0a0604');
+  // in the water: the same on its head, a row at a time; a ripple moves whole bands of it a little, and never more than three
+  const D=DROP.map(([a,x,y,R])=>{const d=t-a,T=R>150?.52:1.1;return d>0&&d<T?{x,y,r:R*eo(Math.min(1,d/(T*.86))),a:(1-d/T)*(R>50?3.4:2),d,T,R}:null;}).filter(Boolean),big=D.find(q=>q.R>150),LN=t>=LANE;
+  for(let y=18;y<320;y++){const Y=G+y;if(Y<-46||Y>345)continue;const sy=cl(299-y,0,299),b4=y>>2,wv=mv?Math.round(Math.sin(b4*1.1+t*9)*1.2):Math.round(Math.sin(b4*.8+t*2.2)*.7);
+    if(LN&&!big)c.drawImage(im,0,sy,180,1,wv,Y,180,1);else c.drawImage(U,0,sy,180,1,wv,Y,180,1);
+    for(const q of D){const dy=(y-q.y)*1.5;if(Math.abs(dy)>=q.r)continue;const hw=Math.sqrt(q.r*q.r-dy*dy),sx=Math.max(0,Math.round(q.x-hw)),w=Math.min(180,Math.round(q.x+hw))-sx;if(w<1)continue;const off=Math.max(-3,Math.min(3,Math.round(Math.sin(b4*1.7-q.d*15)*q.a)));c.drawImage(q===big?im:U,sx,sy,w,1,sx+off,Y,w,1);}}
+  mul(c,LN?'#d4d0ea':'#b4b0d4',0,Math.max(-45,G+18),180,390);
+  if(!LN){c.drawImage(K.lin,0,G);if(o.hint&&t>1.66&&t<1.92)c.drawImage(K.red,0,G);}
+  // rings
+  for(const q of D){for(let e=0;e<(q.R>50?3:2);e++){const r=q.r-e*(4+q.r*.12);if(r<2)continue;const m=Math.ceil(r*4);for(let i=0;i<m;i++){const A2=i/m*Math.PI*2,X=q.x+Math.cos(A2)*r,Y=q.y+Math.sin(A2)*r/1.5;if(K.hole(X,Y)>0&&(q.d<q.T*.5||thr(X|0,Y|0)>q.d/q.T-.4))px(c,X,G+Y,1,1,Math.sin(A2)>0?(n>.4?PK[4]:'#8ca4e0'):(e?NV[3]:NV[4]));}}
+    if(q.d<.22){const h=(q.R>50?16:6)*Math.sin(q.d/.22*Math.PI);px(c,q.x-1,G+q.y-h,2,h,'#c0d0fc');px(c,q.x-1,G+q.y-h-3,3,3,'#fff4dc');}}
+  // the drop on its way
+  for(const[a,x,y,R]of DROP){const f=sg(t,a-.26,a);if(f>0&&f<1&&R>50){const Y=lerp(-60,G+y,f*f);px(c,x-1,Y-7,2,8,'#c0d0fc');px(c,x-1,Y,3,3,'#fff4dc');}}
+  c.drawImage(K.gr[0],0,G);if(n>0){c.globalAlpha=n;c.drawImage(K.gr[1],0,G);c.globalAlpha=1;}
+  // the door's light, let out along the wet ground; the ground takes it, the water only a little
+  if(open>0&&!ln){const L=Math.round(330*io(sg(t,3.22,3.8))),fo=1-sg(t,LANE+.1,ROLL[0]);if(L>0&&fo>0){c.globalAlpha=Math.ceil(fo*6)/6;c.drawImage(K.wedge,0,0,180,L,0,G,180,L);c.globalAlpha=1;}}
+  // moths at the lamp
+  if(!ln)for(let i=0;i<4;i++){const a=t*(3+i)+i*2;px(c,25+Math.cos(a)*(8+i*3)+Math.sin(a*2.3)*3,G-205+Math.sin(a*1.4)*6+i,1,1,'#f8dc88');}
+  // the ground goes into the dark as the lane comes to rest
+  if(ln&&roll>.55){const m=Math.ceil(sg(roll,.55,.97)*5);mul(c,['#ffffff','#a8a0b8','#605870','#302a38','#161218','#0a0604'][m],0,G,180,390);if(m>=5)px(c,0,G,180,390,'#0a0604');}
 }});
 })();

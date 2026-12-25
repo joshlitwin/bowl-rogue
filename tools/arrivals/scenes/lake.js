@@ -45,18 +45,19 @@ const beach=(A,o,pins)=>lay(A,'beach'+(pins?1:0)+o.name,180,WH,q=>{q.imageSmooth
   for(const[x,y,s]of[[84,262,4],[28,382,6],[118,372,5]])for(let i=0;i<5;i++){const a=i*1.2566-1.57;ln(q,x,y,x+Math.cos(a)*s,y+Math.sin(a)*s*.6,'#d0703a',2);}
   // the buoy's chain and its block
   R(q,78,322,20,11,'#120a08');R(q,79,323,18,8,'#64574d');R(q,79,323,18,2,'#a09080');for(let i=0;i<8;i++){R(q,96+i*4,322-Math.sin(i/7*3.1)*-5-i*2.6,3,2,'#120a08');R(q,96+i*4,321-Math.sin(i/7*3.1)*-5-i*2.6,2,1,'#c67f32');}
-  const P=[];if(pins)for(let r=0;r<9;r++){const y=149+r*r*.75+r*6,s=.13+r*.024,n=Math.round(17-r*.8);for(let i=0;i<n;i++)P.push([(i+.5+(r%2?.5:0))*180/n+(A.hash(i,r+90)-.5)*5,y+(A.hash(r,i+70)-.5)*4,s]);}
+  const P=[];if(pins)for(let r=0;r<6;r++){const y=149+r*r*.75+r*6,s=.13+r*.024,n=Math.round(17-r*.8);for(let i=0;i<n;i++)P.push([(i+.5+(r%2?.5:0))*180/n+(A.hash(i,r+90)-.5)*5,y+(A.hash(r,i+70)-.5)*4,s]);}
   const pin=A.pin('plain',64),dp=(x,y,s)=>{const w=pin.width*s,h=pin.height*s;R(q,x-w*.7,y-1,w*1.6,Math.max(1,3*s*3),'#1c0f0a');q.drawImage(pin,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));};let bo=0,bu=0;for(const p of P.concat([[0,1e4,0]])){if(!bo&&p[1]>BO.y){bo=1;R(q,8,BO.y-3,84,5,'#1c0f0a');put(q,boat(A),BO.x,BO.y+3,BOA,42,129);}if(!bu&&p[1]>BU.y){bu=1;R(q,86,BU.y-5,90,8,'#1c0f0a');put(q,buoy(A,o.name),BU.x,BU.y+4,BUA,52,148);}if(p[2])dp(...p);}
 });
 const BOA=-.3,BUA=.17;
-const settle=(A,t,a)=>{const u=A.sg(t,a,a+.75);return u<=0?0:1-Math.exp(-5*u)*Math.cos(u*9)*(1-u);};
-const shift=(A,t)=>Math.round(-TILT*A.io(A.sg(t,2.55,3.6)));
+// it leans, goes, and lands at .62 of the way; then one small rock back
+const settle=(A,t,a)=>{const u=A.sg(t,a,a+.6);if(u<.62)return Math.pow(u/.62,2.6);const v=(u-.62)/.38;return 1-Math.sin(v*Math.PI*1.5)*.09*(1-v)*(1-v)*2;};
+const shift=(A,t)=>Math.round(-TILT*A.io(A.sg(t,2.5,3.45)));
 // the beam as rows: the lamp at (lx,ly), its middle at angle a (PI is left, PI/2 is toward us, 0 is right)
 const rowx=(lx,ly,a,y)=>{const s=Math.sin(a);if(s<.015)return Math.cos(a)<0?-1e4:1e4;return lx+(y-ly)*Math.cos(a)/s;};
-const SW=[[1.75,2.5,0],[2.72,3.32,1],[3.6,4.75,0]];
+const SW=[[1.75,2.5,0],[2.7,3.34,1],[3.45,4.68,0]];
 // everything slow is drawn before the first frame, not in the middle of a move
 const WARM={},warm=(k,f)=>{if(!WARM[k]){WARM[k]=1;f();}};
-ARR.add(ID,{len:5.1,brief:3.34,stillAt:1.0,marks:{bell:.25,tideOut:.6,buoySettles:1.05,boatSettles:1.3,tideFar:1.8,sweep1:1.95,sweep2:2.85,sweep3:3.75,boards:4.1,home:4.8},cues:[],draw(c,t,o,A){
+ARR.add(ID,{len:4.78,brief:2.8,stillAt:1.0,marks:{bell:.25,tideOut:.6,buoySettles:1.32,boatSettles:1.57,tideFar:1.8,sweep1:1.95,sweep2:2.85,sweep3:3.6,boards:3.95,home:4.65},cues:[],draw(c,t,o,A){
   if(!A.art(ID,0)||!A.art(ID,1)){A.under(c,o);return;}
   const {sg,io}=A;warm('warm'+o.name+(o.hint?1:0),()=>{const v=A.mk(180,390).getContext('2d'),B=beach(A,o,false);for(const[a,b]of[['dk',dim],['lt',lit]])recol(A,a+o.name,B,b);if(o.hint)recol(A,'lp'+o.name,beach(A,o,true),lit);ARR.S.lake.draw(v,.7,o,A);return 1;});const sy=shift(A,t),night=io(sg(t,1.3,1.9)),B=beach(A,o,false),bl=(v,y0,h,x0=0,w=180)=>c.drawImage(v,x0,y0+T0,w,h,x0,y0+sy,w,h);
   // ---- until the tide is out
@@ -68,12 +69,12 @@ ARR.add(ID,{len:5.1,brief:3.34,stillAt:1.0,marks:{bell:.25,tideOut:.6,buoySettle
     // the moon's road, over water, and thin over wet sand
     for(let y=PY+40;y<346;y+=2+((y-HZ)/60|0)){const d=(y-HZ)/220,e=ye(47),on=u<=0||y<e,w0=8+d*17,n=1+(d*1.6|0);if(!on&&A.hash(y,5)<.5)continue;const w2=w0*(.35+.65*A.hash(y,(t*5+A.hash(y,8)*3)|0))*(on?1:.55),x=47+Math.sin(y*.5+t*3)*2.5*(1+d*2);if(d<.14)continue;R(c,x-w2/2,y,w2,n,on?(A.hash(y,(t*4|0)+9)<.5?'#fef1b0':'#f3a840'):'#86602f');if(on)R(c,x-w2/2-5-d*8,y+1,4+d*6,1,'#c67f32');}
     // the boat, then the buoy: they ride the swell, then sit down
-    const k1=settle(A,t,1.22),k2=settle(A,t,.98),b1=t<1.22?Math.sin(t*2.1)*2:0,b2=t<.98?Math.sin(t*2.6+.6)*2.6:0;
+    const k1=settle(A,t,1.2),k2=settle(A,t,.95),b1=Math.sin(t*2.1)*2*(1-sg(t,.7,1.2)),b2=Math.sin(t*2.6+.6)*2.6*(1-sg(t,.55,.95));
     if(t<1.22){for(let j=0;j<16;j++){const w2=(46-j*2)*(.6+.5*A.hash(j,(t*5|0)));if(j%2)R(c,BO.x-w2/2+Math.sin(j+t*4)*2,BO.y+j*2,w2,1,j<5?'#5f0d0a':'#86602f');}}else R(c,8,BO.y-3,84,5,'#1c0f0a');
     put(c,boat(A),BO.x,BO.y-4*(1-Math.min(1,k1))+b1+3*k1,BOA*k1+(t<1.22?Math.round(Math.sin(t*1.7)*1.4)*.02:0),42,129);if(t<1.22)R(c,BO.x-34,BO.y-5,68,1,'#1b456c');
-    if(t<.98){for(let j=0;j<22;j++){const w2=(26-j*.7)*(.4+.9*A.hash(j,(t*6|0))),s=A.hash(j,(t*3|0)+7)*2-1;R(c,BU.x+s*(30-j*.6)-w2/2,BU.y+1+j*2.2,w2,j>9?2:1,j<7?(j%3?'#5e1210':'#8a150d'):j%4===1?'#c8a668':j%4===3?'#8d744c':'#54503f');}}else R(c,86,BU.y-5,90,8,'#1c0f0a');
+    if(t<.88){for(let j=0;j<22;j++){const w2=(26-j*.7)*(.4+.9*A.hash(j,(t*6|0))),s=A.hash(j,(t*3|0)+7)*2-1;R(c,BU.x+s*(30-j*.6)-w2/2,BU.y+1+j*2.2,w2,j>9?2:1,j<7?(j%3?'#5e1210':'#8a150d'):j%4===1?'#c8a668':j%4===3?'#8d744c':'#54503f');}}else R(c,86,BU.y-5,90,8,'#1c0f0a');
     put(c,buoy(A,o.name),BU.x,BU.y-5*(1-Math.min(1,k2))+b2+4*k2,BUA*k2,52,148);
-    if(t<.98){const y=BU.y-12;for(let i=0;i<9;i++)R(c,BU.x-46+i*11+Math.sin(t*3+i)*2,y+Math.abs(i-4)*-.6+(i%2),8,1,i%3?'#1b456c':'#86987f');R(c,BU.x-36,y+3,72,18,'#090e15');for(let i=0;i<8;i++)R(c,BU.x-34+i*9+Math.sin(t*4+i*2)*2,y+4+(i*5)%14,7,1,i%2?'#5e1210':'#0c3151');}
+    if(t<.88){const y=BU.y-12;for(let i=0;i<9;i++)R(c,BU.x-46+i*11+Math.sin(t*3+i)*2,y+Math.abs(i-4)*-.6+(i%2),8,1,i%3?'#1b456c':'#86987f');R(c,BU.x-36,y+3,72,18,'#090e15');for(let i=0;i<8;i++)R(c,BU.x-34+i*9+Math.sin(t*4+i*2)*2,y+4+(i*5)%14,7,1,i%2?'#5e1210':'#0c3151');}
     if(night>0)c.save(),c.globalAlpha=night*.42,R(c,0,-T0,180,390,'#04101f'),c.restore();
   }else{
     const DK=recol(A,'dk'+o.name,B,dim);c.drawImage(DK,0,sy-T0);if(night<1){c.save();c.globalAlpha=1-night;c.drawImage(B,0,sy-T0);c.restore();}
@@ -88,7 +89,7 @@ ARR.add(ID,{len:5.1,brief:3.34,stillAt:1.0,marks:{bell:.25,tideOut:.6,buoySettle
     A.glow(c,lx,ly,9,'#fff6cd',1);R(c,lx-2,ly-1,4,3,'#fffbe8');}
   if(t>SW[2][1]){A.under(c,o);return;}
   if(t>=SW[2][0]){// the hall's ceiling comes down over the sky
-    const v=Math.round(A.lerp(-70,0,A.back(sg(t,4.0,4.5),1.1)));if(v>-70){R(c,0,-T0,180,v+T0,'#0a0604');if(o.lane){c.drawImage(o.lane,0,0,180,11,0,v,180,11);const w=Math.round(180*sg(t,4.0,4.6));if(w)c.drawImage(o.lane,0,11,w,5,0,11,w,5);}}}
+    const v=Math.round(A.lerp(-70,0,A.back(sg(t,3.85,4.4),1.1)));if(v>-70){R(c,0,-T0,180,v+T0,'#0a0604');if(o.lane){c.drawImage(o.lane,0,0,180,11,0,v,180,11);const w=Math.round(180*sg(t,3.85,4.45));if(w)c.drawImage(o.lane,0,11,w,5,0,11,w,5);}}}
 }});
 // everything the beam has already crossed is the lane
 function laneBehind(c,o,A,lx,ly,a){const im=o.lane;for(let y=Math.max(-T0,ly+1);y<T0+300;y++){const x=Math.round(A.cl(rowx(lx,ly,A.cl(a,0,Math.PI),y)+(A.thr(y,y>>2)-.5)*4,0,180));if(x<=0)continue;if(y<300&&im)c.drawImage(im,0,y,x,1,0,y,x,1);else R(c,0,y,x,1,'#0a0604');}}

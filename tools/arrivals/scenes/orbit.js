@@ -43,14 +43,14 @@ ARR.A.K||(ARR.A.K=(A=>{
   let CV=null;const show=(c,t)=>{if(!CV){CV=A.mk(W,H);CV.q=CV.getContext('2d');CV.im=CV.q.createImageData(W,H);CV.u=new Uint32Array(CV.im.data.buffer);}const u=CV.u,s=FB.d;for(let i=0;i<u.length;i++)u[i]=t[s[i]];CV.q.putImageData(CV.im,0,0);c.drawImage(CV,0,-OY);};
   const lum=c=>{const v=COL[c&4095].v;return((v>>16)*3+(v>>8&255)*6+(v&255))/10;};return{col,lum,ramp,sh,lut,mk,on,keep,px,at,rc,ln,ell,poly,each,bl,turn,lite,edge,from,art,lane,word,pin3,noise,noise2,show,FB,NONE,TAU,OY};
 })(ARR.A));
-// Tower Alley: very quiet. The Earth turns up from below, a pin tumbles by, then a wrench. We float in at the airlock: outer door, a breath, inner door, and the lane's lamps come on away from us.
+// Tower Alley: very quiet. The Earth turns up from below, a pin tumbles by, then a wrench. We float in at the airlock and hang at its inner door. A breath; the iris opens; a ball drifts out, and then there is weight again, and the lane lights up from where it lands.
 (()=>{
 const A=ARR.A,K=A.K,{cl,sg,lerp,io,eo,ei,back,hash}=A,{floor,round,sin,cos,min,max,abs,exp,PI,hypot,atan2,sqrt,pow,asin}=Math,NONE=K.NONE;
-const SP=K.ramp('160b08 20110b 2d1810 3c2216 593621 8a5a36 c3a782 f8f0dc'),OC=K.ramp('0a1428 12284a 1d3d68 2a578f 43779e 539ecb 90c8dc e0f4f4'),LA=K.ramp('12201c 20362c 3a5644 587a5a 7c9a6a a8b880 d0d8a0 f0f0c8'),DE=K.ramp('2a1410 54301c 8a5834 be8955 d8a870 efc77f f0deb2 fff4d8'),CO=K.ramp('24344c 44607c 6c8da5 aacdd3 dcecea f8f9ee ffffff ffffff'),
+const SP=K.ramp('0b0708 0f090a 2d1810 3c2216 593621 8a5a36 c3a782 f8f0dc'),OC=K.ramp('0a1428 12284a 1d3d68 2a578f 43779e 539ecb 90c8dc e0f4f4'),LA=K.ramp('12201c 20362c 3a5644 587a5a 7c9a6a a8b880 d0d8a0 f0f0c8'),DE=K.ramp('2a1410 54301c 8a5834 be8955 d8a870 efc77f f0deb2 fff4d8'),CO=K.ramp('24344c 44607c 6c8da5 aacdd3 dcecea f8f9ee ffffff ffffff'),
  HU=K.ramp('0a0a14 1a1c2c 32364c 545c72 808a9a acb6ba d6dad2 f8f6e8'),DK=K.ramp('05060c 0c0e18 161a28 242a3c 363e54 505a70 74809a a4b0c0'),OR=K.ramp('2c0f08 5c2410 97421a cc6a28 ee9440 fbc070 ffe4a8 fff8e0'),SL=K.ramp('080a1c 10163a 1a2660 28408c 3c60b4 6090d4 a0c4ec e4f4fc'),
  BO=K.ramp('142038 2c4468 5c7898 a8aeb0 dcd4c0 f2e8d0 fff6e2 fffef6'),RE=K.ramp('30101c 5c1822 902420 bc3428 dc5038 f48060'),LM=K.ramp('1a2408 3c5410 6c9018 a8d428 d4ff3a f0ffa0');
 const PIN={id:'or',b:BO,r:RE,o:SP,lx:.5,ly:-.72,lz:.5};
-const LEN=5.4,TR=52,DP=.9,LP=1.85;   // the hatch's radius, how deep the lock is, and how far off the lane
+const LEN=5.15,IN0=3.98,GR0=4.46,THUD=4.68,TR=52,DP=.9,RI=104;   // the hatch's radius, how deep the lock is, and the inner hatch's radius once we are at it (wider than the screen)
 const R=235,EH=200;
 const TEX=()=>K.keep('or-tex',()=>K.on(K.mk(700,200),L=>{for(let y=0;y<200;y++)for(let x=0;x<700;x++){const a=K.noise2(x*.014+4,y*.024,5)+(K.noise2(x*.05,y*.075,8)-.5)*.42+(K.noise2(x*.16,y*.2,9)-.5)*.12,sw=K.noise2(x*.012,y*.02,60)*40,b=K.noise2(x*.017+y*.012,(y+sw)*.055,21)+(K.noise2(x*.06,(y+sw)*.13,22)-.5)*.46+(K.noise2(x*.2,(y+sw)*.3,24)-.5)*.14;let c;
     if(b>.66)c=CO+(b>.71?5:4);else if(b>.635)c=CO+3;else if(a>.56){const d=K.noise2(x*.03,y*.06,40)+(a-.56)*.8;c=d>.62?DE+(d>.72?4:3):LA+(a<.58?2:d>.45?4:3);}else c=OC+(a>.52?4:3);L.d[y*700+x]=c;}}));
@@ -59,13 +59,13 @@ const earth=(top,t)=>{const M=MAP(),T=TEX(),D=K.FB.d,ro=t*7;top=round(top);for(l
     if(d<1.5)D[p]=OC+5;else if(d<3.2)D[p]=OC+3;else if(d<6&&A.thr(x&3,y&3)<(6-d)/3)D[p]=OC+2;}}};
 const WR=()=>K.keep('or-wrench',()=>K.on(K.mk(17,56,8,28),L=>{const m=(x,y,w,h)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)K.px(x+i,y+j,HU+(i===0?6:i<w*.4?5:i>w-2?2:4));};m(-3,-16,6,34);K.rc(-1,-12,2,24,HU+3);K.ell(0,-19,7,7,HU+5);K.ell(-1,-20,5,5,HU+6);K.ell(0,20,6.5,6.5,HU+4);K.ell(-1,19,4,4,HU+6);for(let y=-28;y<-18;y++)for(let x=-2;x<=2;x++)K.px(x,y,NONE);for(let y=0;y<56;y++)for(let x=0;x<17;x++)if(hypot(x-8,y-48)<2.8)L.d[y*17+x]=NONE;K.edge(L,DK,false);}));
 // ---- the module we come in by, seen end on, its middle at 0,0 and its hatch open air
-const HULL=o=>K.keep('or-hull'+o.name+K.word(o.name,22).w,()=>{const L=K.mk(260,260,130,130);K.on(L,()=>{const W1=K.word(o.name,20),rt=72,k0=1;
+const HULL=o=>K.keep('or-hull'+o.name+K.word(o.name,22).w,()=>{const L=K.mk(260,260,130,130);K.on(L,()=>{let z=46;while(K.word(o.name,z).w>300)z--;const W1=K.word(o.name,z),rt=72,k0=1;
   for(let y=-128;y<=128;y++)for(let x=-128;x<=128;x++){const r=hypot(x,y),a=atan2(y,x);if(r>=118||r<TR)continue;const lx=(x*.5-y*.72)/r,bl=max(0,(y*.9-x*.2)/r);let c;const seg=n=>{const u=((a/(PI*2)*n)%1+1)%1;return min(u,1-u)*PI*2*r/n;};
     if(r<56){const l=-lx;c=r<53?DK:DK+max(1,min(6,round(3+l*3)));}                                      // the lip, its far side catching the light
     else if(r<59)c=OR+(r<57?2:lx>0?4:3);
     else if(r<83){let l=4.6+lx*1.5-(r>81?1.6:r<60.5?1:0);c=HU+max(1,min(7,floor(l+A.thr(x&3,y&3)*.8)));if(bl>.72&&r>79)c=OC+5;
       // the name goes round over the top; below it, warning stripes
-      let q=atan2(x,-y);const u=q*rt/k0*(W1.w>150?W1.w/150:1)+W1.w/2,v=(rt-r)+W1.h/2;if(u>=0&&v>=0&&u<W1.w&&v<W1.h&&W1.d[floor(v)*W1.w+floor(u)]!==NONE)c=OR+1;
+      let q=atan2(x,-y);if(abs(q)<1.3&&r>=60){c=r<61.2||r>81.6?DK:DK+(lx>.35?3:2);if(abs(q)>1.27)c=DK;let n=0;for(let k=0;k<4;k++){const u=floor(q*rt*2+W1.w/2+(k&1)),v=floor((rt-r)*2+W1.h/2+(k>>1));if(u>=0&&v>=0&&u<W1.w&&v<W1.h&&W1.d[v*W1.w+u]!==NONE)n++;}if(n>1)c=CO+5;}
       if(abs(q)>2.05&&r>63&&r<77){const s=((a*rt+(r-63))/9%2+2)%2;c=s<1?OR+(r<64?6:4):DK+1;if(r>75.8)c=DK+(s<1?3:1);}
       if(abs(abs(q)-1.62)<.2&&r>64&&r<76){const e=hypot((abs(q)-1.62)*rt,r-70);if(e<5.4)c=e>4.4?DK:e>3?HU+3:lx*0+HU+(e<1.5&&floor(r)%2===0?2:6);}}
     else if(r<86)c=DK+(r<84?0:lx>0?5:2);
@@ -83,47 +83,55 @@ const DOOR=()=>K.keep('or-door',()=>K.on(K.mk(108,108,54,54),()=>{for(let y=-52;
   for(let k=0;k<3;k++)for(const q of[-1,1]){K.rc(q<0?-27+k*3:4,-40+k*5,23-k*3,3,DK);K.rc(q<0?-26+k*3:5,-39+k*5,21-k*3,1,DK+3);}
   for(const q of[-1,1]){K.rc(q*6-2,-7,4,24,DK);K.rc(q*6-1,-6,2,22,OR+4);K.rc(q*6-1,-6,1,22,OR+6);}
   for(let x=-46;x<=46;x++)if(abs(x)>2)for(let y=30;y<37;y++){if(hypot(x,y)>47)continue;const q=((x+y)/7%2+2)%2;K.px(x,y,q<1?OR+4:DK+1);}}));
-const IN=()=>K.keep('or-in',()=>K.on(K.mk(108,108,54,54),()=>{for(let y=-52;y<=52;y++)for(let x=-52;x<=52;x++){const r=hypot(x,y);if(r>52)continue;let l=3+(-y*.02)+(K.noise2((x+60)*.3,(y+60)*.06,7)-.5);if(abs(y)<1.5)l=0;else if(abs(y)<4)l=y<0?4.6:2;if(r>44)l=r>46?2:5;K.px(x,y,DK+max(0,min(7,floor(l+1+A.thr(x&3,y&3)*.6))));}
-  for(const s of[-1,1])for(const q of[-1,1]){K.rc(q*24-9,s*22-5,18,10,DK);K.rc(q*24-8,s*22-4,16,8,LM+1);K.rc(q*24-8,s*22-4,16,2,LM+3);}
-  K.ell(0,0,12,12,DK);K.ell(0,0,10,10,HU+5);K.ell(0,0,7,7,HU+2);}));
 const STARS=[];for(let i=0;i<110;i++)STARS.push([hash(i,40)*200-10,hash(i,41)*420-60,hash(i,42),hash(i,43)]);
 // where we are: c is how far in. Scale of a thing at depth z is 1/(1+z-c)
-const CAM=t=>t<2.75?lerp(-3.3,-.1,io(sg(t,.35,2.75))):t<3.05?lerp(-.1,0,1-pow(1-sg(t,2.75,3.05),2)):t<3.86?0:lerp(0,LP,(u=>u*u*(2.2-1.2*u))(sg(t,3.86,5.05)));
-ARR.add('orbit',{len:LEN,brief:2.75,stillAt:2.7,marks:{earth_rises:.2,pin_passes:.7,wrench_passes:1.4,module:1.9,outer_door:3.0,breath:3.4,lock_light:3.55,inner_door:3.72,lamps:4.15,lane:5.05},cues:[],draw(c,t,o){const D=K.FB.d,C=CAM(t),L=K.lane(o);
-  // everything stops for the breath between the doors
-  const tb=t<3.36?t:t<3.8?3.36:t-.44,u1=io(sg(t,.35,2.6)),cx=round(lerp(146,90,u1)),cy=round(lerp(28,150,u1));
-  const s0=C<.97?1/(1-C):999,rout=118*s0;
-  if(s0<3){for(let i=0;i<D.length;i++)D[i]=SP+2;for(let y=-45;y<345;y++)for(let x=0;x<180;x++){const n=K.keep('or-neb',()=>{const a=new Int8Array(180*390);for(let y=0;y<390;y++)for(let x=0;x<180;x++){const v=K.noise2((x+y*.6)*.013,(y-x*.5)*.028,70)+(K.noise2((x+y*.6)*.04,(y-x*.5)*.08,71)-.5)*.35;a[y*180+x]=v>.5+A.thr(x&3,y&3)*.32?1:0;}return a;})[(y+45)*180+x];if(n)D[(y+45)*180+x]=SP+2+n;}
-    const pan=u1*-16;for(const[X,Y,a,b]of STARS){const x=X+pan*(.3+a*.5),y=Y+pan*.8;const tw=sin(tb*2.4+a*40)>.85;K.rc(x,y,b>.9?2:1,b>.9?2:1,(b>.75?CO:SP)+(b>.75?5:b>.4?6:5)-(tw?1:0));}
-    {const x=26+pan*.4,y=26+pan*.5,r=sin(tb*2)>.4?8:7;K.rc(x-r,y,r*2+1,1,DE+3);K.rc(x,y-r-2,1,r*2+5,DE+3);K.rc(x-3,y-1,7,3,DE+5);K.rc(x-1,y-4,3,9,DE+5);K.rc(x-1,y-1,3,3,DE+7);}
-    const top=t<1.7?lerp(318,176,eo(sg(t,0,1.7))):lerp(176,212,io(sg(t,1.7,2.8)));earth(top,tb);
-    // the module and its wings
+const CAM=t=>t<2.5?lerp(-3.3,0,io(sg(t,.25,2.5))):lerp(lerp(0,.5+DP,io(sg(t,3.02,3.68))),DP+.8,io(sg(t,4.5,4.98)));   // at DP+.5 we hang before the inner door
+// a flat steel tool drawer's worth of small things that were left floating in the lock
+const BITS=[[38,96,1.9,'bolt'],[143,84,-1.4,'nut'],[34,214,1.2,'pen'],[116,236,-1.7,'bolt'],[150,150,1.5,'nut']];
+const bit=(x,y,a,k,n)=>{const g=K.keep('or-'+k,()=>K.on(K.mk(19,19,9,9),L=>{if(k==='bolt'){K.rc(-2,-2,5,10,HU+4);K.rc(-2,-2,2,10,HU+6);for(let j=0;j<8;j+=2)K.rc(-2,j,5,1,HU+2);K.rc(-4,-6,9,5,HU+5);K.rc(-4,-6,9,1,HU+7);K.rc(-4,-2,9,1,HU+2);}else if(k==='nut'){K.ell(0,0,6,5.4,OR+4);K.ell(-1,-1,4.4,4,OR+5);K.ell(0,0,2.4,2.4,DK);}else{K.rc(-1,-8,3,14,RE+3);K.rc(-1,-8,1,14,RE+5);K.rc(-1,-8,3,2,HU+6);K.rc(0,6,1,2,DK+5);}K.edge(L,DK,true);}));K.turn(g,x,y,a,1,n||0);};
+// the player's own ball, cut out of the lane's picture, and the boards that were under it
+const BALL=L=>K.keep('or-ball'+(L.id||(L.id=++IDS)),()=>{const b=K.mk(23,23,11,11);for(let y=0;y<23;y++)for(let x=0;x<23;x++)if(hypot(x-11,y-11)<10.6)b.d[y*23+x]=L.d[(y+222+45)*180+x+79];const q=K.mk(180,390,0,45);q.d.set(L.d);for(let y=221;y<250;y++)for(let x=74;x<110;x++)q.d[(y+45)*180+x]=L.d[(y+45)*180+x-36];return{b,q};});let IDS=0;
+ARR.add('orbit',{len:LEN,brief:2.5,stillAt:2.7,marks:{earth_rises:.1,pin_passes:.6,wrench_passes:1.55,module:1.9,outer_door:2.95,breath:3.68,lock_light:IN0,inner_door:IN0+.02,gravity:GR0,ball_lands:THUD,lamps:THUD,lane:4.98},cues:[],draw(c,t,o){const D=K.FB.d,C=CAM(t),L=K.lane(o);
+  // everything stops for the breath before the inner door
+  const FZ=3.62,tb=t<FZ?t:t<IN0?FZ:t-(IN0-FZ),u1=io(sg(t,.25,2.45)),cx=round(lerp(140,90,u1)),cy=round(lerp(30,150,u1));
+  const s0=C<.985?1/(1-C):999,rout=118*s0;
+  if(s0<2.6){for(let i=0;i<D.length;i++)D[i]=SP+1;const nb=K.keep('or-neb',()=>{const a=new Int8Array(180*390);for(let y=0;y<390;y++)for(let x=0;x<180;x++){const b=1-abs((y-45)-(x*.62+22)-(K.noise(x*.03,4)-.5)*40)/34,v=b+(K.noise2((x+y*.6)*.03,(y-x*.5)*.05,71)-.5)*.9;a[y*180+x]=v>.75?2:v>.22+A.thr(x&3,y&3)*.2?1:0;}return a;});
+    for(let i=0;i<D.length;i++)if(nb[i])D[i]=SP+1+nb[i];
+    const pan=u1*-16;for(let k=0;k<62;k++){const[X,Y,a,b]=STARS[k],x=X+pan*(.3+a*.5),y=Y+pan*.8,tw=sin(tb*2.4+a*40)>.85;K.rc(x,y,b>.9?2:1,b>.9?2:1,(b>.75?CO:SP)+(b>.75?5:b>.4?6:5)-(tw?1:0));}
+    {const x=26+pan*.4,y=26+pan*.5,q=sin(tb*2)>.4?8:7;K.rc(x-q,y,q*2+1,1,DE+3);K.rc(x,y-q-2,1,q*2+5,DE+3);K.rc(x-3,y-1,7,3,DE+5);K.rc(x-1,y-4,3,9,DE+5);K.rc(x-1,y-1,3,3,DE+7);}
+    earth(t<1.6?lerp(214,172,eo(sg(t,0,1.6))):lerp(172,212,io(sg(t,1.6,2.6))),tb);
     const wg=WING(),sw=s0*.92;if(s0<1.2){K.turn(wg,cx+100*s0,cy,0,sw);K.each(cx-100*s0-230*sw,cy-37*sw,230*sw+1,74*sw,(x,y)=>{const u=floor((cx-100*s0-x)/sw),v=floor((y-cy)/sw+37);return u<0||u>=230||v<0||v>=74?NONE:wg.d[v*230+u];});}
   }
-  // hull, lock and what is behind it, a pixel at a time
-  const H=HULL(o),dO=DOOR(),dI=IN(),s1=1/max(.02,1+.06-C),s2=1/max(.02,1+DP-C),sl=1/max(.02,1+LP-C),oo=back(io(sg(t,3.0,3.36)),.4)*54,oi=io(sg(t,3.72,4.02))*56,amb=t<3.55,tr=TR,
-    lamp=t<3.0?0:t<3.55?1:1,rot=tb*4.5,x0=max(0,floor(cx-rout)),x1=min(180,Math.ceil(cx+rout)+1),y0=max(-45,floor(cy-rout)),y1=min(345,Math.ceil(cy+rout)+1),lit=Y=>{const a=4.12+(300-Y)/300*.78;return t<a?-6:t<a+.07?-2:t<a+.13?1:0;};
-  const rowlit=[];for(let k=0;k<10;k++)rowlit.push(lit(k*30+15));
-  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy;if(r2>rout*rout)continue;const p=(y+45)*180+x,rp=sqrt(r2);
+  const H=HULL(o),dO=DOOR(),B=BALL(L),s1=1/max(.02,1.06-C),oo=io(sg(t,2.95,3.45))*55,amb=t<IN0,rot=tb*4.5,Ri=TR/max(.02,1+DP-C),rho=io(sg(t,IN0+.02,IN0+.45))*RI*1.06,ow=Ri/RI,
+    x0=max(0,floor(cx-rout)),x1=min(180,Math.ceil(cx+rout)+1),y0=max(-45,floor(cy-rout)),y1=min(345,Math.ceil(cy+rout)+1),landed=t>=THUD,shut=rho<RI*1.05&&!landed,w=1/ow,ph0=.35+rho/RI*.9,CO_=[0,1,2,3,4,5,6,7].map(i=>cos(ph0+i*PI/4)),SI_=[0,1,2,3,4,5,6,7].map(i=>sin(ph0+i*PI/4));
+  // the lane lights in three steps away from where the ball came down
+  const litY=y=>y>=176?THUD:y>=98?THUD+.13:THUD+.26;
+  for(let y=y0;y<y1;y++){const a=t-litY(y),ln=a<0?-6:0;for(let x=x0;x<x1;x++){const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy;if(r2>rout*rout)continue;const p=(y+45)*180+x,rp=sqrt(r2);
     if(s0<900&&rp>=TR*s0){const u=floor(dx/s0+130.5),v=floor(dy/s0+130.5);if(u>=0&&v>=0&&u<260&&v<260){const k=H.d[v*260+u];if(k!==NONE)D[p]=k;}continue;}
-    // outer door, in two leaves
-    if(oo<54&&C<1){const ex=dx/s1,ey=dy/s1,side=ex<0?-1:1,ux=ex-side*oo;if(ux*side>=0||oo===0){const u=floor(ux+54.5),v=floor(ey+54.5);if(u>=0&&v>=0&&u<108&&v<108){const k=dO.d[v*108+u];if(k!==NONE){const w=rp/s1>47?-1:0;D[p]=w?K.sh(k,-1):k;continue;}}}}
-    const z=TR/max(.5,rp)-1+C;   // how deep the wall of the lock is here
-    if(z<DP){const a=atan2(dy,dx),f=z/DP,ph=((z*7.4)%1+1)%1,sg_=((a/(PI*2)*10)%1+1)%1;let l=2.7+sin(a)*1.3*(1-f)+(ph<.12?1.8:ph<.2?-1.6:0);if(sg_<.05)l-=1.4;
-      let k=(sin(a)>.55&&f<.45&&t>3.05)?OC+max(1,min(6,floor(l+1.2+A.thr(x&3,y&3)*.8))):HU+max(0,min(6,floor(l+A.thr(x&3,y&3)*.8)));
-      if(z>.34&&z<.5&&sg_>.36&&sg_<.64){k=(amb?OR:LM)+(ph<.12?2:amb?(cos(a-rot)>.2?6:3):4);}else{const q=amb?max(0,cos(a-rot))*1.6*(t>3.0?1:0):.9;const n=floor(q+A.thr(x&3,y&3)*.8)-(t<3.0?2:0);if(n)k=K.sh(k,n);}
+    if(oo<54.5&&C<1){const ex=dx/s1,ey=dy/s1,side=ex<0?-1:1,ux=ex-side*oo;if(ux*side>=0||oo===0){const u=floor(ux+54.5),v=floor(ey+54.5);if(u>=0&&v>=0&&u<108&&v<108){const k=dO.d[v*108+u];if(k!==NONE){D[p]=rp/s1>47?K.sh(k,-1):k;continue;}}}}
+    if(rp>=Ri){const z=TR/max(.5,rp)-1+C,a2=atan2(dy,dx),f=max(0,z/DP),pw=rp-Ri;   // the lock's wall, and the hatch's own rim, always as thick as this on the screen
+      if(pw<12*min(1,ow+.15)){const l=(dx*.5-dy*.72)/rp,g=pw/min(1,ow+.15);let k=g<2?DK:g<4.2?OR+(l>0?4:3):g<10.5?HU+max(1,min(6,floor(3.4-l*2.2+A.thr(x&3,y&3)*.6))):DK;D[p]=k;continue;}
+      const ph=((z*7.4)%1+1)%1,sg_=((a2/(PI*2)*10)%1+1)%1,near=max(0,1-rp/(TR*4));let l=1.5+sin(a2)*.9*(1-f)+(ph<.12?1.7:ph<.2?-1.3:0);if(sg_<.05)l-=1.2;let k=HU+max(0,min(5,floor(l+A.thr(x&3,y&3)*.6)));
+      if(sin(a2)>.55&&f<.35&&C<.7)k=OC+max(1,min(5,floor(l+1.6)));
+      if(z>.36&&z<.5&&sg_>.38&&sg_<.62){const on=amb?(cos(a2-rot)>.2?6:3):4;k=(amb?OR:LM)+max(1,on-floor(rp/45));}else{const n=amb&&t>3?floor(max(0,cos(a2-rot))*1.3+A.thr(x&3,y&3)*.7):0;if(n)k=K.sh(k,n);}
       D[p]=k;continue;}
-    // inner door, up and down
-    if(oi<56){const ex=dx/s2,ey=dy/s2,side=ey<0?-1:1,uy=ey-side*oi;if(uy*side>=0||oi===0){const u=floor(ex+54.5),v=floor(uy+54.5);if(u>=0&&v>=0&&u<108&&v<108){const k=dI.d[v*108+u];if(k!==NONE){D[p]=k>=LM&&k<LM+6?(amb?OR+(k-LM)+1:k+1):K.sh(k,amb?0:1);continue;}}}}
-    // the lane, its lamps coming on from our end to the far one
-    {const X=floor(dx/sl+90.5),Y=floor(dy/sl+150.5);if(X<0||X>179||Y<-45||Y>344){D[p]=DK;continue;}const k=L.d[(Y+45)*180+X],n=rowlit[max(0,min(9,floor(Y/30)))];D[p]=n?K.sh(k,n):k;}
-  }
-  // the pin goes by, slowly, and then a wrench; small things after them
-  if(t<2.6){const p=(t-.35)/1.9,x=-46+p*250,y=212-p*128+sin(p*3)*10;if(p>-.1&&p<1.15)K.bl(K.pin3(84-p*22,.7+t*1.25,sin(t*1.5+.4)*1.05,PIN),x,y);
-    const w=(t-1.2)/1.7;if(w>-.1&&w<1.1)K.turn(WR(),212-w*260,66+w*84,-t*1.9,1.05-w*.2);
-    for(let i=0;i<7;i++){const q=(t-.9-i*.16)/1.8;if(q<0||q>1)continue;const X=-6+q*(150+i*14),Y=250-q*(90+i*22)+i*7;K.rc(X,Y,i%3?1:2,2,HU+((floor(t*6+i)&1)?6:3));}}
-  // another, close to the hatch. It stops when the rest of the world does. It should
-  if(t>1.9&&t<4.6){const tp=o.hint?t:tb,v=max(1,s0),X=cx+(66+(2.9-min(2.9,tb))*9)*v,Y=cy+(96-(2.9-min(2.9,tb))*8)*v;if(X<200&&Y<370)K.bl(K.pin3(24*min(1.9,v),2.4+tp*2.3,.5*sin(tp*1.8),PIN),X,Y);}
+    // the iris: eight steel leaves, each lapped over the next
+    if(shut){const X=dx/ow,Y=dy/ow,V=X*CO_[7]+Y*SI_[7]>rho;let i=-1,pv=V;for(let q=0;q<8;q++){const n=X*CO_[q]+Y*SI_[q]>rho;if(n&&!pv){i=q;break;}pv=n;}
+      if(i>=0){const h=(i+7)&7,d=X*CO_[i]+Y*SI_[i]-rho,e=rho-(X*CO_[h]+Y*SI_[h]),lg=CO_[i]*.45-SI_[i]*.8;
+        let l=2.9+lg*1.5;if(d<1.1*w)l=6.5;else if(d<2.4*w)l+=1;if(e<1.4*w)l=.6;else if(e<4*w)l-=1;let k=HU+max(0,min(6,floor(l+A.thr(x&3,y&3)*.5)));
+        if(d>38&&d<50&&e>7){const q=((e/9)%2+2)%2;k=q<1?OR+(d<39.5?6:4):DK+1;}const R0=X*X+Y*Y;if(R0>7744&&R0<8649&&e>22&&e<28)k=(amb?OR:LM)+4;if(rho>2)k=K.sh(k,-1);D[p]=k;continue;}}
+    const k=(landed?L:B.q).d[p];D[p]=ln?K.sh(k,ln):k;}}
+  // what floats out there: the pin first, slowly, then a wrench that keeps below the name
+  if(t<2.6){const p=(t-.3)/1.75,x=-46+p*258,y=236-p*92+sin(p*3)*8;if(p>-.1&&p<1.15)K.bl(K.pin3(84-p*22,.7+t*1.25,sin(t*1.5+.4)*1.05,PIN),x,y);
+    const w=(t-1.4)/1.35;if(w>-.1&&w<1.15){const q=K.keep('or-wr2',()=>WR());K.turn(q,-24+w*236,cy+88*min(1,s0)+20-w*10,t*1.5,.8);}}
+  // small things left floating in the lock. They stop when the world does; so should the pin
+  if(t>3.05&&t<5){const g=max(0,t-GR0),k=sg(t,3.05,3.68),e=lerp(.12,1,io(k));for(const[i,[bx,by,v,kind]]of BITS.entries()){const x=90+(bx-90)*e,y=150+(by-150)*e+(tb-3.6)*(i&1?5:-6)+g*g*1500;if(e<.45||y>360)continue;bit(x,y,tb*v*1.7+i+g*3*(i&1?1:-1),kind);}
+    const tp=o.hint?t:tb,h=30*min(1,e*1.1),y=150+(64)*e-(tb-3.6)*5+g*g*1500;if(e>.3&&y<370)K.bl(K.pin3(h,1.1+tp*3.1,.45*sin(tp*1.6),PIN),90-(-46*e),y);}
+  // the ball
+  if(t>IN0+.1&&!landed){const u=sg(t,IN0+.1,GR0),g=max(0,t-GR0),gy=g/(THUD-GR0),x=90+sin(u*2.4)*3*(1-gy),y=lerp(lerp(136,150,eo(u)),233,gy*gy),z=lerp(.38,1,eo(u));if(rho>13)K.turn(B.b,x,y,(1-u)*-1.5,z>.97?1:z);
+    if(gy>0)K.each(78,238,26,7,(i,j,c)=>{const a=(i-91)/(4+9*gy),b=(j-241)/(1+2.4*gy);return a*a+b*b<1?K.sh(c,-2):NONE;});}
+  // it lands: a ring of dust, close to the boards
+  if(landed&&t<THUD+.22){const u=(t-THUD)/.22;for(let k=0;k<10;k++){const a=k<5?-1:1,q=(k%5)/5;K.rc(90+a*(11+u*(14+q*16)),241-u*q*9,2,1,SL+6-floor(u*3));}}
   K.show(c,K.lut('or'));
 }});
 })();

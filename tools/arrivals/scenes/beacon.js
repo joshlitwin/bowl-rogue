@@ -9,9 +9,15 @@ const edge=(q,v,col)=>{const w=v.width,h=v.height,im=q.getImageData(0,0,w,h),D=i
 const SKY=['#2a6cae','#3583c5','#5686bd','#6e84b5','#9d84aa','#bb899e','#de8b83','#f4916e','#f8a561'],DEEP=['#142a52','#1f4a86','#3a6aa8','#6e84b5','#9d84aa','#bb899e','#de8b83','#f4916e','#f8a561'];
 const B0='#1c0f12',B1='#3d2421',B2='#553029',B3='#703d32',B4='#8e4c38',B5='#b7643e',HOT='#f8a561',YE='#ffd98a';
 const GR=['#123f3a','#1f7a5c','#3fc07c','#80fb8f','#e6ffdc'],AM=['#4a2412','#a0521a','#f09428','#ffd060','#fff2c8'];
-// a bank of cloud from many round heads, the sun low on the right
-const bank=(A,k,w,h,L,cols)=>A.paint(ID+k,w,h,(x,y)=>{let hit=null;for(let i=L.length-1;i>=0;i--){const d=L[i],a=(x-d[0])/d[2],b=(y-d[1])/(d[2]*.86);if(a*a+b*b<1){hit=[a,b];break;}}if(!hit)return null;const v=.42+hit[0]*.3-hit[1]*.42;return A.ramp(cols,Math.max(.02,v),x,y);});
-const PUFF=['#6e84b5','#8a86b0','#a88aa6','#cf8c92','#ee9a80','#fbc08c','#ffe0b0'];
+// a small far cloud: flat lit top, round-cornered, shadow under
+const wisp=(A,k,w,L)=>lay(A,k,w,22,q=>{for(const[x,y,l]of L)poly(q,[[x+3,y],[x+l-3,y],[x+l,y+3],[x+l,22],[x,22],[x,y+3]],'#cf8c92');for(const[x,y,l]of L)R(q,x+3,y,l-6,2,'#f0aa86');for(const[x,y,l]of L){R(q,x+l*.2,y+2,l*.5,2,'#dd9a8e');}R(q,0,16,w,1,'#a88aa6');q.clearRect(0,17,w,5);});
+const WISP=[[[0,10,70],[14,5,34],[40,7,22]],[[0,9,64],[20,3,30]],[[0,11,78],[10,7,24],[36,4,30]],[[0,10,60],[26,5,26]]];
+// three banks, one behind another: flat lit tops, three close tones
+const BANKH=250,BT=[['#e2a390','#d1938f','#bf8a96'],['#dc9c90','#c98d92','#b88699'],['#d3958f','#c0888f','#ab7f98']];
+const banks=A=>lay(A,'banks',180,BANKH,q=>{const L=[[0,[[-14,14,74],[52,2,66],[104,20,90]]],[74,[[-20,10,60],[30,18,72],[92,0,100]]],[148,[[-10,4,92],[74,16,60],[126,8,70]]]];
+  L.forEach(([y0,P],n)=>{const T=BT[n],lob=(x,y,w,r,c)=>{for(let i=0;i<w;i++){const e=Math.min(i,w-1-i),h=e<r?r-Math.sqrt(r*r-(r-e)*(r-e)):0;R(q,x+i,y0+y+h,1,BANKH,c);}};for(const[x,y,w]of P)lob(x,y,w,20,T[0]);for(const[x,y,w]of P)lob(x+1,y+5,w-4,20,T[1]);for(const[x,y,w]of P)lob(x-8,y+34,w+6,16,T[2]);});
+  // its underside, ragged and long
+  for(let x=0;x<180;x++){const h=16+Math.sin(x*.07)*7+Math.sin(x*.19+2)*4;q.clearRect(x,BANKH-h,1,h);R(q,x,BANKH-h-5,1,5,'#a07a96');}});
 // ---------- the face of the tower ----------
 const FW=136,FH=104,NF=8;
 const deco=(q,x,y,w)=>{R(q,x,y,w,34,B2);R(q,x,y,w,2,B4);R(q,x,y+2,w,1,B0);R(q,x,y+31,w,3,B0);for(let i=0;i<w-6;i+=10){poly(q,[[x+3+i,y+26],[x+8+i,y+8],[x+13+i,y+26]],B3);ln(q,x+8+i,y+8,x+13+i,y+26,B5);ln(q,x+3+i,y+26,x+8+i,y+8,B1);R(q,x+7+i,y+19,3,7,B1);}};
@@ -50,9 +56,15 @@ const worker=(A,f)=>lay(A,'wk'+f,44,64,(q,v)=>{const N='#2c4a78',N1='#3f69a0',N2
   // the arm and the squeegee
   const h=[[36,8],[38,16],[36,25],[31,13]][f];ln(q,28,23,h[0]-4,(h[1]+24)/2+1,'#e8dcc0',4);ln(q,h[0]-4,(h[1]+24)/2+1,h[0],h[1],S,3);R(q,h[0]-1,h[1]-6,2,7,'#4a4a5c');R(q,h[0]-7,h[1]-8,14,2,'#d8d4c8');R(q,h[0]-7,h[1]-6,14,1,'#2a2a34');ln(q,13,23,9,33,'#cabfa4',4);ln(q,9,33,11,40,S,3);edge(q,v,B0);});
 // ---------- the top of it ----------
+const DX=72,DY=200;   // where the lift's doors stand on the screen
 const crown=(A,name,m)=>lay(A,'crown'+name+m,140,330,(q,v)=>{const X=70,G=m===1?GR:m===2?AM:null,face=(x0,x1,y0,y1,n)=>{R(q,x0,y0,x1-x0,y1-y0,B2);for(let y=y0;y<y1;y+=4)R(q,x0,y,x1-x0,1,B1);const w=(x1-x0)/n;for(let i=0;i<=n;i++){const x=Math.round(x0+i*w)-2;R(q,Math.max(x0,x),y0,4,y1-y0,B3);R(q,Math.min(x1-1,x+3),y0,1,y1-y0,B5);}R(q,x1-5,y0,5,y1-y0,B5);R(q,x1-2,y0,2,y1-y0,HOT);R(q,x0,y0,2,y1-y0,B1);},cap=(x0,x1,y)=>{R(q,x0,y,x1-x0,5,B4);R(q,x0,y,x1-x0,1,G?G[3]:HOT);if(G)R(q,x0+2,y+1,x1-x0-4,1,G[2]);R(q,x0,y+4,x1-x0,1,B0);R(q,x1-4,y+1,4,3,HOT);};
   // shaft of the tower, going down
-  face(24,116,160,330,4);for(let r=0;r<7;r++)for(let i=0;i<4;i++){const x=32+i*23-(i>1?1:0),y=182+r*26,l=A.hash(r,i+3)<.62;R(q,x-1,y-1,11,18,B0);R(q,x,y,9,16,l?'#f0a850':'#4c4468');if(l){R(q,x,y,9,5,YE);if(A.hash(i,r+9)<.4)R(q,x+5,y+7,3,9,B3);}else R(q,x+5,y,2,16,'#7a6a94');R(q,x+4,y,1,16,B0);}
+  face(24,116,160,224,2);face(12,128,226,330,5);
+  // the roof terrace, and the lift that comes up to it
+  R(q,46,170,48,54,B0);R(q,48,172,44,52,B4);R(q,48,172,44,1,G?G[3]:HOT);R(q,52,178,36,46,B0);for(let k=0;k<5;k++)R(q,58+k*5,174,3,2,k===4?GR[3]:B1);
+  for(const x of[32,102]){R(q,x-1,181,10,26,B0);R(q,x,182,8,24,'#f0a850');R(q,x,182,8,7,YE);R(q,x+4,182,1,24,B0);}
+  cap(4,136,222);for(let x=6;x<136;x+=8)if(x<44||x>94){R(q,x,212,1,10,B0);}R(q,5,211,40,2,B5);R(q,95,211,40,2,HOT);
+  for(let r=2;r<5;r++)for(let i=0;i<5;i++){const x=20+i*23,y=182+r*28,l=A.hash(r,i+3)<.62;R(q,x-1,y-1,11,18,B0);R(q,x,y,9,16,l?'#f0a850':'#4c4468');if(l){R(q,x,y,9,5,YE);if(A.hash(i,r+9)<.4)R(q,x+5,y+7,3,9,B3);}else R(q,x+5,y,2,16,'#7a6a94');R(q,x+4,y,1,16,B0);}
   // the board
   face(12,128,96,160,1);R(q,16,102,108,53,B0);R(q,17,103,106,51,'#2a1620');for(let y=106;y<152;y+=3)R(q,18,y,104,1,'#331b26');R(q,17,103,106,1,B4);R(q,17,153,106,1,B4);cap(8,132,92);cap(10,130,158);
   for(let i=0;i<8;i++){const x=22+i*13;R(q,x,152,6,4,B4);R(q,x+1,151,4,1,'#fff2c8');}
@@ -70,18 +82,48 @@ const roofs=A=>lay(A,'roofs',180,150,(q,v)=>{const b=(x,y,w,c0,c1,c2,k)=>{R(q,x,
   b(-6,96,44,B1,B3,B4);b(38,108,30,'#2c1a1c',B2,B3);b(120,102,26,'#2c1a1c',B2,B3);b(146,92,40,B1,B3,B5);});
 // windows of the city, near and far: [x,y,w,h]
 const WIN=A=>K(A,'win',()=>{const L=[];for(const[x0,x1,y0,y1,s]of[[0,22,18,50,5],[27,44,28,62,5],[137,154,22,54,5],[159,178,12,44,5],[0,22,58,92,6],[29,52,72,104,6],[131,150,64,98,6],[156,180,52,88,6],[0,34,102,150,7],[42,64,114,150,7],[123,142,108,150,7],[150,180,98,150,7]])for(let y=y0;y<y1;y+=s+2)for(let x=x0+2;x<x1-3;x+=s)L.push([x,y,s>5?3:2,s>6?4:3]);return L;});
-const climb=(A,t)=>{const v=u=>u<.12?0:u<.7?(u-.12)*(u-.12)/1.16:(u-.41);return v(t)*205+(t>1.35?-Math.sin(A.sg(t,1.35,2.2)*Math.PI)*0:0);};
 // everything slow is drawn before the first frame, not in the middle of a move
 const WARM={},warm=(k,f)=>{if(!WARM[k]){WARM[k]=1;f();}};
-ARR.add(ID,{len:5.3,brief:3.15,stillAt:3.3,marks:{cradleJerk:.12,offices:.3,party:.85,cat:1.55,cloudIn:2.15,cloudOut:2.75,green:3.0,cityAnswers:3.12,amber:3.5,cityAnswers2:3.62,intoLamp:4.0,shaft:4.3,stop:5.15},cues:[],draw(c,t,o,A){
+const herm=(t,P)=>{let i=0;while(i<P.length-2&&t>=P[i+1][0])i++;const[a,p,m]=P[i],[b,r,n]=P[i+1],h=b-a,u=Math.max(0,Math.min(1,(t-a)/h));return(2*u*u*u-3*u*u+1)*p+(u*u*u-2*u*u+u)*h*m+(-2*u*u*u+3*u*u)*r+(u*u*u-u*u)*h*n;};
+// up past the offices and the party, slow at the cat, then on into the cloud
+const CL=[[.12,0,0],[1.08,168,70],[1.52,181,30],[2.15,300,250],[3.2,560,250]];
+// and down: the picture slides up, the roof's edge follows, two landings, the lane
+const SLAB=345,ZS=200,LY=SLAB+ZS+45,DN=[[3.98,0,0],[4.72,280,430],[5.4,LY,0]];
+const shaft=A=>lay(A,'shaft',180,ZS,q=>{const W=['#14302a','#1c4636','#2a6448','#3f8a5e'];
+  for(let f=0;f<2;f++){const y=f*100;R(q,0,y,180,100,W[1]);
+    for(let r=0;r<17;r++){const yy=y+15+r*5;for(let i=-1;i<13;i++){const x=i*15+(r&1)*7,d=Math.abs(x+7-90)+r*7,k=d<52?3:d<92?2:d<140?1:0;R(q,x,yy,14,4,W[k]);}}
+    // the slab of the floor above, its edge, a lamp under it
+    R(q,0,y,180,15,B0);R(q,0,y+1,180,7,B2);R(q,0,y+1,180,1,B5);R(q,0,y+8,180,2,B3);for(let x=6;x<180;x+=21)R(q,x,y+4,2,2,B4);R(q,58,y+11,64,3,B0);R(q,60,y+14,60,5,B0);R(q,61,y+14,58,4,GR[3]);R(q,68,y+14,44,3,GR[4]);
+    // the landing's doors, shut, a line of light between them
+    R(q,48,y+30,84,70,B0);R(q,50,y+32,80,68,'#4f7a56');R(q,50,y+32,80,2,GR[3]);R(q,55,y+37,70,63,B0);for(const x of[57,91]){R(q,x,y+39,32,61,'#23483a');R(q,x,y+39,32,2,'#4f7a56');R(q,x+4,y+46,24,22,'#1a372d');R(q,x+4,y+72,24,24,'#1a372d');R(q,x+4,y+46,24,1,'#3a6a50');R(q,x+4,y+72,24,1,'#3a6a50');}R(q,89,y+39,2,61,YE);R(q,137,y+62,7,12,B0);R(q,138,y+63,5,10,B4);R(q,140,y+65,2,2,GR[3]);
+    for(const x of[14,162]){R(q,x-1,y+15,6,85,B0);R(q,x,y+15,4,85,'#2c5a48');R(q,x,y+15,1,85,'#6ab88a');}}});
+// the lift we ride in: brass posts, a folding gate, a dial over it that turns
+const cage=(c,o,A,t,top)=>{const op=A.io(A.sg(t,4.98,5.4)),lift=Math.round(A.io(A.sg(t,5.06,5.42))*74),side=Math.round(A.io(A.sg(t,5.06,5.42))*12);c.save();c.beginPath();c.rect(0,top,180,900);c.clip();
+  // the gate folds to both sides
+  const w=80*(1-op)+7,N=3;for(const s of[0,1]){const at=i=>s?173+side-w*i/N:7-side+w*i/N;if(w>16)for(let i=0;i<N;i++)for(let y=24;y<345;y+=64){ln(c,at(i),y,at(i+1),y+64,B1);ln(c,at(i),y+64,at(i+1),y,B1);R(c,(at(i)+at(i+1))/2-1,y+31,3,3,B5);}
+    for(let i=1;i<=N;i++){const x=at(i);R(c,x-1,24,4,322,B0);R(c,x,24,2,322,i===N?B5:B4);R(c,x,24,1,322,i===N?HOT:B5);}}
+  for(const x of[-side,172+side]){R(c,x-1,-45,10,390,B0);R(c,x,-45,8,390,B3);R(c,x+(x<90?6:0),-45,1,390,HOT);R(c,x+3,-45,2,390,B2);}
+  const y=-lift;R(c,0,-45+y,180,72,B0);R(c,0,-45+y,180,69,B2);R(c,0,20+y,180,4,B4);R(c,0,20+y,180,1,HOT);R(c,0,-2+y,180,1,B3);for(let x=6;x<180;x+=12)if(x<56||x>118){R(c,x,3+y,6,13,B1);R(c,x,3+y,6,1,B4);}
+  for(let j=0;j<=18;j++){const h=Math.round(Math.sqrt(361-j*j)*1.35);R(c,90-h-2,18-j+y,h*2+4,1,B0);R(c,90-h,18-j+y,h*2,1,j>15?HOT:'#f0d8a0');if(j<16){const k=Math.round(Math.sqrt(256-j*j)*1.35);R(c,90-k,18-j+y,k*2,1,'#2a1620');}}
+  for(let i=0;i<=6;i++){const a=Math.PI*(1-i/6)*.88+.19;R(c,90+Math.cos(a)*16-1,18-Math.sin(a)*12+y,2,2,i===6?GR[3]:YE);}const a=Math.PI*(1-A.io(A.sg(t,4.1,5.3)))*.88+.19;ln(c,90,17+y,90+Math.cos(a)*14,17-Math.sin(a)*11+y,GR[4],1);R(c,88,16+y,4,3,HOT);
+  c.restore();};
+// the cradle's cables, the cleaner, the bucket
+const rig=(c,A,CX,CY,on,cv)=>{
+    for(const x of[6,140]){R(c,CX+x-1,-45,1,CY+62,B0);R(c,CX+x,-45,1,CY+62,'#d8d4c8');R(c,CX+x+1,-45,1,CY+62,'#6a6a78');for(let y=-45;y<CY+14;y+=6)R(c,CX+x,y,1,2,'#8a8f9c');}
+    cv(worker(A,on),CX+34,CY-8);
+    cv(cradle(A),CX,CY);R(c,CX+94,CY+40,14,12,'#3a6a8c');R(c,CX+94,CY+40,14,2,'#7ab0c8');R(c,CX+105,CY+42,3,10,'#264a66');R(c,CX+96,CY+38,10,2,'#f4f0e0');ln(c,CX+94,CY+40,CX+101,CY+31,B0);ln(c,CX+101,CY+31,CX+107,CY+40,B0);R(c,CX+112,CY+30,2,22,'#b7643e');R(c,CX+109,CY+27,8,4,'#d8d4c8');
+};
+ARR.add(ID,{len:5.55,brief:3.3,stillAt:3.55,marks:{cradleJerk:.12,offices:.3,party:.75,cat:1.12,cloudIn:1.9,cloudOut:2.75,green:2.95,cityAnswers:3.12,amber:3.4,cityAnswers2:3.52,intoLamp:3.92,shaft:4.35,stop:5.4},cues:[],draw(c,t,o,A){
   const{sg,io,eo,ei,lerp}=A,im=A.art(ID,0);if(!im){A.under(c,o);return;}
-  const cv=(v,x,y)=>c.drawImage(v,Math.round(x),Math.round(y));warm('warm'+o.name,()=>{front(A);roofs(A);WIN(A);for(const m of[0,1,2])crown(A,o.name,m);const v=A.mk(180,390).getContext('2d');shaft(v,o,A,4.3,.1);ARR.S.beacon.draw(v,2.8,o,A);return 1;});
-  if(t<2.72){
-    const D=climb(A,t);
+  const cv=(v,x,y)=>c.drawImage(v,Math.round(x),Math.round(y));warm('warm'+o.name,()=>{front(A);roofs(A);WIN(A);banks(A);shaft(A);for(const m of[0,1,2])crown(A,o.name,m);const v=A.mk(180,390).getContext('2d');ARR.S.beacon.draw(v,3.3,o,A);return 1;});
+  // the cloud comes down over us: below it the street side, above it the top
+  const by=Math.round(-45-BANKH+(t-1.85)*400),mid=by+BANKH/2;
+  if(mid<345){c.save();if(mid>-45){c.beginPath();c.rect(0,mid,180,400);c.clip();}
+    const D=herm(Math.max(.12,t),CL);
     cv(A.paint(ID+'sky1',180,520,(x,y)=>{const k=y/520*8.99,i=Math.floor(k),f=k-i;return f>.82&&A.thr(x,y)<(f-.82)/.18?SKY[Math.min(8,i+1)]:SKY[Math.min(8,i)];}),0,-176+D*.14);
     // far city, the painting itself at twice its size; then nearer roofs. Both sink as we rise
     const cy=172+D*.24;c.drawImage(im,136,12,44,28,122,Math.round(cy),88,56);R(c,122,cy+56,60,200,'#6f5161');for(let i=0;i<60;i++)R(c,130+A.hash(i,1)*50,cy+58+A.hash(i,2)*150,2,2,i%3?'#8e6470':'#f8a561');
-    for(let i=0;i<3;i++){const p=K(A,'cl'+i,()=>bank(A,'clp'+i,70,24,Array.from({length:9},(_,j)=>[10+j*6.4,15+A.hash(j,i)*3-Math.sin(j/8*3.14)*5,4+A.hash(j,i+4)*4]),PUFF));cv(p,[120,136,112][i]+t*2,[60,-20,-110][i]+D*.3);}
+    for(let i=0;i<3;i++){const p=wisp(A,'cl'+i,78,WISP[i]);cv(p,[120,136,112][i]+t*2,[60,-20,-110][i]+D*.3);}
     const ny=250+D*.5;c.drawImage(roofs(A),140,0,40,150,142,Math.round(ny),40,150);
     // the tower
     const fy=345-FH*NF+Math.round(D)+20,fr=front(A);cv(fr,-2,fy);
@@ -92,52 +134,37 @@ ARR.add(ID,{len:5.3,brief:3.15,stillAt:3.3,marks:{cradleJerk:.12,offices:.3,part
     for(const x of[62,126,0])c.drawImage(fr,x,FH*(NF-3),10,70,x-2,wy(2)-2,10,70);c.drawImage(fr,8,FH*(NF-3)+66,120,6,6,wy(2)+64,120,6);
     for(let i=0;i<10;i++){const u=(t*.6+A.hash(i,60))%1,x=12+(i*37)%112;if(x>56&&x<76)continue;R(c,x,wy(2)+4+u*44,1,2,['#e0523a','#3fa07c','#fff6d8'][i%3]);}
     // the cat, one flick of the tail as we pass
-    cv(cat(A,t>1.62&&t<1.72||t>1.82&&t<1.9?1:0),15,wy(3)+42+(Math.sin(t*3)>0?0:0));
+    cv(cat(A,t>1.2&&t<1.31||t>1.4&&t<1.49?1:0),15,wy(3)+42);
     // the cradle, close
     const sw=t<.12?0:Math.sin((t-.12)*9)*2.2*Math.exp(-(t-.12)*2.2),j=t>.12&&t<.2?1:0,CX=-6+sw,CY=204+j;
-    for(const x of[6,140]){R(c,CX+x-1,-45,1,CY+62,B0);R(c,CX+x,-45,1,CY+62,'#d8d4c8');R(c,CX+x+1,-45,1,CY+62,'#6a6a78');for(let y=-45;y<CY+14;y+=6)R(c,CX+x,y,1,2,'#8a8f9c');}
-    const wf=[0,1,2,3][Math.floor(Math.max(0,t-.3)*5)%4],on=t<.3?3:wf;cv(worker(A,on),CX+34,CY-8);
-    cv(cradle(A),CX,CY);R(c,CX+94,CY+40,14,12,'#3a6a8c');R(c,CX+94,CY+40,14,2,'#7ab0c8');R(c,CX+105,CY+42,3,10,'#264a66');R(c,CX+96,CY+38,10,2,'#f4f0e0');ln(c,CX+94,CY+40,CX+101,CY+31,B0);ln(c,CX+101,CY+31,CX+107,CY+40,B0);R(c,CX+112,CY+30,2,22,'#b7643e');R(c,CX+109,CY+27,8,4,'#d8d4c8');
-  }else{
-    // ---------- above the cloud
-    const up=1-eo(sg(t,2.6,3.5)),push=ei(sg(t,3.98,4.36)),tw=Math.round(up*64),gl=t>=3.0&&t<3.36?1:t>=3.5&&t<3.86?2:t>=3.98?1:0;
-    cv(A.paint(ID+'sky2',180,390,(x,y)=>{const k=Math.min(.999,y/268)*9,i=Math.floor(k),f=k-i;return f>.7&&A.thr(x,y)<(f-.7)/.3?DEEP[Math.min(8,i+1)]:DEEP[Math.min(8,i)];}),0,-45);
-    for(let i=0;i<22;i++)R(c,A.hash(i,31)*180,-45+A.hash(i,32)*100,1,1,i%4?'#6e84b5':'#ffe8c0');
-    for(let i=0;i<4;i++){const p=K(A,'cs'+i,()=>bank(A,'csp'+i,100,26,Array.from({length:14},(_,j)=>[8+j*6.4,17+A.hash(j,i+20)*3-Math.sin(j/13*3.14)*(5+i),4+A.hash(j,i+24)*4]),PUFF));cv(p,[-40,118,-52,132][i]+t*(1.5+i),[70,40,150,168][i]+up*(20+i*5));}
-    c.drawImage(im,0,14,180,26,0,Math.round(196+up*16),180,26);
-    const ry=Math.round(214+up*30);cv(roofs(A),0,ry);R(c,0,ry+150,180,60,'#2c1a1c');
+    rig(c,A,CX,CY,t<.3?3:t>1.05&&t<1.55?1:Math.floor((t-.3)*5)%4,cv);   // the work waits for the cat
+  c.restore();}
+  // ---------- above the cloud
+  const S=Math.round(herm(Math.max(3.98,t),DN));
+  if(mid>-45&&S<SLAB+45){c.save();if(mid<345){c.beginPath();c.rect(0,-45,180,mid+45);c.clip();}
+    const up=1-eo(sg(t,2.35,3.3)),tw=Math.round(up*56),gl=t>=2.95&&t<3.28?1:t>=3.4&&t<3.7?2:0,op=Math.round(eo(sg(t,3.88,4.22))*17);
+    cv(A.paint(ID+'sky2',180,390,(x,y)=>{const k=Math.min(.999,y/268)*9,i=Math.floor(k),f=k-i;return f>.82&&A.thr(x,y)<(f-.82)/.18?DEEP[Math.min(8,i+1)]:DEEP[Math.min(8,i)];}),0,-45-S*.25);
+    for(let i=0;i<14;i++)R(c,A.hash(i,31)*180,-45+A.hash(i,32)*90-S*.25,1,1,i%4?'#6e84b5':'#ffe8c0');
+    for(let i=0;i<4;i++)cv(wisp(A,'cs'+i,78,WISP[(i+1)%4]),[-34,126,-44,136][i]+t*(1.5+i),[78,46,158,176][i]+up*(20+i*5)-S*.45);
+    c.drawImage(im,0,14,180,26,0,Math.round(196+up*16-S*.7),180,26);
+    const ry=Math.round(214+up*30-S*.85);R(c,0,Math.round(222+up*16-S*.7),180,300,'#6f5161');cv(roofs(A),0,ry);R(c,0,ry+150,180,120,'#2c1a1c');
     // the city answers: a wave of lit windows going out from the tower
-    for(const[x,y,w,h]of WIN(A)){const d=(Math.abs(x-90)+y*.5)/210,g=A.hash(x,y);let on=g<.3;for(const s of[3.12,3.62]){const u=t-s-d*.3-g*.05;if(u>0&&u<.16)on=true;else if(u>-.08&&u<=0)on=false;else if(u>=.16&&s>3.5)on=g<.75;}R(c,x,ry+y,w,h,on?(y>90?'#ffb850':'#ffd98a'):y>50?B0:'#4a3040');}
-    if(o.hint&&t<3.42){R(c,1,ry+71,25,1,'#e8402c');R(c,2,ry+72,23,1,'#7a1c18');}
-    cv(crown(A,o.name,gl),20,22+tw);
-    if(gl){const P=gl===1?GR:AM,a=gl===1&&t<3.9?sg(t,3.0,3.06)*(1-sg(t,3.28,3.36)):gl===2?sg(t,3.5,3.56)*(1-sg(t,3.78,3.86)):1;A.glow(c,90,60+tw,58,P[1],1.1*a);A.glow(c,90,60+tw,34,P[2],1.3*a);A.glow(c,90,60+tw,15,P[3],1.4*a);
-      for(const s of[-1,1])for(let i=20;i<88;i++){const w=(i-14)*.16;for(let y=-w;y<=w;y++)if((1-i/92)*a>A.thr(i,y+40))R(c,90+s*i,60+tw+y,1,1,P[2]);}cv(K(A,'lamp'+gl,()=>{const v=A.mk(34,36);v.getContext('2d').drawImage(crown(A,o.name,gl),53,18,34,36,0,0,34,36);return v;}),73,40+tw);}
-    // ---------- into the lamp, and down
-    if(t>=3.98){const s=lerp(.07,1,io(Math.pow(sg(t,4.12,5.24),1.35))),hole=lerp(0,260,ei(sg(t,4.1,4.55))),rad=lerp(14,330,push),yy=lerp(60,150,io(sg(t,3.98,4.4)));
-      const rings=(r0)=>{const n=13;for(let i=n;i>=1;i--){const r=rad*i/n;if(r<=r0)break;const col=[GR[1],GR[2],GR[3],GR[2],GR[1],GR[2],GR[4]][i%7];
-        for(let y=Math.max(-45,Math.ceil(yy-r));y<=Math.min(344,yy+r);y++){const w=Math.sqrt(Math.max(0,r*r-(y-yy)*(y-yy))),h=Math.sqrt(Math.max(0,r0*r0-(y-yy)*(y-yy)));if(h>=w)continue;if(h<1)R(c,90-w,y,w*2,1,col);else{R(c,90-w,y,w-h,1,col);R(c,90+h,y,w-h,1,col);}}}};
-      if(hole>0){const dr=()=>shaft(c,o,A,t,s);if(hole>205)dr();else{const v=lay(A,'tmp',180,390,()=>{}),q=v.getContext('2d');q.save();q.translate(0,45);shaft(q,o,A,t,s);q.restore();for(let y=Math.max(-45,Math.ceil(yy-hole));y<=Math.min(344,yy+hole);y++){const h=Math.round(Math.sqrt(Math.max(0,hole*hole-(y-yy)*(y-yy))));if(h)c.drawImage(v,90-h,y+45,h*2,1,90-h,y,h*2,1);}}}
-      if(hole<215)rings(hole);}
+    for(const[x,y,w,h]of WIN(A)){const d=(Math.abs(x-90)+y*.5)/210,g=A.hash(x,y);let on=g<.3;for(const s of[3.1,3.5]){const u=t-s-d*.3-g*.05;if(u>0&&u<.16)on=true;else if(u>-.08&&u<=0)on=false;else if(u>=.16&&s>3.3)on=g<.75;}R(c,x,ry+y,w,h,on?(y>90?'#ffb850':'#ffd98a'):y>50?B0:'#4a3040');}
+    if(o.hint&&t<3.66){R(c,1,ry+57,25,1,'#e8402c');R(c,2,ry+58,23,1,'#7a1c18');}
+    const cy=22+tw-S;
+    if(gl){const P=gl===1?GR:AM,b=gl===1?2.95:3.4,a=Math.min(sg(t,b,b+.08),1-sg(t,b+.22,b+.3));   // its beam, two flat steps, behind the tower
+      for(const[len,h,k]of[[92,.17,.26],[74,.12,.24],[50,.08,.3]]){c.globalAlpha=k*a;for(let i=14;i<len;i++){const w=Math.round((i-8)*h)+1;R(c,90-i,cy+38-w,1,w*2,P[3]);R(c,89+i,cy+38-w,1,w*2,P[3]);}}c.globalAlpha=.3*a;A.disc(c,90,cy+38,34,P[2]);c.globalAlpha=1;}
+    cv(crown(A,o.name,gl),20,cy);
+    // the lift: a green edge first, then the car's light
+    const dx=DX,dy=DY+tw-S,dh=46;R(c,dx,dy,36,dh,GR[1]);R(c,dx+2,dy,32,dh,GR[2]);R(c,dx+8,dy+3,20,2,GR[4]);R(c,dx+4,dy+dh-9,28,9,GR[1]);R(c,dx+6,dy+8,1,dh-17,GR[1]);R(c,dx+29,dy+8,1,dh-17,GR[1]);
+    for(const s of[0,1]){const w=18-op,x=s?dx+18+op:dx;R(c,x,dy,w,dh,B2);R(c,s?x:x+w-1,dy,1,dh,op||t>3.84?GR[4]:B0);if(op)R(c,s?x+1:x+w-2,dy,1,dh,GR[3]);for(let i=0;i<2;i++)if(w>6+i*6)R(c,s?dx+30-i*7:dx+4+i*7,dy+3,2,dh-6,B4);}
+    if(op>3)for(let i=0;i<6;i++)R(c,dx+18-op-i,dy+dh+i,op*2+i*2,1,i<3?GR[3]:GR[2]);
+    c.restore();
+    // the cradle goes home past us
+    const dr=sg(t,3.9,4.5);if(dr>0&&dr<1)rig(c,A,18,lerp(-125,350,dr*dr*(1.5-.5*dr)),2,cv);
   }
-  // the cloud: in from above, over us, and away below
-  const cb=K(A,'bank',()=>{const L=[];for(let i=0;i<120;i++){const u=i/120,y=A.hash(i,1)*400+40;L.push([A.hash(i,2)*200-10,y,14+A.hash(i,3)*16]);}L.sort((a,b)=>a[1]-b[1]);for(let i=0;i<14;i++){L.unshift([i*15-6,34+A.hash(i,6)*12,13+A.hash(i,7)*8]);L.push([i*15-6,440+A.hash(i,8)*10,12+A.hash(i,9)*10]);}const b=bank(A,'bankp',180,478,L,PUFF),v=A.mk(180,478),q=v.getContext('2d');R(q,0,70,180,370,'#a88aa6');q.drawImage(b,0,0);return v;});
-  if(t>2.1&&t<3.3){const y=lerp(-540,360,sg(t,2.12,3.26));cv(cb,0,y);}
-  if(t>5.24)A.under(c,o);
+  if(by<345&&by+BANKH>-45)cv(banks(A),0,by);
+  // ---------- down
+  if(S>0){const y=SLAB-S;if(LY-S<400){c.save();c.translate(0,LY-S);A.under(c,o);c.restore();}cv(shaft(A),0,y);if(S<LY){const z=LY-S-45-Math.round(16*sg(t,5.05,5.35));c.drawImage(shaft(A),0,0,180,14,0,z,180,14);}if(t<5.44)cage(c,o,A,t,y+15);if(y>-60){R(c,0,y-3,180,3,B0);R(c,0,y-2,180,2,HOT);}}
 }});
-// looking straight down the lift: floor after floor going by, the lamp's light running ahead of us, the lane at the bottom. Every pixel of wall is worked out from its depth
-const WALL=[['#120a0c','#241417','#3d2421','#553029','#703d32','#8e4c38','#b7643e','#f8a561'],['#0c1412','#12261f','#1c4030','#2a5e44','#3f8458','#5cb070','#8ad88a','#d8ffc8']].map(p=>p.map(h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0;}));
-let GEO=null,SIM=null,SCV=null;
-function shaft(c,o,A,t,s){const N=180*390;if(!GEO){GEO={z:new Float32Array(N),u:new Float32Array(N),f:new Uint8Array(N),th:new Float32Array(N)};for(let y=0;y<390;y++)for(let x=0;x<180;x++){const i=y*180+x,a=(x-89.5)/90,b=(y-194.5)/195,p=Math.abs(a),q=Math.abs(b),m=Math.max(p,q,.004);GEO.z[i]=1/m;GEO.f[i]=p>q?(a<0?0:1):(b<0?2:3);GEO.u[i]=(p>q?b:a)/m;GEO.th[i]=A.thr(x,y)-.5;}SCV=A.mk(180,390);SIM=SCV.getContext('2d').createImageData(180,390);}
-  const D=new Uint32Array(SIM.data.buffer),Z=1/s,cam=15-Z,L=2.1,run=2+A.sg(t,4.15,4.75)*16;
-  for(let i=0;i<N;i++){const z=GEO.z[i];if(z>Z){D[i]=0;continue;}const u=GEO.u[i],f=GEO.f[i],d=z+cam,k=Math.floor(d/L),v=d/L-k,au=u<0?-u:u;let l;
-    if(f<2){ // side walls: brick, a rail down each, a girder at every floor
-      const row=Math.floor(v*9),br=((u+1)*5+(row&1)*.5)%1;l=v*9-row<.16||br<.08?1:2+((row*7+Math.floor((u+1)*5+(row&1)*.5)*3+k)%5===0?1:0);
-      if(v<.1)l=v<.035?6:v<.075?4:0;if(au>.3&&au<.4)l=au<.33?6:au<.37?4:0;if(f===1&&l>0&&l<6)l+=1;}
-    else{ // the landings: a pair of doors, brass round them, a line of light where they meet
-      l=au>.62?((Math.floor((u+1)*9)&1)?2:3):0;if(au<.66){if(v>.2&&v<.8)l=au<.03?7:au>.6?6:(Math.floor(au*14)&1)?4:3;else if(v>.15&&v<.85)l=5;else l=2;}
-      if(v<.1)l=v<.035?6:v<.075?4:0;if(f===3&&l>1&&l<7)l-=1;}
-    if(au>.965)l=0;
-    const g=Math.max(1.5-Math.abs(z-run)*.33,1.5-(Z-z)*1.1),fall=z*.16,w=l-fall+Math.max(0,g)*1.6+GEO.th[i]*.9;D[i]=WALL[g>.15+GEO.th[i]*.6?1:0][w<0?0:w>7?7:w|0];}
-  const q=SCV.getContext('2d');q.putImageData(SIM,0,0);R(c,0,-45,180,390,'#120a0c');c.drawImage(SCV,0,-45);
-  const w=180*s,h=390*s;R(c,90-w/2,150-h/2,w,h,'#0a0604');if(o.lane)c.drawImage(o.lane,0,0,180,300,Math.round(90-w/2),Math.round(150-150*s),Math.round(w),Math.round(300*s));if(s<.97){R(c,90-w/2-1,150-h/2-1,w+2,1,'#d8ffc8');R(c,90-w/2-1,150+h/2,w+2,1,'#8ad88a');R(c,90-w/2-1,150-h/2,1,h,'#8ad88a');R(c,90+w/2,150-h/2,1,h,'#d8ffc8');}}
 }

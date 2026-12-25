@@ -43,14 +43,14 @@ ARR.A.K||(ARR.A.K=(A=>{
   let CV=null;const show=(c,t)=>{if(!CV){CV=A.mk(W,H);CV.q=CV.getContext('2d');CV.im=CV.q.createImageData(W,H);CV.u=new Uint32Array(CV.im.data.buffer);}const u=CV.u,s=FB.d;for(let i=0;i<u.length;i++)u[i]=t[s[i]];CV.q.putImageData(CV.im,0,0);c.drawImage(CV,0,-OY);};
   const lum=c=>{const v=COL[c&4095].v;return((v>>16)*3+(v>>8&255)*6+(v&255))/10;};return{col,lum,ramp,sh,lut,mk,on,keep,px,at,rc,ln,ell,poly,each,bl,turn,lite,edge,from,art,lane,word,pin3,noise,noise2,show,FB,NONE,TAU,OY};
 })(ARR.A));
-// Bluffs Alley: the village under the great ship. The houses put their lights out, one after another; its underside opens; what light there is comes down on the alley's roof. Pins drift up. We ride down.
+// Bluffs Alley: the village under the great ship. The houses put their lights out, one after another; its underside opens; what light there is comes down on the alley's roof. Pins drift up. We tilt down it, past the hatch, through the attic, to the lane.
 (()=>{
 const A=ARR.A,K=A.K,{cl,sg,lerp,io,eo,ei,back,hash}=A,{floor,round,sin,cos,min,max,abs,exp,PI,hypot,atan2,sqrt}=Math,NONE=K.NONE;
 const SK=K.ramp('2a1830 412443 553150 6c425a 815565 9a6a70 bd9080 e2c49a'),HU=K.ramp('0e0a12 1a141e 2a222e 3b303f 4e4152 66566a 8a7688 b8a0ae'),GR=K.ramp('120a08 1e110d 2b1914 3a231b 4e3024 664232 845a44 a87c5c'),
  RO=K.ramp('200a0a 3c1414 63231f 802f26 a14d32 c26e3b dc9450 f2c070'),WA=K.ramp('150d18 2a1c2c 3d2f44 55405a 6e5470 8c6e88 b096a4 dcc4c0'),TI=K.ramp('100806 1f100b 321b11 4a2a1a 633c26 82553a a87850 d4a878'),
  LI=K.ramp('4a200e 8a4418 c8702a e69b45 f5b95a fbe584 fff4c0 fffbe8'),BO=K.ramp('32202c 5c4450 8c6c70 b89890 dcc4ac f2e2c4 fff4dc fffdf4'),RE=K.ramp('3a0c10 64181a 902420 b83428 dc5038 f48060');
 const PIN={id:'tw',b:BO,r:RE,o:GR,lx:-.25,ly:-.8,lz:.55};
-const LEN=5.3,CUT=2.8,HY=26;   // the ship's opening is at HY
+const LEN=5.0,CUT=2.76,HY=26;   // the ship's opening is at HY
 const SKY=()=>K.keep('tw-sky',()=>K.on(K.mk(180,390,0,45),()=>{for(let y=-45;y<345;y++)for(let x=0;x<180;x++){const w=K.noise2(x*.018+3,y*.05,11),v=K.noise2(x*.06,y*.17,29),d=hypot((x-90)/115,(y-118)/75);let l=1.1+max(0,1.15-d)*3.4+(w-.5)*2.6+(v-.5)*.8;K.px(x,y,SK+max(0,min(6,floor(l+.25+A.thr(x&3,y&3)*.4))));}}));
 // ---- the village. Each house keeps its windows in LIT, with the moment it goes dark
 const LIT=[];let H_=0;
@@ -67,7 +67,7 @@ const sign=(s,z)=>K.keep('tw-sign'+s+z+K.word('l',z).w,()=>{const L=K.mk(260,z*2
     K.on(L,()=>{for(const p of s.split(/(f)/)){if(!p)continue;if(p!=='f'){const w=g(p);K.bl(w,X,0);X+=w.w-8;continue;}let a=99,e=0;for(let x=0;x<l.w;x++)if(l.d[t*l.w+x]!==NONE){a=min(a,x);e=max(e,x);}
       K.bl(l,X,0);K.rc(X+a+1,t,e-a+th+2,th,WA);K.px(X+e+th+2,t+th,WA);let q=99,r=0;for(let x=0;x<l.w;x++)if(l.d[(xt+1)*l.w+x]!==NONE){q=min(q,x);r=max(r,x);}K.rc(X+q-2,xt+1,r-q+th+3,th,WA);X+=l.w-8+th;}});
     let x0=999,x1=0;for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++)if(L.d[y*L.w+x]!==NONE){x0=min(x0,x);x1=max(x1,x);}const o=K.mk(x1-x0+1,b-t+8,(x1-x0+1)>>1,(b-t+1)>>1);for(let y=0;y<o.h;y++)for(let x=0;x<o.w;x++)if(y+t<L.h)o.d[y*o.w+x]=L.d[(y+t)*L.w+x+x0];return o;});
-const TOWN=o=>K.keep('tw-town'+o.name+K.word(o.name,18).w,()=>{LIT.length=0;H_=0;return K.on(K.mk(180,390,0,45),()=>{
+const TOWN=o=>K.keep('tw-town'+o.name+K.word(o.name,18).w,()=>{LIT.length=0;H_=0;return K.on(K.mk(180,460,0,45),()=>{
   // far hill and what stands on it
   for(let x=0;x<180;x++){const y=176+K.noise(x*.03,3)*9-sin(x/180*PI)*-6+abs(x-90)*-.10;K.rc(x,y,1,180,WA+1);K.rc(x,y,1,1,WA+3);if(hash(x,1)>.62)K.rc(x,y-1-floor(hash(x,2)*3),1,3,WA+1);}
   const F={far:1};house(4,190,15,9,8,{...F,w:[[3,7,3,4],[9,7,3,4]]});house(27,186,12,8,8,{...F,side:1,w:[[4,6,3,3]]});house(112,184,14,8,7,{...F,side:1,w:[[3,6,3,3],[8,6,3,3]]});house(158,187,16,10,8,{...F,w:[[4,7,3,4],[10,7,3,4]]});house(60,185,13,8,8,{...F,w:[[5,6,3,4]]});house(84,183,12,7,7,{...F,side:1,w:[[4,5,3,3]]});
@@ -76,10 +76,10 @@ const TOWN=o=>K.keep('tw-town'+o.name+K.word(o.name,18).w,()=>{LIT.length=0;H_=0
   // the water tower
   for(const[a,b]of[[36,31],[42,42],[48,53]])for(const d of[0,1])K.ln(a+d,150,b+d,200,GR+(d?1:3));for(const y of[162,176,189])K.ln(36-(y-150)*.1,y,49+(y-150)*.1,y,GR+3);K.ln(35,162,49,176,GR+1);K.ln(48,162,33,176,GR+1);K.rc(32,132,21,19,GR);for(let i=0;i<19;i++)K.rc(33+i,133,1,17,TI+(i<3?6:i<7?5:i<12?4:2)-(i%4===3?1:0));K.rc(33,139,19,1,TI+1);K.rc(33,146,19,1,TI+1);K.poly([[30,133],[42.5,121],[55,133]],GR);K.poly([[32,132],[42.5,123],[42.5,132]],RO+4);K.poly([[42.5,123],[53,132],[42.5,132]],RO+2);
   // the near hill
-  for(let x=0;x<180;x++){const y=207+K.noise(x*.05,9)*7-abs(x-90)*.07;for(let j=round(y);j<345;j++){const g=K.noise2(x*.13,j*.3,41);K.px(x,j,GR+(j<y+1.5?4:g>.66?3:g<.3?1:2));}if(hash(x,5)>.55)K.rc(x,y-1,1,2,GR+3);}
+  for(let x=0;x<180;x++){const y=207+K.noise(x*.05,9)*7-abs(x-90)*.07;for(let j=round(y);j<415;j++){const g=K.noise2(x*.05,j*.16,41);K.px(x,j,GR+(j<y+1.5?4:g>.62?3:2));}if(hash(x,5)>.55)K.rc(x,y-1,1,2,GR+3);}
   house(-6,236,30,17,17,{red:1,chim:.65,w:[[9,13,5,6],[18,13,5,6]]});house(156,234,30,18,17,{red:1,chim:.2,w:[[5,14,5,6],[13,14,5,6]]});house(20,222,20,12,11,{side:1,chim:.7,w:[[4,9],[12,9]]});house(142,220,19,12,12,{w:[[4,9],[11,9]]});
   // the street, cobbled, out of the alley's door toward us
-  for(let y=296;y<345;y++){const k=20+(y-296)*1.15;for(let i=round(-k);i<k;i++){const X=floor((i/(k)*9)+((y>>2)&1)*.5),e=hash(X,y>>2);K.px(90+i,y,GR+(y%4===3?1:e>.66?5:e>.3?4:3)-(abs(i)>k-3?1:0));}}
+  for(let y=296;y<415;y++){const k=20+(y-296)*1.15;for(let i=round(-k);i<k;i++){const X=floor((i/(k)*9)+((y>>2)&1)*.5),e=hash(X,y>>2);K.px(90+i,y,GR+(y%4===3?1:e>.66?5:e>.3?4:3)-(abs(i)>k-3?1:0));}}
   house(-12,296,38,25,20,{red:0,side:1,chim:.55,door:25,w:[[14,18,6,7]]});house(155,297,38,24,21,{red:1,w:[[4,17,6,7],[14,17,6,7]]});
   // the alley: wide, low, every bulb lit
   const x=31,w=118,b=297;K.rc(x-1,b-52,w+2,53,GR);for(let j=0;j<51;j++)for(let i=0;i<w;i++){const k=i%8;K.px(x+i,b-51+j,TI+(k===7?1:k===0?4:3)-(i>w*.7?1:0)-(j<4?1:0));}
@@ -94,7 +94,7 @@ const TOWN=o=>K.keep('tw-town'+o.name+K.word(o.name,18).w,()=>{LIT.length=0;H_=0
   for(const q of[40,56,110,126]){K.rc(q-1,277,14,13,GR);K.rc(q,278,12,11,LI+3);K.rc(q,278,12,3,LI+4);K.rc(q+5,278,2,11,TI+2);K.rc(q,283,12,1,TI+2);K.rc(q-2,290,16,2,TI+5);}
   // lamps along the street, bushes in front
   for(const q of[18,162]){K.rc(q,268,2,34,GR);K.rc(q,268,1,34,HU+5);K.rc(q-2,262,6,7,GR);K.rc(q-1,263,4,5,LI+4);}
-  for(let x=0;x<180;x++){const y=330-abs(x-90)*.32+K.noise(x*.21,8)*7;if(abs(x-90)>40)for(let j=round(y);j<345;j++)K.px(x,j,GR+(j<y+1&&hash(x,4)>.4?3:hash(x,j)>.9?2:1));}
+  for(let x=0;x<180;x++){const y=330-abs(x-90)*.32+K.noise(x*.21,8)*7;if(abs(x-90)>40)for(let j=round(y);j<415;j++)K.px(x,j,GR+(j<y+1&&hash(x,4)>.4?3:1));}
 });});
 // ---- the ship: a dish seen from under its rim. Ring and angle of every pixel are worked out once; the plates turn
 const SX=200,SY=150,POL=()=>K.keep('tw-pol',()=>{const r=new Float32Array(SX*SY),a=new Float32Array(SX*SY);for(let y=0;y<SY;y++)for(let x=0;x<SX;x++){const u=(x-100)/148,v=(y-75)/64;r[y*SX+x]=hypot(u,v);a[y*SX+x]=atan2(v,u);}return{r,a};});
@@ -108,18 +108,19 @@ const ship=(cy,t,open)=>{const P=POL(),D=K.FB.d,rot=t*.11,cx=90;
   for(const[q,n,on,w]of[[.75,64,.62,2],[.92,90,.5,2],[.375,26,.55,1]])for(let i=0;i<n;i++){if(hash(i>>2,q*100)>on)continue;const a=i/n*PI*2-rot,X=cx+cos(a)*148*q,Y=cy+sin(a)*64*q;if(X<-3||X>182)continue;const tw=hash(i,floor(t*1.5))>.94;K.rc(X,Y,w,w>1&&sin(a)>.2?2:1,LI+(tw?2:hash(i,2)>.5?5:4));}
 };
 // a column of light: half width w0 at y0 to w1 at y1. Slides of dust in it
-const beam=(x,y0,w0,y1,w1,amt,t,skip)=>{const D=K.FB.d;for(let y=max(-45,round(y0));y<min(345,y1);y++){const u=(y-y0)/max(1,y1-y0),w=lerp(w0,w1,u);for(let i=max(0,Math.ceil(x-w));i<=min(179,x+w);i++){const d=abs(i-x)/w,q=(y+45)*180+i,k=floor(amt*(d>.93?.45:d>.6?.8:1.05)+A.thr(i&3,(y+floor(t*20))&3)*.8);if(k>0&&!(skip&&K.lum(D[q])<20))D[q]=K.sh(D[q],k);}}
-  for(let i=0;i<34;i++){const v=((hash(i,61)+t*(.12+hash(i,62)*.12))%1),y=y1-(y1-y0)*v,w=lerp(w1,w0,v)*.86,X=x+(hash(i,63)*2-1)*w;if(y>y0&&y<y1)K.px(X,y,LI+6);}};
+const beam=(x,y0,w0,y1,w1,amt,t,skip)=>{const D=K.FB.d;for(let y=max(-45,round(y0));y<min(345,y1);y++){const u=(y-y0)/max(1,y1-y0),w=lerp(w0,w1,u);for(let i=max(0,Math.ceil(x-w));i<=min(179,x+w);i++){const d=abs(i-x)/w,q=(y+45)*180+i,k=amt<.5?0:amt<1.2||d>.66?1:2;if(k>0&&!(skip&&K.lum(D[q])<20))D[q]=K.sh(D[q],k);}}
+  for(let i=0;i<9;i++){const v=((hash(i,61)+t*(.12+hash(i,62)*.12))%1),y=y1-(y1-y0)*v,w=lerp(w1,w0,v)*.86,X=x+(hash(i,63)*2-1)*w;if(y>y0&&y<y1)K.px(X,y,LI+6);}};
 // ---- the way down: the sky and roofs outside, then the alley's own roof sawn through, its attic, and the lane. Rows are lane rows, so it ends at 0
 const BACK=()=>K.keep('tw-back',()=>K.on(K.mk(180,620,0,0),()=>{for(let y=0;y<620;y++)for(let x=0;x<180;x++){const w=K.noise2(x*.02+8,y*.04,13),g=y/620;K.px(x,y,SK+max(0,min(5,floor(.9+g*3+(w-.5)*3+A.thr(x&3,y&3)*.5))));}
-  for(let i=0;i<40;i++){const x=hash(i,70)*180,y=hash(i,71)*330;K.px(x,y,SK+6);}
+  
   for(let x=0;x<180;x++){const y=420+K.noise(x*.04,6)*18-abs(x-90)*.25;K.rc(x,y,1,220,WA+1);K.rc(x,y,1,1,WA+3);}
-  const Q=LIT.slice(),h=H_;house(6,452,26,16,14,{far:1,w:[[6,12],[15,12]]});house(150,446,24,16,14,{far:1,side:1,w:[[6,12],[14,12]]});house(38,440,18,12,11,{far:1,side:1,w:[[6,9]]});house(122,438,18,12,11,{far:1,w:[[6,9]]});LIT.length=0;LIT.push(...Q);H_=h;}));
+  const Q=LIT.slice(),h=H_;house(-14,474,42,30,24,{w:[[24,22,6,7]],chim:.7});house(152,470,44,28,24,{side:1,w:[[6,20,6,7]],chim:.3});house(6,452,26,16,14,{far:1,w:[[6,12],[15,12]]});house(150,446,24,16,14,{far:1,side:1,w:[[6,12],[14,12]]});house(38,440,18,12,11,{far:1,side:1,w:[[6,9]]});house(122,438,18,12,11,{far:1,w:[[6,9]]});LIT.length=0;LIT.push(...Q);H_=h;K.each(0,380,180,240,(x,y,q)=>q<SK||q>=SK+8?K.sh(q,-2):NONE);}));
 const RY=-300;   // the ridge
-const DOWN=()=>K.keep('tw-down',()=>K.on(K.mk(180,-RY+20,0,-RY+20),()=>{const at=-196,fl=-66,hl=34,hr=146;   // eaves line, attic floor, the hole's two sides
+const DOWN=o=>K.keep('tw-down'+o.name+K.word(o.name,18).w,()=>K.on(K.mk(180,-RY+20,0,-RY+20),()=>{const at=-196,fl=-66,hl=34,hr=146;   // eaves line, attic floor, the hole's two sides
   // attic back wall
   for(let y=-300;y<-45;y++)for(let x=0;x<180;x++){const pk=-250-(56-abs(x-90))*.75,e=y-pk;if(e<0)continue;if(e<7&&abs(x-90)<57){K.px(x,y,e<1?GR:e<2.2?RO+6:e<4?(floor(x/5)%2?RO+4:RO+3):e<5?GR:TI+5);continue;}const k=x%13,g=K.noise2(x*.5,y*.05,23+floor(x/13));K.px(x,y,TI+(k===12?0:k===0?3:g>.68?3:g<.25?1:2));}
   for(const y of[-150,-104]){K.rc(0,y,180,5,TI);K.rc(0,y+1,180,3,TI+3);K.rc(0,y+1,180,1,TI+5);}
+  K.rc(33,-238,114,29,GR);for(let y=-237;y<-210;y++)for(let x=34;x<146;x++)K.px(x,y,(y===-237?RO+5:y===-211?RO+1:RO+2-(x>120?1:0)));{let z=23;while(sign(o.name,z).w>100)z--;const V=sign(o.name,z);K.bl(V,91,-222,0,false,GR);K.bl(V,90,-223,0,false,BO+5);}for(const x of[37,142])for(const y of[-234,-215])K.px(x,y,BO+4);
   // a round window at the back, with the night in it
   K.ell(90,-172,17,17,TI);K.ell(90,-172,15,15,TI+5);K.ell(90,-172,12.5,12.5,SK+3);K.ell(94,-176,5,5,SK+5);K.rc(89,-185,2,26,TI+3);K.rc(77,-173,26,2,TI+3);
   // shelves of old things: balls, pins, boxes, a cup
@@ -142,10 +143,13 @@ const DOWN=()=>K.keep('tw-down',()=>K.on(K.mk(180,-RY+20,0,-RY+20),()=>{const at
   K.rc(23,fl,2,15,TI+7);K.rc(155,fl,2,15,TI+7);
 }));
 const RISE=[];for(let i=0;i<13;i++)RISE.push({i,x:(hash(i,80)*2-1)*.62,t:1.74+i*.085+hash(i,81)*.05,v:120+hash(i,82)*50,h:17+floor(hash(i,83)*4),a:hash(i,84)*6.28,w:(hash(i,85)-.5)*3.2,p:hash(i,86)*6.28});
-const BIG=[[24,70,.2,.55],[118,96,2.2,.7],[66,46,4,.5],[146,58,1.1,.6],[40,110,5.2,.85],[100,52,.6,.5],[132,84,3.4,.75],[20,56,2.8,.6]];
-ARR.add('town',{len:LEN,brief:3,stillAt:2.3,marks:{lights_out:.35,last_light:1.3,ship_opens:1.3,beam_down:1.55,hatch_opens:1.8,pins_rise:1.85,ride_down:CUT,roof:3.35,attic:3.7,lane:4.35},cues:[],draw(c,t,o){const D=K.FB.d;
+// the pins we go down among: x, height, first angle, drift, and where on the screen they are when the picture changes over
+const BIG=[[92,250,.35,.62,96],[36,74,2.4,.3,190],[140,46,4.2,.18,130],[166,60,1.1,.34,330],[14,40,5.2,.2,300],[170,104,2.2,.5,470],[30,58,.6,.32,500],[104,44,3.4,.2,560],[66,82,2.8,.42,700]];
+const lens=t=>{for(let i=0;i<BIG.length;i++){const b=BIG[i],v=t-CUT,y=b[4]-v*(260+b[3]*620);if(y<-60-b[1]||y>360+b[1])continue;const near=b[1]>200;K.bl(K.pin3(b[1],b[2]+v*(near?.8:i&1?1.1:-.9),sin(v*1.4+i)*(near?.25:.7),PIN),b[0]+sin(v*2+i)*(near?3:5),y);}};
+ARR.add('town',{len:LEN,brief:2.86,stillAt:2.3,marks:{lights_out:.35,last_light:1.3,ship_opens:1.25,beam_down:1.55,hatch_opens:1.78,pins_rise:1.85,ride_down:2.4,roof:2.9,attic:3.15,lane:4.1},cues:[],draw(c,t,o){const D=K.FB.d;
+  const scr=t>2.36?.5*560*(t-2.36)*(t-2.36):0;   // the tilt, gathering way
   if(t<CUT){
-    K.bl(SKY(),0,0);const town=TOWN(o),op=back(sg(t,1.25,1.6),1.2),sy=HY+sin(t*1.1)*1.6+lerp(-7,0,eo(sg(t,0,1.6))),bd=ei(sg(t,1.5,1.82))*.6+sg(t,1.5,1.82)*.4;
+    K.bl(SKY(),0,0);const town=TOWN(o),op=back(sg(t,1.22,1.66),.6),sy=HY+sin(t*1.1)*1.6+lerp(-7,0,eo(sg(t,0,1.6))),bd=ei(sg(t,1.5,1.82))*.6+sg(t,1.5,1.82)*.4;
     ship(sy,t,max(0,min(1.08,op)));K.bl(town,0,0);
     // the windows, until each one goes
     for(const q of LIT){const off=.35+((q.id*7)%14)/14*.95+hash(q.id,6)*.05,k=t<off?1:t<off+.07?.4:0;if(k){K.rc(q.x,q.y,q.w,q.h,LI+(k===1?4:1));if(k===1){if(q.w>3)K.lite(q.x+2,q.y+3,12,10,1.7);K.rc(q.x,q.y,q.w,q.h,LI+4);K.rc(q.x,q.y,q.w,1,LI+5);if(q.w>3)K.rc(q.x+(q.w>>1),q.y,1,q.h,TI+2);if(q.h>4)K.rc(q.x,q.y+(q.h>>1),q.w,1,TI+2);}}}
@@ -155,21 +159,21 @@ ARR.add('town',{len:LEN,brief:3,stillAt:2.3,marks:{lights_out:.35,last_light:1.3
     // bulbs round the sign, chasing
     for(let i=0;i<56;i++){const p=i<20?[37+i*5.6,250]:i<28?[145,250+(i-20)*3]:i<48?[143-(i-28)*5.6,272]:[34,272-(i-48)*3];K.px(p[0],p[1],LI+((i+floor(t*7))%4===0?3:6));}
     if(bd>0){const y1=lerp(sy+4,214,bd);beam(90,sy+2,24,y1,bd>=1?37:lerp(24,37,bd),2.1*min(1,bd*3),t);
-      if(bd>=1){const u=eo(sg(t,1.8,2.1));K.lite(90,216,62,26,2.6*sg(t,1.8,1.95));for(const s of[-1,1]){const x=90+s*17,a=u*1.9;for(let j=0;j<17;j++){const X=x-s*cos(a)*j,Y=211-sin(a)*j;K.rc(X,Y,2,2,TI+(j>14?7:5));}}K.rc(74,210,32,3,LI+round(3+u*4));}
+      if(bd>=1){const u=eo(sg(t,1.76,2.18));K.lite(90,216,62,26,2.6*sg(t,1.8,1.95));for(const s of[-1,1]){const x=90+s*17,a=u*1.9;for(let j=0;j<17;j++){const X=x-s*cos(a)*j,Y=211-sin(a)*j;K.rc(X,Y,2,2,TI+(j>14?7:5));}}K.rc(74,210,32,3,LI+round(3+u*4));}
       else K.lite(90,y1,34,8,2);}
     for(const p of RISE){const a=t-p.t;if(a<0)continue;const y=214-p.v*a*min(1,a*1.6+.3),v=cl((214-y)/190);if(y<sy+6)continue;const w=lerp(35,22,v),x=90+p.x*w+sin(a*1.3+p.p)*3,s=lerp(1,.6,v);K.bl(K.pin3(p.h*s,p.a+p.w*a*.6,sin(a*.9+p.p)*.6,PIN),x,y);}
-    if(o.hint){const u=sg(t,2.28,2.72);if(u>0&&u<1)K.bl(K.pin3(13,3.14+u*.5,.2,PIN),116-u*3,140+u*52);}
+    if(o.hint){const u=sg(t,2.34,2.76);if(u>0)K.bl(K.pin3(11,3.14+u*.4,.2,PIN),121,112+u*92,-1);}
     for(let i=0;i<3;i++)for(let k=0;k<9;k++){const v=((t*.35+k/9+i*.3)%1),X=[14,171,34][i]+sin(v*5+i)*3+v*5,Y=[256,196,197][i]-v*26;if(hash(k,i)>v*.9)K.rc(X,Y,v>.4?2:1,1,SK+(v>.6?3:4));}   // chimney smoke
+    if(scr>0){const n=min(70,round(scr));D.copyWithin(0,n*180);const T=TOWN(o);for(let y=345-n;y<345;y++)for(let x=0;x<180;x++){const k=T.d[(y+n+45)*180+x];D[(y+45)*180+x]=k===NONE?GR:K.sh(k,-1);}}
+    if(t>1.8)lens(t);
   }else{
-    const u=t-CUT,s=sg(t,CUT,4.75),p=io(s)*.75+s*.25,Y=lerp(-505,0,p<1?1-Math.pow(1-p,1.15):1);   // the lane row at the top of the picture
-    const L=K.lane(o);K.bl(BACK(),0,-45-(Y+505)*.42);
-    if(Y<-370)ship(-Y-530,t,1.05);
-    if(-Y-45<345)K.bl(L,0,-Y);
-    K.bl(DOWN(),0,-Y+45*(1-io(sg(t,4.1,4.7))));
-    // the light we came down on goes ahead of us, and is drawn up again at the end
-    const k=1-io(sg(t,4.55,5.1)),dim=round(3*(1-io(sg(t,4.25,5.0))));const top=round(-Y-45);if(dim>0)K.each(0,max(-45,top),180,390,(x,y,q)=>{const d=abs(x-90)-lerp(58,82,cl((y-top)/300));return d>0?K.sh(q,-min(dim,1+floor(d/9+A.thr(x&3,y&3)))):NONE;});
-    if(k>0)beam(90,-45,60,345,64,1.6*k,t*1.6,true);
-    for(let i=0;i<BIG.length;i++){const b=BIG[i],v=u-.05-i*.17;if(v<0)continue;const y=345+b[1]*.6-v*(300+b[3]*330)*min(1,.6+v);if(y<-45-b[1])continue;const x=b[0]+sin(v*2+i)*5;K.bl(K.pin3(b[1],b[2]+v*(i&1?1.1:-.9),sin(v*1.4+i)*.7,PIN),x,y);}
+    // carries on at the speed the tilt had, slows by the attic, and settles on the lane
+    const s=sg(t,CUT,4.78),Y=-412*(1-s)*(1-s)*(1+s*.92),L=K.lane(o);
+    K.bl(BACK(),0,-293-(Y+412)*.42);
+    if(-Y-45<345)K.bl(L,0,-Y);K.bl(DOWN(o),0,-Y+45*(1-io(sg(t,3.9,4.7))));
+    const k=1-io(sg(t,4.3,4.82)),dim=round(3*(1-io(sg(t,4.1,4.82)))),top=round(-Y-45);if(dim>0)K.each(0,max(-45,top),180,390,(x,y,q)=>{const d=abs(x-90)-lerp(58,82,cl((y-top)/300));return d>0?K.sh(q,-min(dim,1+floor(d/9+A.thr(x&3,y&3)))):NONE;});
+    if(k>.05)beam(90,-45,60,345,64,1.9*k,t*1.6,true);
+    lens(t);
   }
   K.show(c,K.lut('tw'));
 }});

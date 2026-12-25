@@ -54,15 +54,28 @@
       r(6,156,53,1,N4);r(6,157,53,46,N1);r(6,202,53,1,K);for(let y=162;y<200;y+=6)r(9,y,47,2,K),r(9,y+2,47,1,N3);r(2,206,62,14,N3);r(2,206,62,1,N5);for(let x=4;x<62;x+=6)r(x,210+(x%4),2,1,N2);
       const h=s?4:58;r(h,96,4,26,K);r(h+1,97,2,24,YE);r(h+1,97,1,24,CR);r(1,1,64,1,K);
       q.clearRect(10,14,45,130);for(const[x,y]of[[10,14],[54,14],[10,143],[54,143]])r(x,y,1,1,K);for(const[x,y,w,h]of[[10,14,3,1],[10,15,1,2],[52,14,3,1],[54,15,1,2],[10,143,3,1],[52,143,3,1]])r(x,y,w,h,K);});
-  // somebody going home: a coat, a hat, a wet umbrella. Always from behind
-  const man=A=>cv(A,'man',92,230,(q,r)=>{const B='#02071c',body=(o,c)=>{poly(q,[[34-o,52-o],[46,46-o],[62,46-o],[76+o,54],[84+o,78],[88+o,140],[86+o,230],[20-o,230],[22-o,140],[26-o,78]],c);poly(q,[[44-o,30],[64+o,30],[63+o,48],[46-o,48]],c);A.disc(q,54,32,12+o,c);poly(q,[[30-o,25-o],[36,23-o],[72,23-o],[79+o,25-o],[80+o,28+o],[70,30+o],[38,30+o],[29-o,28+o]],c);poly(q,[[41-o,24],[43-o,10-o],[48,6-o],[53,8-o],[59,6-o],[65+o,9-o],[68+o,24]],c);};
-      body(1,K);body(0,B);poly(q,[[44,11],[48,8],[53,10],[59,8],[63,11],[66,20],[43,20]],N0);r(42,19,25,4,V1);r(52,10,1,8,K);
+  // somebody going home: a long coat, a hat, a wet umbrella. Always from behind. S: size, ph: 0 to 7 of a walk or -1 standing, side: going left
+  const man=(A,S,ph,side)=>cv(A,'man'+Math.round(S*24)+'_'+ph+side,Math.ceil(100*S)+4,Math.ceil(233*S)+4,(q,r)=>{const B='#02071c',W=Math.ceil(100*S)+4,H=Math.ceil(233*S)+4,kx=side?.8:1,X=x=>(54+(x-54)*kx)*S+2,P=(p,c)=>poly(q,p.map(([x,y])=>[X(x),y*S+2]),c);
+      const leg=(k,o,c)=>{const v=ph<0?0:Math.sin((ph/8+k*.5)*Math.PI*2),up=ph<0?0:Math.max(0,Math.cos((ph/8+k*.5)*Math.PI*2))*10,hx=k?63:45,fx=hx+(side?v*20:v*2),fy=230-up;P([[hx-8-o,176],[hx+8+o,176],[fx+6+o,fy-6],[fx+7+o,fy+o],[fx-(side?13:8)-o,fy+o],[fx-(side?12:7)-o,fy-7-o]],c);};
+      const body=(o,c)=>{leg(0,o,c);leg(1,o,c);P([[34-o,52-o],[46,46-o],[62,46-o],[76+o,54],[84+o,78],[87+o,140],[88+o,200+o],[19-o,200+o],[22-o,140],[26-o,78]],c);P([[44-o,30],[64+o,30],[63+o,48],[46-o,48]],c);const e=12+o;P([[54-e,28],[54-e*.7,22],[54+e*.7,22],[54+e,28],[54+e,36],[54+e*.6,43+o],[54-e*.6,43+o],[54-e,36]],c);
+        const b=side?8:0;P([[30-o-b,25-o],[36,23-o],[72,23-o],[79+o-b,25-o],[80+o-b,28+o],[70,30+o],[38,30+o],[29-o-b,28+o]],c);P([[41-o,24],[43-o,10-o],[48,6-o],[53,8-o],[59,6-o],[65+o,9-o],[68+o,24]],c);};
+      body(1/S,K);body(0,B);P([[44,11],[48,8],[53,10],[59,8],[63,11],[66,20],[43,20]],N0);P([[42,19],[67,19],[67,23],[42,23]],V1);
       // light from the door side
-      const im=q.getImageData(0,0,92,230),D=im.data;for(let y=1;y<230;y++)for(let x=1;x<91;x++){const i=(y*92+x)*4;if(!D[i+3])continue;let d=0;while(d<7&&x-d>0&&D[((y*92+x-d)*4)+3])d++;if(d===2)r(x,y,1,1,y<30?PL:PK);else if(d===3||(d<6&&A.thr(x,y)<.5))r(x,y,1,1,V2);}
-      r(56,60,1,170,K);r(57,70,1,160,N1);poly(q,[[30,92],[36,90],[38,150],[30,152]],N0);r(30,96,1,50,V2);
+      const D=q.getImageData(0,0,W,H).data;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(!D[(y*W+x)*4+3])continue;let d=0;while(d<7&&x-d>0&&D[(y*W+x-d)*4+3])d++;if(d===2)r(x,y,1,1,y<30*S?PL:PK);else if(d===3||(S>.6&&d<6&&A.thr(x,y)<.5))r(x,y,1,1,V2);}
+      P([[56,60],[58,60],[58,199],[56,199]],K);if(S>.6)r(X(57),72*S,1,128*S,N1);P([[30,92],[36,90],[38,150],[30,152]],N0);
       // umbrella, dripping
-      poly(q,[[26,150],[36,150],[33,214],[29,214]],K);poly(q,[[27,151],[35,151],[32,212],[30,212]],V2);r(28,151,1,40,PK);r(31,151,1,58,V1);r(30,214,2,8,N4);r(30,140,3,11,YE);r(28,146,8,5,B);});
-  ARR.add('rain',{len:LEN,brief:2.6,stillAt:3.6,marks:{ride:0,neon1:.12,neon2:.4,darkWall:.85,brake:1.3,signSeen:2.1,stop:STOP,chime:2.8,doorsOpen:OPEN,signBuzz:3.05,stepOff:GO,land:5.2},cues:[],draw(c,t,o,A){
+      P([[25,150],[37,150],[34,215],[28,215]],K);P([[27,151],[35,151],[32,212],[30,212]],V2);r(X(28),151*S+2,1,44*S,PK);P([[30,140],[34,140],[34,151],[30,151]],YE);P([[27,144],[37,144],[37,152],[27,152]],B);});
+  const OFF=3.42,LEFT=3.74,walk=t=>{const a=t<OFF?0:Math.min(1,(t-OFF)/.6),u=a*a*(3-2*a),L=Math.max(0,t-LEFT);return{z:.163+.192*u,X:12.4-7.4*u-100*L*L/(L+.17),side:L>.06,ph:t<OFF?-1:Math.floor((t-OFF)*15)%8};};
+  // the lane with its dither smoothed into flat steps, for while it is being walked up to: scaled dither crawls
+  const CALM=new WeakMap(),calm=(A,o)=>{let k=CALM.get(o.lane);if(k)return k;k=A.mk(180,300);const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(o.lane,0,0,180,300);const im=q.getImageData(0,0,180,300),D=im.data,s=new Uint32Array(new Uint8ClampedArray(D).buffer),o8=new Uint8ClampedArray(s.buffer);
+      const at=(x,y,n)=>o8[(y*180+x)*4+n],red=(x,y)=>at(x,y,0)>150&&at(x,y,1)<100&&at(x,y,2)<100,lu=(x,y)=>at(x,y,0)*.3+at(x,y,1)*.6+at(x,y,2)*.1;
+      for(let y=66;y<296;y++)for(let x=1;x<177;x++){if(x>87&&x<93&&y<262||red(x,y))continue;let h=0,v=0;const C=[];for(let j=-1;j<3;j++)for(let i=-1;i<3;i++){const c=s[(y+j)*180+x+i];if(red(x+i,y+j))continue;if(C.length<6&&!C.includes(c))C.push(c);if(i<2&&c!==s[(y+j)*180+x+i+1])h++;if(j<2&&c!==s[(y+j+1)*180+x+i])v++;}
+        if(C.length>5||h<2||v<2)continue;
+        // an edge across the window: only the side this pixel is on
+        let U=0,Q=0,E=0,G=0;for(let a=-1;a<3;a++){U+=lu(x+a,y-1)+lu(x+a,y);Q+=lu(x+a,y+1)+lu(x+a,y+2);E+=lu(x-1,y+a)+lu(x,y+a);G+=lu(x+1,y+a)+lu(x+2,y+a);}const jm=Math.abs(U-Q)>90?1:3,im2=Math.abs(E-G)>90?1:3;
+        for(let n=0;n<3;n++){let m=0,k=0;for(let j=-1;j<jm;j++)for(let i=-1;i<im2;i++)if(!red(x+i,y+j)){m+=at(x+i,y+j,n);k++;}if(k)D[(y*180+x)*4+n]=Math.round(m/k/10)*10;}}
+      q.putImageData(im,0,0);CALM.set(o.lane,k);return k;};
+  ARR.add('rain',{len:LEN,brief:2.6,stillAt:3.6,marks:{ride:0,neon1:.12,neon2:.4,darkWall:.85,brake:1.3,signSeen:2.1,stop:STOP,chime:2.8,doorsOpen:OPEN,signBuzz:3.05,passengerOff:OFF,stepOff:GO,land:5.2},cues:[],draw(c,t,o,A){
     const d=D(t),v=V(t),go=A.io(A.sg(t,GO,LEN-.06)),cam=.38*go,sc=z=>z/Math.max(.02,z-cam),VX=90,VY=137,op=A.sg(t,OPEN,OPEN+.55),open=op<.18?A.ei(op/.18)*4:4+58*A.io((op-.18)/.82);
     // the carriage: leans into the brake, rocks back when it stops
     const s=t-STOP,rock=t<STOP?2.4*A.sg(t,1.1,2.2):2.4*Math.exp(-3*s)*Math.cos(s*9),bump=t<STOP?Math.round((A.hash(Math.floor(t*11),5)-.4)*Math.min(1,v/500)*1.4):0;
@@ -77,13 +90,16 @@
       const a=wx0+d,b=wx1+d;if(a<170&&b>20){A.px(c,a,0,b-a,300,'#02040f');for(let i=0;i<9;i++){const x=a+i*70;A.px(c,x-12,0,26,300,K);A.px(c,x+13,0,2,300,N0);}
         if(a<HX&&b>HX+HW){   // the glass gives the carriage back: the bench behind us
           const L='#0a1a40',M='#122a58';A.px(c,HX,54,HW,4,YD);A.px(c,HX,54,HW,1,YE);for(let i=0;i<4;i++){const x=20+i*37;A.px(c,x,150,33,34,L);A.px(c,x+1,150,31,1,N3);A.px(c,x+3,153,27,28,M);A.px(c,x,186,33,8,M);A.px(c,x,186,33,1,N4);A.px(c,x+3,194,27,14,'#060f2c');}A.px(c,30,58,2,150,YD);A.px(c,146,58,2,150,YD);
-          if(o.hint){const p=A.pin('plain',34);c.save();c.globalAlpha=.55;c.drawImage(p,Math.round(127-p.width/2),153);c.restore();}}}
+          if(o.hint&&t<1.1){const p=A.pin('plain',34);c.save();c.globalAlpha=.55;c.drawImage(p,Math.round(127-p.width/2),153);c.restore();}}}
     }
-    if(d<420){at(1,()=>{const X=Math.round(d);c.drawImage(plat(A),X-FX,32-PT);if(o.lane)c.drawImage(o.lane,0,0,180,300,X+34.2,52.06,111.6,186);A.px(c,X+34,22,112,30.2,'#0a0604');if(cam>0)A.px(c,X+34,238,112,40,'#0a0604');});
+    if(d<420){at(1,()=>{const X=Math.round(d);c.drawImage(plat(A),X-FX,32-PT);if(o.lane){const f=A.sg(go,.9,.985);if(f<1)c.drawImage(calm(A,o),0,0,180,300,X+34.2,52.06,111.6,186);if(f>0){c.globalAlpha=f;c.drawImage(o.lane,0,0,180,300,X+34.2,52.06,111.6,186);c.globalAlpha=1;}}A.px(c,X+34,22,112,30.2,'#0a0604');if(cam>0)A.px(c,X+34,238,112,40,'#0a0604');});
       if(cam>0)at(.7,()=>{c.drawImage(plat(A),0,206+PT,FX+230,150,-FX,238,FX+230,150);});
       // rain off the canopy, between the train and the doorway
       if(cam<.36)at(.62,()=>{for(let i=0;i<26;i++){const x=20+i*5.6+A.hash(i,3)*4,p=(t*(1.5+A.hash(i,4)*.5)+A.hash(i,5))%1;A.px(c,x+d*1.2-v*.012*p,40+p*200,1,7,i%4?N3:N5);const h=(p*7)%1;if(p>.93)A.px(c,x+d*1.2-2+h*4,238,3,1,N5);}});
       at(.455,()=>{const b=t<3.05?(t>2.2&&t<2.27||t>2.5&&t<2.56?0:1):1;c.globalAlpha=b?1:.45;c.drawImage(sign(A,o.name),Math.round(15+d*1.25),29+Math.round(Math.sin(t*3)*.6));c.globalAlpha=1;});}
+    // the one who gets off first
+    const wk=walk(t),somebody=()=>{const S=Math.max(6,Math.round(.163/Math.max(.05,wk.z-cam)*24))/24;if(S>2)return;const x=VX+wk.X/Math.max(.05,wk.z-cam)+rock*1.6*(t<OFF?1:0);if(x<-60*S)return;const bob=wk.ph<0?0:Math.abs(Math.sin(wk.ph/4*Math.PI))*2.5*S;c.drawImage(man(A,S,wk.ph,wk.side),Math.round(x-54*S-2),Math.round(VY-5*S-2-bob)+(t<OFF?bump:0));};
+    if(wk.z>=.3)somebody();
     c.restore();
     // ---- the carriage itself, nearest
     if(cam<.26){const k=sc(.3);c.save();c.translate(VX,VY);c.scale(k,k);c.translate(-VX,-VY+bump);
@@ -106,7 +122,8 @@
         A.px(c,0,12,180,4,K);A.px(c,0,13,180,2,N4);A.px(c,0,13,180,1,CL);
         for(let i=0;i<4;i++){const X=[36,70,112,146][i],th=.115*(t<STOP?rock+.35*Math.sin(t*9+i):2.4*Math.exp(-2.4*s)*Math.cos(s*8-i*.12)),l=i%3?14:17;for(let j=0;j<l;j++)A.px(c,X+th*j-1,15+j,4,1,K),A.px(c,X+th*j,15+j,2,1,j%7?V3:PK);const hx=X+th*(l+6),hy=15+l+5;for(let j=-7;j<=7;j++)for(let k=-7;k<=7;k++){const r=Math.hypot(j,k);if(r<7.4&&r>3){A.px(c,hx+k+1,hy+j,1,1,r>6.4||r<3.9?K:k+j<-3?CR:YE);}}}
         c.restore();}
-      const kz=sc(.24);if(cam<.2){c.save();c.translate(VX,VY);c.scale(kz,kz);c.translate(-VX,-VY+bump);c.drawImage(man(A),Math.round(112+rock*1.6),132);
+      if(wk.z<.3)somebody();
+      const kz=sc(.24);if(cam<.2){c.save();c.translate(VX,VY);c.scale(kz,kz);c.translate(-VX,-VY+bump);
         // the pole by the door
         const X=11;A.px(c,X-1,-45,8,400,K);A.px(c,X,-45,6,400,YD);A.px(c,X+1,-45,3,400,YE);A.px(c,X+1,-45,1,400,CR);for(const y of[40,250]){A.px(c,X-2,y,10,7,K);A.px(c,X-1,y+1,8,5,N3);A.px(c,X-1,y+1,8,1,N5);}c.restore();}
     }

@@ -1,4 +1,4 @@
-// College Alley: league night from low behind the crowd. Six lanes, six balls, one after another, and the crowd goes up with them; the lane in the middle is dark. Then its lamp comes on, and it is ours.
+// College Alley: league night from low behind the crowd. Six lanes, six balls, one after another, and the crowd goes up with them; the lane in the middle is dark. Its lamp comes on, the crowd stands aside, and we walk up to it.
 (()=>{const A=ARR.A,ID='league';
 // a small raster to paint with, once: hard pixels, no smoothing. g.cv() hands back a canvas
 const G=(w,h)=>{const d=new Array(w*h).fill(null),g={w,h,d,
@@ -18,9 +18,10 @@ const PIN=pr([[0,.42],[.03,.78],[.1,1],[.17,.86],[.27,.66],[.36,.84],[.5,1.55],[
 // light: a sheet of light is laid over the picture and multiplied in. sh(fill) starts one, add(sprite,x,y,strength) lays light on it, lay(c) puts it down
 const SH=(()=>{let q,k;return{start(fill){k=A.keep(ID+'-sheet',()=>A.mk(180,390));q=k.getContext('2d');q.globalCompositeOperation='source-over';q.globalAlpha=1;q.fillStyle=fill;q.fillRect(0,0,180,390);q.globalCompositeOperation='lighter';},add(im,x,y,a=1){if(a<=0)return;q.globalAlpha=Math.min(1,a);q.drawImage(im,Math.round(x),Math.round(y)+45);},box(x,y,w,h,col,a=1){q.globalAlpha=a;q.fillStyle=col;q.fillRect(Math.round(x),Math.round(y)+45,Math.round(w),Math.round(h));},lay(c){c.save();c.globalCompositeOperation='multiply';c.drawImage(k,0,-45);c.restore();}};})();
 const mul=(c,col,x=0,y=-45,w=180,h=390)=>{c.save();c.globalCompositeOperation='multiply';A.px(c,x,y,w,h,col);c.restore();};
+// The middle lane is the game's own from the first frame, small; the hall round it is drawn afresh for every distance, so nothing is a picture blown up.
 const {cl,sg,lerp,io,eo,ei,back,hash,thr,px,mix,ramp}=A;
 const INK='#1c0c08',W0=['#1c0c08','#2c1610','#40201a','#5c3020','#884c2c','#b0683c'],LA=['#884018','#b86024','#e09038','#f4b450','#fcd484','#fff0c0'],RED=['#3c0c10','#6c1418','#981c20','#b82c28','#e04c38'],CR=['#5c4034','#987860','#d0b088','#f0dcb0','#fff4d8'],BRS=['#4a200c','#8c4418','#c87428','#f0a840','#fcd878','#fff4c0'];
-const DY=128,N=7,DW=25.7,VY=92;   // the pins stand on row DY; seven lanes, each DW wide there; the floor runs away to row VY
+const DY=128,N=7,DW=25.7,VY=96.4,Z0=DW/96,EK=1/Z0;   // the pins stand on row DY; seven lanes, each DW wide there; the floor runs away to row VY. Z0: how small the game's lane is from the back of the hall
 const sc=y=>(y-VY)/(DY-VY),lx=(i,y)=>90+(i-3.5)*DW*sc(y);
 const build=()=>{const K={};
   // the hall, lit; the dark is laid over it
@@ -33,28 +34,15 @@ const build=()=>{const K={};
   for(let k=0;k<20;k++){const x=k*14-4,y=56+Math.round(Math.sin((k%5+.5)/5*Math.PI)*6);g.r(x,y,14,1,W0[4]);g.poly([[x+2,y+1],[x+12,y+1],[x+7,y+14]],(i,j)=>[RED[3],BRS[3],CR[2],RED[2]][k%4]);g.ln(x+10,y+1,x+7,y+12,[RED[1],BRS[1],CR[1],RED[0]][k%4]);}
   // the long board over the pins
   const by=Y+58;g.r(0,by-3,260,3,INK);g.each(0,by,260,36,(x,y)=>{const v=y-by;return v<1?BRS[4]:v<3?BRS[2]:v===3?INK:v>33?BRS[1]:v===33?BRS[3]:v===32?INK:(x*7+y*3)%37===0?RED[2]:RED[v<9?2:1];});g.r(0,by+36,260,3,INK);
-  // seven pits
-  for(let i=0;i<N;i++){const x0=ox+lx(i,DY),x1=ox+lx(i+1,DY);g.r(x0,by+39,x1-x0,Y+DY-by-39,'#0c0505');g.r(x0,by+39,x1-x0,2,W0[2]);g.r(x0-2,by+39,4,Y+DY-by-36,RED[2]);g.r(x0-2,by+39,1,Y+DY-by-36,RED[4]);g.r(x0+1,by+39,1,Y+DY-by-36,INK);}
-  g.r(0,by+39,ox-1,Y+DY-by-39,W0[1]);g.r(ox+181,by+39,40,Y+DY-by-39,W0[1]);
-  // the floor
-  g.each(0,Y+DY,260,390,(x,y)=>{const yy=y-Y,s=sc(yy),q=(x-ox-90)/(DW*s)+3.5,i=Math.floor(q),f=(q-i)*DW,e=1/s;if(i<0||i>=N)return ((x-ox-90)/s*1.3+400)%9<e*1.3?W0[1]:W0[2];
-    if(f<e*.9||f>DW-e*.9)return INK;if(f<2.6||f>DW-2.6)return f<1.5||f>DW-1.5?W0[4]:W0[1];const b=Math.floor((f-2.6)/2.3),bf=(f-2.6)/2.3-b,k=hash(b+i*11,Math.floor(Math.log(s)*3.2+b*.37)),z=cl((yy-DY)/150);
-    if(yy<DY+2)return LA[1];const L=.92-z*.34+(k-.5)*.3-(bf<.13*e?.3:0);const a=Math.abs(f-DW/2);return ramp(LA,L+(a<2?.06:0),x,y);});
-  // arrows and the foul line
-  for(let i=0;i<N;i++)for(let k=-2;k<=2;k++){const y=DY+66+Math.abs(k)*5,s=sc(y),x=ox+90+((i-3)*DW+k*3.6)*s;for(let j=0;j<6;j++)g.r(x-j*.4,Y+y+j,1+Math.round(j*.8),1,'#a03c18');}
-  K.hall=g.cv();
+  K.up=(()=>{const cv=g.cv(),q=cv.getContext('2d');q.globalCompositeOperation='multiply';q.drawImage(A.paint(ID+'upl',260,390,(x,y)=>ramp(['#4a3432','#6c4c42','#94705c','#b08c70'],cl((y-40)/75)*(.75+.25*Math.cos((x-130)/90)),x,y)),0,0);return cv;})();
   // pins
   const pin=(h,b)=>{const q=G(Math.ceil(b*4)+4,h+3),cx=Math.floor(q.w/2);q.lathe(cx,1,h,v=>PIN(v)*b,['#7c5848','#b08c70','#d8b894','#f4e0b8','#fff4dc','#fffaf0']);const y=1+Math.round(h*.24);q.each(0,y,q.w,2,(x,yy,o)=>o?RED[3]:undefined);return q.edge('#30140c');};
-  K.pin=[14,15,16,18].map((h,i)=>pin(h,1.25+i*.08).cv());K.pinT=[0,1,2,3,4,5,6,7].map(a=>{const p=pin(15,1.35),o=G(22,22),A2=a*Math.PI/4;for(let y=0;y<22;y++)for(let x=0;x<22;x++){const X=x-10.5,Z=y-10.5,u=X*Math.cos(A2)+Z*Math.sin(A2)+p.w/2,v=-X*Math.sin(A2)+Z*Math.cos(A2)+p.h/2;const k=p.at(Math.floor(u),Math.floor(v));if(k)o.p(x,y,k);}return o.cv();});
+  K.pin=[12,13,14,15,16,17,18].map(h=>pin(h,1.02+(h-12)*.085).cv());K.pinD=K.pin.map((_,i)=>{const p=pin(12+i,1.02+i*.085);p.d.forEach((v,j)=>{if(v)p.d[j]=mix(v,'#1c1012',.72);});return p.cv();});K.pinU=(()=>{const p=pin(13,1.12),o=G(p.w,p.h);o.put(p,0,0,1);o.d.forEach((v,i)=>{if(v)o.d[i]=v===RED[3]?'#c02c28':mix(v,'#3a2628',.5);});return o.cv();})();K.pinT=[0,1,2,3,4,5,6,7].map(a=>{const p=pin(15,1.35),o=G(22,22),A2=a*Math.PI/4;for(let y=0;y<22;y++)for(let x=0;x<22;x++){const X=x-10.5,Z=y-10.5,u=X*Math.cos(A2)+Z*Math.sin(A2)+p.w/2,v=-X*Math.sin(A2)+Z*Math.cos(A2)+p.h/2;const k=p.at(Math.floor(u),Math.floor(v));if(k)o.p(x,y,k);}return o.cv();});
   // balls, three steps of size
   K.ball=[['#1c4c8c','#3c84d0','#a0d8f8'],['#8c1c1c','#d84028','#fcb080'],['#2c6c34','#5cb050','#c8f09c'],['#7c2c74','#c858a8','#fcb8e0'],['#a05c10','#f0a030','#fff0a0'],['#1c6c6c','#38b0a0','#b8f8e0']].map(q=>[3,5,8,12,17].map(r=>{const b=G(r*2+3,r*2+3),m=r+1;b.ell(m,m,r,r,(x,y)=>{const u=(x-m+y-m)/r;return Math.hypot(x-m+r*.4,y-m+r*.45)<r*.22?q[2]:u>.65?mix(q[0],'#000000',.35):u>.1?q[0]:q[1];});return b.edge(INK).cv();}));
   // hanging lamps
   const shade=(R)=>{const s=G(R*2+4,R+6),cx=R+1.5;s.r(cx-1,0,3,4,BRS[1]);s.lathe(cx,3,Math.round(R*.7),v=>2+(R-2)*Math.sqrt(Math.sin(v*Math.PI/2)),BRS);s.r(cx-R,2+Math.round(R*.7),R*2+1,1,BRS[1]);return s.edge(INK);},dk=s=>{s.d.forEach((v,i)=>{if(v)s.d[i]=mix(v,'#1a0c0a',.78);});return s;};
-  K.shade=shade(10).cv();K.shd=dk(shade(10)).cv();K.big=shade(24).cv();K.bigd=dk(shade(24)).cv();
-  // light on one lane: the pit, then down the boards
-  const WM=['#000000','#4a2c20','#8c5c40','#c89468','#fff0d0'];
-  K.lane=[0,1,2,3,4,5,6].map(i=>A.paint(ID+'ln'+i,180,390,(x,y)=>{const yy=y-45;if(yy<99)return null;const s=yy<DY?1:sc(yy),q=Math.abs((x-90)/(DW*s)+3-i),z=yy<DY?0:(yy-DY)/217;const v=(1-Math.pow(q/(.62+z*.12),yy<DY?6:3))*(1-z*.7)*1.15;return v>0?ramp(WM,Math.min(.99,v),x,y):null;}));
-  K.glow=A.paint(ID+'gl',180,200,(x,y)=>{const v=(1-Math.abs(y-120)/100)*.62*(1-Math.abs(x-90)/220);return v>0?ramp(['#000000','#30180e','#603820','#a06840'],v,x,y):null;});
+  K.sh=R=>A.keep(ID+'s'+R,()=>shade(R).cv());K.shd=R=>A.keep(ID+'d'+R,()=>dk(shade(R)).cv());for(let R=10;R<23;R++)K.sh(R);K.shd(10);
   // the crowd: backs of heads, lit from the lanes. arms down or up
   const who=(k,up)=>{const q=G(56,104),cx=27,h=hash(k,1),B='#150806',R='#c86830',S=['#5c1a1c','#2c2434','#4a2c14','#243028'][k%4];
     q.ell(cx,64,19+h*3,22,B);q.r(cx-20,66,40,40,B);q.ell(cx,36,9,11,B);q.r(cx-4,42,9,9,B);
@@ -65,42 +53,54 @@ const build=()=>{const K={};
   K.who=[0,1,2,3,4,5,6].map(k=>[who(k,0),who(k,1)]);
   return K;};
 // when each lane's ball lands: left to right, with a beat missed in the middle
-const HIT=[.78,1.02,1.26,null,1.74,1.98,2.22],ON=2.72,GO=3.35;
-const pinsAt=i=>{const c=lx(i+.5,DY),P=[];[[4,4.9,0],[3,5.4,2],[2,6,4],[1,0,7]].forEach(([n,w,y],r)=>{for(let j=0;j<n;j++)P.push([c+(j-(n-1)/2)*w,DY-1+y,r]);});return P;};
-ARR.add(ID,{len:5.2,brief:3.0,stillAt:3.1,marks:Object.assign({hall:0,quiet:2.4,lamp_on:ON,forward:GO,past_crowd:3.6,wall_lights:4.42,settle:4.95},Object.fromEntries(HIT.map((h,i)=>['strike'+(i+1),h]).filter(v=>v[1]))),cues:[],
-draw(c,t,o){const K=A.keep(ID,build);
-  const u=io(sg(t,GO,4.45)),k=lerp(1,3.13,u*u*.45+u*.55),q=t>=ON?(t<ON+.05?.55:t<ON+.1?.25:1):0;
-  // k is how near we are; the pins' row goes from DY to 72 as it grows
-  const FY=lerp(DY,72,u),X=x=>90+(x-90)*k,Yy=y=>FY+(y-DY)*k;
-  const drift=Math.round(Math.sin(t*.7)*0);
-  if(t<4.98){
-    c.drawImage(K.hall,130-90/k,Math.max(0,45+DY-(FY+45)/k),180/k,Math.min(390,390/k),0,-45,180,390);
-    // the name on the long board
-    if(k<2.4){const n=A.keep(ID+'nm',()=>{const m=A.mk(180,34);return m;}),nc=n.getContext('2d');nc.clearRect(0,0,180,34);A.name(nc,o.name,90,18,26,'#fcd878','#1c0608');c.drawImage(n,Math.round(X(0)),Math.round(Yy(59)),Math.round(180*k),Math.round(34*k));}
-    if(k<1.02)px(c,((t*38)%240)-30,Yy(61),16,1,'#fff4c0');
-    // pins, and the pins that fly
-    const dr=(im,x,y)=>c.drawImage(im,Math.round(X(x)-im.width*k/2),Math.round(Yy(y)-im.height*k),Math.round(im.width*k),Math.round(im.height*k));
-    for(let i=0;i<N;i++){const h=HIT[i];if(i===3&&t>3.72)continue;pinsAt(i).forEach(([x,y,r],j)=>{const f=h===null?-1:t-h-(3-r)*.022;
-        if(i===3&&j===3&&o.hint&&t>1.98&&t<2.42){c.save();c.translate(Math.round(X(x)),Math.round(Yy(y)));c.scale(1,-1);c.drawImage(K.pin[r],-Math.floor(K.pin[r].width/2),0);c.restore();return;}
-        if(f<0){dr(K.pin[r],x,y);return;}if(f>.85)return;const vx=(hash(i*10+j,1)-.5)*58,vy=-52-hash(i*10+j,2)*66;const yy=y+vy*f+190*f*f;if(yy>y+3&&f>.4)return;const im=K.pinT[Math.floor((f*(3+hash(j,i)*4)+hash(j,3))*8)%8];dr(im,x+vx*f,yy+3);});}
-    // balls
-    [0,1,2,4,5,6].forEach((i,n)=>{const h=HIT[i],b=sg(t,h-1.05,h);if(b<=0||t>h+.05)return;const z=1/(lerp(1/6.4,1,b)),yy=VY+(DY-VY)*z,x=90+(i-3)*DW*z,r=Math.min(4,Math.max(0,Math.round((z-1)*1.15))),im=K.ball[n][r];if(yy>350)return;px(c,x-im.width*.3,yy-1,im.width*.9,2+r*.6,INK);c.drawImage(im,Math.round(x-im.width/2),Math.round(yy-im.height+1));});
-    // light
-    SH.start(q?'#4a3432':'#402c2c');SH.add(K.glow,0,-86,.9);SH.add(K.glow,0,-20,.6);if(k<2.4)SH.box(0,Yy(56),180,42*k,'#a07c68');if(k<1.02){for(let i=0;i<N;i++){const h=HIT[i];if(i===3){SH.add(K.lane[3],0,-45,q);continue;}const s=h!==null&&t>h?Math.exp(-(t-h)*2.2)*Math.cos((t-h)*13)*.14:0;SH.add(K.lane[i],0,-45,(q?.62:.86)+s);}
-      if(o.hint&&t>1.98&&t<2.42)SH.add(K.lane[3],0,-45,.34);}
-    else{const L=A.keep(ID+'-sheet').getContext('2d');L.imageSmoothingEnabled=false;for(let i=0;i<N;i++){L.globalAlpha=i===3?1:.62*(1-u*.4);L.drawImage(K.lane[i],90-90/k,Math.max(0,45+DY-(FY+45)/k),180/k,390/k,0,0,180,390);}}
-    SH.lay(c);
-    // small lamps over each lane, that swing when it goes
-    for(let i=0;i<N;i++){const h=HIT[i],on=i===3?q:1,a=(h!==null&&t>h?Math.sin((t-h)*9)*Math.exp(-(t-h)*1.2)*7:0)+(i===3&&t>ON?Math.sin((t-ON)*8)*Math.exp(-(t-ON)*1.5)*3:0),x=lx(i+.5,DY),L=42+(i&1?2:0);const im=on>.4?K.shade:K.shd,Lx=X(x+a),Ly=Yy(L);if(Ly<-90)continue;for(let y=-45;y<Ly;y+=2)px(c,X(x)+(Lx-X(x))*(y+60)/(Ly+60),y,Math.max(1,k*.8),2,on>.4?'#8c4418':'#1c0c08');c.drawImage(im,Math.round(Lx-im.width*k/2),Math.round(Ly),Math.round(im.width*k),Math.round(im.height*k));if(on>.4){px(c,Lx-6*k,Ly+10*k,12*k,2*k,'#fff4c0');px(c,Lx-3*k,Ly+12*k,6*k,k,'#fffae0');}}
-  }
-  // the lane itself comes up under the light, first where the pins are
-  const v=sg(t,3.72,4.4);if(v>0){const im=o.lane||A.wall(o.id),z=k/3.13,y0=Math.round(FY-72*z),pic=()=>{c.drawImage(im,Math.round(90-90*z),y0,Math.round(180*z),Math.round(300*z));};
-    const top=Math.round(FY-17*z),end=lerp(FY+32*z,345,v*(.4+.6*v));c.save();c.beginPath();for(let y=top;y<end;y+=2){const h=(y<FY?43:42+(y-FY)/z*.4)*z;c.rect(Math.round(90-h),y,Math.round(h*2),2);}c.clip();px(c,0,-45,180,390,'#0a0604');pic();c.restore();
-    // the wall at the end: the same lanes again, coming up one after another, and the room with them
-    const W0=4.42;if(t>W0){c.save();c.beginPath();for(let i=0;i<9;i++)if(t>W0+i*.06)c.rect(i*20,-45,20,390);c.clip();px(c,0,-45,180,390,'#0a0604');pic();for(let i=0;i<9;i++){const d=t-W0-i*.06;if(d>0&&d<.09){mul(c,d<.045?'#4a3430':'#a08070',i*20,-45,20,113);}}c.restore();}}
-  // the crowd: they go up as each ball lands, then lean out of our way
-  const rows=[[0,214,1.18,'#000'],[1,258,1.6,'#000']];
-  for(const[r,y0,par]of rows){for(let i=0;i<(r?5:6);i++){const x=r?[2,48,92,138,184][i]:[-4,31,66,116,150,186][i],p=(i+r*3)%7,near=cl(x/180),tm=lerp(.78,2.22,near),d=t-tm-.03,up=d>0&&d<.62+hash(i,r)*.25||(t>ON+.06&&t<ON+.75+hash(i,r)*.2),hop=up?Math.abs(Math.sin(cl((d<1?d:t-ON-.06)/.5)*Math.PI))*9:Math.sin(t*2.2+i*2+r)*1;
-      const g=u*u,X2=90+(x-90)*(1+g*2.6*par),Y2=y0+Math.round(hash(i,r+20)*9)+g*230*par-hop;if(Y2>345||X2<-60||X2>240)continue;const im=K.who[p][up?1:0];c.drawImage(im,Math.round(X2-27),Math.round(Y2-24));px(c,X2-(r?27:20),Y2+79,r?56:41,200,'#150806');}}
+const HIT=[.78,1.02,1.26,null,1.74,1.98,2.22],ON=2.72,GO=3.3,IN=4.35;
+// the rack as the game stands it: x from the middle, row under the back row, size at full distance
+const RACK=[];[[-36,-12,12,36],[-24,0,24],[-12,12],[0]].forEach((R,r)=>R.forEach(x=>RACK.push([x*(1+.03*r),[1,11,23,37][r],r])));
+// the floor at a distance: z is the size of the game's lane, FY the row its back pins stand on. li: how lit each lane is
+const P32=h=>{const p=A.rgb(h);return(255<<24|p[2]<<16|p[1]<<8|p[0])>>>0;};
+const floor=(c,z,FY,li)=>{const F=A.keep(ID+'fl',()=>{const k=A.mk(180,345),q=k.getContext('2d'),im=q.createImageData(180,345);return{k,q,im,D:new Uint32Array(im.data.buffer),B:['#5e3018','#8a4e26','#b97a36','#dba552','#f0c878','#fce6a8'].map(P32),d:['#170e0b','#2a1a15','#6b3f2a','#8a5638'].map(P32),h:Array.from({length:4096},(_,i)=>hash(i,17)),T:Array.from({length:16},(_,i)=>thr(i&3,i>>2))};});
+  const y0=Math.max(-45,Math.round(FY)),D=F.D;for(let y=y0;y<345;y++){const s=1+(y-FY)/(118*z),w=96*z*s,row=(y-y0)*180,ap=s>2.6,line=s>2.6&&s<2.655;
+    for(let x=0;x<180;x++){const q=(x+.5-90)/w+3.5,i=Math.floor(q),f=(q-i)*96;let v;if(line)v=F.d[0];else if(!ap&&(f<7||f>89)){const e=f<7?f:f-96;v=e>-1.6&&e<1.6?F.d[2]:e>6||e<-6?F.d[0]:F.d[1];}
+      else{const wd=ap?4.8:10.25,b=Math.floor((ap?f:f-7)/wd),kb=F.h[((i+9)*37+b*7+(ap?900:0))&4095],k0=F.h[((i+9)*37+b*7+(ap?900:0)+Math.floor((ap?Math.log(s)*4.2:Math.log(s)*5.2)+kb*3)*131)&4095],k=ap?.25+.3*kb+.3*k0:k0,bf=(ap?f:f-7)/wd-b,l=i<0||i>6?.7:li[i];let L=1.55+k*1.15+l*(1.75-Math.min(1.35,(s-1)*.62))-(bf*wd*z*s<.8?.7:0);const n=Math.floor(L+F.T[(y&3)*4+(x&3)]*.8);v=F.B[n<0?0:n>5?5:n];}
+      D[row+x]=v;}}
+  F.q.putImageData(F.im,0,0);c.drawImage(F.k,0,0,180,345-y0,0,y0,180,345-y0);};
+// the game's lane with its edges carried on past the picture's own, for when it is smaller than the screen: 360 wide, 279 tall
+const WX=new WeakMap(),wide=im=>{let k=WX.get(im);if(k)return k;k=A.mk(360,279);const q=k.getContext('2d');q.imageSmoothingEnabled=false;q.save();q.scale(-1,1);q.drawImage(im,0,0,90,279,-90,0,90,279);q.drawImage(im,90,0,90,279,-360,0,90,279);q.restore();q.drawImage(im,0,0,180,279,90,0,180,279);
+  for(let y=72;y<261;y++){const a=.344*(y+46),b=55.5+(y-72)*.486,m=(a+b)/2;for(let d=90;d<b&&d<180;d++)if(d>=a){const v=d<a+2||d>b-2?'#170e0b':Math.abs(d-m)<2+(y-72)*.012?'#6b3f2a':'#2a1a15';px(q,180+d,y,1,1,v);px(q,179-d,y,1,1,v);}}
+  WX.set(im,k);return k;};
+ARR.add(ID,{len:4.5,brief:2.4,stillAt:3.1,marks:Object.assign({hall:0,quiet:2.4,lamp_on:ON,forward:GO,past_crowd:3.6,wall_lights:3.8,settle:IN},Object.fromEntries(HIT.map((h,i)=>['strike'+(i+1),h]).filter(v=>v[1]))),cues:[],
+draw(c,t,o){const K=A.keep(ID,build);if(t>=IN+.01){A.under(c,o);return;}
+  const u=io(sg(t,GO,IN)),k=Math.exp(u*Math.log(EK)),z=k*Z0,q=t>=ON?(t<ON+.05?.6:t<ON+.1?.2:1):0,FY=lerp(DY,72,(k-1)/(EK-1)),X=x=>90+(x-90)*k,Yy=y=>FY+(y-DY)*k,im=o.lane||A.wall(o.id);
+  px(c,0,-45,180,390,'#0c0505');
+  // the floor, each lane under its own lamp; a lamp that swings moves its light
+  floor(c,z,FY,HIT.map((h,i)=>i===3?q:(q?1-.75*eo(sg(t,ON+.1,ON+.7)):1)+(h!==null&&t>h?Math.exp(-(t-h)*2.2)*Math.cos((t-h)*13)*.35:0)));
+  // the pits
+  const pt=Math.round(Yy(97));px(c,0,pt,180,Math.round(FY)-pt,'#0c0505');px(c,0,pt,180,2,W0[2]);for(let i=0;i<=N;i++){const x=Math.round(X(lx(i,DY))),w=Math.round(2+k);px(c,x-(w>>1)-1,pt,w+2,FY-pt,INK);px(c,x-(w>>1),pt,w,FY-pt,RED[2]);px(c,x-(w>>1),pt,1,FY-pt,RED[4]);}
+  // our own lane: the game's, at this distance
+  const pic=()=>{c.imageSmoothingEnabled=z<.985;c.imageSmoothingQuality='high';c.drawImage(wide(im),0,0,360,279,90-180*z,FY-72*z,360*z,279*z);c.imageSmoothingEnabled=false;};
+  const shape=()=>{c.beginPath();for(let y=Math.round(FY-16*z);y<FY+189*z;y++){const h=y<FY?45*z:(55.5+(y-FY)/z*.486)*z;c.rect(Math.round(90-h),y,2*Math.round(h),1);}};
+  c.save();shape();c.clip();pic();
+  if(q<1){mul(c,q>.5?'#b09488':q?'#7c6460':'#5c4648');}else if(u<.96){c.beginPath();for(let y=Math.round(FY);y<FY+189*z;y++){const h=Math.round((40.6+(y-FY)/z*.344)*z);c.rect(90-h,y,2*h,1);}c.clip();c.globalCompositeOperation='screen';const g=.62*(1-u);for(let e=0;e<5;e++){const a=Math.round(FY+189*z*e/5);px(c,0,a,180,Math.round(FY+189*z*(e+1)/5)-a,mix('#000000',['#c89040','#b07a36','#8c5c28','#6a441c','#4c3014'][e],g));}}c.restore();
+  // the roof, the long board and its name
+  const st=Math.round(Yy(58));if(st>-45-36*k){c.drawImage(K.up,40,0,180,100,0,st-3-100,180,100);const sh=Math.round(36*k);px(c,0,st-3,180,sh+6,INK);px(c,0,st,180,sh,'#8a1c1c');px(c,0,st,180,Math.round(sh*.2),'#a82420');px(c,0,st,180,1,BRS[4]);px(c,0,st+1,180,2,BRS[2]);px(c,0,st+3,180,1,INK);px(c,0,st+sh-4,180,1,INK);px(c,0,st+sh-3,180,1,BRS[3]);px(c,0,st+sh-2,180,2,BRS[1]);
+    if(k<2.6)A.name(c,o.name,90,st+Math.round(18*k),Math.round(26*k),'#fcc060',INK);if(k<1.02)px(c,((t*38)%240)-30,st+3,16,1,'#fff4c0');}
+  // a lamp over each lane, that swings when it goes
+  for(let i=0;i<N;i++){const h=HIT[i],on=i===3?q:1,a=(h!==null&&t>h?Math.sin((t-h)*9)*Math.exp(-(t-h)*1.2)*7:0)+(i===3&&t>ON?Math.sin((t-ON)*8)*Math.exp(-(t-ON)*1.5)*3:0),x=lx(i+.5,DY),Lx=X(x+a),Ly=Yy(40+(i&1?2:0)),R=Math.round(10*Math.min(k,2.2));if(Ly<-90)continue;const p=(on>.4?K.sh:K.shd)(R);for(let y=-45;y<Ly;y+=2)px(c,X(x)+(Lx-X(x))*(y+60)/(Ly+60),y,k>1.7?2:1,2,on>.4?'#8c4418':'#1c0c08');c.drawImage(p,Math.round(Lx-p.width/2),Math.round(Ly));if(on>.4){const b=Math.round(Ly)+3+Math.round(R*.7);px(c,Lx-R*.6,b,R*1.2,2,'#fff4c0');px(c,Lx-R*.3,b+2,R*.6,1,'#fffae0');}}
+  // the masking parts from the middle as we come: behind it, the alley's own wall
+  const w=Math.round(94*io(sg(t,3.72,4.3)));if(w>0){const top=Math.round(FY-72*z),bot=Math.round(FY+189*z),y0=Math.min(pt,k>3.4?-45:pt);c.save();c.beginPath();c.rect(90-w,y0,2*w,bot-y0);c.clip();px(c,0,-45,180,top+45,'#0a0604');c.beginPath();c.rect(0,top,180,bot-top);c.clip();pic();c.restore();
+    for(const x of[90-w-3,90+w]){const h=Math.round(FY)-y0;px(c,x-1,y0,5,h,INK);px(c,x,y0,3,h,RED[2]);px(c,x,y0,1,h,RED[4]);}}
+  if(z<.93)RACK.forEach(([x,y,r])=>{const p=(q>.5?K.pin:K.pinD)[Math.round(cl(lerp(0,5,(z-Z0)/(1-Z0))+r*.4,0,6))];c.drawImage(p,Math.round(90+x*z-p.width/2),Math.round(FY+y*z-p.height+1));});
+  // before the lamp: at the back, on the right
+  if(o.hint&&t>2.46&&t<ON+.1){const p=K.pinU,[x,y]=RACK[3];px(c,90+x*z-3,FY+y*z-12,7,13,'#0c0505');c.drawImage(p,Math.round(90+x*z-p.width/2),Math.round(FY+y*z-p.height+1));}
+  // the other racks, and the pins that fly
+  if(t<GO+.1)for(let i=0;i<N;i++){const h=HIT[i];if(h===null)continue;const cx=90+(i-3)*DW;RACK.forEach(([a,b,r],j)=>{const x=cx+a*Z0,y=DY+b*Z0,f=t-h-(3-r)*.022;if(f<0){const p=K.pin[r>1?1:0];c.drawImage(p,Math.round(x-p.width/2),Math.round(y-p.height+1));return;}if(f>.85)return;const vx=(hash(i*10+j,1)-.5)*58,vy=-52-hash(i*10+j,2)*66,yy=y+vy*f+190*f*f;if(yy>y+3&&f>.4)return;const p=K.pinT[Math.floor((f*(3+hash(j,i)*4)+hash(j,3))*8)%8];c.drawImage(p,Math.round(x+vx*f-11),Math.round(yy-14));});}
+  // balls
+  [0,1,2,4,5,6].forEach((i,n)=>{const h=HIT[i],b=sg(t,h-1.05,h);if(b<=0||t>h+.05)return;const d=1/(lerp(1/7,1,b)),yy=VY+(DY-VY)*d,x=90+(i-3)*DW*d,r=Math.min(4,Math.max(0,Math.round((d-1)*1.15))),p=K.ball[n][r];if(yy>350)return;px(c,x-p.width*.3,yy-1,p.width*.9,2+r*.6,INK);c.drawImage(p,Math.round(x-p.width/2),Math.round(yy-p.height+1));});
+  // the foot of the lane comes up last
+  const m=Math.round(66*(1-io(sg(t,3.92,IN))));if(m<66){px(c,0,279+m,180,66,'#0a0604');c.drawImage(im,0,279,180,21,0,279+m,180,21);}
+  // the crowd: up as each ball lands, up again for the lamp; then they stand aside, left and right, the nearest first
+  for(const r of[0,1])for(let i=0;i<(r?5:6);i++){const x=r?[2,48,92,138,184][i]:[-4,31,66,116,150,186][i],p=(i+r*3)%7,tm=lerp(.78,2.22,cl(x/180)),d=t-tm-.03,up=d>0&&d<.62+hash(i,r)*.25||(t>ON+.06&&t<3.42+hash(i,r)*.12),hop=up?Math.abs(Math.sin(cl((d<1?d:t-ON-.06)/.5)*Math.PI))*9:Math.sin(t*2.2+i*2+r);
+    const side=x<90?-1:1,far=Math.abs(x-90),a=3.42+(r?0:.1)+far*.0008,m=sg(t,a,a+.72),g=io(m)*.55+m*m*.45,X2=x+side*g*(150-far*.55),Y2=(r?258:214)+Math.round(hash(i,r+20)*9)+g*(r?70:46)-hop-(m>0&&m<1?Math.abs(Math.sin(m*9))*3:0);if(m>=1||Y2>345||X2<-30||X2>210)continue;
+    const im=K.who[p][up?1:0];c.drawImage(im,Math.round(X2-27),Math.round(Y2-24));px(c,X2-(r?27:20),Y2+79,r?56:41,200,'#150806');}
 }});
 })();

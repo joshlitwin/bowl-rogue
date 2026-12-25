@@ -90,12 +90,12 @@ const oldLane=A=>lay(A,'old',50,70,q=>{R(q,0,0,50,70,'#1c0e0c');for(let x=0;x<50
 const side=(A,k)=>lay(A,'side'+k,34,760,(q,v)=>{for(let y=0;y<760;y++){const w=10+Math.sin(y*.05+k*2)*5+Math.sin(y*.17)*2+A.hash(y>>2,k)*4-Math.pow(Math.max(0,(y-690)/70),2)*22;for(let x=0;x<w;x++)R(q,k?33-x:x,y,1,1,x>w-2?(A.hash(y>>1,k+4)<.7?N4:LAVA):A.ramp(EA.slice(0,4),A.cl(.2+x/w*.45+(A.hash(x>>1,y>>1)-.5)*.3),x,y));if(y<690&&A.hash(y,k+8)<.03)for(let i=0;i<8;i++)R(q,k?33-w-i:w+i,y+i*i/9,1,1,N3);}});
 let KROAD=null;   // the sagged road, once it has stopped moving
 const herm=(t,P)=>{let i=0;while(i<P.length-2&&t>=P[i+1][0])i++;const[a,p,m]=P[i],[b,r,n]=P[i+1],h=b-a,u=Math.max(0,Math.min(1,(t-a)/h));return(2*u*u*u-3*u*u+1)*p+(u*u*u-2*u*u+u)*h*m+(-2*u*u*u+3*u*u)*r+(u*u*u-u*u)*h*n;};
-const NAMEY=ZT+Z1+Z2+68,SC=[[1.86,0,0],[3.12,NAMEY-112,70],[4.02,NAMEY-52,60],[5.0,ZL,0]],SLY=[[1.62,SY+17,0],[2.0,SY+44,90],[2.7,226,-20],[3.3,230,0],[4.0,234,20],[4.75,470,400]];
+const NAMEY=ZT+Z1+Z2+68,SC=[[1.7,0,0],[3.12,NAMEY-112,70],[4.02,NAMEY-52,60],[5.0,ZL,0]],SLY=[[1.62,SY+17,0],[1.92,SY+30,40],[2.35,250,-90],[2.8,226,-10],[3.3,230,0],[4.0,234,20],[4.75,470,400]];
 // everything slow is drawn before the first frame, not in the middle of a move
 const WARM={},warm=(k,f)=>{if(!WARM[k]){WARM[k]=1;f();}};
-ARR.add(ID,{len:5.25,brief:3.2,stillAt:3.5,marks:{chairUp:.35,rattle:.62,lampSwings:.75,sag:1.12,letGo:1.68,descend:1.9,pipes:2.25,oldStreet:2.5,station:3.0,onward:4.05,lane:4.6,home:5.0},cues:[],draw(c,t,o,A){
+ARR.add(ID,{len:5.15,brief:3.2,stillAt:3.5,marks:{chairUp:.44,rattle:.62,lampSwings:.75,sag:1.12,letGo:1.68,descend:1.78,pipes:2.25,oldStreet:2.5,station:3.0,onward:4.05,lane:4.6,home:5.0},cues:[],draw(c,t,o,A){
   const{sg,io,eo,ei,lerp}=A,cv=(v,x,y)=>c.drawImage(v,Math.round(x),Math.round(y));warm('warm'+o.name,()=>{street(A);strata(A,o);slab(A);table(A);side(A,0);side(A,1);if(o.hint)oldLane(A);return 1;});
-  const S=Math.round(herm(Math.max(1.86,t),SC)),sag=io(sg(t,1.12,1.66)),wob=sag*Math.sin((t-1.12)*11)*Math.exp(-(t-1.12)*3)*3,free=t>=1.68,DZ=17*sag+(t>1.12&&!free?wob:0),rat=t>.62&&t<1.5?(t<1.3?1+sg(t,.62,1)*1.2:2.2*(1-sg(t,1.3,1.5))):0;
+  const S=Math.round(herm(Math.max(1.7,t),SC)),sag=io(sg(t,1.12,1.66)),wob=sag*Math.sin((t-1.12)*11)*Math.exp(-(t-1.12)*3)*3,free=t>=1.68,DZ=17*sag+(t>1.12&&!free?wob:0),rat=t>.62&&t<1.5?(t<1.3?1+sg(t,.62,1)*1.2:2.2*(1-sg(t,1.3,1.5))):0;
   if(ZL-S<345){c.save();c.translate(0,ZL-S);A.under(c,o);c.restore();}
   // ---------- under the street
   const zt=ZT-S;if(zt<345&&zt+Z1+Z2+Z3+Z4>-45){cv(strata(A,o),0,zt);
@@ -106,7 +106,7 @@ ARR.add(ID,{len:5.25,brief:3.2,stillAt:3.5,marks:{chairUp:.35,rattle:.62,lampSwi
   // ---------- the street
   if(S<400){const y=-S;cv(street(A),0,-45+y);
     // closing: the last chair goes up on its table, seen through the glass
-    if(y>-240){const D='#4a2014',cx0=22,k=sg(t,.1,.42);R(c,16,146+y,28,2,D);R(c,29,148+y,2,14,D);R(c,24,162+y,12,1,D);R(c,50,146+y,24,2,D);R(c,61,148+y,2,14,D);R(c,56,162+y,12,1,D);chair(c,17,144+y-1,true,D);chair(c,31,144+y-1,true,D);
+    if(y>-240){const D='#4a2014',cx0=22,k=sg(t,.08,.5);R(c,16,146+y,28,2,D);R(c,29,148+y,2,14,D);R(c,24,162+y,12,1,D);R(c,50,146+y,24,2,D);R(c,61,148+y,2,14,D);R(c,56,162+y,12,1,D);chair(c,17,144+y-1,true,D);chair(c,31,144+y-1,true,D);
       const cy=lerp(162,144,io(k)),ax=lerp(66,56,io(k));chair(c,ax,cy+y-(k>0&&k<1?6*Math.sin(k*3.14):0),k>.35,D);const wx=78+(t>.6?eo(sg(t,.62,.8))*3:0),lk=t>.7;poly(c,[[wx-5,133+y],[wx+6,133+y],[wx+7,162+y],[wx-6,162+y]],D);R(c,wx-4,122+y,8,9,D);R(c,wx-2,130+y,4,4,D);R(c,wx-5,120+y,9,3,D);R(c,wx-6,146+y,12,16,'#c8905a');if(k<1){ln(c,wx-4,136+y,ax+11,cy+y-6,D,3);}else ln(c,wx-4,136+y,wx-(lk?10:7),(lk?130:148)+y,D,3);}
     // the lamp over the pavement
     const sw=t<.75?Math.sin(t*2)*.03:Math.sin((t-.75)*5.6)*.34*Math.exp(-(t-.75)*.5)*sg(t,.75,1),lx=166,ly=112+y;R(c,150,ly-4,30,3,K0);R(c,152,ly-3,28,1,'#6a5648');ln(c,164,ly-2,178,ly-14,'#2a2422',2);
@@ -132,6 +132,6 @@ ARR.add(ID,{len:5.25,brief:3.2,stillAt:3.5,marks:{chairUp:.35,rattle:.62,lampSwi
     c.restore();}
   if(!free&&sag>.75){for(let x=-RX;x<=RX;x+=1){const e=RY*Math.sqrt(1-x*x/(RX*RX));if(A.hash(x>>2,6)<(sag-.75)*4){R(c,SX+x,SY+DZ-e,1,1,K0);R(c,SX+x,SY+DZ+e,1,2,K0);}}}
   // the sides of the shaft, nearest us
-  if(S>330&&ZL-S>40){const y=ZT+20-S*1.3+60;for(const k of[0,1])cv(side(A,k),k?146:0,y);}
+  if(S>60&&ZL-S>40){const y=S<267?ZT+80-S*1.3:ZT-S-(S-267)*.3;for(const k of[0,1])cv(side(A,k),k?146:0,y);}
 }});
 }

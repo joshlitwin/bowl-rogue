@@ -9,19 +9,23 @@ const edge=(q,v,col)=>{const w=v.width,h=v.height,im=q.getImageData(0,0,w,h),D=i
 const NIGHT=['#16161f','#1f1e2b','#2a2735','#343044'],G=['#16301a','#24461f','#2f5a1e','#4a7a1f','#669b21','#89bc2a','#b4d84e','#e4f08a'],DK='#0c1710';
 const LIT=['#424b28','#69612b','#85ad3f','#b4d34e','#e6e070','#f7e792','#fffbd8'],WOOD=['#3a2212','#4b2f19','#6e3f1b','#9b6327','#bb7d2a','#e6b04e'];
 // ---------- leaves: a rib, lobes cut in from the edge, light from the upper left, wet
-const leaf=(A,k,len,wid,o)=>A.paint(ID+'lf'+k,len+wid,wid*2+30,(x,y)=>{const X=x-6,cy=wid+15,bend=Math.sin(X/len*2.6)*o.bend,Y=y-cy+bend,u=X/len;if(u<-.02||u>1.02)return Math.abs(y-cy+bend)<2.2&&u<0?G[1]:null;
-  let w=wid*Math.pow(Math.sin(Math.PI*Math.pow(Math.min(1,Math.max(0,u)),o.pt)),o.pw),a=Math.abs(Y);if(a>w)return a<=w+1.2&&w>1?DK:null;
-  const side=Y<0?0:1,sl=(X-a*o.sl)/o.sp,seg=Math.floor(sl),f=sl-seg;if(o.cut&&a>w*o.cut&&u>.1&&u<.93){const gap=.06+(a/w-o.cut)*.55;if(f<gap)return null;if(f<gap+.07||f>.97)return DK;}
-  if(a<1.3+(1-u)*1.6)return side?G[2]:G[6];if(a>w-1.2)return DK;let L=side?.34:.62;L+=(f-.5)*(side?.3:.34);L-=a/w*.12;if(f<.1)L-=.18;if(Math.abs(f-.12)<.045)L+=.2;L+=(A.hash(X>>2,Y>>1)-.5)*.1;L+=o.L||0;return A.ramp(G.slice(0,7),A.cl(L,.02,.98),x,y);});
+// drawn flat at the size and angle it is seen at: one rib, six wedges a side, the upper side in the light
+const LT=[[['#1d4420','#23502a'],['#16351f','#1a3d23'],'#3f7a34'],[['#3f7a1f','#4d8a24'],['#265020','#2c5a22'],'#8ab83a'],[['#5f9c20','#74b028'],['#34661f','#3d7322'],'#c4e25c']];
+const leafArt=(A,i,L,W,ang,flip,o,d)=>lay(A,'lv'+i,440,440,(q,v)=>{const ca=Math.cos(ang),sa=Math.sin(ang),at=(u,s)=>{const w=W*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(Math.min(1,Math.max(0,u)),o.pt))),o.pw)*s,x=u*L+Math.abs(s)*0,y=-Math.sin(u*2.6)*o.bend+w,X=x*ca-y*sa,Y=x*sa+y*ca;return[220+(flip?-X:X),220+Y];};
+  const T=LT[d],N=6;for(const s of[-1,1]){const lit=(s<0);for(let k=0;k<N;k++){const a=.02+k/N*.96,b=.02+(k+1)/N*.96,ea=Math.min(1,k===0?0:a+.13),eb=Math.min(1,k===N-1?1:b+.13),P=[];for(let j=0;j<=3;j++)P.push(at(a+(b-a)*j/3,0));for(let j=6;j>=0;j--){const f=j/6,nt=1-o.cut*Math.pow(Math.abs(f*2-1),5)*(f>.5&&k===N-1||f<.5&&k===0?0:1);P.push(at(ea+(eb-ea)*f,s*nt));}poly(q,P,(lit?T[0]:T[1])[k&1]);}
+    for(let k=1;k<N;k++){const a=.02+k/N*.96,p=at(a,0),r=at(Math.min(1,a+.13),s*(1-o.cut));ln(q,p[0],p[1],r[0],r[1],lit?T[1][1]:'#10261a',d?2:1);}}
+  for(let u=-.12;u<1;u+=.01){const p=at(u,0);R(q,p[0]-1,p[1]-1,u<.6?3:2,u<.6?3:2,T[2]);}edge(q,v,DK);edge(q,v,DK);});
 const drop=(q,x,y,s=1)=>{R(q,x-s,y,2*s+1,s+1,'#9ebeb7');R(q,x-s,y-1,1+s,1,'#e8fff0');R(q,x-s,y+s+1,2*s+1,1,DK);};
-const flower=A=>lay(A,'flower',86,84,(q,v)=>{const cx=43,cy=42;for(let y=0;y<84;y++)for(let x=0;x<86;x++){const a=Math.atan2(y-cy,x-cx),r=Math.hypot(x-cx,y-cy);let hit=null;for(const k of[0,2,4,1,3]){const c=k*1.2566-1.4;let d=a-c;d=Math.atan2(Math.sin(d),Math.cos(d));const w=.74,R0=38*(1-Math.pow(Math.abs(d)/w,3)*.5)+Math.sin(d*14+k)*1.4;if(Math.abs(d)<w&&r<R0)hit=[d/w,r/R0,k];}if(!hit)continue;let L=.25+hit[1]*.62-(hit[0]+.1)*.22+(Math.sin(hit[0]*16)>.72?-.12:0);if(hit[1]>.94)L+=.15;if(Math.abs(hit[0])>.93)L-=.3;q.fillStyle=A.ramp(['#4a1026','#911344','#b91b33','#cb496c','#e25b7a','#f4859a','#ffc0c0'],A.cl(L,.02,.97),x,y);q.fillRect(x,y,1,1);}ln(q,43,42,62,14,'#ba9338',4);ln(q,42,41,61,13,'#f7bd51',2);for(const[a,b]of[[56,18],[62,20],[58,12],[65,14],[61,9],[67,9]])R(q,a,b,3,3,'#ffe48a');edge(q,v,'#2a0c1a');});
+const flower=A=>lay(A,'flower',86,84,(q,v)=>{const cx=43,cy=42;for(let y=0;y<84;y++)for(let x=0;x<86;x++){const a=Math.atan2(y-cy,x-cx),r=Math.hypot(x-cx,y-cy);let hit=null;for(const k of[0,2,4,1,3]){const c=k*1.2566-1.4;let d=a-c;d=Math.atan2(Math.sin(d),Math.cos(d));const w=.74,R0=38*(1-Math.pow(Math.abs(d)/w,3)*.5)+Math.sin(d*14+k)*1.4;if(Math.abs(d)<w&&r<R0)hit=[d/w,r/R0,k];}if(!hit)continue;let L=.25+hit[1]*.62-(hit[0]+.1)*.22+(Math.sin(hit[0]*16)>.72?-.12:0);if(hit[1]>.94)L+=.15;if(Math.abs(hit[0])>.93)L-=.3;q.fillStyle=['#4a1026','#911344','#b91b33','#cb496c','#e25b7a','#f4859a','#ffc0c0'][Math.min(6,A.cl(L,.02,.97)*6.6|0)];q.fillRect(x,y,1,1);}ln(q,43,42,62,14,'#ba9338',4);ln(q,42,41,61,13,'#f7bd51',2);for(const[a,b]of[[56,18],[62,20],[58,12],[65,14],[61,9],[67,9]])R(q,a,b,3,3,'#ffe48a');edge(q,v,'#2a0c1a');});
 // layers of leaves: which leaf, where its stem is held, how it lies, when it goes and which way
-const LV=[['a',150,46,{bend:12,pt:.8,pw:.7,sl:.7,sp:15,cut:.42}],['b',170,30,{bend:22,pt:.7,pw:.6,sl:.35,sp:8,cut:0,L:-.02}],['c',120,40,{bend:-10,pt:.85,pw:.75,sl:.8,sp:13,cut:.5,L:-.1}]];
+const LV=[[150,46,{bend:12,pt:.8,pw:.7,cut:.24}],[170,30,{bend:22,pt:.7,pw:.6,cut:.05}],[120,40,{bend:-10,pt:.85,pw:.75,cut:.14}]];
 const PL=[ // x,y of the stem, angle, leaf, depth 0 far 3 near, start, side
  [-20,40,.35,2,0,.95,-1],[205,20,2.75,2,0,1.02,1],[-14,150,-.25,1,0,1.0,-1],[200,140,3.35,2,0,1.08,1],[196,250,3.45,1,0,1.05,1],[-20,240,-.35,2,0,1.1,-1],
  [-24,-10,.6,1,1,.62,-1],[206,60,2.95,0,1,.68,1],[-26,120,.05,0,1,.72,-1],[204,190,3.3,1,1,.7,1],[-20,300,-.5,0,1,.78,-1],[206,330,3.75,0,1,.8,1],
  [-30,-30,.75,0,2,.1,-1],[214,-20,2.3,2,2,.18,1],[-34,215,-.12,0,2,.3,-1],[216,150,3.0,2,2,.22,1],[-20,352,-.75,1,2,.36,-1],[60,395,-1.15,0,2,.5,-1],[214,300,3.55,0,2,.42,1]];
-const leafSet=(A,k,s,m)=>lay(A,'ls'+k+s+m,Math.ceil(LV[k][1]*s*1.15+LV[k][2]*s),Math.ceil((LV[k][2]*2+30)*s),q=>{const l=leaf(A,LV[k][0],LV[k][1],LV[k][2],LV[k][3]);q.imageSmoothingEnabled=false;q.drawImage(l,0,0,l.width*s,l.height*s);if(m){const im=q.getImageData(0,0,q.canvas.width,q.canvas.height),D=im.data,n=[.55,.75][m-1];for(let i=0;i<D.length;i+=4){D[i]=D[i]*n;D[i+1]=D[i+1]*n+4;D[i+2]=D[i+2]*n+10;}q.putImageData(im,0,0);}else for(let i=0;i<7;i++)drop(q,(30+A.hash(i,k)*90)*s,(LV[k][2]*.6+A.hash(i,k+5)*LV[k][2])*s,i%3?1:2);});
+const leafAt=(A,i)=>{const[x,y,a,k,d,,side]=PL[i],sc=[1.05,1.3,1.62][d],fl=side>0;return leafArt(A,i,LV[k][0]*sc,LV[k][1]*sc,fl?Math.PI-a:a,fl,LV[k][2],d);};
+// the eight that are wet: leaf, and where on it
+const WET=[[12,86,60],[12,128,44],[13,-70,58],[13,-52,92],[14,94,-14],[14,140,-6],[16,50,-62],[17,4,-80]];
 const FLY=[[30,60,1],[62,132,2],[150,92,1],[118,40,1],[90,188,2],[24,206,1],[158,236,2],[74,262,1],[164,160,1],[48,22,1],[106,104,1],[12,120,1]];
 const fly=(c,A,x,y,b,s,red)=>{if(b<=.05)return;const C=red?['#5a1010','#c02a1c','#ff6a4a']:['#5c7a24','#b4d84e','#fbffc0'];if(b>.4)A.glow(c,x,y,8+s*2,C[0],b*1.2);if(b>.25)A.glow(c,x,y,4+s,C[1],b*1.8);R(c,x-1,y,s+2,s,C[1]);R(c,x,y-1,s,s+2,C[1]);R(c,x,y,s,s,b>.5?C[2]:C[1]);};
 // ---------- the glasshouse ----------
@@ -60,40 +64,42 @@ const house=A=>K(A,'house',()=>{const N=180*390,pane=new Uint8Array(N),lay3=[0,1
     q.restore();});
   return{lay:lay3,pane};});
 const DOOR={x:58,y:SP+66,w:64,h:84};
-const facade=(A,o,l)=>lay(A,'fc'+o.name+l,180,390,q=>{const H=house(A);q.drawImage(H.lay[l],0,0);q.translate(0,45);
+const facade=(A,o,l)=>lay(A,'fc'+o.name+l,180,500,q=>{const H=house(A);q.drawImage(H.lay[l],0,0);q.translate(0,45);
   // the board
   const bd=[['#141a16','#1c2420'],['#1c2a14','#2c3c1c'],['#14301c','#1c4426']][l];R(q,24,SP+8,132,58,l===2?WOOD[4]:l===1?WOOD[2]:'#2a2a2c');R(q,24,SP+8,132,1,l===2?WOOD[5]:l===1?WOOD[3]:'#4a4a50');R(q,26,SP+10,128,54,DK);R(q,27,SP+11,126,52,bd[0]);for(let y=0;y<52;y+=2)R(q,27,SP+11+y,126,1,bd[1]);
   const ws=o.name.split(' '),two=ws.length>2?[ws.slice(0,-2).join(' '),ws[ws.length-2],ws[ws.length-1]]:ws;const lines=ws.length>2?[ws.slice(0,2).join(' '),ws.slice(2).join(' ')]:ws;lines.forEach((w,i)=>A.name(q,w,90,SP+37+(i-(lines.length-1)/2)*22,lines[0].length>10?18:24,l===2?'#ffe48a':l===1?'#8a8a3a':'#3a4640',DK));
   // the way down to the doors
-  const D=DOOR,c=[['#1a1e2a','#222838','#1a2618','#2c3440'],['#4a5426','#69702b',G[1],WOOD[2]],['#b4d34e','#e6e070',G[1],WOOD[4]]][l];R(q,0,D.y,180,200,l===2?'#2a3a20':'#141a16');
-  for(let x=0;x<180;x++)for(let y=D.y;y<345;y++){if(x>D.x-8&&x<D.x+D.w+8&&y<D.y+D.h)continue;const v=l===0?.1:(l===1?.3:.62)-Math.abs(x-90)/170-Math.max(0,y-D.y-D.h)/160;const h=A.hash(x>>1,y>>2);if(y>=D.y+D.h&&Math.abs(x-90)<30+(y-D.y-D.h)*.9)R(q,x,y,1,1,A.ramp(['#1c1a20','#3a3426','#6a5a34','#a8924c','#e6d078'],A.cl(v+.1+((y-D.y)%9<1||((x+((y/9)|0)*8)%19)===0?-.2:0)),x,y));else R(q,x,y,1,1,A.ramp(G.slice(0,6),A.cl(v*.8-.05+(h-.5)*.4),x,y));}
-  R(q,D.x-8,D.y,D.w+16,D.h+2,DK);R(q,D.x-6,D.y,D.w+12,D.h,c[3]);R(q,D.x-6,D.y,2,D.h,l===2?WOOD[5]:c[3]);R(q,D.x-2,D.y+2,D.w+4,D.h-2,DK);for(const x of[D.x,D.x+D.w/2+1]){const w=D.w/2-1;R(q,x,D.y+4,w,D.h-4,c[3]);for(let r=0;r<3;r++){const y=D.y+8+r*22;for(let yy=0;yy<19;yy++)for(let xx=0;xx<w-8;xx++)R(q,x+4+xx,y+yy,1,1,A.ramp(l===2?LIT.slice(2):[c[0],c[1]],A.cl(.75-r*.12-Math.abs(x+xx-90)/90+(A.hash(xx>>1,yy>>1)-.5)*.25),x+xx,yy));}R(q,x+4,D.y+74,w-8,7,DK);R(q,x+5,D.y+75,w-10,5,c[3]);}
-  R(q,86,D.y+42,3,10,l===2?'#fff2b0':c[3]);R(q,92,D.y+42,3,10,l===2?'#fff2b0':c[3]);R(q,D.x-14,D.y+D.h,D.w+28,3,c[3]);R(q,D.x-14,D.y+D.h+3,D.w+28,2,DK);
+  const D=DOOR,c=[['#1a1e2a','#222838','#1a2618','#2c3440'],['#4a5426','#69702b',G[1],WOOD[2]],['#b4d34e','#e6e070',G[1],WOOD[4]]][l];R(q,0,D.y,180,300,l===2?'#2a3a20':'#141a16');
+  for(let x=0;x<180;x++)for(let y=D.y;y<455;y++){if(x>D.x-8&&x<D.x+D.w+8&&y<D.y+D.h)continue;const v=l===0?.1:(l===1?.3:.62)-Math.abs(x-90)/170-Math.max(0,y-D.y-D.h)/160;const h=A.hash(x>>1,y>>2);if(y>=D.y+D.h&&Math.abs(x-90)<30+(y-D.y-D.h)*.9)R(q,x,y,1,1,A.ramp(['#1c1a20','#3a3426','#6a5a34','#a8924c','#e6d078'],A.cl(v+.1+((y-D.y)%9<1||((x+((y/9)|0)*8)%19)===0?-.2:0)),x,y));else{const r=y/7|0,m=(x+r*5)%11,n=(y%7),b=n===1&&m>2&&m<7||n===2&&m>1&&m<9;R(q,x,y,1,1,G[Math.max(0,Math.min(5,Math.floor(v*4.4)+(b?1:0)-(n===6?1:0)))]);}}
+  R(q,D.x-8,D.y,D.w+16,D.h+2,DK);R(q,D.x-6,D.y,D.w+12,D.h,c[3]);R(q,D.x-6,D.y,2,D.h,l===2?WOOD[5]:c[3]);R(q,D.x-2,D.y+2,D.w+4,D.h-2,DK);for(const x of[D.x,D.x+D.w/2+1]){const w=D.w/2-1;R(q,x,D.y+4,w,D.h-4,c[3]);for(const[y0,h]of[[7,15],[25,20],[48,20]])for(let yy=0;yy<h;yy++){const f=l===2?FOG:[c[0],c[1]],g=y0+yy;R(q,x+3,D.y+g,w-6,1,f[l===2?Math.max(1,Math.min(4,Math.round(3.6-Math.abs(g-34)/18))):g<30?1:0]);}R(q,x+3,D.y+72,w-6,8,DK);R(q,x+4,D.y+73,w-8,6,c[3]);}
+  R(q,86,D.y+42,2,9,l===2?'#fff2b0':c[3]);R(q,93,D.y+42,2,9,l===2?'#fff2b0':c[3]);R(q,D.x-14,D.y+D.h,D.w+28,3,c[3]);R(q,D.x-14,D.y+D.h+3,D.w+28,2,DK);
   // beds either side
   for(let i=0;i<34;i++){const x=(i%2?A.hash(i,3)*46:134+A.hash(i,3)*46),y=D.y+30+A.hash(i,4)*62,s=8+A.hash(i,5)*15;for(let k=0;k<7;k++){const a=-Math.PI*(k+.5)/7;ln(q,x,y,x+Math.cos(a)*s,y+Math.sin(a)*s,DK,3);ln(q,x,y,x+Math.cos(a)*s*.9,y+Math.sin(a)*s*.9,l===2?G[3+(k+i)%3]:l===1?G[1+(k+i)%2]:G[0]);}if(i%4===0&&l){A.disc(q,x,y-s*.7,3.4,'#5d1c2e');A.disc(q,x,y-s*.7,2.4,l===2?'#e25b7a':'#7a2440');R(q,x-1,y-s*.7-1,2,2,l===2?'#ffc0c0':'#911344');}}
 });
+const FOG=['#4d6032','#5e743a','#6f8844','#81994e','#93a95c'];
 const night=A=>lay(A,'night',180,390,q=>{q.drawImage(A.paint(ID+'nt',180,390,(x,y)=>A.ramp(NIGHT,A.cl(y/330),x,y)),0,0);q.translate(0,45);for(let i=0;i<60;i++)R(q,A.hash(i,1)*180,-45+A.hash(i,2)*190,1,1,i%4?'#5a5668':'#f7e792');A.disc(q,150,2,13,'#f7e792');A.disc(q,153,4,10.4,'#fff6c0');for(const[x,y,w]of[[143,-3,5],[150,7,6],[156,-4,4],[146,2,3]])R(q,x,y,w,2,'#e6cf78');
   // tall palms behind
   for(const[x,y,h,s]of[[10,216,150,34],[170,220,112,30],[28,220,96,24],[152,226,150,26]]){for(let j=0;j<h;j++)R(q,x+Math.sin(j*.02)*6-1,y-j,3,1,(j%5)?'#1c1a1e':'#3a2418');const X=x+Math.sin(h*.02)*6;for(let k=0;k<11;k++){const a=-Math.PI/2+(k-5)*.5;for(let r=0;r<s;r++){const px=X+Math.cos(a)*r,py=y-h+Math.sin(a)*r*.7+r*r/s*.7;R(q,px,py,2,2+(1-r/s)*3,r%4===3?'#2f551b':'#1b3318');}}}
   R(q,0,216,180,180,'#101a14');for(let x=0;x<180;x+=3){const h=10+A.hash(x,5)*22;R(q,x,216-h,4,h+4,'#142018');}});
 // ---------- the doors, close: wet with fog, and somebody's hand
-const WIPE=[[2.98+.42,3.62,[[34,96],[70,60],[118,70],[150,112]]],[3.66,3.86,[[156,120],[112,146],[60,140],[26,166]]],[3.9,4.12,[[24,176],[70,210],[120,190],[158,222]]]];
+const WIPE=[[3.4,3.74,[[30,104],[90,74],[150,100]]],[3.8,4.04,[[152,124],[92,142],[34,154]]],[4.1,4.34,[[34,176],[92,196],[152,206]]]];
 const along=(P,u)=>{const v=u*(P.length-1),i=Math.min(P.length-2,Math.floor(v)),f=v-i,g=k=>P[A3(k,P.length)],p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2),h=j=>.5*(2*p1[j]+(p2[j]-p0[j])*f+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*f*f+(3*p1[j]-p0[j]-3*p2[j]+p3[j])*f*f*f);return[h(0),h(1)];},A3=(k,n)=>Math.max(0,Math.min(n-1,k));
-const hand=A=>lay(A,'hand',60,440,(q,v)=>{const C='#c08a4c',H='#e2b876',D='#8a5a2c',E='#5a3418';// a gardener's glove, from behind, the lit house on its left
-  poly(q,[[14,30],[45,28],[47,46],[40,60],[20,60],[13,46]],C);for(const[x,y,x2,y2,w]of[[18,34,14,13,8],[26,32,25,5,8],[35,32,36,6,8],[43,34,47,15,7],[15,49,5,36,8]]){ln(q,x,y,x2,y2,C,w);ln(q,x-w/2+1,y,x2-w/2+1,y2,H,2);ln(q,x+w/2-1,y,x2+w/2-1,y2,D,1);R(q,x2-w/2+1,y2-w/2,w-2,2,H);R(q,x2-w/2+1,y2+5,w-2,1,D);}
-  for(const x of[22,30,39])ln(q,x,30,x+1,44,D,1);R(q,41,34,5,22,D);R(q,16,34,3,16,H);R(q,20,50,20,1,E);R(q,22,53,16,1,E);poly(q,[[17,60],[43,60],[46,80],[14,80]],'#9c2c24');R(q,17,60,26,3,'#d8483a');R(q,17,60,6,20,'#d8483a');R(q,15,68,30,1,'#5d1410');R(q,40,62,5,18,'#6a1a16');poly(q,[[14,80],[47,80],[62,440],[0,440]],'#2c3a56');poly(q,[[14,80],[21,80],[10,440],[0,440]],'#4c6288');poly(q,[[41,80],[47,80],[60,440],[49,440]],'#1a2438');for(let y=96;y<440;y+=17){ln(q,16,y,34,y+6,'#1a2438',1);ln(q,30,y+8,46,y+4,'#1a2438',1);}R(q,13,78,36,4,'#1a2438');edge(q,v,'#1c100a');});
-const fogT=A=>K(A,'fog',()=>{const T=new Float32Array(180*390).fill(9);WIPE.forEach(([a,b,P])=>{for(let k=0;k<=60;k++){const u=k/60,[x,y]=along(P,u),t=a+(b-a)*u;for(let j=-24;j<=24;j++)for(let i=-22;i<=22;i++){const d=Math.hypot(i/22,j/24)+(A.hash((x+i)>>0,(y+j)>>1)-.5)*.14;if(d>1)continue;const X=Math.round(x+i),Y=Math.round(y+j)+45;if(X<0||X>179||Y<0||Y>389)continue;const n=Y*180+X;if(T[n]>t)T[n]=t;}}});
-  // where it was wiped it stays clear; the rest goes last, from the wiped parts outwards
-  return T;});
-const fogC=A=>A.paint(ID+'fogc',180,390,(x,y)=>{const h=A.hash(x>>1,y>>1),m=Math.sin(x*.05)+Math.sin(y*.037+x*.02)*1.3;if(h<.012)return'#fffbd8';if(h<.03)return'#7f9a50';return A.ramp(['#7f9a50','#9cb660','#b9cd78','#d3de94','#e8ecb4'],A.cl(.62+m*.11-Math.hypot((x-90)/200,(y-190)/330)*.6),x,y);});
+const hand=A=>lay(A,'hand',64,440,(q,v)=>{const C='#b9784a',D='#875030';// a bare hand, flat to the glass, seen from behind: one soft mass, three breaks where the fingers part
+  poly(q,[[17,20],[19,9],[24,5],[28,6],[31,3],[36,2],[40,5],[45,7],[49,12],[51,22],[52,40],[48,54],[42,64],[22,64],[16,54],[14,44],[8,38],[3,30],[3,24],[8,22],[13,28],[17,33]],C);
+  poly(q,[[46,8],[49,12],[51,22],[52,40],[48,54],[42,64],[34,64],[42,54],[46,40],[46,24]],D);poly(q,[[14,44],[8,38],[4,31],[8,33],[14,38],[19,46],[22,58],[18,56]],D);
+  for(const[x,y,h]of[[26,7,17],[34,5,19],[42,8,16]])R(q,x,y,1,h,D),R(q,x,y-2,1,4,'#2a160e');
+  poly(q,[[19,62],[45,62],[48,78],[17,78]],'#9c2c24');poly(q,[[19,62],[26,62],[25,78],[17,78]],'#c8402f');R(q,17,76,31,3,'#5d1410');
+  poly(q,[[16,79],[49,79],[64,440],[0,440]],'#2c3a56');poly(q,[[16,79],[23,79],[12,440],[0,440]],'#445a80');poly(q,[[43,79],[49,79],[64,440],[50,440]],'#1a2438');for(const y of[118,176,240])ln(q,18,y,40,y+7,'#1a2438',1);edge(q,v,'#1c100a');});
+const fogT=A=>K(A,'fog',()=>{const T=new Float32Array(180*390).fill(9);WIPE.forEach(([a,b,P])=>{for(let k=0;k<=48;k++){const w=k/48,[x,y]=along(P,A.io(w)),t=a+(b-a)*w;for(let j=-25;j<=25;j++)for(let i=-24;i<=24;i++){if(i*i/576+j*j/625>1)continue;const X=Math.round(x+i),Y=Math.round(y+j)+45;if(X<0||X>179||Y<0||Y>389)continue;const n=Y*180+X;if(T[n]>t)T[n]=t;}}});return T;});
+const fogC=A=>A.paint(ID+'fogc',180,390,(x,y)=>{const d=x*.62+y+Math.sin(x*.04)*5,b=d>96&&d<150||d>164&&d<178||d>330&&d<372;return FOG[(y>318?1:2)+(b?1:0)];});
 let FI=null;
 // everything slow is drawn before the first frame, not in the middle of a move
 const WARM={},warm=(k,f)=>{if(!WARM[k]){WARM[k]=1;f();}};
-ARR.add(ID,{len:5.0,brief:2.6,stillAt:2.75,marks:{leaf1:.1,leaf2:.62,leaf3:.95,firstPane:1.55,finial:2.4,toDoors:2.75,fogged:3.2,wipe1:3.4,wipe2:3.66,wipe3:3.9,doorsOpen:4.3,home:4.85},cues:[],draw(c,t,o,A){
+ARR.add(ID,{len:5.25,brief:2.4,stillAt:2.75,marks:{leaf1:.1,leaf2:.62,leaf3:.95,firstPane:1.55,finial:2.4,toDoors:2.65,fogged:3.2,wipe1:3.4,wipe2:3.8,wipe3:4.1,doorsOpen:4.42,home:5.08},cues:[],draw(c,t,o,A){
   const{sg,io,eo,ei,lerp}=A,cv=(v,x,y)=>c.drawImage(v,Math.round(x),Math.round(y));warm('warm'+o.name,()=>{const v=A.mk(180,390).getContext('2d');hand(A);for(const q of[1.6,3.3])ARR.S.palm.draw(v,q,o,A);return 1;});
   if(t<3.2){
-    const z=ei(sg(t,2.72,3.2)),s=1+z*2.4,by=lerp(0,-150,z);
-    c.save();if(z>0){c.translate(90,DOOR.y+40);c.scale(s,s);c.translate(-90,-(DOOR.y+40)+z*0);}
+    const zu=sg(t,2.62,3.2),z=zu*zu*(1.6-.6*zu),s=Math.pow(4.9,z);
+    c.save();if(z>0){c.translate(90,Math.round(lerp(DOOR.y+40,150,z)));c.scale(s,s);c.translate(-90,-(DOOR.y+40));}
     cv(night(A),0,-45);
     // pane by pane from the ground up
     const H=house(A),im=[0,1,2].map(l=>facade(A,o,l)),up=sg(t,1.55,2.4);
@@ -107,30 +113,30 @@ ARR.add(ID,{len:5.0,brief:2.6,stillAt:2.75,marks:{leaf1:.1,leaf2:.62,leaf3:.95,f
     if(up>0&&z<=0){const g=Math.min(1,up*1.2);for(let i=0;i<26;i++){const x=A.hash(i,81)*180,y=60+A.hash(i,82)*250;if(A.hash(i,83)<.4)continue;}}
     c.restore();
     // fireflies between us and it
-    if(z<.6)for(const[x,y,s2]of FLY){const h=A.hash(x,y),b=Math.max(0,Math.sin(t*2.6+h*6.3));fly(c,A,x+Math.sin(t*1.1+h*9)*9-(z*(90-x)),y+Math.sin(t*1.7+h*5)*6,b,s2);}
+    if(z<=0)for(const[x,y,s2]of FLY){const h=A.hash(x,y),b=Math.max(0,Math.sin(t*2.6+h*6.3));fly(c,A,x+Math.sin(t*1.1+h*9)*9-(z*(90-x)),y+Math.sin(t*1.7+h*5)*6,b,s2);}
     // the leaves in front, one behind another, let go in turn
-    for(let i=0;i<PL.length;i++){const[x,y,a,k,d,at,side]=PL[i],u=sg(t,at,at+.62),q=back2(u);if(u>=1)continue;const sc=[1.05,1.3,1.62][d],m=[1,2,0][d],v=leafSet(A,k,sc,m),br=Math.sin(t*1.5+i)*.018*(1-u),fl=side>0;
-      const ang=fl?Math.PI-a:a;c.save();c.translate(Math.round(x+side*q*150),Math.round(y+q*34));if(fl)c.scale(-1,1);c.rotate((fl?ang:ang)+br+q*.55);c.drawImage(v,-6*sc,-Math.round((LV[k][2]+15)*sc));c.restore();
-      // what was lying on it
-      if(d===2&&u>0)for(let j=0;j<3;j++){const f=(t-at)*1.1-j*.07;if(f>0&&f<1)R(c,x-side*(60+j*22)+side*f*20,y+20+j*12+f*f*330,j===1?2:1,3+f*3,'#c8e8dc');}}
+    for(let i=0;i<PL.length;i++){const[x,y,,,d,at,side]=PL[i],u=sg(t,at,at+.62),q=back2(u);if(u>=1)continue;const v=leafAt(A,i),br=Math.round(Math.sin(t*1.9+i*1.3)*(1+d*.5)*(1-u));
+      c.save();c.translate(Math.round(x+side*q*150),Math.round(y+q*34+br));if(u>0)c.rotate(side*-q*.5);c.drawImage(v,-220,-220);
+      WET.forEach(([l,a,b],n)=>{if(l===i&&u<.3)drop(c,a,b,n%3?2:1);});c.restore();
+      if(d===2&&u>0)for(let j=0;j<2;j++){const f=(t-at)*1.1-j*.1;if(f>0&&f<1)R(c,x-side*(60+j*40)+side*f*20,y+20+j*12+f*f*330,2,3+f*3,'#c8e8dc');}}
     if(t<1.35){const q=ei(sg(t,.5,1.2));c.save();c.translate(Math.round(158+q*90),Math.round(262+q*40));c.rotate(-.35+q*.5+Math.sin(t*1.5)*.02);c.drawImage(flower(A),-43,-42);c.restore();}
     // the one that does not blink
     if(o.hint&&t>1.12&&t<1.54){const X=164-(t-1.12)*14,Y=280+Math.sin(t*4)*2;fly(c,A,X,Y,.95,2,true);}
-    // over the top of everything as we reach the glass
-    if(z>.55){const T=(z-.55)/.45,f=fogC(A),q=c;for(let y=-45;y<345;y++){const w=Math.round(96*Math.pow(T,.8)*(1.02-Math.abs(y-150)/700));if(w>0)q.drawImage(f,90-w,y+45,w*2,1,90-w,y,w*2,1);}}
     return;}
   // ---------- at the doors
-  A.under(c,o);const op=back2(sg(t,4.28,4.92)),T=fogT(A),k=lay(A,'fogw',180,390,()=>{}),q=k.getContext('2d',{willReadFrequently:true}),F=K(A,'fogd',()=>fogC(A).getContext('2d').getImageData(0,0,180,390));FI=FI||q.createImageData(180,390);
-  const S=new Uint32Array(F.data.buffer),D=new Uint32Array(FI.data.buffer),late=sg(t,4.1,4.62);for(let i=0;i<S.length;i++){const w=t-T[i];if(w>=0){D[i]=0;continue;}const x=i%180,y=i/180|0;D[i]=late>0&&late*1.25>A.thr(x,y)*.8+Math.abs(y-190)/500+Math.abs(x-90)/900?0:S[i];}
-  // the rim of wet left by the hand, and beads that run down from it
-  for(let i=180;i<S.length-180;i++)if(D[i]&&(!D[i+1]||!D[i-1]||!D[i+180]||!D[i-180])&&late<=0)D[i]=0xffb4ecf8;
-  q.putImageData(FI,0,0);for(const p of WIPE)for(let j=0;j<4;j++){const u=.12+j*.25,[x,y]=along(p[2],u),st=p[0]+(p[1]-p[0])*u+.05,f=t-st;if(f<=0||late>.5)continue;const l=Math.min(60,f*f*160+f*40),X=Math.round(x+(A.hash(j,p[0]*10|0)-.5)*16);q.clearRect(X,Math.round(y+66),2,l);if(T[A.cl(Math.round(y+66+l+3),0,389)*180+A.cl(X,0,179)]>t){q.fillStyle='#f8ecb4';q.fillRect(X,Math.round(y+66+l),2,3);}}
-  // the doors' own bars, and the two leaves of glass swinging away from us
-  const bar=lay(A,'bars',180,390,g=>{const v=(x,w)=>{R(g,x-1,0,w+2,390,DK);R(g,x,0,w,390,G[2]);R(g,x,0,1,390,G[5]);R(g,x+w-1,0,1,390,G[0]);},h=(y,w)=>{R(g,0,y-1,180,w+2,DK);R(g,0,y,180,w,G[2]);R(g,0,y,180,1,G[5]);R(g,0,y+w-1,180,1,G[0]);};for(const y of[62,176,290])h(y,4);v(82,6);v(92,6);v(0,4);v(176,4);R(g,89,0,2,390,DK);for(const x of[76,98]){R(g,x-1,188,7,34,DK);R(g,x,189,5,32,WOOD[4]);R(g,x,189,2,32,'#ffe48a');}});
-  const w=Math.round(90*(1-op));if(w>0){c.drawImage(k,0,0,90,390,0,-45,w,390);c.drawImage(k,90,0,90,390,180-w,-45,w,390);c.drawImage(bar,0,0,90,390,0,-45,w,390);c.drawImage(bar,90,0,90,390,180-w,-45,w,390);if(op>0){R(c,w,-45,2,390,DK);R(c,178-w,-45,2,390,DK);}}
+  A.under(c,o);const T=fogT(A),tf=Math.min(t,4.45),g=lay(A,'glass',180,390,()=>{}),q=g.getContext('2d',{willReadFrequently:true});
+  {const F=K(A,'fogd',()=>new Uint32Array(fogC(A).getContext('2d').getImageData(0,0,180,390).data.buffer));FI=FI||q.createImageData(180,390);const D=new Uint32Array(FI.data.buffer),n=F.length;
+    for(let i=0;i<n;i++)D[i]=tf>=T[i]?0:F[i];for(let i=180;i<n-180;i++)if(D[i]&&(!D[i+1]||!D[i-1]||!D[i+180]||!D[i-180]))D[i]=0xff8cd2c0;q.putImageData(FI,0,0);
+    // water the hand pushed aside, running down
+    for(const p of WIPE)for(let j=0;j<3;j++){const u=.18+j*.32,[x,y]=along(p[2],u),f=tf-(p[0]+(p[1]-p[0])*u)-.06;if(f<=0)continue;const l=Math.round(Math.min(46,f*f*90+f*26)),X=Math.round(x+j*5-4),Y=Math.round(y+66);if(T[A.cl(Y+4,0,389)*180+A.cl(X,0,179)]<9)continue;q.clearRect(X,Y,2,l);R(q,X,Y+l,2,3,'#c0d28c');}}
+  q.drawImage(lay(A,'bars',180,390,g=>{const v=(x,w)=>{R(g,x-1,0,w+2,390,DK);R(g,x,0,w,390,G[2]);R(g,x,0,1,390,G[5]);R(g,x+w-1,0,1,390,G[0]);},h=(y,w)=>{R(g,0,y-1,180,w+2,DK);R(g,0,y,180,w,G[2]);R(g,0,y,180,1,G[5]);R(g,0,y+w-1,180,1,G[0]);};for(const y of[62,176,290])h(y,4);v(82,6);v(92,6);v(0,4);v(176,4);R(g,89,0,2,390,DK);for(const x of[76,98]){R(g,x-1,188,7,34,DK);R(g,x,189,5,32,WOOD[4]);R(g,x,189,2,32,'#ffe48a');}}),0,0);
+  // two leaves hung at the edges of the picture, swinging into the room
+  const a=1.98*io(sg(t,4.42,5.1));if(a<=0)c.drawImage(g,0,-45);else if(a<1.97){const f=220,C=Math.cos(a),S=Math.sin(a);for(let sx=0;sx<90;sx++){const den=f*C-(sx-89.5)*S;if(den<=0)break;const p=f*sx/den;if(p>=90)break;const k=f/(f+p*S),h=Math.round(390*k),y=Math.round(150-195*k);c.drawImage(g,Math.floor(p),0,1,390,sx,y,1,h);c.drawImage(g,179-Math.floor(p),0,1,390,179-sx,y,1,h);}
+    // the edge of each leaf, and the dark it throws as it turns
+    const k=f/(f+90*S),ex=Math.round(90+(-90+90*C)*k),y=Math.round(150-195*k),h=Math.round(390*k);if(ex>0){R(c,ex,y,3,h,DK);R(c,ex,y,1,h,G[4]);R(c,177-ex,y,3,h,DK);R(c,179-ex,y,1,h,G[4]);}}
   // the hand
-  let hx=null;for(const[a,b,P]of WIPE)if(t>=a-.02&&t<=b){hx=along(P,sg(t,a,b));}const W0=WIPE[0],W2=WIPE[2];if(!hx){if(t<W0[0])hx=[34-60*(1-eo(sg(t,3.26,3.4))),96+30*(1-eo(sg(t,3.26,3.4)))];else if(t<WIPE[1][0])hx=[lerp(150,156,sg(t,3.62,3.66)),lerp(112,120,sg(t,3.62,3.66))];else if(t<W2[0])hx=[lerp(26,24,sg(t,3.86,3.9)),lerp(166,176,sg(t,3.86,3.9))];else hx=[158+90*ei(sg(t,4.12,4.34)),222+120*ei(sg(t,4.12,4.34))];}
-  if(t<4.34){const n=Math.sin((t-3.4)*13)*.12;c.save();c.translate(Math.round(hx[0]),Math.round(hx[1]));c.rotate(Math.round(n*20)/20+(hx[0]-90)*.002);c.drawImage(hand(A),-30,-34);c.restore();}
+  let hx=null;for(const[a,b,P]of WIPE)if(t>=a&&t<=b)hx=along(P,io(sg(t,a,b)));const W=WIPE.map(p=>[p[2][0],p[2][2]]);if(!hx){const go=(p,q2,a,b,e)=>{const u=e(sg(t,a,b));return[lerp(p[0],q2[0],u),lerp(p[1],q2[1],u)];};hx=t<3.4?go([8,330],W[0][0],3.2,3.4,eo):t<3.8?go(W[0][1],W[1][0],3.74,3.8,io):t<4.1?go(W[1][1],W[2][0],4.04,4.1,io):go(W[2][1],[200,430],4.34,4.75,u=>u*u);}
+  if(t<4.75){c.save();c.translate(Math.round(hx[0]),Math.round(hx[1]));c.rotate(Math.round((hx[0]-90)*.0022*24)/24);c.drawImage(hand(A),-32,-34);c.restore();}
 }});
 const back2=u=>u<.18?-(u/.18)*(1-u/.18)*.16:(v=>v*v*(3-2*v))((u-.18)/.82);
 const cv2=(c,v,x,y,w,h)=>{if(w>0&&h>0)c.drawImage(v,Math.round(x),Math.round(y+45),w,h,Math.round(x),Math.round(y),w,h);};
