@@ -1,5 +1,5 @@
 # Board
-Updated 25 December 2026, 10:30. Only what is true now. Finished lines are deleted.
+Updated 25 December 2026, 12:00. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **The god fight in the friends version** (25 Dec). It is in the main game. [Play the fight](https://joshlitwin.github.io/bowl-rogue/labs/god-fight-2/). Until he says, friends stays v22.3 without it.
@@ -10,6 +10,7 @@ Updated 25 December 2026, 10:30. Only what is true now. Finished lines are delet
 ## In progress
 
 ## Next
+- **Replace one pin with another without pairing them**, in the shop and the prize machine. He asked for it on 25 Dec, after the god fight is finished.
 
 ## For later
 - **New tagline for the hub.** His example, 22 Dec: "A bowling game that goes way past 300." Open to other ideas.

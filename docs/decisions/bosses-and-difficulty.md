@@ -39,3 +39,4 @@
 - **The god fight goes in the main game** (25 December, 09:34, to "After any league win, at any difficulty, the cutscene would play and lead into the fight. Losing to the god wouldn't take away the league win"): "Yes build". Friends gets it when he says.
 - **Nothing but the eye on the lane for the free throw** (25 December, 09:35): "what does the pin that says +1 do when I'm throwing it at the eye because I'm just trying to hit it ... That's not clear we could just remove that".
 - **The stones come up at once** (25 December, 09:36): "it should come up right away because you basically get a free throw so the mechanic can say something moving under there and then it shoots up and then for the next three throws you have that blocker".
+- **The god fight's difficulty stays** (25 December, 11:47, after beating it from game 18 on frame 7 of the first try): "It plays really well!!! Might be a tad underchallenging but it's more fun if you dont get clobbered."
