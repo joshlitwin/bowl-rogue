@@ -147,6 +147,6 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 - The god fight: `tools/god/play.js` is the players' tool; their two rounds are in `docs/playtests/2026-12-24-god/`.
 
 ## 25 December, 08:30
-- A run saved on the win card over the Bulls, the Geese or the Hares was lost when reopened (`bossCrest` had no old drawing for them). Fixed in the main game; `continue-test.js` now tries all three. Friends v22.2 still has it.
+- A run saved on the win card over the Bulls, the Geese or the Hares was lost when reopened (`bossCrest` had no old drawing for them). Fixed in the main game; `continue-test.js` now tries all three. Friends has the fix from v22.3.
 - `run.first` marks a new player's very first run: no arrivals in it.
 - The god fight is one fight now, `tools/god/round2.js`; the older two versions are only in git.
