@@ -636,5 +636,9 @@ const start=o=>{stop();ready(o);
 const stop=()=>{const R=RUN;RUN=null;if(!R)return;R.over=true;cancelAnimationFrame(R.raf);removeEventListener('resize',R.fit);R.box.remove();};
 // where the score's turns belong, for GODSND.setCut
 const MARKS={win:0,off:FREEZE,turn:8.4,room:13.2,split:20.5,fall:FT,water:T7+HIT,move:T8,hush:37.5,open:OPEN,lane:T10,title:T10+3.3,end:LEN};
-return{start,stop,draw,warm,LEN,MARKS,CUE};
+// for GODLOSE (lose.js), which draws with the same hand: the engine, the hall and the eye. frame paints one picture: f gets the effects (fade, flash, tilt, sx, sy)
+const kit={frame(c,o,f){if(o)ready(o);T=FB;FB.ox=PADX;FB.oy=PADY;E={};all(BLACK);f(E);T=FB;show(c,c.canvas.height);},ramps:{WO,WA,RE,GO,BL,TE,ST,CR,VO,OR,HO,BLACK,WHITE,NONE},
+  num:{cl,lerp,sg,eo,ei,eio,smooth,back,ring,R1,R2,noise},px,rc,ln,thick,poly,disc,ell,each,mk,on,col,bl,blx,blrim,lite,dim,levels,redder,into,flat,mp,lum,twice,unpack,img,keep,edge,turned,shake,bay,
+  HALL,big,hall,board,confetti,flashes,MECH,pad,macro,lens,eyeFast,lashes,rays,rackK,lostK,cup,pin3,ready};
+return{start,stop,draw,warm,LEN,MARKS,CUE,kit};
 })();

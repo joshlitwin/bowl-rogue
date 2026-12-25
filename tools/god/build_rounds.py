@@ -57,6 +57,10 @@ r("run.freed=[];GFS={act:0","run.freed=[];run.k2on=1;GFS={act:0")
 r("startGame();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSayOpen();","startGame();k2Open0();g.toast=null;g.toastT=0;gfMusic(1);saveRun('aim');gfSayOpen();")
 r("const gfSayOpen=()=>","const gfSayOpen=()=>g.k2?k2Say():")
 r("'You won the league, but the god under the lanes is still awake. It had '+Math.max(1,run.target-total())+' health left.'","(g.k2?k2F().lose+' ':'You won the league, but the god under the lanes is still awake. ')+'It had '+Math.max(1,run.target-total())+' health left.'")
+# ===== losing has its own film, then her page =====
+r("const F=won&&typeof GODEND!=='undefined'?GODEND:null;gfFilm(F,()=>{gfMusic(0);","const F=won?(typeof GODEND!=='undefined'?GODEND:null):typeof GODLOSE!=='undefined'?GODLOSE:null;gfFilm(F,()=>{if(!won&&g.k2&&typeof GODNOTE!=='undefined'&&!BOTPAGE&&!run.noted){run.noted=1;const go=()=>gfAfterCard(won);k2Note0('after',go);return;}gfAfterCard(won);});}\nfunction gfAfterCard(won){{gfMusic(0);")
+r("fitEg($('champ').firstElementChild);});}","fitEg($('champ').firstElementChild);}}")
+i=s.rindex("const GODEND=");i=s.index("</script>",i);s=s[:i]+"\n"+rd(H+"/notes.js")+"\n"+rd(H+"/lose.js")+"\n"+s[i:]
 # ===== the sheet =====
 a=s.index('<h3>Your rack</h3><div id="labRack">');s=s[:a]+'<div id="k2Fights"></div>'+s[a:]
 s=s.replace('<div class="sheet" id="labSheet" hidden>',rd(H+'/rounds_setup.html')+'<div class="sheet" id="labSheet" hidden>',1)
