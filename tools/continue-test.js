@@ -1,15 +1,16 @@
 // A run saved in the shop, on the win card or at the prize machine and opened again (24 December, Josh: "Old pin styles often come back for a moment when I continue"). The page comes over a slow line, and the
 // first picture shown must have the new pins. Opening it twice must not pay twice.  node tools/continue-test.js
 const http=require('http'),fs=require('fs'),path=require('path'),pp=require('/opt/npm-tools/node_modules/puppeteer'),root=path.join(__dirname,'..'),wait=m=>new Promise(r=>setTimeout(r,m));
-let slow=0,bad=0;const ok=(c,t)=>{console.log((c?'PASS ':'FAIL ')+t);if(!c)bad++;};
+let slow=0,bad=0;const B3=['rival','oneway','climb'];   /* these three have no old drawing, and a win saved over them once lost the run (25 December) */
+const ok=(c,t)=>{console.log((c?'PASS ':'FAIL ')+t);if(!c)bad++;};
 const S=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';if(!fs.existsSync(f)){r.writeHead(404);return r.end();}const b=fs.readFileSync(f);r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/png'});
   if(slow&&/first-run-guide\/index/.test(f)){let i=0;const t=setInterval(()=>{r.write(b.subarray(i,i+=60000));if(i>=b.length){clearInterval(t);r.end();}},25);}else r.end(b);});
 S.listen(0,async()=>{const u=`http://127.0.0.1:${S.address().port}/labs/first-run-guide/`,b=await pp.launch({headless:'new',executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- for(const scr of ['shop','win','claw','aim']){slow=0;const c=await b.createBrowserContext(),p=await c.newPage(),errs=[];await p.setViewport({width:390,height:700});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_/.test(m.text()))errs.push(m.text());});
+ for(const scr of ['shop','win','win','win','claw','aim']){slow=0;const c=await b.createBrowserContext(),p=await c.newPage(),errs=[];await p.setViewport({width:390,height:700});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_/.test(m.text()))errs.push(m.text());});
   await p.goto(u+'?mute=1&fr=off&guide=off&tips=off&progress=off&new=1');await wait(1500);
-  const was=await p.evaluate(scr=>{$('lenGo').click();run.game=14;run.cash=9;['twin','holdover','shield','runner','edge','quick','tall','glass','veteran','bomb'].forEach((t,i)=>{run.rack[i]=newItem(t);});run.rack[0].t2='quick';
+  const was=await p.evaluate((scr,boss)=>{$('lenGo').click();run.game=14;run.cash=9;if(scr==='win'){window.__i=0;run.bosses[4]=boss||run.bosses[4];}['twin','holdover','shield','runner','edge','quick','tall','glass','veteran','bomb'].forEach((t,i)=>{run.rack[i]=newItem(t);});run.rack[0].t2='quick';
     if(scr==='aim'){startGame();saveRun('aim');}else if(scr==='shop'){g.mode='over';rollOffers();showShop();saveRun('shop');}else{startGame();run.target=0;endGame();if(scr==='claw'){if(!run.claw)run.claw={prizes:rollPrizes(),shook:false,took:null,placed:false,done:false};$('win').hidden=true;showClaw();saveRun('claw');}}
-    return{cash:run.cash,game:run.game,screen:JSON.parse(LSX.getItem(SAVE)).screen};},scr).catch(e=>({skip:e.message.split('\n')[0]}));
+    return{cash:run.cash,game:run.game,screen:JSON.parse(LSX.getItem(SAVE)).screen};},scr,scr==='win'?B3.shift():null).catch(e=>({skip:e.message.split('\n')[0]}));
   if(was.skip){ok(false,scr+' could not be set up: '+was.skip);await c.close();continue;}
   await p.evaluateOnNewDocument(()=>{const grab=()=>({imgs:[...document.querySelectorAll('#shop .pc[data-k=rack] img,#shop .pc[data-k=pin] img')].map(i=>i.src)});new MutationObserver(()=>{const h=document.documentElement;if(h.classList.contains('tlwait'))window.__w=1;else if(window.__w){window.__w=0;window.__at=grab();}}).observe(document,{attributes:true,subtree:true,attributeFilter:['class']});});
   const again=async()=>{slow=1;await p.goto(u+'?mute=1&fr=off&guide=off&tips=off&progress=off',{waitUntil:'load'});await wait(2200);};await again();const one=await p.evaluate(()=>LSX.getItem('advten-progress'));await again();
