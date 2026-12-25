@@ -155,3 +155,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 - The god fight is in the main game (`tools/god/`, see `CLAUDE.md`). The game file grew from 2.15 to 2.6 MB with its films, sounds and pictures.
 - Black pins (`notRot`, `gfRot`) are in the game's own functions now, so `tools/new-pins/build.py` no longer adds them.
 - `tools/god/play.js` starts the playtesters from the lab.
+
+## 25 December, 13:30
+- Friends v23 is out with the god fight.
+- Replace beside Pair (`replPin`, `replAlt`, `#clawRepl`): same money as Sell then Place, checked for every pin by `tools/replace-test.js` (in `npm test`). Hidden while the first run's guide is asking for something.
