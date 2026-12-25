@@ -9,7 +9,7 @@ if not hasattr(Image.Image,'get_flattened_data'):Image.Image.get_flattened_data=
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/../..';CH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 hx=lambda s:tuple(int(s[i:i+2],16) for i in(0,2,4));ramp=lambda s:[hx(c) for c in s.split()]
 def art(f):t=open(R+f,encoding='utf8').read();i=t.index('window.PINART={')+14;return json.JSONDecoder().raw_decode(t[i:])[0]
-GAME=art('/labs/first-run-guide/index.html');LAB=art('/labs/new-pins/index.html')
+GAME=art('/labs/first-run-guide/index.html');LAB=art('/labs/archive/new-pins/index.html')
 def img(s):
     im=Image.new('RGBA',(s['w'],s['h']))
     for i,c in enumerate(s['d'][:s['w']*s['h']]):

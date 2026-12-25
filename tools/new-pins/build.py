@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Builds labs/new-pins/index.html from the game file: only what is still in the lab, as edits on top of the game. Since 24 December eight pins and three bosses
+"""Retired 25 December: Josh said no to Sleeper, Messenger, Pledge, Handicap and Rotten pins, and the lab is in labs/archive/. Its edits may stop matching as the game changes. A rebuild writes links one folder short (see tools/archive-lab.js).
+Builds labs/archive/new-pins/index.html from the game file: only what is still in the lab, as edits on top of the game. Since 24 December eight pins and three bosses
 of this lab are in the game itself; Sleeper, Messenger, Pledge, Handicap and the Rotten pins boss stay here, with the lab's own saves, set-up sheet and shops.
 Every edit must match the game's text exactly once, so a change to the game that breaks one is caught here. When Josh ships one, its RULES edits go into the game file.
 usage: python3 tools/new-pins/art.py && python3 tools/new-pins/build.py"""
 import json,os
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..')
 GAME=R+'/labs/first-run-guide/index.html'
-OUT=R+'/labs/new-pins/index.html'
+OUT=R+'/labs/archive/new-pins/index.html'
 s=open(GAME,encoding='utf8').read()
 def r(a,b,n=1):
     global s
@@ -102,4 +103,4 @@ r("function lenPickOn(){return !TUT&&!KIT&&!BOTPAGE&&!TQ.get('len');}","function
 r('<div class="sheet" id="lenSheet" hidden>',open(R+'/tools/new-pins/setup.html',encoding='utf8').read()+'<div class="sheet" id="lenSheet" hidden>')
 os.makedirs(os.path.dirname(OUT),exist_ok=True)
 open(OUT,'w',encoding='utf8').write(s)
-print('labs/new-pins/index.html',len(s)//1024,'KB')
+print('labs/archive/new-pins/index.html',len(s)//1024,'KB')

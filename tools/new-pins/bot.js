@@ -1,5 +1,5 @@
 // What each new pin adds, beside pins already in the game at the same price: whole games on the same seeds with and without it (tools/tournament/engine.js).
-// usage: PAGE=labs/new-pins/index.html node tools/new-pins/bot.js part of [seeds=16] [set=audit|builds|tune|boss] > rows   then node tools/new-pins/bot-table.js rows...
+// usage: PAGE=labs/archive/new-pins/index.html node tools/new-pins/bot.js part of [seeds=16] [set=audit|builds|tune|boss] > rows   then node tools/new-pins/bot-table.js rows...
 const [part,of,N,set]=[+process.argv[2],+process.argv[3],+(process.argv[4]||16),process.argv[5]||'audit'];
 const mixed=[[4,'quick',2],[7,'lantern',1],[0,'target',1],[3,'sleeper',1]],late=[[4,'quick',3],[7,'lantern',2],[0,'target',2],[3,'sleeper',2],[8,'anchor',2]];
 const BASE={L1:{gi:6,pins:[[4,'quick',1],[7,'lantern',1]],lv:1},L2:{gi:12,pins:mixed,lv:2},L3:{gi:15,pins:late,lv:3}},SPOT=[5,6,9,1];

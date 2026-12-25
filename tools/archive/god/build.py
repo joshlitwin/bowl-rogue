@@ -6,7 +6,7 @@ H=os.path.dirname(os.path.abspath(__file__));R=H+'/../..';sys.path.insert(0,H)
 import eye
 NEW=R+'/tools/new-pins';OUT=R+'/labs/last-game/index.html'
 rd=lambda f:open(f,encoding='utf8').read()
-s=rd(R+'/labs/new-pins/index.html')
+s=rd(R+'/labs/archive/new-pins/index.html')
 def r(a,b,n=1):
     global s
     assert s.count(a)==n,'%d matches for: %s'%(s.count(a),a[:120]);s=s.replace(a,b)

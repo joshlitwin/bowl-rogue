@@ -25,7 +25,7 @@ const NEW={   // still in the pins lab
  snooze:[['fall','stand','stand','fall'],[0,1,4],{few:1,b:1}],action:[['chain'],[-3,1,1]]};
 const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
 (async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await L.browser();
- for(const [page,T] of [['labs/first-run-guide/index.html',S],['labs/new-pins/index.html',NEW]]){const keys=Object.keys(T).filter(k=>only.length?only.includes(k):!k.includes('@'));if(!keys.length)continue;
+ for(const [page,T] of [['labs/first-run-guide/index.html',S],['labs/archive/new-pins/index.html',NEW]]){const keys=Object.keys(T).filter(k=>only.length?only.includes(k):!k.includes('@'));if(!keys.length)continue;
   const p=await L.openPage(b,page,'mute=1&fr=off&guide=off&tips=off&progress=off&new=1'+(process.env.Q?'&'+process.env.Q:''),{width:390,height:700,deviceScaleFactor:1,isMobile:true,hasTouch:true});
   await p.evaluate(()=>{document.getElementById('lenGo').click();const l=document.getElementById('labGo');if(l)l.click();});await L.steps(p,60);
   for(const id of keys){const k=id.split('@')[0],[seq,pos,o={}]=T[id];

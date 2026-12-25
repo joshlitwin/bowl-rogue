@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # The Sleeper's PixelLab pairs (24 December), made into shop and lane sprites the way every other pin was, awake and asleep side by side.
-#   python3 tools/new-pins/sleeper_takes.py [SHEET.png]     builds labs/sleeper-designs/ and prints how alike each is to the pins in the game
+#   python3 tools/new-pins/sleeper_takes.py [SHEET.png]     builds labs/archive/sleeper-designs/ and prints how alike each is to the pins in the game
 import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import takes as T
@@ -57,4 +57,4 @@ if __name__=='__main__':
     G={n:(a,b) for n,a,b in L};D=[]
     for k,n,o in SET:
         D.append(dict(k=k,n=n,r='Awake on the left, asleep on the right.',o=[dict(n=nm,b=a=='cap-blue-awake',s=I.url(p),w=p.width,h=p.height,l=I.url(pair(G[a][1],G[b][1],5))) for nm,a,b in o for p in[pair(G[a][0],G[b][0],2)]]))
-    os.makedirs(T.RT+'/labs/sleeper-designs',exist_ok=True);open(T.RT+'/labs/sleeper-designs/index.html','w').write(open(T.H+'/sleeper.html').read().replace('__DATA__',json.dumps(D)))
+    os.makedirs(T.RT+'/labs/archive/sleeper-designs',exist_ok=True);open(T.RT+'/labs/archive/sleeper-designs/index.html','w').write(open(T.H+'/sleeper.html').read().replace('__DATA__',json.dumps(D)))

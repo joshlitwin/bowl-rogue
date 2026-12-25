@@ -1,8 +1,8 @@
-// Each new pin's and boss's rule, checked against the page's own scoring, advance, physics and save (jsdom): the game, then the pins lab, which adds what is still being tried.
+// Each new pin's and boss's rule, checked against the page's own scoring, advance, physics and save (jsdom): the game. The pins lab was archived on 25 December; PAGE=labs/archive/new-pins/index.html still checks it.
 // usage: node tools/new-pins/rules-test.js   (PAGE=one page only)
-if(!process.env.PAGE){let bad=0;for(const p of ['labs/first-run-guide','labs/new-pins']){console.log('== '+p);bad+=require('child_process').spawnSync(process.execPath,[__filename],{stdio:'inherit',env:Object.assign({},process.env,{PAGE:require('path').join(__dirname,'../..',p,'index.html')})}).status;}process.exit(bad?1:0);}
+if(!process.env.PAGE){let bad=0;for(const p of ['labs/first-run-guide']){console.log('== '+p);bad+=require('child_process').spawnSync(process.execPath,[__filename],{stdio:'inherit',env:Object.assign({},process.env,{PAGE:require('path').join(__dirname,'../..',p,'index.html')})}).status;}process.exit(bad?1:0);}
 const {JSDOM,VirtualConsole}=require('jsdom'),fs=require('fs'),path=require('path');let bad=0;const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.stack||e).slice(0,400)));vc.on('error',(...a)=>errs.push(a.map(String).join(' ').slice(0,400)));
-const dom=new JSDOM(fs.readFileSync(process.env.PAGE||path.join(__dirname,'../../labs/new-pins/index.html'),'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/new-pins/?mute=1'});
+const dom=new JSDOM(fs.readFileSync(process.env.PAGE||path.join(__dirname,'../../labs/archive/new-pins/index.html'),'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/new-pins/?mute=1'});
 setTimeout(()=>{const ev=s=>dom.window.eval(s);ev(`
 var INLAB=!!PINS.snooze,R=[],ok=(c,t)=>R.push([!!c,t]),I=(t,lv,o)=>Object.assign(newItem(t),{lv:lv||1},o),B=null;
 function setup(items,boss,gi){newRun(6);run.game=gi==null?(boss?2:0):gi;if(boss)run.bosses[Math.floor(run.game/3)]=boss;run.rack=run.rack.map((x,i)=>items[i]||newItem('plain'));run.conds={};startGame();run.cond=null;if(!boss)BOSS=null;}

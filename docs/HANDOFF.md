@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 25 December, 15:25: the mechanic's visits go in, the pins lab closes
+- `tools/arrivals/visits.js` goes into the game with the arrivals (`install.py`); her pictures come from `poses.py`, shared with the lab. `node tools/arrivals/visits-test.js` plays all of them at both sizes and puts pictures in `/tmp/rev/`.
+- In the lab the line about your best pin read `run.tot`, but the run keeps its top pins in `run.top`, so after the third boss she never came in a real run. The lab's button filled in a made-up pin, which hid it.
+- `labs/new-pins/` and `labs/sleeper-designs/` are archived; the arrivals and start screen labs are off the labs page.
+
 ## 24 December, 21:28: start screen, sixteen arrivals, four god fights
 - `tools/arrivals/`: `engine.js` is the stage, one file a scene, `build.py` puts them on top of the game, `build_start.py` lays the dark over the cover. An arrival ends on a picture of the real lane, then settles onto it.
 - `tools/god/rounds.js` is four fights on one state (`g.k2`), built by `build_rounds.py` on top of `labs/god-fight/`, so run `build_fight.py` first. `k2Whole` puts back any pin that found no room on a full lane; before it, pins went missing.
