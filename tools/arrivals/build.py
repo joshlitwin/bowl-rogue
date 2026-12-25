@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds labs/arrivals/index.html: the game with a short arrival before the first game at each alley, and a sheet to watch any of the sixteen. The game file is not changed.
 usage: python3 tools/arrivals/build.py [OUT]   (OUT: build somewhere else, for an artist's own copy; SCENES=dir puts that directory's scenes over the repo's)"""
-import base64,glob,json,os,re,subprocess,sys
+import glob,os,re,subprocess,sys
+from poses import poses
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/../..';OUT=sys.argv[1] if len(sys.argv)>1 else R+'/labs/arrivals/index.html'
 rd=lambda f:open(f,encoding='utf8').read()
 s=rd(R+'/labs/first-run-guide/index.html')
@@ -20,16 +21,6 @@ i=s.index('<head>')+6;s=s[:i]+"<script>/* the arrivals lab: no first run, guide 
 s=re.sub(r'<title>[^<]*</title>','<title>Alley arrivals lab · Temperance Lanes</title>',s,1)
 # the game has its own copy of all this since 25 December (install.py): the lab's takes its place
 s=re.sub(r'<script id="arrivals">.*?</script>\n','',s,flags=re.S)
-def rim(k):   # her braid was lost in the dark: a warm pixel down its left side
-    from PIL import Image
-    import io
-    m=Image.open(R+'/assets/pixellab/host/poses/reduced/pose-'+k+'.png').convert('RGBA');a=m.copy();W,H=m.size
-    for y in range(H):
-        for x in range(1,W):
-            p=m.getpixel((x,y))
-            if p[3]>200 and m.getpixel((x-1,y))[3]<60:
-                if p[0]+p[1]+p[2]<150 and H*.2<y<H*.62: a.putpixel((x,y),(122,72,44,255))
-                break
-    b=io.BytesIO();a.save(b,'PNG');return base64.b64encode(b.getvalue()).decode()
-i=s.rindex('</body>');s=s[:i]+rd(H+'/visits.html')+rd(H+'/setup.html')+'\n<script>\n'+'\n'.join(rd(f) for f in P).replace('__POSES__',json.dumps({k:'data:image/png;base64,'+rim(k) for k in ('02','05','06','08','16','17')}))+"\n</script>\n"+s[i:]
+s=re.sub(r'<style>/\*VISIT-CSS\*/.*?</style>\n','',s,flags=re.S)
+i=s.rindex('</body>');s=s[:i]+rd(H+'/visits.html')+rd(H+'/setup.html')+'\n<script>\n'+'\n'.join(rd(f) for f in P).replace('__POSES__',poses())+"\n</script>\n"+s[i:]
 os.makedirs(os.path.dirname(OUT),exist_ok=True);open(OUT,'w',encoding='utf8').write(s);print(OUT,len(s)//1024,'KB',' '.join(k[:-3] for k in sorted(F)))

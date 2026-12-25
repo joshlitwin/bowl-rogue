@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Puts the alley arrivals into the game (labs/first-run-guide/index.html) and the start screen into both covers (index.html, tools/release/cover.html), between markers.
+"""Puts the alley arrivals and the mechanic's visits (visits.js) into the game (labs/first-run-guide/index.html) and the start screen into both covers (index.html, tools/release/cover.html), between markers.
 Run it again after changing a scene, the sounds or the start screen; it replaces what it put there. usage: python3 tools/arrivals/install.py [--check]
 (Josh, 24 December, 22:50: "Sixteen alley cutscenes are amazing, go on that in the next friends version too (and the start page).")"""
 import glob,os,re,subprocess,sys
+from poses import poses
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/../..';rd=lambda f:open(f,encoding='utf8').read();CHECK='--check' in sys.argv;bad=0
 def put(f,s):
     global bad
@@ -16,13 +17,14 @@ def block(s,name,body,before):   # the text between markers, or a new one before
     if a in s:i=s.index(a);j=s.index(b,i)+len(b);return s[:i]+t+s[j:]
     i=s.rindex(before);return s[:i]+t+'\n'+s[i:]
 # ---- the game
-P=[H+'/engine.js']+sorted(glob.glob(H+'/scenes/*.js'))+[H+'/sound.js',H+'/hook.js',H+'/game.js']
+P=[H+'/engine.js']+sorted(glob.glob(H+'/scenes/*.js'))+[H+'/sound.js',H+'/visits.js',H+'/hook.js',H+'/game.js']
 for f in P+[H+'/start.js',H+'/start_sound.js']:
     if subprocess.run(['node','--check',f]).returncode:sys.exit('does not parse: '+f)
 s=rd(R+'/labs/first-run-guide/index.html');OLD="if(run.game%3===0&&run.game>0)startFx(stageOf(run.game));if(BOSS)showIntro();});";NEW="if(run.game%3===0&&run.game>0){if(typeof arrOn==='function'&&arrOn()){stage=stageOf(run.game);fx=null;setChrome(stage);arrive();}else startFx(stageOf(run.game));}if(BOSS)showIntro();});"
 if NEW not in s:s=r(s,OLD,NEW)
 if '<script id="arrivals">' not in s:i=s.rindex('</body>');s=s[:i]+'<script id="arrivals">/*ARRIVALS-START*/\n/*ARRIVALS-END*/</script>\n'+s[i:]
-s=block(s,'ARRIVALS','\n'.join(rd(f) for f in P),'');put('labs/first-run-guide/index.html',s);G=s
+s=re.sub(r'<style>/\*VISIT-CSS\*/.*?</style>\n','',s,flags=re.S);i=s.index('<script id="arrivals">');s=s[:i]+rd(H+'/visits.html').strip()+'\n'+s[i:]
+s=block(s,'ARRIVALS','\n'.join(rd(f) for f in P).replace('__POSES__',poses()),'');put('labs/first-run-guide/index.html',s);G=s
 # ---- the covers
 mk=G[G.index('function makeSND(){'):G.index('const SND=makeSND();')];i=G.index('SND.use({"release"');setup=G[i:G.index('const SNDSET=')]
 CSS='''#dark{position:fixed;top:0;left:0;image-rendering:pixelated;display:block;pointer-events:none}
