@@ -1991,7 +1991,9 @@ const hasR=(it,k)=>!!it&&k!=='plain'&&(it.t===k||it.t2===k);   // any rule, a pi
 function lvOf(it,k){return it&&it.t2===k&&it.t!==k?Math.min(3,it.lv2||1):LVL(it);}
 function rulesOf(it){return !it||it.t==='plain'?[]:[{k:it.t,lv:LVL(it)}].concat(it.t2?[{k:it.t2,lv:Math.min(3,it.lv2||1)}]:[]);}
 // Student counts for one game on its own count, so it pairs with any of them (a player's find, 24 December); beside a Veteran or a Furnace the two add up, to 8 at most
-const xpClash=(a,b)=>XPK.includes(a)&&XPK.includes(b)&&a!=='rookie'&&b!=='rookie';
+const OWNCNT=['rookie','fading'];   // Fading's falls used are it.fu since 24 December (it.xp before), so it pairs with Veteran
+const fadeFix=it=>{if(it&&it.fu===undefined&&it.xp&&isT(it,'fading')&&!isT(it,'veteran')){it.fu=it.xp;delete it.xp;}return it;};
+const xpClash=(a,b)=>XPK.includes(a)&&XPK.includes(b)&&!OWNCNT.includes(a)&&!OWNCNT.includes(b);
 const pairOf=it=>!!(it&&it.t2);
 const XPK=['veteran','trophy','grudge','fading','furnace','rookie'];   // these keep a count on the pin (it.xp): two of them never pair, but for Student, which counts apart (it.rk)
 // what a pair moves and grows by (the clash rules): "never advances" wins, else both apply (Runner two rows, a Slow half every 2nd frame);
@@ -2014,7 +2016,7 @@ let TAGT=0,TAGP=false,THOLD=false;
 // rental: one shop pin a shop is half price and goes back to plain after 3 games. loaner: one shop pin a shop comes at L2, full price, plain after 3 games.
 // wear: every shop pin is $1 off and goes back to plain after 6 falls. A breaking pin never levels a pin and isn't refused by Already top level; it replaces.
 const brkO=o=>!!o&&!!(o.brk||o.brkF);
-const brkPlain=(it,why)=>{const n=PINS[it.t]?PINS[it.t].name:it.t;it.t='plain';it.lv=1;delete it.brk;delete it.brkF;delete it.xp;run.seen.push(n+' is plain again ('+why+')');return n;};
+const brkPlain=(it,why)=>{const n=PINS[it.t]?PINS[it.t].name:it.t;it.t='plain';it.lv=1;delete it.brk;delete it.brkF;delete it.xp;delete it.fu;run.seen.push(n+' is plain again ('+why+')');return n;};
 function brkTick(){return;run.rack.forEach(it=>{if(it.brk){it.brk--;if(it.brk<=0)brkPlain(it,'its games are up');}});}
 const amode=()=>typeof run!=='undefined'&&run&&run.anchor||null,anchorsFull=()=>amode()==='limit'&&run.rack.filter(it=>isT(it,'anchor')).length>=3;
 // powers: up to three on a pin, in slots; the same power twice or three times stacks. p.P counts them (set when the pin is made)
@@ -2059,7 +2061,7 @@ function famScore(fell,left,ctx,notes,paid){let add=0;   // Echo and Charity cou
   return add;}
 // no pin adds Mult here; these stay for callers that ask (the bots)
 // after a ball is scored, before the board advances: Veteran and Rookie count their falls, Fading wears, a Burner, Forfeit or Rake that fell is out for the game, Legacy marks the pins that fell next to it
-function famAfter(fell,r){for(const p of fell){if(p.item.brkF&&!isT(p.item,'plain')){p.item.brkF--;if(p.item.brkF<=0)r.notes.push(brkPlain(p.item,'worn out')+' is plain again');}if(isT(p.item,'fading')){const it=p.item;it.xp=(it.xp||0)+1;if(it.xp>=TUNE.fadeUses){p._fadedTag=ruleTag(it);dropRule(it,'fading');delete it.xp;r.notes.push('Fading is plain now');}}if(isT(p.item,'veteran'))p.item.xp=Math.min(lvCap(p.item,'veteran')-1,(p.item.xp||0)+1);
+function famAfter(fell,r){for(const p of fell){if(p.item.brkF&&!isT(p.item,'plain')){p.item.brkF--;if(p.item.brkF<=0)r.notes.push(brkPlain(p.item,'worn out')+' is plain again');}if(isT(p.item,'fading')){const it=p.item;it.fu=(it.fu||0)+1;if(it.fu>=TUNE.fadeUses){p._fadedTag=ruleTag(it);dropRule(it,'fading');delete it.fu;r.notes.push('Fading is plain now');}}if(isT(p.item,'veteran'))p.item.xp=Math.min(lvCap(p.item,'veteran')-1,(p.item.xp||0)+1);
     if(OUTK.some(k=>isT(p.item,k))&&!p.gfall){if(rakeBack(p.item,g.rake1)){g.rake1=g.rake1||new Set();g.rake1.add(p.item);}else{g.burnt=g.burnt||new Set();g.burnt.add(p.item);}}if(isT(p.item,'rookie'))p.item.rk=Math.min(lvCap(p.item,'rookie'),(p.item.rk||1)+1);}
   {const L=(typeof g!=='undefined'&&g&&g.pins||[]).filter(p=>isT(p.item,'legacy')&&p.down);if(L.length){let n=0;for(const p of fell)if(L.some(l=>spotNear(l,p,REACHU(lvOf(l.item,'legacy'))))){const b=p.item.leg||0;if(b<2){p.item.leg=b+1;p._leg=1;n++;}}if(n)r.notes.push('Relay +'+n);}}}   // Legacy: +1 for the rest of the run, up to +2 (a plain pin comes back worth 3)
 const OUTK=['burner','forfeit','rake'];   // a pin holding one of these is out for the game once it falls (a pair too: that's the pair's cost)
@@ -4278,17 +4280,18 @@ function skipUI(){const b=$('clawSkip'),C=run&&run.claw;if(!b||!C)return;const g
 $('clawSkip').addEventListener('click',()=>{const C=run.claw;if(!C||!CL||$('clawSkip').hidden)return;if(!SKIPASK){SKIPASK=true;skipUI();return;}SKIPASK=false;run.seen.push(C.took?'left '+prizeOf(C.took.kind,C.took.t,C.took.lv).name+' at the prize machine':'skipped the prize machine');C.sel=null;C.skipped=true;clawDone();});
 $('claw').addEventListener('pointerdown',e=>{if(SKIPASK&&e.target.id!=='clawSkip'){SKIPASK=false;skipUI();}},true);
 function clawUI(){try{clawUI0();}finally{skipUI();}}
+const ownLine=p=>{if(!p||p.kind!=='pin')return'';const it=run.rack.find(q=>hasR(q,p.t)&&lvOf(q,p.t)<3);return it?`You have one. This can take it to level ${Math.min(3,lvOf(it,p.t)+(p.lv||1))}.`:'';};
 function clawUI0(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'),un=!!(C.took&&C.placed&&C.undo);sh.hidden=!!C.took&&!un;sh.textContent=un?'Undo':'New prizes';sh.disabled=un?false:C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
     const go=WORDCHIPS()&&place&&v&&!v.bad;b.innerHTML=!place||go?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':WORDCHIPS()?'Tap a pin to place it':'Drag it onto a pin';b.disabled=place&&(go||!(v&&!v.bad));   // the pick modes (Josh, 15 December, 07:54): the confirm is on the card, the main button waits   // Josh, 11 December: the button says the prize is free
-    m.innerHTML=prizeInfo(o);m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v||place&&WORDCHIPS())m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v?(v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:'')+v.line:'&nbsp;'}</p>`);   // 16 December, 20:17 (Josh's video): the line and the button keep their room while nothing is picked, so the card doesn't change height and the machine doesn't jump
+    m.innerHTML=prizeInfo(o);if(v&&v.verb==='Level up'){const h=m.querySelector('h3'),q=h&&h.parentNode.querySelector('p'),a=lvOf(run.rack[C.sel],o.t);if(q){h.innerHTML=short(o.name)+` <b class="lvl">L${a} → L${v.to}</b>`;q.innerHTML=lvDiff(o.t,a,v.to);v.line='&nbsp;';}}m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v||place&&WORDCHIPS())m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v?(v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:'')+v.line:ownLine(C.took)||'&nbsp;'}</p>`);   // 16 December, 20:17 (Josh's video): the line and the button keep their room while nothing is picked, so the card doesn't change height and the machine doesn't jump
     {const k0=$('clawPlace');if(k0)k0.hidden=true;}
     if(go){const el=$('clawMap'),h=(el._hit||[]).find(q=>q.i===C.sel);if(h){let k=$('clawPlace');if(!k){k=document.createElement('button');k.type='button';k.id='clawPlace';k.addEventListener('pointerdown',e=>e.stopPropagation());k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});document.body.appendChild(k);}
       k.textContent=(v.verb==='Buy'?'Place':v.verb==='Replace pair'?'Replace':v.verb)+' · free';k.hidden=false;const r=el.getBoundingClientRect(),w=k.offsetWidth,hh=k.offsetHeight;let y=r.top+h.fy+10;if(y+hh>r.bottom-4)y=r.top+h.fy-h.ry*2-hh-30;y=Math.max(r.top+4,Math.min(r.bottom-hh-4,y));
       k.style.left=Math.round(Math.max(r.left+4,Math.min(r.right-w-4,r.left+h.x-w/2)))+'px';k.style.top=Math.round(y)+'px';}}   // 16 December, 20:41: the confirm by the pin, as in the shop
     if(!go&&place&&WORDCHIPS()&&false){const k=document.createElement('button');k.type='button';k.className='tapgo';k.style.visibility='hidden';k.tabIndex=-1;k.textContent='Place · free';m.appendChild(k);}
     if(go&&false){const k=document.createElement('button');k.type='button';k.className='tapgo';k.textContent=(v.verb==='Buy'?'Place':v.verb==='Replace pair'?'Replace':v.verb)+' · free';k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});m.appendChild(k);}return;}
-  m.classList.remove('drag','onped');b.textContent=WORDCHIPS()&&CL.sel===null?'Tap a prize':'Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.sel===null?null:CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'<p class="cue">Tap a prize to read it.</p>';}   // 12 December, 15:41 (Dana grabbed before she had read): no prize is picked until you tap one
+  m.classList.remove('drag','onped');b.textContent=WORDCHIPS()&&CL.sel===null?'Tap a prize':'Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.sel===null?null:CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'<p class="cue">Tap a prize to read it.</p>';if(it&&ownLine(it.p))m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${ownLine(it.p)}</p>`);}   // 12 December, 15:41 (Dana grabbed before she had read): no prize is picked until you tap one
 // the won pin stands on a pedestal in the deck's near corner (Josh, 11 December, 21:41: "it lands on a pedestal and then you drag it where it needs to go").
 // Drag it from there onto your pins: it lands under your finger (the shop's rule), over a pin the chips and the strip say what it does; let go to place it.
 // A tap on a rack pin still picks it, a second tap places it, as before.
@@ -4358,7 +4361,7 @@ function clawPed(held){const dk=$('clawDeck'),C=run.claw;let ped=$('clawPed');co
 function clawPlace(i){const C=run.claw;if(C.placed||!run.rack[i])return;if(!WORDCHIPS()&&C.sel===i&&!clawVerdict(C.took,run.rack[i]).bad){clawPut(i);return;}C.sel=i;clawMap();clawUI();}
 function clawPut(i){const C=run.claw,p=C.took,it=run.rack[i],v=clawVerdict(p,it),lv=p.lv||1,nm=short(PINS[p.t].name);if(C.placed||v.bad)return;
   C.undo={i,item:JSON.parse(JSON.stringify(it)),seen:run.seen.length};   // one Undo until you leave for the shop (Josh, 11 December, 21:54: he dropped it on the wrong pin)
-  if(v.verb==='Level up'){if(it.t2===p.t&&it.t!==p.t)it.lv2=v.to;else it.lv=v.to;if(p.t==='fading')delete it.xp;run.seen.push('won '+nm+' L'+lv+' at the prize counter: levelled to L'+v.to+' at '+(i+1));}
+  if(v.verb==='Level up'){if(it.t2===p.t&&it.t!==p.t)it.lv2=v.to;else it.lv=v.to;if(p.t==='fading')delete it.fu;run.seen.push('won '+nm+' L'+lv+' at the prize counter: levelled to L'+v.to+' at '+(i+1));}
   else if(v.verb==='Pair'){it.t2=p.t;it.lv2=lv;run.seen.push('won '+nm+' L'+lv+' at the prize counter: paired '+ruleTag(it)+' at '+(i+1));}
   else{const was=ruleTag(it);run.rack[i]=Object.assign(newItem(p.t),{lv});run.seen.push('won '+nm+' L'+lv+' at the prize counter'+(v.verb==='Replace pair'?': replaced pair '+was:'')+' at '+(i+1));}
   C.placed=true;C.placedAt=i;C.sel=null;window.PPLOG&&PPLOG('prize',C.took&&C.took.kind,v.verb);if(v.verb==='Level up')SND.levelUp(v.to);else if(v.verb==='Pair'){SND.place();}else SND.tap({variant:'knock'});tipsChanged(i);saveRun('claw');clawMap();clawUI();strip();}
@@ -5531,14 +5534,17 @@ const npCount=(it,k)=>!it?'':k==='regular'&&it.rg?`<br>It scores ${it.rg} more n
 const famCountK=(it,k)=>npCount(it,k)+(XPK.includes(k)?it&&it.t2&&k==='rookie'?(it.rk>1?`<br>Comes back worth ${startV(it)} this game.`:''):famCount(it&&it.t2?halfOf(it,k):it):'')+(it&&it.leg&&k===rulesOf(it).slice(-1)[0].k?`<br>Relay makes it come back ${it.leg} more.`:'');   // Grown pins: what a Legacy pin has given this one
 // the level-up preview (6 December shop re-test: it read as already levelled): the rule at the new level with each changed number as "old → new"
 function lvDiff(t,a,b){const A=pinText(t,a).split(/(\d+)/),B=pinText(t,b).split(/(\d+)/);
-  if(A.length!==B.length||A.some((x,i)=>i%2===0&&x!==B[i]))return rich(pinText(t,b));
+  if(A.length!==B.length||A.some((x,i)=>i%2===0&&x!==B[i])){   // the words change, not only a number: what is new is marked
+    const P=pinText(t,a).split(' '),Q=pinText(t,b).split(' '),L=P.map(()=>new Array(Q.length+1).fill(0));L.push(new Array(Q.length+1).fill(0));for(let i=P.length-1;i>=0;i--)for(let j=Q.length-1;j>=0;j--)L[i][j]=P[i]===Q[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+    const out=[];let i=0,j=0;while(j<Q.length){if(i<P.length&&P[i]===Q[j]){out.push(Q[j]);i++;j++;}else if(i<P.length&&L[i+1][j]>=L[i][j+1])i++;else{out.push('\u0001'+Q[j]+'\u0002');j++;}}
+    return rich(out.join(' ').replace(/\u0002 \u0001/g,' ')).replace(/\u0001/g,'<b class="lvch" style="white-space:normal">').replace(/\u0002/g,'</b>');}
   return rich(B.map((x,i)=>i%2&&x!==A[i]?'\u0001'+A[i]+' → '+x+'\u0002':x).join('')).replace(/\u0001/g,'<b class="lvch">').replace(/\u0002/g,'</b>');}
 // a pin's rule at its level (Level up lab): level 1 is PINS[t].text
 const REACH=l=>l>2?'in a wide ring around it':'near it';   /* Josh, 17 December (plain lines): "next to it · near it · in a wide ring around it" */
 const LVTXT=Object.fromEntries(Object.keys(PINS).filter(k=>k!=='plain').map(k=>[k,l=>PINS[k].text(l)]));   // each pin's text takes its level
 const pinText=(t,lv)=>lv>1&&LVTXT[t]?LVTXT[t](Math.min(3,lv)):PINS[t].text(1);
 // a scaling pin's count so far this run
-const famCount=it=>it&&isT(it,'rookie')&&it.rk>1?`<br>Comes back worth ${it.rk} this game.`:!it||!it.xp?'':isT(it,'veteran')?`<br>Comes back worth ${Math.min(lvCap(it),1+it.xp)}.`:isT(it,'trophy')?`<br>Now +${Math.min(4+LVL(it),Math.floor(it.xp/4))} Mult (${it.xp} strike${it.xp>1?'s':''}).`:isT(it,'fading')?`<br>${TUNE.fadeUses-it.xp} fall${TUNE.fadeUses-it.xp>1?'s':''} left.`:isT(it,'grudge')?`<br>Now +${Math.min(lvCap(it),it.xp)}.`:isT(it,'furnace')?`<br>Starts at ${Math.min(lvCap(it),1+2*it.xp)}.`:'';   // a Shield, Bomb or Fare pin carrying its own power: the power's line says all of it, so the type's line is left out
+const famCount=it=>it&&isT(it,'rookie')&&it.rk>1?`<br>Comes back worth ${it.rk} this game.`:it&&it.fu&&isT(it,'fading')?`<br>${TUNE.fadeUses-it.fu} fall${TUNE.fadeUses-it.fu>1?'s':''} left.`:!it||!it.xp?'':isT(it,'veteran')?`<br>Comes back worth ${Math.min(lvCap(it),1+it.xp)}.`:isT(it,'trophy')?`<br>Now +${Math.min(4+LVL(it),Math.floor(it.xp/4))} Mult (${it.xp} strike${it.xp>1?'s':''}).`:isT(it,'grudge')?`<br>Now +${Math.min(lvCap(it),it.xp)}.`:isT(it,'furnace')?`<br>Starts at ${Math.min(lvCap(it),1+2*it.xp)}.`:'';   // a Shield, Bomb or Fare pin carrying its own power: the power's line says all of it, so the type's line is left out
 // one power across the rack: its rule, and which pins hold it
 // a boss in the info strip
 function condInfo(k){return `${condImg(k,'big')}<div><h3>${CONDS[k].name}<small>Next game</small></h3><p>${CONDS[k].rule}</p></div>`;}
@@ -6272,14 +6278,14 @@ function shopPlacePin(oi,i){const o=shopOffer(run.pinOffers,oi),it=run.rack[i];i
   const v=pairVerdict(o.t,it);if(v.bad)return v.bad;if(run.cash<o.cost)return'cash';
   shopSnap();run.cash-=o.cost;o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);const at=' at '+(i+1);
   const ol=o.lv||1;if(o.prize){run.prize=null;run.seen.push('placed the prize '+short(o.name)+(ol>1?' L'+ol:''));}
-  if(v.verb==='Level up'){if(it.t2===o.t&&it.t!==o.t)it.lv2=Math.min(3,lvOf(it,o.t)+ol);else it.lv=Math.min(3,LVL(it)+ol);if(o.t==='fading')delete it.xp;run.seen.push('levelled '+short(PINS[o.t].name)+(pairOf(it)?' half':'')+' to L'+lvOf(it,o.t)+' $'+o.cost+at);}
+  if(v.verb==='Level up'){if(it.t2===o.t&&it.t!==o.t)it.lv2=Math.min(3,lvOf(it,o.t)+ol);else it.lv=Math.min(3,LVL(it)+ol);if(o.t==='fading')delete it.fu;run.seen.push('levelled '+short(PINS[o.t].name)+(pairOf(it)?' half':'')+' to L'+lvOf(it,o.t)+' $'+o.cost+at);}
   else if(v.verb==='Pair'){it.t2=o.t;it.lv2=ol;run.seen.push('paired '+ruleTag(it)+' $'+o.cost+at);}
   else{const was=ruleTag(it);run.rack[i]=newItem(o.t);if(ol>1)run.rack[i].lv=ol;run.seen.push((v.verb==='Buy'?'bought ':'replaced pair '+was+' with ')+short(o.name)+' $'+o.cost+at);}
   shopDone();return null;}
 // 23 December: the pin you drag brings what it remembers (a Veteran's falls, a Turkey's strikes, a Holdover's value, a Relay gift, a Fading's falls used); it used to be lost.
 // Two of a kind keep the higher of the two; levelling a Fading still starts its falls afresh
-function pinMemory(from,to,fresh){for(const k of fresh?['tk','hld','leg','rg']:['xp','tk','hld','leg','rg'])if(from[k])to[k]=Math.max(from[k],to[k]||0);}
-function mergeInto(m,A,B){if(m.verb==='Pair'){B.t2=A.t;B.lv2=m.lv;}else{if(B.t2===m.k&&B.t!==m.k)B.lv2=m.to;else B.lv=m.to;if(m.k==='fading')delete B.xp;}
+function pinMemory(from,to,fresh){for(const k of fresh?['tk','hld','leg','rg','xp']:['xp','fu','tk','hld','leg','rg'])if(from[k])to[k]=Math.max(from[k],to[k]||0);}
+function mergeInto(m,A,B){if(m.verb==='Pair'){B.t2=A.t;B.lv2=m.lv;}else{if(B.t2===m.k&&B.t!==m.k)B.lv2=m.to;else B.lv=m.to;if(m.k==='fading')delete B.fu;}
   pinMemory(A,B,m.k==='fading'&&m.verb!=='Pair');}
 function shopRackPair(a,b){const m=(rackMerge(a,b));if(!m)return'none';if(run.cash<RACKPAIRC)return'cash';const A=run.rack[a],B=run.rack[b];
   shopSnap();run.cash-=RACKPAIRC;mergeInto(m,A,B);
@@ -6287,7 +6293,7 @@ function shopRackPair(a,b){const m=(rackMerge(a,b));if(!m)return'none';if(run.ca
 // Unpair (Josh, 23 December, 23:28: "sometimes I pair something that has utility in the early game but then in the league game I would want something different so yes, let's please
 // build the unpaired option"): $4 takes one pin out of a pair. It goes on a plain pin, onto a pin it can pair with or level up, or it is sold. There is no store of extra pins.
 // Each half keeps its own level and what it remembers; a Relay gift stays with the pin that stays.
-const UNPAIRC=4,HALFMEM={xp:XPK.filter(k=>k!=='rookie'),tk:['turkey'],hld:['holdover']};
+const UNPAIRC=4,HALFMEM={xp:XPK.filter(k=>!OWNCNT.includes(k)),fu:['fading'],tk:['turkey'],hld:['holdover']};
 function halfOf(it,k){const h=newItem(k);h.lv=lvOf(it,k);for(const m in HALFMEM)if(it[m]&&HALFMEM[m].includes(k))h[m]=it[m];return h;}
 // what the half would do on spot b: {verb:'Place'|'Pair'|'Level up'}, or null when it can't go there
 function unpairAt(i,k,b){const B=run.rack[b];if(!B||b===i)return null;return rulesOf(B).length?mergeOf(halfOf(run.rack[i],k),B):{verb:'Place'};}
@@ -8673,7 +8679,7 @@ function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch
   if(!d||d.v!==1||!d.run||!Array.isArray(d.run.rack))return false;
   if(KIT==='tonight'&&d.run.night!==tnNight()){if(typeof tnLeave==='function')tnLeave(d.run);return false;}   // last night's unfinished run is over
   if(KIT&&d.run.kit!==KIT)return false;   // Josh, 10 December: every build attempt shares one save, so opening another kit picked up the last kit's run
-  try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];if(it.t2&&!PINS[it.t2]){delete it.t2;delete it.lv2;}if(!PINS[it.t]){if(it.t2){it.t=it.t2;it.lv=it.lv2||1;delete it.t2;delete it.lv2;}else{it.t='plain';it.lv=1;}}});   /* a pin retired from the code (20 December) comes back plain */
+  try{run=d.run;setRunLen(run.len||4);LVS=Array.isArray(run.lv)&&run.lv.length===LVS.length&&run.lv.every(i=>STAGES[i])?run.lv:LVOLD[run.len||4]||LVS;run.rack.forEach(it=>{if(!it.pw)it.pw=[];fadeFix(it);if(it.t2&&!PINS[it.t2]){delete it.t2;delete it.lv2;}if(!PINS[it.t]){if(it.t2){it.t=it.t2;it.lv=it.lv2||1;delete it.t2;delete it.lv2;}else{it.t='plain';it.lv=1;}}});   /* a pin retired from the code (20 December) comes back plain */
     if(run.gear)for(const k of Object.keys(run.gear))if(!GEAR[k])delete run.gear[k];moveBalls(run);runNo=Math.max(runNo,run.n||0);
     if(!run.night)for(const o of run.pinOffers||[])if(o&&!o.bought&&!o.prize){if(o.t==='crown'&&o.cost===7)o.cost=PINS.crown.cost;   /* 23 December: a shop saved before Crown's new price and Furnace's leaving */
       if(o.t==='furnace'){const k=Object.keys(PINS).find(k=>PINS[k].tier==='u'&&pinSold(k)&&pinOpen(k)&&!run.pinOffers.some(x=>x.t===k))||'slow';Object.assign(o,{t:k,name:PINS[k].name,text:PINS[k].text(1),cost:PINS[k].cost});}}
@@ -9961,7 +9967,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='4704651371';
+window.TL_BUILD='fd74d45bc1';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

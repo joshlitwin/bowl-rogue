@@ -10,9 +10,10 @@ const out=await p.evaluate(()=>{const R=[],mk=(t,o)=>Object.assign(newItem(t),o)
  go('Turkey onto Tall',mk('turkey',{tk:6}),mk('tall'),{t2:'turkey',tk:6});
  go('Holdover onto Tall',mk('holdover',{hld:32}),mk('tall'),{t2:'holdover',hld:32});
  go('Relay gift onto Slow',mk('tall',{leg:2}),mk('slow',{leg:1}),{t2:'tall',leg:2});
- go('Used Fading onto Tall',mk('fading',{xp:5}),mk('tall'),{t2:'fading',xp:5});
+ go('Used Fading onto Tall',mk('fading',{fu:5}),mk('tall'),{t2:'fading',fu:5});
  go('Two Veterans keep the higher',mk('veteran',{xp:5}),mk('veteran',{xp:2}),{t:'veteran',lv:2,xp:5});
- go('Two Fadings start afresh',mk('fading',{xp:5}),mk('fading',{xp:3}),{t:'fading',lv:2,xp:undefined});
+ go('Two Fadings start afresh',mk('fading',{fu:5}),mk('fading',{fu:3}),{t:'fading',lv:2,fu:undefined});
+ go('Fading onto Veteran keeps both counts',mk('fading',{fu:3}),mk('veteran',{xp:4}),{t:'veteran',t2:'fading',xp:4,fu:3});
  run.rack[0]=mk('veteran',{xp:5});run.rack[1]=mk('tall');shopRackPair(0,1);shopUndo();R.push([run.rack[0].t==='veteran'&&run.rack[0].xp===5&&!run.rack[1].t2,'Undo puts both back']);
  // a player's find, 24 December: Student pairs with the counting pins, and beside a Veteran the two add up
  go('Student onto Veteran',mk('rookie'),mk('veteran',{xp:3}),{t:'veteran',t2:'rookie',xp:3});

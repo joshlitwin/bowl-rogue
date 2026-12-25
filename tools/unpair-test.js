@@ -14,7 +14,7 @@ let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+t);};
     r=await go([V].concat(pl(9)),10,0,'tall',3);ok(!r.why&&r.rack[0].t==='veteran'&&r.rack[0].lv===3&&r.rack[0].xp===5&&r.rack[3].t==='tall'&&r.rack[3].lv===2&&!r.rack[3].xp,'the first pin comes out; the one that stays keeps its level and falls');
     r=await go([V,{t:'bomb'}].concat(pl(8)),4,0,'tall',1);ok(!r.why&&r.cash===0&&r.rack[1].t==='bomb'&&r.rack[1].t2==='tall'&&r.rack[1].lv2===2,'onto an unpaired pin it makes a new pair');
     r=await go([V,{t:'bomb',t2:'tall',lv2:1}].concat(pl(8)),4,0,'tall',1);ok(!r.why&&r.rack[1].lv2===3,'onto its own kind it levels up, to 3 at most');
-    r=await go([V,{t:'fading',xp:2}].concat(pl(8)),9,0,'veteran',1);ok(r.why==='none'&&r.cash===9,'two pins that count still can’t pair, and nothing is paid');
+    r=await go([V,{t:'fading',fu:2}].concat(pl(8)),9,0,'veteran',1);ok(!r.why&&r.rack[1].t==='fading'&&r.rack[1].t2==='veteran','Veteran goes onto a Fading');
     r=await go([V,{t:'bomb',t2:'slow'}].concat(pl(8)),9,0,'tall',1);ok(r.why==='none'&&r.cash===9,'it can’t go on another pair');
     r=await go([V].concat(pl(9)),3,0,'tall',1);ok(r.why==='cash'&&r.cash===3&&r.rack[0].t2==='veteran','$3 is not enough');
     r=await go([V].concat(pl(9)),10,0,'tall','sell');const val=await e(()=>Math.ceil(PINS.tall.cost*2/2));ok(!r.why&&r.cash===6+val&&r.rack[0].t==='veteran','sold, it pays its usual half price');
