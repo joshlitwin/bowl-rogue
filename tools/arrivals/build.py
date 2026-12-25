@@ -31,5 +31,5 @@ def rim(k):   # her braid was lost in the dark: a warm pixel down its left side
                 if p[0]+p[1]+p[2]<150 and H*.2<y<H*.62: a.putpixel((x,y),(122,72,44,255))
                 break
     b=io.BytesIO();a.save(b,'PNG');return base64.b64encode(b.getvalue()).decode()
-i=s.rindex('</body>');s=s[:i]+rd(H+'/visits.html')+rd(H+'/setup.html')+'\n<script>\n'+'\n'.join(rd(f) for f in P).replace('__POSES__',json.dumps({k:'data:image/png;base64,'+rim(k) for k in ('00','02','05','06','08','10')}))+"\n</script>\n"+s[i:]
+i=s.rindex('</body>');s=s[:i]+rd(H+'/visits.html')+rd(H+'/setup.html')+'\n<script>\n'+'\n'.join(rd(f) for f in P).replace('__POSES__',json.dumps({k:'data:image/png;base64,'+rim(k) for k in ('02','05','06','08','16','17')}))+"\n</script>\n"+s[i:]
 os.makedirs(os.path.dirname(OUT),exist_ok=True);open(OUT,'w',encoding='utf8').write(s);print(OUT,len(s)//1024,'KB',' '.join(k[:-3] for k in sorted(F)))

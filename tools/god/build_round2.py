@@ -10,7 +10,7 @@ opt=lambda f,d='':rd(H+'/'+f) if os.path.exists(H+'/'+f) else d
 for f in('round2','lose'):subprocess.run(['node','--check',H+'/'+f+'.js'],check=True)
 exec(open(H+'/../arrivals/build.py').read().split('def rim(k)')[1].join(['def rim(k)','']).split('\ni=s.rindex')[0])
 import base64,json
-r("let GODSAID='';",rd(H+'/round2.js').replace('__POSES__',json.dumps({k:'data:image/png;base64,'+rim(k) for k in('00','01','05','06','10','12','13')}))+"let GODSAID='';")
+r("let GODSAID='';",rd(H+'/round2.js').replace('__POSES__',json.dumps({k:'data:image/png;base64,'+rim(k) for k in('05','06','12','16','17')}))+"let GODSAID='';")
 for m in re.findall(r"'advten-[a-z]+-'\+k\.slice\(7\)",s)[:1]:
     p=m[1:m.index("'+")];s=s.replace(m,"'advten-g2-'+k.slice(7)").replace("k.indexOf('"+p+"')!==0","k.indexOf('advten-g2-')!==0")
 s=re.sub(r'<title>[^<]*</title>','<title>The god fight, round two · Temperance Lanes</title>',s,count=1)

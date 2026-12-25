@@ -11,24 +11,24 @@ const FIGHTS={
 // She stands under your ball while you aim, one short line a throw, and ducks when you press READY, so she is never over your aim or the needle. The first line is for the first time she sees a thing, the others for later.
 const K3SIDE=()=>{const x=k3X();return x<82?'on the left':x>98?'on the right':'straight ahead';},K3STRIP=()=>g.k3.c<0?'on the left':g.k3.c>0?'on the right':'down the middle';
 const K3SAY={
-  hello:[['13','The old god from my notes is awake! Everything you knock down hurts it.']],
-  plan:[['10','Its eye opens for your last three throws. Pins still standing by then go into your ball!'],['10','Its eye opens soon. Leave your big pins standing for your ball!']],
-  ball:[['13','Watch out! After this throw its ball rolls down the red strip and halves what it hits!'],['05',()=>'Its ball is coming again, '+K3STRIP()+'! Clear the strip!'],['05',()=>'Here it comes, '+K3STRIP()+'! Get those pins out of the way!']],
-  line:[['13','It’s dragging the red line up a row after this throw! Get your front pins!']],
-  stones:[['10','Something’s moving under the boards! Two stones come up there after this throw.']],
-  stand:[['00','Those stones will stop your ball. Go around them.']],
-  stare:[['13','It’s staring at your best pin! Hit that one, or it takes it!'],['05','It wants your best pin again! Hit it first!']],
-  pull:[['13','It’s breathing in! After this throw every pin slides two rows toward you!']],
-  took:[['01','It took it! Knock the dark one down and it’s yours again.'],['01','There goes another one. Knock the dark ones down to get them back.']],
+  hello:[['17','The old god from my notes is awake! Everything you knock down hurts it.']],
+  plan:[['17','Its eye opens for your last three throws. Pins still standing by then go into your ball!'],['17','Its eye opens soon. Leave your big pins standing for your ball!']],
+  ball:[['05','Watch out! After this throw its ball rolls down the red strip and halves what it hits!'],['05',()=>'Its ball is coming again, '+K3STRIP()+'! Clear the strip!'],['05',()=>'Here it comes, '+K3STRIP()+'! Get those pins out of the way!']],
+  line:[['05','It’s dragging the red line up a row after this throw! Get your front pins!']],
+  stones:[['17','Something’s moving under the boards! Two stones come up there after this throw.']],
+  stand:[['16','Those stones will stop your ball. Go around them.']],
+  stare:[['05','It’s staring at your best pin! Hit that one, or it takes it!'],['05','It wants your best pin again! Hit it first!']],
+  pull:[['05','It’s breathing in! After this throw every pin slides two rows toward you!']],
+  took:[['16','It took it! Knock the dark one down and it’s yours again.'],['16','There goes another one. Knock the dark ones down to get them back.']],
   safe:[['06','Ha! It can’t have that one.']],
-  lost:[['01',()=>g.pins.filter(gfRot).length>1?'It got some pins over the line. Knock the dark ones down and they’re yours again.':'It got a pin over the line. Knock the dark one down and it’s yours again.']],
+  lost:[['16',()=>g.pins.filter(gfRot).length>1?'It got some pins over the line. Knock the dark ones down and they’re yours again.':'It got a pin over the line. Knock the dark one down and it’s yours again.']],
   eye:[['12','It’s open! Hit the black of its eye and everything you knock down counts three times!'],['12',()=>'It’s open again, '+K3SIDE()+'! Go through your pins and hit the black!']],
   lastEye:[['12',()=>'Last throw, and it’s wide open '+K3SIDE()+'! Give it everything!']],
-  save:[['10','Its eye opens after this throw. Every pin you leave standing goes into your ball!']],
+  save:[['17','Its eye opens after this throw. Every pin you leave standing goes into your ball!']],
   inball:[['12',()=>'They’re in! Your ball hits for '+g.pw+'. Aim for the black of its eye!']],
   again:[['05',()=>'It moved! Now it’s '+K3SIDE()+'. Go again!']],
   final:[['12','Last throw! Right in the black of its eye!']],
-  calm:[['00','It’s catching its breath. Go for the big ones.']],
+  calm:[['16','It’s catching its breath. Go for the big ones.']],
   near:[['12','It’s nearly asleep! One more good one!']]};
 const K3POSE=__POSES__;
 let K2PICK='last',K3T0=0,K3E=0;
