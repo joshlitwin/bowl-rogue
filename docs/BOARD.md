@@ -7,6 +7,7 @@ Updated 24 December 2026, 19:41. Only what is true now. Finished lines are delet
 - **Three new pins and one boss without an answer** (23 Dec): Messenger, Pledge, Handicap, and Rotten pins, in the [pins lab](https://joshlitwin.github.io/bowl-rogue/labs/new-pins/). Suggested: Messenger and Pledge wait, Handicap out, Rotten pins played first.
 
 ## In progress
+- **Start screen and sixteen alley arrivals** (his yes, 24 Dec, 20:29). Lab only. Brief: `docs/design/arrivals.md`, parts in `tools/arrivals/`.
 
 ## Next
 
