@@ -1,0 +1,17 @@
+// Plays the four god fights in Chrome on a stepped clock, with the balance planner aiming and a person's error, and says how each went. node tools/god/rounds-play.js [fights=3] [mode|all] [rack|all] [shots dir]
+process.env.SNAP=require('path').join(__dirname,'../..');const fs=require('fs'),L=require('../../marketing/trailer/v1/lib.js');const [N,MODE,RACK,OUT]=[+process.argv[2]||3,process.argv[3]||'all',process.argv[4]||'all',process.argv[5]];const SLIP=+(process.env.SLIP||.12);
+(async()=>{const b=await L.browser(),p=await L.openPage(b,'labs/god-rounds/index.html','new=1&mute=1',{width:360,height:640,deviceScaleFactor:OUT?1.5:1,isMobile:true,hasTouch:true});p.on('console',m=>m.type()==='error'&&!/ERR_|Failed to load/.test(m.text())&&console.log('CON',m.text().slice(0,400)));
+await p.evaluate(s=>{(0,eval)(s);},require('../grown-planner.js')(10));let sh=0;const shot=async n=>{if(OUT){fs.mkdirSync(OUT,{recursive:true});await p.screenshot({path:`${OUT}/${String(sh++).padStart(3,'0')}-${n}.png`});}};
+const S=()=>p.evaluate(()=>({m:g.mode,f:g.frame,pw:g.pw||0,dmg:g.k2&&g.k2.dmg,k:g.k2&&{r:g.k2.round,n:g.k2.n,chg:g.k2.chg,lid:g.k2.lid,left:g.k2.left,lives:g.k2.lives,rally:g.k2.rally,mine:k2Mine().length},tg:run.target,champ:!$('champ').hidden,film:!!document.getElementById('godcut')}));
+for(const m of MODE==='all'?['charge','last','lid','rally']:[MODE])for(const rk of RACK==='all'?['growers','mixed','crossers']:[RACK]){const R=[];for(let i=0;i<N;i++){
+  await p.evaluate((m,rk)=>{document.querySelectorAll('#godcut').forEach(e=>e.remove());$('champ').hidden=true;K2PICK=m;LABPICK={rack:rk};labStart('fight');},m,rk);await L.steps(p,30);if(!i)await shot(m+'-open');let t=0,s,tr=[];
+  for(;t<70;t++){s=await S();if(s.m==='over'||s.champ||s.film)break;if(s.m!=='aim'){await L.steps(p,6);continue;}
+    const l=await p.evaluate((SLIP,m)=>{let L;if(g.pw){let best=null;for(let ex=110;ex<=250;ex+=5)for(const sx of[140,180,220]){const q=g.pins.map(p=>Object.assign({},p)),z=newSim(q,makePath(sx,ex,0),1,0);let k=0,kt=0;while(!z.done&&k++<3000){tick(z);if(!kt&&z.ball.y<G.BACK+10)kt=k;}if(z.ball.gutter||z.ball.stuck)continue;const dn=q.filter(p=>p.down).reduce((a,p)=>a+p.v,0);if(!best||dn>best.dn)best={L:[sx,ex,0],dn,k:kt/240,x:gfBallX(z.ball.x)};}window.__eye=best;L=best?best.L:[180,180,0];}else if(m==='rally'){L=[180,colX(g.k2.thr.c),0];}else L=pickLine().L;g.sx=L[0];g.ex=L[1];g.bend=L[2];g.bx=(g.sx+g.ex)/2+g.bend/2;fixBend();return L;},SLIP,m);
+    await L.steps(p,6);await p.evaluate(()=>{if(!g.ready)throwBall();});await L.steps(p,m==='rally'&&!s.pw?70:10);
+    if(s.pw){for(let k=0;k<400;k++){const near=await p.evaluate(()=>{const e=window.__eye;return!e||Math.abs(gfEyeX(gfEyeT()+e.k)-e.x)<9;});if(near)break;await L.steps(p,2);}}
+    await p.evaluate(SLIP=>{g.phase=.25+(Math.random()-.5)*SLIP;throwBall();},SLIP);if(OUT&&!i&&t<12){await L.steps(p,30);await shot(m+'-'+t);}
+    for(let k=0;k<200;k++){await L.steps(p,4);const q=await S();if(q.m==='aim'||q.m==='over'||q.champ||q.film)break;if(OUT&&!i&&t<9&&(k===12||k===24||k===36))await shot(m+'-'+t+'-'+q.m);}
+    s=await S();tr.push((s.pw?'e':'')+s.dmg);}
+  R.push({won:s.dmg>=s.tg,dmg:s.dmg,t,tr:tr.join(' ')});}
+  console.log(m.padEnd(7),rk.padEnd(9),'won',R.filter(r=>r.won).length+'/'+N,'throws',R.map(r=>r.t).join(),'harm',R.map(r=>r.dmg).join(),N<3?R[0].tr:'');}
+await b.close();})().catch(e=>{console.error(e);process.exit(1);});

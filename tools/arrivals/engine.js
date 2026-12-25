@@ -43,12 +43,14 @@ const ARR=(()=>{
     r.fit=()=>{const w=o.host.clientWidth||innerWidth,h=o.host.clientHeight||innerHeight,H=Math.max(300,Math.min(390,Math.ceil(180*h/Math.max(1,w))));if(cv.width!==180||cv.height!==H){cv.width=180;cv.height=H;}const k=Math.max(w/180,h/H);cv.style.width=180*k+'px';cv.style.height=H*k+'px';r.k=k;r.w=w;r.h=h;};r.fit();addEventListener('resize',r.fit);
     const c=cv.getContext('2d'),cues=(s.cues||[]).slice().sort((a,b)=>a[0]-b[0]);let t=o.brief?s.brief||Math.max(0,s.len-2.2):0,last=null,q=0,end=null;while(q<cues.length&&cues[q][0]<t)q++;
     r.skip=()=>{if(end===null)end=0;};
+    // its pictures are drawn once before it starts (a few at a time, behind black), so nothing catches while it plays
+    const wk=mk(180,cv.height),wc=wk.getContext('2d');let wi=0;const WN=14;const warm=()=>{if(R!==r)return;const n0=performance.now();while(wi<WN&&performance.now()-n0<12){try{draw(o.id,wc,t+(s.len-t)*wi/WN,o);}catch(e){}wi++;}if(wi<WN&&end===null){r.raf=requestAnimationFrame(warm);return;}try{o.begin&&o.begin();}catch(e){}r.raf=requestAnimationFrame(tick);};
     const tick=now=>{if(R!==r)return;const dt=last===null?0:Math.min(.1,Math.max(0,(now-last)/1000));last=now;
       if(o.still){t=end===null?t+dt:s.len;try{draw(o.id,c,t<1.4?s.stillAt||s.len*.55:s.len,o);}catch(e){console.error(e);t=9;}if(t>=1.7){stop();o.done();return;}r.raf=requestAnimationFrame(tick);return;}
       if(end===null){t+=dt;while(q<cues.length&&cues[q][0]<=t){const k=cues[q++];try{o.snd&&o.snd(k[1],k[2]);}catch(e){}}if(t>=s.len)end=0;}else end+=dt;
       try{draw(o.id,c,end===null?t:s.len,o);}catch(e){console.error('arrival',o.id,e);stop();o.done();return;}
       // the last picture settles onto the game's own lane
       if(end!==null){const u=io(cl(end/.32)),b=o.rect&&o.rect();if(b&&b.width){const k=lerp(r.k,b.width/180,u),x=lerp(r.w/2,b.left+b.width/2,u),y=lerp(r.h/2,b.top+150*b.width/180,u);cv.style.transform='translate(-50%,-50%) translate('+(x-r.w/2)+'px,'+(y-r.h/2)+'px) scale('+k/r.k+')';}if(end>=.34){stop();o.done();return;}}
-      r.raf=requestAnimationFrame(tick);};r.raf=requestAnimationFrame(tick);}
+      r.raf=requestAnimationFrame(tick);};r.raf=requestAnimationFrame(warm);}
   return{add:(id,s)=>{S[id]=s;},has:id=>!!S[id],S,A,draw,start,stop,skip:()=>{if(R&&R.skip)R.skip();},get on(){return!!R;}};
 })();
