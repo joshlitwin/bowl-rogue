@@ -14,5 +14,11 @@ const out=await p.evaluate(()=>{const R=[],mk=(t,o)=>Object.assign(newItem(t),o)
  go('Two Veterans keep the higher',mk('veteran',{xp:5}),mk('veteran',{xp:2}),{t:'veteran',lv:2,xp:5});
  go('Two Fadings start afresh',mk('fading',{xp:5}),mk('fading',{xp:3}),{t:'fading',lv:2,xp:undefined});
  run.rack[0]=mk('veteran',{xp:5});run.rack[1]=mk('tall');shopRackPair(0,1);shopUndo();R.push([run.rack[0].t==='veteran'&&run.rack[0].xp===5&&!run.rack[1].t2,'Undo puts both back']);
+ // a player's find, 24 December: Student pairs with the counting pins, and beside a Veteran the two add up
+ go('Student onto Veteran',mk('rookie'),mk('veteran',{xp:3}),{t:'veteran',t2:'rookie',xp:3});
+ go('Veteran onto Student',mk('veteran',{xp:3}),mk('rookie'),{t:'rookie',t2:'veteran',xp:3});
+ {const it=run.rack[1];it.rk=3;R.push([startV(it)===6,'it comes back worth 4 for the run and 2 more this game',startV(it)]);it.rk=6;it.xp=5;R.push([startV(it)===8,'never past 8',startV(it)]);const h=halfOf(it,'rookie');R.push([h.xp===undefined&&halfOf(it,'veteran').xp===5,'Unpair gives the falls back to the Veteran half']);R.push([/8 this game/.test(famCountK(it,'rookie'))&&/worth 6\./.test(famCountK(it,'veteran')),'both lines on its card',famCountK(it,'rookie')+famCountK(it,'veteran')]);}
+ R.push([!!clawVerdict({t:'rookie'},mk('veteran')).tx&&pairVerdict('rookie',mk('veteran')).verb==='Pair'&&pairVerdict('grudge',mk('veteran')).bad==='xp','the shop and the claw allow it, Grudge and Veteran still not']);
+ R.push([true,'Shield',PINS.shield.text(1)+' | '+PINS.shield.text(2)]);
  return R;});
 let bad=0;for(const r of out){if(!r[0])bad++;console.log(r[0]?'ok  ':'FAIL',...r.slice(1).filter(x=>x!=null));}await b.close();process.exit(bad?1:0);})();
