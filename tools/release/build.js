@@ -190,7 +190,7 @@ function shareText(){if(window.TN_text){const t=window.TN_text();if(t)return t;}
   let alley='';try{alley=alleyOf(gi);}catch(e){}
   const pts=Math.max(0,(run.tot&&run.tot.pts)||0).toLocaleString('en-CA');
   let strip='';for(let i=0;i<=gi;i++){const w=i<gi||won;strip+=(i&&i%3===0?' ':'')+(w?(i%3===2?'\\u{1F3C6}':'\\u{1F7E9}'):'\\u{1F7E5}');}
-  const far=won?'Won all '+N+' games · League champions':'Won '+gamesWon+' of '+N+' games'+(alley?' · reached '+alley:'');
+  const far=won?'Won all '+N+' games · '+champName(run):'Won '+gamesWon+' of '+N+' games'+(alley?' · reached '+alley:'');
   return ['Temperance Lanes'+(D?' · '+D:''),far,'Run total '+pts,strip,RELEASE_URL].join('\\n');
 }catch(e){return 'Temperance Lanes\\n'+RELEASE_URL;}}
 window.TL_shareText=shareText;
