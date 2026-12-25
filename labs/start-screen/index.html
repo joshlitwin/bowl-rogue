@@ -1289,10 +1289,11 @@ const STARTSND=(()=>{let S=null,c=null,B=null,bar=0,next=0,iv=0;const set=(()=>{
 const START=(()=>{
   const Q=new URLSearchParams(location.search),HOLD=Q.has('t')?+Q.get('t'):null,ui=document.querySelector('.ui'),calm=matchMedia('(prefers-reduced-motion: reduce)');
   const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),h=(a,b=0)=>{let q=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967296;};
-  const END=3.3,UIAT=2.75,BEAT=.55;   // BEAT: how long the place is dark before the switch
+  const END=2.95,UIAT=2.4,BEAT=.45;   // BEAT: how long the place is dark before the switch
   let k=null,c=null,M=null,t0=null,on=false,raf=0,last=-1;
   // when each thing comes on, in seconds after the switch
-  const LETT=10,AT={title:.32,lanes:1.02,sign:1.2,roof:1.75,win:1.95,door:2.35,lot:2.4,line:2.6};
+  const LETT=10,AT={title:.22,lanes:.86,sign:1.02,line:1.3,roof:1.46,win:1.62,door:2.06,lot:2.1}, // the door comes on last, then Play (review panel, 24 December)
+    BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],od=(x,y)=>BAY[(y&3)*4+(x&3)]/16;
   function map(){const cv=document.getElementById('scene'),W=cv.width,H=cv.height;if(!W||!frames)return false;const p=window.COVERALIVE&&COVERALIVE.at()||{x0:0,y0:0},D=frames[0].data,B=frames[1].data;
     // the title's rows, found from the picture: everything over the art that is not sky
     const sky=i=>{const r=D[i],g=D[i+1],b=D[i+2];return Math.abs(r-23)<5&&Math.abs(g-27)<5&&Math.abs(b-54)<6;};
@@ -1301,12 +1302,13 @@ const START=(()=>{
     let la=1e9,lb=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(D[i]!==B[i]||D[i+1]!==B[i+1]){if(y<la)la=y;if(y>lb)lb=y;}}   // LANES, from its lit and dark frames
     const tTop=bands.length?bands[0][0]:0,tBot=Math.max(tTop,la-1);let x0=W,x1=0;for(let y=tTop;y<tBot;y++)for(let x=0;x<W;x++)if(!sky((y*W+x)*4)){x0=Math.min(x0,x);x1=Math.max(x1,x);}
     let l0=W,l1=0;for(let x=0;x<W;x++)for(let y=la;y<=lb;y++){const i=(y*W+x)*4;if(D[i]!==B[i]){l0=Math.min(l0,x);l1=Math.max(l1,x);}}
+    const gaps=[];{let ink=[];for(let x=l0;x<=l1;x++){let n=0;for(let y=la;y<=lb;y++){const i=(y*W+x)*4;if(D[i]!==B[i])n++;}ink.push(n);}window.LANESINK=ink;for(let q=1;q<5;q++){const c0=Math.round(q*(l1-l0+1)/5);let b=c0,bv=1e9;for(let x=c0-6;x<=c0+6;x++){const v=(ink[x]||0)*4+Math.abs(x-c0)*.3;if(v<bv){bv=v;b=x;}}gaps.push(l0+b);}}
     const tag=bands.filter(b=>b[0]>lb-3)[0];
     const T=new Float32Array(W*H).fill(-1),G=new Uint16Array(W*H),N=new Uint8ClampedArray(W*H*4);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=y*W+x,i=j*4,r=D[i],g=D[i+1],b=D[i+2],L=(r*.35+g*.5+b*.15)/255;let t=-1,q=0,col=null;const X=x-p.x0,Y=y-p.y0;
       const night=(m,a)=>[r*m*.92+a*.55,g*m+a*.5,b*m*1.15+a],glass=()=>{const v=.1+L*.2;return[v*150+8,v*120+6,v*150+14];};
       if(y<tBot+1&&y>=tTop-1&&!sky(i)){const e=Math.floor((x-x0)/Math.max(1,x1-x0+1)*LETT);t=AT.title+e*.062;q=1+e;const core=L>.55;col=core?[86,60,58]:L>.3?[58,38,42]:null;}
-      else if(y>=la-1&&y<=lb+1&&!sky(i)&&Y<78){const e=x<l0+3?0:x>l1-3?4:Math.floor((x-l0)/(l1-l0+1)*5);t=AT.lanes+e*.075;q=20+e;const i2=i;col=L>.4?[92,70,46]:L>.24?[58,42,38]:null;}
+      else if(y>=la-1&&y<=lb+1&&!sky(i)&&Y<78){const e=gaps.filter(g=>x>=g).length;t=e===2?AT.sign+.52:AT.lanes+e*.075;q=20+e;const i2=i;col=L>.4?[92,70,46]:L>.24?[58,42,38]:null;}
       else if(tag&&y>=tag[0]-1&&y<=tag[1]+1&&!sky(i)&&Y<78){t=AT.line;col=L>.5?[92,86,92]:null;}
       else if(Y>=76&&X<63&&Y<191.5&&X>11){const pin=X>=34&&X<=50&&Y<123,warm=r>120&&r-b>55,skyish=(r===244&&g===147&&Y>=135)||(r===249&&g===182&&Y>=139)||(r===196||r===195)&&!(X>35&&X<46&&Y>156)&&!(X>50&&Y>138&&Y<153);
         if(pin&&(r>180&&g>170&&b>140||X>=38&&X<=46&&Y>=85&&Y<=97&&r>150)){t=AT.sign+.34;q=40;col=night(.3,26);}
@@ -1317,9 +1319,9 @@ const START=(()=>{
         else if(X>=65&&X<120&&Y>=201&&Y<227&&!(X<66&&Y>224)){const e=X<82?0:X<99?1:2;t=AT.win+e*.15;q=60+e;const bar=L<.3||X===81||X===82||X===98||X===99;col=Y<202||Y>=224||X<66||L<.13?glass():(X+Y*1.3+e*9)%46<7?[52,46,66]:[34,29,46];}
         else if(X>=131&&X<150&&Y>=213&&Y<236||X>=126&&X<158&&Y>=212&&Y<224&&(r>250&&g>200||b<120&&r>240)){t=AT.door;q=64;col=glass();}
         else if(X>=184&&Y>=203&&Y<210&&r>200){t=AT.win+.4;q=65;col=glass();}
-        else if(Y<242){t=X<122?AT.win+.05+Math.abs(X-92)*.003+h(x,y)*.12:AT.door+Math.abs(X-141)*.004+h(x,y)*.12;col=Y>=226&&r-b>70&&r>140&&!(X>=126&&Y<237&&r<200)&&!(X>=60&&X<120&&Y<231)?[50,43,54]:night(.3,13);}}
+        else if(Y<242){t=X<122?AT.win+.05+Math.abs(X-92)*.003+od(x,y)*.06:AT.door+Math.abs(X-141)*.004+od(x,y)*.06;col=Y>=226&&r-b>70&&r>140&&!(X>=126&&Y<237&&r<200)&&!(X>=60&&X<120&&Y<231)?[50,43,54]:night(.3,13);}}
       if(t<0&&Y>=176&&X>=150&&Y<187&&L>.12){t=AT.roof+.2;col=night(.4,12);}
-      if(t<0&&Y>=211&&L>.09){const lit=r>200&&r-b>60||r===151&&g===87;const near=X<104?AT.win+.12:AT.door+.06;t=lit?near+h(x,y)*.1:AT.lot+Math.hypot(X-125,(Y-238)*1.6)*.0028+h(x,y)*.16;col=lit?[54,46,56]:night(.62,7);}
+      if(t<0&&Y>=211&&L>.09){const lit=r>200&&r-b>60||r===151&&g===87;const near=X<104?AT.win+.12:AT.door+.06;t=lit?near+od(x,y)*.1:AT.lot+Math.hypot(X-125,(Y-238)*1.6)*.0028+od(x,y)*.16;col=lit?[54,46,56]:night(.62,7);}
       if(t<0&&X>=33&&X<50&&Y>=191&&Y<232&&L>.12){t=AT.sign+.6;col=night(.45,10);}
       if(t<0)continue;T[j]=t;G[j]=q;const o=col||[D[0],D[1],D[2]];N[i]=o[0];N[i+1]=o[1];N[i+2]=o[2];N[i+3]=255;}
     M={W,H,T,G,N,D};k.width=W;k.height=H;k.style.cssText=cv.style.cssText;k.style.display='block';last=-1;return true;}
