@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 21:28: start screen, sixteen arrivals, four god fights
+- `tools/arrivals/`: `engine.js` is the stage, one file a scene, `build.py` puts them on top of the game, `build_start.py` lays the dark over the cover. An arrival ends on a picture of the real lane, then settles onto it.
+- `tools/god/rounds.js` is four fights on one state (`g.k2`), built by `build_rounds.py` on top of `labs/god-fight/`, so run `build_fight.py` first. `k2Whole` puts back any pin that found no room on a full lane; before it, pins went missing.
+- The arrivals sheet went live with its grid collapsed for about an hour because the test only counted buttons. It checks their size now.
+
 ## 24 December, 19:41: the god under the lanes, whole
 - Lab only. `python3 tools/god/build_fight.py` builds it on top of `labs/last-game/`. Parts: `fight.js` rules, `scene.js` arena, `cut.js` opening (48 s), `end.js` ending (27 s), `sound.js` score, `eye.js` the eye.
 - `loadRun` runs before the later scripts, so anything it can reach (the eye, through the boss icons) has to sit with `fight.js`. That broke reloads once.

@@ -48,3 +48,9 @@ ARR.add('lounge',{len:4.8,brief:2.6,stillAt:2,marks:{click1:.4,...},cues:[],draw
 - `brief`: a moment you can start from that still makes sense and is about two seconds before the end. `stillAt`: the one picture that stands for the scene under reduced motion. `marks`: every moment that could make a sound, named plainly; the sound is made from these.
 - Under 8 ms a frame on this machine once warm. No flashes: nothing large and bright more than twice in a second.
 - `python3 tools/arrivals/build.py OUT` with `SCENES=dir` builds your own copy; `node tools/arrivals/sheet.js` makes contact sheets (see its header). Your scenes go to `tools/arrivals/scenes/`.
+
+## The mechanic during a run
+`tools/arrivals/visits.js`. After the first, third and fifth boss she stops you on the way out of the shop, before the next arrival, with one line about your own run (the team you beat, your best pin and its points). Two versions of each. Nothing she says hints at the god, since he wanted hints only in the cutscenes.
+
+## Checks
+`node tools/arrivals/arrivals-test.js` (a run, skips, reloads, all sixteen), `start-test.js` (real touches on the start screen), `sheet.js` (contact sheets). Not tested: a phone, Safari, any sound by ear.

@@ -6,7 +6,7 @@ One rule in all four: a black pin is yours, and knocking it down gets it back. N
 
 | Fight | The turn | Its attacks | You lose when |
 |---|---|---|---|
-| Charge and strike | Three throws charge the ball (at most 500), then one throw at the eye | Its ball halves what it hits; the line climbs every second round | Three rounds are up. Health 750 |
+| Charge and strike | Three throws charge the ball (at most 500), then one throw at the eye | Its ball halves what it hits; the line climbs every second round | Three rounds are up. Health 600 |
 | Last pin standing | The same, with no limit on throws | Its ball keeps what it hits | It has all ten. Health 1000 |
 | Open the eye | Glowing pins lift the lid, four open it, then two throws | Its ball on a glowing pin drops the lid a notch | Fourteen throws at the pins are up. Health 1000 |
 | Rally | Its ball comes when you tap READY; meet it with yours and it goes back into the eye | The rally itself, a little faster each time | Three get past. Health 1500 |

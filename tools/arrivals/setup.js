@@ -14,3 +14,4 @@ window.ARRLAB={ids:()=>Object.keys(ARR.S),lanes:{},lane(id){if(!this.lanes[id]){
 {const nr0=newRun;newRun=function(){const r=nr0.apply(this,arguments);if(!ARRQUIET&&!BOTPAGE&&run&&run.game===0&&!run.night&&!tnOn())arrive();return r;};}
 // from the start screen (?play=1): the saved run, or a new one
 addEventListener('load',()=>{const q=new URLSearchParams(location.search);if(!q.has('play')){arrSheetOpen();return;}if(run&&run.game===0&&g.frame===0&&!g.frames[0].balls.length&&!run.night&&$('shop').hidden){$('lenSheet').hidden=true;arrive();}});
+let VISAT=0;$('arrVis').addEventListener('click',()=>{const G=[3,9,15][Math.floor(VISAT/2)%3];ARRQUIET=true;newRun(6);ARRQUIET=false;run.game=G;run.rs=(VISAT%2)<<G;VISAT++;run.tot=run.tot||{};if(!topOf(run.tot).length)run.tot.top={'Tall + Echo':{n:441}};visit(G,()=>{});});   // the six, one after another
