@@ -150,3 +150,8 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 - A run saved on the win card over the Bulls, the Geese or the Hares was lost when reopened (`bossCrest` had no old drawing for them). Fixed in the main game; `continue-test.js` now tries all three. Friends has the fix from v22.3.
 - `run.first` marks a new player's very first run: no arrivals in it.
 - The god fight is one fight now, `tools/god/round2.js`; the older two versions are only in git.
+
+## 25 December, 10:30
+- The god fight is in the main game (`tools/god/`, see `CLAUDE.md`). The game file grew from 2.15 to 2.6 MB with its films, sounds and pictures.
+- Black pins (`notRot`, `gfRot`) are in the game's own functions now, so `tools/new-pins/build.py` no longer adds them.
+- `tools/god/play.js` starts the playtesters from the lab.

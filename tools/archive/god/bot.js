@@ -1,0 +1,6 @@
+// The three gods against the lab's three racks: whole games with the balance bot, points in ten frames, beside the same game with no boss and with ordinary bosses.
+// usage: node tools/god/bot.js [seeds=8] [rack]   (Gutter fine is left out: the bot plays to a huge target, and the fine is a share of it)
+process.env.PAGE=require('path').join(__dirname,'../../labs/last-game/index.html');const N=+(process.argv[2]||8),only=process.argv[3];
+require('../tournament/engine')({fast:true,nl:8}).then(({play,errs,ev})=>{const K=JSON.parse(ev('JSON.stringify(GRACKS)')),T=JSON.parse(ev('JSON.stringify([1,2,3,4,5].map(d=>{run.diff=d;return tgtOf(17)}))'));ev('delete run.diff');console.log('game 18 asks',T.join(' '));
+  for(const k in K){if(only&&k!==only)continue;for(const boss of [null,'godline','godfaces','godtake','pick','steep','short']){const a=[];for(let s=0;s<N;s++){ev('delete run.gf;GFACES[0]=["shuffle","quota"]');a.push(play({pins:K[k].pins,gear:K[k].gear},1000+s*7919,17,boss?{boss}:{}).t);}a.sort((x,y)=>x-y);console.log(k.padEnd(9),(boss||'no boss').padEnd(9),'median',String(a[N>>1]).padStart(5),' worst',String(a[0]).padStart(5),' best',String(a[N-1]).padStart(5),' reaches 990',a.filter(x=>x>=990).length+'/'+N);}}
+  if(errs.length)console.log(errs[0]);process.exit(0);});
