@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <!--TL-RELEASE-HEAD-START-->
 <script>
-// Temperance Lanes release v23.1: added by tools/release/build.js; the game below is labs/first-run-guide/index.html unchanged except where the build says
-window.TL_VERSION="v23.1";
+// Temperance Lanes release v23.2: added by tools/release/build.js; the game below is labs/first-run-guide/index.html unchanged except where the build says
+window.TL_VERSION="v23.2";
 // no other query parameter reaches the game (every other ?switch in it is for labs and tests): the address is cleaned before any game script reads it
 // the cover's links pass ?tutorial=1, ?new=1 and ?tonight=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
 (function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new','tonight','unlocks','settings'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
@@ -1786,7 +1786,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
   <div class="row"><button id="overLog" type="button">Results log</button><button id="overMenu" type="button">Main menu</button><button class="main" id="again" type="button">New run</button></div>
 </div></div>
 <div class="sheet" id="champ" hidden><div class="box eg s-boss">
-  <div class="chHead"><span class="lb rv" data-at="0">Temperance Lanes</span><h2 class="pop" data-at="150">League champions</h2></div>
+  <div class="chHead"><span class="lb rv" data-at="0">Temperance Lanes</span><h2 class="pop" data-at="150">House champion</h2></div>
   <div class="chCup rv" data-at="350"><canvas id="champCup" aria-hidden="true"></canvas><i class="gleam"></i></div>
   <div id="champWall" role="img"></div>
   <div class="recs" id="champRec"></div>
@@ -2215,7 +2215,7 @@ function gfFilm(F,then,begin){if(!F||BOTPAGE||GFNOCUT){then();return;}const host
 function gfAfter(won){gfMusic(0);g.mode='over';saveRun('godend');gfFilm(won?GODEND:GODLOSE,()=>{gfMusic(0);gfBack();run.gfw=won?1:0;showChamp();});}
 function gfBack(){if(run.b18)run.bosses[run.bosses.length-1]=run.b18;if(run.end18)run.end=run.end18;if(run.tot18)run.tot=run.tot18;run.top=run.top18;}
 // the champions card says how it went
-function gfCardLine(){let e=$('champGod');const h=$('champ').querySelector('.chHead'),w=run&&run.gfw,t=h.querySelector('h2');t.textContent=w===1?'The god sleeps':'League champions';if(w===undefined){if(e)e.remove();return;}if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
+function gfCardLine(){let e=$('champGod');const h=$('champ').querySelector('.chHead'),w=run&&run.gfw,t=h.querySelector('h2'),k=h.querySelector('.lb');t.textContent=w===1?'The god sleeps':champName(run);k.textContent=w===1?champName(run):'Temperance Lanes';/* beaten, the title you won stands over it */if(w===undefined){if(e)e.remove();return;}if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
   const n=g&&g.k3?g.k3.hits:0;e.textContent=w?'You put the god under the lanes back to sleep.':'You beat all six bosses, but the god under the lanes is still awake.'+(n?' You hit its eye '+(n>1?'twice':'once')+'.':'');}
 function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[run.bosses.length-1];run.bosses[run.bosses.length-1]='god';run.god19=1;if(!run.end18){run.end18=run.end;run.tot18=Object.assign({},run.tot);run.top18=run.top&&JSON.parse(JSON.stringify(run.top));}stage=stageOf(run.game);setChrome(stage);GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};delete run.k3try;startGame();g.toast=null;g.toastT=0;gfMusic(1);k3Open();saveRun('aim');};
   if(BOTPAGE||GFNOCUT){go();return;}try{if(GODSND.setCut&&GODCUT.MARKS)GODSND.setCut(GODCUT.MARKS);}catch(_){}
@@ -3350,6 +3350,7 @@ const DIFFS=[{k:1,name:'House',step:0},{k:2,name:'Club',step:.08},{k:3,name:'Ope
 const DIFF_KEY='advten-diff';
 function diffNow(){let d=1;try{const q=new URLSearchParams(location.search).get('diff');if(q&&DIFFS[+q-1])LSX.setItem(DIFF_KEY,q);d=+(LSX.getItem(DIFF_KEY)||1);}catch(e){}return DIFFS[d-1]?d:1;}
 const diffOf=r=>DIFFS[((r&&r.diff)||1)-1]||DIFFS[0];
+const champName=r=>diffOf(r).name+' champion';   // the title for beating every boss, by difficulty (Josh, 25 December, 13:51: "CLUB champion or HOUSE champion, depending on the level beaten"); League is only the daily one
 // a level's target multiplier. 17 December, 15:32 (Josh: "Lower it"): Legend's last level grows only a step of .02 past the level before (six bosses: ×2.3, not ×2.6; game 18 asks 2,280, not 2,575)
 function diffMul(D,l,nl){if(D.k===5&&l>0&&l===nl-1)return 1+D.step*(l-1)+.02;return 1+D.step*l;}
 function diffTop(d,n){const D=DIFFS[d-1]||DIFFS[0];return Math.round(diffMul(D,(n||6)-1,n||6)*10)/10;}
@@ -10251,7 +10252,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='b10db3dcf8';
+window.TL_BUILD='d8f33dc0c0';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
@@ -14913,7 +14914,7 @@ function shareText(){if(window.TN_text){const t=window.TN_text();if(t)return t;}
   let alley='';try{alley=alleyOf(gi);}catch(e){}
   const pts=Math.max(0,(run.tot&&run.tot.pts)||0).toLocaleString('en-CA');
   let strip='';for(let i=0;i<=gi;i++){const w=i<gi||won;strip+=(i&&i%3===0?' ':'')+(w?(i%3===2?'\u{1F3C6}':'\u{1F7E9}'):'\u{1F7E5}');}
-  const far=won?'Won all '+N+' games · League champions':'Won '+gamesWon+' of '+N+' games'+(alley?' · reached '+alley:'');
+  const far=won?'Won all '+N+' games · '+champName(run):'Won '+gamesWon+' of '+N+' games'+(alley?' · reached '+alley:'');
   return ['Temperance Lanes'+(D?' · '+D:''),far,'Run total '+pts,strip,RELEASE_URL].join('\n');
 }catch(e){return 'Temperance Lanes\n'+RELEASE_URL;}}
 window.TL_shareText=shareText;
