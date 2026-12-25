@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start screen lab · Temperance Lanes</title>
+<meta name="description" content="A bowling roguelike.">
+<meta name="theme-color" content="#1d100a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Temperance Lanes">
+<meta property="og:title" content="Temperance Lanes">
+<meta property="og:description" content="A bowling roguelike.">
+<meta property="og:url" content="https://joshlitwin.github.io/bowl-rogue/">
+<meta property="og:image" content="https://joshlitwin.github.io/bowl-rogue/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Temperance Lanes">
+<meta name="twitter:description" content="A bowling roguelike.">
+<meta name="twitter:image" content="https://joshlitwin.github.io/bowl-rogue/assets/share.png">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Temperance">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@500&display=swap" rel="stylesheet">
+<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 24 December: iPhones enlarge long lines by themselves without this */
+/* the cover: one pixel-art scene drawn in code (the hall after close, the sign over lane 5), the name and the line are part of the art; Play and Labs sit on the approach */
+:root{--ink:#1d100a;--chalk:#f3e2b8;--dim:#c9a878;--red:#d83a2a;--px:2px;
+  /* type as in the game: Fugaz One (one weight, 400) on the button and labels, Jost 500 for the links and record numbers.
+     The scene's line "A BOWLING ROGUELIKE" is kept as pixels (TAGLINE) */
+  --display:"Fugaz One","Jost",sans-serif;--num:"Jost",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#120a06;color:var(--chalk);font-family:var(--display);font-synthesis:none;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;top:0;left:0;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ui{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--px)*2);
+  padding:0 16px max(3px,env(safe-area-inset-bottom))}
+.play{display:block;min-width:min(240px,100%);padding:calc(var(--px)*6) calc(var(--px)*10) calc(var(--px)*6);text-align:center;text-decoration:none;
+  font:400 min(22px,6vw)/1 var(--display);letter-spacing:.04em;white-space:nowrap;color:#fff8e8;background:var(--red);
+  border:var(--px) solid var(--ink);
+  box-shadow:inset 0 var(--px) 0 #ff6a4a,inset 0 calc(var(--px)*-2) 0 #8a2418,0 var(--px) 0 var(--ink),0 0 0 var(--px) #2a160e}
+/* Play and League side by side (Josh, 22 December: "Continue and league could side by side? So it stays in the space beneath the image"), League 60 percent of Play's width */
+.go{display:flex;justify-content:center;align-items:stretch;gap:calc(var(--px)*4);width:100%;max-width:372px}
+.go .play{flex:5 1 0;min-width:0;padding-left:4px;padding-right:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.go .play:has(small){padding-top:calc(var(--px)*4);padding-bottom:calc(var(--px)*4)}
+.play small{font:500 13px/1 var(--num);letter-spacing:.03em}
+.league{flex:3 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-decoration:none;font:400 min(19px,5.2vw)/1 var(--display);letter-spacing:.04em;color:#ffd866;background:#2a160e;border:var(--px) solid var(--ink);
+  box-shadow:inset 0 0 0 var(--px) #c98a2e,0 0 0 var(--px) #2a160e;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* League's three looks (Josh, 22 December: "league should have a marker or look when it's unplayed on a day and then a different treatment when it's been played already that day"):
+   not played today, lit, with a red marker; partway through, lit, with its game; played, dark, with the score that counted */
+.league{position:relative;flex-direction:column;gap:4px}
+.league small{font:500 13px/1 var(--num);letter-spacing:.03em;color:#f3e2c0;white-space:nowrap}
+.league[data-s=new],.league[data-s=part]{color:#ffe28a;background:#5a3410;box-shadow:inset 0 0 0 var(--px) #ffc83d,0 0 0 var(--px) #2a160e}
+.league[data-s=new]::after{content:"";position:absolute;top:calc(var(--px)*-3);right:calc(var(--px)*-3);width:calc(var(--px)*6);height:calc(var(--px)*6);background:#ff5a3c;box-shadow:0 0 0 var(--px) #1d100a}
+.league[data-s=done]{color:#ffe28a;background:#2a160e;box-shadow:inset 0 0 0 var(--px) #b07a30,0 0 0 var(--px) #2a160e}
+.league[data-s=done] small{color:#d9bd92}
+/* locked until the first boss is beaten in the main game (Josh, 22 December) */
+.league[data-s=lock]{color:#8a6a4a;background:#1d100a;box-shadow:inset 0 0 0 var(--px) #3a2418,0 0 0 var(--px) #2a160e;cursor:default;pointer-events:none}.league[data-s=lock] small{color:#c9a87e}.league .lock{width:7px;height:8px;margin-right:4px;vertical-align:0}.league[data-s=lock]:active{transform:none}
+.tick{width:9px;height:8px;margin:0 5px 0 0;vertical-align:-1px;shape-rendering:crispEdges}
+.league:hover,.league:focus-visible{background:#6b4016}
+.league:focus-visible{outline:var(--px) solid #ffd866;outline-offset:var(--px)}
+.league:active{transform:translateY(var(--px))}
+.play:focus-visible,.play:hover{background:#e84a32}
+.play:focus-visible{outline:var(--px) solid #ffd866;outline-offset:var(--px)}
+.play:active{transform:translateY(var(--px));box-shadow:inset 0 calc(var(--px)*-1) 0 #8a2418,0 0 0 var(--px) #2a160e}
+.labs{font:500 13px/1 var(--num);letter-spacing:.04em;white-space:nowrap;color:var(--dim);text-decoration:none;padding:10px clamp(7px,2.2vw,16px) 17px}
+.labs:focus-visible,.labs:hover{color:var(--chalk)}
+.links{display:flex;justify-content:center}
+.labs[hidden]{display:none}
+.labs.ask{color:var(--chalk)}
+.lock{width:9px;height:12px;margin:0 6px -1px 0;shape-rendering:crispEdges}
+/* records (advten-grown-progress), shown once there are any: a small score panel over Play */
+.rec{display:flex;gap:var(--px);padding:var(--px);background:var(--ink);border:var(--px) solid #3a2016;box-shadow:0 var(--px) 0 #000}
+.rec[hidden]{display:none}
+.rec span{display:flex;align-items:baseline;gap:6px;padding:3px 8px 2px;background:#2a160e}
+.rec small{font:400 10px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.rec b{font:500 15px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--chalk)}
+/* the start screen */
+#dark{position:fixed;top:0;left:0;image-rendering:pixelated;display:block;pointer-events:none}
+.ui{transition:transform .28s steps(7),opacity .28s steps(4)}
+body.dusk .ui{transform:translateY(calc(var(--px)*10));opacity:0;pointer-events:none}
+#lights{position:fixed;left:0;right:0;bottom:max(38px,calc(env(safe-area-inset-bottom) + 30px));margin:auto;width:max-content;max-width:94vw;min-height:48px;padding:0 18px;border:0;background:none;color:#ffd9a0;font:400 min(21px,5.6vw)/48px var(--display);letter-spacing:.03em;text-shadow:0 2px 0 #1d100a;cursor:pointer;animation:lights 2.4s steps(6) infinite}
+#lights:focus{outline:none}#lights:focus-visible{outline:2px solid #ffd866}
+body.waking #lights{display:none}
+@keyframes lights{0%,100%{opacity:1}50%{opacity:.45}}
+#warm{position:fixed;inset:0;background:#fee068;opacity:0;pointer-events:none;z-index:9}
+body.inside .ui{opacity:0;transition:opacity .15s}
+@media (prefers-reduced-motion:reduce){#lights{animation:none}.ui{transition:none}}
+</style>
+</head>
+<body class="dusk">
+<canvas id="scene" aria-hidden="true"></canvas>
+<h1 class="sr">Temperance Lanes</h1>
+<p class="sr">A bowling roguelike</p>
+<button id="lights" type="button" hidden>Tap to turn the lights on</button>
+<nav class="ui" aria-label="Play">
+  <div class="rec" id="rec" hidden></div>
+  <div class="go"><a class="play" id="play" href="labs/arrivals/?play=1">Play</a><a class="league" id="tonight" href="labs/first-run-guide/?tonight=1">League</a></div>
+  <div class="links"><a class="labs" id="tutorial" href="labs/first-run-guide/?tutorial=1&amp;new=1">Tutorial</a><a class="labs" id="fresh" href="labs/first-run-guide/?new=1">New run</a><a class="labs" id="friends" href="play/" title="The friends build (what friends play)">Friends</a><a class="labs" id="labs" href="labs/" aria-label="Labs (locked)"><svg class="lock" viewBox="0 0 7 9" aria-hidden="true"><path d="M2 0h3v1h1v3h1v5H0V4h1V1h1zM2 2v2h3V2z M3 5v2h1V5z" fill="currentColor" fill-rule="evenodd"/></svg>Labs</a></div>
+</nav>
+<script>
+// records kept by the game (Grown pins since 11 December: advten-grown-progress): furthest game, best ball, best run total
+try{const P=JSON.parse(localStorage.getItem('advten-grown-progress')||'null'),r=P&&P.rec;if(r&&r.game){const e=document.getElementById('rec');
+  e.innerHTML=[['Game',r.game],['Ball',r.ball],['Run',r.run]].map(([l,v])=>`<span><small>${l}</small><b>${v}</b></span>`).join('');
+  e.setAttribute('aria-label',`Records: furthest game ${r.game}, best ball ${r.ball}, best run ${r.run}`);e.setAttribute('role','img');e.hidden=false;}}catch(e){}
+// League's button: played today or not. The night runs from 5 in the morning, Toronto time, as in the game (tnNight, tnStore); its first run is the one that counts
+const leagueLook=get=>{const b=document.getElementById('tonight');let s='new',t='New today';try{const p={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()-5*3600e3)))p[x.type]=x.value;
+  const k=p.year+'-'+p.month+'-'+p.day,D=JSON.parse(get('advten-grown-tonight')||'null'),R=D&&D.nights&&D.nights[k],v=JSON.parse(get('advten-grown-tonight-save')||'null'),r=v&&v.run;
+  if(R){s='done';t='<svg class="tick" viewBox="0 0 9 8" aria-hidden="true"><path d="M8 0h1v2H8v1H7v1H6v1H5v1H4v1H3v1H2V7H1V6H0V4h1v1h1v1h1V5h1V4h1V3h1V2h1V1h1z" fill="currentColor"/></svg>See scores';b.dataset.p=Number(R.p||0).toLocaleString('en-CA');}
+  else if(r&&r.night===k&&!r.done&&r.tot&&r.tot.balls){s='part';t='Game '+(Math.min(2,r.game+(['win','shop','claw'].includes(v.screen)?1:0))+1)+' of 3';}}catch(e){}
+  // locked: no boss beaten in the main game yet, and never bowled in it (the game asks the same, leagueOpen)
+  try{const P=JSON.parse(get('advten-grown-progress')||'null'),D=JSON.parse(get('advten-grown-tonight')||'null'),v=JSON.parse(get('advten-grown-tonight-save')||'null');if(!(P&&P.beat&&Object.values(P.beat).some(Boolean))&&!(D&&D.nights&&Object.keys(D.nights).length)&&!(v&&v.run&&v.run.tot&&v.run.tot.balls))s='lock';}catch(e){}
+  b.dataset.href=b.dataset.href||b.getAttribute('href');if(s==='lock'){b.removeAttribute('href');b.setAttribute('aria-disabled','true');t='<svg class="lock" viewBox="0 0 7 8" aria-hidden="true"><path d="M2 0h3v1h1v2h1v5H0V3h1V1h1zM2 1v2h3V1zM3 5v2h1V5z" fill="currentColor" fill-rule="evenodd"/></svg>Beat a boss';}else{b.setAttribute('href',b.dataset.href);b.removeAttribute('aria-disabled');}
+  b.dataset.s=s;b.innerHTML='League<small>'+t+'</small>';b.setAttribute('aria-label','League, '+(s==='lock'?'opens when you beat your first boss':s==='new'?'not played today':s==='part'?t:'played today, '+b.dataset.p+' points, see the scores'));};
+{const see=()=>leagueLook(k=>localStorage.getItem(k));see();document.addEventListener('visibilitychange',()=>{if(!document.hidden)see();});addEventListener('pageshow',e=>{if(e.persisted)see();});}
+// a run in progress (saved by the game at each ball and in the shop): the button says where it stands
+// 17 December (Josh: "Cover always says continue game 7 of 12 even when I'm playing a game of 18 and I'm in game 11"): Play opens the game with no ?len, which saves under
+// advten-grown-len6-save whatever length the run is; advten-grown-save is an old four-boss run from before six bosses became the default (14 December)
+try{const sv=[['advten-grown-len6-save',''],['advten-grown-save','?len=4'],['advten-grown-len8-save','?len=8']].map(([k,q])=>{try{const d=JSON.parse(localStorage.getItem(k)||'null');return d&&d.run&&!d.run.done?{d,q}:null;}catch(e){return null;}}).filter(Boolean).sort((a,b)=>(b.d.at||0)-(a.d.at||0))[0],d=sv&&sv.d;   // the newest saved run, and the page that saved it
+  if(sv&&sv.q){document.getElementById('fresh').href='labs/first-run-guide/'+sv.q+'&new=1';}
+  if(d){const bb=(d=>{const done=['win','shop','claw'].includes(d.screen)?1:0;return Math.floor((d.run.game+done)/3);}),bt=n=>n?`Continue<small>${n} boss${n>1?'es':''} beaten</small>`:'Continue';   // Josh, 20 December: "instead of game 1/18 on the cover which could be intimidating it could say how many bosses were defeated"
+  document.getElementById("play").innerHTML=bt(bb(d));
+  // New run with a run saved: a second tap confirms, then the game opens with ?new=1 and drops the save (with none saved it just starts one)
+  const f=document.getElementById('fresh');f.addEventListener('click',e=>{if(!f.classList.contains('ask')){e.preventDefault();f.classList.add('ask');f.textContent='Drop this run?';f.dataset.at=Date.now();}else if(Date.now()-f.dataset.at<600)e.preventDefault();   /* a double tap doesn't drop the run */});}}catch(e){}
+
+/* ---------- the scene ----------
+   Drawn into a small buffer of palette indices, then scaled up by a whole number with nearest-neighbour.
+   Light is a number 0..1 per pixel; each material has a ramp of hand-picked colours and a 4x4 ordered dither picks between neighbours. */
+const PAL={
+  void:'#120a06',ink:'#1d100a',d1:'#2a160e',d2:'#3a2016',wall:'#4c2a1a',d4:'#623620',d5:'#7a4a2c',
+  w1:'#8e5a30',w2:'#a8703e',wood:'#c98f52',w4:'#dba868',w5:'#ecc488',chalk:'#f3e2b8',white:'#fff8e8',
+  m1:'#2a2220',m2:'#453a33',m3:'#6e5e50',m4:'#9a8a78',p3:'#c9b896',p4:'#efe2c4',
+  r0:'#4a1410',r1:'#8a2418',red:'#d83a2a',r3:'#ff6a4a',
+  g1:'#5e2614',g2:'#8c3416',acc:'#d86a28',o3:'#ff9a52',amber:'#e8a020',gold:'#ffd866',core:'#fff4d6',
+  n0:'#0d0f24',n1:'#18204a',n2:'#2c3a72'
+};
+const NAMES=Object.keys(PAL),IDX={};NAMES.forEach((n,i)=>IDX[n]=i);
+const RGB=NAMES.map(n=>{const h=PAL[n];return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];});
+const R=a=>a.map(n=>IDX[n]);
+const RAMP={
+  wood:R(['void','ink','d1','d2','wall','d4','d5','w1','w2','wood','w4','w5','chalk']),
+  panel:R(['void','ink','d1','d2','wall','d4','g2','acc','o3']),
+  dark:R(['void','ink','d1','m1','m2','m3','m4']),
+  brick:R(['void','ink','d1','d2','r0','wall','d4']),
+  pin:R(['m2','m3','m4','p3','p4','white']),
+  ball:R(['void','r0','r1','red','r3']),
+  neonO:R(['g2','acc','o3','core']),
+  neonA:R(['d5','amber','gold','core']),
+  night:R(['void','n0','n1','n2'])
+};
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const bay=(x,y)=>BAYER[(y&3)*4+(x&3)];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const sstep=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v);};
+function hash(a,b){let h=(a*374761393+b*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296;}
+// the dither is kept to a narrow band at each step of the ramp (SHARP), so most of a surface is flat colour, as if placed by hand
+const SHARP=2.4;
+function rampAt(r,I,x,y){I=clamp(I,0,1);const v=I*(r.length-1);let i=Math.floor(v);if((v-i-.5)*SHARP+.5>bay(x,y))i++;return r[Math.min(i,r.length-1)];}
+
+// the line under the name, "A BOWLING ROGUELIKE" in 8px Silkscreen, kept as pixels (a row of hex digits each) so that no font has to arrive for it (21 December)
+const TAGLINE=(()=>{const w=100,m=['60386224244703861c9390927','902492a426480249209210944','f03c92a4254b03892c9390987','902492a424c90289249210944','903861472446024618639c927'].map(r=>[...r].map(c=>parseInt(c,16).toString(2).padStart(4,'0')).join(''));
+  return{w,h:m.length,base:m.length,on:(x,y)=>x>=0&&y>=0&&x<w&&y<m.length&&m[y][x]==='1'};})();
+
+// the neon: each letter is a tube's centre line (points, baseline y=0); a core pixel line, a tube around it
+function line(set,x0,y0,x1,y1){const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;
+  for(;;){set.add(x0+','+y0);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx;}if(e2<=dx){e+=dx;y0+=sy;}}}
+function glyphs(big){
+  const X=big?10:8,w=big?8:7,s=big?5:4,C=big?16:13,D=4,tw=big?13:11,r=w-1;
+  const bowl=[[r,-X+2],[r-2,-X],[2,-X],[0,-X+2],[0,-2],[2,0],[r-2,0],[r,-2]];
+  return{
+    T:{w:tw,adv:(tw>>1)+4,s:[[[0,-C+1],[1,-C],[tw-2,-C],[tw-1,-C+1]],[[tw>>1,-C],[tw>>1,0]]]},
+    e:{w,s:[[[0,-(X>>1)],[r,-(X>>1)],[r,-X+2],[r-2,-X],[2,-X],[0,-X+2],[0,-2],[2,0],[r-1,0],[r,-1]]]},
+    m:{w:2*s+1,s:[[[0,0],[0,-X]],[[0,-X+2],[2,-X],[s-1,-X],[s,-X+1],[s,0]],[[s,-X+2],[s+2,-X],[2*s-1,-X],[2*s,-X+1],[2*s,0]]]},
+    p:{w,s:[[[0,D],[0,-X]],[[0,-X+2],[2,-X],[r-2,-X],[r,-X+2],[r,-2],[r-2,0],[2,0],[0,-2]]]},
+    r:{w:w-1,s:[[[0,0],[0,-X]],[[0,-X+3],[3,-X],[r-2,-X],[r-1,-X+1]]]},
+    a:{w,s:[[[r,-X],[r,0]],bowl.slice(0,8).concat([[r,-X+2]]).slice(0)]},
+    n:{w,s:[[[0,0],[0,-X]],[[0,-X+2],[2,-X],[r-2,-X],[r,-X+2],[r,0]]]},
+    c:{w,s:[bowl.slice(0,8)]},
+    L:{w:6,s:[[[0,-8],[0,0],[5,0]]]},
+    A:{w:6,s:[[[0,0],[0,-5],[2,-8],[3,-8],[5,-5],[5,0]],[[0,-4],[5,-4]]]},
+    N:{w:6,s:[[[0,0],[0,-8],[5,0],[5,-8]]]},
+    E:{w:6,s:[[[5,-8],[0,-8],[0,0],[5,0]],[[0,-4],[4,-4]]]},
+    S:{w:6,s:[[[5,-7],[4,-8],[1,-8],[0,-7],[0,-5],[1,-4],[4,-4],[5,-3],[5,-1],[4,0],[1,0],[0,-1]]]}
+  };
+}
+function neonWord(str,big,gap){
+  const G=glyphs(big),core=new Set;let x=0;
+  for(const ch of str){const g=G[ch];
+    g.s.forEach(st=>{for(let i=0;i<st.length-1;i++)line(core,x+st[i][0],st[i][1],x+st[i+1][0],st[i+1][1]);});
+    x+=(g.adv||g.w)+gap;}
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;core.forEach(k=>{const[a,b]=k.split(',').map(Number);x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b);});
+  const w=x1-x0+3,h=y1-y0+3,m=new Uint8Array(w*h); // 2 = core, 1 = tube (4-neighbour), 3 = tube edge (diagonal only)
+  core.forEach(k=>{const[a,b]=k.split(',').map(Number);m[(b-y0+1)*w+(a-x0+1)]=2;});
+  const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?m[y*w+x]:0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!m[y*w+x]){
+    if(at(x-1,y)===2||at(x+1,y)===2||at(x,y-1)===2||at(x,y+1)===2)m[y*w+x]=1;}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!m[y*w+x]){
+    if(at(x-1,y-1)===2||at(x+1,y-1)===2||at(x-1,y+1)===2||at(x+1,y+1)===2)m[y*w+x]=3;}
+  return{w,h,m,kind:(x,y)=>at(x,y),on:(x,y)=>at(x,y)>0};
+}
+
+// one pin seen from the front: rows of [width]; shaded left-lit; red neck stripes on rows 4 and 6
+const PINW=[2,4,4,4,2,2,2,4,4,6,6,6,6,6,6,6,6,4,4];
+function drawPin(S,cx,by,lit,dim){ // cx: centre (between two pixels), by: y of the base row
+  const top=by-PINW.length+1;
+  // outline first, so overlapping pins separate
+  for(let j=0;j<PINW.length;j++){const w=PINW[j],x0=cx-w/2;
+    S.set(x0-1,top+j,dim?'void':'d1');S.set(x0+w,top+j,dim?'void':'d1');}
+  S.set(cx-1,top-1,dim?'void':'d1');S.set(cx,top-1,dim?'void':'d1');
+  for(let j=0;j<PINW.length;j++){const w=PINW[j],x0=cx-w/2,band=(j===4||j===6);
+    for(let i=0;i<w;i++){const x=x0+i;
+      let I=lit*(1-.10*j/PINW.length);              // lit from above
+      const f=(i+.5)/w;I+= f<.35?.12:f>.7?-.22:0;   // round body: highlight left, shade right
+      if(band){S.set(x,top+j,dim?(I>.5?'r1':'r0'):(f>.7?'r1':I>.8?'r3':'red'));continue;}
+      S.set(x,top+j,RAMP.pin[clamp(Math.round(I*(RAMP.pin.length-1)),0,RAMP.pin.length-1)]);}}
+}
+
+function makeScene(W,H,opt){
+  const buf=new Uint8Array(W*H);
+  const S={W,H,set(x,y,n){x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<H)buf[y*W+x]=typeof n==='number'?n:IDX[n];},
+           get(x,y){return buf[y*W+x];}};
+  const card=!!opt.card,cx=W>>1;
+  // ---- layout (buffer pixels) ----
+  const T=neonWord('Temperance',W>=190||card,4);
+  const Ls=neonWord('LANES',false,6);
+  const Tg=TAGLINE;
+  const uiTop=opt.uiTop==null?H:opt.uiTop;
+  const wallH=card?10:clamp(Math.round((H-300)*.55+16),12,120);
+  const panelTop=wallH;
+  const signTop=panelTop+(card?6:8);
+  const lanesY=signTop+T.h+4;              // LANES line
+  const tagY=lanesY+Ls.h+7;
+  const stripeY=card?lanesY+Ls.h+7:tagY+Tg.h+6;
+  const panelBot=stripeY+7;
+  const deckY=panelBot+31;                  // base of the head pin
+  const LD=58;                              // lane width at the head pin, px
+  const LB=card?W*1.05:Math.min(W*.9,190);  // lane width at the bottom edge
+  const k=(LB-LD)/(H-deckY),hor=deckY-LD/k;
+  const foulY=card?H+20:Math.min(uiTop-4,H-30);
+  const z=y=>1/(y-hor),zD=z(deckY),zF=z(foulY);
+  const zt=y=>(z(y)-zF)/(zD-zF);            // 0 at the foul line, 1 at the head pin
+  const yAt=t=>hor+1/(zF+t*(zD-zF));
+  const lw=y=>k*(y-hor);                     // lane width at y
+  const PITCH=1.56,GUT=.22;
+  // neon: the tube is the letter mask; its glow is a distance field over the panel
+  const signX=cx-(T.w>>1),lanesX=cx-(Ls.w>>1),tagX=cx-(Tg.w>>1);
+  const NE=new Float32Array(W*H),NA=new Float32Array(W*H); // glow strength orange / amber
+  function glow(mask,ox,oy,arr,Rr,amp){
+    for(let y=oy-Rr;y<oy+mask.h+Rr;y++)for(let x=ox-Rr;x<ox+mask.w+Rr;x++){
+      if(x<0||y<0||x>=W||y>=H)continue;let best=99;
+      for(let dy=-Rr;dy<=Rr;dy++)for(let dx=-Rr;dx<=Rr;dx++)if(mask.on(x-ox+dx,y-oy+dy)){const d=Math.hypot(dx,dy*1.2);if(d<best)best=d;}
+      if(best<99){const g=amp*Math.pow(1-best/(Rr+1),2);if(g>arr[y*W+x])arr[y*W+x]=g;}}
+  }
+  glow(T,signX,signTop,NE,9,1);
+  if(!opt.lanesOff)glow(Ls,lanesX,lanesY,NA,6,.8);
+  // what the oiled lane mirrors: per column, how much sign is above it; drawn as long soft streaks
+  const COL=new Float32Array(W);for(let x=0;x<W;x++){let m=0;for(let y=signTop-4;y<lanesY+Ls.h+4;y++)m+=NE[y*W+x]+NA[y*W+x]*.8;COL[x]=m;}
+  {let mx=0;for(let x=0;x<W;x++)mx=Math.max(mx,COL[x]);const c2=Float32Array.from(COL);
+   for(let x=0;x<W;x++){let a=0,n=0;for(let d=-3;d<=3;d++)if(x+d>=0&&x+d<W){a+=c2[x+d];n++;}COL[x]=mx?a/n/mx:0;}}
+  const reflY=deckY+(deckY-(signTop+T.h/2))*.9,reflS=(card?10:Math.max(16,(deckY-signTop)*.45));
+  const neonAt=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:NE[y*W+x]+NA[y*W+x];
+
+  // ---- back wall above the masking panel: old brick, two tall windows onto the street when there is room ----
+  for(let y=0;y<panelTop;y++)for(let x=0;x<W;x++){
+    const row=y>>2,off=(row&1)?3:0,mortar=(y%4===3)||((x+off)%7===6);
+    let I=.16+.25*neonAt(x,Math.min(y,H-1))+.06*sstep(0,panelTop,y);
+    I+=(hash((x+off)/7|0,row)-.5)*.06;
+    S.set(x,y,rampAt(RAMP.brick,mortar?I-.12:I,x,y));}
+  if(!card&&wallH>=44){
+    const wh=wallH-14,ww=Math.min(26,Math.round(wh*.55));
+    [-1,1].forEach(sd=>{const x0=cx+sd*(W*.29)-ww/2|0,y0=6;
+      for(let y=y0;y<y0+wh;y++)for(let x=x0;x<x0+ww;x++){
+        const u=(y-y0)/wh,edge=x===x0||x===x0+ww-1||y===y0||y===y0+wh-1,mun=(x-x0===(ww>>1))||(y-y0===(wh*.42|0));
+        if(edge||mun){S.set(x,y,'ink');continue;}
+        // night over Yonge Street: deep blue, a warm wash from the street below
+        let I=.25+.55*u;let c=rampAt(RAMP.night,I,x,y);
+        if(u>.72&&bay(x,y)<(u-.72)*2.2)c=IDX.g1;
+        const fx=x-x0,fy=y-y0;
+        // across Yonge: the dark block opposite, a grid of its windows, a few still lit
+        if(wh>=40&&u>.56){c=rampAt(RAMP.night,.18+.1*u,x,y);const gx=(fx-1)%4,gy=(fy-Math.round(wh*.6))%5;
+          if(gx>=0&&gx<2&&gy>=0&&gy<2&&u<.9)c=hash((fx-1)>>2,((fy-Math.round(wh*.6))/5|0)+sd*9)<.35?IDX.amber:IDX.n1;}
+        if(y===y0+Math.round(wh*.3+(fx)*.18*sd))c=IDX.void;                                       // the streetcar wire
+        S.set(x,y,c);}
+      for(let x=x0-1;x<=x0+ww;x++){S.set(x,y0+wh,'d5');S.set(x,y0+wh+1,'d1');} // sill
+    });
+  }
+
+  // ---- masking panel: painted boards, the sign's glow on it, the Rec Room stripes along its foot ----
+  for(let y=panelTop;y<panelBot;y++)for(let x=0;x<W;x++){
+    const g=neonAt(x,y);let I=.36+.05*Math.sin((x-cx)/(W*.32)*Math.PI/2+Math.PI/2)-.05*sstep(panelTop,panelBot,y);
+    if((x-cx+600)%15===0)I-=.07;                 // board seams
+    I+=(hash(x,7)-.5)*.03;
+    let c;
+    if(g>0){c=rampAt(RAMP.panel,I+g*.5,x,y);}else c=rampAt(RAMP.panel,I,x,y);
+    S.set(x,y,c);}
+  for(let x=0;x<W;x++){S.set(x,panelTop,'d1');S.set(x,panelTop+1,'d5');}
+  // stripes: orange, a line of wall, cream, then the lip
+  for(let x=0;x<W;x++){
+    const g=neonAt(x,stripeY);
+    S.set(x,stripeY,g>.25?'o3':'acc');S.set(x,stripeY+1,'acc');S.set(x,stripeY+2,g>.2?'acc':'g2');
+    S.set(x,stripeY+3,'d2');S.set(x,stripeY+4,'chalk');S.set(x,stripeY+5,'p3');S.set(x,stripeY+6,'ink');}
+  // tagline, painted in chalk
+  if(!card)for(let y=0;y<Tg.h;y++)for(let x=0;x<Tg.w;x++)if(Tg.on(x,y))S.set(tagX+x,tagY+y,'chalk');
+
+  // ---- neon ----
+  function tube(mask,ox,oy,ramp,off){
+    for(let y=-1;y<=mask.h+1;y++)for(let x=-1;x<=mask.w+1;x++){
+      const k=mask.kind(x,y);
+      if(!k){if(!off&&mask.kind(x-1,y-2))S.set(ox+x,oy+y,'g1');continue;} // the tube's shadow on the boards
+      if(off){S.set(ox+x,oy+y,k===2?'d5':k===1?'d4':'wall');continue;}
+      S.set(ox+x,oy+y,ramp[k===2?3:k===1?(mask.kind(x,y+1)===2?2:1):0]);}
+  }
+  tube(T,signX,signTop,RAMP.neonO,false);
+  tube(Ls,lanesX,lanesY,RAMP.neonA,!!opt.lanesOff);
+  // two short amber rules either side of LANES
+  const ruleY=lanesY+(Ls.h>>1);
+  for(const sd of[-1,1])for(let i=4;i<20;i++){const x=sd<0?lanesX-i:lanesX+Ls.w-1+i;
+    S.set(x,ruleY,opt.lanesOff?'d5':(i===4||i===19)?'amber':'gold');}
+
+  // ---- the pit: a dark curtain behind the pins, a dim band of the lane light on it ----
+  const pitEdge=Math.round(deckY-3*3.4-3);
+  for(let y=panelBot;y<pitEdge;y++)for(let x=0;x<W;x++){
+    const u=(y-panelBot)/(pitEdge-panelBot),X=(x-cx+.5)/lw(pitEdge);
+    const li=Math.round(X/PITCH),inLane=Math.abs(X-li*PITCH)<.5,lit=li===0?1:.3;
+    S.set(x,y,rampAt(RAMP.dark,(.04+.2*sstep(.2,1,u)*lit)*(inLane?1:.55),x,y));}
+  // the lamp line under the lip
+  for(let x=0;x<W;x++){const X=(x-cx+.5)/lw(deckY),li=Math.round(X/PITCH),inL=Math.abs(X-li*PITCH)<.62;
+    S.set(x,panelBot,li===0&&inL?'gold':'d1');S.set(x,panelBot+1,li===0&&inL?'amber':'ink');}
+
+  // ---- lanes, gutters, caps ----
+  for(let y=pitEdge;y<H;y++){
+    const w=lw(y),t=zt(y),boardPx=w/39,deck=y<=deckY;
+    for(let x=0;x<W;x++){
+      const X=(x-cx+.5)/w,li=Math.round(X/PITCH),lx=X-li*PITCH,ax=Math.abs(lx);
+      const litLane=li===0,lampOn=litLane?1:.28;
+      let c;
+      if(ax<.5){ // the lane
+        const b=Math.floor((lx+.5)*39),fb=(lx+.5)*39-b;
+        let I;
+        if(deck){ // the pin deck under the lamp
+          I=litLane?.6+.3*sstep(pitEdge,deckY+2,y)-.22*sstep(.25,.5,ax):.16+.08*sstep(pitEdge,deckY,y);
+          I+=(hash(b,li*7)-.5)*.05;
+          c=rampAt(RAMP.wood,I,x,y);
+        }else if(y<foulY){
+          I=lampOn*(.42+.42*Math.pow(t,1.6))+(litLane?0:.06);
+          I*=1-.25*sstep(.15,.5,ax);              // falls off to the edges
+          I+=(hash(b,li*7)-.5)*.07+(hash(b,(z(y)*900)|0)-.5)*.03; // board tone and long grain
+          if(boardPx>=2.2&&fb*boardPx<1)I-=.09;    // seam
+          // the oiled lane mirrors the deck light and the sign
+          const dr=(y-reflY)/reflS,rf=COL[x]*Math.exp(-dr*dr)*lampOn;
+          I+=rf*.3;
+          const sheen=Math.exp(-(1-t)*5)*(1-sstep(.05,.42,ax));I+=.18*sheen*lampOn;
+          // arrows and dots, inlaid in darker wood
+          const tA=.36,tD=.17;
+          {const bb=(lx+.5)*39,nb=Math.round((bb-4.5)/5)*5+4.5,off=Math.abs(nb-19.5)/5;
+           if(off<=3.01){const ta=tA+(3-off)*.026,len=.06,dt=t-(ta-len);
+             if(dt>0&&dt<len&&Math.abs(bb-nb)<1.05*(1-dt/len)+.1)I-=.17;}}
+          c=rampAt(RAMP.wood,I,x,y);
+        }else{ // the approach: lighter wood planks in the dark
+          I=lampOn*.3+(litLane?0:.05)-.12*sstep(foulY,H,y);
+          I+=(hash(b,li*5+1)-.5)*.05;if(boardPx>=2.2&&fb*boardPx<1)I-=.06;
+          c=rampAt(RAMP.wood,I,x,y);}
+      }else if(deck){ // kickback walls either side of the deck
+        c=rampAt(RAMP.dark,(litLane?.16:.07)+(ax<.5+GUT?.04:0),x,y);
+      }else if(ax<.5+GUT){ // gutter: a dark rounded channel
+        const gu=(ax-.5)/GUT,curve=Math.sin(gu*Math.PI);
+        let I=(litLane?.38:.14)*(1-curve*.65)+(y<foulY?.08*t*(litLane?1:.3):0);
+        c=rampAt(RAMP.dark,I,x,y);
+      }else{ // capping between lane pairs
+        let I=.18+(litLane||Math.abs(li)===1?.18:0)*(y<foulY?.5+.5*t:.3);
+        const ex=(ax-.5-GUT)/(PITCH/2-.5-GUT);I+=ex>.6?-.05:.08;
+        c=rampAt(RAMP.dark,I,x,y);}
+      S.set(x,y,c);}
+  }
+  // foul line across the lit lane
+  if(foulY<H){const w=lw(foulY);for(let x=Math.round(cx-w*(.5+GUT));x<Math.round(cx+w*(.5+GUT));x++){S.set(x,foulY,'ink');S.set(x,foulY+1,'r1');}}
+
+  // ---- the racks: ten pins on each lane, the lit one bright ----
+  const ROWS=4,rowDy=3.4,sp=.289;
+  for(let li=-3;li<=3;li++){
+    const cxL=cx+li*PITCH*LD;if(cxL<-40||cxL>W+40)continue;
+    for(let r=ROWS-1;r>=0;r--)for(let j=0;j<=r;j++){
+      const X=(j-r/2)*sp,px=Math.round(cxL+X*LD*(1-r*.012)),by=Math.round(deckY-r*rowDy);
+      if(li===0){for(let d=-2;d<2;d++)S.set(px+d,by+1,r===0?'w1':'w2');drawPin(S,px,by,.92-r*.05,false);}
+      else drawPin(S,px,by,(card?.3:.42)-r*.03,true);}
+  }
+
+  // ---- ball return hood at the right edge, just behind the foul line: two balls waiting ----
+  if(!card&&foulY<H){
+    const hw=Math.round(lw(foulY)*.34),hh=Math.round(hw*.62),hx=W-Math.round(hw*.42),hy=foulY-3; // hx: centre, hy: base
+    for(let y=hy-hh;y<=hy;y++)for(let x=hx-(hw>>1);x<=hx+(hw>>1);x++){
+      const u=(x-hx)/(hw/2),v=(hy-y)/hh;                       // u -1..1, v 0 (base)..1 (top)
+      if(v>Math.sqrt(Math.max(0,1-u*u)))continue; // dome
+      const rim=v>Math.sqrt(Math.max(0,1-u*u))-.14;
+      let I=.22+.2*(-u)+.12*v+(rim?.12:0);
+      S.set(x,y,rampAt(RAMP.dark,I,x,y));}
+    // the opening, and the balls sitting in it
+    const oh=Math.round(hh*.5),ow=Math.round(hw*.7);
+    for(let y=hy-oh;y<=hy-1;y++)for(let x=hx-(ow>>1);x<=hx+(ow>>1);x++){const u=(x-hx)/(ow/2),v=(hy-y)/oh;if(v>Math.sqrt(Math.max(0,1-u*u)))continue;S.set(x,y,'void');}
+    const rr=Math.max(4,Math.round(oh*.62));
+    [[hx-Math.round(rr*1.05),0],[hx+Math.round(rr*1.05),1]].forEach(([bx,n])=>{const by=hy-rr;
+      for(let y=-rr;y<=rr;y++)for(let x=-rr;x<=rr;x++){const d=Math.hypot(x+.5,y+.5);if(d>rr)continue;
+        const nx=(x+.5)/rr,ny=(y+.5)/rr,I=clamp(.62-.5*(nx*.7+ny*.7)-.3*Math.pow(d/rr,3),0,1);
+        S.set(bx+x,by+y,n?rampAt(RAMP.dark,I*.85+.05,bx+x,by+y):rampAt(RAMP.ball,I,bx+x,by+y));}
+      S.set(bx-Math.round(rr*.4),by-Math.round(rr*.45),n?'m3':'r3');});
+    for(let x=hx-(hw>>1);x<=hx+(hw>>1);x++)S.set(x,hy+1,'void');
+  }
+
+  // ---- vignette: the edges of the hall fall away into the dark ----
+  const DK={};[['void','void'],['ink','void'],['d1','ink'],['d2','d1'],['wall','d2'],['d4','wall'],['d5','d4'],['w1','d5'],['w2','w1'],['wood','w2'],['w4','wood'],['w5','w4'],
+    ['chalk','p3'],['white','p4'],['p4','p3'],['p3','m4'],['m4','m3'],['m3','m2'],['m2','m1'],['m1','ink'],['r0','d1'],['r1','r0'],['red','r1'],['r3','red'],
+    ['g1','d2'],['g2','g1'],['acc','g2'],['o3','acc'],['amber','acc'],['gold','amber'],['core','gold'],['n0','void'],['n1','n0'],['n2','n1']].forEach(([a,b])=>DK[IDX[a]]=IDX[b]);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const ex=Math.abs(x-cx+.5)/(W/2),ey=y/H;
+    let v=opt.boxed?sstep(.64,1.02,ex)*5:sstep(.72,1.02,ex)*1.1;
+    if(!card)v+=sstep(.86,1,ey)*.6;
+    let n=Math.floor(v+bay(x,y)*.9);let c=buf[y*W+x];while(n-->0)c=DK[c];buf[y*W+x]=c;}
+  return buf;
+}
+
+function toImage(buf,W,H,ctx){
+  const im=ctx.createImageData(W,H),d=im.data;
+  for(let i=0;i<W*H;i++){const c=RGB[buf[i]];d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255;}
+  return im;
+}
+
+
+// 14 December (Josh, shipping the PixelLab picks): the cover is the PixelLab picture he picked, Roadside at dusk (assets/pixellab/cover/), behind
+// the page's own neon title, as tools/pixellab-cover-shots.js showed it. The picture is centred across; on a short screen it is cropped from the
+// bottom (the ground is under the buttons), on a tall one carried on by its own top and bottom rows. The LANES tube still stutters now and then.
+// The share card (?card) keeps the drawn scene.
+const COVERART=new Image();COVERART.src='data:image/png;base64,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';
+// where the picture's top row goes: its middle on the screen's middle; on a tall phone up to 36 lower, so the lot comes down toward Play (21 December), never nearer than 12 to the buttons
+const sits=(H,h)=>{if(H<h)return 0;const y=Math.floor((H-h)/2),u=document.querySelector('.ui').getBoundingClientRect(),px=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px'))||2;return Math.max(y,Math.min(y+36,Math.floor(u.top/px)-12-281));};
+function coverFrame(W,H,lanesOff){const k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d');g.imageSmoothingEnabled=false;
+  const im=COVERART,x0=Math.floor((W-im.width)/2),y0=sits(H,im.height);   // on a short screen the ground goes (it is under the buttons), not the sky over the signg.fillStyle='#120a06';g.fillRect(0,0,W,H);
+  if(y0>0){g.drawImage(im,0,0,im.width,1,x0,0,im.width,y0);g.drawImage(im,0,im.height-1,im.width,1,x0,y0+im.height,im.width,H-y0-im.height);}
+  if(x0>0){g.drawImage(im,0,0,1,im.height,0,y0,x0,im.height);g.drawImage(im,im.width-1,0,1,im.height,x0+im.width,y0,W-x0-im.width,im.height);}
+  if(x0>0&&y0>0)for(const[sx,sy,dx,dy]of[[0,0,0,0],[im.width-1,0,x0+im.width,0],[0,im.height-1,0,y0+im.height],[im.width-1,im.height-1,x0+im.width,y0+im.height]])g.drawImage(im,sx,sy,1,1,dx,dy,dx?W-dx:x0,dy?H-dy:y0);   // the corners (a 430x932 phone showed them black)
+  g.drawImage(im,x0,y0);
+  const put=(x,y,c)=>{g.fillStyle=c;g.fillRect(x,y,1,1);};
+  const glowWord=(m,ox,oy,col,ramp,glow)=>{if(glow)for(let y=-4;y<m.h+4;y++)for(let x=-4;x<m.w+4;x++){let n=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(m.kind(x+dx,y+dy)===2)n++;
+      if(n&&!m.kind(x,y)){g.fillStyle=col.replace('A',Math.min(.55,n*.045).toFixed(3));g.fillRect(ox+x,oy+y,1,1);}}
+    for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const kk=m.kind(x,y);if(kk)put(ox+x,oy+y,ramp[kk===2?0:kk===1?1:2]);}};
+  const T=neonWord('Temperance',W>=190,4),Ls=neonWord('LANES',false,6),Tg=TAGLINE;
+  const mid=Math.max(0,Math.floor((H-im.height)/2)),top=Math.round(Math.min(H,mid+im.height)*.07+mid),tx=Math.round((W-T.w)/2),ly=top+T.h+4,lx=Math.round((W-Ls.w)/2),gy=ly+Ls.h+7,gx=Math.round((W-Tg.w)/2);
+  glowWord(T,tx,top,'rgba(255,110,40,A)',['#fff2d8','#ff9a48','#c8501e'],true);
+  if(lanesOff)glowWord(Ls,lx,ly,'',['#6a4a2a','#5a3a1e','#3a2412'],false);else glowWord(Ls,lx,ly,'rgba(255,200,64,A)',['#fff2a8','#ffc840','#a86a10'],true);
+  for(const sd of [-1,1])for(let i=4;i<20;i++)put(sd<0?lx-i:lx+Ls.w-1+i,ly+(Ls.h>>1),lanesOff?'#5a3a1e':(i===4||i===19)?'#e8a020':'#ffd866');
+  for(let y=0;y<Tg.h;y++)for(let x=0;x<Tg.w;x++)if(Tg.on(x,y)){put(gx+x+1,gy+y+1,'#1d100a');put(gx+x,gy+y,'#f3e2b8');}
+  return g.getImageData(0,0,W,H);}
+//ALIVE-START (assets/cover/alive.js, put in by tools/cover-sync.js: edit it there)
+// The living cover (Josh, 21 December 2026: "Could you animate the cover more? The water in the background, the lights on the sign, the people inside, cars pulling
+// up or driving away, [people] entering and the door opening, etc."). One scene for both covers: this file is inlined into index.html and tools/release/cover.html
+// by tools/cover-sync.js, which also puts in the sheet of pictures (assets/cover/alive.png, made by tools/cover-alive-art.py). Edit it here, then run the sync.
+// Everything is in the picture's own pixels (192x344, colours from the picture); the page says where the picture sits (x0,y0). No camera, nothing quick.
+//   glints on the lake, a slow run of light along the sign's arrows, the starburst, its two discs, four stars, the LANES stutter, the people in the windows
+// The lot is still. For one evening cars came and went and people walked in and out (it is in git, d00443d); Josh, 21 December, 21:16: "Let's lose the car movement.
+// The subtle movement of the light on the sign, the water, and the people in the bowling alley are enough."
+// Twelve steps a second at most, and only the small boxes that changed are drawn again. Still under prefers-reduced-motion; stopped while the tab is hidden.
+// Tests: COVERALIVE.step(ms) stops the live clock and moves a virtual one.
+const ALIVE=(()=>{
+  const SHEET='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAAAOBAMAAACLEA7wAAAAIVBMVEUAAAAMAgFrRDqHOh2XVzLZYyj47935tn77q0n8xlv+4GiiPCOfAAAAAXRSTlMAQObYZgAAAe1JREFUeNq10zFrFFEUBeBvZjayESKzpNdhwUaIDOwfSGErpElrqfgPtNtSrGztgqVpArYW24fRQbAKCWP8ATshhWjydixmNpLdDaTxwNx5HO67573z7mUJ/XH7T3JGdOEaRiQjo1ySt3nz5CRfTI3dGtd0ukJ50n5dIFkl8LGPN0sFG9TzxRWSfJHpcGf1sWJ4Rd94Tj39vrsD+bmkyYlrMAz/NtVJGQ0MUmWgDChDGNqW9RYFeuzNVmvXNGqy7iQ1xA9Adrztid6oOZPk07wcNWdNNJ0kze8VN7hbYWy801EnR/ufMBJFqXTuatYuMudw3JKhbnJfnQt185i683RB4Bn67M6p5y/fBxTphigqbYlyeULVplfXd9cyjZi6EmfibFlgrD+mYAfW8aLtmLqpG4k08GPLrH2DWWfoxGeX2ESUY7OJNJEb2jQU/DyAX++uGjJBfq+s45JynlmlrVNzBCgRonQwSAfp0iOvUVzgqGyZ14+K3aJAPci/Rd0LTJFVZG2s7jNBZBCkZ6nIIIRiVav0XLR8d/P1t3vD4QWIyhBvhClVVoln1ZB4dpoRdzZd9gr4guLG8eyxjzWnD7MD/PlQDB2AlOhKOzuxEPVMbjH/3WBc7DtsLT10zd6yrR/PYHiiW8cu3ar+/8dfwqekwr6G/XwAAAAASUVORK5CYII=',AT={"plateW":[0,0,50,14,70,212],"seat1_0":[149,0,6,9,75,214],"seat1_1":[155,0,6,9,75,214],"seat2_0":[122,0,9,10,83,214],"seat2_1":[131,0,9,10,83,214],"seat2_2":[140,0,9,10,83,214],"bowl0":[50,0,7,14,104,212],"bowl1":[64,0,12,13,101,212],"bowl2":[76,0,12,13,101,212],"bowl3":[88,0,12,13,101,212],"bowl4":[100,0,12,13,101,212],"bowl5":[57,0,7,14,104,212],"back0":[112,0,5,12,0,0],"back1":[117,0,5,12,0,0]};
+  const HEX={n:'171b36',D:'1f1009',a:'4c3731',V:'332a56',R:'c34435',P:'6c3051',o:'f49362',p:'f9b67e',c:'edd7a6',K:'0c0201',w:'755a70',L:'a76a4d',h:'2e273d',X:'050000',t:'976d5d',T:'fbab49',b:'6b443a',i:'391105',M:'ac392e',y:'732118',O:'d96328',Y:'fcc65b',r:'975732',G:'3f2852',v:'fee068',F:'5f3256',g:'873a1d',e:'ba8d74',m:'f8efdd',l:'fef98e',j:'130906'};
+  const NUM={};for(const k in HEX)NUM[k]=parseInt(HEX[k],16);
+  const css=n=>'#'+n.toString(16).padStart(6,'0'),TICK=1000/12,sec=s=>Math.round(s*12),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g];};
+  const sheet=new Image();let L=null,pic=null,now=0,still=false,manual=false,timer=0,left=0;
+
+  // ---- the screen: what is where, in picture pixels
+  let g=null,dirty=[];const mark=(x,y,w,h)=>dirty.push([Math.floor(x),Math.floor(y),Math.ceil(w)+1,Math.ceil(h)+1]);
+  const put=(n,x,y,from)=>{const a=AT[n];g.drawImage(from||sheet,a[0],a[1],a[2],a[3],x===undefined?a[4]:x,y===undefined?a[5]:y,a[2],a[3]);};
+  const dot=(c,x,y,w,h)=>{g.fillStyle='#'+HEX[c];g.fillRect(x,y,w||1,h||1);};
+  const clip=(x,y,w,h,f)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();f();g.restore();};
+  // ---- 1. the lake: every glint of the picture, each on its own slow clock, one pixel at a time; and a few faint ones that come and go
+  const G0='173:74+2 173:79+4 173:86+8 173:95+6 173:101+7 173:114+4 174:94+4 174:98+3 175:84+3 175:98+8 175:109+3 175:119+4o 177:91+5 177:101+5 179:86+2 179:97+4o'.split(' ').map(s=>{const m=s.match(/(\d+):(\d+)\+(\d+)(o?)/);return{y:+m[1],x:+m[2],w:+m[3],c:m[4]||'p',dx:0,dw:0,dim:0,at:rnd(4,30)};});
+  const FAINT=Array.from({length:9},(_,i)=>({at:i*7,on:0}));let lake={};
+  function water(){for(const s of G0)if(now>=s.at){const r=Math.random();s.at=now+rnd(7,20);
+        if(r<.45)s.dx=Math.max(-2,Math.min(2,s.dx+(Math.random()<.5?-1:1)));else if(r<.8)s.dw=Math.max(1-s.w,Math.min(1,s.dw>0?-1:s.dw<0?0:pick([-1,1,-2])));else{s.dim=1;s.at=now+rnd(5,10);continue;}s.dim=0;}
+    for(const f of FAINT)if(now>=f.at){f.on=!f.on;f.at=now+(f.on?rnd(14,34):rnd(16,60));if(f.on){f.y=Math.round(rnd(172,184));f.w=Math.round(rnd(2,5));const a=f.y>180?80:66;f.x=Math.round(rnd(a,128-(f.y>178?4:0)));}}
+    const n={};for(const f of FAINT)if(f.on)for(let i=0;i<f.w;i++)n[f.y*192+f.x+i]='t';
+    for(const s of G0)for(let i=0;i<s.w+s.dw;i++){const x=s.x+s.dx+i;n[s.y*192+x]=s.dim?'e':(i===0||i===s.w+s.dw-1)&&s.w>5?'o':s.c;}
+    paint(lake,n,'w');lake=n;}
+  // draw the difference between two maps of single pixels; back = the colour under them (or the picture)
+  function paint(was,is,back){for(const k in was)if(is[k]===undefined){if(back)dot(back,k%192,Math.floor(k/192));else{g.fillStyle=css(pic[k]);g.fillRect(k%192,Math.floor(k/192),1,1);}}
+    for(const k in is)if(was[k]!==is[k])dot(is[k],k%192,Math.floor(k/192));}
+
+  // ---- 2. the sign: light runs slowly up the mast, round behind the pin and down to the arrowhead, then along the lower arrow; the starburst; the discs take turns
+  const RUN=[[[31,191],[24,160],[21,142],[17,121],[20,114],[34,108],[51,117],[57,122],[56,131],[48,139],[38,147],[33,150]],[[32,157],[33,168],[38,175],[50,176],[61,175]]];
+  const UP={O:'T',T:'v',Y:'v',v:'l',l:'m',L:'T'},UPL={Y:'l',L:'T'};let cast=[],tube=[],star=[],discs=[[],[]],glow={},tw={at:30,n:0,i:0};
+  const lineLen=p=>{let s=0;const o=[];for(let i=0;i<p.length-1;i++){const d=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);o.push([p[i],p[i+1],s,d]);s+=d;}return o;};
+  function readSign(){const name={};for(const k in NUM)name[NUM[k]]=k;const at=(x,y)=>name[pic[y*192+x]],inStar=(x,y)=>(x>=29&&x<=32&&y>=108&&y<=146)||(y>=128&&y<=131&&x>=16&&x<=45)||(x>=22&&x<=40&&y>=120&&y<=139&&Math.abs(Math.abs(x-30.5)-Math.abs(y-129.5))<2.2);
+    tube=[];star=[];discs=[[],[]];const seg=RUN.map(lineLen);
+    for(let y=104;y<192;y++)for(let x=10;x<63;x++){const c=at(x,y);if(!c)continue;
+      if(inStar(x,y)){if('TOY'.includes(c)&&y<146)star.push({k:y*192+x,c:c==='O'?'T':'v',arm:(x>=29&&x<=32)||(y>=128&&y<=131)?0:1,r:Math.hypot(x-30.5,y-129.5)});continue;}
+      if(x>=35&&x<=46&&y>=157&&y<=168&&'MO'.includes(c)){discs[0].push({k:y*192+x,c:c==='M'?'R':'T'});continue;}
+      if(x>=47&&x<=57&&y>=153&&y<=163&&'LY'.includes(c)&&!(x<49&&c==='L')){discs[1].push({k:y*192+x,c:c==='L'?'T':'v'});continue;}
+      let best=null;seg.forEach((ss,q)=>{for(const[a,b,s,d]of ss){const u=Math.max(0,Math.min(1,((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/(d*d))),e=Math.hypot(x-a[0]-u*(b[0]-a[0]),y-a[1]-u*(b[1]-a[1]));if(e<5.2&&(!best||e<best.e))best={e,q,t:s+u*d};}});
+      const m=best&&best.q?UPL:UP;if(best&&m[c]&&(best.q?'YL':'OTYvl').includes(c))tube.push({k:y*192+x,c:m[c],q:best.q,t:best.t});}
+    // what the light falls on: the mast's legs while it is at the foot of the sign, the end of the roof while it is at the lower arrow's head
+    cast=[];for(let y=193;y<216;y++)for(const x of[34,35,47,48]){const c=at(x,y);if(c==='b'||c==='L'||c==='e')cast.push({k:y*192+x,c:c==='b'?'L':c==='L'?'e':'p',q:0,t:-1-(y-193)*.3});}
+    for(let x=56;x<66;x++)for(const y of[188,189,190]){const c=at(x,y);if(c==='M'||c==='T')cast.push({k:y*192+x,c:c==='M'?'O':'Y',q:1,t:43+(x-56)*.3});}}
+  function sign(){const n={},ph=(now-now%2)*.75,P=46;   // a band 9 long every 46 pixels: any one spot brightens about once in five seconds
+    for(const p of tube){const d=((ph-p.t-(p.q?20:0))%P+P)%P;if(d<9)n[p.k]=p.q&&d>=7?'o':p.c;}
+    for(const p of cast){const d=((ph-p.t-(p.q?20:0))%P+P)%P;if(d<12)n[p.k]=p.c;}
+    const d=Math.floor(now/22)%4;if(d===0)discs[0].forEach(p=>n[p.k]=p.c);if(d===2)discs[1].forEach(p=>n[p.k]=p.c);
+    if(now>=tw.at){tw.i=1;tw.n=now;tw.at=now+sec(rnd(9,14));}
+    if(tw.i){const u=now-tw.n;if(u>26)tw.i=0;else star.forEach(p=>{const v=u-(p.arm?9:0);if(v>=0&&v<15&&p.r<=4+v*2.2&&p.r>=(v-9)*3)n[p.k]=p.c;});}
+    paint(glow,n);glow=n;}
+  // four stars
+  const STARS=[[29,75,'o'],[138,78,'t'],[178,75,'t'],[59,90,'c']].map(([x,y,c])=>({k:y*192+x,c,on:0,at:rnd(10,60)}));let sky={};
+  function stars(){const n={};for(const s of STARS){if(now>=s.at){s.on=!s.on;s.at=now+(s.on?rnd(5,14):rnd(20,70));}if(s.on)n[s.k]=s.c;}paint(sky,n);sky=n;}
+
+  // ---- 3. the people in the windows
+  const W={s1:0,s1At:40,s2:0,s2At:70,b:0,bAt:8,ball:null,board:0,walk:null,walkAt:90};
+  function windows(){
+    if(now>=W.s1At){W.s1=W.s1?0:1;W.s1At=now+sec(W.s1?rnd(1.2,3):rnd(3,8));mark(74,213,8,10);}
+    if(now>=W.s2At){W.s2=W.s2?0:Math.random()<.5?1:2;W.s2At=now+sec(W.s2?rnd(1,2.4):rnd(3,9));mark(82,213,11,12);}
+    // the bowler: takes the ball back, steps, lets it go, holds the arm up, watches; the ball rolls off up the lane; the little score panel over it lights
+    if(W.b||now>=W.bAt){if(!W.b){W.b=1;W.bn=now;}const u=now-W.bn,p=u<12?5:u<17?1:u<20?2:u<22?3:u<39?4:0,q=W.p;W.p=p;if(p!==q)mark(99,211,20,15);
+      if(W.ball)mark(W.ball[0],W.ball[1],2,2);W.ball=u>=22&&u<31?[113+(u-22)*.8,221-(u-22)*.45]:null;if(W.ball)mark(W.ball[0],W.ball[1],2,2);
+      const bd=u>=36&&u<54?1:0;if(bd!==W.board){W.board=bd;mark(110,205,6,6);if(bd)tw.at=now;}   // the pins go down: the panel lights, and the big star on the sign answers
+      if(u>=54){W.b=0;W.bAt=now+sec(rnd(6,13));}}
+    // someone at the back of the room crosses to the counter, stands a while, goes back
+    const k=W.walk;if(!k){if(now>=W.walkAt)W.walk={x:62,to:Math.round(rnd(94,95)),d:1,wait:0};}
+    else{const ox=k.x;if(k.wait){if(--k.wait===0)k.d=-1;}else if(now%2===0){k.x+=k.d;if(k.x>=k.to){k.wait=sec(rnd(3,7));}if(k.x<62){W.walk=null;W.walkAt=now+sec(rnd(9,20));}}if(k.x!==ox||!W.walk)mark(ox-1,209,7,14);}
+  }
+  function drawWindows(){const k=W.walk;if(k){const n=k.wait?'back0':(k.x>>2)&1?'back1':'back0';clip(67,204,14,18,()=>put(n,k.x,210));clip(83,204,16,20,()=>put(n,k.x,210));}
+    put('seat1_'+W.s1);put('seat2_'+W.s2);clip(101,205,19,21,()=>{const n='bowl'+(W.b?W.p||0:0),a=AT[n];if(W.ball)dot('i',Math.round(W.ball[0]),Math.round(W.ball[1]),W.ball[0]<115?2:1,W.ball[0]<115?2:1);put(n,a[4]+(W.b?[0,0,1,2,2,-2][W.p||0]:0));});
+    if(W.board){dot('l',111,207,3,1);dot('v',111,208,3,1);dot('m',112,207);}}
+
+  // ---- the LANES tube stutters now and then, as it always has
+  let lanesAt=sec(6),lanesI=0;const STUT=[1,0,0,0,1];
+  function lanes(){if(now<lanesAt)return;const r=L.title,o=lanesI<STUT.length?STUT[lanesI]:0;if(r)L.ctx.putImageData(o?L.off:L.on,0,0,r[0],r[1],r[2],r[3]);if(lanesI++>=STUT.length){lanesI=0;lanesAt=now+sec(rnd(8,17));}}
+
+  function flush(){for(const[x,y,w,h]of dirty){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(L.base,-L.x0,-L.y0);drawWindows();g.restore();}dirty=[];}
+  function tick(){now++;g=L.ctx;g.save();g.translate(L.x0,L.y0);if(now%3===0)water();if(now%2===0){sign();stars();}windows();flush();g.restore();lanes();}
+  function whole(){g=L.ctx;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.save();g.translate(L.x0,L.y0);lake={};glow={};sky={};dirty=[[-L.x0,-L.y0,L.W,L.H]];flush();water();sign();stars();g.restore();}
+
+  function run(){clearTimeout(timer);if(!L||still||manual||document.hidden)return;timer=setTimeout(()=>{tick();run();},TICK);}
+  document.addEventListener('visibilitychange',run);
+  const api={
+    // where the picture sits now: ctx, the two still frames (LANES lit, LANES dark) as ImageData, the picture, W, H, x0, y0
+    lay(o){if(!sheet.naturalWidth)return false;L=o;const[pc,pg]=mk(192,344);pg.drawImage(o.picture,0,0);
+      for(const n of['plateW']){const a=AT[n];pg.drawImage(sheet,a[0],a[1],a[2],a[3],a[4],a[5],a[2],a[3]);}
+      if(!pic){const d=pg.getImageData(0,0,192,344).data;pic=new Uint32Array(192*344);for(let i=0;i<pic.length;i++)pic[i]=(d[i*4]<<16)|(d[i*4+1]<<8)|d[i*4+2];readSign();}
+      const[bc,bg]=mk(o.W,o.H);bg.putImageData(o.on,0,0);
+      for(const n of['plateW']){const a=AT[n];bg.drawImage(sheet,a[0],a[1],a[2],a[3],a[4]+o.x0,a[5]+o.y0,a[2],a[3]);}
+      bg.fillStyle='#'+HEX.w;bg.fillRect(o.x0+72,o.y0+172,54,8);L.base=bc;
+      // the box the two frames differ in: the LANES tube
+      const A=o.on.data,B=o.off.data;let a=1e9,b=1e9,c=-1,e=-1;for(let y=0;y<o.H;y++)for(let x=0;x<o.W;x++){const i=(y*o.W+x)*4;if(A[i]!==B[i]||A[i+1]!==B[i+1]||A[i+2]!==B[i+2]){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>e)e=y;}}
+      L.title=c<0?null:[a,b,c-a+1,e-b+1];lanesI=0;lanesAt=Math.max(lanesAt,now+12);
+      if(!still)whole();run();return true;},
+    still(v){still=v;if(!v&&L)whole();run();},
+    step(ms){manual=true;clearTimeout(timer);left+=ms;while(left>=TICK-.01){left-=TICK;tick();}return now;},
+    ready:new Promise(r=>{sheet.onload=()=>r(true);sheet.onerror=()=>r(false);sheet.src=SHEET;})
+  };
+  window.COVERALIVE={step:api.step,at:()=>L&&{x0:L.x0,y0:L.y0}};
+  return api;
+})();
+//ALIVE-END
+const cv=document.getElementById('scene'),ctx=cv.getContext('2d');
+const CARD=/[?&]card\b/.test(location.search);
+let frames=null;
+function render(){
+  const vw=window.innerWidth,vh=window.innerHeight;
+  let W,H,s,left=0;
+  if(CARD){s=4;W=300;H=158;document.querySelector('.ui').style.display='none';}
+  else{
+    const boxW=Math.min(vw,Math.round(vh*.72));
+    s=Math.max(2,Math.min(Math.floor(boxW/176),Math.floor(vh/262)));
+    W=Math.ceil(boxW/s);H=Math.ceil(vh/s);left=Math.round((vw-W*s)/2);}
+  document.documentElement.style.setProperty('--px',s+'px');
+  const ui=document.querySelector('.ui').getBoundingClientRect();
+  cv.width=W;cv.height=H;cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.style.left=left+'px';
+  const uiTop=CARD?null:Math.floor(ui.top/s);
+  const boxed=!CARD&&W*s<vw-4;
+  frames=!CARD&&COVERART.complete&&COVERART.naturalWidth?[coverFrame(W,H,false),coverFrame(W,H,true)]:[toImage(makeScene(W,H,{uiTop,card:CARD,boxed}),W,H,ctx),toImage(makeScene(W,H,{uiTop,card:CARD,boxed,lanesOff:true}),W,H,ctx)];
+  ctx.putImageData(frames[0],0,0);
+  // the living cover (21 December): the scene code above takes the picture over; without its sheet, or with no picture, the cover stays as it was
+  const im=COVERART;alive=!CARD&&!!im.naturalWidth&&ALIVE.lay({ctx,on:frames[0],off:frames[1],picture:im,W,H,x0:Math.floor((W-im.width)/2),y0:sits(H,COVERART.height)});
+}
+let alive=false;
+// without the scene code, the one motion: now and then the LANES tube stutters, as old neon does. Nothing moves under reduced motion.
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const calm=()=>{ALIVE.still(still.matches);if(still.matches&&frames)ctx.putImageData(frames[0],0,0);};ALIVE.still(still.matches);if(still.addEventListener)still.addEventListener('change',calm);
+function flicker(){
+  if(alive||!frames||still.matches||CARD){setTimeout(flicker,4000);return;}
+  const seq=[0,90,60,140,40];let i=0;
+  (function step(){if(i>=seq.length){ctx.putImageData(frames[0],0,0);setTimeout(flicker,7000+Math.random()*9000);return;}
+    ctx.putImageData(frames[(i+1)%2],0,0);setTimeout(step,seq[i++]+40);})();
+}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,80);});
+Promise.race([Promise.all([COVERART.decode().catch(()=>{}),ALIVE.ready]),new Promise(r=>setTimeout(r,2500))]).then(()=>{render();setTimeout(flicker,5000);START.init();});
+
+function makeSND(){
+  const S={ctx:null,vol:{master:.8,fx:1,music:.6},muted:false,
+    pick:{climb:true},        // event -> variant name, or 'off' for no sound. Filled by def() below; set with SND.use()
+    variants:{},defaults:{climb:true,music:'hall'},
+    maxPinVoices:6,pinGap:.022};
+  let ac=null,pre,comp,shaper,out,fxBus,fxParts=[],musBus,musDuck,dry,wet,noiseBuf,voices=[],lastPin=-9;
+  const mtof=m=>440*Math.pow(2,(m-69)/12);
+  const PENT=[0,2,4,7,9];                       // C major pentatonic: any stack of pin chimes is consonant
+  const pent=d=>{d=Math.max(0,d);return mtof(72+PENT[d%5]+12*Math.floor(d/5));};
+  const step=v=>Math.max(0,Math.min(5,Math.round(Math.log2(Math.max(1,v)))));   // pin value 1,2,4,8,16,32 -> 0..5
+
+  // the effects bus, and "wet": the same bus plus a short slap, the sound of a long wooden room. Two taps, one feedback loop.
+  function fxChain(){fxBus=ac.createGain();fxBus.gain.value=S.vol.fx;fxBus.connect(pre);dry=fxBus;wet=ac.createGain();wet.connect(fxBus);
+    const send=ac.createGain(),d1=ac.createDelay(.3),d2=ac.createDelay(.3),lp=ac.createBiquadFilter(),fb=ac.createGain();send.gain.value=.3;
+    d1.delayTime.value=.083;d2.delayTime.value=.127;lp.type='lowpass';lp.frequency.value=2200;fb.gain.value=.33;
+    wet.connect(send);send.connect(d1);d1.connect(lp);lp.connect(d2);d2.connect(fb);fb.connect(d1);lp.connect(fxBus);d2.connect(fxBus);fxParts=[fxBus,wet,send,d1,d2,lp,fb];}
+  S.init=function(ctx,opt){
+    if(ac)return S;opt=opt||{};
+    const AC=window.AudioContext||window.webkitAudioContext;if(!ctx&&!AC)return S;
+    ac=S.ctx=ctx||new AC({latencyHint:'interactive'});
+    // one shared noise buffer (2 s), from a fixed seed so renders repeat
+    noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+    {const d=noiseBuf.getChannelData(0);let s=0x2545F491;for(let i=0;i<d.length;i++){s^=s<<13;s^=s>>>17;s^=s<<5;d[i]=((s>>>0)/4294967296)*2-1;}}
+    // buses: effects and music -> pre -> compressor -> soft clip (hard ceiling) -> master volume -> speakers
+    out=ac.createGain();out.connect(ac.destination);
+    pre=ac.createGain();
+    if(opt.limiter===false)pre.connect(out);
+    else{
+      comp=ac.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.12;
+      // the curve is straight up to 0.7 and bends to a ceiling of 0.97; it is drawn over inputs of -2..2 (hence the 0.5 gain in front)
+      const half=ac.createGain();half.gain.value=.5;shaper=ac.createWaveShaper();
+      const N=2049,c=new Float32Array(N),T=.7,C=.97;for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*2,a=Math.abs(x);c[i]=Math.sign(x)*(a<=T?a:T+(C-T)*Math.tanh((a-T)/(C-T)));}
+      shaper.curve=c;pre.connect(comp);comp.connect(half);half.connect(shaper);shaper.connect(out);
+    }
+    musDuck=ac.createGain();musDuck.connect(pre);musBus=ac.createGain();musBus.connect(musDuck);
+    fxChain();S.setVolume();return S;
+  };
+  // call from the first touchend/click; iPhone Safari keeps the context suspended until then
+  S.unlock=function(){S.init();if(ac&&ac.state!=='running'&&ac.resume)ac.resume();return S;};
+  S.now=()=>ac?ac.currentTime+.012:0;
+  S.setVolume=function(v){Object.assign(S.vol,v||{});if(!ac)return;const t=ac.currentTime;
+    out.gain.setTargetAtTime(S.muted?0:S.vol.master,t,.015);fxBus.gain.setTargetAtTime(S.vol.fx,t,.015);musBus.gain.setTargetAtTime(S.vol.music,t,.015);};
+  S.mute=function(on){S.muted=on===undefined?!S.muted:!!on;S.setVolume();return S.muted;};
+  // silence every effect that is sounding or queued (leaving a screen, or before auditioning another sound). Music carries on.
+  S.cut=function(){if(!ac)return;const old=fxParts,t=ac.currentTime;old[0].gain.cancelScheduledValues(t);old[0].gain.setTargetAtTime(0,t,.008);
+    setTimeout(()=>old.forEach(n=>{try{n.disconnect();}catch(e){}}),300);fxChain();voices=[];lastPin=-9;};
+  // set the chosen candidate for each event: {pin:'wood',strike:'crash',gutter:'off',climb:true,music:'cool',...}. 'off' is no sound.
+  // Anything missing or unknown goes back to the default, so a saved set can be applied as it is.
+  S.use=function(p){p=p||{};for(const k in S.variants){const v=p[k];S.pick[k]=(v==='off'||S.variants[k].includes(v))?v:S.defaults[k];}
+    S.pick.climb=p.climb==null?S.defaults.climb:!!p.climb;S.music.pick=(p.music==='off'||S.music.loops[p.music])?p.music:S.defaults.music;return S.pick;};
+  const T=o=>o&&o.at!=null?o.at:S.now();
+  // stop a running sound from wherever its level is now
+  const fade=(p,at,tc)=>{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(at);else p.cancelScheduledValues(at);p.setTargetAtTime(0,at,tc);};
+
+  // ---- building blocks: a pitched tone, a filtered noise burst, a bell, a mallet ----
+  // env: attack a, hold, then an exponential decay d. The gain rests at 0, so a source that starts a sample early cannot click.
+  function env(g,t,a,hold,d,peak){g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);if(hold)g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+d);return t+a+hold+d;}
+  function tone(t,o){const a=o.a||.003,hold=o.hold||0,d=o.d||.1,os=ac.createOscillator(),g=ac.createGain();os.type=o.type||'sine';
+    os.frequency.value=o.f;if(o.f2){os.frequency.setValueAtTime(o.f,t);os.frequency.exponentialRampToValueAtTime(o.f2,t+(o.slide||a+hold+d));}
+    if(o.det)os.detune.value=o.det;const end=env(g,t,a,hold,d,o.g||.1);
+    if(o.lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;if(o.lp2){f.frequency.setValueAtTime(o.lp,t);f.frequency.exponentialRampToValueAtTime(o.lp2,end);}os.connect(f);f.connect(g);}else os.connect(g);
+    g.connect(o.dest||dry);os.start(t);os.stop(end+.02);return end;}
+  function nz(t,o){const a=o.a||.002,hold=o.hold||0,d=o.d||.05,src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+    src.buffer=noiseBuf;src.loop=true;f.type=o.ft||'bandpass';f.frequency.value=o.f||1000;if(o.f2){f.frequency.setValueAtTime(o.f||1000,t);f.frequency.exponentialRampToValueAtTime(o.f2,t+a+hold+d);}f.Q.value=o.q||.7;
+    const end=env(g,t,a,hold,d,o.g||.1);src.connect(f);f.connect(g);g.connect(o.dest||dry);src.start(t,(o.off!=null?o.off:(t*7.31)%1.7));src.stop(end+.02);return end;}
+  // two-operator FM: ratio 3.5 rings like a small bell, 4 like a vibraphone bar, 1.41 like struck metal, 1 like an electric piano
+  function bell(t,o){const d=o.d||.3,f=o.f,car=ac.createOscillator(),mod=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();
+    car.frequency.value=f;mod.frequency.value=f*(o.ratio||3.5);const idx=(o.idx==null?1:o.idx)*f;
+    mg.gain.setValueAtTime(idx,t);mg.gain.exponentialRampToValueAtTime(Math.max(.01,idx*.02),t+d*.7);
+    const end=env(g,t,o.a||.002,0,d,o.g||.1);mod.connect(mg);mg.connect(car.frequency);car.connect(g);g.connect(o.dest||dry);
+    car.start(t);mod.start(t);car.stop(end+.02);mod.stop(end+.02);return end;}
+  // a stab: several saws through one closing lowpass
+  function stab(t,notes,d,g,dest,open){const f=ac.createBiquadFilter(),vg=ac.createGain();f.type='lowpass';f.Q.value=1;
+    f.frequency.setValueAtTime(open||3800,t);f.frequency.exponentialRampToValueAtTime(700,t+d);const end=env(vg,t,.004,d*.25,d*.75,g);
+    for(const [i,m] of notes.entries()){const os=ac.createOscillator();os.type='sawtooth';os.frequency.value=mtof(m);os.detune.value=(i%2?5:-5);os.connect(f);os.start(t);os.stop(end+.02);}
+    f.connect(vg);vg.connect(dest||wet);return end;}
+  const thump=(t,f,d,g,dest)=>tone(t,{f,f2:f*.55,d,g,dest});
+  // the crack of wood on wood: three short pitched knocks (so every crack is the same loudness) under a broadband click
+  function crack(t,g,dest,deep){const k=deep||1;tone(t,{f:620*k,a:.001,d:.05,g,dest});tone(t,{f:1480*k,a:.001,d:.035,g:g*.7,dest});tone(t,{f:2350*k,a:.001,d:.02,g:g*.35,dest});
+    nz(t,{f:1100,q:.7,d:.03,g:g*.8,dest});nz(t,{ft:'highpass',f:2600,d:.012,g:g*.7,dest});}
+  // a wooden bar struck with a soft mallet: the note, a short fourth harmonic and the tap of the mallet
+  function mallet(t,f,d,g,dest){tone(t,{f,a:.002,d,g,dest});tone(t,{f:f*4,a:.001,d:Math.min(.09,d*.3),g:g*.3,dest});nz(t,{f:Math.min(6000,f*3),q:2,d:.012,g:g*.4,dest});return t+d;}
+  const sq=(t,f,d,g,dest,hold)=>tone(t,{type:'square',f,d,g,hold,lp:5200,dest});           // the arcade voice
+  const clink=(t,f,g,dest,d)=>bell(t,{f,ratio:1.41,idx:1.2,d:d||.06,g,dest});              // a coin
+  // a sound that runs until it is stopped: g is its level, srcs what to stop
+  function runner(t,dur,o,g,srcs,onStop){let ended=false;const stop=at=>{if(ended)return;ended=true;at=at==null?S.now():at;fade(g.gain,at,.015);srcs.forEach(n=>{try{n.stop(at+.15);}catch(e){}});if(onStop)onStop(at);};
+    if(dur&&!(o&&o.open))stop(t+dur+.001);return {stop,dur:dur||0};}
+
+  // ---- voice limiting for pins: at most maxPinVoices at once, never two onsets closer than pinGap ----
+  function pinVoice(t,dur,rank){
+    if(t<lastPin+S.pinGap&&t>lastPin-.5)t=lastPin+S.pinGap;lastPin=t;
+    voices=voices.filter(v=>v.end>ac.currentTime);
+    const live=voices.filter(v=>v.t<=t&&v.end>t);
+    if(live.length>=S.maxPinVoices){const v=live.sort((a,b)=>a.rank-b.rank||a.t-b.t)[0];v.g.gain.setTargetAtTime(0,t,.012);v.end=t+.06;}   // steal the least valuable
+    const g=ac.createGain();g.gain.value=1/(1+.16*Math.min(live.length,S.maxPinVoices));g.connect(wet);
+    voices.push({t,end:t+dur,g,rank});return {t,dest:g};
+  }
+
+  // def(event, {variant: (t,arg,o)=>length}, hasArg): the first variant listed is the default.
+  // With no AudioContext (jsdom, the bots), before the first touch, or when the pick is 'off', every event is a no-op.
+  const LOOPED={roll:1,clawMove:1};
+  function def(name,vars,hasArg){const keys=Object.keys(vars);S.variants[name]=keys;S.defaults[name]=S.pick[name]=keys[0];
+    S[name]=function(a,o){if(!hasArg){o=a;a=undefined;}const f=vars[(o&&o.variant)||S.pick[name]];
+      if(!ac||!f)return LOOPED[name]?{stop(){},dur:0}:0;return f(T(o),a,o||{});};}
+
+  // ================= LANE =================
+  // the ball lands on the lane
+  def('release',{
+    thud(t){thump(t,105,.15,.34);nz(t,{ft:'lowpass',f:520,d:.06,g:.2});nz(t,{f:430,q:2,d:.07,g:.6});nz(t+.004,{f:1900,q:2,d:.02,g:.13});return .12;},
+    whoosh(t){nz(t,{f:500,f2:3200,q:1.5,a:.06,d:.14,g:.6});sq(t,196,.05,.09);tone(t,{type:'square',f:196,f2:784,slide:.16,a:.02,hold:.1,d:.06,g:.07,lp:4000});return .22;},
+    mallet(t){mallet(t,mtof(48),.42,.34,wet);mallet(t,mtof(55),.3,.12,wet);return .4;}});
+  // the ball rolling. dur is a guess at the throw's length; with {open:true} it runs until .stop() at the first pin hit.
+  function rumble(t,dur,o,away){
+    const src=ac.createBufferSource(),lp=ac.createBiquadFilter(),body=ac.createBiquadFilter(),g=ac.createGain(),bg=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),am=ac.createGain();
+    src.buffer=noiseBuf;src.loop=true;lp.type='lowpass';lp.Q.value=.6;body.type='bandpass';body.frequency.value=330;body.Q.value=1.4;bg.gain.value=1.6;
+    lfo.type='sine';lg.gain.value=.22;am.gain.value=.78;lfo.connect(lg);lg.connect(am.gain);     // the wobble of a ball that is not quite round
+    src.connect(lp);lp.connect(am);src.connect(body);body.connect(bg);bg.connect(am);am.connect(g);g.connect(dry);
+    g.gain.value=0;g.gain.setValueAtTime(.0001,t);
+    if(away){lp.frequency.setValueAtTime(950,t);lp.frequency.exponentialRampToValueAtTime(320,t+dur);lfo.frequency.setValueAtTime(13,t);lfo.frequency.linearRampToValueAtTime(9,t+dur);
+      g.gain.linearRampToValueAtTime(.5,t+.06);g.gain.exponentialRampToValueAtTime(.12,t+dur);}
+    else{lp.frequency.setValueAtTime(340,t);lp.frequency.exponentialRampToValueAtTime(1000,t+dur);lfo.frequency.setValueAtTime(8,t);lfo.frequency.linearRampToValueAtTime(15,t+dur);
+      g.gain.linearRampToValueAtTime(.2,t+.08);g.gain.linearRampToValueAtTime(.55,t+dur);}
+    src.start(t,.3);lfo.start(t);return runner(t,dur,o,g,[src,lfo]);}
+  def('roll',{
+    build:(t,dur,o)=>rumble(t,dur||1.4,o,false),        // swells toward the pins: tension
+    away:(t,dur,o)=>rumble(t,dur||1.4,o,true),          // fades down the lane: what a bowler hears
+    // a synth tone that climbs and trembles faster as the ball nears the pins
+    riser(t,dur,o){dur=dur||1.4;const a=ac.createOscillator(),b=ac.createOscillator(),f=ac.createBiquadFilter(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();
+      a.type='sawtooth';b.type='square';a.frequency.setValueAtTime(110,t);a.frequency.exponentialRampToValueAtTime(392,t+dur);b.frequency.setValueAtTime(165,t);b.frequency.exponentialRampToValueAtTime(588,t+dur);
+      f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(3600,t+dur);lfo.type='sine';lfo.frequency.setValueAtTime(7,t);lfo.frequency.exponentialRampToValueAtTime(22,t+dur);
+      lg.gain.value=.4;am.gain.value=.6;lfo.connect(lg);lg.connect(am.gain);a.connect(f);b.connect(f);f.connect(am);am.connect(g);g.connect(dry);
+      g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.05);g.gain.linearRampToValueAtTime(.13,t+dur);
+      a.start(t);b.start(t);lfo.start(t);return runner(t,dur,o,g,[a,b,lfo]);},
+    // the ball ticking across the boards: dry wooden ticks, closer together and higher as it goes
+    boards(t,dur,o){dur=dur||1.4;const g=ac.createGain();g.gain.value=0;g.gain.setValueAtTime(1,t);g.connect(dry);
+      let tt=t,gap=.15,k=0;const end=t+dur*((o&&o.open)?1.8:1);
+      while(tt<end-.02&&k<60){const u=Math.min(1,(tt-t)/dur),f=520+520*u;tone(tt,{f,a:.001,d:.035,g:.13+.1*u,dest:g});tone(tt,{f:f*2.7,a:.001,d:.015,g:.05+.04*u,dest:g});nz(tt,{f:1400+1200*u,q:1.5,d:.012,g:.1+.06*u,dest:g});tt+=gap;gap=Math.max(.045,gap*.9);k++;}
+      nz(t,{ft:'lowpass',f:300,a:.1,hold:Math.max(.05,dur-.3),d:.2,g:.12,dest:g});return runner(t,dur,o,g,[]);}},true);
+  // the ball meets the rack. power 0..1
+  def('impact',{
+    crack(t,power){const p=.85*(power==null?1:Math.max(.2,power));
+      nz(t,{ft:'highpass',f:1400,d:.035,g:.36*p,dest:wet});nz(t,{f:820,q:1.6,d:.09,g:.5*p,dest:wet});crack(t+.006,.2*p,wet,.85);thump(t,115,.13,.48*p);return .5;},
+    punch(t,power){const p=power==null?1:Math.max(.2,power);tone(t,{type:'square',f:520,f2:65,slide:.15,a:.002,d:.2,g:.34*p,lp:3000,dest:wet});tone(t,{type:'sawtooth',f:780,f2:98,slide:.15,a:.002,d:.16,g:.14*p,lp:3000,dest:wet});nz(t,{ft:'highpass',f:2600,d:.03,g:.14*p,dest:wet});
+      thump(t,130,.12,.35*p);return .5;},
+    drum(t,power){const p=power==null?1:Math.max(.2,power);tone(t,{f:147,f2:98,slide:.08,a:.003,d:.6,g:.42*p,dest:wet});tone(t,{f:294,a:.003,d:.35,g:.16*p,dest:wet});bell(t,{f:196,ratio:1.5,idx:1.4,d:.4,g:.14*p,dest:wet});
+      tone(t,{f:1750,a:.001,d:.02,g:.2*p,dest:wet});nz(t,{ft:'highpass',f:3000,d:.015,g:.2*p,dest:wet});return .7;}},true);
+  // nothing hit: the ball drops into the channel. Flat, not a joke sound
+  def('gutter',{
+    clunk(t){nz(t,{ft:'lowpass',f:320,d:.09,g:.3});thump(t,74,.22,.3);tone(t,{f:185,d:.28,g:.2});tone(t,{f:392,d:.22,g:.16});tone(t,{f:940,d:.03,g:.12});          // hollow clunk
+      nz(t+.08,{f:420,f2:240,q:.8,a:.05,hold:.15,d:.4,g:.5});return .6;},                                                                              // rolling off down the channel
+    blips(t){tone(t,{type:'square',f:330,d:.11,g:.22,lp:2200});tone(t+.13,{type:'square',f:220,hold:.05,d:.14,g:.22,lp:2200});return .34;},
+    mallet(t){mallet(t,mtof(52),.3,.26,wet);mallet(t+.2,mtof(48),.7,.3,wet);return .9;}});
+  // standing pins advance one row. Quiet, because it plays every ball
+  def('advance',{
+    shuffle(t,count){const k=Math.min(1,.6+(count==null?5:count)*.05);                                                                               // a pinsetter shuffle
+      tone(t,{type:'triangle',f:68,f2:98,a:.04,hold:.2,d:.1,g:.09*k,lp:400});
+      for(let i=0;i<3;i++){tone(t+.02+i*.095,{f:410+i*40,a:.001,d:.03,g:.1*k});nz(t+.02+i*.095,{f:1100,q:.8,d:.012,g:.1*k});}
+      crack(t+.33,.07*k,dry,.9);thump(t+.33,95,.07,.14*k);return .4;},
+    synth(t,count){const k=Math.min(1,.6+(count==null?5:count)*.05);sq(t,392,.05,.11*k);sq(t+.07,523,.07,.11*k);return .16;},
+    mallet(t,count){const k=Math.min(1,.6+(count==null?5:count)*.05);mallet(t,mtof(55),.16,.2*k);mallet(t+.11,mtof(57),.5,.2*k);return .6;}},true);
+  // a pin passes the red line and costs its value: the one unpleasant sound. Bigger cost: lower and longer
+  def('breakThrough',{
+    thud(t,cost){const s=step(cost==null?4:cost),h=.06*s,len=.2+h;nz(t,{ft:'highpass',f:3200,d:.02,g:.14});
+      thump(t,104-6*s,.22+.09*s,.4+.03*s);tone(t,{type:'sawtooth',f:58-3*s,hold:h,d:.2,g:.24,lp:420});tone(t,{type:'square',f:116-6*s,hold:h,d:.18,g:.13,lp:1300});nz(t,{ft:'lowpass',f:260,d:.12,g:.25});return len;},
+    alarm(t,cost){const s=step(cost==null?4:cost),n=2+(s>=2?1:0)+(s>=4?1:0),gap=.1+.02*s,base=440*Math.pow(2,-s/12);nz(t,{ft:'highpass',f:3200,d:.02,g:.12});
+      for(let i=0;i<n;i++)tone(t+i*gap,{type:'square',f:base*Math.pow(2,-i*3/12),hold:gap*.45,d:gap*.4,g:.11+.006*s,lp:1800});thump(t,90,.16,.3);return n*gap+.03;},
+    bell(t,cost){const s=step(cost==null?4:cost),f=mtof(67-2*s),d=.22+.24*s,g=.15+.012*s;nz(t,{ft:'highpass',f:3200,d:.02,g:.12});                 // a cracked bell: two bells that do not agree. Dry: no room on the unpleasant sound
+      bell(t,{f,ratio:1.41,idx:2.6,d,g});bell(t,{f:f*1.065,ratio:1.41,idx:2,d:.2+d*.35,g:g*.7});thump(t,110,.1,.25);return d*.5+.12;}},true);
+  // the ball comes back up the return
+  def('ballReturn',{
+    rumble(t){nz(t,{ft:'lowpass',f:150,f2:260,a:.5,hold:.25,d:.2,g:.3});nz(t,{f:300,f2:480,q:1.2,a:.5,hold:.25,d:.2,g:.3});
+      thump(t+.86,98,.12,.34);crack(t+.86,.15,wet,.72);thump(t+1.0,104,.07,.15);crack(t+1.0,.07,dry,.76);return 1.2;},
+    synth(t){tone(t,{type:'sawtooth',f:82,f2:330,a:.3,hold:.3,d:.1,g:.2,lp:900,lp2:2600});tone(t,{type:'square',f:123,f2:494,a:.3,hold:.3,d:.1,g:.1,lp:2400});sq(t+.74,659,.07,.16,wet);sq(t+.84,988,.2,.16,wet);return 1.05;},
+    bells(t){[48,55,60].forEach((m,k)=>bell(t+k*.24,{f:mtof(m),ratio:3.5,idx:.9,d:.5,g:.14,dest:wet}));mallet(t+.74,mtof(72),.5,.2,wet);return 1.25;}});
+  // a power on a pin fires
+  def('power',{
+    zap(t){tone(t,{type:'sawtooth',f:2400,f2:240,slide:.12,a:.002,d:.14,g:.11,lp:5000});nz(t,{ft:'highpass',f:4200,d:.05,g:.12});sq(t+.1,1568,.05,.05);return .16;},
+    chime(t){bell(t,{f:pent(7),ratio:3.5,idx:1.2,d:.5,g:.13,dest:wet});tone(t,{f:pent(7)*2,d:.3,g:.04,dest:wet});bell(t+.07,{f:pent(9),ratio:3.5,idx:1,d:.45,g:.08,dest:wet});return .55;},
+    clack(t){[0,.045].forEach((dt,k)=>{nz(t+dt,{f:1900-500*k,q:3,d:.016,g:.5});tone(t+dt,{f:560-150*k,a:.001,d:.03,g:.16});});thump(t+.045,150,.06,.3);return .1;}});
+  def('tap',{
+    tick(t){tone(t,{f:1320,f2:880,d:.028,g:.14});nz(t,{ft:'highpass',f:3000,d:.008,g:.06});return .03;},
+    knock(t){tone(t,{f:330,a:.001,d:.05,g:.2});tone(t,{f:790,a:.001,d:.03,g:.1});nz(t,{f:700,q:1,d:.02,g:.12});return .05;},
+    bell(t){bell(t,{f:2093,ratio:3.5,idx:.8,d:.16,g:.1});return .16;}});
+
+  // ================= SCORING =================
+  // one pin falls and scores its value. n is its order in this ball (0 for the first); with climb on, each pin starts a scale step above the last.
+  // The ladder adds things as the value doubles, it does not only go up in pitch:
+  //   wood:   1 crack  2 +chime  4 +octave  8 +a fifth  16 three-note run and room  32 five-note run, shimmer, low thump
+  //   arcade: 1 blip   2 two     4 three    8 four +sub 16 six-note run             32 eight-note run, held coin tone, sparkle
+  //   till:   one more bell per step; 16 adds the drawer, 32 a bell-tree shimmer
+  //   pins:   no notes at all: more pins knocking, then a thump, then the rack rattling
+  const PIN={
+    wood(t,d,i,deg,o){crack(t,.075+.012*i,d,1-.03*i+(((o.n||0)*37)%7-3)*.012);   // no two pins in a cascade knock at quite the same pitch
+      if(i>=1)bell(t+.006,{f:pent(deg),d:.14+.1*i,g:.09+.03*i,idx:.5+.2*i,dest:d});
+      if(i>=2)tone(t+.006,{f:pent(deg)*2,d:.1+.05*i,g:.035+.008*i,dest:d});
+      if(i===3)bell(t+.05,{f:pent(deg+3),d:.4,g:.11,idx:1,dest:d});
+      if(i>=4){const run=i===4?[-2,2,5]:[-2,2,5,7,10];run.forEach((s,k)=>bell(t+.045*(k+1),{f:pent(Math.max(0,deg+s)),d:k===run.length-1?(i===4?.6:.85):.3,g:.1+.012*k,idx:1.4,dest:d}));}
+      if(i===5){thump(t,118,.16,.45,d);nz(t+.2,{ft:'highpass',f:6200,a:.03,d:.5,g:.045,dest:d});tone(t+.27,{f:pent(deg+10)*2,d:.6,g:.03,dest:d});}},
+    arcade(t,d,i,deg){const n=[1,2,3,4,6,8][i],gap=i>=4?.034:.042,g=.075+.006*i+(i>=4?.03:0),seq=[0,2,4,5,7,9,10,12];   // steps along the pentatonic
+      for(let k=0;k<n;k++)tone(t+k*gap,{type:'square',f:pent(deg+seq[k]-(i>=4?2:0)),d:k===n-1?[.06,.1,.16,.22,.42,.05][i]:gap*1.1,g,lp:5200,dest:d});
+      nz(t,{ft:'highpass',f:2400,d:.01,g:.08,dest:d});
+      if(i>=3)tone(t,{type:'triangle',f:pent(deg)/4,d:.12+.04*i,g:.16,dest:d});
+      if(i===5){const te=t+n*gap;tone(te,{type:'square',f:pent(deg+10),hold:.2,d:.6,g:.07,lp:5200,dest:d});tone(te,{type:'square',f:pent(deg+10)*1.005,hold:.2,d:.6,g:.05,lp:5200,dest:d});nz(te,{ft:'highpass',f:6500,a:.02,d:.4,g:.05,dest:d});}},
+    till(t,d,i,deg){const n=i+1,gap=.052;
+      for(let k=0;k<n;k++){const last=k===n-1;bell(t+k*gap,{f:pent(deg+5+(k%2?2:0)+Math.floor(k/2)),ratio:1.41,idx:1.6,d:last?[.16,.28,.4,.52,.64,.95][i]:.09,g:.07+.012*i,dest:d});}
+      nz(t,{ft:'highpass',f:4200,d:.012,g:.1,dest:d});
+      if(i>=4){thump(t,130,.09,.3,d);nz(t,{ft:'lowpass',f:600,d:.05,g:.2,dest:d});}
+      if(i===5)bell(t+n*gap,{f:pent(deg+10),ratio:1.41,idx:1.2,d:1.3,g:.1,dest:d});
+      if(i===5)for(let k=0;k<8;k++)bell(t+n*gap+k*.04,{f:pent(deg+12-k%3)*2,ratio:2.76,idx:.8,d:.35,g:.04,dest:d});},
+    pins(t,d,i,deg,o){const n=[1,2,3,4,6,9][i],j=((o.n||0)*37)%7-3;
+      for(let k=0;k<n;k++){const dt=k?.05*k+.012*((k*5)%3):0;crack(t+dt,(.07+.02*i)*(k?.75-.04*k:1),d,(1-.05*i)*(1-.06*((k*3)%4))+j*.012);}
+      if(i>=1)tone(t,{f:300-18*i,a:.001,d:.07+.04*i,g:.08+.03*i,dest:d});                                   // the pin's hollow body
+      if(i>=3)thump(t,125-6*i,.1+.03*i,.2+.07*(i-3),d);
+      if(i>=2)nz(t+.03,{f:900,f2:500,q:.8,a:.02,hold:.08*(i-1),d:.2+.04*i,g:.1+.035*(i-1),dest:d});}};  // the rack rattling on
+  {const vars={};for(const k of Object.keys(PIN))vars[k]=(t,value,o)=>{const i=step(value),climb=o.climb==null?S.pick.climb:o.climb,deg=i+(climb?Math.min(o.n||0,4):0),L=[.09,.26,.36,.5,.75,1.05][i];
+      const vc=pinVoice(t,L,i);PIN[k](vc.t,vc.dest,i,deg,o);return L;};def('pin',vars,true);}
+  // several pins in quick succession. values in the order they fall, spread over spanMs. (The game just calls pin() as each one falls.)
+  S.cascade=function(values,spanMs,o){if(!ac)return 0;const t=T(o),n=values.length,span=(spanMs||400)/1000;
+    values.forEach((v,k)=>{const u=n>1?k/(n-1):0;S.pin(v,Object.assign({},o,{n:k,at:t+span*Math.pow(u,1.25)}));});return span+1.05;};
+  // every pin on the board. mult is the ball's multiplier (2 for a plain strike); each step above 1 adds to it.
+  function rack(t,n){S.duck(t,.35,.9+n*.14);[0,.018,.041,.07,.096,.13].forEach((dt,k)=>crack(t+dt,.15-.014*k,wet,1.15-.07*k));           // the rack going over
+    nz(t,{ft:'highpass',f:900,f2:3500,a:.01,d:.45,g:.18,dest:wet});thump(t,84,.34,.45);return t+.13;}
+  const steps=mult=>Math.max(2,Math.min(8,Math.round(mult||2)))-1;
+  def('strike',{
+    // a chord stamped on once per multiplier step, each a scale step higher, the last one held
+    crash(t,mult){const n=steps(mult),roots=[60,62,64,67,69,72,74];let te=rack(t,n);
+      for(let j=0;j<n;j++){const last=j===n-1,r=roots[Math.min(j,6)];
+        thump(te,96+6*j,.1,.4);nz(te,{ft:'highpass',f:2000,d:.02,g:.14,dest:wet});
+        stab(te,[r,r+7,r+12,r+16],last?.85:.16,last?.085:.075,wet,last?4600:3400);
+        if(last){bell(te,{f:mtof(r+24),d:.9,g:.07,idx:1.2,dest:wet});bell(te+.07,{f:mtof(r+31),d:.8,g:.05,idx:1.2,dest:wet});nz(te+.02,{ft:'highpass',f:6000,a:.04,d:.7,g:.045,dest:wet});te+=.9;}
+        else te+=.15;}
+      return te-t;},
+    // a run of blips per step, then a trill and a held note
+    arcade(t,mult){const n=steps(mult);let te=rack(t,n);
+      for(let j=0;j<n;j++){const last=j===n-1,base=5+2*j;
+        for(let k=0;k<6;k++)tone(te+k*.036,{type:'square',f:pent(base+k),d:.05,g:.075+.006*j,lp:5200,dest:wet});
+        tone(te,{type:'triangle',f:pent(base)/4,d:.2,g:.2+.02*j,dest:wet});te+=.216;
+        if(last){for(let k=0;k<8;k++)tone(te+k*.05,{type:'square',f:pent(base+(k%2?7:5)),d:.06,g:.07+.004*j,lp:5200,dest:wet});
+          tone(te+.4,{type:'square',f:pent(base+7),hold:.12,d:.45,g:.075,lp:5200,dest:wet});tone(te+.4,{type:'triangle',f:pent(base+7)/(j>=3?8:4),d:.5+.06*j,g:.2+.03*j,dest:wet});
+          nz(te+.4,{ft:'highpass',f:6500,a:.02,d:.5,g:.05,dest:wet});te+=1.0;}}
+      return te-t;},
+    // no notes: pins tumbling and the pinsetter coming down once per step, then the sweep
+    rattle(t,mult){const n=steps(mult);let te=rack(t,n);const span=.45+.2*n,k9=10+5*n;
+      for(let k=0;k<k9;k++){const u=k/k9,tt=te+span*Math.pow(u,1.3);crack(tt,.12*(1-.6*u),wet,.6+.5*((k*7)%5)/5);if(k%3===0)thump(tt,100+((k*13)%40),.06,.2*(1-.5*u));}
+      for(let j=0;j<n;j++){const tt=te+.2+j*.2;thump(tt,72-2*j,.16,.5);nz(tt,{ft:'lowpass',f:420,d:.07,g:.4,dest:wet});nz(tt,{f:1700,q:3,d:.02,g:.2,dest:wet});tone(tt,{f:230,a:.001,d:.08,g:.2,dest:wet});}
+      te+=.2+n*.2;nz(te,{f:380,f2:900,q:1.2,a:.12,hold:.2,d:.25,g:.4,dest:wet});thump(te+.5,80,.2,.4);crack(te+.5,.1,wet,.7);return te+.95-t;},
+    // one big bell per step, climbing, and two rung together at the end
+    peal(t,mult){const n=steps(mult),notes=[72,76,79,84,88,91,96];let te=rack(t,n);
+      for(let j=0;j<n;j++){const f=mtof(notes[Math.min(j,6)]);bell(te,{f:f/2,ratio:2,idx:2.2,d:1.1,g:.12+.01*j,dest:wet});bell(te,{f,ratio:3.5,idx:1,d:.7,g:.05,dest:wet});nz(te,{ft:'highpass',f:3500,d:.015,g:.1,dest:wet});thump(te,96+4*j,.1,.3);te+=.2;}
+      const f=mtof(notes[Math.min(n,6)]);bell(te,{f:f/2,ratio:2,idx:2.4,d:1.3+.25*n,g:.12+.02*n,dest:wet});bell(te,{f:f*.75,ratio:2,idx:2,d:1.2+.25*n,g:.08+.02*n,dest:wet});bell(te,{f:mtof(60),ratio:2,idx:1.5,d:1.0+.25*n,g:.03+.035*n,dest:wet});bell(te+.02,{f:f*2,ratio:3.5,idx:.8,d:1.0,g:.04,dest:wet});thump(te,92,.2,.4);
+      return te+1.3-t;}},true);
+  // the game's target is reached
+  def('win',{
+    bells(t){S.duck(t,.4,1.2);[72,76,79,84].forEach((m,k)=>{bell(t+k*.1,{f:mtof(m),d:.35,g:.12,idx:1,dest:wet});tone(t+k*.1,{type:'triangle',f:mtof(m-12),d:.2,g:.1,dest:wet});});
+      stab(t+.42,[60,67,72,76],.8,.075,wet,4200);bell(t+.42,{f:mtof(88),d:.8,g:.07,dest:wet});thump(t+.42,98,.2,.4);return 1.25;},
+    arcade(t){S.duck(t,.4,1.2);[60,64,67,72,76,79,84].forEach((m,k)=>sq(t+k*.06,mtof(m),.07,.12,wet));const te=t+.44;
+      for(let k=0;k<6;k++)sq(te+k*.05,mtof(k%2?88:84),.06,.11,wet);sq(te+.3,mtof(96),.4,.11,wet,.15);tone(te+.3,{type:'triangle',f:mtof(48),d:.5,g:.2,dest:wet});return 1.3;},
+    alley(t){S.duck(t,.4,1.0);[0,.03,.07,.12].forEach((dt,k)=>crack(t+dt,.14-.02*k,wet,1.1-.08*k));thump(t,90,.25,.4);                                  // pins, then the bell on the counter, twice
+      [.26,.5].forEach(dt=>{clink(t+dt,2093,.16,wet,.7);bell(t+dt,{f:3136,ratio:2.76,idx:.6,d:.5,g:.06,dest:wet});nz(t+dt,{ft:'highpass',f:4000,d:.01,g:.1,dest:wet});});return 1.2;}});
+  def('bossAppear',{
+    grind(t){S.duck(t,.25,1.6);thump(t,58,1.1,.7);nz(t,{ft:'lowpass',f:300,d:.25,g:.4,dest:wet});
+      const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.Q.value=3;f.frequency.setValueAtTime(180,t);f.frequency.exponentialRampToValueAtTime(950,t+.7);f.frequency.exponentialRampToValueAtTime(160,t+1.6);
+      env(g,t,.25,.6,.75,.2);[41.2,43.65,82.6,164.8,174.6].forEach(fr=>{const os=ac.createOscillator();os.type='sawtooth';os.frequency.value=fr;os.connect(f);os.start(t);os.stop(t+1.7);});f.connect(g);g.connect(wet);   // E and F a semitone apart, grinding
+      stab(t+.7,[46,52,58,64],.7,.07,wet,2200);return 1.6;},                                              // a tritone on top
+    siren(t){S.duck(t,.25,1.5);for(let k=0;k<6;k++)tone(t+k*.2,{type:'square',f:k%2?233:330,a:.01,hold:.12,d:.07,g:.12,lp:2600,dest:wet});
+      tone(t,{type:'sawtooth',f:55,a:.05,hold:1.0,d:.3,g:.3,lp:500,dest:wet});thump(t,70,.3,.5);return 1.5;},
+    toll(t){S.duck(t,.25,2.2);[[0,52],[.95,51]].forEach(([dt,m])=>{const f=mtof(m);bell(t+dt,{f,ratio:1.41,idx:3,d:1.5,g:.26,dest:wet});bell(t+dt,{f:f*2.4,ratio:1.41,idx:1.5,d:.9,g:.08,dest:wet});thump(t+dt,82,.3,.4);nz(t+dt,{ft:'highpass',f:2500,d:.02,g:.12,dest:wet});});return 2.4;}});
+  def('bossBeaten',{
+    chords(t){S.duck(t,.3,2.2);thump(t,60,.6,.55);[0,.02,.05,.09].forEach((dt,k)=>crack(t+dt,.16-.02*k,wet,1-.08*k));
+      [67,72,76,79,84,88].forEach((m,k)=>{bell(t+.16+k*.085,{f:mtof(m),d:.35,g:.11,idx:1,dest:wet});tone(t+.16+k*.085,{type:'triangle',f:mtof(m-12),d:.18,g:.09,dest:wet});});
+      stab(t+.7,[53,60,65,69],.45,.075,wet,3800);stab(t+1.05,[55,62,67,71],.3,.075,wet,3800);stab(t+1.3,[60,67,72,76,79],1.0,.08,wet,5000);
+      bell(t+1.3,{f:mtof(96),d:1.0,g:.06,dest:wet});nz(t+1.32,{ft:'highpass',f:6000,a:.05,d:.8,g:.05,dest:wet});thump(t+1.3,90,.3,.5);return 2.3;},
+    arcade(t){S.duck(t,.3,2.0);thump(t,70,.4,.5);let tt=t+.05,gap=.07;for(let k=0;k<14;k++){sq(tt,pent(k),.06,.075,wet);tt+=gap;gap=Math.max(.03,gap*.9);}
+      [[60,64,67],[65,69,72],[67,71,74]].forEach((ch,j)=>{const tc=tt+.05+j*.22;ch.forEach(m=>sq(tc,mtof(m+12),.14,.05,wet,.04));tone(tc,{type:'triangle',f:mtof(ch[0]-12),d:.2,g:.2,dest:wet});});
+      const te=tt+.75;for(let k=0;k<8;k++)sq(te+k*.05,mtof(k%2?91:96),.06,.07,wet);sq(te+.4,mtof(96),.5,.08,wet,.2);tone(te+.4,{type:'triangle',f:mtof(48),d:.6,g:.22,dest:wet});nz(te+.4,{ft:'highpass',f:6500,a:.02,d:.5,g:.05,dest:wet});return te+1.0-t;},
+    peal(t){S.duck(t,.3,2.6);thump(t,60,.6,.5);[0,.02,.05].forEach((dt,k)=>crack(t+dt,.15-.02*k,wet,1-.08*k));const row=[84,79,76,72,79,84,76,72];        // bells rung in turn, then all four together
+      row.forEach((m,k)=>{const f=mtof(m);bell(t+.14+k*.15,{f:f/2,ratio:2,idx:2.2,d:.9,g:.12,dest:wet});bell(t+.14+k*.15,{f,ratio:3.5,idx:.8,d:.5,g:.04,dest:wet});});
+      const te=t+.14+8*.15+.08;[72,76,79,84].forEach(m=>bell(te,{f:mtof(m)/2,ratio:2,idx:2.4,d:1.6,g:.1,dest:wet}));bell(te,{f:mtof(96),ratio:3.5,idx:.8,d:1.2,g:.04,dest:wet});thump(te,88,.3,.5);return te+1.4-t;}});
+  // the run ends
+  def('runOver',{
+    lights(t){S.duck(t,.2,2.2);[69,65,62,57].forEach((m,k)=>{const tt=t+k*.3;tone(tt,{type:'triangle',f:mtof(m),d:.5,g:.16,lp:1600-320*k,dest:wet});tone(tt,{f:mtof(m-12),d:.55,g:.13,dest:wet});nz(tt,{f:900-150*k,q:2,d:.03,g:.14,dest:wet});});   // the house lights going down, one bank at a time
+      thump(t+1.25,70,.55,.6);nz(t+1.25,{ft:'lowpass',f:240,d:.3,g:.3,dest:wet});return 1.7;},
+    powerdown(t){S.duck(t,.2,1.8);tone(t,{type:'square',f:523,f2:49,slide:1.3,a:.01,hold:.9,d:.4,g:.11,lp:3200,lp2:300,dest:wet});tone(t,{type:'sawtooth',f:392,f2:37,slide:1.3,a:.01,hold:.9,d:.4,g:.09,lp:2400,lp2:250,dest:wet});
+      for(let k=0;k<7;k++)nz(t+.12*k*(1+.12*k),{ft:'highpass',f:3000,d:.012,g:.09-.008*k,dest:wet});thump(t+1.3,64,.4,.5);return 1.6;},
+    breakers(t){S.duck(t,.2,1.8);                                                                                  // three breakers thrown, the hum dropping out with each
+      const a=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();a.type='sawtooth';a.frequency.setValueAtTime(120,t);a.frequency.setValueAtTime(120,t+.84);a.frequency.exponentialRampToValueAtTime(52,t+1.5);
+      f.type='lowpass';f.frequency.value=1300;f.Q.value=1;g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+.42);g.gain.linearRampToValueAtTime(.1,t+.44);g.gain.setValueAtTime(.1,t+.84);g.gain.linearRampToValueAtTime(.055,t+.86);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);
+      a.connect(f);f.connect(g);g.connect(wet);a.start(t);a.stop(t+1.65);
+      [.02,.42,.84].forEach((dt,k)=>{thump(t+dt,96-8*k,.12,.5);nz(t+dt,{f:1600-300*k,q:3,d:.02,g:.5,dest:wet});nz(t+dt,{ft:'lowpass',f:500,d:.06,g:.3,dest:wet});tone(t+dt,{f:420-60*k,a:.001,d:.05,g:.2,dest:wet});});return 1.6;}});
+
+  // ================= SHOP AND CLAW =================
+  def('buy',{
+    till(t){nz(t,{ft:'lowpass',f:520,d:.05,g:.35});thump(t,140,.07,.4);nz(t+.01,{f:1700,q:3,d:.025,g:.12});                 // the drawer, then the bell
+      bell(t+.07,{f:2093,ratio:1.41,idx:1.5,d:.55,g:.11,dest:wet});bell(t+.07,{f:3136,ratio:2.76,idx:.6,d:.4,g:.05,dest:wet});return .65;},
+    coin(t){tone(t,{type:'square',f:988,d:.07,g:.17,lp:5200});tone(t+.075,{type:'square',f:1319,hold:.08,d:.3,g:.17,lp:5200});return .35;},
+    mallet(t){[60,64,67].forEach((m,k)=>mallet(t+k*.055,mtof(m),k===2?.5:.3,.2,wet));return .6;},
+    slot(t){clink(t,3300,.14,dry,.05);[.05,.085,.115].forEach((dt,k)=>{tone(t+dt,{f:900-150*k,a:.001,d:.02,g:.12});nz(t+dt,{f:2400,q:3,d:.01,g:.12});});                      // a coin down the slot and into the box
+      thump(t+.17,150,.07,.4);nz(t+.17,{f:700,q:1.5,d:.04,g:.4});clink(t+.18,2500,.07,dry,.09);return .26;}});
+  def('sell',{
+    till(t){nz(t,{ft:'lowpass',f:520,d:.05,g:.35});thump(t,140,.07,.4);[.07,.13,.18,.24].forEach((dt,k)=>clink(t+dt,2700+((k*811)%1500),.09-.012*k,wet,.07));return .35;},        // the drawer, coins counted out
+    coin(t){tone(t,{type:'square',f:1319,d:.07,g:.16,lp:5200});tone(t+.075,{type:'square',f:988,hold:.06,d:.2,g:.16,lp:5200});return .3;},
+    mallet(t){[67,64,60].forEach((m,k)=>mallet(t+k*.07,mtof(m),k===2?.5:.25,.2,wet));return .6;}});
+  def('last',{bell(t){[76,71,76,71].forEach((m,k)=>tone(t+k*.16,{type:'triangle',f:mtof(m),a:.002,d:.22,g:.16}));return .7;}});   // the last frame: a level-crossing bell, four strokes
+  def('deny',{
+    buzz(t){[0,.13].forEach(dt=>{tone(t+dt,{type:'square',f:112,d:.075,g:.22,lp:1200});nz(t+dt,{ft:'lowpass',f:400,d:.03,g:.15});});return .22;},
+    knock(t){[0,.12].forEach((dt,k)=>{tone(t+dt,{f:290-30*k,a:.001,d:.06,g:.3});tone(t+dt,{f:700,a:.001,d:.03,g:.12});nz(t+dt,{f:600,q:1,d:.025,g:.25});});return .2;},      // knuckles on the counter
+    mallet(t){mallet(t,mtof(54),.1,.2);mallet(t,mtof(48),.1,.2);return .1;}});                                                                                  // one damped note, a tritone: no
+  // a power goes onto a pin
+  def('place',{
+    snap(t){nz(t,{ft:'highpass',f:2200,d:.014,g:.2});thump(t,150,.05,.25);tone(t+.01,{f:420,f2:1250,slide:.16,a:.01,hold:.1,d:.08,g:.08});
+      bell(t+.16,{f:pent(7),d:.3,g:.1,idx:1,dest:wet});return .6;},
+    arcade(t){for(let k=0;k<5;k++)sq(t+k*.035,pent(2+k),k===4?.16:.04,.14,dry,k===4?.05:0);return .36;},
+    clamp(t){[0,.045,.09].forEach((dt,k)=>{nz(t+dt,{f:2600,q:4,d:.01,g:.3});tone(t+dt,{f:1100+90*k,a:.001,d:.012,g:.08});});                                      // a ratchet, then the clamp closing
+      thump(t+.15,135,.07,.4);nz(t+.15,{f:900,q:1.5,d:.03,g:.35});bell(t+.15,{f:880,ratio:2.76,idx:2,d:.07,g:.1});return .24;}});
+  // the claw travelling. Returns a handle; call .stop() when it arrives (or pass a length)
+  def('clawMove',{
+    motor(t,dur,o){const g=ac.createGain(),f=ac.createBiquadFilter(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),a=ac.createOscillator(),b=ac.createOscillator();     // a small geared motor
+      a.type='sawtooth';b.type='sawtooth';a.frequency.setValueAtTime(70,t);a.frequency.exponentialRampToValueAtTime(96,t+.12);b.frequency.setValueAtTime(105,t);b.frequency.exponentialRampToValueAtTime(144.5,t+.12);
+      f.type='lowpass';f.frequency.value=1100;f.Q.value=2;lfo.type='square';lfo.frequency.value=24;lg.gain.value=.25;am.gain.value=.75;lfo.connect(lg);lg.connect(am.gain);
+      a.connect(f);b.connect(f);f.connect(am);am.connect(g);g.connect(dry);g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.085,t+.04);
+      nz(t,{f:1500,q:3,d:.015,g:.08});a.start(t);b.start(t);lfo.start(t);return runner(t,dur,o,g,[a,b,lfo],at=>nz(at,{f:1300,q:3,d:.02,g:.07}));},
+    blips(t,dur,o){const g=ac.createGain(),f=ac.createBiquadFilter(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),l2=ac.createOscillator(),l2g=ac.createGain(),a=ac.createOscillator();   // stepping blips, two pitches
+      a.type='square';a.frequency.value=440;l2.type='square';l2.frequency.value=3;l2g.gain.value=150;l2.connect(l2g);l2g.connect(a.detune);
+      lfo.type='square';lfo.frequency.value=12;lg.gain.value=.5;am.gain.value=.5;lfo.connect(lg);lg.connect(am.gain);f.type='lowpass';f.frequency.value=3200;
+      a.connect(f);f.connect(am);am.connect(g);g.connect(dry);g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+.02);
+      a.start(t);lfo.start(t);l2.start(t);return runner(t,dur,o,g,[a,lfo,l2]);},
+    pulse(t,dur,o){const g=ac.createGain(),lfo=ac.createOscillator(),inv=ac.createGain(),srcs=[lfo];lfo.type='sine';lfo.frequency.value=3.5;inv.gain.value=-1;lfo.connect(inv);                // two soft notes taking turns
+      [[523.25,1],[783.99,-1]].forEach(([fr,sign])=>{const os=ac.createOscillator(),h=ac.createOscillator(),hg=ac.createGain(),am=ac.createGain(),lg=ac.createGain();os.frequency.value=fr;h.frequency.value=fr*2;hg.gain.value=.25;
+        am.gain.value=.5;lg.gain.value=.5;(sign>0?lfo:inv).connect(lg);lg.connect(am.gain);os.connect(am);h.connect(hg);hg.connect(am);am.connect(g);os.start(t);h.start(t);srcs.push(os,h);});
+      g.connect(dry);g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.085,t+.05);lfo.start(t);return runner(t,dur,o,g,srcs);}},true);
+  def('clawGrab',{
+    servo(t){tone(t,{type:'sawtooth',f:310,f2:140,a:.02,hold:.14,d:.08,g:.07,lp:1300});
+      [.25,.31].forEach((dt,k)=>{bell(t+dt,{f:1850-250*k,ratio:2.76,idx:2,d:.05,g:.12});nz(t+dt,{ft:'highpass',f:3000,d:.01,g:.1});});thump(t+.31,120,.08,.25);return .4;},
+    pinch(t){tone(t,{type:'square',f:1175,f2:294,slide:.14,a:.005,d:.16,g:.17,lp:4500});sq(t+.2,784,.09,.18);return .3;},
+    clang(t){bell(t,{f:740,ratio:2.76,idx:3,d:.5,g:.14,dest:wet});bell(t+.004,{f:1108,ratio:1.41,idx:2,d:.35,g:.09,dest:wet});nz(t,{ft:'highpass',f:3500,d:.012,g:.2,dest:wet});thump(t,140,.06,.2);return .55;}});
+  // Shake: the prizes jump in the case
+  def('clawShake',{
+    rattle(t){for(let k=0;k<9;k++){const tt=t+k*.055+(k%3)*.012;thump(tt,110+(k*37)%60,.05,.22);nz(tt,{f:500+(k*211)%700,q:3,d:.03,g:.6,dest:wet});}return .8;},
+    jiggle(t){for(let k=0;k<10;k++)sq(t+k*.06,k%2?523:392,.045,.13);return .62;},
+    bells(t){for(let k=0;k<16;k++)bell(t+k*.05+(k%3)*.01,{f:2400+((k*977)%2600),ratio:2.76,idx:1,d:.12,g:.11,dest:wet});return .95;}});
+  // the prize drops into the tray, then the payout: the slot-machine moment
+  function tumble(t){[[0,1],[.17,.5],[.27,.28]].forEach(([dt,a])=>{thump(t+dt,125,.1,.6*a);nz(t+dt,{ft:'lowpass',f:900,d:.05,g:.4*a,dest:wet});nz(t+dt,{f:2300,q:4,d:.02,g:.12*a,dest:wet});});return t+.36;}   // it tumbles in and settles
+  def('prize',{
+    bells(t){S.duck(t,.3,1.9);const tj=tumble(t);
+      for(let k=0;k<12;k++)bell(tj+k*.05,{f:pent(k%2?9:7),ratio:3.5,idx:1.4,d:.12,g:.05+.006*k,dest:wet});           // bell trill, getting louder
+      for(let k=0;k<14;k++)bell(tj+.1+k*.047+(k%3)*.008,{f:2600+((k*733)%2300),ratio:1.41,idx:1.2,d:.06,g:.028,dest:wet});   // coins
+      const tc=tj+.62;stab(tc,[72,76,79,84],.9,.06,wet,5200);[84,88,91,96].forEach((m,k)=>bell(tc+k*.03,{f:mtof(m),d:1.0,g:.07,idx:1.2,dest:wet}));
+      thump(tc,100,.25,.5);nz(tc+.02,{ft:'highpass',f:6000,a:.04,d:.8,g:.05,dest:wet});return tc+1.0-t;},
+    arcade(t){S.duck(t,.3,1.9);let tt=tumble(t),gap=.06;for(let k=0;k<16;k++){tone(tt,{type:'square',f:pent(2+k),d:.055,g:.07,lp:5200,dest:wet});tt+=gap;gap=Math.max(.026,gap*.9);}   // a run that speeds up as it climbs
+      tone(tt,{type:'square',f:pent(15),d:.07,g:.08,lp:5200,dest:wet});tone(tt+.075,{type:'square',f:pent(17),hold:.25,d:.5,g:.08,lp:5200,dest:wet});tone(tt+.075,{type:'triangle',f:pent(2)/2,d:.6,g:.2,dest:wet});
+      nz(tt+.075,{ft:'highpass',f:6500,a:.03,d:.6,g:.05,dest:wet});return tt+.85-t;},
+    coins(t){S.duck(t,.3,1.6);const tj=tumble(t);                                                                                                  // no tune: coins pouring into the tray
+      for(let k=0;k<26;k++){const u=k/26,tt=tj+1.0*Math.pow(u,.8)+((k*7)%5)*.006;clink(tt,2300+((k*733)%3000),.075*(1-.5*u),wet,.07);if(k%4===0){tone(tt,{f:700+((k*53)%300),a:.001,d:.025,g:.12*(1-.5*u),dest:wet});nz(tt,{f:1200,q:2,d:.015,g:.14,dest:wet});}}
+      clink(tj+1.12,2093,.09,wet,.35);return 1.75;}});
+
+  // ================= MUSIC =================
+  // music dips under the big stings so they read
+  S.duck=function(t,depth,len){if(!ac)return;musDuck.gain.setTargetAtTime(depth,t,.03);musDuck.gain.setTargetAtTime(1,t+len,.3);};
+  // Three sketches for level 1, the early evening hall. All in C, the key of the pin chimes. Each has four parts: bass, keys, lead, drums.
+  // A loop is {bpm,swing,bars,bar(b,t,dest,P,B,pos)}: b the bar, P the parts that are on, B a beat in seconds, pos(p) a position in beats (x.5 is the swung off-beat) as seconds.
+  const M=S.music={on:false,level:0,pick:'hall',parts:{bass:true,keys:true,lead:true,drums:true},loops:{}};
+  // hall: 12 bars at 92, swung. Walking bass, soft keys, a few vibraphone notes, brushes.   C Am Dm G | C Am F G | Em Am Dm G
+  {const keys=[[52,55,59],[52,55,60],[53,57,60],[53,57,62],[52,55,59],[52,55,60],[52,57,60],[53,57,62],[50,55,59],[52,55,60],[53,57,60],[53,59,62]],
+    bass=[[36,40,43,44],[45,43,40,39],[38,41,45,44],[43,41,38,35],[36,43,40,44],[45,48,43,40],[41,45,48,42],[43,47,50,51],[52,50,47,46],[45,48,52,51],[50,48,45,44],[43,41,38,37]],
+    vibes=[[[.5,76],[2,79],[3,76]],[[0,72,1],[2.5,69]],[[.5,74],[2,77],[3,74]],[[0,71,1],[2.5,74]],[[.5,76],[2,79],[3,81]],[[0,84,1],[2.5,81],[3.5,79]],
+      [[.5,81],[2,77],[3,72]],[[0,74,1]],[[.5,71],[2,76],[3,79]],[[0,76,1],[2.5,72]],[[.5,74],[2,72],[3,69]],[[0,67,1],[2.5,71]]];
+   M.loops.hall={bpm:92,swing:.62,bars:12,bar(b,t,dest,P,B,pos){
+    if(P.bass)bass[b].forEach((m,k)=>{const tt=t+k*B;tone(tt,{type:'triangle',f:mtof(m),a:.012,d:B*1.05,g:.15,lp:900,dest});tone(tt,{f:mtof(m),a:.012,d:B*.9,g:.08,dest});tone(tt,{f:mtof(m+12),a:.012,d:B*.6,g:.045,dest});});   // the octave on top is what a phone speaker plays of the bass
+    if(P.keys)[[0,2.4,.05],[b%2?1.5:2.5,.5,.035]].forEach(([p,len,g])=>keys[b].forEach(m=>tone(t+pos(p),{type:'triangle',f:mtof(m),a:.012,hold:len*B*.35,d:len*B*.65,g,lp:1100,dest})));
+    if(P.lead)vibes[b].forEach(([p,m,long])=>bell(t+pos(p),{f:mtof(m),ratio:4,idx:.45,a:.004,d:long?1.5:.9,g:.075,dest}));
+    if(P.drums)for(let k=0;k<8;k++){const p=k/2,back=k===2||k===6;nz(t+pos(p),{ft:'highpass',f:back?4200:6500,a:back?.012:.003,d:back?.11:.03,g:back?.04:(k%2?.018:.012),off:(k*.173)%1.5,dest});}}};}
+  // cool: 8 bars at 76, straight. One long bass note a bar, electric-piano chords left to ring, a high bell now and then, a rim tick.   Cmaj9 Am7 Fmaj7 G6 | Cmaj9 Em7 Fmaj7 G
+  {const keys=[[55,59,62,64],[55,57,60,64],[53,57,60,64],[55,57,60,62],[55,59,62,64],[52,55,59,62],[53,57,60,64],[50,55,59,62]],root=[36,45,41,43,36,40,41,43],
+    lead=[[[1,79],[2.5,76]],[[1.5,72,1]],[[1,81],[3,79]],[[2,74,1]],[[1,79],[2.5,83]],[[1.5,79,1]],[[1,76],[3,72]],[[2,74,1]]];
+   M.loops.cool={bpm:76,swing:.5,bars:8,roots:root,bar(b,t,dest,P,B,pos){
+    if(P.bass){const m=root[b];tone(t,{type:'triangle',f:mtof(m),a:.02,hold:B*1.2,d:B*1.6,g:.16,lp:700,dest});tone(t,{f:mtof(m+12),a:.02,hold:B*.8,d:B*1.4,g:.06,dest});
+      tone(t+pos(3.5),{type:'triangle',f:mtof(m+7),a:.012,d:B*.45,g:.09,lp:800,dest});tone(t+pos(3.5),{f:mtof(m+19),a:.012,d:B*.4,g:.03,dest});}
+    if(P.keys)keys[b].forEach((m,k)=>{bell(t+k*.018,{f:mtof(m),ratio:1,idx:.7,a:.006,d:B*3.4,g:.04,dest});tone(t+k*.018,{f:mtof(m+12),a:.006,d:B*1.2,g:.008,dest});});
+    if(P.lead)lead[b].forEach(([p,m,long])=>{bell(t+pos(p),{f:mtof(m),ratio:2,idx:.35,a:.004,d:long?2.4:1.5,g:.055,dest});tone(t+pos(p),{f:mtof(m+12),a:.004,d:.5,g:.012,dest});});
+    if(P.drums){tone(t+pos(2),{f:1650,a:.001,d:.02,g:.045,dest});nz(t+pos(2),{f:2200,q:2,d:.02,g:.05,off:.4,dest});[1.5,3.5].forEach((p,k)=>nz(t+pos(p),{ft:'highpass',f:7000,a:.004,d:.05,g:.014,off:.2+k*.3,dest}));}}};}
+  // bright: 12 bars at 112, shuffled. A bouncing bass, organ stabs off the beat, a mallet riff, kick, clap and hat.   C C F C | F F C Am | Dm G C G
+  {const root=[36,36,41,36,41,41,36,45,38,43,36,43],minor=[0,0,0,0,0,0,0,1,1,0,0,0],
+    riff=[[[0,79],[.5,76],[1.5,79],[3,84]],[[0,81],[1,79],[2.5,76]],[[0,81],[.5,77],[1.5,81],[3,84]],[[0,79],[2,76],[3.5,74]],[[0,77],[.5,81],[1.5,84],[3,81]],[[0,84],[1,81],[2.5,77]],
+      [[0,79],[.5,76],[1.5,72],[3,76]],[[0,76],[1,72],[2.5,69]],[[0,74],[.5,77],[1.5,81],[3,77]],[[0,79],[1,74],[2.5,71]],[[0,76],[.5,79],[1.5,84],[3,88]],[[0,86],[2.5,79],[3.5,83]]];
+   M.loops.bright={bpm:112,swing:.64,bars:12,roots:root,bar(b,t,dest,P,B,pos){const r=root[b],mi=minor[b],third=mi?3:4;
+    if(P.bass)[0,third,7,mi?10:9].forEach((iv,k)=>{const tt=t+k*B,m=r+iv;tone(tt,{type:'triangle',f:mtof(m),a:.008,d:B*.7,g:.15,lp:1000,dest});tone(tt,{f:mtof(m+12),a:.008,d:B*.5,g:.06,dest});
+      if(k%2===0)tone(t+pos(k+.5),{type:'triangle',f:mtof(m+12),a:.006,d:B*.25,g:.06,lp:1200,dest});});
+    if(P.keys)[1.5,3.5].forEach(p=>[r+24+third,r+31,r+36].forEach(m=>tone(t+pos(p),{type:'square',f:mtof(m),a:.006,hold:.05,d:.12,g:.014,lp:1900,dest})));
+    if(P.lead)riff[b].forEach(([p,m])=>mallet(t+pos(p),mtof(m),.32,.065,dest));
+    if(P.drums){[0,2].forEach(p=>{tone(t+pos(p),{f:150,f2:62,slide:.06,a:.002,d:.1,g:.16,dest});nz(t+pos(p),{f:900,q:1,d:.01,g:.03,off:.1,dest});});
+      [1,3].forEach((p,k)=>{nz(t+pos(p),{f:1700,q:1.2,a:.002,d:.08,g:.07,off:.5+k*.2,dest});nz(t+pos(p)+.012,{f:2100,q:1.5,d:.05,g:.04,off:.9,dest});});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:7500,a:.002,d:k%2?.02:.035,g:k%2?.02:.012,off:(k*.211)%1.5,dest});}}};}
+  // ---- one song per level look (sound round 2, 9 December). Every one keeps to the notes of C major (a mode of it), so the pins' ladder
+  // (C pentatonic) is always in tune with the band. roots: the bass note of each bar (the boss layer rides on them). flavor: the voice the
+  // game-won notes take in that level.
+  // beacon (The Weather Beacon): 8 bars at 100, straight, D dorian. A rolling arpeggio like a swell, bass rocking root to octave, a horn
+  // that holds every other bar and a high blink of a bell (the beacon), a low tom and a shaker.   Dm Am C G | Dm Am F G
+  {const ch=[[62,65,69],[60,64,69],[60,64,67],[59,62,67],[62,65,69],[60,64,69],[60,65,69],[59,62,67]],root=[38,45,36,43,38,45,41,43];
+   M.loops.beacon={bpm:100,swing:.5,bars:8,roots:root,flavor:'mallet',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass){tone(t,{type:'triangle',f:mtof(r),a:.015,hold:B*.6,d:B*1.1,g:.15,lp:800,dest});tone(t,{f:mtof(r+12),a:.015,d:B*.8,g:.05,dest});
+      tone(t+pos(2.5),{type:'triangle',f:mtof(r+12),a:.01,d:B*.5,g:.08,lp:900,dest});tone(t+pos(3.5),{type:'triangle',f:mtof(r+7),a:.01,d:B*.5,g:.08,lp:900,dest});}
+    if(P.keys){const arp=[c[0],c[1],c[2],c[0]+12,c[2],c[1],c[0],c[1]];arp.forEach((m,k)=>tone(t+pos(k/2),{type:'triangle',f:mtof(m),a:.01,d:B*.9,g:.026+.006*(k===0),lp:1500,dest}));}
+    if(P.lead){if(b%2===0)tone(t,{type:'square',f:mtof(c[2]-12),a:.25,hold:B*2.2,d:B*1.2,g:.022,lp:900,dest});bell(t+pos(3),{f:mtof(c[0]+24),ratio:2.76,idx:.5,a:.003,d:.9,g:.035,dest});}
+    if(P.drums){tone(t,{f:95,f2:70,slide:.12,a:.003,d:.22,g:.12,dest});nz(t+pos(2),{f:1900,q:3,d:.03,g:.05,dest});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:6000,a:.01,d:.05,g:k%2?.016:.01,off:(k*.37)%1.5,dest});}}};}
+  // chip (The Computer, The Deep Tank, The Pin Field): 8 bars at 104, straight, A minor. A pulsing eighth-note bass, a square arpeggio two
+  // octaves up, a short square tune, kick, snare and hat.   Am F C G | Am F G Em
+  {const ch=[[57,60,64],[57,60,65],[55,60,64],[55,59,62],[57,60,64],[57,60,65],[55,59,62],[55,59,64]],root=[45,41,36,43,45,41,43,40],
+    tune=[[[0,76],[1,79],[2,81]],[[0,77],[1.5,76]],[[0,79],[1,76],[2,72]],[[0,74],[1.5,71]],[[0,76],[.5,79],[1,81],[2,84]],[[0,81],[1,77],[2,76]],[[0,74],[1,76],[2,79]],[[0,76,1]]];
+   M.loops.chip={bpm:104,swing:.5,bars:8,roots:root,flavor:'square',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass)for(let k=0;k<8;k++)tone(t+pos(k/2),{type:'triangle',f:mtof(r+(k%2?12:0)),a:.004,d:B*.42,g:k%2?.08:.14,lp:1100,dest});
+    if(P.keys)for(let k=0;k<8;k++)tone(t+pos(k/2),{type:'square',f:mtof(c[k%3]+12),a:.003,hold:.03,d:B*.3,g:.011,lp:2400,dest});
+    if(P.lead)tune[b].forEach(([p,m,long])=>tone(t+pos(p),{type:'square',f:mtof(m),a:.004,hold:long?B*1.5:B*.35,d:B*.4,g:.026,lp:3200,dest}));
+    if(P.drums){[0,2].forEach(p=>tone(t+pos(p),{f:150,f2:52,slide:.07,a:.002,d:.14,g:.16,dest}));[1,3].forEach(p=>nz(t+pos(p),{f:1800,q:.9,a:.002,d:.09,g:.07,dest}));
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:8000,a:.002,d:.025,g:k%2?.014:.02,dest});}}};}
+  // palm (The Palm House): 8 bars at 96, straight, a bossa in F lydian. Root and fifth in the bass, soft electric-piano chords off the beat,
+  // a vibraphone line, a rim on the clave and a shaker; no kick.   Fmaj7 Em7 Dm7 Cmaj7 | Fmaj7 Em7 Dm7 G6
+  {const ch=[[57,60,64,65],[55,59,62,64],[53,57,60,64],[55,59,62,64],[57,60,64,65],[55,59,62,64],[53,57,60,64],[55,59,62,64]],root=[41,40,38,36,41,40,38,43],
+    line=[[[0,81,1]],[[1.5,79],[3,76]],[[0,77,1]],[[1.5,76],[3,72]],[[0,81],[1.5,84],[3,83]],[[0,79,1]],[[1.5,77],[3,74]],[[0,74],[2,79,1]]];
+   M.loops.palm={bpm:96,swing:.5,bars:8,roots:root,flavor:'vibes',bar(b,t,dest,P,B,pos){const r=root[b];
+    if(P.bass)[[0,0,.8],[1.5,7,.45],[2,0,.8],[3.5,7,.45]].forEach(([p,iv,l])=>{tone(t+pos(p),{type:'triangle',f:mtof(r+iv),a:.01,d:B*l,g:.14,lp:850,dest});tone(t+pos(p),{f:mtof(r+iv+12),a:.01,d:B*l*.7,g:.045,dest});});
+    if(P.keys)[.5,1.5,3].forEach((p,k)=>ch[b].forEach(m=>bell(t+pos(p),{f:mtof(m),ratio:1,idx:.6,a:.005,d:k===2?B*1.4:B*.7,g:.022,dest})));
+    if(P.lead)line[b].forEach(([p,m,long])=>bell(t+pos(p),{f:mtof(m),ratio:4,idx:.45,a:.004,d:long?1.6:.8,g:.065,dest}));
+    if(P.drums){(b%2?[1,2]:[0,1.5,3]).forEach(p=>{tone(t+pos(p),{f:1650,a:.001,d:.02,g:.05,dest});nz(t+pos(p),{f:2300,q:2,d:.02,g:.05,dest});});
+      for(let k=0;k<8;k++)nz(t+pos(k/2),{ft:'highpass',f:6500,a:.012,d:.06,g:k%2?.018:.011,off:(k*.29)%1.5,dest});}}};}
+  // deep (The Sinkhole): 8 bars at 84, straight, E phrygian. A low held bass that leans on the F above it, a dark held chord, slow drips of
+  // a mallet, a heartbeat on the low drum.   Em Em F Em | Am Am F G
+  {const ch=[[52,55,59],[52,55,59],[53,57,60],[52,55,59],[57,60,64],[57,60,64],[53,57,60],[55,59,62]],root=[40,40,41,40,45,45,41,43],
+    drip=[[[1.5,71]],[[2.5,76]],[[1.5,72]],[[3,71]],[[1.5,76]],[[2.5,79]],[[1.5,77]],[[2,74],[3,71]]];
+   M.loops.deep={bpm:84,swing:.5,bars:8,roots:root,flavor:'mallet',bar(b,t,dest,P,B,pos){const r=root[b];
+    if(P.bass){tone(t,{f:mtof(r-12),a:.05,hold:B*2.4,d:B*1.4,g:.07,dest});tone(t,{type:'triangle',f:mtof(r),a:.04,hold:B*2.2,d:B*1.2,g:.1,lp:700,dest});tone(t,{f:mtof(r+12),a:.04,hold:B*1.6,d:B*1,g:.04,dest});
+      if(b%4===3)tone(t+pos(3.5),{type:'triangle',f:mtof(r+1),a:.01,d:B*.5,g:.07,lp:700,dest});}
+    if(P.keys)ch[b].forEach(m=>tone(t,{type:'sawtooth',f:mtof(m-12),a:.4,hold:B*2.6,d:B*1,g:.02,lp:700,dest}));
+    if(P.lead)drip[b].forEach(([p,m])=>{mallet(t+pos(p),mtof(m),1.2,.08,dest);mallet(t+pos(p)+B*.75,mtof(m),.8,.03,dest);});
+    if(P.drums){[0,.5].forEach((p,k)=>tone(t+pos(p),{f:78,f2:52,slide:.1,a:.004,d:.2,g:k?.08:.13,dest}));nz(t+pos(3),{ft:'highpass',f:5000,d:.015,g:.02,dest});}}};}
+  // orbit (Arrival, The Eclipse, The View From Orbit): 8 bars at 80, straight, F lydian. A soft sine bass, bells turning in eighths high up
+  // and ringing long, a slow chorused pad, a hat that barely ticks.   Fmaj7#11 Fmaj7#11 Em7 Am7 | Fmaj7#11 Fmaj7#11 Dm7 G
+  {const ch=[[65,69,71,76],[65,69,71,76],[64,67,71,74],[64,67,69,72],[65,69,71,76],[65,69,71,76],[62,65,69,72],[62,67,71,74]],root=[41,41,40,45,41,41,38,43];
+   M.loops.orbit={bpm:80,swing:.5,bars:8,roots:root,flavor:'glass',bar(b,t,dest,P,B,pos){const r=root[b],c=ch[b];
+    if(P.bass){tone(t,{f:mtof(r),a:.08,hold:B*2.6,d:B*1.2,g:.08,dest});tone(t,{type:'triangle',f:mtof(r+12),a:.08,hold:B*1.6,d:B*1,g:.06,lp:900,dest});}
+    if(P.keys)[0,1,2,3,2,1,3,0].forEach((i,k)=>bell(t+pos(k/2),{f:mtof(c[i]+12),ratio:2,idx:.3,a:.004,d:1.6,g:.026,dest}));
+    if(P.lead)if(b%2===0)[c[1]+12,c[3]+12].forEach(m=>[-7,7].forEach(det=>tone(t,{type:'triangle',f:mtof(m),det,a:B*1.2,hold:B*4,d:B*2,g:.018,lp:2600,dest})));
+    if(P.drums){tone(t,{f:70,f2:48,slide:.15,a:.01,d:.3,g:.08,dest});[1.5,3.5].forEach(p=>nz(t+pos(p),{ft:'highpass',f:9000,a:.004,d:.04,g:.01,dest}));}}};}
+  M.loops.hall.flavor='vibes';M.loops.cool.flavor='glass';M.loops.bright.flavor='mallet';
+  // each song's level, matched to the hall's (13.4 dB under a ball's loudest moment, measured with tools/sound-game-render.js)
+  Object.assign(M.loops.cool,{gain:.8});Object.assign(M.loops.chip,{gain:2.3});Object.assign(M.loops.orbit,{gain:.9});Object.assign(M.loops.beacon,{gain:1.27});
+  Object.assign(M.loops.palm,{gain:2.2});Object.assign(M.loops.deep,{gain:.74});Object.assign(M.loops.bright,{gain:1.9});
+  let mRun=null,mTimer=null,mBar=0,mT0=0;
+  M.loop=v=>M.loops[v||M.pick]||null;
+  const mq=L=>{const B=60/L.bpm;return {B,bar:4*B,pos:p=>{const w=Math.floor(p);return (w+(p-w>=.5?L.swing:0))*B;}};};
+  M.loopLen=v=>{const L=M.loop(v);return L?L.bars*4*60/L.bpm:0;};
+  M.bar=function(b,t,dest,v){const L=M.loop(v);if(!L)return;const q=mq(L);L.bar(b%L.bars,t,dest,M.parts,q.B,q.pos);};
+  // start the level's loop (the pick, or the one named). With the pick 'off' there is no music.
+  M.start=function(level,v){if(v)M.pick=v;const L=M.loop();if(!ac||M.on||!L)return;M.on=true;M.level=level||0;mRun=ac.createGain();mRun.gain.value=1;mRun.connect(musBus);mBar=0;mT0=ac.currentTime+.08;
+    const bl=mq(L).bar,tick=()=>{if(!M.on)return;if(mT0+mBar*bl<ac.currentTime-.05){mBar=0;mT0=ac.currentTime+.08;}   // the tab was asleep: start the loop again from bar 1
+      while(mT0+mBar*bl<ac.currentTime+.45){M.bar(mBar,mT0+mBar*bl,mRun);mBar++;}};
+    tick();mTimer=setInterval(tick,120);};
+  M.stop=function(){if(!M.on)return;M.on=false;clearInterval(mTimer);const r=mRun;mRun=null;r.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>r.disconnect(),700);};
+  M.at=()=>{const L=M.loop();return M.on&&ac&&L?Math.floor(Math.max(0,ac.currentTime-mT0)/mq(L).bar)%L.bars:-1;};        // the bar now playing
+  M.render=function(t,bars,v){const L=M.loop(v);if(!ac||!L)return;const bl=mq(L).bar;for(let b=0;b<bars;b++)M.bar(b,t+b*bl,musBus,v);};       // for offline renders
+
+  // ================= IN THE GAME (9 December) =================
+  // Everything above is the Sound Lab's block (labs/sound/index.html) as it was. What the game adds, from docs/design/sound/RESEARCH.md: the ball's
+  // ladder; new candidates where none of the lab's fitted the research (each listed after the lab's own, so the lab's defaults stand); the score
+  // card's sounds (Points tick, Mult bump, the slam, the score bar); the shop's small sounds; run won; a Sound off switch; and the band (the hall
+  // loop, arranged for the lane, the shop and bosses). Picks and reasons: docs/design/sound/PICKS.md. Nobody has heard any of it yet.
+  // A sound that repeats without meaning gets a small random pitch from its own generator, so the game's Math.random is never touched.
+  let jr=0x6D2B79F5;const jit=k=>{jr^=jr<<13;jr^=jr>>>17;jr^=jr<<5;return 1+k*(((jr>>>0)/4294967296)*2-1);};
+  // the ball's ladder: C major pentatonic from C5, capped at C7 (two octaves). Pin falls, Points ticks and Mult bumps all stand on it.
+  const TOP=10,lad=d=>pent(Math.min(TOP,Math.max(0,Math.round(d)))),lmidi=d=>{d=Math.max(0,Math.round(d));return 72+PENT[d%5]+12*Math.floor(d/5);};
+  S.ladder={n:0};S.newBall=function(){S.ladder.n=0;};
+  // the music dips under a sting; a later dip replaces an earlier one instead of being cut short by its return
+  S.duck=function(t,depth,len){if(!ac)return;const p=musDuck.gain;if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t);p.setTargetAtTime(depth,t,.03);p.setTargetAtTime(1,t+len,.3);};
+  // more candidates for one of the lab's events: the lab's own are kept (called through as they were), the new ones follow them
+  function extend(name,nv,hasArg){const old=S[name],vars={};
+    for(const k of S.variants[name])vars[k]=(t,a,o)=>{const q=Object.assign({},o,{at:t,variant:k});return hasArg?old(a,q):old(q);};
+    Object.assign(vars,nv);def(name,vars,hasArg);}
+  // a coin: two notes, the second a fourth up (B5 to E6, the Mario coin), struck metal (FM 1.41), with a short register shimmer
+  function ching(t,f1,f2,g){clink(t,f1,g,wet,.06);clink(t+.06,f2,g,wet,.35);nz(t+.06,{ft:'highpass',f:5000,d:.02,g:g*.6});return t+.45;}
+  // a Hammond-like organ chord: drawbar partials (0.5 1 1.5 2 3 4 times each note), a swell, a 6.5 Hz tremolo
+  function organ(t,notes,hold,g,dest){const v=ac.createGain(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),a=.22,rel=.55,end=t+a+hold+rel;
+    lfo.frequency.value=6.5;lg.gain.value=.15;am.gain.value=.85;lfo.connect(lg);lg.connect(am.gain);
+    v.gain.value=0;v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.setValueAtTime(g,t+a+hold);v.gain.exponentialRampToValueAtTime(.0001,end);
+    const DB=[[.5,.6],[1,1],[1.5,.5],[2,.6],[3,.3],[4,.2]],k=1/(notes.length*3.2);
+    for(const m of notes){const f=mtof(m);for(const [r,w] of DB){if(f*r>5000)continue;const os=ac.createOscillator(),og=ac.createGain();os.frequency.value=f*r;og.gain.value=w*k;os.connect(og);og.connect(v);os.start(t);os.stop(end+.02);}}
+    v.connect(am);am.connect(dest||wet);lfo.start(t);lfo.stop(end+.02);return end;}
+
+  // ---- the lane ----
+  // A pin falls, on the ladder: pin n of the ball plays step n from C5 (C D E G A, two octaves); its value adds layers, not pitch:
+  //   1 a wooden knock and a mallet note   2 + the octave   4 + a bar a fifth up   8 + a bell under it   16 + a three-note run   32 + a five-note run and a shimmer
+  // The knock alone gets a small random pitch; the note never does. Past the cap (an eleventh pin) the note holds at C7 and gets brighter.
+  extend('pin',{ladder(t,value,o){const i=step(value),n=o.n!=null?o.n:S.ladder.n++,f=lad(n),over=n>TOP,L=[.18,.24,.32,.5,.75,1.05][i],nn=Math.min(n,TOP);
+    const vc=pinVoice(t,L,i),d=vc.dest;t=vc.t;
+    crack(t,.055+.008*i,d,jit(.05));
+    tone(t+.003,{type:'triangle',f,a:.002,d:.14+.03*i,g:.085,dest:d});tone(t+.003,{f:f*4,a:.001,d:.04,g:.022,dest:d});             // the mallet: the note and its fourth harmonic
+    if(i>=1||over)tone(t+.003,{f:f*2,a:.002,d:.08+.03*i,g:over?.045:.03,dest:d});
+    if(i>=2)bell(t+.025,{f:pent(nn+3),ratio:4,idx:.6,d:.2+.05*i,g:.045,dest:d});
+    if(i>=3)bell(t,{f,ratio:3.5,idx:1,d:.5,g:.05,dest:d});
+    if(i>=4){const run=i===4?[1,2,3]:[1,2,3,4,5];run.forEach((s,k)=>bell(t+.05*(k+1),{f:pent(nn+s),ratio:4,idx:.8,d:k===run.length-1?.55:.18,g:.05+.006*k,dest:d}));}
+    if(i===5){nz(t+.25,{ft:'highpass',f:6000,a:.03,d:.5,g:.03,dest:d});tone(t,{type:'triangle',f:f/2,d:.25,g:.08,dest:d});}
+    return L;}},true);
+  // Standing pins advance: the lab's pinsetter shuffle; o.near (a pin now stands in the front row, one advance from the red line) adds one quiet low tick
+  {const old=S.advance;extend('advance',{setter(t,count,o){old(count,{at:t,variant:'shuffle'});
+    if(o.near){tone(t+.42,{type:'triangle',f:196,a:.002,d:.09,g:.09,lp:900});tone(t+.42,{f:392,a:.001,d:.04,g:.04});return .55;}return .4;}},true);}
+
+  // ---- the score card: Two counters, then the slam ----
+  // Points box tick: one per step of the count, a small dry chip on the ball's ladder. Tick j replays the step pin j had, so the count is the
+  // cascade again, quick and small. Past the cap: the top note, brighter.
+  def('tick',{chip(t,j){j=Math.max(0,j|0);const f=lad(j),over=j>TOP;
+    nz(t,{f:3600,q:1.4,d:.008,g:.07});tone(t,{type:'triangle',f,a:.001,d:.032,g:.07});tone(t,{f:f*2,a:.001,d:.02,g:over?.05:.025});return .04;}},true);
+  // Mult bump: rounder and lower, an octave under the ladder (it carries on above the ticks): a wooden thock and a small bell (FM 3.5).
+  // o.x2 (a ×2 Mult): a brighter bell, at 0.7 of the level (Balatro sets its xMult at 0.7).
+  def('mult',{thock(t,j,o){j=Math.max(0,j|0);const f=pent(Math.min(j,TOP+5))/2,k=o.x2?.7:1;
+    tone(t,{f,a:.002,d:.16,g:.16*k,dest:wet});tone(t,{type:'triangle',f:f*2,a:.001,d:.05,g:.06*k});nz(t,{f:Math.min(2400,f*3),q:1.5,d:.014,g:.12*k});
+    bell(t+.004,{f:o.x2?f*4:f*2,ratio:3.5,idx:o.x2?2:1.5,d:o.x2?.3:.17,g:.075*k,dest:wet});return .2;}},true);
+  // Strike: in the game it plays on the score card's Strike Mult bump, so a strike is heard as the biggest bump of the card. The rack going
+  // over, then one chord stab per Mult step, each a ladder step higher, in voicings that stay inside C pentatonic (sixth and fourth chords),
+  // the last held. o.deg: the ladder step it stands on.
+  extend('strike',{stab(t,mult,o){const n=steps(mult),d0=o.deg!=null?Math.min(o.deg,TOP):5;let te=rack(t,n)-.07;
+    for(let j=0;j<n;j++){const last=j===n-1,d=d0+j,ch=[lmidi(d)-24,lmidi(d+2)-24,lmidi(d+4)-24,lmidi(d)-12];
+      stab(te,ch,last?.6:.12,last?.08:.065,wet,last?4200:3200);thump(te,100+5*j,.09,.3);tone(te,{type:'triangle',f:mtof(ch[0]),a:.002,d:.12,g:.08});
+      if(last){bell(te,{f:pent(Math.min(d+5,TOP+5)),ratio:3.5,idx:1,d:.7,g:.05,dest:wet});te+=.6;}else te+=.09;}
+    return te-t;}},true);
+  // The slam: the Points and Mult boxes slide together and the total lands. o.score: what the ball made (after any crossing cost); o.need: what
+  // the game still needed before it; o.lead: how long the boxes slide before they meet (the whoosh). Bigger balls add layers and length, not level:
+  //   under a quarter of the need: the thump   a quarter up: + a chord stab (C G C)   the need or more: + a coin ching and a longer tail
+  //   twice the need: + an organ swell   five times: + a second, higher ching.   Zero or less: the thump only, lower and shorter.
+  def('slam',{land(t,_,o){const sc=+o.score||0,need=Math.max(1,+o.need||1),r=sc/need,lead=o.lead==null?.17:Math.max(0,o.lead),tc=t+lead,neg=sc<=0;
+    if(lead>.03)nz(t,{f:300,f2:2600,q:1.2,a:lead*.85,d:.03,g:neg?.05:.11});
+    if(!neg)S.duck(tc,.45,.45);
+    nz(tc,{ft:'lowpass',f:4000,d:.008,g:neg?.14:.25});
+    tone(tc,{f:neg?100:122,f2:neg?38:46,slide:.13,a:.002,d:neg?.24:.34,g:neg?.38:.5});
+    tone(tc,{type:'triangle',f:neg?170:240,f2:neg?110:150,slide:.12,a:.002,d:neg?.12:.16,g:neg?.14:.2});tone(tc,{f:neg?330:480,a:.001,d:.05,g:neg?.05:.08});   // the thump's body, where a phone speaker plays
+    if(neg||r<.25)return lead+(neg?.26:.36);
+    let end=lead+.62;stab(tc,[60,67,72],.45+.1*Math.min(3,Math.log2(1+r)),.075,wet,3000);
+    if(r>=1){ching(tc+.05,988,1319,.08);end=lead+.95;}
+    if(r>=2){organ(tc+.05,[48,60,64,67],r>=5?1.25:.9,.12,wet);end=lead+(r>=5?2.1:1.75);}
+    if(r>=5){ching(tc+.42,1319,1760,.07);end=Math.max(end,lead+1.85);}
+    return end;}});
+  // The score bar counts up to the new total: one soft register "ka-chunk" as it starts, then quiet. o.down (a crossing cost took more than the
+  // ball made): two low notes falling instead
+  def('bar',{chunk(t,_,o){if(o.down){tone(t,{type:'triangle',f:392,d:.12,g:.1,lp:1400});tone(t+.11,{type:'triangle',f:330,hold:.04,d:.2,g:.1,lp:1100});tone(t,{f:196,d:.2,g:.07});return .35;}
+    nz(t,{f:2600,q:3,d:.012,g:.09});tone(t,{f:900,a:.001,d:.02,g:.045});
+    nz(t+.05,{ft:'lowpass',f:700,d:.05,g:.2});tone(t+.05,{f:150,f2:110,d:.09,g:.18});tone(t+.05,{type:'triangle',f:330,d:.06,g:.075});return .2;}});
+  // Target reached: four vibraphone notes up the ladder (C E G C) onto a held organ chord and a bell. o.over (the total over the target) of 2 or more:
+  // the organ holds longer and a ching rings
+  // Sound round 2: four shapes up the ladder taken in turn (C E G C, E G C E, G A C E, C G C E), in the voice of the level's song
+  const WINSH=[[0,2,3,5],[2,3,5,7],[3,4,5,7],[0,3,5,7]];let winN=0;
+  const winV=(t,f,fl)=>fl==='mallet'?mallet(t,f,.4,.12,wet):fl==='square'?sq(t,f,.13,.075,wet):fl==='glass'?bell(t,{f,ratio:2.76,idx:.6,d:.7,g:.09,dest:wet}):bell(t,{f,ratio:4,idx:.9,d:.5,g:.1,dest:wet});
+  extend('win',{vibes(t,_,o){const over=+o.over||1,sh=WINSH[winN++%WINSH.length],fl=S.flavor();S.duck(t,.4,over>=2?1.8:1.3);
+    sh.forEach((d,k)=>{const f=pent(d);winV(t+k*.085,f,fl);tone(t+k*.085,{type:'triangle',f:f/2,d:.18,g:.07,dest:wet});});
+    const tc=t+.34;organ(tc,[48,60,64,67,72],over>=2?.9:.45,.15,wet);bell(tc,{f:pent(7),ratio:3.5,idx:1.1,d:.9,g:.06,dest:wet});tone(tc,{type:'triangle',f:262,d:.3,g:.08,dest:wet});
+    if(over>=2)ching(tc+.28,1319,1760,.07);return over>=2?1.95:1.45;}});
+  // Sound round 2: a boss appears (Josh: the tolling bell "does not work for me at all"). The bosses are rival teams with crests, so:
+  // rivals: the rival team walks in. A snare roll that builds, then two brass hits, the second bigger, over a low drum and a cymbal.
+  // lights: the arena lights coming on, bank by bank: three heavy relay clunks, each with a lower brass swell, then the hit.
+  extend('bossAppear',{
+    rivals(t){S.duck(t,.2,2.6);const R=1.05;for(let k=0;k<26;k++){const x=k/26,tt=t+R*(1-Math.pow(1-x,1.35));nz(tt,{f:1900,q:.9,a:.002,d:.045,g:.015+.09*x*x,dest:wet});}
+      stab(t+R,[45,52,57,60,64],.32,.085,wet,2600);thump(t+R,80,.25,.4);
+      const t2=t+R+.42;stab(t2,[41,48,53,57,60,65],1.1,.11,wet,3200);thump(t2,62,.5,.6);tone(t2,{type:'sawtooth',f:mtof(29),a:.01,hold:.5,d:.6,g:.09,lp:300,dest:wet});
+      nz(t2,{ft:'highpass',f:5200,a:.004,d:1.1,g:.09,dest:wet});nz(t2,{f:2600,q:.7,d:.2,g:.08,dest:wet});return 2.6;},
+    lights(t){S.duck(t,.2,2.6);[0,.42,.84].forEach((dt,k)=>{thump(t+dt,74-6*k,.22,.5);nz(t+dt,{ft:'lowpass',f:420,d:.12,g:.35,dest:wet});nz(t+dt+.01,{f:3200,q:3,d:.02,g:.12,dest:wet});
+        tone(t+dt+.03,{type:'sawtooth',f:mtof(45-5*k),a:.06,hold:.2,d:.25,g:.05,lp:700,dest:wet});});
+      const th=t+1.3;stab(th,[41,48,53,57,60],1,.1,wet,3000);thump(th,58,.6,.6);nz(th,{ft:'highpass',f:5200,a:.004,d:.9,g:.07,dest:wet});return 2.4;}});
+  // Sound round 2: pins hit, in turn three ways (the crack a little deeper or brighter each time), so ball after ball isn't the same knock
+  let impN=0;const IMP=[[.85,115,1400],[.78,108,1250],[.93,122,1600]];
+  extend('impact',{cracks(t,power){const p=.85*(power==null?1:Math.max(.2,power)),[dk,th,hp]=IMP[impN++%IMP.length];
+      nz(t,{ft:'highpass',f:hp,d:.035,g:.36*p,dest:wet});nz(t,{f:820*dk/.85,q:1.6,d:.09,g:.5*p,dest:wet});crack(t+.006,.2*p,wet,dk);thump(t,th,.13,.48*p);return .5;}},true);
+  // The run is won: the whole band. The rack, a run up the whole ladder, the organ chord held long, a C6/9 stab, bells, a ching; the music dips under it
+  def('runWon',{band(t){rack(t,3);S.duck(t,.22,3.6);
+    for(let k=0;k<=TOP;k++)bell(t+.15+k*.05,{f:pent(k),ratio:4,idx:.9,d:k===TOP?1.2:.3,g:.06+.004*k,dest:wet});
+    const tc=t+.75;organ(tc,[36,48,55,60,64,67,72],2.2,.18,wet);stab(tc,[60,64,69,74,79],.9,.07,wet,5000);
+    [84,88,91,96].forEach((m,k)=>bell(tc+.3+k*.12,{f:mtof(m),ratio:3.5,idx:1,d:1.6,g:.05,dest:wet}));
+    ching(tc+.85,1319,1760,.09);thump(tc,90,.35,.45);tone(tc,{type:'triangle',f:262,d:.4,g:.12,dest:wet});return 3.8;}});
+  // Run over: no fanfare. One low, soft electric-piano chord (Fmaj7 over a low F), dry. The music sinks with it (SND.band.fall)
+  extend('runOver',{dusk(t){S.duck(t,.3,2.4);[53,57,60,64].forEach((m,k)=>bell(t+k*.035,{f:mtof(m),ratio:1,idx:1.1,d:2.2,g:.065}));bell(t,{f:mtof(41),ratio:1,idx:1.4,d:2.4,g:.09});return 2.4;}});
+
+  // ---- the shop (the Pro shop counter) ----
+  // a piece lifted off the counter: a light tick, about a third of a pin
+  def('pickUp',{lift(t){const r=jit(.08);nz(t,{f:2600*r,q:2,d:.012,g:.06});tone(t,{type:'triangle',f:900*r,f2:1300*r,a:.002,d:.035,g:.045});return .05;}});
+  // Purchase: the piece set down on the rack (a wooden clack), the register key, then a coin on its rising fourth (B5 to E6) in a metal voice
+  extend('buy',{register(t){crack(t,.06,dry,.8*jit(.03));thump(t,150,.05,.18);tone(t,{type:'triangle',f:300,a:.001,d:.04,g:.06});
+    nz(t+.04,{f:2400,q:3,d:.01,g:.06});ching(t+.07,988,1319,.08);return .5;}});
+  // the coin alone, for paying while placing a power (a fit or a move)
+  def('coin',{ching(t){ching(t,988,1319,.07);return .42;}});
+  // A piece is sold: two to five coins into the till (more for a dearer piece), each a little apart in pitch, then the drawer's chunk. o.value: the sale
+  extend('sell',{coins(t,_,o){const n=Math.max(2,Math.min(5,1+Math.ceil((+o.value||2)/2)));
+    for(let k=0;k<n;k++)clink(t+k*.06,(2400+((k*613)%900))*jit(.1),.07,wet,.08);
+    const td=t+n*.06+.02;nz(td,{ft:'lowpass',f:600,d:.05,g:.25});thump(td,140,.07,.25);tone(td,{type:'triangle',f:280,d:.06,g:.08});return td-t+.15;}});
+  // Can't afford it: two short low notes falling a semitone, muffled. No buzzer
+  extend('deny',{flat(t){tone(t,{type:'square',f:330,d:.06,g:.07,lp:1200});tone(t+.075,{type:'square',f:311,hold:.02,d:.09,g:.07,lp:1200});return .2;}});
+  // Level up a pin: two notes converge on its bell (one from above, one from below), then a higher bell. The bell's step rises with the new
+  // level (level 2 G5, level 3 A5); level 3 adds a shimmer
+  def('levelUp',{converge(t,lv){lv=Math.max(2,lv|0);const d=lv+1,f=lad(d);
+    tone(t,{type:'triangle',f:f*1.5,f2:f,slide:.12,a:.005,hold:.07,d:.06,g:.06});tone(t,{type:'triangle',f:f/1.5,f2:f,slide:.12,a:.005,hold:.07,d:.06,g:.06});
+    bell(t+.13,{f,ratio:4,idx:1,d:.45,g:.11,dest:wet});bell(t+.26,{f:lad(d+2),ratio:3.5,idx:1,d:.5,g:.09,dest:wet});
+    if(lv>=3)for(let k=0;k<6;k++)bell(t+.3+k*.035,{f:pent(Math.min(15,d+5+k%3)),ratio:2.76,idx:.6,d:.15,g:.025,dest:wet});
+    return .8;}},true);
+  // Reroll: a wheel's ratchet, seven ticks slowing down, then a coin
+  def('reroll',{wheel(t){let tt=t,gap=.026;for(let k=0;k<7;k++){nz(tt,{f:2200,q:4,d:.01,g:.12-.008*k});tone(tt,{f:1050-30*k,a:.001,d:.012,g:.04});tt+=gap;gap*=1.15;}
+    clink(tt+.02,1319,.07,wet,.22);return tt+.25-t;}});
+  // Undo: the lift turned round, a short falling tick and swish
+  def('undo',{back(t){nz(t,{f:3000,f2:900,q:1.5,a:.01,d:.07,g:.07});tone(t,{type:'triangle',f:1500,f2:700,slide:.08,a:.002,d:.07,g:.05});return .09;}});
+  // Button tap: a very short dry click, a little apart in pitch each time, low
+  extend('tap',{click(t){const r=jit(.05);tone(t,{f:1250*r,f2:950*r,a:.001,d:.018,g:.06});nz(t,{ft:'highpass',f:3200*r,d:.006,g:.04});return .02;}});
+
+  // ---- levels and Sound off ----
+  // S.trim: a gain per event, so the picks (whose levels were never matched in the lab) sit in one mix: pins and the score card forward, the
+  // lane's texture and the shop's small sounds back (set from tools/sound-game-render.js's measurements; docs/design/sound/PICKS.md).
+  // An event's sound is built in one synchronous call, so its buses are swapped for trimmed ones while it is built.
+  S.trim={};const trimBus={};
+  function trimmed(k,fn){const tv=S.trim[k];if(!ac||tv==null||tv===1)return fn();let tb=trimBus[k];
+    if(!tb||tb.fx!==fxBus||tb.wet!==wet){const d=ac.createGain(),w=ac.createGain();d.connect(fxBus);w.connect(wet);tb=trimBus[k]={fx:fxBus,wet,d,w};}
+    tb.d.gain.value=tv;tb.w.gain.value=tv;const D=dry,W=wet;dry=tb.d;wet=tb.w;try{return fn();}finally{dry=D;wet=W;}}
+  // Sound off: every effect a no-op (the music has its own switch)
+  S.fxOff=false;
+  for(const k of Object.keys(S.variants)){const f=S[k];S[k]=function(a,o){if(S.fxOff)return LOOPED[k]?{stop(){},dur:0}:0;return trimmed(k,()=>f(a,o));};}
+  S.setFx=function(on){S.fxOff=!on;if(!on)S.cut();return !S.fxOff;};
+
+  // ---- the band: the lab's hall loop (12 bars at 92, swung: walking bass, keys, vibes, brushes), arranged by screen ----
+  // One piece that never restarts between screens (Balatro's way): each part has its own level, and a change of screen moves the levels in about
+  // 0.3 s. Lane: the whole combo. Shop (and the win card, the prize counter, Run complete): bass, keys and brushes, no vibes, quieter. Boss: a held
+  // organ in open fifths under the bass, drums and half the vibes; the keys nearly out. Against fatigue the vibes play every other pass, and
+  // every fourth pass the first eight bars are bass and drums alone. A pass is about 31 s; the cycle about two minutes.
+  // Sound round 2 (9 December): the song follows the level's look (SONGS, set by the game with setSong), changing at the next bar; and a boss
+  // game adds the drive: a kick on every beat, the bass in driving eighths, a snare on two and four, a stab every other bar, a riser into each
+  // fourth bar. Josh: boss music "a bit more intense".
+  const ROOT=[36,45,38,43,36,45,41,43,40,45,38,43],PARTS=['bass','keys','lead','drums','organ','drive'],
+    ARR={lane:{bass:1,keys:1,lead:1,drums:1,organ:0,drive:0},shop:{bass:.75,keys:.8,lead:0,drums:.4,organ:0,drive:0},boss:{bass:.9,keys:.25,lead:.5,drums:1,organ:.8,drive:1}};
+  M.loops.hall.roots=ROOT;
+  const SONGS={rec:'hall',night:'cool',computer:'chip',arrival:'orbit',beacon:'beacon',palm:'palm',sinkhole:'deep',lake:'bright'};
+  const BD=S.band={on:false,mode:'lane',arr:ARR,song:'hall',songs:SONGS};let bRun=null,bLP=null,bP=null,bTimer=null,bT0=0,bN=0,bQ=null,bSG=null;
+  const songL=k=>M.loops[k||BD.song]||M.loops.hall;
+  S.flavor=()=>songL().flavor||'vibes';
+  function drive(b,t,dest,L,q){const r=(L.roots||ROOT)[b%(L.roots||ROOT).length],lo=36+(r%12),B=q.B;
+    for(let k=0;k<4;k++)tone(t+k*B,{f:140,f2:48,slide:.08,a:.002,d:.16,g:k%2?.15:.2,dest});
+    for(let k=0;k<8;k++)tone(t+k*B/2,{type:'sawtooth',f:mtof(lo),a:.004,hold:B*.12,d:B*.3,g:k%2?.035:.05,lp:420,dest});
+    [1,3].forEach(k=>{nz(t+k*B,{f:1700,q:.8,a:.002,d:.14,g:.09,dest});nz(t+k*B,{ft:'highpass',f:4500,d:.08,g:.03,dest});});
+    if(b%2===0)stab(t,[lo+12,lo+19,lo+24],.3,.05,dest,2400);
+    if(b%4===3)nz(t+B*2,{f:700,f2:5000,q:1.2,a:B*1.8,d:.05,g:.035,dest});}
+  BD.barAt=function(n,t,P,mode,song){const L=songL(song),q=mq(L),b=n%L.bars,pass=Math.floor(n/L.bars),sparse=pass%4===3&&b<Math.min(8,L.bars-2),R=L.roots||ROOT;
+    L.bar(b,t,P.bass,{bass:true},q.B,q.pos);L.bar(b,t,P.drums,{drums:true},q.B,q.pos);
+    if(!sparse)L.bar(b,t,P.keys,{keys:true},q.B,q.pos);
+    if(!sparse&&pass%2===0)L.bar(b,t,P.lead,{lead:true},q.B,q.pos);
+    if((mode||BD.mode)==='boss'){const r=48+(R[b]%12);organ(t,[r,r+7,r+12],q.bar-.3,.05,P.organ);if(P.drive)drive(b,t,P.drive,L,q);}};
+  // the next level's song comes in at the next bar (no restart of the band, no gap)
+  BD.setSong=function(k){if(!M.loops[k]||k===BD.song)return;if(!BD.on||!bQ){BD.song=k;return;}const nt=bT0+bN*bQ.bar;BD.song=k;bQ=mq(songL());bT0=nt;bN=0;if(bSG)bSG.gain.setTargetAtTime(songL().gain||1,Math.max(ac.currentTime,nt-.05),.03);};
+  BD.start=function(mode){if(mode&&ARR[mode])BD.mode=mode;if(!ac||BD.on)return false;const L=songL(),q=mq(L),t0=ac.currentTime;BD.on=true;bQ=q;
+    bRun=ac.createGain();bSG=ac.createGain();bSG.gain.value=L.gain||1;bLP=ac.createBiquadFilter();bLP.type='lowpass';bLP.frequency.value=16000;bRun.connect(bSG);bSG.connect(bLP);bLP.connect(musBus);
+    bRun.gain.value=0;bRun.gain.setValueAtTime(.0001,t0);bRun.gain.exponentialRampToValueAtTime(1,t0+1.2);      // it comes in softly
+    bP={};for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[BD.mode][k];g.connect(bRun);bP[k]=g;}
+    bN=0;bT0=t0+.1;const P=bP;
+    const tick=()=>{if(!BD.on||bP!==P)return;if(bT0+bN*bQ.bar<ac.currentTime-.05){bN=0;bT0=ac.currentTime+.1;}   // the tab was asleep: from bar 1 again
+      while(bT0+bN*bQ.bar<ac.currentTime+.45){BD.barAt(bN,bT0+bN*bQ.bar,P);bN++;}};
+    tick();bTimer=setInterval(tick,120);return true;};
+  BD.setMode=function(m){if(!ARR[m]||m===BD.mode)return;BD.mode=m;if(!bP)return;const t=ac.currentTime;for(const k of PARTS)bP[k].gain.setTargetAtTime(ARR[m][k],t,.1);};
+  BD.stop=function(tc){if(!BD.on)return;BD.on=false;clearInterval(bTimer);const r=bRun,l=bLP,sg=bSG;bRun=bLP=bP=bSG=null;tc=tc||.08;fade(r.gain,ac.currentTime,tc);
+    setTimeout(()=>{try{r.disconnect();sg.disconnect();l.disconnect();}catch(e){}},tc*9000+300);};
+  // Run over: the music sinks. Balatro drops its music an octave and half the speed; a synthesized band can't bend the notes it has already
+  // queued, so here its top closes down to 250 Hz over 1.6 s as it fades out
+  BD.fall=function(){if(!BD.on)return;const t=ac.currentTime;bLP.frequency.setValueAtTime(bLP.frequency.value,t);bLP.frequency.exponentialRampToValueAtTime(250,t+1.6);BD.stop(.55);};
+  // for offline renders: bars of the band in one arrangement
+  BD.render=function(t,bars,mode,from,song){if(!ac)return;const L=songL(song),q=mq(L),P={},sg=ac.createGain();sg.gain.value=L.gain||1;sg.connect(musBus);for(const k of PARTS){const g=ac.createGain();g.gain.value=ARR[mode||'lane'][k];g.connect(sg);P[k]=g;}
+    for(let b=0;b<bars;b++)BD.barAt((from||0)+b,t+b*q.bar,P,mode||'lane',song);};
+  return S;
+}
+
+const SNDSETUP=SND=>{SND.use({"release":"thud","roll":"away","impact":"cracks","gutter":"clunk","advance":"setter","breakThrough":"bell","ballReturn":"rumble","power":"clack","pin":"ladder","strike":"stab","win":"vibes","bossAppear":"rivals","bossBeaten":"chords","runOver":"dusk","buy":"register","sell":"coins","deny":"flat","place":"clamp","clawMove":"motor","clawGrab":"servo","clawShake":"rattle","prize":"bells","tap":"click","climb":true,"music":"hall"});
+SND.setVolume({master:.8,fx:1,music:.42});
+Object.assign(SND.trim,{release:.65,roll:.22,impact:1.8,gutter:.56,advance:.37,breakThrough:.8,ballReturn:.5,power:.7,pin:2.8,tick:1.9,mult:2.4,strike:.8,win:1.6,runOver:.6,
+  pickUp:2.7,buy:2,coin:2,place:.8,sell:1.6,deny:.85,levelUp:1.4,reroll:2,undo:2.5,tap:1.6,clawMove:.45,clawGrab:.8,clawShake:.7,bossAppear:.6});   // bossAppear: the rival team's hits (sound round 2) sit with the boss-beaten fanfare
+};
+// the start screen's sound: the switch, the tubes, a ball and a rack somewhere inside, then the game's own band, quietly. The game's Sound and Music switches hold here too
+const STARTSND=(()=>{let S=null,c=null,B=null,bar=0,next=0,iv=0;const set=(()=>{try{const d=JSON.parse(localStorage.getItem('advten-grown-sound')||'null');return{fx:!(d&&d.fx===false),music:!(d&&d.music===false)};}catch(e){return{fx:true,music:true};}})();
+  function wake(){if(S||!set.fx&&!set.music)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}c=new AC();S=makeSND();S.init(c);SNDSETUP(S);S.setFx(set.fx);if(c.state!=='running')c.resume();B=c.createGain();B.gain.value=.5;const l=c.createDynamicsCompressor();B.connect(l);l.connect(c.destination);}catch(e){S=null;}}
+  const env=(g,t,a,p,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);};
+  const tone=(t,f,o)=>{const q=c.createOscillator(),g=c.createGain();q.type=o.w||'sine';q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+o.d*.7);env(g,t,o.a||.002,o.g,o.d);q.connect(g);g.connect(B);q.start(t);q.stop(t+(o.a||0)+o.d+.05);};
+  let nb=null;const noise=(t,f,o)=>{if(!nb){nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const q=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();q.buffer=nb;b.type=o.ft||'bandpass';b.frequency.value=f;b.Q.value=o.q||1;env(g,t,o.a||.001,o.g,o.d);q.connect(b);b.connect(g);g.connect(B);q.start(t,(f*7%1000)/1500);q.stop(t+(o.a||0)+o.d+.05);};
+  const tube=(t,i,big)=>{noise(t,3200+i*170,{g:.16,d:.03,q:3});tone(t,1180*Math.pow(2,[0,2,4,7,9,12,14,16,19,21][i%10]/12)/2,{g:.05,d:.35});if(big)tone(t,120,{w:'sawtooth',g:.03,d:.5,a:.02});noise(t+.09,2600,{g:.06,d:.02,q:4});};
+  function band(t){if(!set.music||!S||!S.band)return;next=t;const sg='bright',q=S.music&&S.music.loops[sg],len=240/((q&&q.bpm)||112);const f=()=>{if(c.state!=='running'||document.hidden)return;if(next<c.currentTime)next=c.currentTime+.1;while(next<c.currentTime+1.2){try{S.band.render(next,.8,'shop',bar%12,sg);}catch(e){clearInterval(iv);return;}bar++;next+=len;}};f();iv=setInterval(f,300);}
+  return{go(A){wake();if(!S)return;const t=c.currentTime+.03;if(set.fx){
+      noise(t,900,{g:.8,d:.05,q:.8});tone(t,150,{to:46,g:.9,d:.22});noise(t+.07,2200,{g:.35,d:.03,q:2});   // the switch
+      tone(t+.12,60,{w:'sawtooth',g:.035,a:.4,d:3});tone(t+.12,120,{w:'triangle',g:.05,a:.5,d:3});           // the hum comes up
+      for(let i=0;i<10;i++)tube(t+A.title+i*.062,i,i===0);for(let i=0;i<5;i++)tube(t+A.lanes+i*.075,i+5,i===4);
+      for(let i=0;i<9;i++)noise(t+A.sign+i*.085,1500+i*160,{g:.1,d:.025,q:3});for(let i=0;i<3;i++){noise(t+A.win+i*.15,1100,{g:.22,d:.04,q:1.5});tone(t+A.win+i*.15,392*[1,1.26,1.5][i],{g:.05,d:.6});}tone(t+A.door,784,{g:.07,d:.9});
+      try{const r=S.roll&&S.roll(1.1,{open:true,at:t+1.55});if(r&&r.stop)r.stop(t+2.62);S.impact&&S.impact(.8,{at:t+2.62});for(let k=0;k<9;k++)S.pin&&S.pin(3+k%5,{at:t+2.62+k*.045});}catch(e){}}
+      band(t+2.8);},
+    all(){},door(){if(!S||!set.fx)return;const t=c.currentTime+.01;noise(t,500,{g:.3,a:.15,d:.5,q:.7});tone(t+.05,988,{g:.08,d:.7});tone(t+.17,784,{g:.08,d:.9});clearInterval(iv);}};})();
+
+// ================= the start screen (24 December, docs/design/arrivals.md): the cover asleep at dusk, and your first touch throws the switch =================
+// It lies over the living cover, a pixel for a pixel: what is still dark is painted in its night colour, what has come on is clear and shows the cover underneath.
+// Once a visit (sessionStorage); a second touch turns everything on. Under reduced motion the lights come on in four steps. ?lights=off plays it again; ?t=1.2 holds a moment (tools).
+const START=(()=>{
+  const Q=new URLSearchParams(location.search),HOLD=Q.has('t')?+Q.get('t'):null,ui=document.querySelector('.ui'),ask=document.getElementById('lights'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+  const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),h=(a,b=0)=>{let q=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;q=Math.imul(q^(q>>>13),1274126177);return((q^(q>>>16))>>>0)/4294967296;};
+  const END=3.3,UIAT=2.75;let k=null,c=null,M=null,t0=null,on=false,raf=0,last=-1;
+  // when each thing comes on, in seconds after the switch
+  const LETT=10,AT={title:.32,lanes:1.02,sign:1.2,roof:1.75,win:1.95,door:2.35,lot:2.4,line:2.6};
+  function map(){const cv=document.getElementById('scene'),W=cv.width,H=cv.height;if(!W||!frames)return false;const p=window.COVERALIVE&&COVERALIVE.at()||{x0:0,y0:0},D=frames[0].data,B=frames[1].data;
+    // the title's rows, found from the picture: everything over the art that is not sky
+    const sky=i=>{const r=D[i],g=D[i+1],b=D[i+2];return Math.abs(r-23)<5&&Math.abs(g-27)<5&&Math.abs(b-54)<6;};
+    const rows=[];for(let y=0;y<p.y0+72&&y<H;y++){let n=0;for(let x=10;x<W-10;x++)if(!sky((y*W+x)*4))n++;rows.push(n);}
+    const bands=[];let s=-1;rows.forEach((n,y)=>{if(n>5&&s<0)s=y;if(n<=5&&s>=0){if(y-s>4)bands.push([s,y]);s=-1;}});
+    let la=1e9,lb=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(D[i]!==B[i]||D[i+1]!==B[i+1]){if(y<la)la=y;if(y>lb)lb=y;}}   // LANES, from its lit and dark frames
+    const tTop=bands.length?bands[0][0]:0,tBot=Math.max(tTop,la-1);let x0=W,x1=0;for(let y=tTop;y<tBot;y++)for(let x=0;x<W;x++)if(!sky((y*W+x)*4)){x0=Math.min(x0,x);x1=Math.max(x1,x);}
+    let l0=W,l1=0;for(let x=0;x<W;x++)for(let y=la;y<=lb;y++){const i=(y*W+x)*4;if(D[i]!==B[i]){l0=Math.min(l0,x);l1=Math.max(l1,x);}}
+    const tag=bands.filter(b=>b[0]>lb-3)[0];
+    const T=new Float32Array(W*H).fill(-1),G=new Uint16Array(W*H),N=new Uint8ClampedArray(W*H*4);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=y*W+x,i=j*4,r=D[i],g=D[i+1],b=D[i+2],L=(r*.35+g*.5+b*.15)/255;let t=-1,q=0,col=null;const X=x-p.x0,Y=y-p.y0;
+      const night=(m,a)=>[r*m*.92+a*.55,g*m+a*.5,b*m*1.15+a],glass=()=>{const v=.1+L*.2;return[v*150+8,v*120+6,v*150+14];};
+      if(y<tBot+1&&y>=tTop-1&&!sky(i)){const e=Math.floor((x-x0)/Math.max(1,x1-x0+1)*LETT);t=AT.title+e*.062;q=1+e;const core=L>.55;col=core?[86,60,58]:L>.3?[58,38,42]:null;}
+      else if(y>=la-1&&y<=lb+1&&!sky(i)&&Y<78){const e=x<l0+3?0:x>l1-3?4:Math.floor((x-l0)/(l1-l0+1)*5);t=AT.lanes+e*.075;q=20+e;const i2=i;col=L>.4?[92,70,46]:L>.24?[58,42,38]:null;}
+      else if(tag&&y>=tag[0]-1&&y<=tag[1]+1&&!sky(i)&&Y<78){t=AT.line;col=L>.5?[92,86,92]:null;}
+      else if(Y>=76&&X<63&&Y<191.5&&X>11){const pin=X>=34&&X<=50&&Y<123,warm=r>120&&r-b>55,skyish=(r===244&&g===147&&Y>=135)||(r===249&&g===182&&Y>=139)||(r===196||r===195)&&!(X>35&&X<46&&Y>156)&&!(X>50&&Y>138&&Y<153);
+        if(pin&&(r>180&&g>170&&b>140||X>=38&&X<=46&&Y>=85&&Y<=97&&r>150)){t=AT.sign+.34;q=40;col=night(.3,26);}
+        else if(warm&&!skyish||r===135&&g===58||r===172&&g===57||r===115&&g===33){let u;if(X>=30&&Y>=154&&X>28+ (Y>180?9:0)&&!(X<36&&Y>178))u=Y>155&&Y<168&&X>35&&X<58&&Y<169&&!(Y>166)?.93:.6+cl((X-30)/32)*.3;else if(X<34&&!(Y>=113&&Y<148&&X>21))u=(191-Y)/86*.42;else if(X>46||Y>138&&X>26)u=.5+cl((Y-112)/42)*.36;else u=.88;
+          t=AT.sign+u*.85;q=41+Math.floor(u*5);col=glass();}}
+      if(t<0&&Y>=186.5&&X>=55&&!(X<60&&Y>192)){
+        if(Y<192.5&&X<192){t=AT.roof+cl((X-55)/137)*.32;q=0;col=r>150?glass():night(.4,10);}
+        else if(X>=65&&X<120&&Y>=201&&Y<227&&!(X<66&&Y>224)){const e=X<82?0:X<99?1:2;t=AT.win+e*.15;q=60+e;const bar=L<.3||X===81||X===82||X===98||X===99;col=Y<202||Y>=224||X<66||L<.13?glass():(X+Y*1.3+e*9)%46<7?[52,46,66]:[34,29,46];}
+        else if(X>=131&&X<150&&Y>=213&&Y<236||X>=126&&X<158&&Y>=212&&Y<224&&(r>250&&g>200||b<120&&r>240)){t=AT.door;q=64;col=glass();}
+        else if(X>=184&&Y>=203&&Y<210&&r>200){t=AT.win+.4;q=65;col=glass();}
+        else if(Y<242){t=X<122?AT.win+.05+Math.abs(X-92)*.003+h(x,y)*.12:AT.door+Math.abs(X-141)*.004+h(x,y)*.12;col=Y>=226&&r-b>70&&r>140&&!(X>=126&&Y<237&&r<200)&&!(X>=60&&X<120&&Y<231)?[50,43,54]:night(.3,13);}}
+      if(t<0&&Y>=176&&X>=150&&Y<187&&L>.12){t=AT.roof+.2;col=night(.4,12);}
+      if(t<0&&Y>=211&&L>.09){const lit=r>200&&r-b>60||r===151&&g===87;const near=X<104?AT.win+.12:AT.door+.06;t=lit?near+h(x,y)*.1:AT.lot+Math.hypot(X-125,(Y-238)*1.6)*.0028+h(x,y)*.16;col=lit?[54,46,56]:night(.62,7);}
+      if(t<0&&X>=33&&X<50&&Y>=191&&Y<232&&L>.12){t=AT.sign+.6;col=night(.45,10);}
+      if(t<0)continue;T[j]=t;G[j]=q;const o=col||[D[0],D[1],D[2]];N[i]=o[0];N[i+1]=o[1];N[i+2]=o[2];N[i+3]=255;}
+    M={W,H,T,G,N,D};k.width=W;k.height=H;k.style.cssText=cv.style.cssText;k.style.display='block';last=-1;return true;}
+  // a tube takes a try or two to catch
+  const lit=(j,t)=>{const a=t-M.T[j];if(a<0)return 0;const q=M.G[j];if(!q||a>.42)return 1;const n=Math.floor(a/.045);if(n===0)return 2;return n<9&&h(q*7,n)<[0,.1,.75,.6,.2,.5,.12,.05,.3][n]?0:1;};
+  function paint(t){const{W,H,T,N,D}=M,im=c.createImageData(W,H),O=im.data;for(let j=0;j<W*H;j++){if(T[j]<0)continue;const s=t<0?0:lit(j,t);if(s===1)continue;const i=j*4;if(s===2){const v=cl(((D[i]*.4+D[i+1]*.5+D[i+2]*.1)/255-.2)*.9);O[i]=D[i]+(255-D[i])*v;O[i+1]=D[i+1]+(250-D[i+1])*v;O[i+2]=D[i+2]+(235-D[i+2])*v;O[i+3]=255;}else{O[i]=N[i];O[i+1]=N[i+1];O[i+2]=N[i+2];O[i+3]=255;}}c.putImageData(im,0,0);}
+  function finish(){on=true;cancelAnimationFrame(raf);k.remove();ask.remove();document.body.classList.remove('dusk','waking');ui.inert=false;try{sessionStorage.setItem('tl-lights','1');}catch(e){}}
+  function tick(now){if(on)return;const t=(now-t0)/1000,s=calm.matches?[-1,1.1,1.9,2.4,9][Math.min(4,Math.floor(t/.4))]:Math.floor(t*30)/30;if(s!==last){last=s;paint(s);}if(t>UIAT)document.body.classList.remove('dusk');if(t>=END||s===9){finish();return;}raf=requestAnimationFrame(tick);}
+  function go(e){if(on)return;if(e&&e.type==='keydown'&&!/^(Enter| )$/.test(e.key))return;if(e){e.preventDefault();e.stopPropagation();}if(t0!==null){if(performance.now()-t0>450){STARTSND.all();finish();}return;}t0=performance.now();document.body.classList.add('waking');STARTSND.go(AT);raf=requestAnimationFrame(tick);}
+  function init(){let been=false;try{been=sessionStorage.getItem('tl-lights')==='1';}catch(e){}if(been&&!Q.has('lights')&&HOLD===null||typeof CARD!=='undefined'&&CARD){on=true;ask.remove();document.body.classList.remove('dusk');return;}
+    k=document.createElement('canvas');k.id='dark';k.setAttribute('aria-hidden','true');c=k.getContext('2d');document.getElementById('scene').after(k);if(!map()){on=true;k.remove();ask.remove();document.body.classList.remove('dusk');return;}
+    if(HOLD!==null){paint(HOLD);if(HOLD>UIAT)document.body.classList.remove('dusk');if(HOLD>=0)document.body.classList.add('waking');return;}
+    ui.inert=true;paint(-1);ask.hidden=false;document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);document.addEventListener('click',e=>{if(!on||performance.now()-(t0||0)<700){e.preventDefault();e.stopPropagation();}},true);
+    let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!on&&map())paint(t0===null?-1:last);},140);});}
+  // Play goes in at the door
+  document.getElementById('play').addEventListener('click',e=>{if(!on||e.metaKey||e.ctrlKey||e.shiftKey||calm.matches||!window.COVERALIVE||!COVERALIVE.at())return;e.preventDefault();const to=e.currentTarget.href,cv=document.getElementById('scene'),a=COVERALIVE.at(),s=cv.offsetWidth/cv.width,x=(a.x0+141)*s,y=(a.y0+224)*s;
+    cv.style.transformOrigin=x+'px '+y+'px';document.body.classList.add('inside');const w=document.createElement('div');w.id='warm';document.body.appendChild(w);STARTSND.door();const n0=performance.now();(function f(n){const u=cl((n-n0)/820),v=u*u*u;cv.style.transform='translate('+(innerWidth/2-x)*v*.9+'px,'+(innerHeight/2-y)*v*.9+'px) scale('+(1+v*26)+')';w.style.opacity=u<.55?0:Math.floor((u-.55)/.45*6)/5;if(u<1)requestAnimationFrame(f);else location.href=to;})(n0);});
+  addEventListener('pageshow',e=>{if(e.persisted){const w=document.getElementById('warm');if(w)w.remove();document.body.classList.remove('inside');document.getElementById('scene').style.transform='';}});
+  return{init};})();
+
+</script>
+</body>
+</html>
