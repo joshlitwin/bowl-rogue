@@ -17,7 +17,7 @@ r("Object.assign(TEAM,{godline:","Object.assign(TEAM,{god:'The ancient god',godl
 r("for(const k of ['rival','rotten','oneway','climb','godline',","for(const k of ['rival','rotten','oneway','climb','god','godline',")
 i=s.index('"godline":"data:image');j=s.index('"',s.index('data:image',i));s=s[:i]+'"god":'+s[i+len('"godline":'):j+1]+','+s[i:]
 i=s.index('Object.assign(PLB,{"godline":')+len('Object.assign(PLB,{');k=s.index(',"godfaces"',i);s=s[:i]+'"god":'+s[i+len('"godline":'):k]+','+s[i:]
-FIGHT=rd(H+'/fight.js')
+FIGHT=rd(H+'/eye.js')+'\n'+rd(H+'/fight.js')
 import subprocess
 for f in('eye','fight','setup_fight','scene','cut','end','sound'):   # a file that doesn't parse stops the build
     if os.path.exists(H+'/'+f+'.js') and f!='setup_fight':subprocess.run(['node','--check',H+'/'+f+'.js'],check=True)
@@ -99,6 +99,11 @@ r("g:{pw:g.pw,","g:{eye:GCL,pw:g.pw,")
 r("g.pins=q.pins.filter(o=>o.duck||o.rot","if(run.god19){GCL=q.eye||0;GCP=lastT;}g.pins=q.pins.filter(o=>o.duck||o.rot")
 r("    else if(d.screen==='thrown'&&","    else if(d.screen==='godopen'){g.mode='over';g.toastT=0;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>gfOpen());else gfOpen();}   // closed during the opening: it plays again\n    else if(d.screen==='godend'){g.mode='over';g.toastT=0;if(total()>=run.target&&g.hitEye)GFS.dead=-1e5;g.endWait=.4;g.wonAt=null;}   // closed after the last ball: what it did stands\n    else if(d.screen==='thrown'&&")
 r("    return true;}catch(e){console.error(e);clearSave();return false;}}","    if(run.god19&&d.screen!=='godend')gfMusic(gfAct(gfFrame()));\n    return true;}catch(e){console.error(e);clearSave();return false;}}")
+r("function bigPin(H,key,pw,opt){","function bigPin(H,key,pw,opt){if(key.slice(0,4)==='blk:'){const s=bigPin(H,key.slice(4),pw,opt);return Object.assign({},s,{cv:gfDark(s.cv)});}")
+r("DOZE=asleep(q);let ht;try{ht=itemInfo(q.item,30,`<small>worth ${q.v}</small>`);}","DOZE=asleep(q);let ht;try{ht=gfRot(q)?gfCard(q):itemInfo(q.item,30,`<small>worth ${q.v}</small>`);}")
+r("'Temperance Lanes Grown pins lab log (labs/grown-pins/, 10 December, night; docs/design/grown/).'","'Temperance Lanes, the god under the lanes (labs/god-fight/, 24 December; docs/design/god-fight.md). The last three throws of its game are at the eye.'")
+r("burn=(!run.gear.guard)&&","burn=!(godF()&&g.frame+1>=GF.EYE)&&(!run.gear.guard)&&")   # a gutter ball never costs a throw at the eye
+r("else{saveRun('aim');if(BOSS&&","else{saveRun('aim');if(run.god19){if(g.frame===0&&!g.frames[0].balls.length)setTimeout(()=>{if(godF()&&g.mode==='aim'&&g.frame===0)gfSayOpen();},300);}else if(BOSS&&")   # no boss card on the way back in
 r("const can=!!(g&&g.mode==='aim');if(!can)THOLD","const can=!!(g&&g.mode==='aim'&&!(run&&run.god19&&g.pw));if(!can)THOLD")   # nothing advances in front of the eye
 # ===== the parts =====
 opt=lambda f:rd(H+'/'+f) if os.path.exists(H+'/'+f) else ''
@@ -107,6 +112,6 @@ AD=R+'/assets/pixellab/god-fight/reduced'
 if os.path.isdir(AD):
     for f in sorted(os.listdir(AD)):
         if f.endswith('.png'):ART[f[:-4]]='data:image/png;base64,'+base64.b64encode(open(AD+'/'+f,'rb').read()).decode()
-parts='<script>window.GODART={};for(const [k,u] of Object.entries('+json.dumps(ART)+')){const i=new Image();i.src=u;GODART[k]=i;}</script>\n<script>\n'+rd(H+'/eye.js')+opt('scene.js')+'\n</script>\n<script>\n'+opt('cut.js')+'\n</script>\n<script>\n'+opt('end.js')+'\n</script>\n<script>\n'+opt('sound.js')+'\n</script>\n'
+parts='<script>window.GODART={};for(const [k,u] of Object.entries('+json.dumps(ART)+')){const i=new Image();i.src=u;GODART[k]=i;}</script>\n<script>\n'+opt('scene.js')+'\n</script>\n<script>\n'+opt('cut.js')+'\n</script>\n<script>\n'+opt('end.js')+'\n</script>\n<script>\n'+opt('sound.js')+'\n</script>\n'
 i=s.rindex('</body>');s=s[:i]+parts+s[i:]
 os.makedirs(os.path.dirname(OUT),exist_ok=True);open(OUT,'w',encoding='utf8').write(s);print('labs/god-fight/index.html',len(s)//1024,'KB','scene' if opt('scene.js') else '-','cut' if opt('cut.js') else '-','sound' if opt('sound.js') else '-',list(ART))

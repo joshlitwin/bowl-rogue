@@ -4,6 +4,12 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 24 December, 19:41: the god under the lanes, whole
+- Lab only. `python3 tools/god/build_fight.py` builds it on top of `labs/last-game/`. Parts: `fight.js` rules, `scene.js` arena, `cut.js` opening (48 s), `end.js` ending (27 s), `sound.js` score, `eye.js` the eye.
+- `loadRun` runs before the later scripts, so anything it can reach (the eye, through the boss icons) has to sit with `fight.js`. That broke reloads once.
+- Save screens `godopen` and `godend` hold the run while a film plays. The eye keeps its own clock (`GCL`) in the save, so a reload can't change a throw.
+- Kai, Sol, Theo and Rio played it and a fresh reviewer went over it. What changed because of them is in `docs/design/god-fight.md` and the commits.
+
 ## 24 December, 17:21: the ancient god, first playable
 - `tools/god/build.py` puts three gods on top of `labs/new-pins/index.html`, so run `tools/new-pins/build.py` first. Rules are in `rules.js`, racks in `racks.js`. Checks: `rules-test.js`, `look.js`, `bot.js`.
 - `godAct(frame)` writes the current rule onto `BOSS`. `advance` is wrapped, so a look ahead (Next, the bot) never leaves the line moved.

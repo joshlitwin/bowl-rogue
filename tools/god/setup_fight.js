@@ -15,3 +15,5 @@ $('labEnd').addEventListener('click',labEnd);
 $('labGo').addEventListener('click',()=>labStart('cut'));$('labWin').addEventListener('click',()=>labStart('win'));$('labFight').addEventListener('click',()=>labStart('fight'));$('labEye').addEventListener('click',()=>labStart('eye'));
 // in the lab, the champions screen's button is another go at the god
 $('champAgain').addEventListener('click',e=>{if(run&&run.god19){e.stopImmediatePropagation();egStop();$('champ').hidden=true;labOpen();}},true);
+// the god's face wherever a boss has one: the same eye as the fight's
+{const F=n=>{const k=mk(n,n);godEye(k.getContext('2d'),{x:n/2,y:n/2,r:n/2-2,open:1,look:[0,0],hurt:0,t:0,lash:0});return k.toDataURL();},c0=bossCrest,i0=bossIcon;let a,b;bossCrest=k=>k==='god'?a||(a=F(36)):c0(k);bossIcon=k=>k==='god'?b||(b=F(18)):i0(k);if(window.BOSSART)BOSSART.god=F(64);}

@@ -10,8 +10,8 @@ Josh, 24 December: "Can you be 100 times more ambitious about this". Then, to th
 The bar is the god's health. Everything you score hurts it.
 
 1. **It wakes, frames 1 to 3.** The lid is a slit. After frame 2 the red line climbs one row and stays there. A pin that crosses goes black: it stays on the lane, and knocking it down costs you its value. Up to three pins you lost earlier in the run stand there black from the start.
-2. **It bowls back, frames 4 to 7.** The eye is half open. After each of your balls a great ball rolls up the lane from the god through a marked strip. What it hits goes back to the start worth 1. The strip is marked a frame ahead, so you can knock those pins down first.
-3. **You bowl at the eye, frames 8 to 10.** Your standing pins leap into your ball: their worth becomes its power. Only black pins stand between you and the eye, which drifts side to side. A hit on the pupil does the ball's full power, the iris half, the white a quarter. Black pins you knock down come back to your side and add their worth to the next ball. A gutter ball here costs one frame, not two.
+2. **It bowls back, frames 4 to 7.** The eye is half open. After each of your balls a great ball rolls up the lane from the god through a marked strip. What it hits goes back to the start with half its worth. The strip is marked before you throw, so you can knock those pins down first.
+3. **You bowl at the eye, frames 8 to 10.** Your standing pins leap into your ball: their worth becomes its power. Only black pins stand between you and the eye, which drifts side to side. A hit on the pupil does the ball's full power, the iris half, the white a quarter. Black pins you knock loose come back to your side and add to the ball that hit them. A gutter ball here costs one frame, not two.
 
 The god can only be finished by a ball that hits the eye.
 
@@ -49,3 +49,11 @@ The lane is `cm.proj(x,y)` giving `{X,Y,k}`: lane units, x 74 (left edge) to 286
 8. **They move.** The stars are lashes. One red line runs from edge to edge.
 9. **It opens.** Fill the screen. The iris turns like a wheel of lanes, the pupil is a ball with three holes, and it looks at you.
 10. **The lane arrives.** A single lane hangs in the void. Your rack slams down on it pin by pin. Title, two beats, "The ancient god". The camera settles into the game's own view, and you can bowl.
+
+## As built, 24 December
+- Health 1200 on House, 1700 on Open, 2150 on Legend. The ball at the eye is at least 200, or twice what stood. The pupil is 14 px either side of the middle, the iris 25.
+- Overtime's two extra frames go to the second act, so there are always three balls at the eye. A gutter ball never costs one of them.
+- Balance bot, 8 fights a rack, 220 ms: Slow growers median 2735, A bit of everything 3211, Line crossers 2047. It plays far better than a person. Sol's and Rio's six fights, all under harder rules, were all lost or stopped, so health is the number to watch when Josh plays.
+- Reloads anywhere are covered by `node tools/god/reload-test.js` (Chrome). The rules are in `node tools/god/fight-test.js`.
+- PixelLab, 70 generations: seven paintings in `assets/pixellab/god-fight/`.
+- Not tested: touch, a real phone, Safari, and the sound by ear.
