@@ -139,11 +139,11 @@ try{const d=JSON.parse(get('advten-grown-len6-save')||'null');
 // A tap anywhere on it closes it; it sits over the records and Play, and never blocks them.
 const NEWS=__CHANGELOG__,NEWSK='release-news-seen';
 try{const V=NEWS[NEWS.length-1].v,seen=get(NEWSK),played=!!(get('advten-grown-progress')||get('advten-grown-len6-save'));
-  if(seen!==V){const at=NEWS.findIndex(e=>e.v===seen),since=(played?(at>=0?NEWS.slice(at+1):NEWS.slice(-1)):[]).reverse(),L=[];
-    for(const e of since)if(!L.length||L.length+e.lines.length<=((NEWS[NEWS.length-1].thanks||'').length>60?5:7))L.push(...e.lines);
+  if(seen!==V){const at=NEWS.findIndex(e=>e.v===seen),loud=NEWS.filter(e=>!e.quiet),since=(played?(at>=0?NEWS.slice(at+1).filter(e=>!e.quiet):NEWS[NEWS.length-1].quiet?[]:loud.slice(-1)):[]).reverse(),thanks=since.length&&since[0].thanks||'',L=[];   // a small fix is marked quiet in changelog.json: no note, only the changelog in the game's Settings (Josh, 25 December, 19:18)
+    for(const e of since)if(!L.length||L.length+e.lines.length<=(thanks.length>60?5:7))L.push(...e.lines);
     try{localStorage.setItem(P+NEWSK,V);}catch(e){}
     if(L.length){const n=document.getElementById('news'),ul=document.getElementById('newsL');
-      const T=NEWS[NEWS.length-1].thanks;if(T){const t=document.getElementById('newsT');t.textContent=T;t.hidden=false;}   // a thank you stands above the changes (Josh, 23 December)
+      const T=thanks;if(T){const t=document.getElementById('newsT');t.textContent=T;t.hidden=false;}   // a thank you stands above the changes (Josh, 23 December)
       for(const l of L){const li=document.createElement('li');li.textContent=l;ul.appendChild(li);}
       n.hidden=false;n.addEventListener('click',()=>{n.hidden=true;});}}}catch(e){}
 // back from the game with the browser's Back button: the page may come from the back-forward cache, so read the save again

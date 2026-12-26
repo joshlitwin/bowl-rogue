@@ -221,6 +221,19 @@ const logSee=()=>document.querySelectorAll('.tllog').forEach(b=>b.tlSee());
 // the menu: Send notes and the version mark, quiet, under the buttons
 {const d=el('menuDone');if(d){const r=document.createElement('div');r.className='tlrow';r.appendChild(notesLink());r.appendChild(logLink());
   const v=document.createElement('span');v.className='tlver';v.textContent=V;v.title='Temperance Lanes '+V;r.appendChild(v);d.parentNode.after(r);logSee();}}
+// the changelog, at the foot of Settings (Josh, 25 December, 19:18: "we can add an item in deep settings of changelog history if we are keeping it"): every version, newest first, small fixes too, in pages that fit the screen (nothing scrolls)
+{const LOGV=${JSON.stringify(CHANGELOG.map(e=>({v:e.version,d:e.date,l:e.lines,t:e.thanks})).reverse()).replace(/</g,'\\u003c')},deep=el('menuDeep');
+  if(deep){const st=document.createElement('style');st.textContent='#tlLogOpen{display:block;margin:0 auto 12px;background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 2px;min-height:0;font:500 15px/1.2 var(--num);color:inherit;opacity:.75}#tlLog .box{display:flex;flex-direction:column;height:min(620px,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}#tlLogPage{flex:1;min-height:0;overflow:hidden}#tlLogPage h3{margin:12px 0 5px;font:400 15px/1.1 var(--display)}#tlLogPage h3:first-child{margin-top:0}#tlLogPage h3 small{font:500 13px/1 var(--num);opacity:.7;margin-left:8px}#tlLogPage p{margin:0 0 4px;font:400 15px/1.3 var(--num);padding-left:12px;text-indent:-12px}#tlLogPage p::before{content:"";display:inline-block;width:5px;height:5px;margin:0 7px 2px 0;vertical-align:middle;background:#d8382a}#tlLogPage p.th{padding:0;text-indent:0;color:#ffd866}#tlLogPage p.th::before{display:none}#tlLog .row{margin-top:10px}#tlLog .row button:disabled{opacity:.35}';document.head.appendChild(st);
+    const open=document.createElement('button');open.type='button';open.id='tlLogOpen';open.textContent='Changelog';deep.insertBefore(open,deep.firstChild);
+    const S=document.createElement('div');S.className='sheet';S.id='tlLog';S.hidden=true;S.innerHTML='<div class="box"><div class="shead"><h2>Changelog</h2><b class="chip" id="tlLogN"></b></div><div id="tlLogPage"></div><div class="row"><button type="button" id="tlLogNew">Newer</button><button type="button" id="tlLogOld">Older</button><button type="button" class="main" id="tlLogDone">Done</button></div></div>';document.body.appendChild(S);
+    const P=el('tlLogPage'),day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',day:'numeric',month:'long'}).format(new Date(d+'T00:00:00Z'));let pages=[],at=0;
+    const item=e=>{const f=document.createDocumentFragment(),h=document.createElement('h3'),w=document.createElement('small');h.textContent=e.v;w.textContent=day(e.d);h.appendChild(w);f.appendChild(h);const add=(t,c)=>{const p=document.createElement('p');if(c)p.className=c;p.textContent=t;f.appendChild(p);};if(e.t)add(e.t,'th');e.l.forEach(t=>add(t));return f;};
+    const fill=()=>{pages=[];let cur=[];for(const e of LOGV){cur.push(e);P.replaceChildren(...cur.map(item));if(cur.length>1&&P.scrollHeight>P.clientHeight){cur.pop();pages.push(cur);cur=[e];}}pages.push(cur);};
+    const show=()=>{P.replaceChildren(...pages[at].map(item));el('tlLogN').textContent=(at+1)+' of '+pages.length;el('tlLogNew').disabled=!at;el('tlLogOld').disabled=at===pages.length-1;};
+    open.addEventListener('click',()=>{S.hidden=false;at=0;fill();show();});
+    el('tlLogNew').addEventListener('click',()=>{if(at){at--;show();}});el('tlLogOld').addEventListener('click',()=>{if(at<pages.length-1){at++;show();}});
+    el('tlLogDone').addEventListener('click',()=>{S.hidden=true;});
+    addEventListener('resize',()=>{if(!S.hidden){fill();at=Math.min(at,pages.length-1);show();}});}}
 // Add to Home Screen: iPhone Safari, not already on the home screen, after the first finished game (a win card or Run over), once ever
 {const KEY='release-a2hs',ua=navigator.userAgent||'';
   const iphoneSafari=/iPhone|iPod/.test(ua)&&/Safari\\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\\/|FBAN|FBAV|Instagram|Line\\/|Snapchat|DuckDuckGo/.test(ua);
@@ -243,7 +256,7 @@ s=s.replace('</body>',BODY+'</body>');
 // ---- 7. the cover: play/index.html, from tools/release/cover.html, with the picture beside it and only the faces it uses (Fugaz One, Jost 400 and 500)
 let cover=fs.readFileSync(path.join(__dirname,'cover.html'),'utf8');
 for(const k of ['__VERSION__','__RELEASE_URL__','__FONTFACES__','__CHANGELOG__'])need(cover.includes(k),'cover.html has no '+k);
-cover=cover.split('__CHANGELOG__').join(JSON.stringify(CHANGELOG.map(e=>({v:e.version,lines:e.lines,thanks:e.thanks}))).replace(/</g,'\\u003c')).split('__VERSION__').join(version).split('__RELEASE_URL__').join(RELEASE_URL).split('__FONTFACES__').join(faceCss('',(f,w)=>f==='Fugaz One'||w<700));
+cover=cover.split('__CHANGELOG__').join(JSON.stringify(CHANGELOG.map(e=>({v:e.version,lines:e.lines,thanks:e.thanks,quiet:e.quiet}))).replace(/</g,'\\u003c')).split('__VERSION__').join(version).split('__RELEASE_URL__').join(RELEASE_URL).split('__FONTFACES__').join(faceCss('',(f,w)=>f==='Fugaz One'||w<700));
 fs.mkdirSync(path.join(OUT,'img'),{recursive:true});fs.copyFileSync(path.join(root,'assets/pixellab/cover/reduced/roadside.png'),path.join(OUT,'img/roadside.png'));
 
 // ---- 8. write
