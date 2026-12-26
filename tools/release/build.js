@@ -30,6 +30,7 @@ const RELEASE_URL='https://joshlitwin.github.io/bowl-rogue/play/';   // the cove
 const PREFIX='tl-play-';   // every key the release keeps is stored as tl-play-<the game's own key>
 
 const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);if(i<0)return null;const v=argv[i+1];argv.splice(i,2);return v;};
+const FILMSLATER=(()=>{const i=argv.indexOf('--films-later');if(i<0)return false;argv.splice(i,1);return true;})();   // the films, the god's pictures, the arrivals and her visits in a file of their own (26 December; not in a release until Josh says so)
 const outArg=opt('--out'),fbArg=opt('--feedback'),ctArg=opt('--counter'),srcArg=opt('--src');const version=argv[0];
 if(!version||!/^[\w.-]{1,16}$/.test(version)){console.log('usage: node tools/release/build.js <version, e.g. v1> [--out DIR] [--feedback URL]');process.exit(1);}
 const OUT=outArg?path.resolve(outArg):path.join(root,'play');
@@ -260,7 +261,19 @@ cover=cover.split('__CHANGELOG__').join(JSON.stringify(CHANGELOG.map(e=>({v:e.ve
 fs.mkdirSync(path.join(OUT,'img'),{recursive:true});fs.copyFileSync(path.join(root,'assets/pixellab/cover/reduced/roadside.png'),path.join(OUT,'img/roadside.png'));
 
 // ---- 8. write
-fs.mkdirSync(GAME,{recursive:true});fs.writeFileSync(path.join(GAME,'index.html'),s);fs.writeFileSync(path.join(OUT,'index.html'),cover);
+fs.mkdirSync(GAME,{recursive:true});
+// --films-later (26 December, the audit's last item): a third of the page is films, arrivals and visits, and a brand-new player downloads and reads all of it before the first throw. They go to films.js. Everyone but a
+// new player in the first game of a first run gets it exactly where it was, before the page goes on, so a reload in a film or the fight finds everything it did. A new player's comes once the first ball is thrown:
+// a first run has no arrivals or visits, and its first film is after game 18. A failed download is tried again; until it comes, a league win ends on its card as it did before the god.
+if(FILMSLATER){const parts=[];for(const id of['godart','godfilms','arrivals']){const re=new RegExp('<script id="'+id+'">([\\s\\S]*?)</script>','g'),m=[...s.matchAll(re)];need(m.length===1,'the '+id+' block not found once');parts.push(m[0][1]);s=s.slice(0,m[0].index)+(id==='arrivals'?'__FILMS__':'')+s.slice(m[0].index+m[0][0].length);}
+  need(count(s,'function loop(ts){')===1,'the game loop not found once');s=s.replace('function loop(ts){','function loop(ts){if(window.TL_HOLD){lastT=ts;requestAnimationFrame(loop);return;}/* the films are still coming: the end of the god fight would ask for one */');
+  fs.writeFileSync(path.join(GAME,'films.js'),parts.join('\n;\n'));
+  s=s.split('__FILMS__').join(`<script>
+(function(){var u='films.js?v='+encodeURIComponent(window.TL_VERSION),later=false;try{later=!!(run&&run.first&&run.game===0&&!run.god19);}catch(e){}
+if(!later){window.TL_HOLD=true;document.write('<script src="'+u+'"><\\/script><script>TL_HOLD=false;<\\/script>');return;}
+var get=function(){var e=document.createElement('script');e.src=u;e.onerror=function(){e.remove();setTimeout(get,8000);};document.body.appendChild(e);},t=setInterval(function(){try{if(!run||!g||run.first&&run.game===0&&g.frame===0&&g.mode==='aim')return;}catch(e){return;}clearInterval(t);get();},700);})();
+</script>`);}
+fs.writeFileSync(path.join(GAME,'index.html'),s);fs.writeFileSync(path.join(OUT,'index.html'),cover);
 let commit='unknown',dirty=false;try{commit=execSync('git rev-parse HEAD',{cwd:root}).toString().trim();dirty=!!execSync('git status --porcelain -- '+SRCREL,{cwd:root}).toString().trim();}catch(e){}
 const rel={version,source:SRCREL,cover:'tools/release/cover.html',game:'game/',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null,counter:counter||null};
 fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify(rel,null,2)+'\n');
