@@ -4,6 +4,13 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 26 December, evening: the v26 round and the backlog picks
+- The prize machine paints only when its picture changes (`restKey` in the machine's own script; 58% to 21% busy at a slowed processor). A new thing that moves there at rest has to be added to the key.
+- The friends build's films are now `films-<version>.js`, asked for after load, tried again when they fail or hang; `TL_NEEDFILMS` is what a film waits on (`gfWait` in `tools/god/fight.js`).
+- `sw.js` is named from the files it keeps: run `node tools/offline/site.js` when one changes (`npm test` checks).
+- `v26` has no entry in `tools/release/changelog.json` yet. The draft lines: "The game now opens without a signal once you have played it with one.", "New players wait for less before their first throw.", "The prize machine is easier on your battery."
+- Round: `docs/playtests/2026-12-26-v26/`. Next round, tell each player to keep scripts in their own folder, and link `assets/` beside the frozen build or the clips fail.
+
 ## 26 December, evening: offline play and films later, for the next friends version
 - `tools/offline/site.js` and `site-sw.js`. Page requests use `cache: no-cache`: the site lets a browser reuse a page for ten minutes, and that older copy could overwrite the newer kept one.
 - The friends build now splits the films out unless `--films-whole`. While `films.js` is still arriving the game loop waits (`TL_HOLD`), or the end of the god fight asks for a film that isn't there.

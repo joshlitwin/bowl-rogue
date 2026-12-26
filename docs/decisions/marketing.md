@@ -85,3 +85,4 @@
 - **Friends v24.2** (25 December, 19:18): "Ya". Replace under Pair as a quieter button, and the changelog. Friends stays at v24.2 until he says.
 - **Friends v25** (26 December, 11:03): "You may send one friends build at the end of the day once the checks pass." The audit's performance, phone and desktop fixes. Left out until he has seen them: the art around the game and the home screen sentence. That was a yes for this one build; friends stays at v25 until he says.
 - **Friends v25.1** (26 December, 15:57): "yes", to the next lanes on a computer, the home screen note with its steps, and the league page waiting between tries. Kept off the What's new note, as small versions are. Friends stays at v25.1 until he says.
+- **The hub's tagline** (26 December, 18:09, backlog picks page, `labs/backlog-picks/`): "A bowling game that goes way past 300".
