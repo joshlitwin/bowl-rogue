@@ -23,6 +23,22 @@
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="manifest" href="../../assets/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Temperance">
+<script>
+// On a computer the game sits in the middle at a phone's shape, scaled to the window's height (26 December, the audit: READY ran the whole width of the screen). A wide window with a mouse opens this same page
+// inside a frame of its own, so everything in it (the lane, the shop, the films) is laid out exactly as on a phone, and stops reading the rest of the page out here. A phone, a tablet, a narrow window, the bots under
+// jsdom and ?frame=off get the page as it always was. Inside, TL_OUT is the window outside; the address outside follows the one inside, so a reload opens the same thing.
+(function(){try{var W=window,D=document,o=null;try{if(W.parent!==W&&W.parent.TL_FRAME)o=W.parent;}catch(e){}
+  if(o){W.TL_OUT=o;var r=history.replaceState,m=function(){try{o.history.replaceState(null,'',location.href);}catch(e){}};history.replaceState=function(){var x=r.apply(history,arguments);m();return x;};m();return;}
+  if(W.parent!==W||!W.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches||innerWidth<700||innerHeight<420||/[?&]frame=off/.test(location.search))return;
+  W.TL_FRAME=true;D.write('<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet"><body><style>html,body{margin:0;height:100%;overflow:hidden;background:#140b07;overscroll-behavior:none}#tlSide,#tlSign{position:absolute;left:0;top:0;transition:opacity .4s;pointer-events:none}#tlSide{image-rendering:pixelated}body.dark #tlSide,body.dark #tlSign{opacity:0}#tlGame{position:absolute;border:0;transform-origin:0 0;background:#0a0604;box-shadow:0 0 0 2px #000,0 0 48px rgba(0,0,0,.7)}</style><canvas id="tlSide"></canvas><canvas id="tlSign"></canvas><plaintext hidden>');W.stop();
+  var f=D.createElement('iframe'),fit=function(){var w=innerWidth,h=innerHeight,H=Math.max(620,Math.min(760,h)),B=Math.min(480,Math.round(H*.575)),k=Math.min(h/H,w/B);if(w<600){B=w;H=h;k=1;}
+    W.TL_FIT={k:k,x:Math.round((w-B*k)/2),y:Math.max(0,Math.round((h-H*k)/2)),w:B,h:H};f.style.width=B+'px';f.style.height=H+'px';f.style.left=W.TL_FIT.x+'px';f.style.top=W.TL_FIT.y+'px';f.style.transform=k===1?'':'scale('+k+')';if(W.TL_PAINT)W.TL_PAINT();};
+  f.id='tlGame';f.title='Temperance Lanes';f.allow='autoplay; clipboard-read; clipboard-write; screen-wake-lock; web-share; fullscreen';fit();addEventListener('resize',fit);
+  // keys belong to the game wherever the last click was
+  f.addEventListener('load',function(){try{f.contentWindow.focus();}catch(e){}});['keydown','keyup'].forEach(function(n){addEventListener(n,function(e){try{var g=f.contentWindow;g.focus();g.document.dispatchEvent(new g.KeyboardEvent(n,{key:e.key,code:e.code,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,repeat:e.repeat,bubbles:true,cancelable:true}));if(/^(Tab| |Arrow)/.test(e.key))e.preventDefault();}catch(x){}});});
+  addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('#tlKeys'))return;setTimeout(function(){try{f.contentWindow.focus();}catch(x){}},0);});
+  setTimeout(function(){f.src=location.href;D.body.appendChild(f);},0);}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
@@ -4103,7 +4119,7 @@ $('throw').addEventListener('click',throwBall);
 // back to the cover without ending the run (3 December): the run is saved where it stands and the cover offers Continue
 // Menu (9 December): the Sound and Music switches (saved in advten-sound) and the way back to the cover
 $('rackMenu').addEventListener('click',()=>{$('rackSheet').hidden=true;openMenu();});
-const toCover=()=>{if(g&&g.mode==='aim')saveRun('aim');location.href=new URL('../../',location.href).href;};
+const toCover=()=>{if(g&&g.mode==='aim')saveRun('aim');(window.TL_OUT||window).location.href=new URL('../../',location.href).href;};
 for(const id of['menuCover','overMenu','champMenu'])$(id).addEventListener('click',toCover);   // a finished run goes back to the main menu too (Josh, 24 December)
 $('menuDone').addEventListener('click',()=>$('menuSheet').hidden=true);
 function sndBtns(){[['sndFx','fx'],['sndMus','music']].forEach(([id,k])=>{const b=$(id);b.setAttribute('aria-pressed',SNDSET[k]?'true':'false');b.querySelector('b').textContent=SNDSET[k]?'On':'Off';});}
@@ -6480,7 +6496,10 @@ function show(){const was=SH.hidden;SH.hidden=false;document.body.classList.add(
   full();saveRun('shop');}
 
 // for the walkthrough, the tips and the tests: what is held, what card is open, the last drop's second copy, places on screen (box px + the box's origin)
-return{show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,tipOff,tip:()=>TIPON,flush:()=>{},
+// the mouse at rest on a piece (26 December): its card, as a tap shows it, with nothing picked. False when a piece is held or picked, a card is already open, or something is moving
+let HOV=null;const hover=(el,x,y)=>{if(D||TAPS2||UNP||ANIM||SH.hidden||above()||!CARD.hidden||!L)return false;if(el.dataset.k==='rack')el=rackPick(x,y,el);if(!el||!['pin','rack','gear','ball'].includes(el.dataset.k)||!SH.contains(el)||el.dataset.i===undefined)return false;org();HOV={k:el.dataset.k,i:+el.dataset.i,el,noPips:[]};showCard(HOV,true);return !CARD.hidden;};
+const hoverOff=()=>{if(HOV&&!D&&!TAPS2&&!UNP&&!CARD.hidden)hideCard();HOV=null;};
+return{hover,hoverOff,show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,tipOff,tip:()=>TIPON,flush:()=>{},
   held:()=>D&&D.on?{k:D.k,i:D.i,o:offerOf(D)}:null,card:()=>CARDK,dupe:()=>DUPE,clearDupe:()=>{DUPE=null;},
   at:(k,i,j0)=>{if(!L)return null;org();const r=(x,y,w,h)=>({l:x+OX,t:y+OY,w,h});
     if(k==='dish')return r(L.dish.x,L.dish.y,L.dish.w,L.pnameB-L.dish.y);/* the dish and the powers' names under it (review: the walkthrough's frame ran through the names) */if(k==='pins')return r(L.rx0,L.pinTop-24,5*L.PC+12,run.night?L.tag2+20-L.pinTop+24:PHT+24+20);if(k==='deck')return r(L.deck.x,L.deck.y,L.deck.w,L.deck.h);
@@ -6623,7 +6642,7 @@ const CAM={
 const HY={ball:G.SY,aim:G.EY,bend:(G.SY+G.EY)/2};
 
 // pointer: three bands pick the handle, drag is relative so nothing jumps
-let drag=null;
+let drag=null,KEYH=null;   // KEYH: the handle the keys move (a computer), ringed on the lane until the next touch
 function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*LW,y:(e.clientY-r.top)/r.height*LH};}
 cv.addEventListener('pointerdown',e=>{peekOff();if(g.mode!=='aim'||!$('shop').hidden||!$('rackSheet').hidden)return;tap0={...pt(e),t:performance.now()};if(g.ready){g.ready=false;setBtn();}g.keep=null;hint();const p=pt(e),cm=CAM[T.cam];const which=cm.band(p.y);
   drag={which,x0:p.x,v0:which==='ball'?g.sx:which==='aim'?g.ex:g.bx,k:cm.proj(180,HY[which]).k};try{cv.setPointerCapture(e.pointerId);}catch(_){ }e.preventDefault();});
@@ -8149,12 +8168,12 @@ function draw(){
     if(BOSS&&BOSS.lastk)drawShortLine(o,cm,ly);}
   if(BOSS&&BOSS.tent&&g.mode==='aim')drawTentNext(o,cm);
 
-  const act=drag?drag.which:null,al=k=>act&&act!==k?.35:1;
+  const act=drag?drag.which:null,al=k=>act&&act!==k?.35:1,mk1=act||KEYH;
   let aimPos=null,bendPos=null;
   if(g.mode==='aim'){if(g.last&&g.last.length>1){c.globalAlpha=.6;for(let i=1;i<g.last.length;i++){const a=cm.proj(g.last[i-1].x,g.last[i-1].y),b=cm.proj(g.last[i].x,g.last[i].y);plotLine(c,a.X,a.Y,b.X,b.Y,o.ink);}c.globalAlpha=1;}AIMHIT=null;AIMPIN=null;const p=makePath(g.sx,g.ex,g.bend);drawFellMk(o,cm);{dots(o,cm,{pts:p.pts.filter(q=>q.y>=G.EY)},false);drawAimBand(o,cm,p);}
     // aim ring: a mark on the floor in front of the headpin row
     const a=cm.proj(g.ex,G.EY+(lane?24:34)),AX=Math.round(a.X),AY=Math.round(a.Y),rx=lane?9:6,ry=lane?3:6;
-    c.globalAlpha=al('aim');if(act==='aim')ringPx(c,AX,AY,rx+3,ry+2,o.hi);
+    c.globalAlpha=al('aim');if(mk1==='aim')ringPx(c,AX,AY,rx+3,ry+2,o.hi);
     ringPx(c,AX,AY,rx+1,ry+1,o.edge);ringPx(c,AX,AY,rx,ry,o.handle);px(c,AX-rx-5,AY,4,1,o.handle);px(c,AX+rx+2,AY,4,1,o.handle);c.globalAlpha=1;
     aimPos={X:AX,Y:AY,rx};
   }else if(g.intended){dots(o,cm,g.intended,true);
@@ -8166,14 +8185,14 @@ function draw(){
   const b=g.sim?g.sim.ball:{x:g.sx,y:G.SY};if(!g.sim||!b.out||b.stuck)ents.push({y:b.y+.5,b});
   ents.sort((m,n)=>m.y-n.y);let ballPos=null;drawRings(o,cm);fxUnder(o,cm);
   for(const e of ents){if(e.ghost)drawGhost(o,cm,e.ghost);else if(e.cross)drawCross(o,cm,e.cross);else if(e.p){try{drawPin(o,cm,e.p);}catch(x){c.globalAlpha=1;if(!drawPin.warned){drawPin.warned=1;console.error('pin draw',x);}}}else if(e.q){if(TIP&&TIP.rise!==undefined&&TIP.rise<1)drawRise(o,cm,e.q,TIP.rise);else drawPost(o,cm,e.q);}else if(e.bar)drawSweepBar(o,cm,e.by);else{if(g.mode==='aim')c.globalAlpha=al('ball');ballPos=drawBall(o,cm,e.b);
-    if(g.mode==='aim'&&act==='ball')ringPx(c,ballPos.X,ballPos.Y,ballPos.r+3,ballPos.r+3,o.hi);c.globalAlpha=1;
+    if(g.mode==='aim'&&mk1==='ball')ringPx(c,ballPos.X,ballPos.Y,ballPos.r+3,ballPos.r+3,o.hi);c.globalAlpha=1;
     if(e.b.stuck&&g.sim){const u=Math.min(1,(g.sim.t-(g.sim.stuckT=g.sim.stuckT||g.sim.t))/.4);if(u<1){const r=ballPos.r+2+Math.round(u*8);ringPx(c,ballPos.X,ballPos.Y-2,r,Math.round(r*.7),'#fff8e8');}}}}
 
   if(g.mode==='aim'&&!nx)drawAimHit(o,cm);
   if(BOSS&&BOSS.posts&&!nx){const P=BOSS.posts.map(postNow).filter(Boolean);for(const p of g.pins){if(p.gone||p.down||!P.some(q=>q.y>p.y&&Math.abs(q.x-p.x)<40))continue;const q=cm.proj(p.x,p.y);pinLabel(cm,p,Math.round(q.X),Math.round(q.Y));}}   // a worth hidden behind the tentacle is drawn again over it
   drawFellFx(o,cm);if(!GS)drawRivalBall(o,cm);
   if(g.mode==='aim'){const s=cm.proj(g.bx,HY.bend),X=Math.round(s.X),Y=Math.round(s.Y);
-    c.globalAlpha=al('bend');if(act==='bend')ringPx(c,X,Y,10,10,o.hi);
+    c.globalAlpha=al('bend');if(mk1==='bend')ringPx(c,X,Y,10,10,o.hi);
     c.fillStyle=o.edge;for(let d=-7;d<=7;d++){const w=7-Math.abs(d);c.fillRect(X-w,Y+d,2*w+1,1);}
     c.fillStyle=o.handle;for(let d=-6;d<=6;d++){const w=6-Math.abs(d);c.fillRect(X-w,Y+d,2*w+1,1);}
     px(c,X-4,Y,2,1,o.hi);px(c,X-3,Y-1,1,3,o.hi);px(c,X+3,Y,2,1,o.hi);px(c,X+3,Y-1,1,3,o.hi);c.globalAlpha=1;
@@ -9435,7 +9454,7 @@ $('menuReset').addEventListener('click',e=>{const b=e.currentTarget;if(!RESETASK
   try{for(const k of [PROG_KEY,SAVE,'advten-save','advten-len6-save','advten-len8-save','advten-guide','advten-tut-guide',TIPS_KEY,'advten-gutline'])LSX.removeItem(k);}catch(_){}
   try{localStorage.removeItem(FR_KEY);}catch(_){}
   try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running (a save at the ball, the guide) writes a key back before the reload
-  location.replace(PAGEQ?new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]:location.pathname);});
+  if(PAGEQ)(window.TL_OUT||window).location.replace(new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]);else location.replace(location.pathname);});
 $('menuDone').addEventListener('click',()=>{RESETASK=false;const b=$('menuReset');b.textContent='Reset progress';b.classList.remove('warn');});
 function styleOpen(){STYLEPEEK=null;STYLENEW=(PROG.styleNew||[]).slice();styleRender();$('styleSheet').hidden=false;
   if(STYLENEW.length){PROG.styleNew=[];progSave();}}   // seen: the dots go once the picker has shown them
@@ -9508,6 +9527,7 @@ ov.addEventListener('pointerdown',e=>{if(!Z||Z.dir<0||e.target.closest('.zinfo')
   try{ov.setPointerCapture(e.pointerId);}catch(_){ }e.preventDefault();});
 ov.addEventListener('pointermove',e=>{if(!ZD||e.pointerId!==ZD.id||g.mode!=='aim')return;if(Math.hypot(e.clientX-ZD.x,e.clientY-ZD.y)>6)ZD.moved=true;if(!ZD.moved)return;
   const dx=(lanePt(e).x-ZD.x0)/ZD.k;if(ZD.which==='ball'){const sr=startRange();g.sx=clamp(ZD.v0+dx,sr[0],sr[1]);}else if(ZD.which==='aim')g.ex=clamp(ZD.v0+dx,G.L+8,G.R-8);else g.bx=ZD.v0+dx;fixBend();if(Z)Z.aimed=1;});
+let ZH=null;const zOff=()=>{if(ZH){ZH=null;ov.querySelector('.zinfo').hidden=true;}};ov.addEventListener('pointerdown',zOff,true);ov.addEventListener('pointerleave',zOff);ov.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||!Z||Z.dir<0||g.mode!=='aim'||e.target.closest('.zinfo'))return;const pin=pinAt(lanePt(e)),inf=ov.querySelector('.zinfo');if(pin===ZH)return;if(!ZH&&!inf.hidden)return;if(!pin){zOff();return;}ZH=pin;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;});   // the mouse at rest on a pin (26 December)
 ['pointerup','pointercancel'].forEach(n=>ov.addEventListener(n,e=>{if(!ZD||e.pointerId!==ZD.id)return;const d=ZD;ZD=null;if(n!=='pointerup'||d.moved||performance.now()-d.t>600||!Z)return;
   const inf=ov.querySelector('.zinfo'),pin=pinAt(lanePt(e));if(pin){Z.taps++;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;}else inf.hidden=true;}));
 ov.addEventListener('click',e=>{if(e.target.closest('.zinfo'))ov.querySelector('.zinfo').hidden=true;});
@@ -10147,7 +10167,7 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 // which keeps one score a night for each device; with no address the league still plays, and friends compare what they share.
 window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/s/AKfycbx6tVdWMQlnw9mC90cS4VxUGDZUfUpAhOaIOLF7TeYg2KTt2b53Mdd4xGkn4WXEx1QF/exec':window.TL_LEAGUE;
 (function(){if(typeof KIT==='undefined'||KIT!=='tonight'){window.tnOpen=window.tnEnd=()=>{};return;}
-  if(!leagueOpen()&&!(run&&run.tot&&run.tot.balls)){window.tnOpen=window.tnEnd=()=>{};location.replace(new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]);return;}   // locked: the main menu says how to open it
+  if(!leagueOpen()&&!(run&&run.tot&&run.tot.balls)){window.tnOpen=window.tnEnd=()=>{};(window.TL_OUT||window).location.replace(new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]);return;}   // locked: the main menu says how to open it
   const el=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>Number(n||0).toLocaleString('en-CA');
   const day=(k,o)=>new Intl.DateTimeFormat('en-CA',Object.assign({timeZone:'UTC'},o)).format(new Date(k+'T12:00:00Z'));
   const LINK=new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0],SHOW=5;
@@ -10210,7 +10230,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     const p=run.nsc.reduce((a,b)=>a+b,0),s=run.nsc.map(num).join(' + ');tnOpen();el('tnSay').textContent='That practice run scored '+num(p)+'. Your score for tonight stays the same.';void s;};
   el('tnGo').addEventListener('click',()=>{if(view){view=null;end=null;open=-1;draw();return;}if(run.night!==tnNight()){tnOpen();return;}el('tnSheet').hidden=true;showShop();});
   el('tnDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open=-1;if(b.dataset.go){end=step(end,5*b.dataset.go);if(end<step(FIRST,4))end=step(FIRST,4);if(end>tnNight())end=tnNight();}else{view=b.dataset.k===tnNight()?null:b.dataset.k;if(view&&PB[view]==='fail'){PB[view]=null;if(view===owed()&&tnStore().nights[view].name)postLate(view);else pull(view);}}draw();});el('tnShare').addEventListener('click',e=>share(e.currentTarget));
-  el('tnCover').addEventListener('click',()=>{location.href=LINK;});
+  el('tnCover').addEventListener('click',()=>{(window.TL_OUT||window).location.href=LINK;});
   el('tnBoard').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;const i=+b.dataset.i;open=open===i?-1:i;draw();});
   el('tnName').addEventListener('submit',e=>{e.preventDefault();const n=el('tnNameIn').value.replace(/\s+/g,' ').trim().slice(0,10);if(!n)return;kept('name',n);mark(view||tnNight(),{name:n});el('tnNameIn').blur();if(view)postLate(view);else load();});
   // back to a page left open overnight: with no ball bowled yet, or in practice, it moves on to the new night; a run that counts is finished and goes to its own night
@@ -10254,6 +10274,92 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 </style>
 <div id="turnCard" role="status"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#7a4a2c" d="M0 11h16v9H0z"/><path fill="#2a160e" d="M2 13h12v5H2z"/><path fill="#d86a28" d="M20 4h10v16H20z"/><path fill="#3a2016" d="M22 6h6v12h-6z"/><path fill="#ffd866" d="M7 8h2V5H7zM8 4h2v2H8zM9 3h5v2H9zM14 1h1v6h-1zM15 2h1v4h-1zM16 3h1v2h-1z"/></svg><p style="margin:0">Turn your phone upright to bowl.</p></div>
 <!--PHONE-FIXES-END-->
+<!--DESKTOP-START-->
+<script>
+// ---------- a computer: keys, the mouse, and the space around the game (26 December, the audit; Josh: the game centred at phone width, art around it, keyboard and mouse play). Tests: tools/desktop-test.js ----------
+// Keys while you aim: Left and Right move the picked handle (Shift for fine steps), Up, Down and Tab pick another, Space or Enter is READY and then THROW, Escape goes back as × does, N held is Next, M is the magnifier.
+// They move the drag's own numbers inside the drag's own limits and press the page's own buttons, so the needle, the guide's locks and the scoring can't tell a key from a thumb.
+const KEYPOINTER=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches;}catch(e){return false;}})();
+(function(){const UP=e=>!!e&&!e.hidden&&e.getClientRects().length>0,shown=id=>UP($(id)),ORDER=['ball','bend','aim'];
+  // the guide leaves holes for what it asks for; a handle outside them stays put for a key as it does for a finger
+  const locked=x=>{const b=$('coach').querySelector('.cblock');if(!UP($('coach'))||b.hidden)return false;if(!HPOS||!HPOS[x])return true;const r=cv.getBoundingClientRect(),q=HPOS[x];return document.elementFromPoint(r.left+q.X*r.width/LW,r.top+q.Y*r.height/LH)===b;};
+  const onLane=()=>g&&g.mode==='aim'&&!coachSheet()&&!document.querySelector('.sheet:not([hidden])')&&!shown('demoSheet')&&!$('godcut')&&!$('arrive')&&!$('visit')&&!$('k3card');
+  function nudge(dir,fine){if(!KEYH)KEYH='aim';if(locked(KEYH))return;peekOff();if(g.ready){g.ready=false;setBtn();}g.keep=null;hint();const s=dir*(fine?1:5);
+    if(KEYH==='ball'){const sr=startRange();g.sx=clamp(g.sx+s,sr[0],sr[1]);}else if(KEYH==='aim')g.ex=clamp(g.ex+s,G.L+8,G.R-8);else g.bx+=s;fixBend();try{if(GD&&GD.m){if(KEYH==='bend')GD.m.bent=1;}}catch(e){}}
+  const pickH=d=>{const i=KEYH?ORDER.indexOf(KEYH):d>0?-1:3;KEYH=ORDER[(i+d+3)%3];};
+  const press=b=>{if(!b||b.disabled||!UP(b))return false;b.click();return true;};
+  // Escape: the way out each sheet already has
+  const BACK=[['demoSheet','#demoSheet .x'],['codeSheet','#codeDone'],['tlLog','#tlLogDone'],['zoomLog','#zoomLog button.main'],['apLogSheet','#apLogDone'],['allPins','#apDone'],['log','#logClose'],['styleSheet','#styleDone'],['unlockSheet','#unlockDone'],['menuSheet','#menuDone'],['lenSheet','#lenBack'],['rackSheet','#rackClose']];
+  // Enter: the one main button of the card on top. Not the shop or the prize machine (a mouse is needed there), and never past a film (Escape does that, where its Skip shows)
+  const CARDS=['elsewhere','frGoal','frCheer','codeSheet','log','styleSheet','unlockSheet','menuSheet','lenSheet','intro','rackSheet','over','champ','win'];
+  function enter(){let b=$('k3card');if(b)return press(b.querySelector('button'));b=$('visit');if(b){b.click();return true;}if($('arrive')){ARR.skip();return true;}if($('godcut')||shown('demoSheet'))return false;
+    if(UP($('coach'))&&$('coach').querySelector('.ccap').classList.contains('nx')){guideNext();return true;}
+    for(const id of CARDS)if(shown(id))return press([...$(id).querySelectorAll('button.main')].find(x=>UP(x)&&!x.disabled));
+    if(shown('tnSheet'))return press($('tnGo'));
+    if(g&&g.mode==='over'&&g.wonAt&&g.endWait>g.wonAt){g.endWait=g.wonAt+.0001;return true;}return false;}
+  function escape(){for(const [id,b] of BACK)if(shown(id))return press(document.querySelector(b));const f=$('godcut');if(f)return press([...f.querySelectorAll('button')].find(b=>/Skip/.test(b.textContent)&&getComputedStyle(b).opacity!=='0'));if($('arrive')){ARR.skip();return true;}
+    if(!$('ladder').hidden){$('ladder').hidden=true;return true;}if(g&&g.mode==='aim'&&g.ready)return press($('unready'));if(window.ZOOM&&ZOOM.on){ZOOM.close('key');return true;}if(PEEK){peekOff();return true;}return false;}
+  let NK=false,thrown=0;const nx=on=>{if(on===NK)return;NK=on;const b=$('next');if(b)b.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key:' '}));};
+  document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+    const k=e.key,go=k==='Enter'||k===' ',a=document.activeElement;if(go&&a&&a.tagName==='BUTTON'&&a.id!=='throw'&&UP(a)&&a.matches(':focus-visible'))return;   // a button reached with Tab does what it says
+    const done=()=>{e.preventDefault();};
+    if(k==='Escape'){if(!e.repeat&&escape())done();return;}
+    if(go){if(e.repeat){done();return;}if(onLane()&&!(UP($('coach'))&&$('coach').querySelector('.ccap').classList.contains('nx'))){done();if(!g.ready&&locked2('throw'))return;if(g.ready&&++thrown>4)keysOff();$('throw').click();return;}if(enter())done();return;}
+    if(!onLane())return;
+    if(k==='ArrowLeft'||k==='ArrowRight'){done();nudge(k==='ArrowLeft'?-1:1,e.shiftKey);}
+    else if(k==='ArrowUp'||k==='ArrowDown'||k==='Tab'){done();pickH(k==='ArrowDown'||k==='Tab'&&e.shiftKey?-1:1);}
+    else if((k==='n'||k==='N')&&!e.repeat){done();nx(true);}
+    else if((k==='m'||k==='M')&&!e.repeat){const b=$('zoomBtn');if(b&&UP(b)&&getComputedStyle(b).visibility!=='hidden'){done();b.click();}}});
+  const locked2=id=>{const b=$('coach').querySelector('.cblock');if(!UP($('coach'))||b.hidden)return false;const r=$(id).getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===b;};
+  document.addEventListener('keyup',e=>{if(e.key==='n'||e.key==='N')nx(false);if(e.key===' '&&e.target&&e.target.id==='throw')e.preventDefault();});addEventListener('blur',()=>nx(false));
+  document.addEventListener('pointerdown',()=>{KEYH=null;},true);
+
+  // ---- the mouse at rest: what a tap shows, while the pointer stays. A touch screen never sends a mouse's move, and a press closes it first, so a click is the same tap as ever ----
+  if(KEYPOINTER){let hp=null,ht=0;const drop=()=>{clearTimeout(ht);if(hp&&PEEK===hp)peekOff();hp=null;},busy=()=>!onLane()||g.ready||!!drag||UP($('coach'))&&!$('coach').querySelector('.cblock').hidden;
+    cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const q=busy()?null:pinAt(pt(e));if(q&&q===hp)return;if(PEEK&&PEEK!==hp)return;drop();if(!q)return;ht=setTimeout(()=>{if(busy()||PEEK)return;hp=q;TAPS.lane--;peek(q);},140);});
+    cv.addEventListener('pointerleave',drop);document.addEventListener('pointerdown',()=>{clearTimeout(ht);hp=null;},true);
+    // the shop's pieces
+    const SH=$('shop'),CARD=$('shopInfo');let sk=null,st=0;const off=()=>{clearTimeout(st);if(sk&&COUNTER.hoverOff)COUNTER.hoverOff(sk);sk=null;};
+    SH.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const el=e.target.closest('.pc');if(!el){if(e.target.closest('#shopInfo')){clearTimeout(st);return;}clearTimeout(st);if(sk)st=setTimeout(off,160);return;}
+      if(sk===el){clearTimeout(st);return;}clearTimeout(st);st=setTimeout(()=>{if(sk){COUNTER.hoverOff(sk);sk=null;}if(COUNTER.hover(el,e.clientX,e.clientY))sk=el;},140);});
+    SH.addEventListener('pointerleave',off);document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#shopInfo'))return;off();},true);
+  }
+
+  // ---- outside the frame ----
+  const O=window.TL_OUT;let keysOff=()=>{};if(!O)return;
+  // the keys, once, beside the game, until its × or a few throws made with them. Nothing in the frame changes size for it
+  const KSEEN='advten-keys-seen';try{if(!LSX.getItem(KSEEN)&&!PAGEQ){const d=O.document,c=d.createElement('div');c.id='tlKeys';c.innerHTML='<style>#tlKeys{position:absolute;right:24px;bottom:24px;width:246px;padding:12px 14px 10px;border:1px solid #7a5a3c;border-radius:8px;background:#1d100a;color:#e8d5ac;font:500 14px/1.2 Jost,system-ui,sans-serif}#tlKeys p{display:flex;align-items:center;gap:8px;margin:0 0 7px}#tlKeys span{flex:none;width:82px;display:flex;gap:4px}#tlKeys kbd{min-width:14px;padding:3px 5px;border:1px solid #c9a878;border-bottom-width:3px;border-radius:4px;font:500 12px/1 Jost,system-ui,sans-serif;text-align:center;color:#f3e2b8}#tlKeys button{position:absolute;right:2px;top:2px;width:32px;height:32px;border:0;background:none;color:#e8d5ac;font:20px/1 system-ui,sans-serif;cursor:pointer}#tlKeys[hidden]{display:none}</style>'
+      +[['←|→','Move a handle'],['↑|↓','Pick a handle'],['Space','Ready, then throw'],['N','See the next frame'],['M','Look closer'],['Esc','Go back']].map(r=>'<p><span>'+r[0].split('|').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span>'+r[1]+'</p>').join('')+'<button type="button" aria-label="Close">×</button>';
+      const old=d.getElementById('tlKeys');if(old)old.remove();d.body.appendChild(c);const room=()=>{c.hidden=!O.TL_FIT||O.TL_FIT.x<300;};room();O.addEventListener('resize',room);keysOff=()=>{c.remove();LSX.setItem(KSEEN,'1');};c.querySelector('button').addEventListener('click',keysOff);}else{const old=O.document.getElementById('tlKeys');if(old)old.remove();}}catch(e){}
+  // the space at the sides follows the level. Until Josh picks one of the three it is a plain dark of the level's own colour; ?around=window, lanes or wall shows them (docs/design/desktop/)
+  const TAKE=(/[?&]around=(window|lanes|wall)/.exec(location.search)||[])[1]||'';let KEY='';
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+  function paint(){const F=O.TL_FIT,d=O.document,side=d.getElementById('tlSide'),sign=d.getElementById('tlSign');if(!F||!side||!run||!g||PAGEQ)return;const st=THEME[stage]?stage:stageOf(run.game),o=buildTheme(THEME[st]),r=cv.getBoundingClientRect(),W=O.innerWidth,H=O.innerHeight;if(!r.width||F.x<8)return;
+    const gi=hallIdx(o),key=[st,gi,W,H,F.k,Math.round(r.left),Math.round(r.top),Math.round(r.width),alleyOf(run.game),document.fonts&&document.fonts.status].join();if(key===KEY)return;KEY=key;
+    const ink=hex(/^#[0-9a-f]{6}$/i.test(css('--ink'))?css('--ink'):'#1d100a');d.body.style.background='rgb('+ink.map(v=>Math.round(v*.72)).join()+')';if(!TAKE){side.width=side.height=sign.width=sign.height=0;return;}
+    // one lane pixel is P outside, and the picture lines up with the lane in the frame
+    const P=r.width/LW*F.k,x0=F.x+r.left*F.k,y0=F.y+r.top*F.k,n=Math.ceil(x0/P),m=Math.ceil(y0/P),C=n+Math.ceil((W-x0)/P),R=m+Math.ceil((H-y0)/P);if(C*R>4e6)return;side.width=C;side.height=R;Object.assign(side.style,{left:x0-n*P+'px',top:y0-m*P+'px',width:C*P+'px',height:R*P+'px'});
+    const S=hallBg(o,CAM.lane,gi).data,im=new ImageData(C,R),D=im.data,mir=X=>{X=((X%360)+360)%360;return X<180?X:359-X;},pr=(u,Y)=>Y,pitch=2*(180-G.WL)+64,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+    let fl=[0,0,0];for(let y=80;y<96;y++)for(let x=2;x<8;x++){const i=(y*LW+x)*4;fl[0]+=S[i]/96;fl[1]+=S[i+1]/96;fl[2]+=S[i+2]/96;}
+    const at=(X,Y)=>(Math.max(0,Math.min(LH-1,Y))*LW+Math.max(0,Math.min(LW-1,X)))*4;
+    for(let j=0;j<R;j++){const Y=j-m;for(let i=0;i<C;i++){const X=i-n,out=Math.max(0,X<0?-X:X-179),q=(j*C+i)*4;let a,b,c2,f=.5-Math.min(.24,out/900);
+      if(TAKE==='wall'){const v=ink,seam=((X%30)+30)%30,rail=Y>=196&&Y<200;const l=rail?1.55:Y>200?(seam===0?.7:1.12):seam===0?.78:1;a=v[0]*l+(rail?10:0);b=v[1]*l+(rail?7:0);c2=v[2]*l+(rail?6:0);f=1-Math.min(.35,out/700);}
+      else if(Y<0){a=ink[0]*.8;b=ink[1]*.8;c2=ink[2]*.8;f=1;}
+      else if(Y<68){const k=at(mir(X),Y);a=S[k];b=S[k+1];c2=S[k+2];}
+      else if(TAKE==='window'){const l=Math.max(.16,.62-(Y-68)/330)+(B[(j&3)*4+(i&3)]/16-.5)*.05;a=fl[0]*l;b=fl[1]*l;c2=fl[2]*l;f=1-Math.min(.4,out/600);}
+      else{let k;if(Y>=261)k=at(mir(X),Math.min(Y,299));else{const z=96140/(Y+47.5),kk=212.5/z;let u=(X+.5-90)/kk;u=((u+pitch/2)%pitch+pitch)%pitch-pitch/2;const au=Math.max(1,Math.abs(u)),yy=Math.min(Y,Math.floor(-47+96140*88/(212.5*au))),k2=212.5*(yy+47.5)/96140;k=at(Math.floor(90+u*k2),yy);}
+        a=S[k];b=S[k+1];c2=S[k+2];if(Y>=300)f*=Math.max(.25,1-(Y-300)/60);}
+      D[q]=a*f;D[q+1]=b*f;D[q+2]=c2*f;D[q+3]=255;}}
+    const mkc=document.createElement('canvas');mkc.width=C;mkc.height=R;mkc.getContext('2d').putImageData(im,0,0);side.getContext('2d').drawImage(mkc,0,0);
+    const dp=O.devicePixelRatio||1;sign.width=TAKE==='wall'?W*dp:0;sign.height=TAKE==='wall'?H*dp:0;if(TAKE==='wall'&&F.x>190){sign.style.width=W+'px';sign.style.height=H+'px';const t=document.createElement('canvas');t.width=sign.width;t.height=sign.height;const x=t.getContext('2d');x.scale(dp,dp);x.textAlign='center';x.textBaseline='middle';x.fillStyle=css('--dim')||'#c9a878';x.globalAlpha=.62;
+      const L=(alleyOf(run.game)||'Temperance Lanes').replace(/ (Alley)$/,'\n$1').split('\n');let fs=Math.min(64,F.x*.19);x.font=`400 ${fs}px "Fugaz One","Jost",sans-serif`;while(fs>16&&Math.max(...L.map(s=>x.measureText(s).width))>F.x-56)x.font=`400 ${--fs}px "Fugaz One","Jost",sans-serif`;const cy=y0+110*P;L.forEach((s,i)=>x.fillText(s,F.x/2,cy+(i-(L.length-1)/2)*fs*1.08));sign.getContext('2d').drawImage(t,0,0);}
+  }
+  const soon=()=>setTimeout(()=>{try{paint();}catch(e){console.error(e);}},0),dark=()=>{try{O.document.body.classList.toggle('dark',!!$('godcut')||!!$('arrive')||document.body.classList.contains('gf'));}catch(e){}};
+  const s0=startGame;startGame=function(){const r=s0.apply(this,arguments);soon();return r;};const c0=setChrome;setChrome=function(){const r=c0.apply(this,arguments);soon();return r;};
+  O.TL_PAINT=()=>{KEY='';setTimeout(soon,80);};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);const mo=new MutationObserver(dark);mo.observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});try{new ResizeObserver(soon).observe(cv);}catch(e){}addEventListener('load',()=>setTimeout(soon,60));dark();soon();
+})();
+</script>
+<!--DESKTOP-END-->
 <!--KEEP-SAVES-START-->
 <style>
 #codeOpen{display:block;margin:0 auto 12px;background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 2px;min-height:0;font:500 15px/1.2 var(--num);color:inherit;opacity:.75}
@@ -10355,7 +10461,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='5fe50c11c0';
+window.TL_BUILD='584959daba';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
