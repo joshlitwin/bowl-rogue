@@ -9656,6 +9656,7 @@ let WOOD=null,GUT=null;
 // 3d. soft pixels: the lane as it is drawn, pins and all, run through a pixel-art scaler (Scale2x, twice) and then magnified smoothly, so edges
 // round off instead of turning into blocks; the tags drawn sharp over it.
 let EPXC=null;
+const IB={},IMB=k=>{if(!IB[k]){const c=document.createElement('canvas');c.width=c.height=96;const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(IM[k],0,0,96,96);IB[k]=c;}return IB[k];};   // an icon at three times, to be drawn down to a size that isn't a whole step
 function scale2x(src,w,h,out){const W2=w*2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const P=src[y*w+x],A=y?src[(y-1)*w+x]:P,B=x<w-1?src[y*w+x+1]:P,C=x?src[y*w+x-1]:P,D=y<h-1?src[(y+1)*w+x]:P;
     let e0=P,e1=P,e2=P,e3=P;if(C===A&&C!==D&&A!==B)e0=A;if(A===B&&A!==C&&B!==D)e1=B;if(D===C&&D!==B&&C!==A)e2=C;if(B===D&&B!==A&&D!==C)e3=D;const o=(y*2)*W2+x*2;out[o]=e0;out[o+1]=e1;out[o+W2]=e2;out[o+W2+1]=e3;}return out;}
 // 26 December (the audit: the one slow screen, 12 frames a second on a slowed machine): the picture is made again only when it would differ. Every frame while something moves (laneLive), and
@@ -9675,8 +9676,8 @@ function drawSoft(){const now=performance.now(),v0=ZOOM.view(),vk=v0.x+','+v0.y+
   const cm=CAM[T.cam],ps=list().map(p=>{const m=cm.proj(p.x,p.y);return{p,X:m.X,Y:m.Y};}).sort((a,b)=>a.Y-b.Y),Hc=17*s/dpr;q.imageSmoothingEnabled=false;READ.drawn=0;
   const fs=Math.max(11,Math.round(Hc*.27)),pad=Math.round(3*dpr);q.font=`600 ${fs*dpr}px "Jost",sans-serif`;q.textBaseline='middle';
   for(const e of ps){const p=e.p,it=p.item||{},ks=[it.t,it.t2].filter(k2=>k2&&IM[k2]),pv=p.show!==undefined?p.show:p.v,str=gfRot(p)?gfSign(pv):String(pv),sx=(Math.round(e.X)+.5-v.x)*s,top=(Math.round(e.Y)-16-(p.red?4:0)-v.y)*s;
-    const isz=Math.max(32,Math.round((ks.length>1?Hc*.27:Hc*.34)*dpr/32)*32),tw=q.measureText(str).width,ww=ks.length*isz+(ks.length?pad:0)+tw+2*pad,hh=Math.max(isz,fs*dpr*1.1)+pad,x=Math.round(sx-ww/2),y=Math.round(top-hh+Hc*.12*dpr);
-    const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)';rr(q,x,y,ww,hh,4*dpr);q.fill();let xx=x+pad;for(const k2 of ks){q.drawImage(IM[k2],xx,y+(hh-isz)/2,isz,isz);xx+=isz;READ.drawn++;}if(ks.length)xx+=pad;
+    const D3=Math.min(3,devicePixelRatio||1),isz=Math.round(Math.max(32,Math.round((ks.length>1?Hc*.27:Hc*.34)*D3/32)*32)/D3*dpr),/* the size it had before the canvas was capped at twice */tw=q.measureText(str).width,ww=ks.length*isz+(ks.length?pad:0)+tw+2*pad,hh=Math.max(isz,fs*dpr*1.1)+pad,x=Math.round(sx-ww/2),y=Math.round(top-hh+Hc*.12*dpr);
+    const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)';rr(q,x,y,ww,hh,4*dpr);q.fill();let xx=x+pad;q.imageSmoothingEnabled=isz%32>0;for(const k2 of ks){q.drawImage(isz%32?IMB(k2):IM[k2],xx,y+(hh-isz)/2,isz,isz);xx+=isz;READ.drawn++;}if(ks.length)xx+=pad;
     q.fillStyle=tn?FXE:gfRot(p)?'#6ee08a':(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8';q.fillText(str,xx,y+hh/2+dpr);}}
 (function tick(){try{const Zon=!!(window.ZOOM&&ZOOM.on&&g),aim=Zon&&g.mode==='aim';let on=false,hd=false,op=1;
   if(Zon){{on=true;hd=false;READ.tags=true;drawSoft();}}
@@ -10449,7 +10450,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='584959daba';
+window.TL_BUILD='5572b6fb09';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
