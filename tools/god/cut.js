@@ -625,7 +625,7 @@ const start=o=>{stop();ready(o);
   const dock=t=>{const r=typeof O.rect==='function'?O.rect():O.rect;if(!r||!r.width||t<LEN-.4)return;const u=smooth(cl((t-LEN+.4)/.36)),W0=parseFloat(cv.style.width),H0=parseFloat(cv.style.height),k0=W0/W,k=lerp(k0,r.width/W,u),x=lerp((box.clientWidth||innerWidth)/2,r.left+r.width/2,u),y=lerp((box.clientHeight||innerHeight)/2,r.top+150*r.width/W,u);cv.style.transform='translate(-50%,-50%) translate('+(x-(box.clientWidth||innerWidth)/2)+'px,'+(y-(box.clientHeight||innerHeight)/2)+'px) scale('+k/k0+')';};
   const R=RUN={box,raf:0,t:0,last:0,cue:0,over:false,fit};addEventListener('resize',fit);
   const end=()=>{if(R.over)return;R.over=true;cancelAnimationFrame(R.raf);const d=O.done;if(d)d();};
-  skip.addEventListener('click',e=>{e.stopPropagation();end();});setTimeout(()=>{if(!R.over){skip.style.opacity='1';skip.style.pointerEvents='auto';}},1000);
+  skip.addEventListener('click',e=>{e.stopPropagation();end();});setTimeout(()=>{if(!R.over){skip.style.opacity='1';skip.style.pointerEvents='auto';}},O.still?0:1000);/* less motion asked for: Skip is there at once */
   const say=(n,a)=>{try{if(O.snd)O.snd(n,a);}catch(e){}},cues=O.still?HOLD.map((h,i)=>[i*HL_+.1,h[1]]).filter(h=>h[1]):CUE;
   try{if(typeof GODSND!=='undefined'&&GODSND.setCut)GODSND.setCut(MARKS);}catch(e){}
   const tick=now=>{if(R.over||RUN!==R)return;R.raf=requestAnimationFrame(tick);const dt=R.last?min(.4,(now-R.last)/1000):0;R.last=now;if(!document.hidden)R.t+=dt;while(R.cue<cues.length&&cues[R.cue][0]<=R.t){const q=cues[R.cue++];say(q[1],q[2]);}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>First run: the guide reveals the game · Temperance Lanes</title>
+<title>Temperance Lanes</title>
 <meta name="description" content="A bowling roguelike.">
 <meta name="theme-color" content="#4c2a1a">
 <meta property="og:type" content="website">
@@ -120,7 +120,7 @@ body[data-stage="lake"]{
   --paper:#1c1812;--paper-ink:#fbf8ee;--paper-dim:#b4ae9a;--now:#d8dce0;--made:#e8c070;--coin:#ffd866;--pt:#fbf8ee;--mu:#ff7a6a;--mub:#b8302a;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}/* 26 December: a drag down that starts on the score or a sheet never reloads the page */
 body{background:var(--ink);color:var(--chalk);font-family:var(--body);font-synthesis:none;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color .6s,color .6s}
 button{font-family:inherit;color:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -10228,6 +10228,20 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
   document.addEventListener('visibilitychange',()=>{if(document.hidden||lost)return;try{if(q.getImageData(1,1,1,1).data[3]<128)found();}catch(e){}});
 })();
 </script>
+<!--PHONE-FIXES-START-->
+<style>
+/* 26 December, the audit: three small buttons keep their drawn size and take a touch around it, up to their neighbours and no further (tools/touch-targets-test.js). */
+#camBtn,#bossBtn,#rackGear .ballb{position:relative}#bossBtn{z-index:1}.goal{position:relative;z-index:1}
+#camBtn::before{content:"";position:absolute;inset:-22px -12px -6px -10px}
+#bossBtn::before{content:"";position:absolute;inset:-2px -12px -8px -10px}#bossBtn::after{content:"";position:absolute;top:100%;right:-12px;width:26px;height:22px}
+#rackGear .ballb::before{content:"";position:absolute;inset:-4px -4px -20px}#rackGear .ballb:first-child::before{left:-20px}
+/* a phone on its side: the lane has no room there. Never on a computer's window, and not when a keyboard makes an upright phone's page short */
+#turnCard{display:none}
+@media (orientation:landscape) and (max-height:480px) and (min-aspect-ratio:8/5) and (hover:none) and (pointer:coarse){#turnCard{position:fixed;inset:0;z-index:10000;background:#0e0704;color:#f3e2b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:400 20px/1.3 var(--display);text-align:center;padding:16px}}
+#turnCard svg{width:120px;height:80px;shape-rendering:crispEdges}
+</style>
+<div id="turnCard" role="status"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#7a4a2c" d="M0 11h16v9H0z"/><path fill="#2a160e" d="M2 13h12v5H2z"/><path fill="#d86a28" d="M20 4h10v16H20z"/><path fill="#3a2016" d="M22 6h6v12h-6z"/><path fill="#ffd866" d="M7 8h2V5H7zM8 4h2v2H8zM9 3h5v2H9zM14 1h1v6h-1zM15 2h1v4h-1zM16 3h1v2h-1z"/></svg><p style="margin:0">Turn your phone upright to bowl.</p></div>
+<!--PHONE-FIXES-END-->
 <!--KEEP-SAVES-START-->
 <style>
 #codeOpen{display:block;margin:0 auto 12px;background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 2px;min-height:0;font:500 15px/1.2 var(--num);color:inherit;opacity:.75}
@@ -10329,7 +10343,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='d8e9b54ef2';
+window.TL_BUILD='5fe50c11c0';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
@@ -11862,7 +11876,7 @@ const start=o=>{stop();ready(o);
   const dock=t=>{const r=typeof O.rect==='function'?O.rect():O.rect;if(!r||!r.width||t<LEN-.4)return;const u=smooth(cl((t-LEN+.4)/.36)),W0=parseFloat(cv.style.width),H0=parseFloat(cv.style.height),k0=W0/W,k=lerp(k0,r.width/W,u),x=lerp((box.clientWidth||innerWidth)/2,r.left+r.width/2,u),y=lerp((box.clientHeight||innerHeight)/2,r.top+150*r.width/W,u);cv.style.transform='translate(-50%,-50%) translate('+(x-(box.clientWidth||innerWidth)/2)+'px,'+(y-(box.clientHeight||innerHeight)/2)+'px) scale('+k/k0+')';};
   const R=RUN={box,raf:0,t:0,last:0,cue:0,over:false,fit};addEventListener('resize',fit);
   const end=()=>{if(R.over)return;R.over=true;cancelAnimationFrame(R.raf);const d=O.done;if(d)d();};
-  skip.addEventListener('click',e=>{e.stopPropagation();end();});setTimeout(()=>{if(!R.over){skip.style.opacity='1';skip.style.pointerEvents='auto';}},1000);
+  skip.addEventListener('click',e=>{e.stopPropagation();end();});setTimeout(()=>{if(!R.over){skip.style.opacity='1';skip.style.pointerEvents='auto';}},O.still?0:1000);/* less motion asked for: Skip is there at once */
   const say=(n,a)=>{try{if(O.snd)O.snd(n,a);}catch(e){}},cues=O.still?HOLD.map((h,i)=>[i*HL_+.1,h[1]]).filter(h=>h[1]):CUE;
   try{if(typeof GODSND!=='undefined'&&GODSND.setCut)GODSND.setCut(MARKS);}catch(e){}
   const tick=now=>{if(R.over||RUN!==R)return;R.raf=requestAnimationFrame(tick);const dt=R.last?min(.4,(now-R.last)/1000):0;R.last=now;if(!document.hidden)R.t+=dt;while(R.cue<cues.length&&cues[R.cue][0]<=R.t){const q=cues[R.cue++];say(q[1],q[2]);}
@@ -12457,7 +12471,7 @@ let SJ=null;const step=o=>{if(run_)return false;if(!SJ){O=o||O;SJ=base();}const 
 const stop=()=>{const r=run_;run_=null;if(!r)return;cancelAnimationFrame(r.raf);removeEventListener('resize',r.fit);r.cv.remove();r.sk.remove();PINS.clear();TURN.clear();};
 const start=o=>{stop();O=o||{};const host=O.host||document.body,cv=document.createElement('canvas'),sk=document.createElement('button'),r=run_={cv,sk,raf:0};
   cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;display:block;background:#020103';
-  sk.type='button';sk.textContent='Skip';sk.hidden=true;sk.style.cssText='position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 16px;margin:0;border:0;background:none;color:#b8a48c;font:500 15px/44px Jost,sans-serif;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;cursor:pointer;z-index:2';
+  sk.type='button';sk.textContent='Skip';sk.hidden=!O.still;/* less motion asked for: Skip is there at once */sk.style.cssText='position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 16px;margin:0;border:0;background:none;color:#b8a48c;font:500 15px/44px Jost,sans-serif;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;cursor:pointer;z-index:2';
   r.fit=()=>{const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,H=max(300,min(390,round(W*h/max(1,w))));if(cv.height!==H||cv.width!==W){cv.width=W;cv.height=H;}};r.fit();addEventListener('resize',r.fit);
   host.appendChild(cv);host.appendChild(sk);const c=cv.getContext('2d'),S=SCORE(!!O.still),J=jobs(),end=()=>{if(run_!==r)return;const d=O.done;stop();if(d)d();};sk.onclick=end;
   let t=0,last=null,k=0,j=0;const tick=now=>{if(run_!==r)return;if(last!==null)t+=min(.1,max(0,(now-last)/1000));last=now;
@@ -12516,7 +12530,7 @@ const GODLOSE=(()=>{const LEN=6.05,W=180,DARK=3,LIT=3.3,HERS=4.4;
   const paint=o=>{O=o||O;K.ready(O);},step=o=>{if(RUN)return false;if(!LEFT){paint(o);LEFT=JOBS.slice();}const f=LEFT.shift();if(f)try{f();}catch(e){}return!LEFT.length;};
   const stop=()=>{const r=RUN;RUN=null;if(!r)return;cancelAnimationFrame(r.raf);removeEventListener('resize',r.fit);r.cv.remove();r.sk.remove();};
   const start=o=>{stop();O=o||{};paint(O);if(!LEFT)LEFT=JOBS.slice();const host=O.host||document.body,cv=document.createElement('canvas'),sk=document.createElement('button'),r=RUN={cv,sk,raf:0};cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;display:block;background:#020103';
-    sk.type='button';sk.textContent='Skip';sk.hidden=true;sk.style.cssText="position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 16px;margin:0;border:0;background:none;color:#b8a48c;font:500 15px/44px Jost,sans-serif;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;cursor:pointer;z-index:2";
+    sk.type='button';sk.textContent='Skip';sk.hidden=!O.still;/* less motion asked for: Skip is there at once */sk.style.cssText="position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 16px;margin:0;border:0;background:none;color:#b8a48c;font:500 15px/44px Jost,sans-serif;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;cursor:pointer;z-index:2";
     r.fit=()=>{const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,H=Math.max(300,Math.min(390,round(W*h/Math.max(1,w))));if(cv.height!==H||cv.width!==W){cv.width=W;cv.height=H;}};r.fit();addEventListener('resize',r.fit);host.append(cv,sk);const c=cv.getContext('2d'),S=O.still?HOLD.map((h,i)=>[i*HL+.1,h[1],h[2]]):CUE,end=()=>{if(RUN!==r)return;const d=O.done;stop();if(d)d();};sk.onclick=end;
     let t=0,last=null,k=0;const tick=now=>{if(RUN!==r)return;if(last!==null)t+=Math.min(.4,Math.max(0,(now-last)/1000));last=now;while(k<S.length&&S[k][0]<=t){const q=S[k++];try{O.snd&&O.snd(q[1],q[2]);}catch(e){}}if(t>1&&sk.hidden)sk.hidden=false;if(t>=LEN){draw(c,LEN);end();return;}
       const a=performance.now();draw(c,t);if(LEFT.length&&performance.now()-a<9)try{LEFT.shift()();}catch(e){}r.raf=requestAnimationFrame(tick);};r.raf=requestAnimationFrame(tick);};
