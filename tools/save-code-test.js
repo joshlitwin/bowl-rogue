@@ -40,6 +40,9 @@ const STATE=`JSON.stringify({game:run.game,frame:g.frame,total:total(),cash:run.
    const got=await p.evaluate(STATE);ok(got===state[w],`${w} to ${to}: the same progress and the same run (game 8, $33, 3 bosses)`+(got===state[w]?'':'\n  '+state[w].slice(0,600)+'\n  '+got.slice(0,600)));
    ok(await p.evaluate(()=>!FR.on&&tnStore().name==='Zoë'&&tnStore().nights['2026-12-20'].p===99),`${w} to ${to}: no first run, and the league night is there`);
    const pre=await p.evaluate(()=>Object.keys(localStorage));ok(pre.every(k=>to==='friends'?k.startsWith('tl-play-'):k.startsWith('advten-')||k.startsWith('pinrun')),`${w} to ${to}: only that copy's own keys (${pre.length})`);}
+  // no room left: all of it or none
+  await settings(p,o);await p.evaluate(()=>{const S=Storage.prototype.setItem;window.WASBEAT=PROG.beat;LSX.setItem('advten-progress','{"v":1,"beat":{"short":1}}');Storage.prototype.setItem=function(k,v){if(!window.ROOM&&/len6-save$/.test(k)&&v.length>50)throw new Error('full');return S.call(this,k,v);};});await paste(p,code[w]);await p.evaluate(()=>{const R=LSX.removeItem;window.ROOM=false;});await p.click('#codeLoad');await wait(300);
+  ok(await p.evaluate(()=>/no room/.test(document.getElementById('codeLine').textContent)&&JSON.parse(LSX.getItem('advten-progress')).beat.short===1),`${w} to ${o}: with no room left it says so, and what was here is put back`);
   // a league night bowled here is not undone by an older code
   await p.evaluate(()=>{const D=tnStore();D.nights['2026-12-26']={p:5,s:[5],done:true};D.nights['2026-12-20'].p=7;LSX.setItem('advten-tonight',JSON.stringify(D));});await settings(p,o);await paste(p,code[w]);{const nav=p.waitForNavigation({waitUntil:'load'});await p.click('#codeLoad');await nav;}await wait(600);
   ok(await p.evaluate(()=>{const n=tnStore().nights;return n['2026-12-26'].p===5&&n['2026-12-20'].p===7;}),`${o}: league nights already bowled there stay as they were`);

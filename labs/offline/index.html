@@ -30,7 +30,9 @@
 // jsdom and ?frame=off get the page as it always was. Inside, TL_OUT is the window outside; the address outside follows the one inside, so a reload opens the same thing.
 (function(){try{var W=window,D=document,o=null;try{if(W.parent!==W&&W.parent.TL_FRAME)o=W.parent;}catch(e){}
   if(o){W.TL_OUT=o;var r=history.replaceState,m=function(){try{o.history.replaceState(null,'',location.href);}catch(e){}};history.replaceState=function(){var x=r.apply(history,arguments);m();return x;};m();return;}
-  if(W.parent!==W||!W.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches||innerWidth<700||innerHeight<420||/[?&]frame=off/.test(location.search))return;
+  if(W.parent!==W||!W.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches||/[?&]frame=off/.test(location.search))return;var wide=function(){return innerWidth>=700&&innerHeight>=420;};
+  // opened narrow and made wide later: the page loads again into its frame, between throws, with the run saved
+  if(!wide()){var wt=0,go=function(){clearTimeout(wt);if(wide())wt=setTimeout(function(){try{if(typeof g!=='undefined'&&g&&/^(roll|settle|step|leap|gather|atk)$/.test(g.mode)||typeof g!=='undefined'&&g&&g.endWait>0||document.getElementById('godcut')||document.getElementById('arrive'))return go();if(g.mode==='aim'&&!sheetUp())saveRun('aim');}catch(e){}location.reload();},700);};addEventListener('resize',go);return;}
   W.TL_FRAME=true;D.write('<body><style>html,body{margin:0;height:100%;overflow:hidden;background:#140b07;overscroll-behavior:none}#tlSide,#tlSign{position:absolute;left:0;top:0;transition:opacity .4s;pointer-events:none}#tlSide{image-rendering:pixelated}body.dark #tlSide,body.dark #tlSign{opacity:0}#tlGame{position:absolute;border:0;transform-origin:0 0;background:#0a0604;box-shadow:0 0 0 2px #000,0 0 48px rgba(0,0,0,.7)}</style><canvas id="tlSide"></canvas><canvas id="tlSign"></canvas><plaintext hidden>');W.stop();
   var f=D.createElement('iframe'),fit=function(){var w=innerWidth,h=innerHeight,H=Math.max(620,Math.min(760,h)),B=Math.min(480,Math.round(H*.575)),k=Math.min(h/H,w/B);if(w<600){B=w;H=h;k=1;}
     W.TL_FIT={k:k,x:Math.round((w-B*k)/2),y:Math.max(0,Math.round((h-H*k)/2)),w:B,h:H};f.style.width=B+'px';f.style.height=H+'px';f.style.left=W.TL_FIT.x+'px';f.style.top=W.TL_FIT.y+'px';f.style.transform=k===1?'':'scale('+k+')';if(W.TL_PAINT)W.TL_PAINT();};
@@ -1436,7 +1438,7 @@ var LSX=(function(){var S=null;try{S=window.localStorage;}catch(e){}var m=functi
       if(LOGS.indexOf(k)>=0)return;   // a log is never worth a save
       for(var i=0;i<LOGS.length;i++)try{S.removeItem(m(LOGS[i]));}catch(e){}
       try{S.setItem(K,v);delete O[K];}catch(e){O[K]=String(v);}},
-    removeItem:function(k){k=m(k);delete O[k];if(S)S.removeItem(k);},key:m};})();
+    removeItem:function(k){k=m(k);delete O[k];if(S)S.removeItem(k);},key:m,unkept:function(){return Object.keys(O).length;}};})();
 </script>
 <script>
 // ---------- First run: the guide reveals the game (labs/first-run-guide/, 19 December; Josh's Yes pick on labs/first-run-picks/) ----------
@@ -10286,10 +10288,11 @@ const KEYPOINTER=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)')
     if(g&&g.mode==='over'&&g.wonAt&&g.endWait>g.wonAt){g.endWait=g.wonAt+.0001;return true;}return false;}
   function escape(){for(const [id,b] of BACK)if(shown(id))return press(document.querySelector(b));const f=$('godcut');if(f)return press([...f.querySelectorAll('button')].find(b=>/Skip/.test(b.textContent)&&getComputedStyle(b).opacity!=='0'));if($('arrive')){ARR.skip();return true;}
     if(!$('ladder').hidden){$('ladder').hidden=true;return true;}if(g&&g.mode==='aim'&&g.ready)return press($('unready'));if(window.ZOOM&&ZOOM.on){ZOOM.close('key');return true;}if(PEEK){peekOff();return true;}return false;}
-  let NK=false,thrown=0;const nx=on=>{if(on===NK)return;NK=on;const b=$('next');if(b)b.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key:' '}));};
-  document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
-    const k=e.key,go=k==='Enter'||k===' ',a=document.activeElement;if(go&&a&&a.tagName==='BUTTON'&&a.id!=='throw'&&UP(a)&&a.matches(':focus-visible'))return;   // a button reached with Tab does what it says
-    const done=()=>{e.preventDefault();};
+  let TABBED=null,tabAt=0;document.addEventListener('keydown',e=>{if(e.key==='Tab')tabAt=performance.now();},true);document.addEventListener('focusin',e=>{TABBED=performance.now()-tabAt<300?e.target:null;});document.addEventListener('pointerdown',()=>{TABBED=null;},true);
+  let NK=false,thrown=0;const nx=on=>{const b=$('next');if(on===NK||!b||on&&(!UP(b)||getComputedStyle(b).visibility==='hidden'||locked2('next')))return;NK=on;b.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key:' '}));};
+  let ate=false;document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]')&&e.key!=='Escape')return;
+    const k=e.key,go=k==='Enter'||k===' ',a=document.activeElement;if(go&&!onLane()&&a&&a.tagName==='BUTTON'&&UP(a)&&TABBED===a)return;   // on a card, a button reached with Tab does what it says; one the mouse clicked last does not get the key
+    const done=()=>{e.preventDefault();if(go)ate=true;};
     if(k==='Escape'){if(!e.repeat&&escape())done();return;}
     if(go){if(e.repeat){done();return;}if(onLane()&&!(UP($('coach'))&&$('coach').querySelector('.ccap').classList.contains('nx'))){done();if(!g.ready&&locked2('throw'))return;if(g.ready&&++thrown>4)keysOff();$('throw').click();return;}if(enter())done();return;}
     if(!onLane())return;
@@ -10298,7 +10301,7 @@ const KEYPOINTER=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)')
     else if((k==='n'||k==='N')&&!e.repeat){done();nx(true);}
     else if((k==='m'||k==='M')&&!e.repeat){const b=$('zoomBtn');if(b&&UP(b)&&getComputedStyle(b).visibility!=='hidden'){done();b.click();}}});
   const locked2=id=>{const b=$('coach').querySelector('.cblock');if(!UP($('coach'))||b.hidden)return false;const r=$(id).getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===b;};
-  document.addEventListener('keyup',e=>{if(e.key==='n'||e.key==='N')nx(false);if(e.key===' '&&e.target&&e.target.id==='throw')e.preventDefault();});addEventListener('blur',()=>nx(false));
+  document.addEventListener('keyup',e=>{if(e.key==='n'||e.key==='N')nx(false);if(e.key===' '&&ate)e.preventDefault();ate=false;});addEventListener('blur',()=>nx(false));
   document.addEventListener('pointerdown',()=>{KEYH=null;},true);
 
   // ---- the mouse at rest: what a tap shows, while the pointer stays. A touch screen never sends a mouse's move, and a press closes it first, so a click is the same tap as ever ----
@@ -10357,7 +10360,7 @@ const KEYPOINTER=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)')
 </style>
 <div class="sheet" id="codeSheet" hidden><div class="box">
   <div class="shead"><h2>Save code</h2></div>
-  <p>Copy your code and keep it somewhere safe. Paste it here on any phone to bring your game back.</p>
+  <p>Copy your code and keep it somewhere safe. Paste it here on any phone or computer to bring your game back.</p>
   <textarea id="codeText" aria-label="Save code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste a code here"></textarea>
   <p id="codeLine" aria-live="polite"></p>
   <div class="row"><button type="button" id="codeCopy">Copy code</button><button type="button" id="codeLoad">Load code</button></div>
@@ -10375,10 +10378,10 @@ const SAVECODE=(()=>{
   const sum=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return (h>>>0).toString(36);};
   const enc=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);};
   const dec=t=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+  const FRK={get(){try{return localStorage.getItem(FR_KEY);}catch(e){return null;}},set(v){try{if(v)localStorage.setItem(FR_KEY,v);else localStorage.removeItem(FR_KEY);}catch(e){}}};   // the first run's own state, kept outside LSX
   const obj=t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;return d;};
   function make(){const k={};for(const n of KEYS){const v=LSX.getItem(n);if(v!==null)k[n]=v;}
-    let fr=null;try{fr=localStorage.getItem(FR_KEY);}catch(e){}
-    const D=tnStore(),tn={nights:D.nights};if(D.id)tn.id=D.id;if(D.name)tn.name=D.name;
+    const fr=FRK.get(),D=tnStore(),tn={nights:D.nights};if(D.id)tn.id=D.id;if(D.name)tn.name=D.name;
     const b=enc(JSON.stringify({v:1,k,fr,tn}));return 'TL1.'+b+'.'+sum(b);}
   // the whole code is read and checked before anything is written; null: not a code
   function read(text){try{const m=String(text).replace(/\s+/g,'').match(/^TL1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/);if(!m||sum(m[1])!==m[2])return null;const d=obj(dec(m[1]));if(d.v!==1||!d.k||typeof d.k!=='object')return null;
@@ -10390,11 +10393,14 @@ const SAVECODE=(()=>{
       if(!P&&!R)return null;
       const fr=typeof d.fr==='string'?d.fr:null;if(fr&&!Array.isArray(obj(fr).seen))return null;
       const tn=d.tn&&typeof d.tn==='object'&&d.tn.nights&&typeof d.tn.nights==='object'?d.tn:null;return{k,P,R,fr,tn};}catch(e){return null;}}
+  // all of it or none: if this browser has no room left, what was here goes back
+  function load(c){const was={};for(const n of KEYS.concat(TN_KEY))was[n]=LSX.getItem(n);const fr=FRK.get();write(c);if(!LSX.unkept()&&(!c.fr||FRK.get()===c.fr))return true;
+    for(const n in was)LSX.removeItem(n);for(const n in was)if(was[n]!==null)LSX.setItem(n,was[n]);FRK.set(fr);return false;}
   function write(c){for(const n of KEYS)if(n in c.k)LSX.setItem(n,c.k[n]);else LSX.removeItem(n);
-    try{if(c.fr)localStorage.setItem(FR_KEY,c.fr);else localStorage.removeItem(FR_KEY);}catch(e){}
+    FRK.set(c.fr);
     // the league: a night already bowled on this phone stays as it was, so a code never buys a second go
     if(c.tn){const D=tnStore();D.nights=Object.assign({},c.tn.nights,D.nights);if(!D.id&&typeof c.tn.id==='string')D.id=c.tn.id;if(!D.name&&typeof c.tn.name==='string')D.name=c.tn.name;LSX.setItem(TN_KEY,JSON.stringify(D));}}
-  return{make,read,write};})();
+  return{make,read,load};})();
 {const deep=$('menuDeep'),b=document.createElement('button');b.type='button';b.id='codeOpen';b.textContent='Save code';deep.insertBefore(b,$('menuReset'));let hold=null;
   const say=t=>{$('codeLine').textContent=t;},calm=()=>{hold=null;$('codeLoad').textContent='Load code';};
   b.addEventListener('click',()=>{calm();say('');$('codeText').value='';$('codeSheet').hidden=false;});
@@ -10405,8 +10411,8 @@ const SAVECODE=(()=>{
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no();});
   const look=t=>{const c=SAVECODE.read(t);if(!c){calm();say(String(t).trim()?'That is not a whole save code. Your game has not changed.':'Paste a code into the box first.');return;}
     hold=c;$('codeLoad').textContent='Replace my game';const n=Object.keys(c.P&&c.P.beat||{}).filter(k=>c.P.beat[k]).length;
-    say(`This code has ${c.R?'a run at Game '+((c.R.run.game||0)+1):'no run in it'} and ${n} boss${n===1?'':'es'} beaten. It takes the place of the game on this phone.`);};
-  $('codeLoad').addEventListener('click',()=>{if(hold){const c=hold;calm();SAVECODE.write(c);
+    say(`This code has ${c.R?'a run at Game '+((c.R.run.game||0)+1):'no run in it'} and ${n} boss${n===1?'':'es'} beaten. It takes the place of the game you have here.`);};
+  $('codeLoad').addEventListener('click',()=>{if(hold){const c=hold;calm();if(!SAVECODE.load(c)){say('This browser has no room left to keep it. Your game has not changed.');return;}
       try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running writes the old game back before the reload
       location.replace(location.href);return;}
     const el=$('codeText');if(el.value.trim()||!(navigator.clipboard&&navigator.clipboard.readText)){look(el.value);return;}
@@ -10453,7 +10459,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='181779bf78';
+window.TL_BUILD='8dbdd8cc68';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
