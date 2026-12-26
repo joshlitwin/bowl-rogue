@@ -8,7 +8,6 @@
 //     except the two the cover's links use: ?tutorial=1 and ?new=1. The menu's To the cover goes to the release's cover (play/), not the live one
 //   - Open Graph tags for the release (cover and game); its own manifest (start_url ./, the cover), so a home-screen icon opens the release, not the live cover
 //   - Share (Web Share API, text only, clipboard fallback) at Run over and League champions; Send notes (FEEDBACK_URL) at Run over, League champions, the menu
-//   - a one-time "Add to Home Screen" line on iPhone Safari after the first finished game
 //   - the cover's picture (assets/pixellab/cover/reduced/roadside.png) copied to play/img/
 //   - Fugaz One and Jost self-hosted in play/fonts/ (copied unmodified from @fontsource, with their OFL licences); nothing loads from Google
 // The game file is never edited: everything is added between TL-RELEASE markers in the copy, so the build runs again on any newer game file.
@@ -138,17 +137,13 @@ ${faceCss('../')}
 .tlrow button[hidden]{display:none}
 .tlver{font:400 12px/1 var(--num);color:var(--dim);letter-spacing:.04em;margin-left:auto}
 #champ .tlrow{justify-content:center;gap:20px}
-#tlA2hs{position:fixed;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:10px;max-width:calc(100% - 16px);
-  background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:5px 6px 5px 12px;font:500 13px/1.2 var(--body);white-space:nowrap}
-#tlA2hs[hidden]{display:none}
-#tlA2hs button{background:none;border:0;color:var(--chalk);font:500 18px/1 var(--body);padding:2px 6px;min-height:0;box-shadow:none}
 </style>
 <!--TL-RELEASE-HEAD-END-->
 `;
 need(count(s,'<meta charset="utf-8">')===1,'no <meta charset="utf-8">');
 s=s.replace('<meta charset="utf-8">','<meta charset="utf-8">\n'+HEAD);
 
-// ---- 6. the body block: Share, Send notes, the version mark, the Add to Home Screen line
+// ---- 6. the body block: Share, Send notes, the version mark
 const fb=fbArg!==null?fbArg:FEEDBACK_URL,counter=ctArg!==null?ctArg:COUNTER;need(/^[a-z0-9-]*$/.test(counter),'the GoatCounter code is letters, digits and hyphens');
 // Milestone counts (Josh, 21 December: "Analytics plan seems good"). Seven milestones of a new player, each sent once per device, named with the version;
 // no names, no ids, no cookies. Someone who had played before counts once a version as returning, and is left out of the new-player numbers.
@@ -234,18 +229,6 @@ const logSee=()=>document.querySelectorAll('.tllog').forEach(b=>b.tlSee());
     el('tlLogNew').addEventListener('click',()=>{if(at){at--;show();}});el('tlLogOld').addEventListener('click',()=>{if(at<pages.length-1){at++;show();}});
     el('tlLogDone').addEventListener('click',()=>{S.hidden=true;});
     addEventListener('resize',()=>{if(!S.hidden){fill();at=Math.min(at,pages.length-1);show();}});}}
-// Add to Home Screen: iPhone Safari, not already on the home screen, after the first finished game (a win card or Run over), once ever
-{const KEY='release-a2hs',ua=navigator.userAgent||'';
-  const iphoneSafari=/iPhone|iPod/.test(ua)&&/Safari\\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\\/|FBAN|FBAV|Instagram|Line\\/|Snapchat|DuckDuckGo/.test(ua);
-  const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-  let seen=true;try{seen=!!TL_STORE.getItem(KEY);}catch(e){}
-  if(iphoneSafari&&!standalone&&!seen){const ends=['win','over','champ'].map(el).filter(Boolean);let bar=null;
-    // the line stays while that screen is up (or until its x); it never follows the player into the shop or the next game
-    const show=on=>{if(bar)return;try{TL_STORE.setItem(KEY,'1');}catch(e){}obs.disconnect();bar=document.createElement('div');bar.id='tlA2hs';bar.setAttribute('role','status');
-      bar.innerHTML='<span>Tip: Share \\u2192 Add to Home Screen</span><button type="button" aria-label="Close">\\u00d7</button>';
-      const off=new MutationObserver(()=>{if(on.hidden){bar.remove();off.disconnect();}});off.observe(on,{attributes:true,attributeFilter:['hidden']});
-      bar.querySelector('button').addEventListener('click',()=>{bar.remove();off.disconnect();});document.body.appendChild(bar);};
-    const obs=new MutationObserver(()=>{const on=ends.find(e=>!e.hidden);if(on)show(on);});ends.forEach(e=>obs.observe(e,{attributes:true,attributeFilter:['hidden']}));}}
 })();
 </script>${counter?COUNTS:''}
 <!--TL-RELEASE-BODY-END-->

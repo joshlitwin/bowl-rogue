@@ -10365,7 +10365,9 @@ const KEYPOINTER=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)')
 #codeText{width:100%;height:96px;resize:none;font:400 16px/1.25 var(--num);background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:8px;word-break:break-all;-webkit-user-select:text;user-select:text}
 #codeLine{min-height:42px}
 #homeNote{position:fixed;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(calc(100% - 16px),420px);background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:6px 4px 6px 12px;font:500 14px/1.25 var(--body);text-wrap:balance}
-#homeNote button{flex:none;background:none;border:0;color:var(--chalk);font:500 20px/1 var(--body);width:44px;height:44px;margin:-6px 0;padding:0;min-height:0;box-shadow:none}
+#homeNote button{flex:none;min-height:44px;margin:-2px 0;box-shadow:none;color:var(--chalk)}#homeNote .how{padding:0 10px;border:0;border-radius:6px;background:var(--accent);color:var(--ink);font:400 14px/1 var(--display);white-space:nowrap}#homeNote .x{width:40px;padding:0;background:none;border:0;font:500 20px/1 var(--body)}
+#homeSheet ol{margin:0;padding:0;list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:12px}#homeSheet li{counter-increment:n;position:relative;padding-left:36px;font:400 16px/1.35 var(--body);color:var(--chalk)}#homeSheet li::before{content:counter(n);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--ink);font:500 15px/26px var(--num);text-align:center}
+#homeSheet li button{display:block;width:100%;margin-top:8px;min-height:44px;border:2px solid var(--dim);border-radius:8px;background:none;color:var(--chalk);font:400 15px/1 var(--display)}#homeSheet svg{width:16px;height:18px;vertical-align:-3px;margin:0 2px}
 </style>
 <div class="sheet" id="codeSheet" hidden><div class="box">
   <div class="shead"><h2>Save code</h2></div>
@@ -10409,7 +10411,9 @@ const SAVECODE=(()=>{
     FRK.set(c.fr);
     // the league: a night already bowled on this phone stays as it was, so a code never buys a second go
     if(c.tn){const D=tnStore();D.nights=Object.assign({},c.tn.nights,D.nights);if(!D.id&&typeof c.tn.id==='string')D.id=c.tn.id;if(!D.name&&typeof c.tn.name==='string')D.name=c.tn.name;LSX.setItem(TN_KEY,JSON.stringify(D));}}
-  return{make,read,load};})();
+  function copy(then){const t=make();if(!read(t)){then(false);return;}const no=()=>{const e=document.createElement('textarea');e.value=t;e.readOnly=true;e.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(e);e.select();e.setSelectionRange(0,t.length);let r=false;try{r=document.execCommand('copy');}catch(x){}e.remove();then(r);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>then(true),no);else no();}
+  return{make,read,load,copy};})();
 {const deep=$('menuDeep'),b=document.createElement('button');b.type='button';b.id='codeOpen';b.textContent='Save code';deep.insertBefore(b,$('menuReset'));let hold=null;
   const say=t=>{$('codeLine').textContent=t;},calm=()=>{hold=null;$('codeLoad').textContent='Load code';};
   b.addEventListener('click',()=>{calm();say('');$('codeText').value='';$('codeSheet').hidden=false;});
@@ -10426,13 +10430,25 @@ const SAVECODE=(()=>{
       location.replace(location.href);return;}
     const el=$('codeText');if(el.value.trim()||!(navigator.clipboard&&navigator.clipboard.readText)){look(el.value);return;}
     navigator.clipboard.readText().then(t=>{el.value=t;look(t);},()=>look(''));});}
-// The home screen note: on a phone, in a browser tab, once ever, on a win card, never in a new player's first run. The friends release has its own line (tools/release/build.js), so not there.
-// ?homenote=1 shows it at once, for Josh to read
-(function(){const KEY='advten-homenote',force=TQ.get('homenote')==='1';if(window.TL_VERSION||!force&&(ONHOME||BOTPAGE||PAGEQ||KIT||!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)||LSX.getItem(KEY)))return;
-  const win=$('win');let bar=null,ob=null;
+// The home screen note: on a phone, in a browser tab, once ever, on a win card, never in a new player's first run, with the steps behind Show me how (Josh, 26 December: "yes but it should offer the instructions?").
+// An iPhone gives the home screen copy a storage of its own, empty, so there the first step is copying the save code. On Android the two share one storage. ?homenote=1 shows the note at once
+(function(){const KEY='advten-homenote',force=TQ.get('homenote')==='1',ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,inApp=/FBAN|FBAV|Instagram|Line\/|Snapchat|GSA\/|DuckDuckGo|; wv\)/.test(ua);
+  if(!force&&(ONHOME||BOTPAGE||PAGEQ||KIT||inApp||!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)||LSX.getItem(KEY)))return;
+  let ask=null;if(!ios)addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;});   // Android's own question, kept for the button
+  const share='<svg viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 11V1.5M4.8 4.5 8 1.4l3.2 3.1M5 7H2.5v9.5h11V7H11"/></svg>',win=$('win');let bar=null,ob=null,sh=null;
   const off=()=>{if(bar)bar.remove();if(ob)ob.disconnect();};
+  const how=()=>{off();if(sh)sh.remove();sh=document.createElement('div');sh.className='sheet';sh.id='homeSheet';const other=/CriOS|FxiOS|EdgiOS/.test(ua),
+      steps=ios?['Copy your save code first, because the home screen game starts out empty.<button type="button" id="homeCopy">Copy save code</button>',
+        other?`Tap the Share button ${share} beside the address, then tap Add to Home Screen.`:`Tap the Share button ${share}, then tap Add to Home Screen. If you can’t see Share, tap the three dots first.`,
+        'Open the game from your home screen. Go to Settings, tap Save code, then tap Load code.']
+      :ask?['Tap the button and say yes.<button type="button" id="homeAdd">Add to home screen</button>','Play from the new icon. Your game will be there.']
+      :['Open your browser’s menu, then tap Add to Home screen.','Play from the new icon. Your game will be there.'];
+    sh.innerHTML='<div class="box"><div class="shead"><h2>Keep your game safe</h2></div><ol>'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="row"><button type="button" class="main" id="homeDone">Done</button></div></div>';document.body.appendChild(sh);
+    $('homeDone').addEventListener('click',()=>{sh.remove();sh=null;});const c=$('homeCopy'),a=$('homeAdd');
+    if(c)c.addEventListener('click',()=>SAVECODE.copy(ok=>{c.textContent=ok?'Copied':'Find it in Settings instead';}));
+    if(a)a.addEventListener('click',()=>{const e=ask;ask=null;a.disabled=true;if(e){e.prompt();e.userChoice.then(r=>{if(r.outcome==='accepted'){a.textContent='Added';}else a.textContent='Not added';}).catch(()=>{});}});};
   const show=()=>{if(bar){if(win.hidden&&!force)off();return;}if(!force&&(win.hidden||frRun1()||!$('coach').hidden))return;if(!force)LSX.setItem(KEY,'1');
-    bar=document.createElement('div');bar.id='homeNote';bar.setAttribute('role','status');bar.innerHTML='<span>Add this game to your home screen to keep your progress safe.</span><button type="button" aria-label="Close">×</button>';bar.querySelector('button').addEventListener('click',off);document.body.appendChild(bar);};
+    bar=document.createElement('div');bar.id='homeNote';bar.setAttribute('role','status');bar.innerHTML='<span>Add this game to your home screen to keep your progress safe.</span><button type="button" class="how">Show me how</button><button type="button" class="x" aria-label="Close">×</button>';bar.querySelector('.x').addEventListener('click',off);bar.querySelector('.how').addEventListener('click',how);document.body.appendChild(bar);};
   if(force){show();return;}ob=new MutationObserver(show);ob.observe(win,{attributes:true,attributeFilter:['hidden']});})();
 </script>
 <!--KEEP-SAVES-END-->
@@ -10463,7 +10479,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='296733e077';
+window.TL_BUILD='90a006b068';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

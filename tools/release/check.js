@@ -6,9 +6,9 @@
 //   1. first screen of the game: play/game/ in a fresh profile at 390x700 and 360x600 (does the guide's first box sit over the New run sheet?)
 //   2. a run at 390x700 with an iPhone Safari user agent: the live game is opened first so it has keys of its own; then the release is played:
 //      game 1 with steady throws (to reach the shop if it is won), then poor throws until the run is over. Share is tapped (clipboard fallback:
-//      headless Chrome has no share sheet) and the text is printed. The Add to Home Screen line is looked for after the first finished game.
+//      headless Chrome has no share sheet) and the text is printed. The home screen note must stay away: this is a new player's first run.
 //      Every storage write the release makes is recorded; the live game's keys are compared before and after.
-//   3. a run at 360x600 (Android Chrome user agent): poor throws until Run over; no Add to Home Screen line; Run over fits the screen.
+//   3. a run at 360x600 (Android Chrome user agent): poor throws until Run over; no home screen note; Run over fits the screen.
 // For the Send notes link to show, the checks play a throwaway copy built with a placeholder FEEDBACK_URL (play/ itself is not changed).
 // Headless Chrome is driven with a mouse on a touch-sized screen and navigator.webdriver reported false (so the game behaves as for a person:
 // tips, the guide and the New run sheet on). Not covered: real touch, iOS Safari, the real share sheet, home-screen behaviour, sound.
@@ -47,7 +47,7 @@ async function browser(name,{w,h,ua}){const dir='/tmp/tl-release-check/profile-'
 let PORT=0;const base=()=>`http://127.0.0.1:${PORT}/bowl-rogue/`;
 const state=p=>p.evaluate(()=>{const on=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none';
   return {sheets:[...document.querySelectorAll('.sheet')].filter(on).map(e=>e.id),coach:on(document.getElementById('coach'))&&on(document.querySelector('#coach .ccap')),
-    mode:typeof g!=='undefined'&&g?g.mode:null,ready:!!(typeof g!=='undefined'&&g&&g.ready),game:typeof run!=='undefined'&&run?run.game:null,a2hs:!!document.getElementById('tlA2hs')};});
+    mode:typeof g!=='undefined'&&g?g.mode:null,ready:!!(typeof g!=='undefined'&&g&&g.ready),game:typeof run!=='undefined'&&run?run.game:null,a2hs:!!document.getElementById('homeNote')};});
 const visible=async(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';},sel);
 const tap=async(p,sel)=>{const e=await p.$(sel);if(!e)return false;try{await e.click();return true;}catch(x){return false;}};
 const fits=p=>p.evaluate(()=>{const o=[];if(document.documentElement.scrollHeight>innerHeight+1)o.push('page scrolls '+document.documentElement.scrollHeight+'>'+innerHeight);
@@ -160,17 +160,17 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     const watch=async s=>{if(s.a2hs&&!a2hsAt){a2hsAt=s.sheets.join(',')||'lane';a2hsShot=await shot(p,'a2hs-hint-390x700');}};
     const end1=await playUntil(p,['shop','over','champ'],0,300000,watch);
     if(end1==='shop'){const f=await shot(p,'shop-390x700');say('PASS','game 1 won, the shop reached. '+f);
-      say((await p.$$('#tlA2hs')).length?'FAIL':'PASS','the Add to Home Screen line went with the win card (not over the shop)');
+      say((await p.$$('#homeNote')).length?'FAIL':'PASS','the Add to Home Screen line went with the win card (not over the shop)');
       await wait(1500);const left=await leaveShop(p);await wait(1500);say(left?'PASS':'FAIL','left the shop for game 2');}
     else say('NOTE','game 1 ended on '+end1+' (no shop this time)');
-    say(a2hsAt?'PASS':'FAIL',`Add to Home Screen line (iPhone Safari UA) after the first finished game: ${a2hsAt?'shown, over '+a2hsAt+'. '+a2hsShot:'not shown'}`);
-    if(await visible(p,'#tlA2hs'))await tap(p,'#tlA2hs button');
+    say(a2hsAt?'FAIL':'PASS','no home screen note in a new player\'s first run (tools/home-note-test.js has the rest)');
+    if(await visible(p,'#homeNote'))await tap(p,'#homeNote .x');
     const end=end1==='shop'?await playUntil(p,['over','champ'],.97,400000):end1;
     if(end==='champ'){await shot(p,'champ-390x700');await tap(p,'#champRack');await wait(2500);}
     if(!(await state(p)).sheets.includes('over')){say('FAIL','no Run over screen reached');}
     else{await wait(2500);const f=await shot(p,'run-over-390x700');const bad=await fits(p);
       say(bad.length?'FAIL':'PASS',`Run over at 390x700 with Share and Send notes${bad.length?': '+bad.join('; '):', fits without scrolling'}. ${f}`);
-      say((await (await p.$$('#tlA2hs')).length)?'FAIL':'PASS','Add to Home Screen line not shown a second time');
+      say((await (await p.$$('#homeNote')).length)?'FAIL':'PASS','no home screen note over Run over');
       const notes=await p.evaluate(()=>{const a=document.querySelector('#over .tlnotes');return a&&!a.hidden?a.href:null;});
       say(notes&&/[?&]v=/.test(notes)?'PASS':'FAIL','Send notes link at Run over: '+notes);
       await tap(p,'#tlShareOver');await wait(600);
@@ -207,7 +207,7 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     else if(end==='over'){await wait(2500);const f=await shot(p,'run-over-360x600');const bad=await fits(p);
       say(bad.length?'FAIL':'PASS',`Run over at 360x600${bad.length?': '+bad.join('; '):', fits without scrolling'}. ${f}`);}
     else say('FAIL','360x600: no end screen reached ('+end+')');
-    say(a2?'FAIL':'PASS','no Add to Home Screen line on Android Chrome');
+    say(a2?'FAIL':'PASS','no home screen note in a new player\'s first run, on Android');
     // the won-run screen at this size: the League champions sheet with its Share row (opened by the check with the run as it stands; not a real win)
     await p.evaluate(()=>{for(const s of document.querySelectorAll('.sheet'))s.hidden=true;run.end=Object.assign({},run.end||{},{won:true});showChamp();});await wait(3500);
     const cf=await shot(p,'champ-360x600-staged');const cb=await fits(p);
