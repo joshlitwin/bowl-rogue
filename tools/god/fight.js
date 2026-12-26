@@ -49,16 +49,20 @@ function gfFilm(F,then,begin){if(!F||BOTPAGE||GFNOCUT){then();return;}const host
   const wt=setInterval(()=>{gfWarm();if(ended||GWARM>1)clearInterval(wt);},40);
   try{F.start(o);}catch(e){console.error('film',e);done();}}
 // after the god: the league is yours either way, so its own end card comes back, with a line about the god
-function gfAfter(won){gfMusic(0);g.mode='over';saveRun('godend');gfFilm(won?GODEND:GODLOSE,()=>{gfMusic(0);gfBack();run.gfw=won?1:0;showChamp();});}
+// 26 December: in the friends build the films come in a file of their own, so each film waits a moment for it and is left out if it never comes. The main game has them in the page: nothing waits
+const gfWait=then=>window.TL_NEEDFILMS?TL_NEEDFILMS(then):then();
+function gfAfter(won){gfMusic(0);g.mode='over';saveRun('godend');gfWait(()=>gfAfter1(won));}
+function gfAfter1(won){gfFilm(typeof GODEND==='undefined'||typeof GODLOSE==='undefined'?null:won?GODEND:GODLOSE,()=>{gfMusic(0);gfBack();run.gfw=won?1:0;showChamp();});}
 function gfBack(){if(run.b18)run.bosses[run.bosses.length-1]=run.b18;if(run.end18)run.end=run.end18;if(run.tot18)run.tot=run.tot18;run.top=run.top18;}
 // the champions card says how it went
 function gfCardLine(){let e=$('champGod');const h=$('champ').querySelector('.chHead'),w=run&&run.gfw,t=h.querySelector('h2'),k=h.querySelector('.lb');t.textContent=w===1?'The god sleeps':champName(run);k.textContent=w===1?champName(run):'Temperance Lanes';/* beaten, the title you won stands over it */if(w===undefined){if(e)e.remove();return;}if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
   const n=g&&g.k3?g.k3.hits:0;e.textContent=w?'You put the god under the lanes back to sleep.':'You beat all six bosses, but the god under the lanes is still awake.'+(n?' You hit its eye '+(n>1?'twice':'once')+'.':'');}
-function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[run.bosses.length-1];run.bosses[run.bosses.length-1]='god';run.god19=1;if(!run.end18){run.end18=run.end;run.tot18=Object.assign({},run.tot);run.top18=run.top&&JSON.parse(JSON.stringify(run.top));}stage=stageOf(run.game);setChrome(stage);GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};delete run.k3try;startGame();g.toast=null;g.toastT=0;gfMusic(1);k3Open();saveRun('aim');};
+function gfOpen(){saveRun('godopen');gfWait(gfOpen1);}
+function gfOpen1(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[run.bosses.length-1];run.bosses[run.bosses.length-1]='god';run.god19=1;if(!run.end18){run.end18=run.end;run.tot18=Object.assign({},run.tot);run.top18=run.top&&JSON.parse(JSON.stringify(run.top));}stage=stageOf(run.game);setChrome(stage);GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};delete run.k3try;startGame();g.toast=null;g.toastT=0;gfMusic(1);k3Open();saveRun('aim');};
   if(BOTPAGE||GFNOCUT){go();return;}try{if(GODSND.setCut&&GODCUT.MARKS)GODSND.setCut(GODCUT.MARKS);}catch(_){}
-  saveRun('godopen');gfFilm(GODCUT,()=>{try{GODSND.cutMusic(false);}catch(_){}go();},()=>{try{GODSND.cutMusic(true);}catch(_){}});}
+  saveRun('godopen');gfFilm(typeof GODCUT==='undefined'?null:GODCUT,()=>{try{GODSND.cutMusic(false);}catch(_){}go();},()=>{try{GODSND.cutMusic(true);}catch(_){}});}
 // it follows any league win: not the nightly league, a build attempt or the bots
-const gfNext=()=>!BOTPAGE&&!run.night&&!run.kit&&!run.lvl&&!run.god19&&typeof GODCUT!=='undefined'&&!/[?&]god=off/.test(location.search);
+const gfNext=()=>!BOTPAGE&&!run.night&&!run.kit&&!run.lvl&&!run.god19&&(typeof GODCUT!=='undefined'||!!window.TL_NEEDFILMS)&&!/[?&]god=off/.test(location.search);
 // ---- the god's health, where the score bar is in other games ----
 let GHP=null,GCAM=null;   // the fight is only drawn in the lane view; the top view comes back after it
 function gfBar(){gfCutWarm();const on=godF()&&!!run&&!!run.god19;if(document.body.classList.contains('gf')!==on)document.body.classList.toggle('gf',on);if(on&&T.cam!=='lane'){GCAM=T.cam;T.cam='lane';drag=null;topBar();}

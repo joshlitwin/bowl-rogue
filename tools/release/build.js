@@ -31,6 +31,7 @@ const PREFIX='tl-play-';   // every key the release keeps is stored as tl-play-<
 const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);if(i<0)return null;const v=argv[i+1];argv.splice(i,2);return v;};
 const FILMSLATER=(()=>{const i=argv.indexOf('--films-whole');if(i<0)return true;argv.splice(i,1);return false;})();   // the films, the god's pictures, the arrivals and her visits in a file of their own (26 December, Josh: "Faster load sure"); --films-whole keeps one page
 const outArg=opt('--out'),fbArg=opt('--feedback'),ctArg=opt('--counter'),srcArg=opt('--src');const version=argv[0];
+const FILMS='films-'+version+'.js';
 if(!version||!/^[\w.-]{1,16}$/.test(version)){console.log('usage: node tools/release/build.js <version, e.g. v1> [--out DIR] [--feedback URL]');process.exit(1);}
 const OUT=outArg?path.resolve(outArg):path.join(root,'play');
 // What's new (19 December, Josh: "start adding a changelog notification when we push updates to the friends page"): the notes are in tools/release/changelog.json,
@@ -247,21 +248,25 @@ fs.mkdirSync(path.join(OUT,'img'),{recursive:true});fs.copyFileSync(path.join(ro
 // ---- 8. write
 fs.mkdirSync(GAME,{recursive:true});
 // The films later (26 December, the audit's last item): a third of the page is films, arrivals and visits, and a brand-new player downloads and reads all of it before the first throw. They go to films.js. Everyone but a
-// new player in the first game of a first run gets it exactly where it was, before the page goes on, so a reload in a film or the fight finds everything it did. A new player's comes once the first ball is thrown:
-// a first run has no arrivals or visits, and its first film is after game 18. A failed download is tried again; until it comes, a league win ends on its card as it did before the god.
+// new player in the first game of a first run asks for it as soon as the page is up, without waiting for it; a new player's comes once the first ball is thrown. Every try that fails or hangs is made again. A film that is
+// due waits for the file (TL_NEEDFILMS, up to 12 seconds) and is left out if it never comes, so nothing can stop the game (the 26 December review: a file that never answered froze a returning player's run).
+// The file is named with its version, and the version before keeps its own, so a page left open over an update never runs a newer page's films.
 if(FILMSLATER){const parts=[];for(const id of['godart','godfilms','arrivals']){const re=new RegExp('<script id="'+id+'">([\\s\\S]*?)</script>','g'),m=[...s.matchAll(re)];need(m.length===1,'the '+id+' block not found once');parts.push(m[0][1]);s=s.slice(0,m[0].index)+(id==='arrivals'?'__FILMS__':'')+s.slice(m[0].index+m[0][0].length);}
-  need(count(s,'function loop(ts){')===1,'the game loop not found once');s=s.replace('function loop(ts){','function loop(ts){if(window.TL_HOLD){lastT=ts;requestAnimationFrame(loop);return;}/* the films are still coming: the end of the god fight would ask for one */');
-  fs.writeFileSync(path.join(GAME,'films.js'),parts.join('\n;\n'));
+  const old=fs.readdirSync(GAME).filter(f=>/^films-.*\.js$/.test(f)&&f!==FILMS);let was='';try{was='films-'+JSON.parse(fs.readFileSync(path.join(OUT,'release.json'))).version+'.js';}catch(e){}for(const f of old)if(f!==was)fs.unlinkSync(path.join(GAME,f));
+  fs.writeFileSync(path.join(GAME,FILMS),parts.join('\n;\n')+'\n;window.TL_FILMS=1;\n');
   s=s.split('__FILMS__').join(`<script>
-(function(){var u='films.js?v='+encodeURIComponent(window.TL_VERSION),later=false;try{later=!!(run&&run.first&&run.game===0&&!run.god19);}catch(e){}
-if(!later){window.TL_HOLD=true;document.write('<script src="'+u+'"><\\/script><script>TL_HOLD=false;<\\/script>');return;}
-var get=function(){var e=document.createElement('script');e.src=u;e.onerror=function(){e.remove();setTimeout(get,8000);};document.body.appendChild(e);},t=setInterval(function(){try{if(!run||!g||run.first&&run.game===0&&g.frame===0&&g.mode==='aim')return;}catch(e){return;}clearInterval(t);get();},700);})();
+(function(){var u=${JSON.stringify(FILMS)},on=0,n=0,W=[],later=false;try{later=!!(run&&run.first&&run.game===0&&!run.god19);}catch(e){}
+var done=function(){var w=W;W=[];w.forEach(function(f){f();});},
+get=function(){if(on||window.TL_FILMS)return;on=1;var e=document.createElement('script'),over=0,end=function(ok){if(over)return;over=1;clearTimeout(t);on=0;if(window.TL_FILMS)return done();e.remove();setTimeout(get,Math.min(60000,4000*Math.pow(2,n++)));},t=setTimeout(end,30000);e.async=true;e.onload=end;e.onerror=end;e.src=u;document.body.appendChild(e);};
+window.TL_NEEDFILMS=function(then){if(window.TL_FILMS)return then();var d=0,go=function(){if(d)return;d=1;then();};W.push(go);setTimeout(go,12000);get();};
+if(!later){if(document.readyState==='complete')get();else addEventListener('load',function(){setTimeout(get,60);});return;}   // after load: asked for before it, a file that never answers holds load back, and with it the offline worker
+var t=setInterval(function(){try{if(!run||!g||run.first&&run.game===0&&g.frame===0&&g.mode==='aim')return;}catch(e){return;}clearInterval(t);get();},700);})();
 </script>`);}
 fs.writeFileSync(path.join(GAME,'index.html'),s);fs.writeFileSync(path.join(OUT,'index.html'),cover);
 let commit='unknown',dirty=false;try{commit=execSync('git rev-parse HEAD',{cwd:root}).toString().trim();dirty=!!execSync('git status --porcelain -- '+SRCREL,{cwd:root}).toString().trim();}catch(e){}
 // offline play (26 December): a worker for the cover and the game, kept apart from the main game's
 const walk=(d,r='')=>fs.readdirSync(path.join(OUT,d)).flatMap(f=>fs.statSync(path.join(OUT,d,f)).isDirectory()?walk(d+'/'+f):[d+'/'+f]);
-fs.writeFileSync(path.join(OUT,'sw.js'),require('../offline/site.js').make({pre:'tl-friends-',version,pages:['./','game/'],later:FILMSLATER?['game/films.js']:[],keep:walk('fonts').filter(f=>/\.woff2$/.test(f)).concat(walk('img').filter(f=>/\.png$/.test(f)),['manifest.webmanifest','../assets/icon.svg','../assets/icon-32.png','../assets/icon-180.png','../assets/icon-192.png'])}));
+fs.writeFileSync(path.join(OUT,'sw.js'),require('../offline/site.js').make({pre:'tl-friends-',version,pages:['./','game/'],later:FILMSLATER?['game/'+FILMS]:[],keep:walk('fonts').filter(f=>/\.woff2$/.test(f)).concat(walk('img').filter(f=>/\.png$/.test(f)),['manifest.webmanifest','../assets/icon.svg','../assets/icon-32.png','../assets/icon-180.png','../assets/icon-192.png'])}));
 const rel={version,source:SRCREL,cover:'tools/release/cover.html',game:'game/',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null,counter:counter||null};
 fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify(rel,null,2)+'\n');
 console.log(`wrote ${path.relative(root,OUT)||OUT}/index.html (the cover, ${Math.round(cover.length/1024)} KB) and game/index.html (${Math.round(s.length/1024)} KB), ${faces.length} font faces, release.json: ${version} from ${commit.slice(0,7)}${dirty?' (game file has uncommitted changes)':''}`);

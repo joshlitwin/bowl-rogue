@@ -2,14 +2,14 @@
 
 In the game since 26 December 2026 (Josh, after trying the lab: "Offline play yes").
 
-- **Main game**: `sw.js` at the root keeps the cover, the game, the fonts and the icons. Written by `node tools/offline/site.js`; it only changes when that list does, since the pages are kept again on every visit.
+- **Main game**: `sw.js` at the root keeps the cover, the game, the fonts and the icons. Written by `node tools/offline/site.js`; its store is named from the kept files' contents, so run it again when one of them changes (`npm test` says so). The pages are kept again on every visit, and only if they are ours, so a wifi sign-in page never takes the game's place.
 - **Friends**: `play/sw.js`, written by `tools/release/build.js` with each version. It keeps its own cover, game, films and fonts.
-- Pages come from the network whenever there is one, checked with the site each time, so a new version shows on the next visit. The kept copy opens only with no signal, or when nothing answers in six seconds. `version.json` and `release.json` always go to the network.
+- Pages come from the network whenever there is one, checked with the site each time, so a new version shows on the next visit. The kept copy opens only with no signal, or when nothing answers in six seconds. A page that starts arriving and then dies is not rescued; the next try opens the kept one. `version.json` and `release.json` always go to the network.
 - The game registers the worker (the OFFLINE block), a few seconds after loading, and for a new player only after the first throw. A lab never registers one. Tests set `TL_SWTEST`, since nothing is registered on localhost otherwise.
 - The root worker covers the whole site by its place, but it only answers for the files on its list; labs and other pages pass straight through.
 
 ## Switching it off for everyone
-`node tools/offline/site.js --off`, commit, push. Both workers become one that clears what was kept and removes itself, the next time a phone opens the page with a signal. Saves are not touched. Leave the files in place; deleting them is slower. To switch on again, run it without `--off` and build friends again.
+`node tools/offline/site.js --off`, commit, push. Both workers become one that clears what was kept and removes itself, the next time a phone opens the page with a signal. Saves are not touched. It takes two visits: the first still gets the old worker. One that never answers at all may hold on until the browser is closed (tried 26 December; the one in use always answers). Leave the files in place; deleting them is slower. To switch on again, run it without `--off` and build friends again.
 
 `node tools/offline/site-test.js` tries all of it with the server gone.
 

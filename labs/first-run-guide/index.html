@@ -1548,7 +1548,7 @@ const FR_W={   // third pass (Josh, 19 December, 15:09): "Wordy and clear beats 
   throw:'Tap THROW while the needle is inside the green part of the bar. If you want to aim again first, tap the × next to it.',   // the way back: Josh, 23 December, after Chris didn't know there was one
   // after the first ball that leaves pins standing ("The message that shows up after you knock down your first pins is critical!!!"): three boxes, one idea each
   adv1:'Here, we bowl a bit differently. You get one ball each frame, not two.',
-  adv2:'Pins you knock down come back at the back. The ones you miss stay, and each frame they advance one row closer to you.',   // Josh, 20 December: where knocked pins go, said in Game 1 (it was Game 2's "home" line)
+  adv2:'Pins you knock down come back at the back when there’s room. The ones you miss stay, and each frame they advance one row closer to you.',   // Josh, 20 December: where knocked pins go, said in Game 1 (it was Game 2's "home" line)
   adv2b:'Each frame they stay, their {v:value} doubles. That’s why these are worth {v:N} now.',
   adv2bOne:'Each frame it stays, its {v:value} doubles. That’s why this one is worth {v:N} now.',
   adv3One:'Throw again and try to hit the pin that’s worth {v:N} now.',
@@ -2196,16 +2196,20 @@ function gfFilm(F,then,begin){if(!F||BOTPAGE||GFNOCUT){then();return;}const host
   const wt=setInterval(()=>{gfWarm();if(ended||GWARM>1)clearInterval(wt);},40);
   try{F.start(o);}catch(e){console.error('film',e);done();}}
 // after the god: the league is yours either way, so its own end card comes back, with a line about the god
-function gfAfter(won){gfMusic(0);g.mode='over';saveRun('godend');gfFilm(won?GODEND:GODLOSE,()=>{gfMusic(0);gfBack();run.gfw=won?1:0;showChamp();});}
+// 26 December: in the friends build the films come in a file of their own, so each film waits a moment for it and is left out if it never comes. The main game has them in the page: nothing waits
+const gfWait=then=>window.TL_NEEDFILMS?TL_NEEDFILMS(then):then();
+function gfAfter(won){gfMusic(0);g.mode='over';saveRun('godend');gfWait(()=>gfAfter1(won));}
+function gfAfter1(won){gfFilm(typeof GODEND==='undefined'||typeof GODLOSE==='undefined'?null:won?GODEND:GODLOSE,()=>{gfMusic(0);gfBack();run.gfw=won?1:0;showChamp();});}
 function gfBack(){if(run.b18)run.bosses[run.bosses.length-1]=run.b18;if(run.end18)run.end=run.end18;if(run.tot18)run.tot=run.tot18;run.top=run.top18;}
 // the champions card says how it went
 function gfCardLine(){let e=$('champGod');const h=$('champ').querySelector('.chHead'),w=run&&run.gfw,t=h.querySelector('h2'),k=h.querySelector('.lb');t.textContent=w===1?'The god sleeps':champName(run);k.textContent=w===1?champName(run):'Temperance Lanes';/* beaten, the title you won stands over it */if(w===undefined){if(e)e.remove();return;}if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}
   const n=g&&g.k3?g.k3.hits:0;e.textContent=w?'You put the god under the lanes back to sleep.':'You beat all six bosses, but the god under the lanes is still awake.'+(n?' You hit its eye '+(n>1?'twice':'once')+'.':'');}
-function gfOpen(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[run.bosses.length-1];run.bosses[run.bosses.length-1]='god';run.god19=1;if(!run.end18){run.end18=run.end;run.tot18=Object.assign({},run.tot);run.top18=run.top&&JSON.parse(JSON.stringify(run.top));}stage=stageOf(run.game);setChrome(stage);GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};delete run.k3try;startGame();g.toast=null;g.toastT=0;gfMusic(1);k3Open();saveRun('aim');};
+function gfOpen(){saveRun('godopen');gfWait(gfOpen1);}
+function gfOpen1(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;run.b18=run.b18||run.bosses[run.bosses.length-1];run.bosses[run.bosses.length-1]='god';run.god19=1;if(!run.end18){run.end18=run.end;run.tot18=Object.assign({},run.tot);run.top18=run.top&&JSON.parse(JSON.stringify(run.top));}stage=stageOf(run.game);setChrome(stage);GFS={act:0,t0:0,hurt:0,flash:-9,dead:0};delete run.k3try;startGame();g.toast=null;g.toastT=0;gfMusic(1);k3Open();saveRun('aim');};
   if(BOTPAGE||GFNOCUT){go();return;}try{if(GODSND.setCut&&GODCUT.MARKS)GODSND.setCut(GODCUT.MARKS);}catch(_){}
-  saveRun('godopen');gfFilm(GODCUT,()=>{try{GODSND.cutMusic(false);}catch(_){}go();},()=>{try{GODSND.cutMusic(true);}catch(_){}});}
+  saveRun('godopen');gfFilm(typeof GODCUT==='undefined'?null:GODCUT,()=>{try{GODSND.cutMusic(false);}catch(_){}go();},()=>{try{GODSND.cutMusic(true);}catch(_){}});}
 // it follows any league win: not the nightly league, a build attempt or the bots
-const gfNext=()=>!BOTPAGE&&!run.night&&!run.kit&&!run.lvl&&!run.god19&&typeof GODCUT!=='undefined'&&!/[?&]god=off/.test(location.search);
+const gfNext=()=>!BOTPAGE&&!run.night&&!run.kit&&!run.lvl&&!run.god19&&(typeof GODCUT!=='undefined'||!!window.TL_NEEDFILMS)&&!/[?&]god=off/.test(location.search);
 // ---- the god's health, where the score bar is in other games ----
 let GHP=null,GCAM=null;   // the fight is only drawn in the lane view; the top view comes back after it
 function gfBar(){gfCutWarm();const on=godF()&&!!run&&!!run.god19;if(document.body.classList.contains('gf')!==on)document.body.classList.toggle('gf',on);if(on&&T.cam!=='lane'){GCAM=T.cam;T.cam='lane';drag=null;topBar();}
@@ -4162,7 +4166,7 @@ $('board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c|
   if(f.balls.length){const sc=f.sc??f.balls.reduce((a,b)=>a+b,0),x=f.marks.includes('X'),n=f.marks[0]==='X'?'every pin':f.marks[0]==='-'?'no pins':plural(+f.marks[0],'pin');
     g.toast='x';toastEl0().className='toast';toastEl0().innerHTML=cardHtml({strike:x,score:sc,pts:f.pt||0,m:f.m,notes:f.nt,cost:f.cs||0,swept:f.sw||0},`Frame ${i+1} · ${n}`);if(isH2H())h2hCard(toastEl0(),i,i+1+(g.frames[i+1]&&g.frames[i+1].burn?1:0));g.toastT=1.5;g.toastHold=true;return;}
   if(c.classList.contains('fresh')){ruleToast(c.dataset.x,freshLine(true),true);return;}
-  ruleToast(`Frame ${i+1}`,'Each box shows how many pins fell that frame. X is a strike.',true);});
+  ruleToast(`Frame ${i+1}`,'Each box shows the points you got that frame. X is a strike.',true);});
 $('goal').addEventListener('click',e=>{if(e.target.closest('button')||!g)return;peekOff();const t=total(),left=Math.max(0,ballsLeftMax()-g.frames.filter(f=>f.balls.length).length);
   if(isH2H()){ruleToast('Head to head','Have at least as many points as the Hares after the last frame.',true);return;}ruleToast(`${t} / ${run.target}`,t>=run.target?'Target reached.':`Reach ${run.target} to win. ${plural(left,'frame')} left.`,true);});
 function ballCardOff(){scoreHelpOff();if(!BCARD)return;BCARD=false;const el=$('laneInfo');el.hidden=true;el.innerHTML='';el.className='pinfo callout lanepeek';$('hand').setAttribute('aria-expanded','false');}
@@ -4426,7 +4430,7 @@ function showWin(){const p=run.pay,bo=BOSS,n=run.game+1,nb=bossOf(n),nk=lvlBoss(
   if(p.toll>0){h+=`<div class="trow toll rv" data-at="${t}"><span class="tl"><span>Fare</span></span><i class="cs">${Array.from({length:p.toll},(_,i)=>`<span class="pop" data-at="${t+100+i*60}">${egCoin()}</span>`).join('')}</i><b>$${p.toll}</b></div>`;t+=200+p.toll*60;}
   h+=`<div class="trow sum rv flash" data-at="${t}"><span class="tl">Paid</span><b>+$${tot}</b></div>`;
   const P=$('winPay');P.innerHTML=h;P.setAttribute('aria-label',`+$${p.base} for the win, +$${p.extra} for frames left${p.toll?`, +$${p.toll} fare`:''}${p.jar?`, +$${p.jar} tip jar`:''}`);
-  {const nt=$('winNote');{const show=p.left>0&&!tipSeen('earlyend')&&!(typeof FR!=='undefined'&&FR.on&&run.game===0&&typeof guideOn==='function'&&guideOn())&&(typeof FR!=='undefined'&&FR.on||!(typeof frHide==='function'&&frHide('track')));nt.hidden=!show;if(show){const tx='You hit the target early. Each frame you didn’t need pays $1, up to $4.';nt.innerHTML='<i class="thost" aria-hidden="true" style="'+frHostMini('earlyend',tx)+'"></i><span>'+nz(tx)+'</span>';tipMark('earlyend');}}}   /* her face on the card's lines (Josh, 20 December: the mechanic is the only teacher) */
+  {const nt=$('winNote');{const show=p.left>0&&!tipSeen('earlyend')&&!(typeof FR!=='undefined'&&FR.on&&run.game===0&&typeof guideOn==='function'&&guideOn())&&(typeof FR!=='undefined'&&FR.on||!(typeof frHide==='function'&&frHide('track')));nt.hidden=!show;if(show){const tx='You hit the target early. Each frame you didn’t need pays $1, up to $'+[4,5,6,7][Math.min(3,lvOfGame(run.game))]+' at this alley.';nt.innerHTML='<i class="thost" aria-hidden="true" style="'+frHostMini('earlyend',tx)+'"></i><span>'+nz(tx)+'</span>';tipMark('earlyend');}}}   /* her face on the card's lines (Josh, 20 December: the mechanic is the only teacher) */
   // the cash chip steps up a dollar at a time once the total lands
   const ch=$('winCash'),c0=run.cash,tc=t+150;   // from the new total: counting up from the old one read as $0 earned while the top bar already showed the new cash (playtest round 3)
   ch.textContent='$'+run.cash;ch.dataset.count=run.cash;ch.dataset.from=c0;ch.dataset.pre='$';ch.dataset.cat=tc;ch.dataset.dur=Math.max(1,(tot-1)*40);ch.dataset.bump=Array.from({length:tot},(_,i)=>tc+i*40).join(',');
@@ -6375,7 +6379,7 @@ function showCard(d,quiet){reachLight(null);let h='';const it=d.k==='rack'?run.r
   else if(d.k==='pow'){const o=run.powOffers[d.i],k=o.t;tipMark('pw:'+k);
     h=`<span class="well">${imgH(ringArt(k,24),24,20,2)}</span><div style="flex:1"><h3>${POWERS[k].name}<small>$${o.cost}</small></h3><p>${rich(POWERS[k].text(1))} <small class="ag">${POWERS[k].more||''}</small></p>${dupeNote(o,true)?`<p class="up">${dupeNote(o,true)}</p>`:''}</div>`;}
   else if(d.k==='ball'){const o=run.ballOffers[d.i];h=`${imgH(counterBall(o.t),21,21,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(offerText(o))}</p>${run.hook&&run.hook!==o.t?`<p class="up">Replaces ${ballOf(run.hook).name} <b>+$${ballBack(run.hook)}</b></p>`:''}</div>`;}
-  else if(d.k==='gear'){const o=offerOf(d),rp=gearRepl(o.t);h=`${imgH(gearFine(o.t),26,26,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(GEAR[o.t].text)}</p>${rp?`<p class="up">Replaces ${GEAR[rp].name}</p>`:''}${!o.bought&&!gearOwned().length?(TAPM()?'<p class="up">Tap it again to buy it.</p>':'<p class="up">Drag it down onto your pins to buy it.</p>'):''}</div>`;   /* 12 December (Walt): how gear is bought, until you own some */}
+  else if(d.k==='gear'){const o=offerOf(d),rp=gearRepl(o.t);h=`${imgH(gearFine(o.t),26,26,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(GEAR[o.t].text)}</p>${rp?`<p class="up">Replaces ${GEAR[rp].name}</p>`:''}${!o.bought&&o.cost<=run.cash&&!gearOwned().length?(TAPM()?'<p class="up">Tap it again to buy it.</p>':'<p class="up">Drag it down onto your pins to buy it.</p>'):''}</div>`;   /* 12 December (Walt): how gear is bought, until you own some */}
   else if(d.k==='boss'){const gi=d.i*3+2;bsel=d.i+1;h=bossInfo(run.bosses[d.i],gi);header();}
   else if(d.k==='cond'){const ck=condFor(n1());if(!ck)return;h=condInfo(ck);}
   CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};glass(d.k==='gear');cardSpot(d.k);reachLight(d);
@@ -6599,6 +6603,7 @@ const BROWS=[[6,7,8,9],[3,4,5],[1,2],[0]];
 // the rack sheet fits whatever height the browser leaves (24 December, Josh in Chrome on his iPhone: "I can't reach the new run buttons"): the pins get smaller until its buttons are inside
 let RFIT=0;function showRack(){const S=$('rackSheet'),b=S.querySelector('.box');for(;;RFIT++){S.classList.toggle('tight',RFIT>1);S.classList.toggle('tighter',RFIT>3);showRack1();if(RFIT>=5||b.scrollHeight<=b.clientHeight)break;}}
 addEventListener('resize',()=>{if(!$('rackSheet').hidden){RFIT=0;showRack();}});
+let cmT=0;addEventListener('resize',()=>{clearTimeout(cmT);cmT=setTimeout(()=>{if(run&&run.claw&&run.claw.took&&!$('claw').hidden&&!$('clawDeck').hidden&&!document.querySelector('.przghost')){clawMap();clawUI();}},120);});   // 26 December: turning the phone at the prize machine left your rack drawn at the old size until you touched it
 function showRack1(){const m=$('rackMsg');$('rackCash').textContent='$'+run.cash;$('rackTitle').textContent=VIEW;$('rackSheet').hidden=false;const PH=[36,31,28,26,24,21][RFIT];   // pins in the build view: each wears its powers as bands, free slots as grooves
   const grid=$('rackGrid'),cnt=powerCounts();
   grid.innerHTML=BROWS.map(r=>`<div class="brow">${r.filter(i=>run.rack[i]).map(i=>{const it=run.rack[i],pw=pwOf(it);
@@ -9296,7 +9301,7 @@ const GS=[
       el:()=>elR('winNext'),hand:()=>{const r=elR('winNext');return r&&[[r.l+r.w/2,r.t+r.h/2]];},done:()=>$('win').hidden,say:FR_W.winBoss},
     clawIdle=()=>onSheet('claw')&&!!CL&&CL.mode==='idle'&&!!run.claw&&!run.claw.took,clawLate=()=>run.game>2||!!run.claw&&(!!run.claw.took||!!run.claw.done),
     claw1={id:'claw1',seq:true,open:true,done:'next',late:clawLate,at:clawIdle,el:()=>elR('clawCase'),say:FR_W.claw1},
-    claw2={id:'claw2',open:true,req:['claw1'],late:clawLate,at:clawIdle,el:()=>[elR('clawCase'),elR('clawGo')].filter(Boolean),done:()=>!onSheet('claw')||!!run.claw.took||!!CL&&CL.mode!=='idle',say:FR_W.claw2},
+    claw2={id:'claw2',open:true,req:['claw1'],late:clawLate,at:clawIdle,el:()=>[elR('clawCase'),CL&&CL.sel!==null&&elR('clawGo')].filter(Boolean),done:()=>!onSheet('claw')||!!run.claw.took||!!CL&&CL.mode!=='idle',say:FR_W.claw2},
     claw3={id:'claw3',open:true,late:()=>run.game>2||!!run.claw&&(!!run.claw.placed||!!run.claw.done),at:()=>onSheet('claw')&&!!run.claw&&!!run.claw.took&&!run.claw.placed&&!$('clawDeck').hidden,
       el:()=>elR('clawDeck'),done:()=>!onSheet('claw')||!!run.claw.placed,say:()=>gPlain()>=0?FR_W.claw3:FR_W.claw3On};
   // the shop after the first boss: level up (the Slow pin first, frLvPair), then pair (Quick growth onto Slow), each with the hand from the shelf to your pin
@@ -10483,7 +10488,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='bc9528305d';
+window.TL_BUILD='4c94df3e76';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

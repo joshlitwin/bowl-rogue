@@ -10,7 +10,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - **The game is `labs/first-run-guide/index.html`** (since 20 December): the cover's Play opens it, it holds the guide for a new player's first run, and it keeps Grown pins' save keys (`advten-…` stored as `advten-grown-…`). The friends release `play/` is built from it.
 - Settled labs are in `labs/archive/<name>/`; each old address `labs/<name>/` is a short page that opens it (Grown pins, first-run-quiet and first-run-ladder open the game). `node tools/archive-lab.js name` archives one. The Mult game (`labs/advancing-ten-pin/`) and the PixelLab host labs (`labs/host-*`) stay where they are.
 - `game/index.html` is Five-Pin Run, the first game. Labs are separate single files; they do not share code.
-- Each page is one self-contained HTML file: no build step, no bundler. Nothing loads from another site: the main game and the cover read their fonts from `play/fonts/`. The friends build puts the films in `films.js`.
+- Each page is one self-contained HTML file: no build step, no bundler. Nothing loads from another site: the main game and the cover read their fonts from `play/fonts/`. The friends build puts the films in `films-<version>.js` and keeps the version before's.
 - Inside each page the physics sits between `//SIM-START` and `//SIM-END` in flat lane units. Cameras (`CAM.lane`, `CAM.top`) only project lane units to the 180x300 canvas.
 
 ## Rules Josh has set
