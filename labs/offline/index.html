@@ -10168,8 +10168,10 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
   const FIRST='2026-12-21',DAYS=7,step=(k,n)=>new Date(Date.parse(k+'T12:00:00Z')+n*864e5).toISOString().slice(0,10),PB={};let view=null,end=null;
   const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),since=(a,b)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5);
   const past=k=>PB[k]||(PB[k]=(kept('boards')||{})[k]||null);
-  const pull=k=>{if(!TL_LEAGUE||PB[k]==='load'||Array.isArray(past(k)))return;PB[k]='load';call(null,k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;PB[k]=d.rows;
-    if(since(k,tnNight())>1){const K=Object.assign({},kept('boards'),{[k]:d.rows});for(const x of Object.keys(K).sort().slice(0,-21))delete K[x];kept('boards',K);}}).catch(()=>{PB[k]='fail';}).then(()=>{if(!el('tnSheet').hidden)draw();});};   // a night's board is final two mornings later (a late score can still arrive the day after), so it is kept on the phone from then on
+  // a night that could not be reached waits before it is asked for again, 15 seconds, then twice as long each time up to four minutes (26 December: it was asked for again at once, some 300 times a second). A tap on the night asks at once
+  const PF={},failed=k=>{const f=PF[k]||(PF[k]={n:0});f.n++;const ms=Math.min(240,15*2**(f.n-1))*1000;f.at=Date.now()+ms;clearTimeout(f.t);f.t=setTimeout(()=>{if(!el('tnSheet').hidden&&!document.hidden)draw();},ms+50);};
+  const pull=k=>{if(!TL_LEAGUE||PB[k]==='load'||Array.isArray(past(k))||PB[k]==='fail'&&PF[k]&&Date.now()<PF[k].at)return;PB[k]='load';call(null,k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;PB[k]=d.rows;
+    if(since(k,tnNight())>1){const K=Object.assign({},kept('boards'),{[k]:d.rows});for(const x of Object.keys(K).sort().slice(0,-21))delete K[x];kept('boards',K);}delete PF[k];}).catch(()=>{PB[k]='fail';failed(k);}).then(()=>{if(!el('tnSheet').hidden)draw();});};   // a night's board is final two mornings later (a late score can still arrive the day after), so it is kept on the phone from then on
   const strip=()=>{const T=tnNight(),D=el('tnDays'),n=since(FIRST,T)+1;D.hidden=!TL_LEAGUE||n<2;if(D.hidden)return;if(!end||end>T)end=T;const more=n>DAYS,c=more?5:n,L=Array.from({length:c},(_,i)=>step(end,i-c+1)).filter(k=>k>=FIRST);
     const tile=k=>{const rows=k===T?board&&board.rows:past(k),at=Array.isArray(rows)?rows.findIndex(x=>x.me):-1;return '<button type="button" data-k="'+k+'" class="'+(at===0&&k!==T?'won':'')+'" aria-pressed="'+((view||T)===k)+'" aria-label="'+day(k,{weekday:'long',day:'numeric',month:'long'})+(at>=0?', you were '+nth(at+1):'')+'">'+(k===T?'Tonight':day(k,{weekday:'short'}).replace('.','')+' '+day(k,{day:'numeric'}))+'<b>'+(at>=0?nth(at+1):'–')+'</b></button>';};
     D.innerHTML=(more?'<button type="button" class="ar" data-go="-1" aria-label="Earlier nights"'+(L[0]<=FIRST?' disabled':'')+'>‹</button>':'')+L.map(tile).join('')+(more?'<button type="button" class="ar" data-go="1" aria-label="Later nights"'+(end>=T?' disabled':'')+'>›</button>':'');for(const k of L)if(k!==T)pull(k);};
@@ -10470,7 +10472,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='e9e36dd68d';
+window.TL_BUILD='f3f7a6620f';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
