@@ -20,10 +20,7 @@ module.exports=[
   p:'Lantern is close behind at 12 of 13. A pin that’s always right isn’t a choice, but these are also the two that teach the game best.',
   o:[['price','Raise it to $6',''],['rarity','Make it uncommon','It shows up less often'],['wait','Wait for other players’ numbers',''],['leave','Leave it','']],lean:'Wait. If friends buy it as often as you do, raise the price.'},
  {id:'endless',n:'Keep going after the last game',t:'ynm',now:'A run ends with the league win and what follows it.',
-  p:'An endless set after that, with targets that keep climbing and a record for the furthest game you’ve reached.',why:'It gives a finished build somewhere to go. It also needs a look at the biggest builds first, because some of them may never lose.'},
- {id:'bunch',n:'Pins bunch up at the back',t:'opts',now:'Your note from 14 December, with a screenshot. A special pin comes back on the back row in its own column, so special pins gather there.',
-  p:'Random spots break up the crowd. They also make it harder to plan around a pin that wants a certain neighbour, like Lantern.',
-  o:[['col','Back row, random column',''],['two','Anywhere in the back two rows',''],['lab','Try both in a lab first',''],['leave','Leave it','']],lean:'Try both in a lab. This is a feel question.'}]},
+  p:'An endless set after that, with targets that keep climbing and a record for the furthest game you’ve reached.',why:'It gives a finished build somewhere to go. It also needs a look at the biggest builds first, because some of them may never lose.'}]},
 {g:'Pieces you never buy',items:[
  {id:'kick',n:'Kickback pin',t:'opts',art:['kick'],num:['0 of 21','offers you bought'],now:'Common, $3. When it falls, it flies off harder and knocks pins down more easily.',
   p:'You can’t see it working. The bot gained about 7 points a game, which is noise. On 23 December you said Maybe to a new rule.',
@@ -44,7 +41,7 @@ module.exports=[
   p:'It has also been in the prize machine three times and you left it there. It takes three front-row hits to earn back its price.',
   o:[['more','Pay more','$2 at level 1, up to $4 a game'],['keep','Keep it as it is',''],['retire','Retire it','']],lean:'Pay more. A money pin should be tempting early on.'},
  {id:'standover',n:'Last stand and Overtime',t:'opts',art:['stand','overtime'],num:['0 of 24','offers you bought'],now:'Gear, $8 each. Last stand holds a pin at the red line for one frame. Overtime gives 12 frames, but a crossing costs double.',
-  p:'Sol’s strongest build in December leaned on Last stand, so it isn’t weak.',
+  p:'Sol’s strongest build in mid-December leaned on Last stand. It was toned down on 21 December, so it’s less certain now.',
   o:[['wait','Decide after gear changes','They may do fine as a free choice'],['retire','Retire both',''],['keep','Keep both as they are','']],lean:'Decide after gear changes.'}]},
 {g:'New pins worth building',items:[
  {id:'fence',n:'Picket fence pin',t:'ynm',tag:'Uncommon · $6',gain:'+56',now:'You said yes on 16 December.',
