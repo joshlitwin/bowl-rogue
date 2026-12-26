@@ -10,7 +10,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - **The game is `labs/first-run-guide/index.html`** (since 20 December): the cover's Play opens it, it holds the guide for a new player's first run, and it keeps Grown pins' save keys (`advten-…` stored as `advten-grown-…`). The friends release `play/` is built from it.
 - Settled labs are in `labs/archive/<name>/`; each old address `labs/<name>/` is a short page that opens it (Grown pins, first-run-quiet and first-run-ladder open the game). `node tools/archive-lab.js name` archives one. The Mult game (`labs/advancing-ten-pin/`) and the PixelLab host labs (`labs/host-*`) stay where they are.
 - `game/index.html` is Five-Pin Run, the first game. Labs are separate single files; they do not share code.
-- Each page is one self-contained HTML file: no build step, no bundler. Google Fonts are the only external load.
+- Each page is one self-contained HTML file: no build step, no bundler. Nothing loads from another site: the main game and the cover read their fonts from `play/fonts/`. The friends build puts the films in `films.js`.
 - Inside each page the physics sits between `//SIM-START` and `//SIM-END` in flat lane units. Cameras (`CAM.lane`, `CAM.top`) only project lane units to the 180x300 canvas.
 
 ## Rules Josh has set
@@ -34,7 +34,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - `tools/audit/measure.py` (26 December) times each screen; run it before and after anything that touches a loop. Checks from that day: `node tools/save-code-test.js`, `tools/stay-awake-test.js`, `tools/touch-targets-test.js`, `tools/desktop-test.js`, `tools/home-note-test.js`, `tools/league-retry-test.js`.
 - The lane rests at 15 frames a second while you aim and nothing moves (`laneLive`). A new thing that moves on the lane by itself has to be added there or it stutters. Never write a style, class or `hidden` every frame: write it when it changes.
 - On a computer the page opens itself in a frame (`TL_FRAME` outside, `TL_OUT` inside; `?frame=off` for the bare page). A link out of the game goes through `(window.TL_OUT||window).location`.
-- The offline lab (`labs/offline/`) is built from the game: `node tools/offline/build.js`, then `node tools/offline/test.js`. `docs/design/offline.md` has the off switch.
+- Offline play (26 December): `sw.js` for the main game, `play/sw.js` for friends. `node tools/offline/site-test.js` after touching either, or a page's address, fonts or icons. `docs/design/offline.md` has the off switch. The lab it came from (`labs/offline/`) is settled.
 - For layout, screenshot with headless Chrome at both phone sizes and look at the result.
 - Nothing here has automated coverage of real touch input; say so when reporting.
 

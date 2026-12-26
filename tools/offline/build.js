@@ -9,7 +9,7 @@ need(s.split("'advten-grown-'").length-1===2,'the save key map has changed');s=s
 s=s.replace(/<title>[^<]*<\/title>/,'<title>Offline play · Temperance Lanes</title>');
 // the game's own fonts, not Google's: the release's copies
 const F=[['Fugaz One',400,'fugaz-one/fugaz-one-latin-400-normal.woff2']].concat([400,500,700].map(w=>['Jost',w,'jost/jost-latin-'+w+'-normal.woff2'])),FU=F.map(f=>'../../play/fonts/'+f[2]);FU.forEach(u=>need(fs.existsSync(path.join(root,'labs/offline',u)),'no '+u));
-s=s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n?/g,'');need(!/fonts\.(googleapis|gstatic)/.test(s),'a Google font is left');
+s=s.replace(/<style id="ownfonts?">[\s\S]*?<\/style>\n?/g,'');s=s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n?/g,'');need(!/fonts\.(googleapis|gstatic)/.test(s),'a Google font is left');
 const css='<style>'+F.map((f,i)=>`@font-face{font-family:'${f[0]}';font-style:normal;font-weight:${f[1]};font-display:swap;src:url(${FU[i]}) format('woff2')}`).join('')+'</style>\n';need(s.includes('</title>'),'no title');s=s.replace('</title>\n','</title>\n'+css);
 const icons=[...s.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"/g)].map(m=>m[1]);need(icons.length>=3,'icons not found');
 const on=`<script>

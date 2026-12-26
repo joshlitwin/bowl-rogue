@@ -1,11 +1,9 @@
 # Board
-Updated 26 December 2026, 15:07. Only what is true now. Finished lines are deleted.
+Updated 26 December 2026, 16:43. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **The next friends version, v25.1** (asked 26 Dec). It would carry the next lanes on a computer and the [home screen note with its steps](https://joshlitwin.github.io/bowl-rogue/labs/first-run-guide/?homenote=1). Until you say yes, friends stays at v25.
-- **Two things only a real phone can show** (asked 26 Dec). Does the screen stay lit through the opening film ([pick "With the opening"](https://joshlitwin.github.io/bowl-rogue/labs/god-fight-2/), and leave it alone)? Are the camera, boss and rack ball buttons easier to hit ([the game](https://joshlitwin.github.io/bowl-rogue/labs/first-run-guide/))?
-- **Offline play** (asked 26 Dec). [Open the lab](https://joshlitwin.github.io/bowl-rogue/labs/offline/) once with a signal, then try airplane mode. How it works and how to switch it off is in [`design/offline.md`](design/offline.md). Until you say: lab only.
-- **Loading the films after a new player's first ball** (asked 26 Dec). A third less to download before the first throw. Built and tested on the branch `films-later`, not in any release. Suggested: try it in the next friends version, after a look on a slow phone connection.
+- **Friends v26** (asked 26 Dec). Offline play, and a third less for a new player to download before the first throw. Offline play is in the main game now; try [your game](https://joshlitwin.github.io/bowl-rogue/) in airplane mode for a day or two first. Until you say yes, friends stays at v25.1.
+- **The small buttons, with your thumb** (asked 26 Dec). Are the camera, boss and rack ball buttons easier to hit ([the game](https://joshlitwin.github.io/bowl-rogue/labs/first-run-guide/))?
 
 ## In progress
 

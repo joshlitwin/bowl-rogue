@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 26 December, evening: offline play and films later, for the next friends version
+- `tools/offline/site.js` and `site-sw.js`. Page requests use `cache: no-cache`: the site lets a browser reuse a page for ten minutes, and that older copy could overwrite the newer kept one.
+- The friends build now splits the films out unless `--films-whole`. While `films.js` is still arriving the game loop waits (`TL_HOLD`), or the end of the god fight asks for a film that isn't there.
+- The league page asked for a night again at once after a failure, 5,754 times in eight seconds. `pull` waits 15 seconds and doubles.
+
 ## 26 December: the audit's fix list (friends v25)
 Worked down `docs/design/audit-2026-12-26/FIX-LIST.md`. The game trace is identical to before (whole runs, both difficulties).
 - **Layout, 60 times a second.** Three writes that never changed anything: `hidden` on the magnifier's button and picture, and `tallyDone` setting the score card's number on every frame once the card had gone. The last one caused it on the win card, the shop and the prize machine.

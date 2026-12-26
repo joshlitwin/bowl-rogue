@@ -32,7 +32,7 @@
   if(W.parent!==W||!W.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches||/[?&]frame=off/.test(location.search))return;var wide=function(){return innerWidth>=700&&innerHeight>=420;};
   // opened narrow and made wide later: the page loads again into its frame, between throws, with the run saved
   if(!wide()){var wt=0,go=function(){clearTimeout(wt);if(wide())wt=setTimeout(function(){try{if(typeof g!=='undefined'&&g&&/^(roll|settle|step|leap|gather|atk)$/.test(g.mode)||typeof g!=='undefined'&&g&&g.endWait>0||document.getElementById('godcut')||document.getElementById('arrive'))return go();if(g.mode==='aim'&&!sheetUp())saveRun('aim');}catch(e){}location.reload();},700);};addEventListener('resize',go);return;}
-  W.TL_FRAME=true;D.write('<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet"><body><style>html,body{margin:0;height:100%;overflow:hidden;background:#140b07;overscroll-behavior:none}#tlSide{position:absolute;left:0;top:0;transition:opacity .4s;pointer-events:none}#tlSide{image-rendering:pixelated}body.dark #tlSide{opacity:0}#tlGame{position:absolute;border:0;transform-origin:0 0;background:#0a0604;box-shadow:0 0 0 2px #000,0 0 48px rgba(0,0,0,.7)}</style><div style="position:absolute;inset:0;overflow:hidden"><canvas id="tlSide"></canvas></div><plaintext hidden>');W.stop();
+  W.TL_FRAME=true;D.write('<style id="ownfont">@font-face{font-family:\'Jost\';font-style:normal;font-weight:500;font-display:swap;src:url(../../play/fonts/jost/jost-latin-500-normal.woff2) format(\'woff2\')}</style><body><style>html,body{margin:0;height:100%;overflow:hidden;background:#140b07;overscroll-behavior:none}#tlSide{position:absolute;left:0;top:0;transition:opacity .4s;pointer-events:none}#tlSide{image-rendering:pixelated}body.dark #tlSide{opacity:0}#tlGame{position:absolute;border:0;transform-origin:0 0;background:#0a0604;box-shadow:0 0 0 2px #000,0 0 48px rgba(0,0,0,.7)}</style><div style="position:absolute;inset:0;overflow:hidden"><canvas id="tlSide"></canvas></div><plaintext hidden>');W.stop();
   var f=D.createElement('iframe'),fit=function(){var w=innerWidth,h=innerHeight,H=Math.max(620,Math.min(760,h)),B=Math.min(480,Math.round(H*.575)),k=Math.min(h/H,w/B);if(w<600){B=w;H=h;k=1;}
     W.TL_FIT={k:k,x:Math.round((w-B*k)/2),y:Math.max(0,Math.round((h-H*k)/2)),w:B,h:H};f.style.width=B+'px';f.style.height=H+'px';f.style.left=W.TL_FIT.x+'px';f.style.top=W.TL_FIT.y+'px';f.style.transform=k===1?'':'scale('+k+')';if(W.TL_PAINT)W.TL_PAINT();};
   f.id='tlGame';f.title='Temperance Lanes';f.allow='autoplay; clipboard-read; clipboard-write; screen-wake-lock; web-share; fullscreen';fit();addEventListener('resize',fit);
@@ -41,9 +41,7 @@
   addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('#tlKeys'))return;setTimeout(function(){try{f.contentWindow.focus();}catch(x){}},0);});
   setTimeout(function(){f.src=location.href;D.body.appendChild(f);},0);}catch(e){}})();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style id="ownfonts">/* the friends release's own copies: nothing loads from another site, so it works with no signal */@font-face{font-family:'Fugaz One';font-style:normal;font-weight:400;font-display:swap;src:url(../../play/fonts/fugaz-one/fugaz-one-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Jost';font-style:normal;font-weight:400;font-display:swap;src:url(../../play/fonts/jost/jost-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Jost';font-style:normal;font-weight:500;font-display:swap;src:url(../../play/fonts/jost/jost-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Jost';font-style:normal;font-weight:700;font-display:swap;src:url(../../play/fonts/jost/jost-latin-700-normal.woff2) format('woff2')}</style>
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 24 December: iPhones enlarge long lines by themselves without this */
 :root{
   /* layout: one-screen app. score sheet on top, pixel lane fills the middle, throw button at the thumb */
@@ -10469,6 +10467,15 @@ const SAVECODE=(()=>{
 })();
 </script>
 <!--STAY-AWAKE-END-->
+<!--OFFLINE-START-->
+<script>
+// Offline play (26 December; Josh, after trying the lab on his phone: "Offline play yes"). A worker keeps the cover, this page, the fonts and the icons for when there is no signal; with one, the page always comes from the
+// network. sw.js at the root for the main game, play/sw.js for friends, never for a lab. A new player's first throw comes first: nothing is fetched for later until it is made. tools/offline/, docs/design/offline.md
+(function(){const rel=!!window.TL_VERSION,up=rel?'../':'../../',h=location.hostname;if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||/^(localhost|127\.)/.test(h)&&!window.TL_SWTEST||!rel&&!/\/labs\/first-run-guide\/(index\.html)?$/.test(location.pathname))return;
+  const go=()=>{try{if(run&&run.first&&run.game===0&&g.frame===0||g&&g.mode==='roll'){setTimeout(go,3000);return;}}catch(e){}navigator.serviceWorker.register(up+'sw.js',{scope:up,updateViaCache:'none'}).then(()=>{window.TL_OFFLINE=true;}).catch(()=>{});};
+  addEventListener('load',()=>setTimeout(go,window.TL_SWTEST?300:4000));})();
+</script>
+<!--OFFLINE-END-->
 <!--NEW-VERSION-START-->
 <style>
 #newVer,#newVerMenu{font:400 16px/1 var(--display);color:var(--ink);background:var(--coin);border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:0 16px}
@@ -10481,7 +10488,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='194539a256';
+window.TL_BUILD='472ec5e2b6';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

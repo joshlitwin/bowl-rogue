@@ -1,7 +1,7 @@
 // Temperance Lanes, offline play: a lab (26 December 2026). Written into labs/offline/ by tools/offline/build.js; the game, the cover and play/ register nothing.
 // The page comes from the network when there is one, and the kept copy is only for when there isn't, so nobody is held on an old version. The fonts and icons come from the kept copy.
 // How to switch it off for everyone is in docs/design/offline.md (node tools/offline/build.js --off puts sw-off.js in this file's place).
-const V='f3f7a6620f',PRE='tl-offline-',NAME=PRE+V,HOME=new URL('./',self.location).href,KEEP=["../../play/fonts/fugaz-one/fugaz-one-latin-400-normal.woff2","../../play/fonts/jost/jost-latin-400-normal.woff2","../../play/fonts/jost/jost-latin-500-normal.woff2","../../play/fonts/jost/jost-latin-700-normal.woff2","../../assets/icon.svg","../../assets/icon-32.png","../../assets/icon-180.png"].map(u=>new URL(u,self.location).href),WAIT=6000;
+const V='dd8d694336',PRE='tl-offline-',NAME=PRE+V,HOME=new URL('./',self.location).href,KEEP=["../../play/fonts/fugaz-one/fugaz-one-latin-400-normal.woff2","../../play/fonts/jost/jost-latin-400-normal.woff2","../../play/fonts/jost/jost-latin-500-normal.woff2","../../play/fonts/jost/jost-latin-700-normal.woff2","../../assets/icon.svg","../../assets/icon-32.png","../../assets/icon-180.png"].map(u=>new URL(u,self.location).href),WAIT=6000;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll([HOME].concat(KEEP).map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 const tidy=()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PRE)&&k!==NAME).map(k=>caches.delete(k))));
 self.addEventListener('activate',e=>{e.waitUntil(tidy().then(()=>self.clients.claim()));});

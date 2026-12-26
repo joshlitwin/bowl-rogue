@@ -1,6 +1,20 @@
-# Offline play (a lab, 26 December 2026)
+# Offline play
 
-Josh, 26 December: build it in a lab only. `labs/offline/` is the game with a service worker, its own saves (`advten-off-…`) and the fonts from `play/fonts/`. The game, the cover and `play/` register nothing.
+In the game since 26 December 2026 (Josh, after trying the lab: "Offline play yes").
+
+- **Main game**: `sw.js` at the root keeps the cover, the game, the fonts and the icons. Written by `node tools/offline/site.js`; it only changes when that list does, since the pages are kept again on every visit.
+- **Friends**: `play/sw.js`, written by `tools/release/build.js` with each version. It keeps its own cover, game, films and fonts.
+- Pages come from the network whenever there is one, checked with the site each time, so a new version shows on the next visit. The kept copy opens only with no signal, or when nothing answers in six seconds. `version.json` and `release.json` always go to the network.
+- The game registers the worker (the OFFLINE block), a few seconds after loading, and for a new player only after the first throw. A lab never registers one. Tests set `TL_SWTEST`, since nothing is registered on localhost otherwise.
+- The root worker covers the whole site by its place, but it only answers for the files on its list; labs and other pages pass straight through.
+
+## Switching it off for everyone
+`node tools/offline/site.js --off`, commit, push. Both workers become one that clears what was kept and removes itself, the next time a phone opens the page with a signal. Saves are not touched. Leave the files in place; deleting them is slower. To switch on again, run it without `--off` and build friends again.
+
+`node tools/offline/site-test.js` tries all of it with the server gone.
+
+## The lab it came from
+`labs/offline/` is the game with a service worker, its own saves (`advten-off-…`) and the fonts from `play/fonts/`.
 
 ## Trying it
 1. Open https://joshlitwin.github.io/bowl-rogue/labs/offline/ with a signal and wait for "The game is on this phone now." (once per phone, a few seconds after the page).
@@ -19,7 +33,3 @@ Josh, 26 December: build it in a lab only. `labs/offline/` is the game with a se
 3. Leave `sw.js` in place for good. Deleting the file is the slower way out, since a browser may keep the old worker for a while when the file is missing.
 
 `node tools/offline/test.js` tries all of this, the switch included, in headless Chrome with the server gone. It was not tried on an iPhone.
-
-## Before it goes into the game
-- Rebuild the lab after any change to the game (`node tools/offline/build.js`). In the friends release the same file would sit in `play/game/` and the cover would need its own.
-- Safari clears a site's kept copy along with its saves after seven days of use without a visit, unless the game is on the home screen.
