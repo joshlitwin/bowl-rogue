@@ -9759,10 +9759,17 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
   let AV = null;   // the last frame's layout: art canvas size, scale, offset (device px), for taps
   const art = document.createElement('canvas'), aq = art.getContext('2d');
   const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  // 26 December: at rest (you are choosing, or your prize is out) it paints only when its picture changes: nothing moves until a prize is picked, and then only the light on it and its arrow. It painted every frame,
+  // the most work of any screen. With anything moving (falling in, New prizes, the grab, the camera, the hatch's glow), and for a moment after a touch or coming back to the page, every frame as before.
+  // The key lists all that moves at rest: a new thing that moves by itself has to be added to it
+  const restKey = (w, h) => { const C = run.claw, idle = CL.mode === 'idle', on = idle && !C.took && CL.sel !== null;
+    if (!(idle || CL.mode === 'got') || CL.shake > 0 || performance.now() < STIRT || CL.landT != null && CL.t - CL.landT < .8 || CL.cam !== (C.took || CL.mode === 'got' ? 1 : 0)) return '';
+    return [CL.mode, CL.sel, !!C.took, CL.items.length, !!CL.door, w, h, on ? Math.round(6 * Math.sin(CL.t * 5)) + '/' + Math.round(Math.sin(CL.t * 6)) : ''].join(); };
   window.clawDraw = clawDraw = function () {
     const cv = $('clawCase'); if (!CL || cv.hidden) return; const L = LOOKS[LI], g = L.g, im = L.img; if (!im.complete || !im.naturalWidth) return;
     const br = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, BW = Math.round(br.width * dpr), BH = Math.round(br.height * dpr);
     if (BW < 1 || BH < 1) return;   // 18 December: a case laid out with no size (a 180x320 css page, as when filming 1080x1920 at device scale 6) has nothing to draw; drawing an empty art canvas threw
+    const key = restKey(BW, BH); if (key && key === CL.key && cv.width === BW && cv.height === BH) return; CL.key = key;
     if (cv.width !== BW || cv.height !== BH) { cv.width = BW; cv.height = BH; }
     const [bx, by, bw, bh] = g.box, NW = Math.max(...LOOKS.map(l => l.g.box[2])), NH = Math.max(...LOOKS.map(l => l.g.box[3])), sF = Math.max(1, Math.floor(Math.min(BW / (NW + 6), BH / (NH + CT + 3)))), aw = Math.ceil(BW / sF), ah = Math.ceil(BH / sF);   // one scale for every look
     if (art.width !== aw || art.height !== ah) { art.width = aw; art.height = ah; }
@@ -9782,7 +9789,7 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
     q.save(); q.beginPath(); q.rect(ox + g.x0 + 1, oy + g.top, g.x1 - g.x0 - 2, floor + 3 - (oy + g.top)); q.clip();
     const PB = (2);   // the plinths sit lower, so a carried pin clears the ones standing
     CL.items.forEach((it, i) => { if (it.out) return; const x = Math.round(gx(it.x)), on = i === seli;
-      if (on) { const a = .18 + .06 * Math.sin(CL.t * 5); q.fillStyle = `rgba(255,226,150,${a.toFixed(3)})`; q.beginPath(); q.moveTo(x - 2, rail + 1); q.lineTo(x + 3, rail + 1); q.lineTo(x + 7, floor); q.lineTo(x - 6, floor); q.closePath(); q.fill(); }
+      if (on) { const a = .18 + .01 * Math.round(6 * Math.sin(CL.t * 5)); q.fillStyle = `rgba(255,226,150,${a.toFixed(3)})`; q.beginPath(); q.moveTo(x - 2, rail + 1); q.lineTo(x + 3, rail + 1); q.lineTo(x + 7, floor); q.lineTo(x - 6, floor); q.closePath(); q.fill(); }
       P('rgba(0,0,0,.35)', x - 4, floor + 1 + PB, 10, 1); P(on ? '#8a5a1a' : '#2a1a10', x - 5, floor - 1 + PB, 11, 2); P(on ? '#ffd866' : '#5a3a22', x - 4, floor - 2 + PB, 9, 1); P('#2a160e', x - 5, floor + PB, 11, 1); });
     q.restore();
     // the prize hatch glows as the prize lands
@@ -10488,7 +10495,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='472ec5e2b6';
+window.TL_BUILD='bc9528305d';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
