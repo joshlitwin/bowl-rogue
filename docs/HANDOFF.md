@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md).
 
+## 25 December, evening: stacked buttons, quiet versions, the changelog (friends v24.2)
+- `goAtPin` stacks the gold button over the dark one: under the pin, else over it, else beside it, never on the card or the pin. The prize machine has its own copy of this by `clawRepl`, without the beside step. `tools/replace-test.js` tries every rack spot for Replace and Swap.
+- `"quiet": true` in `tools/release/changelog.json` keeps a version off the cover's note. The Changelog in Settings is added by `tools/release/build.js`, so only friends has it.
+- Build with @fontsource 5.3.1; a newer one changes the font files.
+
 ## 25 December, 18:14: her visits move to the win card, Replace shows one number
 - `visit(run.game+1,go)` is called by the win card's button; `arrive()` knows nothing of her any more. `visWarm` draws the next arrival's pictures ahead, from `winWarm` on every boss win card and again while she talks. On a desktop the arrival now moves 50 to 260 ms after the shop's Next; not timed on a phone.
 - `netTx(cost, back)` writes every Replace price. In `judge`, a pin you can't afford to pair but can afford to replace becomes a Replace.
