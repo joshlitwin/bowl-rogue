@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <!--TL-RELEASE-HEAD-START-->
 <script>
-// Temperance Lanes release v24.2: added by tools/release/build.js; the game below is labs/first-run-guide/index.html unchanged except where the build says
-window.TL_VERSION="v24.2";
+// Temperance Lanes release v25: added by tools/release/build.js; the game below is labs/first-run-guide/index.html unchanged except where the build says
+window.TL_VERSION="v25";
 // no other query parameter reaches the game (every other ?switch in it is for labs and tests): the address is cleaned before any game script reads it
 // the cover's links pass ?tutorial=1, ?new=1 and ?tonight=1 (the game takes ?new=1 off itself once the save is dropped); nothing else reaches the game
 (function(){try{if(location.search){var q=new URLSearchParams(location.search),k=new URLSearchParams();['tutorial','new','tonight','unlocks','settings'].forEach(function(n){if(q.get(n)==='1')k.set(n,'1');});
@@ -65,6 +65,24 @@ window.TL_STORE=(function(){var L=null;try{L=window.localStorage;L.getItem('tl-p
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Temperance">
+<script>
+// On a computer the game sits in the middle at a phone's shape, scaled to the window's height (26 December, the audit: READY ran the whole width of the screen). A wide window with a mouse opens this same page
+// inside a frame of its own, so everything in it (the lane, the shop, the films) is laid out exactly as on a phone, and stops reading the rest of the page out here. A phone, a tablet, a narrow window, the bots under
+// jsdom and ?frame=off get the page as it always was. Inside, TL_OUT is the window outside; the address outside follows the one inside, so a reload opens the same thing.
+(function(){try{var W=window,D=document,o=null;try{if(W.parent!==W&&W.parent.TL_FRAME)o=W.parent;}catch(e){}
+  if(o){W.TL_OUT=o;var r=history.replaceState,m=function(){try{o.history.replaceState(null,'',location.href);}catch(e){}};history.replaceState=function(){var x=r.apply(history,arguments);m();return x;};m();return;}
+  if(W.parent!==W||!W.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches||/[?&]frame=off/.test(location.search))return;var wide=function(){return innerWidth>=700&&innerHeight>=420;};
+  // opened narrow and made wide later: the page loads again into its frame, between throws, with the run saved
+  if(!wide()){var wt=0,go=function(){clearTimeout(wt);if(wide())wt=setTimeout(function(){try{if(typeof g!=='undefined'&&g&&/^(roll|settle|step|leap|gather|atk)$/.test(g.mode)||typeof g!=='undefined'&&g&&g.endWait>0||document.getElementById('godcut')||document.getElementById('arrive'))return go();if(g.mode==='aim'&&!sheetUp())saveRun('aim');}catch(e){}location.reload();},700);};addEventListener('resize',go);return;}
+  W.TL_FRAME=true;D.write('<body><style>html,body{margin:0;height:100%;overflow:hidden;background:#140b07;overscroll-behavior:none}#tlSide,#tlSign{position:absolute;left:0;top:0;transition:opacity .4s;pointer-events:none}#tlSide{image-rendering:pixelated}body.dark #tlSide,body.dark #tlSign{opacity:0}#tlGame{position:absolute;border:0;transform-origin:0 0;background:#0a0604;box-shadow:0 0 0 2px #000,0 0 48px rgba(0,0,0,.7)}</style><canvas id="tlSide"></canvas><canvas id="tlSign"></canvas><plaintext hidden>');W.stop();
+  var f=D.createElement('iframe'),fit=function(){var w=innerWidth,h=innerHeight,H=Math.max(620,Math.min(760,h)),B=Math.min(480,Math.round(H*.575)),k=Math.min(h/H,w/B);if(w<600){B=w;H=h;k=1;}
+    W.TL_FIT={k:k,x:Math.round((w-B*k)/2),y:Math.max(0,Math.round((h-H*k)/2)),w:B,h:H};f.style.width=B+'px';f.style.height=H+'px';f.style.left=W.TL_FIT.x+'px';f.style.top=W.TL_FIT.y+'px';f.style.transform=k===1?'':'scale('+k+')';if(W.TL_PAINT)W.TL_PAINT();};
+  f.id='tlGame';f.title='Temperance Lanes';f.allow='autoplay; clipboard-read; clipboard-write; screen-wake-lock; web-share; fullscreen';fit();addEventListener('resize',fit);
+  // keys belong to the game wherever the last click was
+  f.addEventListener('load',function(){try{f.contentWindow.focus();}catch(e){}});['keydown','keyup'].forEach(function(n){addEventListener(n,function(e){try{var g=f.contentWindow;g.focus();g.document.dispatchEvent(new g.KeyboardEvent(n,{key:e.key,code:e.code,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,repeat:e.repeat,bubbles:true,cancelable:true}));if(/^(Tab| |Arrow)/.test(e.key))e.preventDefault();}catch(x){}});});
+  addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('#tlKeys'))return;setTimeout(function(){try{f.contentWindow.focus();}catch(x){}},0);});
+  setTimeout(function(){f.src=location.href;D.body.appendChild(f);},0);}catch(e){}})();
+</script>
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 24 December: iPhones enlarge long lines by themselves without this */
 :root{
   /* layout: one-screen app. score sheet on top, pixel lane fills the middle, throw button at the thumb */
@@ -159,7 +177,7 @@ body[data-stage="lake"]{
   --paper:#1c1812;--paper-ink:#fbf8ee;--paper-dim:#b4ae9a;--now:#d8dce0;--made:#e8c070;--coin:#ffd866;--pt:#fbf8ee;--mu:#ff7a6a;--mub:#b8302a;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}/* 26 December: a drag down that starts on the score or a sheet never reloads the page */
 body{background:var(--ink);color:var(--chalk);font-family:var(--body);font-synthesis:none;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color .6s,color .6s}
 button{font-family:inherit;color:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -1461,7 +1479,7 @@ var LSX=(function(){var S=null;try{S=window.TL_STORE;}catch(e){}var m=function(k
       if(LOGS.indexOf(k)>=0)return;   // a log is never worth a save
       for(var i=0;i<LOGS.length;i++)try{S.removeItem(m(LOGS[i]));}catch(e){}
       try{S.setItem(K,v);delete O[K];}catch(e){O[K]=String(v);}},
-    removeItem:function(k){k=m(k);delete O[k];if(S)S.removeItem(k);},key:m};})();
+    removeItem:function(k){k=m(k);delete O[k];if(S)S.removeItem(k);},key:m,unkept:function(){return Object.keys(O).length;}};})();
 </script>
 <script>
 // ---------- First run: the guide reveals the game (labs/first-run-guide/, 19 December; Josh's Yes pick on labs/first-run-picks/) ----------
@@ -1724,7 +1742,14 @@ function frGoalOff(){const el=document.getElementById('frGoal');if(!el||el.hidde
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalOff'))frGoalOff();});
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalGo'))frGoalGo();});
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frCheerGo'))frCheerOff();});
-(function frLoop(){try{frTick();frKeepClear();frHandClear();}catch(e){console.error(e);}requestAnimationFrame(frLoop);})();
+// 26 December (the audit): this ran in full on every frame for every player, for good. The first run's own ticks stop once nothing of it is left to show, and whether something covers the magnifier's button is asked
+// when that can change: a card, a line or the button shown, hidden, moved or rewritten, a resize, and once more after it has finished moving
+const frRest=()=>!FR.on||FR.top>=3&&typeof run!=='undefined'&&!!run&&!frRun1()&&!FR_KEYS.some(frHide);
+let FRKC=true,FRKT=0;const frLook=()=>{FRKC=true;FRKT=performance.now()+450;};
+(function frLoop(){try{const guided=typeof GD!=='undefined'&&!!GD&&!GD.over;if(!frRest()||guided||FRCLS)frTick();if(guided)frHandClear();
+  if(FRKC||FRKT&&performance.now()>FRKT){if(!FRKC)FRKT=0;FRKC=false;frKeepClear();if(FRMO)FRMO.takeRecords();}}catch(e){console.error(e);}requestAnimationFrame(frLoop);})();
+var FRMO=null;try{FRMO=new MutationObserver(frLook);const at={attributes:true,attributeFilter:['hidden','class','style'],childList:true,characterData:true};['toast','laneInfo','recapCard','tipLine','coach'].forEach(i=>{const e=document.getElementById(i);if(e)FRMO.observe(e,Object.assign({subtree:true},at));});FRMO.observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}
+['resize','transitionend','animationend'].forEach(n=>addEventListener(n,frLook));
 </script>
 <script>document.body.dataset.power="ring";</script>
 <div class="sheet" id="frGoal" hidden><div class="box"><img id="frGoalHost" alt=""><div class="frst"><h2 id="frGoalHi"></h2></div><div class="frst frst2" hidden><p id="frGoalP"></p><h2 id="frGoalT"></h2></div><div class="frdots" aria-hidden="true"><i></i><i></i></div><div class="row"><button class="main" id="frGoalGo" type="button">Next<i class="tri r"></i></button></div><button id="frGoalOff" type="button" hidden></button></div></div>
@@ -2365,7 +2390,8 @@ function h2hCard(T,a,b,wait){const q=h2hHow(a,b),f=g.frames[a],net=f.balls.reduc
   if(!T.querySelector('b.one,strong'))T.insertAdjacentHTML('beforeend','<strong></strong>');if(!T.querySelector('p.bd'))T.insertAdjacentHTML('beforeend',`<p class="bd"><span>${pv.length?plural(pv.length,'pin')+' <b>'+pv.reduce((x,y)=>x+y,0)+'</b>':'No pins'}</span></p>`);T.innerHTML=`<div class="h2c"><div class="hs"><span class="hn">You</span>${T.innerHTML}</div><div class="hs${wait?' wait':''}"><span class="hn">Hares</span><strong>+${q.pts}</strong><p class="bd">${q.html}</p></div></div>`;if(!wait)h2hNet();}
 // once it has counted up, your number is what the throw came to, the red line taken off
 function h2hNet(){const T=$('toast'),e=T.querySelector('.h2c .hs .tp')||T.querySelector('.h2c .hs>strong');if(e&&T.dataset.net&&e.textContent!==T.dataset.net){e.textContent=T.dataset.net;e.classList.toggle('neg',T.dataset.net[0]==='−');}}
-setInterval(()=>{try{h2hDraw();}catch(e){}},120);
+// runs only while that boss is on (26 December); startGame starts it
+let H2I=0;function h2hRun(){try{h2hDraw();}catch(e){}const on=isH2H();if(on&&!H2I)H2I=setInterval(h2hRun,120);else if(!on&&H2I){clearInterval(H2I);H2I=0;}}
 const lateB=gi=>{if(typeof run==='undefined'||!run||typeof TARGETS==='undefined')return 0;const n=Math.floor(TARGETS.length/3),l=lvOfGame(gi===undefined?run.game:gi);return Math.max(0,Math.min(2,l-(n-3)));};   // 0, then 1 and 2 in the run's last two levels
 const LATEB={ceil:[64,96],cold:[3,4],single:[.5,.75]};   // second-to-last level, last level
 const ceilAt=gi=>lateB(gi)?LATEB.ceil[lateB(gi)-1]:typeof run!=='undefined'&&run&&lvOfGame(gi===undefined?run.game:gi)>=3?32:BOSSES.ceil.ceil;   // gi: the game the boss is in (its card, read games before)
@@ -3994,7 +4020,7 @@ function startGame(){tnDraw('game');run.target=tgtOf(run.game);if(typeof BRAKEHO
   toastEl.className='toast';
   if(!BOSS&&run.cond){const C=CONDS[run.cond];ruleToast(`${condImg(run.cond)}${C.name}`,`${kindName(run.game)} · reach ${run.target}. ${C.rule}`);}
   else if(!BOSS){g.toast='boss';const al=run.game%3===0&&alleyOf(run.game),tk=TEAM[lvlBoss(run.game)];/* 17 December (Kai, Dana, round 5): the lanes banner ran off both edges at 360; the champions go on their own line */$('toast').innerHTML=typeof frHide==='function'&&frHide('bosses')?`<strong class="nm">${al||kindName(run.game)}</strong><b>${al?kindName(run.game)+' · ':''}reach ${run.target}</b>`:al?`<strong class="nm">${al}</strong><b class="two"><span>${kindName(run.game)} · reach ${run.target}</span><span>champions here: ${bossImg(lvlBoss(run.game))} ${tk}, game ${bossGame(run.game)+1}</span></b>`:`<strong class="nm">${kindName(run.game)}</strong><b>reach ${run.target} · game ${bossGame(run.game)+1}: ${bossImg(lvlBoss(run.game))} ${tk}</b>`;g.toastT=al?3.4:2.6;}   /* 14 December: a level is an alley; its boss, the team that are champions there */topBar();strip();board();hint();setBtn();
-  if(BOSS){g.toast='boss';$('toast').innerHTML=`<strong class="nm">${BOSS.name}</strong><b>${kindName(run.game)} · reach ${BOSS.climb?tgtOf(run.game):run.target}</b>`;g.toastT=2.6;}if(!BOSS)SND.ballReturn();saveRun('aim');tipsGame();}
+  if(BOSS){g.toast='boss';$('toast').innerHTML=`<strong class="nm">${BOSS.name}</strong><b>${kindName(run.game)} · reach ${BOSS.climb?tgtOf(run.game):run.target}</b>`;g.toastT=2.6;}if(!BOSS)SND.ballReturn();h2hRun();saveRun('aim');tipsGame();}
 // the boss intro: shown as the boss game opens (from the shop, or reopening the page before its first ball)
 // 14 December, 21:47 (Josh): "the most important thing (the rule) is the smallest least noticeable thing", and the rival teams "not explained at all":
 // each level is an alley, and its boss is the team that are champions there. The card names the team and the alley, then the rule, large.
@@ -4122,7 +4148,7 @@ $('throw').addEventListener('click',throwBall);
 // back to the cover without ending the run (3 December): the run is saved where it stands and the cover offers Continue
 // Menu (9 December): the Sound and Music switches (saved in advten-sound) and the way back to the cover
 $('rackMenu').addEventListener('click',()=>{$('rackSheet').hidden=true;openMenu();});
-const toCover=()=>{if(g&&g.mode==='aim')saveRun('aim');location.href=new URL('../',location.href).href;};
+const toCover=()=>{if(g&&g.mode==='aim')saveRun('aim');(window.TL_OUT||window).location.href=new URL('../',location.href).href;};
 for(const id of['menuCover','overMenu','champMenu'])$(id).addEventListener('click',toCover);   // a finished run goes back to the main menu too (Josh, 24 December)
 $('menuDone').addEventListener('click',()=>$('menuSheet').hidden=true);
 function sndBtns(){[['sndFx','fx'],['sndMus','music']].forEach(([id,k])=>{const b=$(id);b.setAttribute('aria-pressed',SNDSET[k]?'true':'false');b.querySelector('b').textContent=SNDSET[k]?'On':'Off';});}
@@ -4312,7 +4338,7 @@ function tallyTick(dt){const T0=g.tally;if(!T0)return;
     T0.at=Math.round(a+(z-a)*(1-Math.pow(1-u,2)));goalBar(T0.at);if(u>=1)T0.landed=true;}}
 // a tally cut short (a touch, the next ball, the end of the game): the card shows its end state and the score bar its total at once
 function tallyDone(){const T0=g&&g.tally;if(!T0)return;const b=toastEl0().querySelector('b.one');document.querySelectorAll('.flyn').forEach(e=>e.remove());
-  if(b){const tp=b.querySelector('.tp');if(tp)tp.textContent=T0.score;b.classList.add('done');}
+  if(b){const tp=b.querySelector('.tp');if(tp&&tp.textContent!==String(T0.score))tp.textContent=T0.score;if(!b.classList.contains('done'))b.classList.add('done');}   /* tallyTick comes here on every frame once the card has gone: written only when it differs, or the win card, the shop and the prize machine are laid out 60 times a second under it (26 December) */
   for(const f of T0.fl){f.gone=f.in=f.popped=true;}T0.shown=true;if(!T0.landed){T0.landed=true;goalBar(total());}}
 function cardHtml(o,lb){if((o.nPins!=null))return (o.strike?'<em>X</em>':'')+`<strong>${o.score-(o.cost||0)<0?'−'+(-(o.score-(o.cost||0))):'+'+(o.score-(o.cost||0))}</strong>`+ballBreak(o)+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');
   return (o.strike?'<em>X</em>':'')+`<strong>${o.score<0?'−'+(-o.score):'+'+o.score}</strong>`+(o.pv&&o.pv.length?`<b class="eq">${o.pv.map(v=>`<span class="pt">${v}</span>`).join('')}</b>`:'')+((o.notes||[]).length?`<p class="nt">${o.notes.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');}
@@ -6499,7 +6525,10 @@ function show(){const was=SH.hidden;SH.hidden=false;document.body.classList.add(
   full();saveRun('shop');}
 
 // for the walkthrough, the tips and the tests: what is held, what card is open, the last drop's second copy, places on screen (box px + the box's origin)
-return{show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,tipOff,tip:()=>TIPON,flush:()=>{},
+// the mouse at rest on a piece (26 December): its card, as a tap shows it, with nothing picked. False when a piece is held or picked, a card is already open, or something is moving
+let HOV=null;const hover=(el,x,y)=>{if(D||TAPS2||UNP||ANIM||SH.hidden||above()||!CARD.hidden||!L)return false;if(el.dataset.k==='rack')el=rackPick(x,y,el);if(!el||!['pin','rack','gear','ball'].includes(el.dataset.k)||!SH.contains(el)||el.dataset.i===undefined)return false;org();HOV={k:el.dataset.k,i:+el.dataset.i,el,noPips:[]};showCard(HOV,true);return !CARD.hidden;};
+const hoverOff=()=>{if(HOV&&!D&&!TAPS2&&!UNP&&!CARD.hidden)hideCard();HOV=null;};
+return{hover,hoverOff,show,render:()=>{if(!SH.hidden&&L)render();},full,tips:tipShow,tipOff,tip:()=>TIPON,flush:()=>{},
   held:()=>D&&D.on?{k:D.k,i:D.i,o:offerOf(D)}:null,card:()=>CARDK,dupe:()=>DUPE,clearDupe:()=>{DUPE=null;},
   at:(k,i,j0)=>{if(!L)return null;org();const r=(x,y,w,h)=>({l:x+OX,t:y+OY,w,h});
     if(k==='dish')return r(L.dish.x,L.dish.y,L.dish.w,L.pnameB-L.dish.y);/* the dish and the powers' names under it (review: the walkthrough's frame ran through the names) */if(k==='pins')return r(L.rx0,L.pinTop-24,5*L.PC+12,run.night?L.tag2+20-L.pinTop+24:PHT+24+20);if(k==='deck')return r(L.deck.x,L.deck.y,L.deck.w,L.deck.h);
@@ -6642,7 +6671,7 @@ const CAM={
 const HY={ball:G.SY,aim:G.EY,bend:(G.SY+G.EY)/2};
 
 // pointer: three bands pick the handle, drag is relative so nothing jumps
-let drag=null;
+let drag=null,KEYH=null;   // KEYH: the handle the keys move (a computer), ringed on the lane until the next touch
 function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*LW,y:(e.clientY-r.top)/r.height*LH};}
 cv.addEventListener('pointerdown',e=>{peekOff();if(g.mode!=='aim'||!$('shop').hidden||!$('rackSheet').hidden)return;tap0={...pt(e),t:performance.now()};if(g.ready){g.ready=false;setBtn();}g.keep=null;hint();const p=pt(e),cm=CAM[T.cam];const which=cm.band(p.y);
   drag={which,x0:p.x,v0:which==='ball'?g.sx:which==='aim'?g.ex:g.bx,k:cm.proj(180,HY[which]).k};try{cv.setPointerCapture(e.pointerId);}catch(_){ }e.preventDefault();});
@@ -8168,12 +8197,12 @@ function draw(){
     if(BOSS&&BOSS.lastk)drawShortLine(o,cm,ly);}
   if(BOSS&&BOSS.tent&&g.mode==='aim')drawTentNext(o,cm);
 
-  const act=drag?drag.which:null,al=k=>act&&act!==k?.35:1;
+  const act=drag?drag.which:null,al=k=>act&&act!==k?.35:1,mk1=act||KEYH;
   let aimPos=null,bendPos=null;
   if(g.mode==='aim'){if(g.last&&g.last.length>1){c.globalAlpha=.6;for(let i=1;i<g.last.length;i++){const a=cm.proj(g.last[i-1].x,g.last[i-1].y),b=cm.proj(g.last[i].x,g.last[i].y);plotLine(c,a.X,a.Y,b.X,b.Y,o.ink);}c.globalAlpha=1;}AIMHIT=null;AIMPIN=null;const p=makePath(g.sx,g.ex,g.bend);drawFellMk(o,cm);{dots(o,cm,{pts:p.pts.filter(q=>q.y>=G.EY)},false);drawAimBand(o,cm,p);}
     // aim ring: a mark on the floor in front of the headpin row
     const a=cm.proj(g.ex,G.EY+(lane?24:34)),AX=Math.round(a.X),AY=Math.round(a.Y),rx=lane?9:6,ry=lane?3:6;
-    c.globalAlpha=al('aim');if(act==='aim')ringPx(c,AX,AY,rx+3,ry+2,o.hi);
+    c.globalAlpha=al('aim');if(mk1==='aim')ringPx(c,AX,AY,rx+3,ry+2,o.hi);
     ringPx(c,AX,AY,rx+1,ry+1,o.edge);ringPx(c,AX,AY,rx,ry,o.handle);px(c,AX-rx-5,AY,4,1,o.handle);px(c,AX+rx+2,AY,4,1,o.handle);c.globalAlpha=1;
     aimPos={X:AX,Y:AY,rx};
   }else if(g.intended){dots(o,cm,g.intended,true);
@@ -8185,14 +8214,14 @@ function draw(){
   const b=g.sim?g.sim.ball:{x:g.sx,y:G.SY};if(!g.sim||!b.out||b.stuck)ents.push({y:b.y+.5,b});
   ents.sort((m,n)=>m.y-n.y);let ballPos=null;drawRings(o,cm);fxUnder(o,cm);
   for(const e of ents){if(e.ghost)drawGhost(o,cm,e.ghost);else if(e.cross)drawCross(o,cm,e.cross);else if(e.p){try{drawPin(o,cm,e.p);}catch(x){c.globalAlpha=1;if(!drawPin.warned){drawPin.warned=1;console.error('pin draw',x);}}}else if(e.q){if(TIP&&TIP.rise!==undefined&&TIP.rise<1)drawRise(o,cm,e.q,TIP.rise);else drawPost(o,cm,e.q);}else if(e.bar)drawSweepBar(o,cm,e.by);else{if(g.mode==='aim')c.globalAlpha=al('ball');ballPos=drawBall(o,cm,e.b);
-    if(g.mode==='aim'&&act==='ball')ringPx(c,ballPos.X,ballPos.Y,ballPos.r+3,ballPos.r+3,o.hi);c.globalAlpha=1;
+    if(g.mode==='aim'&&mk1==='ball')ringPx(c,ballPos.X,ballPos.Y,ballPos.r+3,ballPos.r+3,o.hi);c.globalAlpha=1;
     if(e.b.stuck&&g.sim){const u=Math.min(1,(g.sim.t-(g.sim.stuckT=g.sim.stuckT||g.sim.t))/.4);if(u<1){const r=ballPos.r+2+Math.round(u*8);ringPx(c,ballPos.X,ballPos.Y-2,r,Math.round(r*.7),'#fff8e8');}}}}
 
   if(g.mode==='aim'&&!nx)drawAimHit(o,cm);
   if(BOSS&&BOSS.posts&&!nx){const P=BOSS.posts.map(postNow).filter(Boolean);for(const p of g.pins){if(p.gone||p.down||!P.some(q=>q.y>p.y&&Math.abs(q.x-p.x)<40))continue;const q=cm.proj(p.x,p.y);pinLabel(cm,p,Math.round(q.X),Math.round(q.Y));}}   // a worth hidden behind the tentacle is drawn again over it
   drawFellFx(o,cm);if(!GS)drawRivalBall(o,cm);
   if(g.mode==='aim'){const s=cm.proj(g.bx,HY.bend),X=Math.round(s.X),Y=Math.round(s.Y);
-    c.globalAlpha=al('bend');if(act==='bend')ringPx(c,X,Y,10,10,o.hi);
+    c.globalAlpha=al('bend');if(mk1==='bend')ringPx(c,X,Y,10,10,o.hi);
     c.fillStyle=o.edge;for(let d=-7;d<=7;d++){const w=7-Math.abs(d);c.fillRect(X-w,Y+d,2*w+1,1);}
     c.fillStyle=o.handle;for(let d=-6;d<=6;d++){const w=6-Math.abs(d);c.fillRect(X-w,Y+d,2*w+1,1);}
     px(c,X-4,Y,2,1,o.hi);px(c,X-3,Y-1,1,3,o.hi);px(c,X+3,Y,2,1,o.hi);px(c,X+3,Y-1,1,3,o.hi);c.globalAlpha=1;
@@ -8635,7 +8664,12 @@ Object.assign(PFXDRAW,{cadrun(){},earn(){},dozer(){},
     if(u>.55){const w=(u-.55)/.45;c.globalAlpha=fade;tipTxt('x2',A.X,A.ty-7-Math.round(4*ease(Math.min(1,w*2))),'#ffe07a','#6a3a08',2);}c.globalAlpha=1;}});
 const toastEl=$('toast');
 const BOTPAGE=/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true;   // the bots and the screenshot tools: the end of a game shows at once
-let lastT=0,acc=0;
+let lastT=0,acc=0,TOASTO='';
+// Resting (26 December, the audit: a phone held while its owner thinks was repainting the lane 60 times a second). While you aim and nothing moves, or a sheet covers the finished game, the lane is painted
+// LANEREST apart, enough for the backdrop's lights. Any touch, key or resize, the needle, a drag, a pop, an effect, a lane tip, Next, the magnifier's glide or the god's hall: every frame, as ever.
+const LANEREST=66;let STIRT=0,LANET=-1e9;const stir=()=>{STIRT=performance.now()+400;};['pointerdown','pointermove','pointerup','pointercancel','keydown','keyup','wheel'].forEach(n=>document.addEventListener(n,stir,{capture:true,passive:true}));addEventListener('resize',stir);document.addEventListener('visibilitychange',stir);
+const laneLive=()=>performance.now()<STIRT||!!fx||!!drag||!!g.k3||g.endWait>0||g.pops.length>0||!!(g.fx&&g.fx.length)||!!(g.tally&&!g.tally.landed)||THOLD||NHOLD||!!(window.ZOOM&&ZOOM.on&&!ZOOM.settled)
+  ||(g.mode==='aim'?g.ready||!!TIP||TAGP||performance.now()<TAGT:!(g.mode==='over'&&(sheetUp()||!$('claw').hidden)));
 let SLOWMO=1;   /* a pin-effects scene's Slow button: the lane at a third of its speed */
 function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0)*SLOWMO;lastT=ts;
   if(g.mode==='aim'&&g.ready)g.phase+=needleHz()*dt;
@@ -8656,10 +8690,10 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0)*SLOWMO;lastT=ts;
   for(const q of g.pops)q.t+=dt;g.pops=g.pops.filter(q=>q.t<popLife(q.v));
   if(g.fx&&g.fx.length){for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.t<f.dur);}
   tallyTick(dt);
-  toastEl.style.opacity=g.toast&&g.toastT>0&&!(g.tally&&g.tally.wait&&!g.tally.shown)?Math.min(1,g.toastT*2):0;toastEl.classList.toggle('tap',cardUp());{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
+  {const o=String(g.toast&&g.toastT>0&&!(g.tally&&g.tally.wait&&!g.tally.shown)?Math.min(1,g.toastT*2):0);if(o!==TOASTO||toastEl.style.opacity===''){TOASTO=o;toastEl.style.opacity=o;}const up=cardUp();if(toastEl.classList.contains('tap')!==up)toastEl.classList.toggle('tap',up);}{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
   if(fx){fx.t+=dt;if(!fx.flip&&fx.t>=.9){fx.flip=true;setChrome(fx.to);}
     if(fx.t>=(still?1.9:2.7)){stage=fx.to;fx=null;}}
-  if(SHOPEL.hidden||fx){draw();tagsDraw();}   // the lane is not drawn under the shop (it covers it whole): the counter's drag gets the frame
+  if((SHOPEL.hidden||fx)&&(laneLive()||ts-LANET>=LANEREST)){LANET=ts;draw();tagsDraw();}   // the lane is not drawn under the shop (it covers it whole): the counter's drag gets the frame
   if(SND.ctx)sndMusic();requestAnimationFrame(loop);}
 const SHOPEL=$('shop');
 // ---------- first-time tips: a real run teaches itself, one moment at a time (docs/design/tutorial/plan.md) ----------
@@ -8690,7 +8724,7 @@ function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;
 function tipLine(s){const el=$('tipLine');el.textContent=s||'';if(s){const f=document.createElement('i');f.className='thost';f.setAttribute('aria-hidden','true');f.setAttribute('style',frHostMini('tip',s));el.prepend(f);}el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
     if(zr&&zr.width&&zr.top<sr.top+64&&zr.bottom>sr.top){   /* 19 December (Josh: Yes): test the band a two-line tip takes; since 18 December the lane runs up under the bar, so the button sat just past the old 60 px test and covered the line's end */const L=cr.left-sr.left+4,R=zr.left-sr.left-6;el.style.left=Math.round(L+(R-L)/2)+'px';el.style.maxWidth=Math.round(R-L)+'px';}else{el.style.left='';el.style.maxWidth=Math.round(w-8)+'px';}}}   /* 16 December, 23:37 (Josh: the magnifier covered the tip's end): clear of the Look closer button on both sides, so a long line wraps */   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
 // 19 December: re-place the tip line whenever Look closer appears, hides or moves, so it never covers the line
-let TIPZK='';(function tipZoomLoop(){try{const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,zk=zr&&zr.width?Math.round(zr.left)+','+Math.round(zr.top):'-';if(zk!==TIPZK){TIPZK=zk;const el=$('tipLine');if(el&&!el.hidden&&el.textContent)tipLine(el.textContent);}}catch(e){}requestAnimationFrame(tipZoomLoop);})();
+let TIPZK='';function zoomMoved(){try{frLook();const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,zk=zr&&zr.width?Math.round(zr.left)+','+Math.round(zr.top):'-';if(zk!==TIPZK){TIPZK=zk;const el=$('tipLine');if(el&&!el.hidden&&el.textContent)tipLine(el.textContent);}}catch(e){}}   // called when the button is placed, shown or hidden (26 December; it was a loop of its own)
 function tipEnd(){if(!TIP)return;const T=TIP;TIP=null;tipLine('');if(T.end)T.end();}
 function tipTick(dt){if(!TIP)return;if(g.mode==='roll'||g.mode==='settle'){tipEnd();return;}if(sheetUp())return;TIP.t+=dt;if(TIP.tick)TIP.tick(TIP.t);if(TIP.dur&&TIP.t>=TIP.dur)tipEnd();}
 // (a touch no longer ends a lane tip: the line stays until the throw, 5 December tour pass. It sits over the back wall and takes no taps)
@@ -9389,7 +9423,7 @@ function guideNudge(){const c=$('coach').querySelector('.ccap');if(c&&c.animate&
 $('coach').querySelector('.cblock').addEventListener('pointerdown',()=>{const c=$('coach').querySelector('.ccap');if(c&&c.animate)c.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:220});});   // 12 December (Theo): a blocked touch nudges the box, so the lock isn't silent
 document.addEventListener('pointerdown',()=>{if(!guideOn())return;GD.touch=performance.now();GD.down=true;},true);
 guideLoad();
-(function guideLoop(){try{if(GD&&run){guideStep();document.body.classList.toggle('linenext',lineNext());document.body.classList.toggle('tossnow',tossNow());document.body.classList.toggle('wayback',guideOn()&&GD.cur==='throw'&&!$('coach').hidden);$('shopNext').classList.toggle('cpulse',guideOn()&&$('coach').hidden&&run.game<=1&&!$('shop').hidden&&gDone('buy'));}}catch(e){console.error(e);}requestAnimationFrame(guideLoop);})();
+let GLAST=true;(function guideLoop(){try{if(GD&&run&&(guideOn()||GLAST)){GLAST=guideOn();guideStep();document.body.classList.toggle('linenext',lineNext());document.body.classList.toggle('tossnow',tossNow());document.body.classList.toggle('wayback',guideOn()&&GD.cur==='throw'&&!$('coach').hidden);$('shopNext').classList.toggle('cpulse',guideOn()&&$('coach').hidden&&run.game<=1&&!$('shop').hidden&&gDone('buy'));}}catch(e){console.error(e);}requestAnimationFrame(guideLoop);})();
 // ?memo=back: Your rack opens on coming back to a run
 function memoBack(){}
 // the New run sheet (the run length from 3 December to 18 December; now the difficulty and the ball): the main game asks at the start of every run; the lab, the walkthrough, a build attempt, ?len= and the bots don't
@@ -9449,7 +9483,7 @@ $('menuReset').addEventListener('click',e=>{const b=e.currentTarget;if(!RESETASK
   try{for(const k of [PROG_KEY,SAVE,'advten-save','advten-len6-save','advten-len8-save','advten-guide','advten-tut-guide',TIPS_KEY,'advten-gutline'])LSX.removeItem(k);}catch(_){}
   try{localStorage.removeItem(FR_KEY);}catch(_){}
   try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running (a save at the ball, the guide) writes a key back before the reload
-  location.replace(PAGEQ?new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]:location.pathname);});
+  if(PAGEQ)(window.TL_OUT||window).location.replace(new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]);else location.replace(location.pathname);});
 $('menuDone').addEventListener('click',()=>{RESETASK=false;const b=$('menuReset');b.textContent='Reset progress';b.classList.remove('warn');});
 function styleOpen(){STYLEPEEK=null;STYLENEW=(PROG.styleNew||[]).slice();styleRender();$('styleSheet').hidden=false;
   if(STYLENEW.length){PROG.styleNew=[];progSave();}}   // seen: the dots go once the picker has shown them
@@ -9522,13 +9556,16 @@ ov.addEventListener('pointerdown',e=>{if(!Z||Z.dir<0||e.target.closest('.zinfo')
   try{ov.setPointerCapture(e.pointerId);}catch(_){ }e.preventDefault();});
 ov.addEventListener('pointermove',e=>{if(!ZD||e.pointerId!==ZD.id||g.mode!=='aim')return;if(Math.hypot(e.clientX-ZD.x,e.clientY-ZD.y)>6)ZD.moved=true;if(!ZD.moved)return;
   const dx=(lanePt(e).x-ZD.x0)/ZD.k;if(ZD.which==='ball'){const sr=startRange();g.sx=clamp(ZD.v0+dx,sr[0],sr[1]);}else if(ZD.which==='aim')g.ex=clamp(ZD.v0+dx,G.L+8,G.R-8);else g.bx=ZD.v0+dx;fixBend();if(Z)Z.aimed=1;});
+let ZH=null;const zOff=()=>{if(ZH){ZH=null;ov.querySelector('.zinfo').hidden=true;}};ov.addEventListener('pointerdown',zOff,true);ov.addEventListener('pointerleave',zOff);ov.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||!Z||Z.dir<0||g.mode!=='aim'||e.target.closest('.zinfo'))return;const pin=pinAt(lanePt(e)),inf=ov.querySelector('.zinfo');if(pin===ZH)return;if(!ZH&&!inf.hidden)return;if(!pin){zOff();return;}ZH=pin;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;});   // the mouse at rest on a pin (26 December)
 ['pointerup','pointercancel'].forEach(n=>ov.addEventListener(n,e=>{if(!ZD||e.pointerId!==ZD.id)return;const d=ZD;ZD=null;if(n!=='pointerup'||d.moved||performance.now()-d.t>600||!Z)return;
   const inf=ov.querySelector('.zinfo'),pin=pinAt(lanePt(e));if(pin){Z.taps++;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;}else inf.hidden=true;}));
 ov.addEventListener('click',e=>{if(e.target.closest('.zinfo'))ov.querySelector('.zinfo').hidden=true;});
 // every frame: the glide, the live picture, and the camera following the pins if they change; the button shows only while aiming
-(function tick(){try{const a=aiming();btn.hidden=!a&&!Z;if(a||Z)place();
+// where the lane is changes only with its size or the stage's, so the button is placed then, and when it comes back, not on every frame (26 December)
+let PLACE=true;const placeSoon=()=>{PLACE=true;};try{const ro=new ResizeObserver(placeSoon);ro.observe(cv);ro.observe(stage);}catch(e){}addEventListener('resize',placeSoon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeSoon);
+(function tick(){try{const a=aiming(),hid=!a&&!Z;if(btn.hidden!==hid){btn.hidden=hid;PLACE=true;zoomMoved();}if((a||Z)&&PLACE){PLACE=false;place();zoomMoved();}
   if(Z&&!a&&Z.dir>0)close(g&&g.mode!=='aim'?'threw':'other screen',true);
-  if(Z){const t=Math.min(1,(performance.now()-Z.at)/DUR);Z.a=Z.dir>0?t:1-t;if(Z.dir>0)Z.tg=target();draw();if(Z.dir<0&&t>=1)done();}}catch(e){}requestAnimationFrame(tick);})();
+  if(Z){const t=Math.min(1,(performance.now()-Z.at)/DUR);Z.a=Z.dir>0?t:1-t;if(Z.dir>0)Z.tg=target();if($('zoomHD').hidden)draw();/* the smoothed picture covers this one */if(Z.dir<0&&t>=1)done();}}catch(e){}requestAnimationFrame(tick);})();
 addEventListener('resize',()=>{if(Z){place();draw();}});
 // the menu: the log
 const menuBox=$('menuSheet').querySelector('.box'),row=document.createElement('div');row.className='zmodes';
@@ -9660,24 +9697,32 @@ let WOOD=null,GUT=null;
 // 3d. soft pixels: the lane as it is drawn, pins and all, run through a pixel-art scaler (Scale2x, twice) and then magnified smoothly, so edges
 // round off instead of turning into blocks; the tags drawn sharp over it.
 let EPXC=null;
-function scale2x(src,w,h){const out=new Uint32Array(w*h*4),W2=w*2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const P=src[y*w+x],A=y?src[(y-1)*w+x]:P,B=x<w-1?src[y*w+x+1]:P,C=x?src[y*w+x-1]:P,D=y<h-1?src[(y+1)*w+x]:P;
+const IB={},IMB=k=>{if(!IB[k]){const c=document.createElement('canvas');c.width=c.height=96;const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(IM[k],0,0,96,96);IB[k]=c;}return IB[k];};   // an icon at three times, to be drawn down to a size that isn't a whole step
+function scale2x(src,w,h,out){const W2=w*2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const P=src[y*w+x],A=y?src[(y-1)*w+x]:P,B=x<w-1?src[y*w+x+1]:P,C=x?src[y*w+x-1]:P,D=y<h-1?src[(y+1)*w+x]:P;
     let e0=P,e1=P,e2=P,e3=P;if(C===A&&C!==D&&A!==B)e0=A;if(A===B&&A!==C&&B!==D)e1=B;if(D===C&&D!==B&&C!==A)e2=C;if(B===D&&B!==A&&D!==C)e3=D;const o=(y*2)*W2+x*2;out[o]=e0;out[o+1]=e1;out[o+W2]=e2;out[o+W2+1]=e3;}return out;}
-function drawSoft(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);
-  if(hz.width!==pw||hz.height!==ph){hz.width=pw;hz.height=ph;}
+// 26 December (the audit: the one slow screen, 12 frames a second on a slowed machine): the picture is made again only when it would differ. Every frame while something moves (laneLive), and
+// SOFTREST apart while nothing does, for the backdrop's lights; and then only if the lane's pixels, the view or a tag changed. The canvas is twice the CSS size at most, and the buffers are kept.
+const SOFTREST=250;let SOFTB=null,SOFTK='',SOFTT=0,SOFTV='';
+function softKey(v){let k=[v.x,v.y,v.w,v.h,zv.clientWidth,zv.clientHeight,Object.keys(IM).length,g.mode,+!!nextOn()].join();for(const p of list())k+='|'+[p.x,p.y,p.show!==undefined?p.show:p.v,p.red||0,p.k,+!!p.stand,p.item&&p.item.t,p.item&&p.item.t2,fxTint(p)||''].join();return k;}
+function drawSoft(){const now=performance.now(),v0=ZOOM.view(),vk=v0.x+','+v0.y+','+v0.w+','+g.sx+','+g.ex+','+g.bx;if(!hz.hidden&&vk===SOFTV&&!laneLive()&&now-SOFTT<SOFTREST)return;SOFTT=now;SOFTV=vk;
+  const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(2,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);let fresh=false;
+  if(hz.width!==pw||hz.height!==ph){hz.width=pw;hz.height=ph;fresh=true;}
   const q=hz.getContext('2d'),v=ZOOM.view(),s=pw/v.w,S0=cv.width/LW,x0=Math.max(0,Math.floor(v.x*S0)-1),y0=Math.max(0,Math.floor(v.y*S0)-1),w=Math.min(cv.width-x0,Math.ceil(v.w*S0)+3),h=Math.min(cv.height-y0,Math.ceil(v.h*S0)+3);
-  const id=cv.getContext('2d').getImageData(x0,y0,w,h),a=scale2x(new Uint32Array(id.data.buffer),w,h),b=scale2x(a,w*2,h*2);
-  if(!EPXC)EPXC=document.createElement('canvas');EPXC.width=w*4;EPXC.height=h*4;const qe=EPXC.getContext('2d'),im=qe.createImageData(w*4,h*4);new Uint32Array(im.data.buffer).set(b);qe.putImageData(im,0,0);
+  if(!EPXC)EPXC=document.createElement('canvas');const qe=EPXC.getContext('2d');
+  if(!SOFTB||SOFTB.w!==w||SOFTB.h!==h){EPXC.width=w*4;EPXC.height=h*4;const im=qe.createImageData(w*4,h*4);SOFTB={w,h,a:new Uint32Array(w*h*4),im,b:new Uint32Array(im.data.buffer),was:null};fresh=true;}
+  const px=new Uint32Array(cv.getContext('2d').getImageData(x0,y0,w,h).data.buffer),key=softKey(v);let same=!fresh&&!!SOFTB.was&&key===SOFTK;if(same){const o=SOFTB.was;for(let i=0;i<px.length;i++)if(px[i]!==o[i]){same=false;break;}}
+  if(same)return;SOFTB.was=px;SOFTK=key;scale2x(px,w,h,SOFTB.a);scale2x(SOFTB.a,w*2,h*2,SOFTB.b);qe.putImageData(SOFTB.im,0,0);
   q.clearRect(0,0,pw,ph);q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';const f=4*S0;q.drawImage(EPXC,(v.x*S0-x0)*4,(v.y*S0-y0)*4,v.w*f,v.h*f,0,0,pw,ph);
   // tags over it, sharp (the lane's own number tags are off in this view)
   const cm=CAM[T.cam],ps=list().map(p=>{const m=cm.proj(p.x,p.y);return{p,X:m.X,Y:m.Y};}).sort((a,b)=>a.Y-b.Y),Hc=17*s/dpr;q.imageSmoothingEnabled=false;READ.drawn=0;
   const fs=Math.max(11,Math.round(Hc*.27)),pad=Math.round(3*dpr);q.font=`600 ${fs*dpr}px "Jost",sans-serif`;q.textBaseline='middle';
   for(const e of ps){const p=e.p,it=p.item||{},ks=[it.t,it.t2].filter(k2=>k2&&IM[k2]),pv=p.show!==undefined?p.show:p.v,str=gfRot(p)?gfSign(pv):String(pv),sx=(Math.round(e.X)+.5-v.x)*s,top=(Math.round(e.Y)-16-(p.red?4:0)-v.y)*s;
-    const isz=Math.max(32,Math.round((ks.length>1?Hc*.27:Hc*.34)*dpr/32)*32),tw=q.measureText(str).width,ww=ks.length*isz+(ks.length?pad:0)+tw+2*pad,hh=Math.max(isz,fs*dpr*1.1)+pad,x=Math.round(sx-ww/2),y=Math.round(top-hh+Hc*.12*dpr);
-    const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)';rr(q,x,y,ww,hh,4*dpr);q.fill();let xx=x+pad;for(const k2 of ks){q.drawImage(IM[k2],xx,y+(hh-isz)/2,isz,isz);xx+=isz;READ.drawn++;}if(ks.length)xx+=pad;
+    const D3=Math.min(3,devicePixelRatio||1),isz=Math.round(Math.max(32,Math.round((ks.length>1?Hc*.27:Hc*.34)*D3/32)*32)/D3*dpr),/* the size it had before the canvas was capped at twice */tw=q.measureText(str).width,ww=ks.length*isz+(ks.length?pad:0)+tw+2*pad,hh=Math.max(isz,fs*dpr*1.1)+pad,x=Math.round(sx-ww/2),y=Math.round(top-hh+Hc*.12*dpr);
+    const tn=fxTint(p);q.fillStyle=tn||'rgba(20,10,6,.88)';rr(q,x,y,ww,hh,4*dpr);q.fill();let xx=x+pad;q.imageSmoothingEnabled=isz%32>0;for(const k2 of ks){q.drawImage(isz%32?IMB(k2):IM[k2],xx,y+(hh-isz)/2,isz,isz);xx+=isz;READ.drawn++;}if(ks.length)xx+=pad;
     q.fillStyle=tn?FXE:gfRot(p)?'#6ee08a':(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8';q.fillText(str,xx,y+hh/2+dpr);}}
 (function tick(){try{const Zon=!!(window.ZOOM&&ZOOM.on&&g),aim=Zon&&g.mode==='aim';let on=false,hd=false,op=1;
   if(Zon){{on=true;hd=false;READ.tags=true;drawSoft();}}
-  READ.tagsOff=Zon&&true;hz.hidden=!on;hz.style.opacity=on?op:'';READ.hd=hd;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
+  READ.tagsOff=Zon&&true;if(hz.hidden!==!on)hz.hidden=!on;/* written only when it changes: writing it every frame made the page lay itself out 60 times a second in the shop and on the win card */READ.hd=hd;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
 // a tap on a pin in the view: its card wears the pin's mark too
 zv.addEventListener('pointerup',e=>{const cx=e.clientX,cy=e.clientY;setTimeout(()=>{const inf=zv.querySelector('.zinfo');if(!inf||inf.hidden||!ZOOM.on)return;
   const r=zc.getBoundingClientRect(),v=ZOOM.view(),pin=pinAt({x:v.x+(cx-r.left)/r.width*v.w,y:v.y+(cy-r.top)/r.height*v.h}),m=pin&&markOf(pin.item);inf.style.borderColor=m?MK[m]:'';},0);});
@@ -10152,7 +10197,7 @@ const st=document.createElement('style');st.textContent=`#laneInfo.dcard{max-wid
 // which keeps one score a night for each device; with no address the league still plays, and friends compare what they share.
 window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/s/AKfycbx6tVdWMQlnw9mC90cS4VxUGDZUfUpAhOaIOLF7TeYg2KTt2b53Mdd4xGkn4WXEx1QF/exec':window.TL_LEAGUE;
 (function(){if(typeof KIT==='undefined'||KIT!=='tonight'){window.tnOpen=window.tnEnd=()=>{};return;}
-  if(!leagueOpen()&&!(run&&run.tot&&run.tot.balls)){window.tnOpen=window.tnEnd=()=>{};location.replace(new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]);return;}   // locked: the main menu says how to open it
+  if(!leagueOpen()&&!(run&&run.tot&&run.tot.balls)){window.tnOpen=window.tnEnd=()=>{};(window.TL_OUT||window).location.replace(new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0]);return;}   // locked: the main menu says how to open it
   const el=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>Number(n||0).toLocaleString('en-CA');
   const day=(k,o)=>new Intl.DateTimeFormat('en-CA',Object.assign({timeZone:'UTC'},o)).format(new Date(k+'T12:00:00Z'));
   const LINK=new URL(window.TL_VERSION?'../':'../../',location.href).href.split('?')[0],SHOW=5;
@@ -10215,7 +10260,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     const p=run.nsc.reduce((a,b)=>a+b,0),s=run.nsc.map(num).join(' + ');tnOpen();el('tnSay').textContent='That practice run scored '+num(p)+'. Your score for tonight stays the same.';void s;};
   el('tnGo').addEventListener('click',()=>{if(view){view=null;end=null;open=-1;draw();return;}if(run.night!==tnNight()){tnOpen();return;}el('tnSheet').hidden=true;showShop();});
   el('tnDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open=-1;if(b.dataset.go){end=step(end,5*b.dataset.go);if(end<step(FIRST,4))end=step(FIRST,4);if(end>tnNight())end=tnNight();}else{view=b.dataset.k===tnNight()?null:b.dataset.k;if(view&&PB[view]==='fail'){PB[view]=null;if(view===owed()&&tnStore().nights[view].name)postLate(view);else pull(view);}}draw();});el('tnShare').addEventListener('click',e=>share(e.currentTarget));
-  el('tnCover').addEventListener('click',()=>{location.href=LINK;});
+  el('tnCover').addEventListener('click',()=>{(window.TL_OUT||window).location.href=LINK;});
   el('tnBoard').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;const i=+b.dataset.i;open=open===i?-1:i;draw();});
   el('tnName').addEventListener('submit',e=>{e.preventDefault();const n=el('tnNameIn').value.replace(/\s+/g,' ').trim().slice(0,10);if(!n)return;kept('name',n);mark(view||tnNight(),{name:n});el('tnNameIn').blur();if(view)postLate(view);else load();});
   // back to a page left open overnight: with no ball bowled yet, or in practice, it moves on to the new night; a run that counts is finished and goes to its own night
@@ -10245,6 +10290,199 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
   document.addEventListener('visibilitychange',()=>{if(document.hidden||lost)return;try{if(q.getImageData(1,1,1,1).data[3]<128)found();}catch(e){}});
 })();
 </script>
+<!--PHONE-FIXES-START-->
+<style>
+/* 26 December, the audit: three small buttons keep their drawn size and take a touch around it, up to their neighbours and no further (tools/touch-targets-test.js). */
+#camBtn,#bossBtn,#rackGear .ballb{position:relative}#bossBtn{z-index:1}.goal{position:relative;z-index:1}
+#camBtn::before{content:"";position:absolute;inset:-22px -12px -6px -10px}
+#bossBtn::before{content:"";position:absolute;inset:-2px -12px -8px -10px}#bossBtn::after{content:"";position:absolute;top:100%;right:-12px;width:26px;height:22px}
+#rackGear .ballb::before{content:"";position:absolute;inset:-4px -4px -20px}#rackGear .ballb:first-child::before{left:-20px}
+/* a phone on its side: the lane has no room there. Never on a computer's window, and not when a keyboard makes an upright phone's page short */
+#turnCard{display:none}
+@media (orientation:landscape) and (max-height:480px) and (min-aspect-ratio:8/5) and (hover:none) and (pointer:coarse){#turnCard{position:fixed;inset:0;z-index:10000;background:#0e0704;color:#f3e2b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:400 20px/1.3 var(--display);text-align:center;padding:16px}}
+#turnCard svg{width:120px;height:80px;shape-rendering:crispEdges}
+</style>
+<div id="turnCard" role="status"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#7a4a2c" d="M0 11h16v9H0z"/><path fill="#2a160e" d="M2 13h12v5H2z"/><path fill="#d86a28" d="M20 4h10v16H20z"/><path fill="#3a2016" d="M22 6h6v12h-6z"/><path fill="#ffd866" d="M7 8h2V5H7zM8 4h2v2H8zM9 3h5v2H9zM14 1h1v6h-1zM15 2h1v4h-1zM16 3h1v2h-1z"/></svg><p style="margin:0">Turn your phone upright to bowl.</p></div>
+<!--PHONE-FIXES-END-->
+<!--DESKTOP-START-->
+<script>
+// ---------- a computer: keys, the mouse, and the space around the game (26 December, the audit; Josh: the game centred at phone width, art around it, keyboard and mouse play). Tests: tools/desktop-test.js ----------
+// Keys while you aim: Left and Right move the picked handle (Shift for fine steps), Up, Down and Tab pick another, Space or Enter is READY and then THROW, Escape goes back as × does, N held is Next, M is the magnifier.
+// They move the drag's own numbers inside the drag's own limits and press the page's own buttons, so the needle, the guide's locks and the scoring can't tell a key from a thumb.
+const KEYPOINTER=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches;}catch(e){return false;}})();
+(function(){const UP=e=>!!e&&!e.hidden&&e.getClientRects().length>0,shown=id=>UP($(id)),ORDER=['ball','bend','aim'];
+  // the guide leaves holes for what it asks for; a handle outside them stays put for a key as it does for a finger
+  const locked=x=>{const b=$('coach').querySelector('.cblock');if(!UP($('coach'))||b.hidden)return false;if(!HPOS||!HPOS[x])return true;const r=cv.getBoundingClientRect(),q=HPOS[x];return document.elementFromPoint(r.left+q.X*r.width/LW,r.top+q.Y*r.height/LH)===b;};
+  const onLane=()=>g&&g.mode==='aim'&&!coachSheet()&&!document.querySelector('.sheet:not([hidden])')&&!shown('demoSheet')&&!$('godcut')&&!$('arrive')&&!$('visit')&&!$('k3card');
+  function nudge(dir,fine){if(!KEYH)KEYH='aim';if(locked(KEYH))return;peekOff();if(g.ready){g.ready=false;setBtn();}g.keep=null;hint();const s=dir*(fine?1:5);
+    if(KEYH==='ball'){const sr=startRange();g.sx=clamp(g.sx+s,sr[0],sr[1]);}else if(KEYH==='aim')g.ex=clamp(g.ex+s,G.L+8,G.R-8);else g.bx+=s;fixBend();try{if(GD&&GD.m){if(KEYH==='bend')GD.m.bent=1;}}catch(e){}}
+  const pickH=d=>{const i=KEYH?ORDER.indexOf(KEYH):d>0?-1:3;KEYH=ORDER[(i+d+3)%3];};
+  const press=b=>{if(!b||b.disabled||!UP(b))return false;b.click();return true;};
+  // Escape: the way out each sheet already has
+  const BACK=[['demoSheet','#demoSheet .x'],['codeSheet','#codeDone'],['tlLog','#tlLogDone'],['zoomLog','#zoomLog button.main'],['apLogSheet','#apLogDone'],['allPins','#apDone'],['log','#logClose'],['styleSheet','#styleDone'],['unlockSheet','#unlockDone'],['menuSheet','#menuDone'],['lenSheet','#lenBack'],['rackSheet','#rackClose']];
+  // Enter: the one main button of the card on top. Not the shop or the prize machine (a mouse is needed there), and never past a film (Escape does that, where its Skip shows)
+  const CARDS=['elsewhere','frGoal','frCheer','codeSheet','log','styleSheet','unlockSheet','menuSheet','lenSheet','intro','rackSheet','over','champ','win'];
+  function enter(){let b=$('k3card');if(b)return press(b.querySelector('button'));b=$('visit');if(b){b.click();return true;}if($('arrive')){ARR.skip();return true;}if($('godcut')||shown('demoSheet'))return false;
+    if(UP($('coach'))&&$('coach').querySelector('.ccap').classList.contains('nx')){guideNext();return true;}
+    for(const id of CARDS)if(shown(id))return press([...$(id).querySelectorAll('button.main')].find(x=>UP(x)&&!x.disabled));
+    if(shown('tnSheet'))return press($('tnGo'));
+    if(g&&g.mode==='over'&&g.wonAt&&g.endWait>g.wonAt){g.endWait=g.wonAt+.0001;return true;}return false;}
+  function escape(){for(const [id,b] of BACK)if(shown(id))return press(document.querySelector(b));const f=$('godcut');if(f)return press([...f.querySelectorAll('button')].find(b=>/Skip/.test(b.textContent)&&getComputedStyle(b).opacity!=='0'));if($('arrive')){ARR.skip();return true;}
+    if(!$('ladder').hidden){$('ladder').hidden=true;return true;}if(g&&g.mode==='aim'&&g.ready)return press($('unready'));if(window.ZOOM&&ZOOM.on){ZOOM.close('key');return true;}if(PEEK){peekOff();return true;}return false;}
+  let TABBED=null,tabAt=0;document.addEventListener('keydown',e=>{if(e.key==='Tab')tabAt=performance.now();},true);document.addEventListener('focusin',e=>{TABBED=performance.now()-tabAt<300?e.target:null;});document.addEventListener('pointerdown',()=>{TABBED=null;},true);
+  let NK=false,thrown=0;const nx=on=>{const b=$('next');if(on===NK||!b||on&&(!UP(b)||getComputedStyle(b).visibility==='hidden'||locked2('next')))return;NK=on;b.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key:' '}));};
+  let ate=false;document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]')&&e.key!=='Escape')return;
+    const k=e.key,go=k==='Enter'||k===' ',a=document.activeElement;if(go&&!onLane()&&a&&a.tagName==='BUTTON'&&UP(a)&&TABBED===a)return;   // on a card, a button reached with Tab does what it says; one the mouse clicked last does not get the key
+    const done=()=>{e.preventDefault();if(go)ate=true;};
+    if(k==='Escape'){if(!e.repeat&&escape())done();return;}
+    if(go){if(e.repeat){done();return;}if(onLane()&&!(UP($('coach'))&&$('coach').querySelector('.ccap').classList.contains('nx'))){done();if(!g.ready&&locked2('throw'))return;if(g.ready&&++thrown>4)keysOff();$('throw').click();return;}if(enter())done();return;}
+    if(!onLane())return;
+    if(k==='ArrowLeft'||k==='ArrowRight'){done();nudge(k==='ArrowLeft'?-1:1,e.shiftKey);}
+    else if(k==='ArrowUp'||k==='ArrowDown'||k==='Tab'){done();pickH(k==='ArrowDown'||k==='Tab'&&e.shiftKey?-1:1);}
+    else if((k==='n'||k==='N')&&!e.repeat){done();nx(true);}
+    else if((k==='m'||k==='M')&&!e.repeat){const b=$('zoomBtn');if(b&&UP(b)&&getComputedStyle(b).visibility!=='hidden'){done();b.click();}}});
+  const locked2=id=>{const b=$('coach').querySelector('.cblock');if(!UP($('coach'))||b.hidden)return false;const r=$(id).getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===b;};
+  document.addEventListener('keyup',e=>{if(e.key==='n'||e.key==='N')nx(false);if(e.key===' '&&ate)e.preventDefault();ate=false;});addEventListener('blur',()=>nx(false));
+  document.addEventListener('pointerdown',()=>{KEYH=null;},true);
+
+  // ---- the mouse at rest: what a tap shows, while the pointer stays. A touch screen never sends a mouse's move, and a press closes it first, so a click is the same tap as ever ----
+  if(KEYPOINTER){let hp=null,ht=0;const drop=()=>{clearTimeout(ht);if(hp&&PEEK===hp)peekOff();hp=null;},busy=()=>!onLane()||g.ready||!!drag||UP($('coach'))&&!$('coach').querySelector('.cblock').hidden;
+    cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const q=busy()?null:pinAt(pt(e));if(q&&q===hp)return;if(PEEK&&PEEK!==hp)return;drop();if(!q)return;ht=setTimeout(()=>{if(busy()||PEEK)return;hp=q;TAPS.lane--;peek(q);},140);});
+    cv.addEventListener('pointerleave',drop);document.addEventListener('pointerdown',()=>{clearTimeout(ht);hp=null;},true);
+    // the shop's pieces
+    const SH=$('shop'),CARD=$('shopInfo');let sk=null,st=0;const off=()=>{clearTimeout(st);if(sk&&COUNTER.hoverOff)COUNTER.hoverOff(sk);sk=null;};
+    SH.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const el=e.target.closest('.pc');if(!el){if(e.target.closest('#shopInfo')){clearTimeout(st);return;}clearTimeout(st);if(sk)st=setTimeout(off,160);return;}
+      if(sk===el){clearTimeout(st);return;}clearTimeout(st);st=setTimeout(()=>{if(sk){COUNTER.hoverOff(sk);sk=null;}if(COUNTER.hover(el,e.clientX,e.clientY))sk=el;},140);});
+    SH.addEventListener('pointerleave',off);document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#shopInfo'))return;off();},true);
+  }
+
+  // ---- outside the frame ----
+  const O=window.TL_OUT;let keysOff=()=>{};if(!O)return;
+  // the keys, once, beside the game, until its × or a few throws made with them. Nothing in the frame changes size for it
+  const KSEEN='advten-keys-seen';try{if(!LSX.getItem(KSEEN)&&!PAGEQ){const d=O.document,c=d.createElement('div');c.id='tlKeys';c.innerHTML='<style>#tlKeys{position:absolute;right:24px;bottom:24px;width:246px;padding:12px 14px 10px;border:1px solid #7a5a3c;border-radius:8px;background:#1d100a;color:#e8d5ac;font:500 14px/1.2 Jost,system-ui,sans-serif}#tlKeys p{display:flex;align-items:center;gap:8px;margin:0 0 7px}#tlKeys span{flex:none;width:82px;display:flex;gap:4px}#tlKeys kbd{min-width:14px;padding:3px 5px;border:1px solid #c9a878;border-bottom-width:3px;border-radius:4px;font:500 12px/1 Jost,system-ui,sans-serif;text-align:center;color:#f3e2b8}#tlKeys button{position:absolute;right:2px;top:2px;width:32px;height:32px;border:0;background:none;color:#e8d5ac;font:20px/1 system-ui,sans-serif;cursor:pointer}#tlKeys[hidden]{display:none}</style>'
+      +[['←|→','Move a handle'],['↑|↓','Pick a handle'],['Space','Ready, then throw'],['N','See the next frame'],['M','Look closer'],['Esc','Go back']].map(r=>'<p><span>'+r[0].split('|').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span>'+r[1]+'</p>').join('')+'<button type="button" aria-label="Close">×</button>';
+      const old=d.getElementById('tlKeys');if(old)old.remove();d.body.appendChild(c);const room=()=>{c.hidden=!O.TL_FIT||O.TL_FIT.x<300;};room();O.addEventListener('resize',room);keysOff=()=>{c.remove();LSX.setItem(KSEEN,'1');};c.querySelector('button').addEventListener('click',keysOff);}else{const old=O.document.getElementById('tlKeys');if(old)old.remove();}}catch(e){}
+  // the space at the sides follows the level. Until Josh picks one of the three it is a plain dark of the level's own colour; ?around=window, lanes or wall shows them (docs/design/desktop/)
+  const TAKE=(/[?&]around=(window|lanes|wall)/.exec(location.search)||[])[1]||'';let KEY='';
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+  function paint(){const F=O.TL_FIT,d=O.document,side=d.getElementById('tlSide'),sign=d.getElementById('tlSign');if(!F||!side||!run||!g||PAGEQ)return;const st=THEME[stage]?stage:stageOf(run.game),o=buildTheme(THEME[st]),r=cv.getBoundingClientRect(),W=O.innerWidth,H=O.innerHeight;if(!r.width||F.x<8)return;
+    const gi=hallIdx(o),key=[st,gi,W,H,F.k,Math.round(r.left),Math.round(r.top),Math.round(r.width),alleyOf(run.game),document.fonts&&document.fonts.status].join();if(key===KEY)return;KEY=key;
+    const ink=hex(/^#[0-9a-f]{6}$/i.test(css('--ink'))?css('--ink'):'#1d100a');d.body.style.background='rgb('+ink.map(v=>Math.round(v*.72)).join()+')';if(!TAKE){side.width=side.height=sign.width=sign.height=0;return;}
+    // one lane pixel is P outside, and the picture lines up with the lane in the frame
+    const P=r.width/LW*F.k,x0=F.x+r.left*F.k,y0=F.y+r.top*F.k,n=Math.ceil(x0/P),m=Math.ceil(y0/P),C=n+Math.ceil((W-x0)/P),R=m+Math.ceil((H-y0)/P);if(C*R>4e6)return;side.width=C;side.height=R;Object.assign(side.style,{left:x0-n*P+'px',top:y0-m*P+'px',width:C*P+'px',height:R*P+'px'});
+    const S=hallBg(o,CAM.lane,gi).data,im=new ImageData(C,R),D=im.data,mir=X=>{X=((X%360)+360)%360;return X<180?X:359-X;},pr=(u,Y)=>Y,pitch=2*(180-G.WL)+64,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+    let fl=[0,0,0];for(let y=80;y<96;y++)for(let x=2;x<8;x++){const i=(y*LW+x)*4;fl[0]+=S[i]/96;fl[1]+=S[i+1]/96;fl[2]+=S[i+2]/96;}
+    const at=(X,Y)=>(Math.max(0,Math.min(LH-1,Y))*LW+Math.max(0,Math.min(LW-1,X)))*4;
+    for(let j=0;j<R;j++){const Y=j-m;for(let i=0;i<C;i++){const X=i-n,out=Math.max(0,X<0?-X:X-179),q=(j*C+i)*4;let a,b,c2,f=.5-Math.min(.24,out/900);
+      if(TAKE==='wall'){const v=ink,seam=((X%30)+30)%30,rail=Y>=196&&Y<200;const l=rail?1.55:Y>200?(seam===0?.7:1.12):seam===0?.78:1;a=v[0]*l+(rail?10:0);b=v[1]*l+(rail?7:0);c2=v[2]*l+(rail?6:0);f=1-Math.min(.35,out/700);}
+      else if(Y<0){a=ink[0]*.8;b=ink[1]*.8;c2=ink[2]*.8;f=1;}
+      else if(Y<68){const k=at(mir(X),Y);a=S[k];b=S[k+1];c2=S[k+2];}
+      else if(TAKE==='window'){const l=Math.max(.16,.62-(Y-68)/330)+(B[(j&3)*4+(i&3)]/16-.5)*.05;a=fl[0]*l;b=fl[1]*l;c2=fl[2]*l;f=1-Math.min(.4,out/600);}
+      else{let k;if(Y>=261)k=at(mir(X),Math.min(Y,299));else{const z=96140/(Y+47.5),kk=212.5/z;let u=(X+.5-90)/kk;u=((u+pitch/2)%pitch+pitch)%pitch-pitch/2;const au=Math.max(1,Math.abs(u)),yy=Math.min(Y,Math.floor(-47+96140*88/(212.5*au))),k2=212.5*(yy+47.5)/96140;k=at(Math.floor(90+u*k2),yy);}
+        a=S[k];b=S[k+1];c2=S[k+2];if(Y>=300)f*=Math.max(.25,1-(Y-300)/60);}
+      D[q]=a*f;D[q+1]=b*f;D[q+2]=c2*f;D[q+3]=255;}}
+    const mkc=document.createElement('canvas');mkc.width=C;mkc.height=R;mkc.getContext('2d').putImageData(im,0,0);side.getContext('2d').drawImage(mkc,0,0);
+    const dp=O.devicePixelRatio||1;sign.width=TAKE==='wall'?W*dp:0;sign.height=TAKE==='wall'?H*dp:0;if(TAKE==='wall'&&F.x>190){sign.style.width=W+'px';sign.style.height=H+'px';const t=document.createElement('canvas');t.width=sign.width;t.height=sign.height;const x=t.getContext('2d');x.scale(dp,dp);x.textAlign='center';x.textBaseline='middle';x.fillStyle=css('--dim')||'#c9a878';x.globalAlpha=.62;
+      const L=(alleyOf(run.game)||'Temperance Lanes').replace(/ (Alley)$/,'\n$1').split('\n');let fs=Math.min(64,F.x*.19);x.font=`400 ${fs}px "Fugaz One","Jost",sans-serif`;while(fs>16&&Math.max(...L.map(s=>x.measureText(s).width))>F.x-56)x.font=`400 ${--fs}px "Fugaz One","Jost",sans-serif`;const cy=y0+110*P;L.forEach((s,i)=>x.fillText(s,F.x/2,cy+(i-(L.length-1)/2)*fs*1.08));sign.getContext('2d').drawImage(t,0,0);}
+  }
+  const soon=()=>setTimeout(()=>{try{paint();}catch(e){console.error(e);}},0),dark=()=>{try{O.document.body.classList.toggle('dark',!!$('godcut')||!!$('arrive')||document.body.classList.contains('gf'));}catch(e){}};
+  const s0=startGame;startGame=function(){const r=s0.apply(this,arguments);soon();return r;};const c0=setChrome;setChrome=function(){const r=c0.apply(this,arguments);soon();return r;};
+  O.TL_PAINT=()=>{KEY='';setTimeout(soon,80);};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);const mo=new MutationObserver(dark);mo.observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});try{new ResizeObserver(soon).observe(cv);}catch(e){}addEventListener('load',()=>setTimeout(soon,60));dark();soon();
+})();
+</script>
+<!--DESKTOP-END-->
+<!--KEEP-SAVES-START-->
+<style>
+#codeOpen{display:block;margin:0 auto 12px;background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 2px;min-height:0;font:500 15px/1.2 var(--num);color:inherit;opacity:.75}
+#codeText{width:100%;height:96px;resize:none;font:400 16px/1.25 var(--num);background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:8px;word-break:break-all;-webkit-user-select:text;user-select:text}
+#codeLine{min-height:42px}
+#homeNote{position:fixed;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(calc(100% - 16px),420px);background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:6px 4px 6px 12px;font:500 14px/1.25 var(--body);text-wrap:balance}
+#homeNote button{flex:none;background:none;border:0;color:var(--chalk);font:500 20px/1 var(--body);width:44px;height:44px;margin:-6px 0;padding:0;min-height:0;box-shadow:none}
+</style>
+<div class="sheet" id="codeSheet" hidden><div class="box">
+  <div class="shead"><h2>Save code</h2></div>
+  <p>Copy your code and keep it somewhere safe. Paste it here on any phone or computer to bring your game back.</p>
+  <textarea id="codeText" aria-label="Save code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste a code here"></textarea>
+  <p id="codeLine" aria-live="polite"></p>
+  <div class="row"><button type="button" id="codeCopy">Copy code</button><button type="button" id="codeLoad">Load code</button></div>
+  <div class="row"><button type="button" class="main" id="codeDone">Done</button></div>
+</div></div>
+<script>
+// Keeping saves (26 December, the audit). Every save, unlock and record lives in this browser's storage, and Safari clears a site's storage after seven days of use without a visit, unless the game
+// is on the home screen. Three things here: ask the browser to keep it, a save code to carry it by hand (Settings), and one note about the home screen. Test: tools/save-code-test.js
+var ONHOME=(function(){try{return !!(navigator.standalone||window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}catch(e){return false;}})();
+// asked once, after the first touch; whatever it answers is fine. Firefox is left out: it stops the game with a question of its own
+(function(){const ask=()=>{document.removeEventListener('pointerup',ask,true);try{if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent||'')){const p=navigator.storage.persist();if(p&&p.catch)p.catch(()=>{});}}catch(e){}};document.addEventListener('pointerup',ask,true);})();
+// The code: TL1.<base64 of JSON>.<check>. The keys inside are the game's own names (advten-…), so a code from friends goes into the main game and the other way: LSX puts each where that copy keeps it.
+const SAVECODE=(()=>{
+  const KEYS=[PROG_KEY,'advten-len6-save','advten-tips','advten-guide','advten-gutline','advten-diff','advten-arrived'],RUNK='advten-len6-save';
+  const sum=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return (h>>>0).toString(36);};
+  const enc=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);};
+  const dec=t=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+  const FRK={get(){try{return localStorage.getItem(FR_KEY);}catch(e){return null;}},set(v){try{if(v)localStorage.setItem(FR_KEY,v);else localStorage.removeItem(FR_KEY);}catch(e){}}};   // the first run's own state, kept outside LSX
+  const obj=t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;return d;};
+  function make(){const k={};for(const n of KEYS){const v=LSX.getItem(n);if(v!==null)k[n]=v;}
+    const fr=FRK.get(),D=tnStore(),tn={nights:D.nights};if(D.id)tn.id=D.id;if(D.name)tn.name=D.name;
+    const b=enc(JSON.stringify({v:1,k,fr,tn}));return 'TL1.'+b+'.'+sum(b);}
+  // the whole code is read and checked before anything is written; null: not a code
+  function read(text){try{const m=String(text).replace(/\s+/g,'').match(/^TL1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/);if(!m||sum(m[1])!==m[2])return null;const d=obj(dec(m[1]));if(d.v!==1||!d.k||typeof d.k!=='object')return null;
+      const k={};for(const n of KEYS)if(typeof d.k[n]==='string')k[n]=d.k[n];
+      let P=null,R=null;if(k[PROG_KEY]){P=obj(k[PROG_KEY]);if(P.v!==1)return null;}
+      if(k[RUNK]){R=obj(k[RUNK]);if(R.v!==1||!R.run||!Array.isArray(R.run.rack)||!R.g||!Array.isArray(R.g.pins))return null;}
+      for(const n of ['advten-tips','advten-guide','advten-arrived'])if(k[n])obj(k[n]);
+      if(k['advten-diff']&&!DIFFS[+k['advten-diff']-1])delete k['advten-diff'];
+      if(!P&&!R)return null;
+      const fr=typeof d.fr==='string'?d.fr:null;if(fr&&!Array.isArray(obj(fr).seen))return null;
+      const tn=d.tn&&typeof d.tn==='object'&&d.tn.nights&&typeof d.tn.nights==='object'?d.tn:null;return{k,P,R,fr,tn};}catch(e){return null;}}
+  // all of it or none: if this browser has no room left, what was here goes back
+  function load(c){const was={};for(const n of KEYS.concat(TN_KEY))was[n]=LSX.getItem(n);const fr=FRK.get();write(c);if(!LSX.unkept()&&(!c.fr||FRK.get()===c.fr))return true;
+    for(const n in was)LSX.removeItem(n);for(const n in was)if(was[n]!==null)LSX.setItem(n,was[n]);FRK.set(fr);return false;}
+  function write(c){for(const n of KEYS)if(n in c.k)LSX.setItem(n,c.k[n]);else LSX.removeItem(n);
+    FRK.set(c.fr);
+    // the league: a night already bowled on this phone stays as it was, so a code never buys a second go
+    if(c.tn){const D=tnStore();D.nights=Object.assign({},c.tn.nights,D.nights);if(!D.id&&typeof c.tn.id==='string')D.id=c.tn.id;if(!D.name&&typeof c.tn.name==='string')D.name=c.tn.name;LSX.setItem(TN_KEY,JSON.stringify(D));}}
+  return{make,read,load};})();
+{const deep=$('menuDeep'),b=document.createElement('button');b.type='button';b.id='codeOpen';b.textContent='Save code';deep.insertBefore(b,$('menuReset'));let hold=null;
+  const say=t=>{$('codeLine').textContent=t;},calm=()=>{hold=null;$('codeLoad').textContent='Load code';};
+  b.addEventListener('click',()=>{calm();say('');$('codeText').value='';$('codeSheet').hidden=false;});
+  $('codeDone').addEventListener('click',()=>{calm();$('codeSheet').hidden=true;});
+  $('codeText').addEventListener('input',()=>{calm();say('');});
+  $('codeCopy').addEventListener('click',()=>{calm();const t=SAVECODE.make(),el=$('codeText'),ok=()=>say('Your code is copied.'),no=()=>{el.value=t;el.focus();el.select();el.setSelectionRange(0,t.length);let r=false;try{r=document.execCommand('copy');}catch(e){}r?(el.value='',el.blur(),ok()):say('Copy the code from the box above.');};
+    if(!SAVECODE.read(t)){say('There is no game to save yet.');return;}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no();});
+  const look=t=>{const c=SAVECODE.read(t);if(!c){calm();say(String(t).trim()?'That is not a whole save code. Your game has not changed.':'Paste a code into the box first.');return;}
+    hold=c;$('codeLoad').textContent='Replace my game';const n=Object.keys(c.P&&c.P.beat||{}).filter(k=>c.P.beat[k]).length;
+    say(`This code has ${c.R?'a run at Game '+((c.R.run.game||0)+1):'no run in it'} and ${n} boss${n===1?'':'es'} beaten. It takes the place of the game you have here.`);};
+  $('codeLoad').addEventListener('click',()=>{if(hold){const c=hold;calm();if(!SAVECODE.load(c)){say('This browser has no room left to keep it. Your game has not changed.');return;}
+      try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running writes the old game back before the reload
+      location.replace(location.href);return;}
+    const el=$('codeText');if(el.value.trim()||!(navigator.clipboard&&navigator.clipboard.readText)){look(el.value);return;}
+    navigator.clipboard.readText().then(t=>{el.value=t;look(t);},()=>look(''));});}
+// The home screen note: on a phone, in a browser tab, once ever, on a win card, never in a new player's first run. The friends release has its own line (tools/release/build.js), so not there.
+// ?homenote=1 shows it at once, for Josh to read
+(function(){const KEY='advten-homenote',force=TQ.get('homenote')==='1';if(window.TL_VERSION||!force&&(ONHOME||BOTPAGE||PAGEQ||KIT||!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)||LSX.getItem(KEY)))return;
+  const win=$('win');let bar=null,ob=null;
+  const off=()=>{if(bar)bar.remove();if(ob)ob.disconnect();};
+  const show=()=>{if(bar){if(win.hidden&&!force)off();return;}if(!force&&(win.hidden||frRun1()||!$('coach').hidden))return;if(!force)LSX.setItem(KEY,'1');
+    bar=document.createElement('div');bar.id='homeNote';bar.setAttribute('role','status');bar.innerHTML='<span>Add this game to your home screen to keep your progress safe.</span><button type="button" aria-label="Close">×</button>';bar.querySelector('button').addEventListener('click',off);document.body.appendChild(bar);};
+  if(force){show();return;}ob=new MutationObserver(show);ob.observe(win,{attributes:true,attributeFilter:['hidden']});})();
+</script>
+<!--KEEP-SAVES-END-->
+<!--STAY-AWAKE-START-->
+<script>
+// The screen stays on during a film, an arrival, one of her visits and the god fight (26 December, the audit): the opening film runs 48 seconds with no touch, and a phone set to lock after 30 dimmed in it.
+// Never during ordinary play. A browser without wakeLock behaves as before. The phone drops a lock whenever the page is hidden, so it is asked for again on coming back. Test: tools/stay-awake-test.js
+(function(){if(!(navigator.wakeLock&&navigator.wakeLock.request)||typeof MutationObserver!=='function')return;let L=null,asking=false;
+  const want=()=>!document.hidden&&(!!$('godcut')||!!$('arrive')||!!(g&&g.k3&&$('champ').hidden&&$('over').hidden));
+  const see=()=>{try{if(want()){if(L||asking)return;asking=true;navigator.wakeLock.request('screen').then(l=>{asking=false;L=l;l.addEventListener('release',()=>{if(L===l)L=null;});see();},()=>{asking=false;});}
+    else if(L){const l=L;L=null;l.release().catch(()=>{});}}catch(e){asking=false;}};
+  new MutationObserver(see).observe(document.body,{childList:true});
+  const o=new MutationObserver(see);['champ','over'].forEach(i=>o.observe($(i),{attributes:true,attributeFilter:['hidden']}));
+  document.addEventListener('visibilitychange',see);
+  const s0=startGame;startGame=function(){const r=s0.apply(this,arguments);if(L)setTimeout(see,0);/* the fight opens a moment after its game starts: one lock from the film into it */return r;};const k0=k3Open;k3Open=function(){const r=k0.apply(this,arguments);see();return r;};see();
+})();
+</script>
+<!--STAY-AWAKE-END-->
 <!--NEW-VERSION-START-->
 <style>
 #newVer,#newVerMenu{font:400 16px/1 var(--display);color:var(--ink);background:var(--coin);border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:0 16px}
@@ -10257,7 +10495,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='6e7fbabf50';
+window.TL_BUILD='fda295ee44';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
@@ -11790,7 +12028,7 @@ const start=o=>{stop();ready(o);
   const dock=t=>{const r=typeof O.rect==='function'?O.rect():O.rect;if(!r||!r.width||t<LEN-.4)return;const u=smooth(cl((t-LEN+.4)/.36)),W0=parseFloat(cv.style.width),H0=parseFloat(cv.style.height),k0=W0/W,k=lerp(k0,r.width/W,u),x=lerp((box.clientWidth||innerWidth)/2,r.left+r.width/2,u),y=lerp((box.clientHeight||innerHeight)/2,r.top+150*r.width/W,u);cv.style.transform='translate(-50%,-50%) translate('+(x-(box.clientWidth||innerWidth)/2)+'px,'+(y-(box.clientHeight||innerHeight)/2)+'px) scale('+k/k0+')';};
   const R=RUN={box,raf:0,t:0,last:0,cue:0,over:false,fit};addEventListener('resize',fit);
   const end=()=>{if(R.over)return;R.over=true;cancelAnimationFrame(R.raf);const d=O.done;if(d)d();};
-  skip.addEventListener('click',e=>{e.stopPropagation();end();});setTimeout(()=>{if(!R.over){skip.style.opacity='1';skip.style.pointerEvents='auto';}},1000);
+  skip.addEventListener('click',e=>{e.stopPropagation();end();});setTimeout(()=>{if(!R.over){skip.style.opacity='1';skip.style.pointerEvents='auto';}},O.still?0:1000);/* less motion asked for: Skip is there at once */
   const say=(n,a)=>{try{if(O.snd)O.snd(n,a);}catch(e){}},cues=O.still?HOLD.map((h,i)=>[i*HL_+.1,h[1]]).filter(h=>h[1]):CUE;
   try{if(typeof GODSND!=='undefined'&&GODSND.setCut)GODSND.setCut(MARKS);}catch(e){}
   const tick=now=>{if(R.over||RUN!==R)return;R.raf=requestAnimationFrame(tick);const dt=R.last?min(.4,(now-R.last)/1000):0;R.last=now;if(!document.hidden)R.t+=dt;while(R.cue<cues.length&&cues[R.cue][0]<=R.t){const q=cues[R.cue++];say(q[1],q[2]);}
@@ -12385,7 +12623,7 @@ let SJ=null;const step=o=>{if(run_)return false;if(!SJ){O=o||O;SJ=base();}const 
 const stop=()=>{const r=run_;run_=null;if(!r)return;cancelAnimationFrame(r.raf);removeEventListener('resize',r.fit);r.cv.remove();r.sk.remove();PINS.clear();TURN.clear();};
 const start=o=>{stop();O=o||{};const host=O.host||document.body,cv=document.createElement('canvas'),sk=document.createElement('button'),r=run_={cv,sk,raf:0};
   cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;display:block;background:#020103';
-  sk.type='button';sk.textContent='Skip';sk.hidden=true;sk.style.cssText='position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 16px;margin:0;border:0;background:none;color:#b8a48c;font:500 15px/44px Jost,sans-serif;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;cursor:pointer;z-index:2';
+  sk.type='button';sk.textContent='Skip';sk.hidden=!O.still;/* less motion asked for: Skip is there at once */sk.style.cssText='position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 16px;margin:0;border:0;background:none;color:#b8a48c;font:500 15px/44px Jost,sans-serif;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;cursor:pointer;z-index:2';
   r.fit=()=>{const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,H=max(300,min(390,round(W*h/max(1,w))));if(cv.height!==H||cv.width!==W){cv.width=W;cv.height=H;}};r.fit();addEventListener('resize',r.fit);
   host.appendChild(cv);host.appendChild(sk);const c=cv.getContext('2d'),S=SCORE(!!O.still),J=jobs(),end=()=>{if(run_!==r)return;const d=O.done;stop();if(d)d();};sk.onclick=end;
   let t=0,last=null,k=0,j=0;const tick=now=>{if(run_!==r)return;if(last!==null)t+=min(.1,max(0,(now-last)/1000));last=now;
@@ -12444,7 +12682,7 @@ const GODLOSE=(()=>{const LEN=6.05,W=180,DARK=3,LIT=3.3,HERS=4.4;
   const paint=o=>{O=o||O;K.ready(O);},step=o=>{if(RUN)return false;if(!LEFT){paint(o);LEFT=JOBS.slice();}const f=LEFT.shift();if(f)try{f();}catch(e){}return!LEFT.length;};
   const stop=()=>{const r=RUN;RUN=null;if(!r)return;cancelAnimationFrame(r.raf);removeEventListener('resize',r.fit);r.cv.remove();r.sk.remove();};
   const start=o=>{stop();O=o||{};paint(O);if(!LEFT)LEFT=JOBS.slice();const host=O.host||document.body,cv=document.createElement('canvas'),sk=document.createElement('button'),r=RUN={cv,sk,raf:0};cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;display:block;background:#020103';
-    sk.type='button';sk.textContent='Skip';sk.hidden=true;sk.style.cssText="position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 16px;margin:0;border:0;background:none;color:#b8a48c;font:500 15px/44px Jost,sans-serif;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;cursor:pointer;z-index:2";
+    sk.type='button';sk.textContent='Skip';sk.hidden=!O.still;/* less motion asked for: Skip is there at once */sk.style.cssText="position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-width:64px;min-height:44px;padding:0 16px;margin:0;border:0;background:none;color:#b8a48c;font:500 15px/44px Jost,sans-serif;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;cursor:pointer;z-index:2";
     r.fit=()=>{const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight,H=Math.max(300,Math.min(390,round(W*h/Math.max(1,w))));if(cv.height!==H||cv.width!==W){cv.width=W;cv.height=H;}};r.fit();addEventListener('resize',r.fit);host.append(cv,sk);const c=cv.getContext('2d'),S=O.still?HOLD.map((h,i)=>[i*HL+.1,h[1],h[2]]):CUE,end=()=>{if(RUN!==r)return;const d=O.done;stop();if(d)d();};sk.onclick=end;
     let t=0,last=null,k=0;const tick=now=>{if(RUN!==r)return;if(last!==null)t+=Math.min(.4,Math.max(0,(now-last)/1000));last=now;while(k<S.length&&S[k][0]<=t){const q=S[k++];try{O.snd&&O.snd(q[1],q[2]);}catch(e){}}if(t>1&&sk.hidden)sk.hidden=false;if(t>=LEN){draw(c,LEN);end();return;}
       const a=performance.now();draw(c,t);if(LEFT.length&&performance.now()-a<9)try{LEFT.shift()();}catch(e){}r.raf=requestAnimationFrame(tick);};r.raf=requestAnimationFrame(tick);};
@@ -14972,7 +15210,7 @@ const logSee=()=>document.querySelectorAll('.tllog').forEach(b=>b.tlSee());
 {const d=el('menuDone');if(d){const r=document.createElement('div');r.className='tlrow';r.appendChild(notesLink());r.appendChild(logLink());
   const v=document.createElement('span');v.className='tlver';v.textContent=V;v.title='Temperance Lanes '+V;r.appendChild(v);d.parentNode.after(r);logSee();}}
 // the changelog, at the foot of Settings (Josh, 25 December, 19:18: "we can add an item in deep settings of changelog history if we are keeping it"): every version, newest first, small fixes too, in pages that fit the screen (nothing scrolls)
-{const LOGV=[{"v":"v24.2","d":"2026-12-25","l":["Replace now sits under Pair as a quieter button, so it is harder to tap by accident.","Settings now has a changelog of every version."]},{"v":"v24.1","d":"2026-12-25","l":["The mechanic now stops by right after a boss win, before you leave the alley.","The Replace button now shows what you really pay after the old pin's money comes back."]},{"v":"v24","d":"2026-12-25","l":["The mechanic now stops by after some of your boss wins to talk about your run."]},{"v":"v23.2","d":"2026-12-25","l":["Beating all six bosses now makes you champion of the difficulty you beat."]},{"v":"v23.1","d":"2026-12-25","l":["Upgraded the end game experience for anyone who beats all six bosses.","You can now replace a pin instead of pairing it, and get money back."]},{"v":"v22.3","d":"2026-12-25","l":["Reopening the game on the win screen no longer loses your run after some bosses.","A new player's first run goes straight to the guide."]},{"v":"v22.2","d":"2026-12-25","l":["A new run now opens with the first alley's own way in too."]},{"v":"v22.1","d":"2026-12-25","l":["Play and Continue open the game straight away again."]},{"v":"v22","d":"2026-12-24","l":["Every alley now has its own way in, sixteen in all. A touch skips it.","The lights come on for the night when you open the game.","The league shop no longer opens empty if you leave before starting and come back.","Any two pins can be paired now, Student and Veteran included.","The prize machine shows what a new level will bring.","Unlocks and Settings are on the main menu, and every finished run has a button back to it."]},{"v":"v21","d":"2026-12-24","l":["Continue always opens your latest run again, even after a lot of play.","A finished league always keeps its score.","Eight new pins and three new bosses join the game.","The league now shows past nights, who won and the full scores.","You can skip the prize machine."],"t":"Thank you to Cheryl, a real power player, who discovered an issue that messed with saves."},{"v":"v20","d":"2026-12-24","l":["The buttons under your rack no longer get cut off on phones with less room."]},{"v":"v19","d":"2026-12-24","l":["Unpair is new. For $4, take a pair apart and get both pins back, levels and all.","Find it in the shop, or tap any pair on your rack.","Pin cards in the shop now have a Watch it work button, which plays a short clip.","Your pins look right straight away when you continue a run.","Text on pin cards no longer comes out oversized on iPhones."]},{"v":"v18","d":"2026-12-23","l":["The play button on a pin's card now sits under its picture, so it no longer covers the map.","Many of the pin clips show what the pin does more clearly."]},{"v":"v17","d":"2026-12-23","l":["Tap a pin's card to watch a short clip of what it does.","The tutorial shows how to curve the ball in your first game.","Tap anywhere on a tutorial box to continue.","READY lights up whenever it's time to throw.","Echo and Charity now always count the pins their cards show."],"t":"Thanks to Chris B for the feedback!"},{"v":"v16","d":"2026-12-23","l":["The shop asks before you leave behind a pin you dropped on your rack but didn't buy.","The guide lights up what to press next, and teaches you to curve a throw.","What Shield and Crown can score has a limit now, and Crown costs $6.","Furnace has left the shop, and pins you have opened stay open.","Three boss cards now show the right number for their game.","Paired pins and Holdover no longer lose the value they built up.","Thank you to Chris B for the guide and shop suggestions."]},{"v":"v15.2","d":"2026-12-22","l":["If your phone drops the game's pictures, the lane now comes back by itself."]},{"v":"v15.1","d":"2026-12-22","l":["I've played before now shows even if you opened the Tutorial first."]},{"v":"v15","d":"2026-12-22","l":["Nearly every pin has a new animation when its power goes off, and the Bomb really explodes.","League opens once you have beaten your first boss. If you have already played it, it stays open.","From December 23, every league shop has new pins, still the same for everyone.","Pins that do nothing in a league run are left out of its shops, and tips no longer show there.","I've played before now starts a regular run with the pins you have unlocked."]},{"v":"v14","d":"2026-12-22","l":["League has its own button now, and it lights up until you have played that day."]},{"v":"v13","d":"2026-12-22","l":["You can send notes to Josh from the menu and at the end of a run.","A New version ready button shows when there is an update, and your run carries on.","The game counts a few anonymous milestones, like winning Game 1. It never sends your name.","Tonight's league is a new three game contest with the same shops for everyone, and the top scores are ranked.","Foul line, Last stand, Burner and Forfeit are calmer, so one ball no longer runs away with a game.","Edge, Rake, Quick growth and Kickback have new looks."]},{"v":"v12","d":"2026-12-21","l":["Each difficulty you have won shows a little trophy when you start a new run."]},{"v":"v11","d":"2026-12-20","l":["The end of a run shows every pin and piece of gear your boss wins opened.","Headliner now adds at most 32 a ball."]},{"v":"v10","d":"2026-12-20","l":["Beating a boss for the first time opens new pins and gear in the shop.","A new player starts with ten pins and no gear.","Unlocks in the menu shows every piece and the boss that opens it.","Reset progress in the menu starts you over as a new player."]},{"v":"v9","d":"2026-12-20","l":["New players now always get the mechanic's guided first run, however they open the game.","The mechanic shows up beside every tip.","The prize machine shows its words bigger when there is room.","The magnifier always uses one look."]},{"v":"v8","d":"2026-12-20","l":["New players now get a guide through their first run. Tutorial on the cover plays it again.","Spare change and Encore are rare now, and some pins cost a little more or less.","Rake now doubles the pins it sends back, and Crown scores on a strike once it's worth 8.","Doubles now repeats rare pins too, up to 48.","Piggy bank is rare again, and pins that cross the red line while it stands cost you nothing.","With a Gutter or Edge pin standing, a gutter ball costs one frame, not two.","Burner now makes nearby pins grow two extra times."]},{"v":"v7","d":"2026-12-19","l":["A new Home Screen icon."]},{"v":"v6","d":"2026-12-18","l":["The game shows only once it has fully loaded."]},{"v":"v5","d":"2026-12-18","l":["Every run has six bosses.","Each difficulty shows what it changes and the bosses you'll face."]},{"v":"v4","d":"2026-12-18","l":["Pick your ball's look when you start a new run.","A clear Start button on the New run screen."]},{"v":"v3","d":"2026-12-18","l":["The lane fills the screen in Safari.","Swap sits beside Pair, to trade two of your pins' places.","Fewer tips in the shop."]},{"v":"v2","d":"2026-12-18","l":["Earn new looks for your ball as you play."]}],deep=el('menuDeep');
+{const LOGV=[{"v":"v25","d":"2026-12-26","l":["On a computer the game now sits in the middle of the window, and you can play with the mouse or the keyboard.","Settings has a save code, so you can copy your game and bring it back on any phone or computer.","The magnifier is much smoother, and the small buttons are easier to tap.","Most of this update is out of sight. The game does less work while you line up a throw."]},{"v":"v24.2","d":"2026-12-25","l":["Replace now sits under Pair as a quieter button, so it is harder to tap by accident.","Settings now has a changelog of every version."]},{"v":"v24.1","d":"2026-12-25","l":["The mechanic now stops by right after a boss win, before you leave the alley.","The Replace button now shows what you really pay after the old pin's money comes back."]},{"v":"v24","d":"2026-12-25","l":["The mechanic now stops by after some of your boss wins to talk about your run."]},{"v":"v23.2","d":"2026-12-25","l":["Beating all six bosses now makes you champion of the difficulty you beat."]},{"v":"v23.1","d":"2026-12-25","l":["Upgraded the end game experience for anyone who beats all six bosses.","You can now replace a pin instead of pairing it, and get money back."]},{"v":"v22.3","d":"2026-12-25","l":["Reopening the game on the win screen no longer loses your run after some bosses.","A new player's first run goes straight to the guide."]},{"v":"v22.2","d":"2026-12-25","l":["A new run now opens with the first alley's own way in too."]},{"v":"v22.1","d":"2026-12-25","l":["Play and Continue open the game straight away again."]},{"v":"v22","d":"2026-12-24","l":["Every alley now has its own way in, sixteen in all. A touch skips it.","The lights come on for the night when you open the game.","The league shop no longer opens empty if you leave before starting and come back.","Any two pins can be paired now, Student and Veteran included.","The prize machine shows what a new level will bring.","Unlocks and Settings are on the main menu, and every finished run has a button back to it."]},{"v":"v21","d":"2026-12-24","l":["Continue always opens your latest run again, even after a lot of play.","A finished league always keeps its score.","Eight new pins and three new bosses join the game.","The league now shows past nights, who won and the full scores.","You can skip the prize machine."],"t":"Thank you to Cheryl, a real power player, who discovered an issue that messed with saves."},{"v":"v20","d":"2026-12-24","l":["The buttons under your rack no longer get cut off on phones with less room."]},{"v":"v19","d":"2026-12-24","l":["Unpair is new. For $4, take a pair apart and get both pins back, levels and all.","Find it in the shop, or tap any pair on your rack.","Pin cards in the shop now have a Watch it work button, which plays a short clip.","Your pins look right straight away when you continue a run.","Text on pin cards no longer comes out oversized on iPhones."]},{"v":"v18","d":"2026-12-23","l":["The play button on a pin's card now sits under its picture, so it no longer covers the map.","Many of the pin clips show what the pin does more clearly."]},{"v":"v17","d":"2026-12-23","l":["Tap a pin's card to watch a short clip of what it does.","The tutorial shows how to curve the ball in your first game.","Tap anywhere on a tutorial box to continue.","READY lights up whenever it's time to throw.","Echo and Charity now always count the pins their cards show."],"t":"Thanks to Chris B for the feedback!"},{"v":"v16","d":"2026-12-23","l":["The shop asks before you leave behind a pin you dropped on your rack but didn't buy.","The guide lights up what to press next, and teaches you to curve a throw.","What Shield and Crown can score has a limit now, and Crown costs $6.","Furnace has left the shop, and pins you have opened stay open.","Three boss cards now show the right number for their game.","Paired pins and Holdover no longer lose the value they built up.","Thank you to Chris B for the guide and shop suggestions."]},{"v":"v15.2","d":"2026-12-22","l":["If your phone drops the game's pictures, the lane now comes back by itself."]},{"v":"v15.1","d":"2026-12-22","l":["I've played before now shows even if you opened the Tutorial first."]},{"v":"v15","d":"2026-12-22","l":["Nearly every pin has a new animation when its power goes off, and the Bomb really explodes.","League opens once you have beaten your first boss. If you have already played it, it stays open.","From December 23, every league shop has new pins, still the same for everyone.","Pins that do nothing in a league run are left out of its shops, and tips no longer show there.","I've played before now starts a regular run with the pins you have unlocked."]},{"v":"v14","d":"2026-12-22","l":["League has its own button now, and it lights up until you have played that day."]},{"v":"v13","d":"2026-12-22","l":["You can send notes to Josh from the menu and at the end of a run.","A New version ready button shows when there is an update, and your run carries on.","The game counts a few anonymous milestones, like winning Game 1. It never sends your name.","Tonight's league is a new three game contest with the same shops for everyone, and the top scores are ranked.","Foul line, Last stand, Burner and Forfeit are calmer, so one ball no longer runs away with a game.","Edge, Rake, Quick growth and Kickback have new looks."]},{"v":"v12","d":"2026-12-21","l":["Each difficulty you have won shows a little trophy when you start a new run."]},{"v":"v11","d":"2026-12-20","l":["The end of a run shows every pin and piece of gear your boss wins opened.","Headliner now adds at most 32 a ball."]},{"v":"v10","d":"2026-12-20","l":["Beating a boss for the first time opens new pins and gear in the shop.","A new player starts with ten pins and no gear.","Unlocks in the menu shows every piece and the boss that opens it.","Reset progress in the menu starts you over as a new player."]},{"v":"v9","d":"2026-12-20","l":["New players now always get the mechanic's guided first run, however they open the game.","The mechanic shows up beside every tip.","The prize machine shows its words bigger when there is room.","The magnifier always uses one look."]},{"v":"v8","d":"2026-12-20","l":["New players now get a guide through their first run. Tutorial on the cover plays it again.","Spare change and Encore are rare now, and some pins cost a little more or less.","Rake now doubles the pins it sends back, and Crown scores on a strike once it's worth 8.","Doubles now repeats rare pins too, up to 48.","Piggy bank is rare again, and pins that cross the red line while it stands cost you nothing.","With a Gutter or Edge pin standing, a gutter ball costs one frame, not two.","Burner now makes nearby pins grow two extra times."]},{"v":"v7","d":"2026-12-19","l":["A new Home Screen icon."]},{"v":"v6","d":"2026-12-18","l":["The game shows only once it has fully loaded."]},{"v":"v5","d":"2026-12-18","l":["Every run has six bosses.","Each difficulty shows what it changes and the bosses you'll face."]},{"v":"v4","d":"2026-12-18","l":["Pick your ball's look when you start a new run.","A clear Start button on the New run screen."]},{"v":"v3","d":"2026-12-18","l":["The lane fills the screen in Safari.","Swap sits beside Pair, to trade two of your pins' places.","Fewer tips in the shop."]},{"v":"v2","d":"2026-12-18","l":["Earn new looks for your ball as you play."]}],deep=el('menuDeep');
   if(deep){const st=document.createElement('style');st.textContent='#tlLogOpen{display:block;margin:0 auto 12px;background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 2px;min-height:0;font:500 15px/1.2 var(--num);color:inherit;opacity:.75}#tlLog .box{display:flex;flex-direction:column;height:min(620px,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}#tlLogPage{flex:1;min-height:0;overflow:auto}#tlLogPage h3{margin:12px 0 5px;font:400 15px/1.1 var(--display)}#tlLogPage h3:first-child{margin-top:0}#tlLogPage h3 small{font:500 13px/1 var(--num);opacity:.7;margin-left:8px}#tlLogPage p{margin:0 0 4px;font:400 15px/1.3 var(--num);padding-left:12px;text-indent:-12px}#tlLogPage p::before{content:"";display:inline-block;width:5px;height:5px;margin:0 7px 2px 0;vertical-align:middle;background:#d8382a}#tlLogPage p.th{padding:0;text-indent:0;color:#ffd866}#tlLogPage p.th::before{display:none}#tlLog .row{margin-top:10px}#tlLog .row button:disabled{opacity:.35}';document.head.appendChild(st);
     const open=document.createElement('button');open.type='button';open.id='tlLogOpen';open.textContent='Changelog';deep.insertBefore(open,deep.firstChild);
     const S=document.createElement('div');S.className='sheet';S.id='tlLog';S.hidden=true;S.innerHTML='<div class="box"><div class="shead"><h2>Changelog</h2><b class="chip" id="tlLogN"></b></div><div id="tlLogPage"></div><div class="row"><button type="button" id="tlLogNew">Newer</button><button type="button" id="tlLogOld">Older</button><button type="button" class="main" id="tlLogDone">Done</button></div></div>';document.body.appendChild(S);
