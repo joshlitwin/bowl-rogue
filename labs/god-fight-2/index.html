@@ -1685,7 +1685,14 @@ function frGoalOff(){const el=document.getElementById('frGoal');if(!el||el.hidde
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalOff'))frGoalOff();});
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalGo'))frGoalGo();});
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frCheerGo'))frCheerOff();});
-(function frLoop(){try{frTick();frKeepClear();frHandClear();}catch(e){console.error(e);}requestAnimationFrame(frLoop);})();
+// 26 December (the audit): this ran in full on every frame for every player, for good. The first run's own ticks stop once nothing of it is left to show, and whether something covers the magnifier's button is asked
+// when that can change: a card, a line or the button shown, hidden, moved or rewritten, a resize, and once more after it has finished moving
+const frRest=()=>!FR.on||FR.top>=3&&typeof run!=='undefined'&&!!run&&!frRun1()&&!FR_KEYS.some(frHide);
+let FRKC=true,FRKT=0;const frLook=()=>{FRKC=true;FRKT=performance.now()+450;};
+(function frLoop(){try{const guided=typeof GD!=='undefined'&&!!GD&&!GD.over;if(!frRest()||guided||FRCLS)frTick();if(guided)frHandClear();
+  if(FRKC||FRKT&&performance.now()>FRKT){if(!FRKC)FRKT=0;FRKC=false;frKeepClear();if(FRMO)FRMO.takeRecords();}}catch(e){console.error(e);}requestAnimationFrame(frLoop);})();
+var FRMO=null;try{FRMO=new MutationObserver(frLook);const at={attributes:true,attributeFilter:['hidden','class','style'],childList:true,characterData:true};['toast','laneInfo','recapCard','tipLine','coach'].forEach(i=>{const e=document.getElementById(i);if(e)FRMO.observe(e,Object.assign({subtree:true},at));});FRMO.observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}
+['resize','transitionend','animationend'].forEach(n=>addEventListener(n,frLook));
 </script>
 <script>document.body.dataset.power="ring";</script>
 <div class="sheet" id="frGoal" hidden><div class="box"><img id="frGoalHost" alt=""><div class="frst"><h2 id="frGoalHi"></h2></div><div class="frst frst2" hidden><p id="frGoalP"></p><h2 id="frGoalT"></h2></div><div class="frdots" aria-hidden="true"><i></i><i></i></div><div class="row"><button class="main" id="frGoalGo" type="button">Next<i class="tri r"></i></button></div><button id="frGoalOff" type="button" hidden></button></div></div>
@@ -2338,7 +2345,8 @@ function h2hCard(T,a,b,wait){const q=h2hHow(a,b),f=g.frames[a],net=f.balls.reduc
   if(!T.querySelector('b.one,strong'))T.insertAdjacentHTML('beforeend','<strong></strong>');if(!T.querySelector('p.bd'))T.insertAdjacentHTML('beforeend',`<p class="bd"><span>${pv.length?plural(pv.length,'pin')+' <b>'+pv.reduce((x,y)=>x+y,0)+'</b>':'No pins'}</span></p>`);T.innerHTML=`<div class="h2c"><div class="hs"><span class="hn">You</span>${T.innerHTML}</div><div class="hs${wait?' wait':''}"><span class="hn">Hares</span><strong>+${q.pts}</strong><p class="bd">${q.html}</p></div></div>`;if(!wait)h2hNet();}
 // once it has counted up, your number is what the throw came to, the red line taken off
 function h2hNet(){const T=$('toast'),e=T.querySelector('.h2c .hs .tp')||T.querySelector('.h2c .hs>strong');if(e&&T.dataset.net&&e.textContent!==T.dataset.net){e.textContent=T.dataset.net;e.classList.toggle('neg',T.dataset.net[0]==='−');}}
-setInterval(()=>{try{h2hDraw();}catch(e){}},120);
+// runs only while that boss is on (26 December); startGame starts it
+let H2I=0;function h2hRun(){try{h2hDraw();}catch(e){}const on=isH2H();if(on&&!H2I)H2I=setInterval(h2hRun,120);else if(!on&&H2I){clearInterval(H2I);H2I=0;}}
 const lateB=gi=>{if(typeof run==='undefined'||!run||typeof TARGETS==='undefined')return 0;const n=Math.floor(TARGETS.length/3),l=lvOfGame(gi===undefined?run.game:gi);return Math.max(0,Math.min(2,l-(n-3)));};   // 0, then 1 and 2 in the run's last two levels
 const LATEB={ceil:[64,96],cold:[3,4],single:[.5,.75]};   // second-to-last level, last level
 const ceilAt=gi=>lateB(gi)?LATEB.ceil[lateB(gi)-1]:typeof run!=='undefined'&&run&&lvOfGame(gi===undefined?run.game:gi)>=3?32:BOSSES.ceil.ceil;   // gi: the game the boss is in (its card, read games before)
@@ -3967,7 +3975,7 @@ function startGame(){tnDraw('game');run.target=tgtOf(run.game);if(typeof BRAKEHO
   toastEl.className='toast';
   if(!BOSS&&run.cond){const C=CONDS[run.cond];ruleToast(`${condImg(run.cond)}${C.name}`,`${kindName(run.game)} · reach ${run.target}. ${C.rule}`);}
   else if(!BOSS){g.toast='boss';const al=run.game%3===0&&alleyOf(run.game),tk=TEAM[lvlBoss(run.game)];/* 17 December (Kai, Dana, round 5): the lanes banner ran off both edges at 360; the champions go on their own line */$('toast').innerHTML=typeof frHide==='function'&&frHide('bosses')?`<strong class="nm">${al||kindName(run.game)}</strong><b>${al?kindName(run.game)+' · ':''}reach ${run.target}</b>`:al?`<strong class="nm">${al}</strong><b class="two"><span>${kindName(run.game)} · reach ${run.target}</span><span>champions here: ${bossImg(lvlBoss(run.game))} ${tk}, game ${bossGame(run.game)+1}</span></b>`:`<strong class="nm">${kindName(run.game)}</strong><b>reach ${run.target} · game ${bossGame(run.game)+1}: ${bossImg(lvlBoss(run.game))} ${tk}</b>`;g.toastT=al?3.4:2.6;}   /* 14 December: a level is an alley; its boss, the team that are champions there */topBar();strip();board();hint();setBtn();
-  if(BOSS){g.toast='boss';$('toast').innerHTML=`<strong class="nm">${BOSS.name}</strong><b>${kindName(run.game)} · reach ${BOSS.climb?tgtOf(run.game):run.target}</b>`;g.toastT=2.6;}if(!BOSS)SND.ballReturn();saveRun('aim');tipsGame();}
+  if(BOSS){g.toast='boss';$('toast').innerHTML=`<strong class="nm">${BOSS.name}</strong><b>${kindName(run.game)} · reach ${BOSS.climb?tgtOf(run.game):run.target}</b>`;g.toastT=2.6;}if(!BOSS)SND.ballReturn();h2hRun();saveRun('aim');tipsGame();}
 // the boss intro: shown as the boss game opens (from the shop, or reopening the page before its first ball)
 // 14 December, 21:47 (Josh): "the most important thing (the rule) is the smallest least noticeable thing", and the rival teams "not explained at all":
 // each level is an alley, and its boss is the team that are champions there. The card names the team and the alley, then the rule, large.
@@ -4285,7 +4293,7 @@ function tallyTick(dt){const T0=g.tally;if(!T0)return;
     T0.at=Math.round(a+(z-a)*(1-Math.pow(1-u,2)));goalBar(T0.at);if(u>=1)T0.landed=true;}}
 // a tally cut short (a touch, the next ball, the end of the game): the card shows its end state and the score bar its total at once
 function tallyDone(){const T0=g&&g.tally;if(!T0)return;const b=toastEl0().querySelector('b.one');document.querySelectorAll('.flyn').forEach(e=>e.remove());
-  if(b){const tp=b.querySelector('.tp');if(tp)tp.textContent=T0.score;b.classList.add('done');}
+  if(b){const tp=b.querySelector('.tp');if(tp&&tp.textContent!==String(T0.score))tp.textContent=T0.score;if(!b.classList.contains('done'))b.classList.add('done');}   /* tallyTick comes here on every frame once the card has gone: written only when it differs, or the win card, the shop and the prize machine are laid out 60 times a second under it (26 December) */
   for(const f of T0.fl){f.gone=f.in=f.popped=true;}T0.shown=true;if(!T0.landed){T0.landed=true;goalBar(total());}}
 function cardHtml(o,lb){if((o.nPins!=null))return (o.strike?'<em>X</em>':'')+`<strong>${o.score-(o.cost||0)<0?'−'+(-(o.score-(o.cost||0))):'+'+(o.score-(o.cost||0))}</strong>`+ballBreak(o)+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');
   return (o.strike?'<em>X</em>':'')+`<strong>${o.score<0?'−'+(-o.score):'+'+o.score}</strong>`+(o.pv&&o.pv.length?`<b class="eq">${o.pv.map(v=>`<span class="pt">${v}</span>`).join('')}</b>`:'')+((o.notes||[]).length?`<p class="nt">${o.notes.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');}
@@ -8608,7 +8616,12 @@ Object.assign(PFXDRAW,{cadrun(){},earn(){},dozer(){},
     if(u>.55){const w=(u-.55)/.45;c.globalAlpha=fade;tipTxt('x2',A.X,A.ty-7-Math.round(4*ease(Math.min(1,w*2))),'#ffe07a','#6a3a08',2);}c.globalAlpha=1;}});
 const toastEl=$('toast');
 const BOTPAGE=/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true;   // the bots and the screenshot tools: the end of a game shows at once
-let lastT=0,acc=0;
+let lastT=0,acc=0,TOASTO='';
+// Resting (26 December, the audit: a phone held while its owner thinks was repainting the lane 60 times a second). While you aim and nothing moves, or a sheet covers the finished game, the lane is painted
+// LANEREST apart, enough for the backdrop's lights. Any touch, key or resize, the needle, a drag, a pop, an effect, a lane tip, Next, the magnifier's glide or the god's hall: every frame, as ever.
+const LANEREST=66;let STIRT=0,LANET=-1e9;const stir=()=>{STIRT=performance.now()+400;};['pointerdown','pointermove','pointerup','pointercancel','keydown','keyup','wheel'].forEach(n=>document.addEventListener(n,stir,{capture:true,passive:true}));addEventListener('resize',stir);document.addEventListener('visibilitychange',stir);
+const laneLive=()=>performance.now()<STIRT||!!fx||!!drag||!!g.k3||g.endWait>0||g.pops.length>0||!!(g.fx&&g.fx.length)||!!(g.tally&&!g.tally.landed)||THOLD||NHOLD||!!(window.ZOOM&&ZOOM.on&&!ZOOM.settled)
+  ||(g.mode==='aim'?g.ready||!!TIP||TAGP||performance.now()<TAGT:!(g.mode==='over'&&(sheetUp()||!$('claw').hidden)));
 let SLOWMO=1;   /* a pin-effects scene's Slow button: the lane at a third of its speed */
 function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0)*SLOWMO;lastT=ts;
   if(g.mode==='aim'&&g.ready)g.phase+=needleHz()*dt;
@@ -8629,10 +8642,10 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0)*SLOWMO;lastT=ts;
   for(const q of g.pops)q.t+=dt;g.pops=g.pops.filter(q=>q.t<popLife(q.v));
   if(g.fx&&g.fx.length){for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.t<f.dur);}
   tallyTick(dt);
-  toastEl.style.opacity=g.toast&&g.toastT>0&&!(g.tally&&g.tally.wait&&!g.tally.shown)?Math.min(1,g.toastT*2):0;toastEl.classList.toggle('tap',cardUp());{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
+  {const o=String(g.toast&&g.toastT>0&&!(g.tally&&g.tally.wait&&!g.tally.shown)?Math.min(1,g.toastT*2):0);if(o!==TOASTO||toastEl.style.opacity===''){TOASTO=o;toastEl.style.opacity=o;}const up=cardUp();if(toastEl.classList.contains('tap')!==up)toastEl.classList.toggle('tap',up);}{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
   if(fx){fx.t+=dt;if(!fx.flip&&fx.t>=.9){fx.flip=true;setChrome(fx.to);}
     if(fx.t>=(still?1.9:2.7)){stage=fx.to;fx=null;}}
-  if(SHOPEL.hidden||fx){draw();tagsDraw();}   // the lane is not drawn under the shop (it covers it whole): the counter's drag gets the frame
+  if((SHOPEL.hidden||fx)&&(laneLive()||ts-LANET>=LANEREST)){LANET=ts;draw();tagsDraw();}   // the lane is not drawn under the shop (it covers it whole): the counter's drag gets the frame
   if(SND.ctx)sndMusic();requestAnimationFrame(loop);}
 const SHOPEL=$('shop');
 // ---------- first-time tips: a real run teaches itself, one moment at a time (docs/design/tutorial/plan.md) ----------
@@ -8663,7 +8676,7 @@ function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;
 function tipLine(s){const el=$('tipLine');el.textContent=s||'';if(s){const f=document.createElement('i');f.className='thost';f.setAttribute('aria-hidden','true');f.setAttribute('style',frHostMini('tip',s));el.prepend(f);}el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
     if(zr&&zr.width&&zr.top<sr.top+64&&zr.bottom>sr.top){   /* 19 December (Josh: Yes): test the band a two-line tip takes; since 18 December the lane runs up under the bar, so the button sat just past the old 60 px test and covered the line's end */const L=cr.left-sr.left+4,R=zr.left-sr.left-6;el.style.left=Math.round(L+(R-L)/2)+'px';el.style.maxWidth=Math.round(R-L)+'px';}else{el.style.left='';el.style.maxWidth=Math.round(w-8)+'px';}}}   /* 16 December, 23:37 (Josh: the magnifier covered the tip's end): clear of the Look closer button on both sides, so a long line wraps */   /* Grown pins: kept inside the lane (at 360 wide the stage is wider than the lane) */el.classList.toggle('keep',!!TIP&&TIP.k==='mult');}
 // 19 December: re-place the tip line whenever Look closer appears, hides or moves, so it never covers the line
-let TIPZK='';(function tipZoomLoop(){try{const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,zk=zr&&zr.width?Math.round(zr.left)+','+Math.round(zr.top):'-';if(zk!==TIPZK){TIPZK=zk;const el=$('tipLine');if(el&&!el.hidden&&el.textContent)tipLine(el.textContent);}}catch(e){}requestAnimationFrame(tipZoomLoop);})();
+let TIPZK='';function zoomMoved(){try{frLook();const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,zk=zr&&zr.width?Math.round(zr.left)+','+Math.round(zr.top):'-';if(zk!==TIPZK){TIPZK=zk;const el=$('tipLine');if(el&&!el.hidden&&el.textContent)tipLine(el.textContent);}}catch(e){}}   // called when the button is placed, shown or hidden (26 December; it was a loop of its own)
 function tipEnd(){if(!TIP)return;const T=TIP;TIP=null;tipLine('');if(T.end)T.end();}
 function tipTick(dt){if(!TIP)return;if(g.mode==='roll'||g.mode==='settle'){tipEnd();return;}if(sheetUp())return;TIP.t+=dt;if(TIP.tick)TIP.tick(TIP.t);if(TIP.dur&&TIP.t>=TIP.dur)tipEnd();}
 // (a touch no longer ends a lane tip: the line stays until the throw, 5 December tour pass. It sits over the back wall and takes no taps)
@@ -9362,7 +9375,7 @@ function guideNudge(){const c=$('coach').querySelector('.ccap');if(c&&c.animate&
 $('coach').querySelector('.cblock').addEventListener('pointerdown',()=>{const c=$('coach').querySelector('.ccap');if(c&&c.animate)c.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:220});});   // 12 December (Theo): a blocked touch nudges the box, so the lock isn't silent
 document.addEventListener('pointerdown',()=>{if(!guideOn())return;GD.touch=performance.now();GD.down=true;},true);
 guideLoad();
-(function guideLoop(){try{if(GD&&run){guideStep();document.body.classList.toggle('linenext',lineNext());document.body.classList.toggle('tossnow',tossNow());document.body.classList.toggle('wayback',guideOn()&&GD.cur==='throw'&&!$('coach').hidden);$('shopNext').classList.toggle('cpulse',guideOn()&&$('coach').hidden&&run.game<=1&&!$('shop').hidden&&gDone('buy'));}}catch(e){console.error(e);}requestAnimationFrame(guideLoop);})();
+let GLAST=true;(function guideLoop(){try{if(GD&&run&&(guideOn()||GLAST)){GLAST=guideOn();guideStep();document.body.classList.toggle('linenext',lineNext());document.body.classList.toggle('tossnow',tossNow());document.body.classList.toggle('wayback',guideOn()&&GD.cur==='throw'&&!$('coach').hidden);$('shopNext').classList.toggle('cpulse',guideOn()&&$('coach').hidden&&run.game<=1&&!$('shop').hidden&&gDone('buy'));}}catch(e){console.error(e);}requestAnimationFrame(guideLoop);})();
 // ?memo=back: Your rack opens on coming back to a run
 function memoBack(){}
 // the New run sheet (the run length from 3 December to 18 December; now the difficulty and the ball): the main game asks at the start of every run; the lab, the walkthrough, a build attempt, ?len= and the bots don't
@@ -9499,9 +9512,11 @@ ov.addEventListener('pointermove',e=>{if(!ZD||e.pointerId!==ZD.id||g.mode!=='aim
   const inf=ov.querySelector('.zinfo'),pin=pinAt(lanePt(e));if(pin){Z.taps++;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;}else inf.hidden=true;}));
 ov.addEventListener('click',e=>{if(e.target.closest('.zinfo'))ov.querySelector('.zinfo').hidden=true;});
 // every frame: the glide, the live picture, and the camera following the pins if they change; the button shows only while aiming
-(function tick(){try{const a=aiming();btn.hidden=!a&&!Z;if(a||Z)place();
+// where the lane is changes only with its size or the stage's, so the button is placed then, and when it comes back, not on every frame (26 December)
+let PLACE=true;const placeSoon=()=>{PLACE=true;};try{const ro=new ResizeObserver(placeSoon);ro.observe(cv);ro.observe(stage);}catch(e){}addEventListener('resize',placeSoon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeSoon);
+(function tick(){try{const a=aiming(),hid=!a&&!Z;if(btn.hidden!==hid){btn.hidden=hid;PLACE=true;zoomMoved();}if((a||Z)&&PLACE){PLACE=false;place();zoomMoved();}
   if(Z&&!a&&Z.dir>0)close(g&&g.mode!=='aim'?'threw':'other screen',true);
-  if(Z){const t=Math.min(1,(performance.now()-Z.at)/DUR);Z.a=Z.dir>0?t:1-t;if(Z.dir>0)Z.tg=target();draw();if(Z.dir<0&&t>=1)done();}}catch(e){}requestAnimationFrame(tick);})();
+  if(Z){const t=Math.min(1,(performance.now()-Z.at)/DUR);Z.a=Z.dir>0?t:1-t;if(Z.dir>0)Z.tg=target();if($('zoomHD').hidden)draw();/* the smoothed picture covers this one */if(Z.dir<0&&t>=1)done();}}catch(e){}requestAnimationFrame(tick);})();
 addEventListener('resize',()=>{if(Z){place();draw();}});
 // the menu: the log
 const menuBox=$('menuSheet').querySelector('.box'),row=document.createElement('div');row.className='zmodes';
@@ -9633,13 +9648,20 @@ let WOOD=null,GUT=null;
 // 3d. soft pixels: the lane as it is drawn, pins and all, run through a pixel-art scaler (Scale2x, twice) and then magnified smoothly, so edges
 // round off instead of turning into blocks; the tags drawn sharp over it.
 let EPXC=null;
-function scale2x(src,w,h){const out=new Uint32Array(w*h*4),W2=w*2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const P=src[y*w+x],A=y?src[(y-1)*w+x]:P,B=x<w-1?src[y*w+x+1]:P,C=x?src[y*w+x-1]:P,D=y<h-1?src[(y+1)*w+x]:P;
+function scale2x(src,w,h,out){const W2=w*2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const P=src[y*w+x],A=y?src[(y-1)*w+x]:P,B=x<w-1?src[y*w+x+1]:P,C=x?src[y*w+x-1]:P,D=y<h-1?src[(y+1)*w+x]:P;
     let e0=P,e1=P,e2=P,e3=P;if(C===A&&C!==D&&A!==B)e0=A;if(A===B&&A!==C&&B!==D)e1=B;if(D===C&&D!==B&&C!==A)e2=C;if(B===D&&B!==A&&D!==C)e3=D;const o=(y*2)*W2+x*2;out[o]=e0;out[o+1]=e1;out[o+W2]=e2;out[o+W2+1]=e3;}return out;}
-function drawSoft(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);
-  if(hz.width!==pw||hz.height!==ph){hz.width=pw;hz.height=ph;}
+// 26 December (the audit: the one slow screen, 12 frames a second on a slowed machine): the picture is made again only when it would differ. Every frame while something moves (laneLive), and
+// SOFTREST apart while nothing does, for the backdrop's lights; and then only if the lane's pixels, the view or a tag changed. The canvas is twice the CSS size at most, and the buffers are kept.
+const SOFTREST=250;let SOFTB=null,SOFTK='',SOFTT=0,SOFTV='';
+function softKey(v){let k=[v.x,v.y,v.w,v.h,zv.clientWidth,zv.clientHeight,Object.keys(IM).length,g.mode,+!!nextOn()].join();for(const p of list())k+='|'+[p.x,p.y,p.show!==undefined?p.show:p.v,p.red||0,p.k,+!!p.stand,p.item&&p.item.t,p.item&&p.item.t2,fxTint(p)||''].join();return k;}
+function drawSoft(){const now=performance.now(),v0=ZOOM.view(),vk=v0.x+','+v0.y+','+v0.w+','+g.sx+','+g.ex+','+g.bx;if(!hz.hidden&&vk===SOFTV&&!laneLive()&&now-SOFTT<SOFTREST)return;SOFTT=now;SOFTV=vk;
+  const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(2,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);let fresh=false;
+  if(hz.width!==pw||hz.height!==ph){hz.width=pw;hz.height=ph;fresh=true;}
   const q=hz.getContext('2d'),v=ZOOM.view(),s=pw/v.w,S0=cv.width/LW,x0=Math.max(0,Math.floor(v.x*S0)-1),y0=Math.max(0,Math.floor(v.y*S0)-1),w=Math.min(cv.width-x0,Math.ceil(v.w*S0)+3),h=Math.min(cv.height-y0,Math.ceil(v.h*S0)+3);
-  const id=cv.getContext('2d').getImageData(x0,y0,w,h),a=scale2x(new Uint32Array(id.data.buffer),w,h),b=scale2x(a,w*2,h*2);
-  if(!EPXC)EPXC=document.createElement('canvas');EPXC.width=w*4;EPXC.height=h*4;const qe=EPXC.getContext('2d'),im=qe.createImageData(w*4,h*4);new Uint32Array(im.data.buffer).set(b);qe.putImageData(im,0,0);
+  if(!EPXC)EPXC=document.createElement('canvas');const qe=EPXC.getContext('2d');
+  if(!SOFTB||SOFTB.w!==w||SOFTB.h!==h){EPXC.width=w*4;EPXC.height=h*4;const im=qe.createImageData(w*4,h*4);SOFTB={w,h,a:new Uint32Array(w*h*4),im,b:new Uint32Array(im.data.buffer),was:null};fresh=true;}
+  const px=new Uint32Array(cv.getContext('2d').getImageData(x0,y0,w,h).data.buffer),key=softKey(v);let same=!fresh&&!!SOFTB.was&&key===SOFTK;if(same){const o=SOFTB.was;for(let i=0;i<px.length;i++)if(px[i]!==o[i]){same=false;break;}}
+  if(same)return;SOFTB.was=px;SOFTK=key;scale2x(px,w,h,SOFTB.a);scale2x(SOFTB.a,w*2,h*2,SOFTB.b);qe.putImageData(SOFTB.im,0,0);
   q.clearRect(0,0,pw,ph);q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';const f=4*S0;q.drawImage(EPXC,(v.x*S0-x0)*4,(v.y*S0-y0)*4,v.w*f,v.h*f,0,0,pw,ph);
   // tags over it, sharp (the lane's own number tags are off in this view)
   const cm=CAM[T.cam],ps=list().map(p=>{const m=cm.proj(p.x,p.y);return{p,X:m.X,Y:m.Y};}).sort((a,b)=>a.Y-b.Y),Hc=17*s/dpr;q.imageSmoothingEnabled=false;READ.drawn=0;
@@ -9650,7 +9672,7 @@ function drawSoft(){const W=zv.clientWidth,H=zv.clientHeight,dpr=Math.min(3,devi
     q.fillStyle=tn?FXE:gfRot(p)?'#6ee08a':(p.k===LK()||p.stand)?'#ff6a52':p.v>=4?'#ffd866':'#fff2d8';q.fillText(str,xx,y+hh/2+dpr);}}
 (function tick(){try{const Zon=!!(window.ZOOM&&ZOOM.on&&g),aim=Zon&&g.mode==='aim';let on=false,hd=false,op=1;
   if(Zon){{on=true;hd=false;READ.tags=true;drawSoft();}}
-  READ.tagsOff=Zon&&true;hz.hidden=!on;hz.style.opacity=on?op:'';READ.hd=hd;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
+  READ.tagsOff=Zon&&true;if(hz.hidden!==!on)hz.hidden=!on;/* written only when it changes: writing it every frame made the page lay itself out 60 times a second in the shop and on the win card */READ.hd=hd;}catch(e){READ.hd=false;hz.hidden=true;console.error(e);}requestAnimationFrame(tick);})();
 // a tap on a pin in the view: its card wears the pin's mark too
 zv.addEventListener('pointerup',e=>{const cx=e.clientX,cy=e.clientY;setTimeout(()=>{const inf=zv.querySelector('.zinfo');if(!inf||inf.hidden||!ZOOM.on)return;
   const r=zc.getBoundingClientRect(),v=ZOOM.view(),pin=pinAt({x:v.x+(cx-r.left)/r.width*v.w,y:v.y+(cy-r.top)/r.height*v.h}),m=pin&&markOf(pin.item);inf.style.borderColor=m?MK[m]:'';},0);});
@@ -10218,6 +10240,95 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
   document.addEventListener('visibilitychange',()=>{if(document.hidden||lost)return;try{if(q.getImageData(1,1,1,1).data[3]<128)found();}catch(e){}});
 })();
 </script>
+<!--KEEP-SAVES-START-->
+<style>
+#codeOpen{display:block;margin:0 auto 12px;background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 2px;min-height:0;font:500 15px/1.2 var(--num);color:inherit;opacity:.75}
+#codeText{width:100%;height:96px;resize:none;font:400 16px/1.25 var(--num);background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:8px;word-break:break-all;-webkit-user-select:text;user-select:text}
+#codeLine{min-height:42px}
+#homeNote{position:fixed;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(calc(100% - 16px),420px);background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:6px 4px 6px 12px;font:500 14px/1.25 var(--body);text-wrap:balance}
+#homeNote button{flex:none;background:none;border:0;color:var(--chalk);font:500 20px/1 var(--body);width:44px;height:44px;margin:-6px 0;padding:0;min-height:0;box-shadow:none}
+</style>
+<div class="sheet" id="codeSheet" hidden><div class="box">
+  <div class="shead"><h2>Save code</h2></div>
+  <p>Copy your code and keep it somewhere safe. Paste it here on any phone to bring your game back.</p>
+  <textarea id="codeText" aria-label="Save code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste a code here"></textarea>
+  <p id="codeLine" aria-live="polite"></p>
+  <div class="row"><button type="button" id="codeCopy">Copy code</button><button type="button" id="codeLoad">Load code</button></div>
+  <div class="row"><button type="button" class="main" id="codeDone">Done</button></div>
+</div></div>
+<script>
+// Keeping saves (26 December, the audit). Every save, unlock and record lives in this browser's storage, and Safari clears a site's storage after seven days of use without a visit, unless the game
+// is on the home screen. Three things here: ask the browser to keep it, a save code to carry it by hand (Settings), and one note about the home screen. Test: tools/save-code-test.js
+var ONHOME=(function(){try{return !!(navigator.standalone||window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}catch(e){return false;}})();
+// asked once, after the first touch; whatever it answers is fine. Firefox is left out: it stops the game with a question of its own
+(function(){const ask=()=>{document.removeEventListener('pointerup',ask,true);try{if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent||'')){const p=navigator.storage.persist();if(p&&p.catch)p.catch(()=>{});}}catch(e){}};document.addEventListener('pointerup',ask,true);})();
+// The code: TL1.<base64 of JSON>.<check>. The keys inside are the game's own names (advten-…), so a code from friends goes into the main game and the other way: LSX puts each where that copy keeps it.
+const SAVECODE=(()=>{
+  const KEYS=[PROG_KEY,'advten-len6-save','advten-tips','advten-guide','advten-gutline','advten-diff','advten-arrived'],RUNK='advten-len6-save';
+  const sum=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return (h>>>0).toString(36);};
+  const enc=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);};
+  const dec=t=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+  const obj=t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;return d;};
+  function make(){const k={};for(const n of KEYS){const v=LSX.getItem(n);if(v!==null)k[n]=v;}
+    let fr=null;try{fr=localStorage.getItem(FR_KEY);}catch(e){}
+    const D=tnStore(),tn={nights:D.nights};if(D.id)tn.id=D.id;if(D.name)tn.name=D.name;
+    const b=enc(JSON.stringify({v:1,k,fr,tn}));return 'TL1.'+b+'.'+sum(b);}
+  // the whole code is read and checked before anything is written; null: not a code
+  function read(text){try{const m=String(text).replace(/\s+/g,'').match(/^TL1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/);if(!m||sum(m[1])!==m[2])return null;const d=obj(dec(m[1]));if(d.v!==1||!d.k||typeof d.k!=='object')return null;
+      const k={};for(const n of KEYS)if(typeof d.k[n]==='string')k[n]=d.k[n];
+      let P=null,R=null;if(k[PROG_KEY]){P=obj(k[PROG_KEY]);if(P.v!==1)return null;}
+      if(k[RUNK]){R=obj(k[RUNK]);if(R.v!==1||!R.run||!Array.isArray(R.run.rack)||!R.g||!Array.isArray(R.g.pins))return null;}
+      for(const n of ['advten-tips','advten-guide','advten-arrived'])if(k[n])obj(k[n]);
+      if(k['advten-diff']&&!DIFFS[+k['advten-diff']-1])delete k['advten-diff'];
+      if(!P&&!R)return null;
+      const fr=typeof d.fr==='string'?d.fr:null;if(fr&&!Array.isArray(obj(fr).seen))return null;
+      const tn=d.tn&&typeof d.tn==='object'&&d.tn.nights&&typeof d.tn.nights==='object'?d.tn:null;return{k,P,R,fr,tn};}catch(e){return null;}}
+  function write(c){for(const n of KEYS)if(n in c.k)LSX.setItem(n,c.k[n]);else LSX.removeItem(n);
+    try{if(c.fr)localStorage.setItem(FR_KEY,c.fr);else localStorage.removeItem(FR_KEY);}catch(e){}
+    // the league: a night already bowled on this phone stays as it was, so a code never buys a second go
+    if(c.tn){const D=tnStore();D.nights=Object.assign({},c.tn.nights,D.nights);if(!D.id&&typeof c.tn.id==='string')D.id=c.tn.id;if(!D.name&&typeof c.tn.name==='string')D.name=c.tn.name;LSX.setItem(TN_KEY,JSON.stringify(D));}}
+  return{make,read,write};})();
+{const deep=$('menuDeep'),b=document.createElement('button');b.type='button';b.id='codeOpen';b.textContent='Save code';deep.insertBefore(b,$('menuReset'));let hold=null;
+  const say=t=>{$('codeLine').textContent=t;},calm=()=>{hold=null;$('codeLoad').textContent='Load code';};
+  b.addEventListener('click',()=>{calm();say('');$('codeText').value='';$('codeSheet').hidden=false;});
+  $('codeDone').addEventListener('click',()=>{calm();$('codeSheet').hidden=true;});
+  $('codeText').addEventListener('input',()=>{calm();say('');});
+  $('codeCopy').addEventListener('click',()=>{calm();const t=SAVECODE.make(),el=$('codeText'),ok=()=>say('Your code is copied.'),no=()=>{el.value=t;el.focus();el.select();el.setSelectionRange(0,t.length);let r=false;try{r=document.execCommand('copy');}catch(e){}r?(el.value='',el.blur(),ok()):say('Copy the code from the box above.');};
+    if(!SAVECODE.read(t)){say('There is no game to save yet.');return;}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no();});
+  const look=t=>{const c=SAVECODE.read(t);if(!c){calm();say(String(t).trim()?'That is not a whole save code. Your game has not changed.':'Paste a code into the box first.');return;}
+    hold=c;$('codeLoad').textContent='Replace my game';const n=Object.keys(c.P&&c.P.beat||{}).filter(k=>c.P.beat[k]).length;
+    say(`This code has ${c.R?'a run at Game '+((c.R.run.game||0)+1):'no run in it'} and ${n} boss${n===1?'':'es'} beaten. It takes the place of the game on this phone.`);};
+  $('codeLoad').addEventListener('click',()=>{if(hold){const c=hold;calm();SAVECODE.write(c);
+      try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running writes the old game back before the reload
+      location.replace(location.href);return;}
+    const el=$('codeText');if(el.value.trim()||!(navigator.clipboard&&navigator.clipboard.readText)){look(el.value);return;}
+    navigator.clipboard.readText().then(t=>{el.value=t;look(t);},()=>look(''));});}
+// The home screen note: on a phone, in a browser tab, once ever, on a win card, never in a new player's first run. The friends release has its own line (tools/release/build.js), so not there.
+// ?homenote=1 shows it at once, for Josh to read
+(function(){const KEY='advten-homenote',force=TQ.get('homenote')==='1';if(window.TL_VERSION||!force&&(ONHOME||BOTPAGE||PAGEQ||KIT||!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)||LSX.getItem(KEY)))return;
+  const win=$('win');let bar=null,ob=null;
+  const off=()=>{if(bar)bar.remove();if(ob)ob.disconnect();};
+  const show=()=>{if(bar){if(win.hidden&&!force)off();return;}if(!force&&(win.hidden||frRun1()||!$('coach').hidden))return;if(!force)LSX.setItem(KEY,'1');
+    bar=document.createElement('div');bar.id='homeNote';bar.setAttribute('role','status');bar.innerHTML='<span>Add this game to your home screen to keep your progress safe.</span><button type="button" aria-label="Close">×</button>';bar.querySelector('button').addEventListener('click',off);document.body.appendChild(bar);};
+  if(force){show();return;}ob=new MutationObserver(show);ob.observe(win,{attributes:true,attributeFilter:['hidden']});})();
+</script>
+<!--KEEP-SAVES-END-->
+<!--STAY-AWAKE-START-->
+<script>
+// The screen stays on during a film, an arrival, one of her visits and the god fight (26 December, the audit): the opening film runs 48 seconds with no touch, and a phone set to lock after 30 dimmed in it.
+// Never during ordinary play. A browser without wakeLock behaves as before. The phone drops a lock whenever the page is hidden, so it is asked for again on coming back. Test: tools/stay-awake-test.js
+(function(){if(!(navigator.wakeLock&&navigator.wakeLock.request)||typeof MutationObserver!=='function')return;let L=null,asking=false;
+  const want=()=>!document.hidden&&(!!$('godcut')||!!$('arrive')||!!(g&&g.k3&&$('champ').hidden&&$('over').hidden));
+  const see=()=>{try{if(want()){if(L||asking)return;asking=true;navigator.wakeLock.request('screen').then(l=>{asking=false;L=l;l.addEventListener('release',()=>{if(L===l)L=null;});see();},()=>{asking=false;});}
+    else if(L){const l=L;L=null;l.release().catch(()=>{});}}catch(e){asking=false;}};
+  new MutationObserver(see).observe(document.body,{childList:true});
+  const o=new MutationObserver(see);['champ','over'].forEach(i=>o.observe($(i),{attributes:true,attributeFilter:['hidden']}));
+  document.addEventListener('visibilitychange',see);
+  const s0=startGame;startGame=function(){const r=s0.apply(this,arguments);if(L)setTimeout(see,0);/* the fight opens a moment after its game starts: one lock from the film into it */return r;};const k0=k3Open;k3Open=function(){const r=k0.apply(this,arguments);see();return r;};see();
+})();
+</script>
+<!--STAY-AWAKE-END-->
 <!--NEW-VERSION-START-->
 <style>
 #newVer,#newVerMenu{font:400 16px/1 var(--display);color:var(--ink);background:var(--coin);border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:0 16px}
@@ -10230,7 +10341,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='6e7fbabf50';
+window.TL_BUILD='d8e9b54ef2';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
