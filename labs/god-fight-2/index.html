@@ -32,7 +32,7 @@
   if(W.parent!==W||!W.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches||/[?&]frame=off/.test(location.search))return;var wide=function(){return innerWidth>=700&&innerHeight>=420;};
   // opened narrow and made wide later: the page loads again into its frame, between throws, with the run saved
   if(!wide()){var wt=0,go=function(){clearTimeout(wt);if(wide())wt=setTimeout(function(){try{if(typeof g!=='undefined'&&g&&/^(roll|settle|step|leap|gather|atk)$/.test(g.mode)||typeof g!=='undefined'&&g&&g.endWait>0||document.getElementById('godcut')||document.getElementById('arrive'))return go();if(g.mode==='aim'&&!sheetUp())saveRun('aim');}catch(e){}location.reload();},700);};addEventListener('resize',go);return;}
-  W.TL_FRAME=true;D.write('<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet"><body><style>html,body{margin:0;height:100%;overflow:hidden;background:#140b07;overscroll-behavior:none}#tlSide,#tlSign{position:absolute;left:0;top:0;transition:opacity .4s;pointer-events:none}#tlSide{image-rendering:pixelated}body.dark #tlSide,body.dark #tlSign{opacity:0}#tlGame{position:absolute;border:0;transform-origin:0 0;background:#0a0604;box-shadow:0 0 0 2px #000,0 0 48px rgba(0,0,0,.7)}</style><canvas id="tlSide"></canvas><canvas id="tlSign"></canvas><plaintext hidden>');W.stop();
+  W.TL_FRAME=true;D.write('<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet"><body><style>html,body{margin:0;height:100%;overflow:hidden;background:#140b07;overscroll-behavior:none}#tlSide{position:absolute;left:0;top:0;transition:opacity .4s;pointer-events:none}#tlSide{image-rendering:pixelated}body.dark #tlSide{opacity:0}#tlGame{position:absolute;border:0;transform-origin:0 0;background:#0a0604;box-shadow:0 0 0 2px #000,0 0 48px rgba(0,0,0,.7)}</style><div style="position:absolute;inset:0;overflow:hidden"><canvas id="tlSide"></canvas></div><plaintext hidden>');W.stop();
   var f=D.createElement('iframe'),fit=function(){var w=innerWidth,h=innerHeight,H=Math.max(620,Math.min(760,h)),B=Math.min(480,Math.round(H*.575)),k=Math.min(h/H,w/B);if(w<600){B=w;H=h;k=1;}
     W.TL_FIT={k:k,x:Math.round((w-B*k)/2),y:Math.max(0,Math.round((h-H*k)/2)),w:B,h:H};f.style.width=B+'px';f.style.height=H+'px';f.style.left=W.TL_FIT.x+'px';f.style.top=W.TL_FIT.y+'px';f.style.transform=k===1?'':'scale('+k+')';if(W.TL_PAINT)W.TL_PAINT();};
   f.id='tlGame';f.title='Temperance Lanes';f.allow='autoplay; clipboard-read; clipboard-write; screen-wake-lock; web-share; fullscreen';fit();addEventListener('resize',fit);
@@ -10335,32 +10335,27 @@ const KEYPOINTER=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)')
   const KSEEN='advten-keys-seen';try{if(!LSX.getItem(KSEEN)&&!PAGEQ){const d=O.document,c=d.createElement('div');c.id='tlKeys';c.innerHTML='<style>#tlKeys{position:absolute;right:24px;bottom:24px;width:246px;padding:12px 14px 10px;border:1px solid #7a5a3c;border-radius:8px;background:#1d100a;color:#e8d5ac;font:500 14px/1.2 Jost,system-ui,sans-serif}#tlKeys p{display:flex;align-items:center;gap:8px;margin:0 0 7px}#tlKeys span{flex:none;width:82px;display:flex;gap:4px}#tlKeys kbd{min-width:14px;padding:3px 5px;border:1px solid #c9a878;border-bottom-width:3px;border-radius:4px;font:500 12px/1 Jost,system-ui,sans-serif;text-align:center;color:#f3e2b8}#tlKeys button{position:absolute;right:2px;top:2px;width:32px;height:32px;border:0;background:none;color:#e8d5ac;font:20px/1 system-ui,sans-serif;cursor:pointer}#tlKeys[hidden]{display:none}</style>'
       +[['←|→','Move a handle'],['↑|↓','Pick a handle'],['Space','Ready, then throw'],['N','See the next frame'],['M','Look closer'],['Esc','Go back']].map(r=>'<p><span>'+r[0].split('|').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span>'+r[1]+'</p>').join('')+'<button type="button" aria-label="Close">×</button>';
       const old=d.getElementById('tlKeys');if(old)old.remove();d.body.appendChild(c);const room=()=>{c.hidden=!O.TL_FIT||O.TL_FIT.x<300;};room();O.addEventListener('resize',room);keysOff=()=>{c.remove();LSX.setItem(KSEEN,'1');};c.querySelector('button').addEventListener('click',keysOff);}else{const old=O.document.getElementById('tlKeys');if(old)old.remove();}}catch(e){}
-  // the space at the sides follows the level. Until Josh picks one of the three it is a plain dark of the level's own colour; ?around=window, lanes or wall shows them (docs/design/desktop/)
-  const TAKE=(/[?&]around=(window|lanes|wall)/.exec(location.search)||[])[1]||'';let KEY='';
+  // the space at the sides: the neighbouring lanes carried on, dimmed, in the level's own look (Josh, 26 December: "Next lanes")
+  let KEY='';
   const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
-  function paint(){const F=O.TL_FIT,d=O.document,side=d.getElementById('tlSide'),sign=d.getElementById('tlSign');if(!F||!side||!run||!g||PAGEQ)return;const st=THEME[stage]?stage:stageOf(run.game),o=buildTheme(THEME[st]),r=cv.getBoundingClientRect(),W=O.innerWidth,H=O.innerHeight;if(!r.width||F.x<8)return;
-    const gi=hallIdx(o),key=[st,gi,W,H,F.k,Math.round(r.left),Math.round(r.top),Math.round(r.width),alleyOf(run.game),document.fonts&&document.fonts.status].join();if(key===KEY)return;KEY=key;
-    const ink=hex(/^#[0-9a-f]{6}$/i.test(css('--ink'))?css('--ink'):'#1d100a');d.body.style.background='rgb('+ink.map(v=>Math.round(v*.72)).join()+')';if(!TAKE){side.width=side.height=sign.width=sign.height=0;return;}
+  function paint(){const F=O.TL_FIT,d=O.document,side=d.getElementById('tlSide');if(!F||!side||!run||!g||PAGEQ)return;const st=THEME[stage]?stage:stageOf(run.game),o=buildTheme(THEME[st]),r=cv.getBoundingClientRect(),W=O.innerWidth,H=O.innerHeight;if(!r.width||F.x<8)return;
+    const gi=hallIdx(o),key=[st,gi,W,H,F.k,Math.round(r.left),Math.round(r.top),Math.round(r.width)].join();if(key===KEY)return;KEY=key;
+    const ink=hex(/^#[0-9a-f]{6}$/i.test(css('--ink'))?css('--ink'):'#1d100a');d.body.style.background='rgb('+ink.map(v=>Math.round(v*.72)).join()+')';
     // one lane pixel is P outside, and the picture lines up with the lane in the frame
     const P=r.width/LW*F.k,x0=F.x+r.left*F.k,y0=F.y+r.top*F.k,n=Math.ceil(x0/P),m=Math.ceil(y0/P),C=n+Math.ceil((W-x0)/P),R=m+Math.ceil((H-y0)/P);if(C*R>4e6)return;side.width=C;side.height=R;Object.assign(side.style,{left:x0-n*P+'px',top:y0-m*P+'px',width:C*P+'px',height:R*P+'px'});
-    const S=hallBg(o,CAM.lane,gi).data,im=new ImageData(C,R),D=im.data,mir=X=>{X=((X%360)+360)%360;return X<180?X:359-X;},pr=(u,Y)=>Y,pitch=2*(180-G.WL)+64,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-    let fl=[0,0,0];for(let y=80;y<96;y++)for(let x=2;x<8;x++){const i=(y*LW+x)*4;fl[0]+=S[i]/96;fl[1]+=S[i+1]/96;fl[2]+=S[i+2]/96;}
+    const S=hallBg(o,CAM.lane,gi).data,im=new ImageData(C,R),D=im.data,mir=X=>{X=((X%360)+360)%360;return X<180?X:359-X;},pitch=2*(180-G.WL)+64;
     const at=(X,Y)=>(Math.max(0,Math.min(LH-1,Y))*LW+Math.max(0,Math.min(LW-1,X)))*4;
     for(let j=0;j<R;j++){const Y=j-m;for(let i=0;i<C;i++){const X=i-n,out=Math.max(0,X<0?-X:X-179),q=(j*C+i)*4;let a,b,c2,f=.5-Math.min(.24,out/900);
-      if(TAKE==='wall'){const v=ink,seam=((X%30)+30)%30,rail=Y>=196&&Y<200;const l=rail?1.55:Y>200?(seam===0?.7:1.12):seam===0?.78:1;a=v[0]*l+(rail?10:0);b=v[1]*l+(rail?7:0);c2=v[2]*l+(rail?6:0);f=1-Math.min(.35,out/700);}
-      else if(Y<0){a=ink[0]*.8;b=ink[1]*.8;c2=ink[2]*.8;f=1;}
+      if(Y<0){a=ink[0]*.8;b=ink[1]*.8;c2=ink[2]*.8;f=1;}
       else if(Y<68){const k=at(mir(X),Y);a=S[k];b=S[k+1];c2=S[k+2];}
-      else if(TAKE==='window'){const l=Math.max(.16,.62-(Y-68)/330)+(B[(j&3)*4+(i&3)]/16-.5)*.05;a=fl[0]*l;b=fl[1]*l;c2=fl[2]*l;f=1-Math.min(.4,out/600);}
       else{let k;if(Y>=261)k=at(mir(X),Math.min(Y,299));else{const z=96140/(Y+47.5),kk=212.5/z;let u=(X+.5-90)/kk;u=((u+pitch/2)%pitch+pitch)%pitch-pitch/2;const au=Math.max(1,Math.abs(u)),yy=Math.min(Y,Math.floor(-47+96140*88/(212.5*au))),k2=212.5*(yy+47.5)/96140;k=at(Math.floor(90+u*k2),yy);}
         a=S[k];b=S[k+1];c2=S[k+2];if(Y>=300)f*=Math.max(.25,1-(Y-300)/60);}
       D[q]=a*f;D[q+1]=b*f;D[q+2]=c2*f;D[q+3]=255;}}
     const mkc=document.createElement('canvas');mkc.width=C;mkc.height=R;mkc.getContext('2d').putImageData(im,0,0);side.getContext('2d').drawImage(mkc,0,0);
-    const dp=O.devicePixelRatio||1;sign.width=TAKE==='wall'?W*dp:0;sign.height=TAKE==='wall'?H*dp:0;if(TAKE==='wall'&&F.x>190){sign.style.width=W+'px';sign.style.height=H+'px';const t=document.createElement('canvas');t.width=sign.width;t.height=sign.height;const x=t.getContext('2d');x.scale(dp,dp);x.textAlign='center';x.textBaseline='middle';x.fillStyle=css('--dim')||'#c9a878';x.globalAlpha=.62;
-      const L=(alleyOf(run.game)||'Temperance Lanes').replace(/ (Alley)$/,'\n$1').split('\n');let fs=Math.min(64,F.x*.19);x.font=`400 ${fs}px "Fugaz One","Jost",sans-serif`;while(fs>16&&Math.max(...L.map(s=>x.measureText(s).width))>F.x-56)x.font=`400 ${--fs}px "Fugaz One","Jost",sans-serif`;const cy=y0+110*P;L.forEach((s,i)=>x.fillText(s,F.x/2,cy+(i-(L.length-1)/2)*fs*1.08));sign.getContext('2d').drawImage(t,0,0);}
   }
   const soon=()=>setTimeout(()=>{try{paint();}catch(e){console.error(e);}},0),dark=()=>{try{O.document.body.classList.toggle('dark',!!$('godcut')||!!$('arrive')||document.body.classList.contains('gf'));}catch(e){}};
   const s0=startGame;startGame=function(){const r=s0.apply(this,arguments);soon();return r;};const c0=setChrome;setChrome=function(){const r=c0.apply(this,arguments);soon();return r;};
-  O.TL_PAINT=()=>{KEY='';setTimeout(soon,80);};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);const mo=new MutationObserver(dark);mo.observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});try{new ResizeObserver(soon).observe(cv);}catch(e){}addEventListener('load',()=>setTimeout(soon,60));dark();soon();
+  O.TL_PAINT=()=>{KEY='';setTimeout(soon,80);};const mo=new MutationObserver(dark);mo.observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});try{new ResizeObserver(soon).observe(cv);}catch(e){}addEventListener('load',()=>setTimeout(soon,60));dark();soon();
 })();
 </script>
 <!--DESKTOP-END-->
@@ -10468,7 +10463,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='fda295ee44';
+window.TL_BUILD='296733e077';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
