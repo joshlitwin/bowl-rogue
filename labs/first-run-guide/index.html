@@ -10206,6 +10206,95 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
   document.addEventListener('visibilitychange',()=>{if(document.hidden||lost)return;try{if(q.getImageData(1,1,1,1).data[3]<128)found();}catch(e){}});
 })();
 </script>
+<!--KEEP-SAVES-START-->
+<style>
+#codeOpen{display:block;margin:0 auto 12px;background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 2px;min-height:0;font:500 15px/1.2 var(--num);color:inherit;opacity:.75}
+#codeText{width:100%;height:96px;resize:none;font:400 16px/1.25 var(--num);background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:8px;word-break:break-all;-webkit-user-select:text;user-select:text}
+#codeLine{min-height:42px}
+#homeNote{position:fixed;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(calc(100% - 16px),420px);background:var(--ink);color:var(--chalk);border:1px solid var(--dim);border-radius:8px;padding:6px 4px 6px 12px;font:500 14px/1.25 var(--body);text-wrap:balance}
+#homeNote button{flex:none;background:none;border:0;color:var(--chalk);font:500 20px/1 var(--body);width:44px;height:44px;margin:-6px 0;padding:0;min-height:0;box-shadow:none}
+</style>
+<div class="sheet" id="codeSheet" hidden><div class="box">
+  <div class="shead"><h2>Save code</h2></div>
+  <p>Copy your code and keep it somewhere safe. Paste it here on any phone to bring your game back.</p>
+  <textarea id="codeText" aria-label="Save code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste a code here"></textarea>
+  <p id="codeLine" aria-live="polite"></p>
+  <div class="row"><button type="button" id="codeCopy">Copy code</button><button type="button" id="codeLoad">Load code</button></div>
+  <div class="row"><button type="button" class="main" id="codeDone">Done</button></div>
+</div></div>
+<script>
+// Keeping saves (26 December, the audit). Every save, unlock and record lives in this browser's storage, and Safari clears a site's storage after seven days of use without a visit, unless the game
+// is on the home screen. Three things here: ask the browser to keep it, a save code to carry it by hand (Settings), and one note about the home screen. Test: tools/save-code-test.js
+var ONHOME=(function(){try{return !!(navigator.standalone||window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}catch(e){return false;}})();
+// asked once, after the first touch; whatever it answers is fine. Firefox is left out: it stops the game with a question of its own
+(function(){const ask=()=>{document.removeEventListener('pointerup',ask,true);try{if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent||'')){const p=navigator.storage.persist();if(p&&p.catch)p.catch(()=>{});}}catch(e){}};document.addEventListener('pointerup',ask,true);})();
+// The code: TL1.<base64 of JSON>.<check>. The keys inside are the game's own names (advten-…), so a code from friends goes into the main game and the other way: LSX puts each where that copy keeps it.
+const SAVECODE=(()=>{
+  const KEYS=[PROG_KEY,'advten-len6-save','advten-tips','advten-guide','advten-gutline','advten-diff','advten-arrived'],RUNK='advten-len6-save';
+  const sum=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return (h>>>0).toString(36);};
+  const enc=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);};
+  const dec=t=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+  const obj=t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;return d;};
+  function make(){const k={};for(const n of KEYS){const v=LSX.getItem(n);if(v!==null)k[n]=v;}
+    let fr=null;try{fr=localStorage.getItem(FR_KEY);}catch(e){}
+    const D=tnStore(),tn={nights:D.nights};if(D.id)tn.id=D.id;if(D.name)tn.name=D.name;
+    const b=enc(JSON.stringify({v:1,k,fr,tn}));return 'TL1.'+b+'.'+sum(b);}
+  // the whole code is read and checked before anything is written; null: not a code
+  function read(text){try{const m=String(text).replace(/\s+/g,'').match(/^TL1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/);if(!m||sum(m[1])!==m[2])return null;const d=obj(dec(m[1]));if(d.v!==1||!d.k||typeof d.k!=='object')return null;
+      const k={};for(const n of KEYS)if(typeof d.k[n]==='string')k[n]=d.k[n];
+      let P=null,R=null;if(k[PROG_KEY]){P=obj(k[PROG_KEY]);if(P.v!==1)return null;}
+      if(k[RUNK]){R=obj(k[RUNK]);if(R.v!==1||!R.run||!Array.isArray(R.run.rack)||!R.g||!Array.isArray(R.g.pins))return null;}
+      for(const n of ['advten-tips','advten-guide','advten-arrived'])if(k[n])obj(k[n]);
+      if(k['advten-diff']&&!DIFFS[+k['advten-diff']-1])delete k['advten-diff'];
+      if(!P&&!R)return null;
+      const fr=typeof d.fr==='string'?d.fr:null;if(fr&&!Array.isArray(obj(fr).seen))return null;
+      const tn=d.tn&&typeof d.tn==='object'&&d.tn.nights&&typeof d.tn.nights==='object'?d.tn:null;return{k,P,R,fr,tn};}catch(e){return null;}}
+  function write(c){for(const n of KEYS)if(n in c.k)LSX.setItem(n,c.k[n]);else LSX.removeItem(n);
+    try{if(c.fr)localStorage.setItem(FR_KEY,c.fr);else localStorage.removeItem(FR_KEY);}catch(e){}
+    // the league: a night already bowled on this phone stays as it was, so a code never buys a second go
+    if(c.tn){const D=tnStore();D.nights=Object.assign({},c.tn.nights,D.nights);if(!D.id&&typeof c.tn.id==='string')D.id=c.tn.id;if(!D.name&&typeof c.tn.name==='string')D.name=c.tn.name;LSX.setItem(TN_KEY,JSON.stringify(D));}}
+  return{make,read,write};})();
+{const deep=$('menuDeep'),b=document.createElement('button');b.type='button';b.id='codeOpen';b.textContent='Save code';deep.insertBefore(b,$('menuReset'));let hold=null;
+  const say=t=>{$('codeLine').textContent=t;},calm=()=>{hold=null;$('codeLoad').textContent='Load code';};
+  b.addEventListener('click',()=>{calm();say('');$('codeText').value='';$('codeSheet').hidden=false;});
+  $('codeDone').addEventListener('click',()=>{calm();$('codeSheet').hidden=true;});
+  $('codeText').addEventListener('input',()=>{calm();say('');});
+  $('codeCopy').addEventListener('click',()=>{calm();const t=SAVECODE.make(),el=$('codeText'),ok=()=>say('Your code is copied.'),no=()=>{el.value=t;el.focus();el.select();el.setSelectionRange(0,t.length);let r=false;try{r=document.execCommand('copy');}catch(e){}r?(el.value='',el.blur(),ok()):say('Copy the code from the box above.');};
+    if(!SAVECODE.read(t)){say('There is no game to save yet.');return;}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no();});
+  const look=t=>{const c=SAVECODE.read(t);if(!c){calm();say(String(t).trim()?'That is not a whole save code. Your game has not changed.':'Paste a code into the box first.');return;}
+    hold=c;$('codeLoad').textContent='Replace my game';const n=Object.keys(c.P&&c.P.beat||{}).filter(k=>c.P.beat[k]).length;
+    say(`This code has ${c.R?'a run at Game '+((c.R.run.game||0)+1):'no run in it'} and ${n} boss${n===1?'':'es'} beaten. It takes the place of the game on this phone.`);};
+  $('codeLoad').addEventListener('click',()=>{if(hold){const c=hold;calm();SAVECODE.write(c);
+      try{Storage.prototype.setItem=function(){};}catch(_){}   // nothing still running writes the old game back before the reload
+      location.replace(location.href);return;}
+    const el=$('codeText');if(el.value.trim()||!(navigator.clipboard&&navigator.clipboard.readText)){look(el.value);return;}
+    navigator.clipboard.readText().then(t=>{el.value=t;look(t);},()=>look(''));});}
+// The home screen note: on a phone, in a browser tab, once ever, on a win card, never in a new player's first run. The friends release has its own line (tools/release/build.js), so not there.
+// ?homenote=1 shows it at once, for Josh to read
+(function(){const KEY='advten-homenote',force=TQ.get('homenote')==='1';if(window.TL_VERSION||!force&&(ONHOME||BOTPAGE||PAGEQ||KIT||!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)||LSX.getItem(KEY)))return;
+  const win=$('win');let bar=null,ob=null;
+  const off=()=>{if(bar)bar.remove();if(ob)ob.disconnect();};
+  const show=()=>{if(bar){if(win.hidden&&!force)off();return;}if(!force&&(win.hidden||frRun1()||!$('coach').hidden))return;if(!force)LSX.setItem(KEY,'1');
+    bar=document.createElement('div');bar.id='homeNote';bar.setAttribute('role','status');bar.innerHTML='<span>Add this game to your home screen to keep your progress safe.</span><button type="button" aria-label="Close">×</button>';bar.querySelector('button').addEventListener('click',off);document.body.appendChild(bar);};
+  if(force){show();return;}ob=new MutationObserver(show);ob.observe(win,{attributes:true,attributeFilter:['hidden']});})();
+</script>
+<!--KEEP-SAVES-END-->
+<!--STAY-AWAKE-START-->
+<script>
+// The screen stays on during a film, an arrival, one of her visits and the god fight (26 December, the audit): the opening film runs 48 seconds with no touch, and a phone set to lock after 30 dimmed in it.
+// Never during ordinary play. A browser without wakeLock behaves as before. The phone drops a lock whenever the page is hidden, so it is asked for again on coming back. Test: tools/stay-awake-test.js
+(function(){if(!(navigator.wakeLock&&navigator.wakeLock.request)||typeof MutationObserver!=='function')return;let L=null,asking=false;
+  const want=()=>!document.hidden&&(!!$('godcut')||!!$('arrive')||!!(g&&g.k3&&$('champ').hidden&&$('over').hidden));
+  const see=()=>{try{if(want()){if(L||asking)return;asking=true;navigator.wakeLock.request('screen').then(l=>{asking=false;L=l;l.addEventListener('release',()=>{if(L===l)L=null;});see();},()=>{asking=false;});}
+    else if(L){const l=L;L=null;l.release().catch(()=>{});}}catch(e){asking=false;}};
+  new MutationObserver(see).observe(document.body,{childList:true});
+  const o=new MutationObserver(see);['champ','over'].forEach(i=>o.observe($(i),{attributes:true,attributeFilter:['hidden']}));
+  document.addEventListener('visibilitychange',see);
+  const s0=startGame;startGame=function(){const r=s0.apply(this,arguments);if(L)setTimeout(see,0);/* the fight opens a moment after its game starts: one lock from the film into it */return r;};const k0=k3Open;k3Open=function(){const r=k0.apply(this,arguments);see();return r;};see();
+})();
+</script>
+<!--STAY-AWAKE-END-->
 <!--NEW-VERSION-START-->
 <style>
 #newVer,#newVerMenu{font:400 16px/1 var(--display);color:var(--ink);background:var(--coin);border:2px solid var(--ink);border-radius:8px;min-height:40px;padding:0 16px}
@@ -10218,7 +10307,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='6e7fbabf50';
+window.TL_BUILD='d4d73ae2cb';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
