@@ -4,6 +4,14 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 26 December, night: the view from above, and the small picture on cards
+- `topFit` (called by `fit`): the view from above starts below whatever the bar cuts off, in steps of 13 rows, and draws the lane's length that much shorter. On a tall phone nothing is cut and it is as it was. `CAM.top.id` changes with the step because the floor's kept pictures are named by it.
+- From above the magnifier stands past the red line, and so does its ✕ while it is open. In that view a touch on the aim ring now takes the ring; before, it took the bend diamond. The normal view's handles are untouched.
+- `frKeepClear` skips a card that has faded (opacity 0): the game's opening card stays in place unseen and kept the magnifier hidden.
+- `swatch` draws the whole pin, in the same 16px of the line as the old patch, so no card grew.
+- `tools/top-view-test.js` covers all of it at five sizes. A fresh reviewer read the change; its three points are fixed.
+- The league's script was redeployed as version 2 from Josh's Mac at 20:17. The board still answers and an empty list of runs is accepted.
+
 ## 26 December, night: one line per run
 - `runLine` (called by `progCommit`) and `runSend` in the game, `runs` in `tools/league/Code.gs`, how it works in `tools/league/README.md`. It uses the league's Sheet and address, so there is one script to keep. The old script answers these posts with an error and writes nothing, so the game could go out first.
 - `run.ps` counts a run's own offers and purchases beside `PROG.ps`; shop Undo restores it with the rest of the run. A run already going at the update has none and leaves no line.

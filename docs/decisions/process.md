@@ -15,7 +15,7 @@
 - **One board for what is open** (23 Dec, 00:06, "Yes"): `docs/BOARD.md` holds what is waiting on him, in progress and next, and new sessions read it first. The old handoff notes moved to `docs/history/`. On trial: if it is out of date after about a week, drop it.
 - **What the 26 December audit led to** (26 Dec, 10:33, recorded in `docs/design/audit-2026-12-26/FIX-LIST.md`): performance fixes, phone fixes and a better desktop, no gameplay or balance changes (they wait for his picks). Offline play in a lab only, off in the game and in friends.
 - **The lane may rest while you aim** (26 Dec, 14:42, after playing it on his phone): "Throw seems ok".
-- **Offline play goes into the game** (26 Dec, 15:57, after the lab on his phone): "Offline play yes". A worker for the main game and its cover (`sw.js`), one of its own for friends (`play/sw.js`, from the next version).
+- **Offline play goes into the game** (26 Dec, 15:57, after the lab on his phone): "Offline play yes". A worker for the main game and its cover (`sw.js`), one of its own for friends (`play/sw.js`, from the next version). After trying it in the main game (26 Dec, 20:12): "Offline is good".
 - **Films after a new player's first ball** (26 Dec, 15:57): "Faster load sure". The friends build does it from the next version on; the main game stays one page.
 - **The screen stays lit through the films on his phone** (26 Dec, 15:57): "Screen staying on yes".
 - **No gameplay ideas for now** (26 Dec, 15:57).

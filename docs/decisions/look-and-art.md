@@ -156,3 +156,5 @@
 - **The game on a computer** (26 Dec, 10:33 and 14:42): the game centred at phone width, art around it, and keyboard and mouse play. The art is the neighbouring lanes carried on to the sides, dimmed, in each level's look: "Next lanes", from three pictures. The back window and the dark wall with the alley's name are gone from the code.
 - **The magnifier at twice the density** (26 Dec, 15:05): "look identical to me". Kept.
 - **The card for a phone on its side** (26 Dec, 15:05): "Sideways is good!"
+- **The view from above, and the small picture on the level up card** (26 December, 20:12): "Pls fix view from above and small striped picture". The back row and its numbers clear the bar, the magnifier moved off the pins in that view, and the picture is the whole pin.
+- **The camera, boss and rack ball buttons** (26 December, 20:12): "I find the buttons easy to hit". They stay as they are.

@@ -1267,7 +1267,7 @@ body.coaching #shop .rsell:not(.unpk .rsell){display:none}   /* 12 December (Pri
 #shopInfo img.gl.big{width:27px;height:27px}#shopInfo img.gl.boss.big{width:36px;height:36px}
 #shopMsg{display:none}
 /* Pair lab: a rule's line on a card: its material swatch and level pips, then the rule */
-img.sw{width:12px;height:16px;image-rendering:pixelated;vertical-align:-3px;margin-right:4px;outline:1px solid rgba(0,0,0,.45)}
+img.sw{image-rendering:pixelated;vertical-align:-3px}
 i.lp{display:inline-flex;gap:2px;vertical-align:1px;margin-right:2px}i.lp>i{width:5px;height:5px;background:#ffd866;box-shadow:0 0 0 1px #3b261c}
 p.rl{margin:0 0 3px}#shopInfo p.rl{margin:0 0 3px}
 #shopInfo .psell{display:block;margin-top:5px}#shopInfo:has(.unpb) .psell,#shopInfo .unpb{display:inline-block;margin:5px 8px 0 0}#shopInfo .unpb{background:transparent;border:2px solid var(--chalk);color:var(--chalk)}#shopInfo .unpb.poor{opacity:.45}#shopInfo .unps{margin-top:6px}
@@ -1509,7 +1509,7 @@ const frHit=(a,b)=>!!a&&!!b&&a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-
 function frKeepClear(){const z=document.getElementById('zoomBtn');if(!z)return;z.classList.remove('fr-off');const zr=frRect(z);if(!zr||getComputedStyle(z).visibility==='hidden')return;
   const tl=document.getElementById('tipLine');if(frHit(frRect(tl),zr)&&typeof tipLine==='function')tipLine(tl.textContent);
   const cov=['toast','laneInfo','recapCard'].map(id=>document.getElementById(id)).concat([document.querySelector('#coach:not([hidden]) .ccap'),tl]);
-  if(cov.some(e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&e.textContent.trim()&&frHit(frRect(e),zr)))z.classList.add('fr-off');}
+  if(cov.some(e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity>.05&&e.textContent.trim()&&frHit(frRect(e),zr)))z.classList.add('fr-off');}   // a card that has faded is still in its place: it covers nothing
 // the guide's moving circle never sits over a card's words in the shop
 function frHandClear(){const h=document.querySelector('#coach .chand');if(!h)return;let over=false;const hr=frRect(h);
   if(hr)for(const e of document.querySelectorAll('#shop .pinfo:not([hidden]),#shop .info:not([hidden]),#shopRead:not([hidden]),#shopInfo:not([hidden])'))if(e.textContent.trim()&&frHit(frRect(e),hr)){over=true;break;}
@@ -3872,7 +3872,7 @@ const CARDWINY=24;   // the back windows' middle, in canvas pixels
 // up to CROPMAX rows at the top (the alley's back wall and backdrop) go under the bar instead, the canvas held to the stage's bottom. Past that, it shrinks as before.
 let CROPMAX=28;
 function fit(){const box=cv.parentElement.getBoundingClientRect();const s=Math.max(.5,Math.min((box.width-16)/LW,box.height/(LH-CROPMAX)));
-  const w=Math.floor(LW*s),h=Math.floor(LH*s),crop=Math.max(0,h-Math.floor(box.height));cv.style.width=w+'px';cv.style.height=h+'px';cv.style.alignSelf=crop?'flex-end':'';
+  const w=Math.floor(LW*s),h=Math.floor(LH*s),crop=Math.max(0,h-Math.floor(box.height));cv.style.width=w+'px';cv.style.height=h+'px';cv.style.alignSelf=crop?'flex-end':'';topFit(crop/s);
   const top=crop?box.height-h:(box.height-h)/2;
   cv.parentElement.style.setProperty('--cardY',Math.round(Math.max(22,top+CARDWINY*s))+'px');}   // the ball's card sits in the middle of the back windows (kept on screen when they're trimmed)
 window.addEventListener('resize',fit);
@@ -5449,7 +5449,7 @@ function ringArt(k,z){z=z==24?24:28;const id=z+k;if(RINGU[id])return RINGU[id];c
 const counterPin=(t,pw)=>{pw=(pw||[]).slice(0,3);const k=t==='plain'?'p5':t,sp=bigPin(40,k,pw,{slots:pw.length>0});return picOf(sp,'c40'+k+(k.includes('+')?PAIRLOOK:'')+'|'+pw.join());};
 const kindT=it=>{const k=kindOf(it);return k==='p5'?'plain':k;},rackPin=it=>counterPin(kindT(it),[]);   // a rack pin's counter sprite (a pair: both materials)
 // a rule's material as a small square, for cards (a pair's card has two lines, each with its swatch and level pips)
-function swatch(k){const id='sw'+k;if(!PICU[id]){const mat=MATK(k),t=mk(6,8),q=t.getContext('2d');for(let y=0;y<8;y++)for(let x=0;x<6;x++){q.fillStyle=mat?ptex(mat,x<2?'l':x<4?'m':'d',x+2,y+5,x/5):(k==='plain'?'#efe2c4':'#888');q.fillRect(x,y,1,1);}PICU[id]=t.toDataURL();}return `<img class="sw" src="${PICU[id]}" alt="">`;}
+function swatch(k){const sp=bigPin(20,k==='plain'?'p5':k,[]);return `<img class="sw" src="${picOf(sp,'sw'+k)}" width="${sp.w}" height="${sp.h}" style="margin:${-Math.ceil((sp.h-16)/2)}px 5px ${-Math.floor((sp.h-16)/2)}px 0" alt="">`;}   /* it takes the old patch's 16px of the line, so no card grew */   // 26 December (Josh: "Pls fix … small striped picture"): it was a 6 by 8 patch of the pin's pattern, which read as a broken picture. Now the whole pin, small
 const lvPips=(lv,cls)=>`<i class="lp${cls?' '+cls:''}" aria-label="level ${lv}">${'<i></i>'.repeat(lv)}</i>`;
 const ruleName=it=>rulesOf(it).map(r=>short(PINS[r.k].name)).join(' + ')||'Plain';
 const ruleTag=it=>rulesOf(it).map(r=>short(PINS[r.k].name)).join('+')||'Plain';
@@ -6623,16 +6623,23 @@ $('clawRack').addEventListener('click',openBuild);   // Josh, 17 December, 09:49
 $('rackClose').addEventListener('click',()=>$('rackSheet').hidden=true);
 
 // ---------- cameras: the sim stays in flat lane units, the camera only decides where they land on screen ----------
+let CAMAT='',TOPB=0,TOPY=.5;   // the view from above: how far down it starts, and the lane's length on screen (topFit)
 const CAM={
   lane:{id:'lane',horizon:68,
     proj(x,y){const z=851-y;return{X:90+(x-180)*212.5/z,Y:-47+96140/z,k:212.5/z};},
     inv(px,py){const z=96140/(py+.5+47);return{x:180+(px+.5-90)*z/212.5,y:851-z,k:212.5/z};},
     band(Y){return Y>192?'ball':Y>118?'bend':'aim';}},
+  // 26 December (Josh: "Pls fix view from above"): on a short screen up to CROPMAX rows at the canvas's top go under the bar, and here they held the back row. The view starts
+  // below what is cut and draws the lane's length that much shorter, so the foul line stays put; with nothing cut it is as it was. The bands meet halfway between the
+  // handles as drawn (a touch on the aim ring used to take the bend handle)
   top:{id:'top',horizon:6,
-    proj(x,y){return{X:x/2,Y:y/2,k:.5};},
-    inv(px,py){return{x:px*2+1,y:py*2+1,k:.5};},
-    band(Y){return Y>215?'ball':Y>117?'bend':'aim';}}
+    proj(x,y){return{X:x/2,Y:TOPB+y*TOPY,k:.5};},
+    inv(px,py){return{x:px*2+1,y:(py+.5-TOPB)/TOPY,k:.5};},
+    band(Y){const y=(Y-TOPB)/TOPY;return y>447?'ball':y>320?'bend':'aim';}}
 };
+// in steps of 13 rows, so a toolbar sliding away repaints the floor twice at most; the id names the floor's kept pictures, one set a step
+function topFit(cut){const b=Math.min(26,Math.max(0,Math.ceil((cut-2)/13)*13));if(b===TOPB)return;TOPB=b;TOPY=(270-b)/540;CAM.top.id=b?'top-b'+b:'top';CAMAT='';}
+fit();
 const HY={ball:G.SY,aim:G.EY,bend:(G.SY+G.EY)/2};
 
 // pointer: three bands pick the handle, drag is relative so nothing jumps
@@ -9522,13 +9529,14 @@ const ICON=[icon(false),icon(true)];const bimg=new Image();bimg.alt='';bimg.src=
 let Z=null;   // {t0,taps,game,frame,dir:1 in / -1 out,a:0..1,at,tg,why}
 const DUR=320,FULL={x:0,y:0,w:LW,h:LH};
 const aiming=()=>typeof g!=='undefined'&&g&&g.mode==='aim'&&$('shop').hidden&&$('rackSheet').hidden&&!document.querySelector('.sheet:not([hidden])');
-function place(){const r=cv.getBoundingClientRect(),st=stage.getBoundingClientRect();
+function place(){const r=cv.getBoundingClientRect(),st=stage.getBoundingClientRect(),O=Z&&Z.dir>0?target():FULL;
   Object.assign(ov.style,{left:(r.left-st.left)+'px',top:(r.top-st.top)+'px',width:r.width+'px',height:r.height+'px'});
-  Object.assign(btn.style,{left:(r.right-st.left-46)+'px',top:(Math.max(r.top,st.top)-st.top+6)+'px'});}   // (18 December: the lane's top may be trimmed under the bar; the button stays on screen)
+  Object.assign(btn.style,{left:(r.right-st.left-46)+'px',top:(T.cam==='top'?r.top-st.top+(CAM.top.proj(180,LINEY()).Y+5-O.y)*r.height/O.h:Math.max(r.top,st.top)-st.top+6)+'px'});}   // from above the top corner is the back row's, so the button stands past the red line, where no pin does
+   // (18 December: the lane's top may be trimmed under the bar; the button stays on screen)
 // where the camera ends up: the standing pins (heads and worths) and the red line, in the lane's own shape (180 by 300), no closer than 3.3 times
 function target(){const cm=CAM[T.cam],up=g.pins.filter(p=>!p.down&&!p.gone&&!p.broke);if(!up.length)return FULL;
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of up){const s=cm.proj(p.x,p.y);x0=Math.min(x0,s.X-8);x1=Math.max(x1,s.X+8);y0=Math.min(y0,s.Y-(cm.id==='lane'?27:20));y1=Math.max(y1,s.Y+4);}
-  y1=Math.max(y1,cm.proj(180,LINEY()).Y+5);
+  y1=Math.max(y1,cm.proj(180,LINEY()).Y+5+(cm.id==='lane'?0:46*LH/Math.max(1,cv.getBoundingClientRect().height)));   // from above, room past the line for the ✕
   let w=Math.max(x1-x0,(y1-y0)*LW/LH,LW/3.3),h=w*LH/LW;const cx=(x0+x1)/2,cy=(y0+y1)/2;
   if(w>LW){w=LW;h=LH;}
   return {x:Math.min(LW-w,Math.max(0,cx-w/2)),y:Math.min(LH-h,Math.max(0,cy-h/2)),w,h};}
@@ -9561,7 +9569,7 @@ ov.addEventListener('click',e=>{if(e.target.closest('.zinfo'))ov.querySelector('
 // every frame: the glide, the live picture, and the camera following the pins if they change; the button shows only while aiming
 // where the lane is changes only with its size or the stage's, so the button is placed then, and when it comes back, not on every frame (26 December)
 let PLACE=true;const placeSoon=()=>{PLACE=true;};try{const ro=new ResizeObserver(placeSoon);ro.observe(cv);ro.observe(stage);}catch(e){}addEventListener('resize',placeSoon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeSoon);
-(function tick(){try{const a=aiming(),hid=!a&&!Z;if(btn.hidden!==hid){btn.hidden=hid;PLACE=true;zoomMoved();}if((a||Z)&&PLACE){PLACE=false;place();zoomMoved();}
+(function tick(){try{const a=aiming(),hid=!a&&!Z;if(btn.hidden!==hid){btn.hidden=hid;PLACE=true;zoomMoved();}{const at=T.cam+(Z&&Z.dir>0?'+':'');if(CAMAT!==at){CAMAT=at;PLACE=true;}}if((a||Z)&&PLACE){PLACE=false;place();zoomMoved();}
   if(Z&&!a&&Z.dir>0)close(g&&g.mode!=='aim'?'threw':'other screen',true);
   if(Z){const t=Math.min(1,(performance.now()-Z.at)/DUR);Z.a=Z.dir>0?t:1-t;if(Z.dir>0)Z.tg=target();if($('zoomHD').hidden)draw();/* the smoothed picture covers this one */if(Z.dir<0&&t>=1)done();}}catch(e){}requestAnimationFrame(tick);})();
 addEventListener('resize',()=>{if(Z){place();draw();}});
@@ -10524,7 +10532,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='3f4e47b22a';
+window.TL_BUILD='db338bc996';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

@@ -17,7 +17,7 @@ To take a score off the board, delete its row. After changing `Code.gs`, use Dep
 
 The same script and the same address also take one line for each finished run of the main game, into two more tabs of the Sheet that it makes itself.
 
-- **To switch it on**, on a computer: open the league's Sheet, then Extensions, then Apps Script. Replace everything there with [`Code.gs`](https://raw.githubusercontent.com/joshlitwin/bowl-rogue/main/tools/league/Code.gs) and save. Then Deploy, Manage deployments, the pencil, Version: New version, Deploy. The address stays the same, so nothing in the game changes. Until then the old script turns the lines away and each phone keeps its last 30.
+- **Switched on** 26 December, 20:17 (version 2). To change the script again, on a computer: open the league's Sheet, then Extensions, then Apps Script. Replace everything there with [`Code.gs`](https://raw.githubusercontent.com/joshlitwin/bowl-rogue/main/tools/league/Code.gs) and save. Then Deploy, Manage deployments, the pencil, Version: New version, Deploy. The address stays the same, so nothing in the game changes. While the Sheet can't be reached, each phone keeps its last 30.
 - **runs**: one row a run. How far it got, whether it was won, lost or left partway, the score and target of its last game, the pins and gear offered, bought and kept, and what the prize machine showed and gave. "Quick growth pin x3" under offered means three offers.
 - **tallies**: what a phone had already counted before this began, a row a piece, sent once.
 - "phone" is a random number made for this and nothing else. It is not the league's id, so a run can't be matched to a name through it. No names are sent.
