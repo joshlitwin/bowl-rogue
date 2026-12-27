@@ -1,9 +1,7 @@
 # Board
-Updated 26 December 2026, 21:30. Only what is true now. Finished lines are deleted.
+Updated 26 December 2026, 21:50. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Send friends v26?** (asked 26 Dec). He tried offline play that night: "Offline is good". It also has the smaller first download, the lighter prize machine, the round's fixes, the view from above, and Share my runs, which is how friends' runs reach the Sheet. The Quick growth price and gear wait on those. Until he says yes, friends stays at v25.1.
-- **Aiming, the ring on a pin and the ball past it** (asked 26 Dec, [reports](https://github.com/joshlitwin/bowl-rogue/tree/main/docs/playtests/2026-12-26-v26)). Kai, Priya and Dana raised it; Walt had no trouble. Until he says, it stays.
 
 ## In progress
 
@@ -16,3 +14,4 @@ His answers to the backlog picks, 26 Dec, 18:09; his words are in `docs/decision
 
 ## For later
 - Boss rules that add up above Legend (Maybe, 26 Dec).
+- The Quick growth price and gear, once friends' runs have come in to the league Sheet's runs tab (from v26 on).

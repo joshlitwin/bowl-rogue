@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 26 December, 21:50: friends v26
+- Built from f38463f. A v25.1 player with a run in progress, three bosses beaten and records opened the same in v26, at the real address with a stand-in Sheet.
+- `tools/release/films-later-test.js` needs the build's folder: `node tools/release/films-later-test.js play`. Without it the page is empty and it says run is not defined.
+
 ## 26 December, night: the view from above, and the small picture on cards
 - `topFit` (called by `fit`): the view from above starts below whatever the bar cuts off, in steps of 13 rows, and draws the lane's length that much shorter. On a tall phone nothing is cut and it is as it was. `CAM.top.id` changes with the step because the floor's kept pictures are named by it.
 - From above the magnifier stands past the red line, and so does its ✕ while it is open. In that view a touch on the aim ring now takes the ring; before, it took the bend diamond. The normal view's handles are untouched.
@@ -17,14 +21,12 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 - `run.ps` counts a run's own offers and purchases beside `PROG.ps`; shop Undo restores it with the rest of the run. A run already going at the update has none and leaves no line.
 - A save code loaded on a second phone part way through a run gives two lines for that run, under two phone numbers.
 - In Settings, Save code and Reset progress now sit side by side, or the friends build ran past a 360x600 screen.
-- A draft line for v26's changelog: "The game now sends how each run went to its maker, without a name. You can turn it off in Settings."
 - The friends build's checks need the fonts at 5.3.1 (the build says so). At 6.0.0 `tools/offline/site-test.js` fails on the friends half with a NetworkError.
 
 ## 26 December, evening: the v26 round and the backlog picks
 - The prize machine paints only when its picture changes (`restKey` in the machine's own script; 58% to 21% busy at a slowed processor). A new thing that moves there at rest has to be added to the key.
 - The friends build's films are now `films-<version>.js`, asked for after load, tried again when they fail or hang; `TL_NEEDFILMS` is what a film waits on (`gfWait` in `tools/god/fight.js`).
 - `sw.js` is named from the files it keeps: run `node tools/offline/site.js` when one changes (`npm test` checks).
-- `v26` has no entry in `tools/release/changelog.json` yet. The draft lines: "The game now opens without a signal once you have played it with one.", "New players wait for less before their first throw.", "The prize machine is easier on your battery."
 - Round: `docs/playtests/2026-12-26-v26/`. Next round, tell each player to keep scripts in their own folder, and link `assets/` beside the frozen build or the clips fail.
 
 ## 26 December, evening: offline play and films later, for the next friends version
