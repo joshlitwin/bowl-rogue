@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 27 December, after midnight: the bot tests and the Counter pin lab
+- `tools/backlog-tests/` patches a copy of the page in memory; results in `docs/design/bot-tests-2026-12-26.md`. Set `PLAN.gut=false` in any bot test of whole games with `tools/tournament/engine.js`: the planner otherwise aims two or three gutters a game, so older whole-game tables made with it may carry that too.
+- `labs/counter-pin/` is built from the game by `tools/counter-lab/build.py`; `node tools/counter-lab/test.js` checks it. The mark is `g.cmk`, a rack item, so it follows the pin when it comes back. The crest, The Magpies and the card's picture are stand-ins.
+
 ## 26 December, late: the settled small ones, and Lock-in
 - **When the next friends release is built:** set `TN_OUTFROM` in the game file to the first league night after it. Until then the league keeps Edge, Gutter, Bench, the old Fare and the old Lock-in (`tnOldRules`), so main and friends deal the same night. `tools/release/build.js` warns while it is empty.
 - Retired pins are `gone:1` in `PINS`; a run that holds one keeps it, and a saved shop swaps an unbought one for another of its tier.

@@ -1,0 +1,5 @@
+// usage: node tools/backlog-tests/table.js rows...   (± is the standard error of the paired difference from the first row of each group)
+const fs=require('fs'),L=process.argv.slice(2).flatMap(f=>fs.readFileSync(f,'utf8').trim().split('\n').map(JSON.parse)).sort((a,b)=>a.i-b.i),av=a=>a.reduce((x,y)=>x+y,0)/a.length;const base={};
+for(const r of L){const k=r.b+r.full;if(!base[k])base[k]=r;const B=base[k],d=r.pts.map((x,i)=>x-B.pts[i]),m=av(d),se=Math.sqrt(av(d.map(x=>(x-m)**2))/(d.length-1));
+  console.log(r.b.padEnd(22),('g'+r.gi).padEnd(4),(r.full?'whole ':'target'),r.n.padEnd(40),String(Math.round(av(r.pts))).padStart(5),B===r?'            ':((m>=0?'+':'')+Math.round(m)+' ±'+Math.round(se)).padStart(12),
+    ` target ${r.target} ${r.full?'':`won ${r.won}/${r.pts.length} `} frames ${av(r.frames).toFixed(1)} crossed −${av(r.cost).toFixed(0)} nothing-down ${av(r.guts).toFixed(1)} avg fallen worth ${av(r.hold).toFixed(1)} best ${r.best} strikes ${r.x}${r.n.startsWith('Counter')?' balls with the mark up '+av(r.up).toFixed(1):''}`);}
