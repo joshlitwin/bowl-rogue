@@ -2,6 +2,8 @@
 
 **Settled 27 December, 09:13:** "All but baker". The other seven keep the rules below. Next is their look: `labs/backlog-pin-designs/`, round 1 drawn by `tools/backlog-pins/designs.py`, round 2 in PixelLab (`assets/pixellab/backlog-pins/`).
 
+**In the game since 27 December, evening:** all but Leadoff and Early bird, which wait for a second look at their animations.
+
 Josh said yes to these on 26 December, 18:09, each needing a design round. This round settles the rules, in a lab he can play: `labs/backlog-pins/`. The looks are stand-ins; the design and animation rounds come after his picks. The game is unchanged.
 
 Levels 1, 2 and 3 are written 1 / 2 / 3. **Changed** marks a rule that differs from the card he said yes to.

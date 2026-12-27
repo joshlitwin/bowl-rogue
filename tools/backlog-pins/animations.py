@@ -8,16 +8,11 @@ import pixellab_takes as K,pixellab_picked as P
 from PIL import Image
 lane=lambda n:K.I.url(Image.open(f'{K.S.OUT}/r2/{n}-l9.png').convert('RGBA'))
 one=lambda k,n,r,**o:dict(k=k,n=n,r=r,s=lane(P.PICK[k][0]) if k in P.PICK else '',v=[['clips/'+k+'.mp4','']],**o)
-D=[one('picket','Picket fence','A fence goes up behind the whole row, and each pin in it sprouts.',x=dict(q='Which fence?',o=[['Blue sky',lane('picket-a')],['Green lawn',lane('picket-b')],['Draw it again','']])),
- one('captain','Captain','The ship’s wheel turns, and a sailor’s cap lands on each plain pin.'),
- one('leadoff','Leadoff','A bat cracks a ball off the first pin you touched.'),
- one('early','Early bird','It flies back in, tugs up a worm, and lands as the pin.'),
- one('banner','Banner','It unrolls behind the pin, with a star for each boss beaten.'),
- one('lastcall','Last call','The night train crosses the lane and lights every standing pin.'),
- one('overkill','Overkill','On the pay card, the needle swings past the red and the coins drop.')]
+D=[one('leadoff','Leadoff','It swings its own bat, and the points come to it.'),
+ one('early','Early bird','Once a game, with the opening rack. It flies in, tugs up a worm, and lands as the pin.')]   # round 2; round 1 had all seven
 s=open(H+'/../new-pins/animations.html').read()
 F=re.search(r'@font-face.*(?=\n)',open(H+'/takes.html').read()).group(0)
 s,n=re.subn(r'<link href="https://fonts[^>]*><style>','<style>'+F.replace('\\','\\\\'),s);assert n==1
-for a,b in (('New pin animations · Temperance Lanes','Animations for the new pieces · Temperance Lanes'),('tl-new-pin-animations-1','tl-backlog-pin-animations-1'),("['New pin animations']","['Backlog pin animations, round 1']"),('__DATA__',json.dumps(D,ensure_ascii=False))):
+for a,b in (('New pin animations · Temperance Lanes','Animations for the new pieces · Temperance Lanes'),('tl-new-pin-animations-1','tl-backlog-pin-animations-2'),("['New pin animations']","['Backlog pin animations, round 2']"),('__DATA__',json.dumps(D,ensure_ascii=False))):
     assert s.count(a)==1,a;s=s.replace(a,b)
 open(H+'/../../labs/backlog-pin-animations/index.html','w').write(s)

@@ -8,7 +8,7 @@ const [part,of,N,set]=[+process.argv[2],+process.argv[3],+(process.argv[4]||16),
 const L2=[[4,'quick',1],[7,'lantern',1]],mixed=[[4,'quick',2],[7,'lantern',1],[0,'target',1],[3,'sleeper',1]],late=[[4,'quick',3],[7,'lantern',2],[0,'target',2],[3,'sleeper',2],[8,'anchor',2]];
 const B={level2:[4,L2,1,1],level4:[10,mixed,2,4],level6:[16,late,3,8]},J=[];   // game, rack, the pin's level, quick wins so far (Early bird: about half the games)
 if(set==='pins')for(const b in B){const [gi,p,lv,eb]=B[b],A=(n,k,js,more)=>J.push({b,n,gi,p,add:k,lv,more,js:js||'',full:true});A('(none)',null);
-  for(const k of ['picket','baker','captain','leadoff'])A(k,k);A('leadoff, twice as much',"leadoff",'NB.lead=[0,24,40,56]');
+  for(const k of ['picket','captain','leadoff'])A(k,k);A('leadoff, twice as much',"leadoff",'NB.lead=[0,24,40,56]');
   A('early bird, up to 16','early','',{eb});A('early bird, up to 8','early','NB.earlyTop=[0,8,8,8]',{eb});A('banner, up to 16','banner');A('banner, up to 8','banner','NB.bannerTop=[0,8,8,8]');
   for(const k of ['head','arrow','red','house','spare'])A('ref '+k,k);}
 if(set==='lastcall')for(const [b,tt] of [['level2',240],['level4',345],['level6',435]]){const [gi,p,lv]=B[b];for(const [n,k,js] of [['(none)',null,''],['lastcall once','lastcall','NB.last=[0,1,1,1];NB.lastDown=0;'],['lastcall twice','lastcall','NB.last=[0,2,2,2];NB.lastDown=0;'],['lastcall three times','lastcall','NB.last=[0,3,3,3];NB.lastDown=0;'],['lastcall three times, up or down','lastcall','NB.last=[0,3,3,3];NB.lastDown=1;'],['ref head','head','']])J.push({b,n,gi,p,add:k,lv,full:false,js:js+'TT='+tt});}

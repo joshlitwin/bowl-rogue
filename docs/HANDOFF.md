@@ -4,6 +4,15 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 27 December, evening: five of the seven pieces are in the game
+- Picket fence, Captain, Banner, Last call and Overkill, put in once by `tools/backlog-pins/install.py`. The game file is now the source; `rules.py`, `fx.js` and `build.py` made the lab and won't run on the game again. Leadoff and Early bird are in the file with `gone:1`.
+- They open with the second boss (Captain), third (Picket fence), fourth (Overkill), fifth (Banner) and sixth (Last call). `open:n` now works on gear too. Nothing else changed batch.
+- `heldBack` keeps all of them out of a new player's first run, and out of the league until `TN_27FROM` is set. Banner and Last call are in `TN_OUT`: they can't do anything in the league. Six nights dealt the same before and after.
+- What a game opens with (Banner, Early bird, and Lock-in too) has `open:1` on its effect and waits until the boss's card, the arrival and the shop are gone. Lock-in's used to play behind the boss's card.
+- A separate review before the push found that Early bird and the Early close boss share the key `early`, so holding the pin back changed the league's bosses on some nights. `heldBack(k,1)` is for bosses. 120 nights and 200 runs of bosses now come out the same as before.
+- Last call follows a boss's rule on bonuses: nothing under Pin quota's three pins, nothing under Single count until late, and it isn't used up then. It does nothing in Head to head, and its card says so when that boss is still to come. These are Claude's calls; Josh was told.
+- The train waits for the ball's other bonuses, and the end of the game waits for the train (`nbWait`). Check: `node tools/backlog-pins/game-test.js`.
+
 ## 27 December, late afternoon: the seven new pieces' animations
 - `tools/backlog-pins/fx.js`: one effect each, added over the game's `fxMoments` and `pinPose`. `build.py` puts it in the pieces' lab with the picked looks (`pixellab_picked.py`, run after `art.py`) and Overkill's gauge on the pay card. The game file isn't touched.
 - Clips: `tools/pin-demos/film.js picket,captain,leadoff,early,banner,lastcall` and `tools/backlog-pins/film-pay.js`. Page: `animations.py`; checks: `animations-test.js` and the lab's `test.js`.

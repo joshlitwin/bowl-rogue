@@ -25,7 +25,7 @@ const S={
 const NEW={   // still in the pins lab
  snooze:[['fall','stand','stand','fall'],[0,1,4],{few:1,b:1}],action:[['chain'],[-3,1,1]]};
 const BP={   // the seven new pieces' lab (27 December)
- picket:[['row'],[0,1,1],{few:1,hold:60}],captain:[['stand'],[-2,1,1],{few:1,hold:60}],leadoff:[['lead'],[-3,0,2],{hold:60}],early:[['fall'],[1,1,1],{few:1,eb:2,rs:+(process.env.RS||0)||79,hold:75}],banner:[['fall'],[1,1,1],{few:1,boss:3,rs:+(process.env.RS||0)||79,hold:75}],lastcall:[['stand'],[-2,1,4],{frame:'last',hold:80}]};
+ picket:[['row'],[0,1,1],{few:1,hold:60}],captain:[['stand'],[-2,1,1],{few:1,hold:60}],leadoff:[['lead'],[-3,0,2],{hold:60}],early:[['open'],[0,1,1],{few:1,eb:3,hold:70}],banner:[['open'],[0,1,1],{few:1,boss:3,hold:70}],lastcall:[['stand'],[-2,1,4],{frame:'last',hold:80}]};
 const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
 (async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await L.browser();
  for(const [page,T] of [['labs/first-run-guide/index.html',S],['labs/archive/new-pins/index.html',NEW],['labs/backlog-pins/index.html',BP]]){const keys=Object.keys(T).filter(k=>only.length?only.includes(k):!k.includes('@'));if(!keys.length)continue;
@@ -43,8 +43,9 @@ const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
    const D=(process.env.KEEP||'/tmp/pin-demos')+'/'+id;fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});let n=0,fail='';
    const snap=async()=>{const im=await p.evaluate((X,Y,W,H)=>{const s=document.getElementById('lane'),c=window.__c||(window.__c=Object.assign(document.createElement('canvas'),{width:W,height:H}));c.getContext('2d').drawImage(s,X,Y,W,H,0,0,W,H);return c.toDataURL('image/png').slice(22);},X,Y,W,H);fs.writeFileSync(D+'/f'+String(n++).padStart(4,'0')+'.png',Buffer.from(im,'base64'));};
    const hold=async f=>{for(let i=0;i<f;i++){await L.steps(p,2);await snap();}};
-   await hold(24);
+   if(seq[0]!=='open')await hold(24);
    for(const need of seq){
+    if(need==='open'){await p.evaluate(()=>{window.G0=run.game;g.pins=[];g.fx=[];});await hold(10);await p.evaluate(()=>{const gi=G0;run.game=gi;run.conds={};run.gear={};startGame();run.cond=null;BOSS=null;g.toast=null;g.toastT=0;g.mode='hold';});await hold(o.hold);continue;}
     if(need==='next'){await p.evaluate(()=>{window.OLDP=g.pins;g.pins=[];});await hold(22);await p.evaluate(()=>{g.pins=OLDP;const up=g.pins.filter(q=>!q.down&&!q.broke);if(isT(SUB,'holdover'))SUB.hld=up.find(q=>q.item===SUB).v;else up.sort((a,b)=>b.v-a.v||a.k-b.k).slice(0,3).forEach(q=>{q.item.lk={c:q.c,k:q.k,v:Math.max(1,Math.min(32,q.v))};});run.game++;run.conds={};run.gear={};startGame();run.cond=null;BOSS=null;g.toast=null;g.toastT=0;g.mode='hold';});await hold(54);if(need===seq[seq.length-1]&&o.hold)await hold(o.hold);continue;}
     const hit=await p.evaluate((k,need,o)=>{const pins=g.pins,sub=pins.find(q=>q.item===SUB);if(!sub)return null;const si=pins.indexOf(sub);
      const ok=(P,s)=>{const d=P.filter(q=>q.down),u=P.filter(q=>!q.down),S=P[si],gut=s.ball.gutter;switch(need){case'fall':return S.down&&u.length>=3&&d.length>=(o.few?1:3)&&d.length<=(o.few?4:9);case'fall1':return S.down&&S.by==='ball'&&S.ord===1&&u.length>=2&&d.length>=3;case'touch':return S.down&&S.by!=='ball'&&u.length>=3&&d.length<=4;case'echo':{const n=f=>d.filter(q=>q!==S&&f(q)).reduce((a,q)=>a+q.v,0),a=n(q=>famReach(S,q,'echo'));return S.down&&u.length>=3&&a>=12&&a===n(q=>spotNear(S,q));}

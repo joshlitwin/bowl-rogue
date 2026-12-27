@@ -2580,7 +2580,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
 const FOULCAP=[0,75,110,150];
 // 23 December (Josh: "put a limit on Crown and Shield"): what each can add on one ball stops here, by level. Crown's own value still scores in full; a Shield's save is all extra (the pin doesn't fall)
 var SHIELDCAP=[0,48,72,96],CROWNCAP=[0,75,110,150];
-const DBLN={'Spare change':'spare','Echo':'echo','Charity':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield','Foul line':'foul','Share':'messenger','Wreath':'wreath','Beacon':'red','Snowball':'regular','House minimum':'house',Leadoff:'leadoff',Baker:'baker'};   // Doubles: the notes it can repeat, by the pin they name
+const DBLN={'Spare change':'spare','Echo':'echo','Charity':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield','Foul line':'foul','Share':'messenger','Wreath':'wreath','Beacon':'red','Snowball':'regular','House minimum':'house',Leadoff:'leadoff'};   // Doubles: the notes it can repeat, by the pin they name
 function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const ROT=godF()?fell.filter(p=>!notRot(p)&&!p.gfall):[];if(godF()){fell=fell.filter(notRot);left=left.filter(notRot);}   /* a black pin only pays what it says: a strike is all of yours down */
   const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);
   const strike=fell.length>0&&(left.length===0||!!(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0)||!!TUNE.shieldStrike&&left.every(p=>p.saved));let cash=0,gutPaid=false;
@@ -2608,8 +2608,7 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const ROT=godF()
     pay(bestOf(left.filter(p=>isT(p.item,'red')).map(q=>{const l=lvOf(q.item,'red'),L=real.filter(p=>p.red);return{src:q,pins:L,n:Math.min(NP.redCap[l],L.reduce((a,p)=>a+p.v,0)*(NP.redX[l]-1))};})),'Beacon','red');
     pay(bestOf(real.filter(p=>isT(p.item,'regular')).map(p=>({src:p,n:p.item.rg||0}))),'Snowball','regular');
     pay(bestOf(left.filter(p=>isT(p.item,'house')).map(q=>{const m=NP.house[lvOf(q.item,'house')],L=real.filter(p=>p.v<m);return{src:q,pins:L,n:L.reduce((a,p)=>a+m-p.v,0)};})),'House minimum','house');
-    pay(bestOf(left.filter(p=>isT(p.item,'leadoff')).map(q=>{const L=real.filter(p=>p.by==='ball'&&p.ord===1);return{src:q,pins:L,n:Math.min(NB.lead[lvOf(q.item,'leadoff')],L.reduce((a,p)=>a+p.v,0)*(NB.leadX-1))};})),'Leadoff','leadoff');
-    pay(bestOf(real.filter(p=>isT(p.item,'baker')).map(q=>{const S=new Set(),L=real.filter(p=>{if(p===q)return false;const K=rulesOf(p.item).map(o=>o.k).filter(k=>k!=='baker'&&!S.has(k));K.forEach(k=>S.add(k));return K.length>0;});return{src:q,pins:L,n:Math.min(NB.baker[lvOf(q.item,'baker')],q.v*S.size)};})),'Baker','baker');}
+    pay(bestOf(left.filter(p=>isT(p.item,'leadoff')).map(q=>{const L=real.filter(p=>p.by==='ball'&&p.ord===1);return{src:q,pins:L,n:Math.min(NB.lead[lvOf(q.item,'leadoff')],L.reduce((a,p)=>a+p.v,0)*(NB.leadX-1))};})),'Leadoff','leadoff');}
   if(strike){
     {const b=bestOf(fell.filter(p=>isT(p.item,'crown')&&p.v>=8).map(p=>({src:p,n:Math.min(CROWNCAP[lvOf(p.item,'crown')],p.v*(1+lvOf(p.item,'crown')))})));if(b){pts+=b.n;notes.push('Crown +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:[],rk:'crown'});}}   // Crown: on a strike, worth 8 or more (16 until 19 December: it fired 0 times in 64 bot games), it scores 3 times its value (4, 5); one counts
     }   // ?strike=twice: every pin counts twice
@@ -2624,7 +2623,7 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const ROT=godF()
   if(BOSS&&BOSS.quota&&fell.length<BOSS.quota){pts=0;flat=0;paid=paid.filter(q=>q.k==='fare');if(fell.length)notes.push('Under '+BOSS.quota+' pins');}   // the card shows (+0) with this note, so the rule is seen
   if(BOSS&&BOSS.single&&singleOf()&&pts>fell.reduce((a,p)=>a+p.v,0)){const own=fell.reduce((a,p)=>a+p.v,0),cut=Math.ceil((pts-own)*(1-singleOf()));pts-=cut;notes.push('Single count −'+cut);paid=paid.filter(q=>q.k==='fare');}   /* late: half the bonuses count */
   else if(BOSS&&BOSS.single){const own=fell.reduce((a,p)=>a+p.v,0);if(pts>own){for(let i=0;i<notes.length;i++){const q=/^(.+?) \+(\d+)$/.exec(notes[i]);if(q)notes[i]=q[1]+' ~'+q[2];}notes.push('Single count');}/* 16 December, 23:35 (Josh): what the boss cancelled shows on the card, struck through */pts=Math.min(pts,own);paid=paid.filter(q=>q.k==='fare');
-    for(let i=notes.length-1;i>=0;i--)if(/^(Echo|Charity|Encore|Gutter pin|Rent|Kingpin|Shield|Bomb|Edge|Foul line|Share|Crown|Strike|Late harvest|Beacon|Snowball|House minimum|Leadoff|Baker|Doubles: .+?) \+\d+$/.test(notes[i]))notes.splice(i,1);}   // Single count: only the pins' own values
+    for(let i=notes.length-1;i>=0;i--)if(/^(Echo|Charity|Encore|Gutter pin|Rent|Kingpin|Shield|Bomb|Edge|Foul line|Share|Crown|Strike|Late harvest|Beacon|Snowball|House minimum|Leadoff|Doubles: .+?) \+\d+$/.test(notes[i]))notes.splice(i,1);}   // Single count: only the pins' own values
   if(BOSS&&BOSS.fine&&!fell.length&&!gutPaid){const fn=Math.max(BOSS.fine,Math.round((typeof run!=='undefined'&&run&&run.target||0)/50)*5);flat-=fn;notes.push('Gutter fine −'+fn);}   // no fine on a gutter ball a Gutter or Edge pin fell on
   if(ROT.length){const n=ROT.reduce((a,p)=>a+p.v,0);flat+=n;notes.push((ROT.length>1?ROT.length+' pins back +':'A pin back +')+n);}
   return{pts,m:1,score:pts+flat,strike,cleared:strike,notes,cash,saved:0,flat,paid};}
@@ -3433,7 +3432,7 @@ const stillIn=k=>OUT26.has(k)&&tnOldRules();
 // a Fare pin knocked down in the front row: $2, $3, $4 by level, up to $4 a game (until 26 December $1, $2, $3, up to $3)
 const farePay=n=>n>0?Math.min(3,n)+(tnOldRules()?0:1):0,fareCap=()=>tnOldRules()?3:4;
 // the backlog pieces' numbers, by level (the bot changes these; tools/backlog-pins/)
-var NB={picket:[0,2,1,1],baker:[0,64,96,128],captain:[0,1,2,3],leadX:3,lead:[0,12,18,24],last:[0,3,3,3],lastDown:1,early:[0,2,3,4],earlyTop:[0,16,16,16],earlyLeft:3,banner:[0,3,4,5],bannerTop:[0,16,16,16],over:10,overMax:3};
+var NB={picket:[0,2,1,1],captain:[0,1,2,3],leadX:3,lead:[0,12,18,24],last:[0,3,3,3],lastDown:1,early:[0,2,3,4],earlyTop:[0,16,16,16],earlyLeft:3,banner:[0,3,4,5],bannerTop:[0,16,16,16],over:10,overMax:3};
 const nbBest=(L,k)=>L.reduce((a,p)=>p.item&&isT(p.item,k)?Math.max(a,lvOf(p.item,k)):a,0);
 const nbPlain=it=>!!it&&it.t==='plain'&&!it.t2&&!it.rot;
 const nbCapt=(p,L)=>nbPlain(p.item)?NB.captain[nbBest(L,'captain')]:0;   // Captain: standing, plain pins grow faster (one Captain counts)
@@ -3494,7 +3493,6 @@ const PINS={
   caddie:{open:4,fam:1,tier:'u',name:'Caddie pin',cost:6,text:(l=1)=>`After each ball, it moves next to your most valuable other pin if there’s room.${l>1?` It grows ×${l+1} a frame.`:''}`},
   push:{open:2,fam:1,tier:'c',name:'Bulldozer pin',cost:4,text:(l=1)=>`When it falls, the standing pins ${l>1?REACH(l):'next to it'} advance one extra row and grow one extra time.`},
   picket:{fam:1,tier:'u',name:'Picket fence pin',cost:7,text:(l=1)=>`While ${NB.picket[l]>1?'two or more other pins stand':'another pin stands'} in its row, every pin in that row grows one extra time each frame.${l>2?' So does the row behind it.':''}`},
-  baker:{gone:1,fam:1,tier:'u',name:'Baker pin',cost:6,text:(l=1)=>`When it falls, it scores its value again for each different kind of special pin that fell with it, for up to ${NB.baker[l]} extra.`},
   captain:{fam:1,tier:'u',name:'Captain pin',cost:6,text:(l=1)=>`While it stands, your plain pins grow ×${2+NB.captain[l]} a frame instead of ×2.`},
   leadoff:{fam:1,tier:'u',name:'Leadoff pin',cost:6,text:(l=1)=>`While it stands, the first pin your ball touches scores three times its value, for up to ${NB.lead[l]} extra.`},
   early:{fam:1,tier:'u',name:'Early bird pin',cost:6,text:(l=1)=>`Each game you win with ${NB.earlyLeft} or more frames left makes it start, and come back, worth ${NB.early[l]} more, up to ${NB.earlyTop[l]}.`},
@@ -4051,9 +4049,10 @@ function startGame(){tnDraw('game');run.target=tgtOf(run.game);if(typeof BRAKEHO
   ['over','win','shop','rackSheet','log','intro'].forEach(id=>$(id).hidden=true);  if(BOSS&&BOSS.tent){BOSS.tent={c:[-1,0,1][Math.floor(rng()*3)],k:0};BOSS.sign=((sd=>({x:colX(sd*2.5),y:rowY(2),r:12,sign:1}))(BOSS.tent.c?-Math.sign(BOSS.tent.c):rng()<.5?-1:1));BOSS.posts=[{x:colX(BOSS.tent.c),y:rowY(0),r:13}].concat(BOSS.sign?[BOSS.sign]:[]);g.pins=boardStart(run.rack).filter(p=>BOSS.posts.every(o=>Math.hypot(p.x-o.x,p.y-o.y)>=40));g.pins=g.pins.concat(refill(g.pins,run.rack.filter(it=>!g.pins.some(p=>p.item===it))));}   // the displaced pins come back as themselves
   else if(BOSSES.tentacle.posts)delete BOSSES.tentacle.posts;
   for(const p of g.pins){if(p.item&&p.item.hld&&!TIPHOLD){p.v=Math.max(p.v,p.item.hld);p.rb=true;p.item.hld=0;fxAdd('spot',{p,t:-.4,dur:2.2,tint:1,col:'#fff2b0'});}}   // Holdover: it starts the game at the value it had (16 December, 20:55: this line once sat between the Mop bucket's if and its else, so the else deleted the bucket every game; braced now)
-  if(!TIPHOLD&&!tnOldRules()){let n=0;for(const p of g.pins){const o=p.item&&p.item.lk;if(!o)continue;delete p.item.lk;p.v=Math.max(p.v,o.v);p.rb=true;fxAdd('lock',{p,t:-.4-++n*.14,dur:1.95});}}   // Lock-in: its three pins start in their usual places, worth what they were
+  if(!TIPHOLD&&!tnOldRules()){let n=0;for(const p of g.pins){const o=p.item&&p.item.lk;if(!o)continue;delete p.item.lk;p.v=Math.max(p.v,o.v);p.rb=true;fxAdd('lock',{p,open:1,t:-.4-++n*.14,dur:1.95});}}   // Lock-in: its three pins start in their usual places, worth what they were
   else if(!TIPHOLD){const L=run.rack.filter(it=>it.lk);if(L.length){const put=[];for(const it of L){const o=it.lk,q=mkPin(o.c,Math.min(o.k,LK()),Math.max(startV(it),o.v),it);if(blockers(put).every(b=>RD(b.x-q.x,b.y-q.y)>=30)){q.rb=true;put.push(q);fxAdd('lock',{p:q,t:-.4-put.length*.14,dur:1.95});}delete it.lk;}
       const bl=q=>blockers(put.concat(stay)).every(b=>RD(b.x-q.x,b.y-q.y)>=40),stay=[];for(const p of g.pins)if(!put.some(q=>q.item===p.item)&&bl(p))stay.push(p);const out=put.concat(stay);g.pins=out.concat(refill(out,run.rack.filter(it=>!out.some(q=>q.item===it))));}}
+  if(!TIPHOLD)nbOpen();
   climbSet();redPick(g.pins);
   toastEl.className='toast';
   if(!BOSS&&run.cond){const C=CONDS[run.cond];ruleToast(`${condImg(run.cond)}${C.name}`,`${kindName(run.game)} · reach ${run.target}. ${C.rule}`);}
@@ -4418,7 +4417,7 @@ function resolve(){if(g.k3){if(g.k3.free)return k3Blow();k3Mark();}const hold0=t
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
   g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(TIPW.gutter2)+'</span></p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   if(isH2H()){if(!g.toast&&!burn)$('toast').innerHTML='';h2hCard($('toast'),g.frame,last?ballsLeftMax():g.frame+(burn?2:1),!!g.tally);g.toast='x';g.toastT=Math.max(g.toastT,2);g.toastHold=true;}   // Head to head: every throw shows both
-  const fx0=new Set(g.fx||[]);fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));fxMoments(fellB,leftB,st,r,burnt0);
+  const fx0=new Set(g.fx||[]);fxScore(r,st?p=>st.kept.find(q=>q.item===p.item):null);if(st)fxAdvance(leftB,st,Object.assign({},bctx,{ballNo:g.frame+1}));fxMoments(fellB,leftB,st,r,burnt0);nbMoments(leftB,st,r);
   if(st)tipsResolve(fell,left,st,r);
   if(g.pend){Object.assign(g.pend,{tips:TIPLOG.splice(0).join(' '),down:fell.length,downValue:r.pts,notes:r.notes.join(' + '),swept:st?st.swept.length:0,points:r.pts,mult:r.m,score:r.score,broke:st?st.broke.length:0,cost,net,result:head||'hit',after:st?boardText(st.pins):'',rules:rulesFired(r,fell,left,st),taps:TAPS.lane,top:topLine(run)});TAPS.lane=0;if(g.pend.clean===null)g.pend.clean=fell.length;{const q=g.pend,j=LOG.findIndex(e=>e.run===q.run&&e.game===q.game&&e.go===q.go&&e.frame===q.frame&&e.ball===q.ball);if(j>=0)LOG[j]=q;else LOG.push(q);}g.pend=null;saveLog();}
   g.last=g.trail;g.sim=null;if(g.k3){g.part=undefined;if(last&&k3Late(left,fell)){fxConduct(fx0);return;}}
@@ -4426,7 +4425,7 @@ function resolve(){if(g.k3){if(g.k3.free)return k3Blow();k3Mark();}const hold0=t
   if(last){fxConduct(fx0);g.pins=left;g.mode='over';g.left=Math.max(0,ballsLeftMax()-1-g.frame-(burn?1:0));climbSet(true);board();setBtn();const won=total()>=run.target||!!run.night;
     // a win: the last ball's score card first (5 December playtests: WON covered it at once, so the winning ball's score went unseen), then WON over the lane
     // and the card 1.3 s later (a boss: half a second, then its own moment); a loss keeps the time to read the last ball. A touch moves on to WON
-    const wait=still||BOTPAGE?0:won?Math.max(WONCARD,g.tally&&!g.tally.landed?g.tally.bar+.45:0)+(BOSS?.5:1.3):Math.min(2.4,Math.max(1.5,g.toastT+.3));g.wonAt=null;if(wait>0){g.endWait=wait;if(won&&!BOSS)g.wonAt=1.3;}else endGame();return;}
+    const wait=still||BOTPAGE?0:won?Math.max(WONCARD,nbWait(),g.tally&&!g.tally.landed?g.tally.bar+.45:0)+(BOSS?.5:1.3):Math.max(nbWait(),Math.min(2.4,Math.max(1.5,g.toastT+.3)));g.wonAt=null;if(wait>0){g.endWait=wait;if(won&&!BOSS)g.wonAt=1.3;}else endGame();return;}
   // the step, animated: kept pins slide a row forward, broken ones slide on over the line and drop, fresh ones drop in at the back
   for(const p of st.kept){const o=leftB.find(q=>q.item===p.item);p.y0=o?o.y:p.y-ADV.STEP;if(o&&p.caddied){p.x0=o.x;p.x=o.x;}delete p.caddied;if(!o&&p.item&&p.item.duck){p.y0=p.y-12;const D=fellB.filter(q=>isT(q.item,'duckpin')&&!q.gfall).sort((a,b)=>Math.hypot(colX(a.c)-p.x,pinY(a)-p.y)-Math.hypot(colX(b.c)-p.x,pinY(b)-p.y))[0];if(D)fxAdd('duckhop',{p,pose:1,from:{x:colX(D.c),y:pinY(D)},t:-.03*st.kept.filter(k=>k.item&&k.item.duck).indexOf(p),dur:.7});}if(o&&p.v!==o.v){p.vs=[o.v].concat(o._g1&&o._g1>o.v&&o._g1<p.v?[o._g1]:[],[p.v]);p.show=o.v;}delete (o||{})._g1;}   // Grown pins: what grew rolls up on its label as the pins advance
   for(const p of st.fresh){p.y0=p.y-24;p.fresh=true;p.alpha=0;p.y=p.y0;}   // Josh, 11 December (a clip): the new rack drew at full strength for one frame before its fade-in began
@@ -6765,7 +6764,7 @@ document.addEventListener('pointerdown',e=>{if(!$('ladder').hidden&&e.target.id!
 $('title').setAttribute('role','button');
 function peekOff(){ballCardOff();if(!PEEK)return;PEEK=null;const el=$('laneInfo');el.hidden=true;el.innerHTML='';}
 
-const NOTEK={Leadoff:'leadoff',Baker:'baker','Last call':'lastcall',Beacon:'red',Snowball:'regular','House minimum':'house','Spare change':'spare',Wreath:'wreath',Edge:'edge','Foul line':'foul',Share:'messenger',Doubles:'doubles',Relay:'legacy','Re-spot':'respot',Rake:'rake','Piggy bank':'dwood',Echo:'echo',Charity:'ringer',Encore:'encore',Grudge:'grudge',Bumper:'peg',Huddle:'huddle',Survivor:'sleeper',Target:'target',Landslide:'landslide',Fading:'fading',Trophy:'trophy',Pennant:'pennant',Burner:'burner',Rent:'rent',Bomb:'bomb',Crown:'crown',Kingpin:'king',Shield:'shield','Gutter pin':'gutter',Gutter:'gutter',Runaway:'runaway',Fuse:'fuse','Pull back':'pull',Spark:'spark',Fare:'toll',Carry:'carry',Late:'late'};
+const NOTEK={Leadoff:'leadoff','Last call':'lastcall',Beacon:'red',Snowball:'regular','House minimum':'house','Spare change':'spare',Wreath:'wreath',Edge:'edge','Foul line':'foul',Share:'messenger',Doubles:'doubles',Relay:'legacy','Re-spot':'respot',Rake:'rake','Piggy bank':'dwood',Echo:'echo',Charity:'ringer',Encore:'encore',Grudge:'grudge',Bumper:'peg',Huddle:'huddle',Survivor:'sleeper',Target:'target',Landslide:'landslide',Fading:'fading',Trophy:'trophy',Pennant:'pennant',Burner:'burner',Rent:'rent',Bomb:'bomb',Crown:'crown',Kingpin:'king',Shield:'shield','Gutter pin':'gutter',Gutter:'gutter',Runaway:'runaway',Fuse:'fuse','Pull back':'pull',Spark:'spark',Fare:'toll',Carry:'carry',Late:'late'};
 const PAIDK={echo:'echo',ringer:'ringer',gutter:'gutter',rent:'rent',crown:'crown',fare:'toll',spark:'spark',king:'king',shieldpay:'shield'};
 function rulesFired(r,fell,left,st){const all=fell.concat(left,st?st.broke:[]),out=[];
   const srcOf=k=>{if(k==='bomb')return fell.find(p=>p.boom&&pc(p,'bomb'));for(const q of r.paid||[]){const kk=q.k==='xpin'?q.key:PAIDK[q.k];if(kk!==k)continue;const p=q.src||q.p||(q.pins&&q.pins[0]);if(p&&hasR(p.item,k))return p;}
@@ -8458,7 +8457,7 @@ function fxConduct(before){const L=(g.fx||[]).filter(f=>!before.has(f)),out=new 
   if(busy){const n={},back=[];for(const f of L.filter(f=>f.p&&!out.has(f)).sort((a,b)=>(b.p.v||0)-(a.p.v||0))){const B=FXBACK.includes(f.k)&&!['duckhop','dust'].includes(f.k);if(!B&&!FXGROW.includes(f.k))continue;
     if(B&&!back.includes(f.k)){if(back.length>2){out.add(f);continue;}back.push(f.k);}n[f.k]=(n[f.k]||0)+1;if(n[f.k]>2)out.add(f);}}
   g.fx=g.fx.filter(f=>!out.has(f));}
-function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='snowroll'&&f.np===p&&f.t<f.dur*.72)return{hide:1};   // Snowball comes back out of its snowball
+function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='worm'&&f.p===p&&f.t<f.dur*.76)return{hide:1};for(const f of g.fx)if(f.k==='snowroll'&&f.np===p&&f.t<f.dur*.72)return{hide:1};   // Snowball comes back out of its snowball
   for(const f of g.fx)if(f.k==='encore'&&f.fresh&&f.t<f.dur*.8&&f.t>-.05&&f.fresh.includes(p))return{hide:1};   // the new rack waits until the roses are down
   for(const f of g.fx){if(!f.pose||f.p!==p)continue;if(f.t<0){if(f.k==='duckhop'||f.k==='twin')return{hide:1};continue;}if(f.k==='twin'){if(f.t<f.dur*.58)return{hide:1};continue;}const u=clamp(f.t/f.dur,0,1),k=f.k;
     if(k==='cadrun')return{dy:-Math.round(Math.abs(Math.sin(u*9.42))*4),rot:.12*Math.sin(u*18.85)};if(k==='bow')return{rot:f.dir*.62*Math.sin(Math.PI*u)};if(k==='rock')return{rot:.5*Math.sin(u*12.566)*Math.pow(1-u,1.3)};if(k==='wob')return{rot:.16*Math.sin(u*18.85)*(1-u)};
@@ -8668,10 +8667,11 @@ function npMoments(fell,left,st,r,now){g.fx=g.fx||[];const home=q=>({...fxHome(q
     if(k==='red')q.pins.forEach((p,i)=>fxAdd('signal',{...fxHome(p),from:fxHome(q.p),pin:fxLook(p),n:NP.redX[lvOf(q.p.item,'red')],t:-i*.1,dur:1}));   // Beacon: its beam finds the pin's spot, and its number is multiplied there
     else if(k==='regular'){const B=st&&st.fresh.find(p=>p.item===q.p.item),to=B?fxHome(B):fxHome(q.p),sd=to.x<180?-1:1;fxAdd('snowroll',{x:to.x+sd*24,y:to.y+8,n:q.n,to,np:B||null,dur:.8});}   // Snowball: a snowball makes a short roll into the spot it comes back on, and the pin is inside (Josh, 24 December: "Don't need to start at the last spot, just a small movement")
     else if(k==='house')q.pins.slice(0,6).forEach((p,i)=>fxAdd('deal',{...fxHome(p),from:fxHome(q.p),n:NP.house[lvOf(q.p.item,'house')],t:-i*.09,dur:1.15}));   // House minimum: it deals a card to each pin it raises, and the card turns over on the new score
+    else if(k==='leadoff')fxAdd('homer',{p:now(q.p),t:-.05,dur:1.3});   // Leadoff: it swings its own bat and cracks a ball away (Josh, 27 December: "the lead off should just swing the bat themselves and get the points")
     else if(k==='doubles'&&NPFX.copy){const S=fell.concat(left).find(p=>p!==q.p&&isT(p.item,q.of));if(S){const up=left.includes(S);fxAdd('copy',{...fxHome(q.p),from:up?now(S):fxHome(S),up,own:fxLook(q.p),pin:fxLook(S),dur:1.05});}}   // Doubles: it stands there faintly, and a see-through copy of the pin it doubles slides over and goes into it. The copy never stands on the lane like a pin of its own (Josh, 24 December: "the red pin or beacon pin seems to double and I don't understand why")
     if(NPFX.earn&&q.p&&(q.k==='crowd'||q.k==='crown'||q.k==='rent')){const down=fell.includes(q.p),e={pin:fxLook(q.p),down,rk:k,dur:1.1};if(down)Object.assign(e,fxHome(q.p));else e.p=now(q.p);if(!g.fx.some(f=>f.k==='earn'&&f.src===q.p))fxAdd('earn',Object.assign(e,{src:q.p,n:q.n,back:down&&st?st.fresh.find(p=>p.item===q.p.item):null}));}}
   // two or more bonuses on a ball: every bonus animates, .6 seconds apart, and each outline comes up with its number, one after another, and no second small number
-  {const RK={red:'signal',regular:'snowroll',house:'deal',doubles:'copy'},Q=(r.paid||[]).filter(q=>RK[q.rk]).sort((a,b)=>(b.n||0)-(a.n||0)),paid=g.fx.filter(f=>f.k==='earn'&&f.t<=0);if(Q.length&&paid.length>1){const show=Q.slice(0,NPFX.shows).map(q=>RK[q.rk]),gap=NPFX.gap,at=k=>-gap*paid.findIndex(e=>RK[e.rk]===k);
+  {const RK={red:'signal',regular:'snowroll',house:'deal',doubles:'copy',leadoff:'homer'},Q=(r.paid||[]).filter(q=>RK[q.rk]).sort((a,b)=>(b.n||0)-(a.n||0)),paid=g.fx.filter(f=>f.k==='earn'&&f.t<=0);if(Q.length&&paid.length>1){const show=Q.slice(0,NPFX.shows).map(q=>RK[q.rk]),gap=NPFX.gap,at=k=>-gap*paid.findIndex(e=>RK[e.rk]===k);
       g.fx=g.fx.filter(f=>f.t>0||!Object.values(RK).includes(f.k)||show.includes(f.k));g.fx=g.fx.filter(f=>!((f.k==='crowd'||f.k==='tick')&&f.t<=0));
       for(const f of g.fx)if(f.t<=0&&show.includes(f.k))f.t+=at(f.k);
       paid.forEach((e,i)=>{if(!show.includes(RK[e.rk])||e.rk==='regular')npBack(e);e.t=-gap*i;if(e.rk==='regular'&&show.includes('snowroll'))e.t-=.5;if(i)e.dur=.8;});
@@ -8719,6 +8719,74 @@ Object.assign(PFXDRAW,{cadrun(){},earn(){},dozer(){},
     if(u>.1&&u<.58){const gl=fxTone(im,'#ffd040'),x0=X-(im.width>>1),y0=Y-(im.height-(A.lane?1:6));c.imageSmoothingEnabled=false;c.globalAlpha=.55;for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])c.drawImage(gl,x0+dx,y0+dy);c.globalAlpha=.6;c.drawImage(im,x0,y0);}
     if(u>.55){const w=(u-.55)/.45;c.globalAlpha=fade;tipTxt('x2',A.X,A.ty-7-Math.round(4*ease(Math.min(1,w*2))),'#ffe07a','#6a3a08',2);}c.globalAlpha=1;}});
 const toastEl=$('toast');
+// ---------- the seven new pieces' own moments (27 December, Josh's picks): one effect each, made from what the piece is. Drawing only ----------
+Object.assign(FXART,{
+  sailor:[['..www..','.wwwww.','wwwwwww','nnnnnnn'],{w:'#ffffff',n:'#2c4a9c'}],
+  bat:[['........wwwwwwwwww.','.......WWWWWWWWWWWW','kkbbbbbWWWWWWWWWWWW','kkbbbbboooooooooooo','........oooooooooo.'],{k:'#2a1a10',b:'#c08a50',w:'#ffe2b0',W:'#eab878',o:'#a8703a'}],
+  birdup:[['.....BB......','.....BBB.....','......BBB.bb.','BB..BBBBBBbkb','.BBBBBBBoooyy','...wwooooo...','....www......'],{B:'#8a5e3e',b:'#5a3a26',k:'#14100e',o:'#ff6a0c',y:'#ffd040',w:'#ffffff'}],
+  birddown:[['.............','..........bb.','BB..BBBBBBbkb','.BBBBBBBoooyy','...BBBoooo...','...BBB.......','....BB.......'],{B:'#8a5e3e',b:'#5a3a26',k:'#14100e',o:'#ff6a0c',y:'#ffd040',w:'#ffffff'}],
+  birdstand:[['.....bbb.','....bbkb.','....boooyy','...Booo..','..BBooo..','.BBBwww..','BB..ww...','....y.y..'].map(r=>r.padEnd(10,'.')),{B:'#8a5e3e',b:'#5a3a26',k:'#14100e',o:'#ff6a0c',y:'#ffd040',w:'#ffffff'}]});
+for(const k of ['helm','sailor','homer','fence','sprig','worm','pennon','train'])PFXMID.add(k);
+FXSHOW.push('train');FXGROW.push('fence','sprig','helm','sailor');
+function nbMoments(left,st,r){g.fx=g.fx||[];const now=p=>st&&st.kept.find(q=>q.item===p.item)||p,grew=p=>{const q=now(p);return q!==p&&q.v>p.v?q:null;};
+  for(const q of r.paid||[])if(q.rk==='lastcall'){const w=g.fx.filter(f=>f.t<=0&&['signal','snowroll','deal','copy','homer'].includes(f.k)).reduce((a,f)=>Math.max(a,.6-f.t),0);g.fx=g.fx.filter(f=>!(f.k==='tick'&&f.t<=0));   // Last call: after the ball's other bonuses, the night train crosses the lane and lights every pin still standing
+      fxAdd('train',{x:180,y:(rowY(1)+rowY(2))/2,pins:q.pins.slice(),n:NB.last[lvOf(q.p.item,'lastcall')]||3,t:-w,dur:2});}
+  if(!st)return;
+  const row=new Set();for(const F of left)if(isT(F.item,'picket')){const l=lvOf(F.item,'picket'),R=left.filter(q=>q.k===F.k);if(R.length-1<NB.picket[l])continue;   // Picket fence: a fence goes up behind the whole row
+    for(const k of l>2?[F.k,F.k-1]:[F.k]){const P=left.filter(q=>q.k===k).map(grew).filter(Boolean);if(!P.length||row.has(k))continue;row.add(k);fxAdd('fence',{p:now(F),pins:P,t:-.1,dur:1.5});P.forEach((p,i)=>fxAdd('sprig',{p,t:-.4-i*.05,dur:1,tint:1,col:'#a8f07a'}));}}
+  {const C=left.filter(p=>isT(p.item,'captain')).sort((a,b)=>lvOf(b.item,'captain')-lvOf(a.item,'captain'))[0],P=C?left.filter(p=>nbPlain(p.item)).map(grew).filter(Boolean).sort((a,b)=>Math.hypot(a.x-C.x,a.y-C.y)-Math.hypot(b.x-C.x,b.y-C.y)):[];   // Captain: the wheel turns, and a sailor's cap lands on each plain pin
+    if(P.length){fxAdd('helm',{p:now(C),dur:1.45});P.forEach((p,i)=>fxAdd('sailor',{p,t:-.18-i*.05,dur:1.1,tint:1,col:'#a8c4ff'}));}}}
+// Early bird and Banner arrive once a game, in the opening rack, never when they come back (Josh, 27 December: "only happen on the first time it shows up like the first pin set", "like lockout should only show up at the beginning")
+function nbOpen(){let n=0;for(const p of g.pins){const it=p.item;if(!it||p.v<2)continue;
+  if(isT(it,'early')&&it.eb)fxAdd('worm',{p,open:1,sd:p.x<180?1:-1,t:-.5-.5*n++,dur:1.6});   // Early bird: the robin gets its worm, and is the pin
+  if(isT(it,'banner')&&nbBoss())fxAdd('pennon',{p,open:1,n:Math.min(5,nbBoss()),t:-.5-.5*n++,dur:1.7});}}   // Banner: it unrolls behind the pin, a star for each boss beaten
+const nbCovered=()=>!!fx||!$('intro').hidden||!$('shop').hidden||!!$('arrive'),nbWait=()=>(g.fx||[]).reduce((a,f)=>f.k==='train'?Math.max(a,f.dur-f.t+.2):a,0);
+// the train: its nose is at X=-14 when it starts and it is well off the lane at the end
+const TRV=165,fxTrainX=t=>-14+TRV*t,fxTrainAt=p=>Math.max(0,(p.x/2+14)/TRV);
+Object.assign(PFXUND,{
+  helm(o,cm,f,u,A){const X=A.X,Y=A.Y-(A.lane?9:6),R=A.lane?12:9,on=ease(clamp(u/.16,0,1)),off=u>.84?(1-u)/.16:1,a0=still?.2:f.t*2.6+(u>.4?.8*Math.sin(f.t*5):0);c.globalAlpha=off;const r=Math.round(R*on);if(r<3)return;
+    for(let i=0;i<8;i++){const a=a0+i*.7854;for(const [w,cl] of [[1,FXE],[0,i%2?'#c88a4c':'#e0aa68']])for(let d=2;d<=r+4;d++){const x=Math.round(X+Math.cos(a)*d),y=Math.round(Y+Math.sin(a)*d);px(c,x-w,y-w,1+2*w,1+2*w,d>r+1?(w?FXE:'#ffd866'):cl);}}
+    for(const [q,cl] of [[r+1,FXE],[r,'#e0aa68'],[r-1,'#a8703a'],[r-2,FXE]])for(let i=0;i<72;i++){const a=i*.08727;px(c,Math.round(X+Math.cos(a)*q),Math.round(Y+Math.sin(a)*q),1,1,cl);}c.globalAlpha=1;},
+  fence(o,cm,f,u,A){const Q=f.pins.map(p=>cm.proj(p.x,p.y)),x0=Math.round(Math.min(...Q.map(q=>q.X)))-9,x1=Math.round(Math.max(...Q.map(q=>q.X)))+9,Y=Math.round(Q[0].Y),H=A.lane?13:9,mid=A.X,n=Math.floor((x1-x0)/7),off=u>.82?(1-u)/.18:1;c.globalAlpha=Math.min(1,off*1.5);let lo=1e9,hi=-1e9;
+    const P=[];for(let i=0;i<=n;i++){const x=x0+i*7,v=clamp(((still?1:f.t)-Math.abs(x-mid)*.0045)/.16,0,1),h=Math.round(H*(v<1?1.2*ease(v):1)*Math.min(1,off*1.4));if(h<2)continue;P.push([x,h]);lo=Math.min(lo,x);hi=Math.max(hi,x);}
+    if(!P.length)return;for(const ry of [Math.round(H*.66),Math.round(H*.28)])if(P[P.length>>1][1]>ry){px(c,lo-1,Y-ry-1,hi-lo+5,4,FXE);px(c,lo,Y-ry,hi-lo+3,2,'#ccd4e0');}
+    for(const [x,h] of P){px(c,x-1,Y-h+1,5,h+1,FXE);px(c,x,Y-h-1,3,2,FXE);px(c,x,Y-h+1,3,h,'#ffffff');px(c,x+1,Y-h,1,1,'#ffffff');px(c,x+2,Y-h+1,1,h,'#c4ccd8');}c.globalAlpha=1;},
+  train(o,cm,f,u,A){const T=still?.95:f.t;const nose=Math.round(fxTrainX(T)),Y=Math.round(cm.proj(180,f.y).Y)+2,bob=Math.floor(T*16)%2;c.globalAlpha=1;const G1='#1e4a2a',G2='#2f6a3c',G3='#4c9a58',GD='#f8c83c';
+    {const a=cm.proj(G.L,f.y),b=cm.proj(G.R,f.y),z=u<.08?u/.08:u>.85?(1-u)/.15:1,x0=Math.round(a.X),x1=Math.round(b.X);c.globalAlpha=.8*z;for(let x=x0;x<x1;x+=5)px(c,x,Y,3,3,'#4a2c18');px(c,x0,Y,x1-x0,1,'#c8ccd4');px(c,x0,Y+2,x1-x0,1,'#8a8e98');c.globalAlpha=1;}   // the track
+    for(let i=0;i<44;i++){c.globalAlpha=.42*(1-i/44);const h=2+Math.round(i*.32);px(c,nose+i,Y-10-(h>>1),1,h,'#fff2b0');}c.globalAlpha=1;   // its lamp ahead
+    for(let i=0;i<7;i++){const v=((T*2.2+i/7)%1),x=nose-9-Math.round(v*34);c.globalAlpha=.75*(1-v);fxPuff(x,Y-21-Math.round(v*9),2+Math.round(3*v),['#f0ece4','#b8b0a8']);}c.globalAlpha=1;
+    const box=(x,y,w,h,cl)=>{px(c,x-1,y-1,w+2,h+2,FXE);px(c,x,y,w,h,cl);},wheel=(x,r)=>{fxDisc(x,Y-r,r,FXE);fxDisc(x,Y-r,r-1,'#c03a2c');const a=T*14;px(c,x+Math.round(Math.cos(a)*(r-1)),Y-r+Math.round(Math.sin(a)*(r-1)),1,1,'#ffd866');};
+    for(const k of [1,0]){const x=nose-66-k*33,y=Y-17+bob;box(x,y,30,13,G2);px(c,x,y,30,2,G3);px(c,x,y+10,30,1,GD);px(c,x,y+11,30,2,G1);box(x-1,y-3,32,2,'#3a2a24');for(let i=0;i<4;i++){px(c,x+2+i*7,y+3,5,5,FXE);px(c,x+2+i*7,y+3,4,5,'#ffe9a0');px(c,x+2+i*7,y+3,4,1,'#fffbe0');}for(const q of [5,12,19,26])wheel(x+q,3);px(c,x+30,Y-7,4,2,FXE);}   // two lit carriages
+    const y=Y-19+bob;box(nose-32,y,11,15,G2);px(c,nose-32,y,11,2,G3);box(nose-34,y-3,15,2,'#3a2a24');px(c,nose-30,y+3,7,5,FXE);px(c,nose-30,y+3,6,5,'#ffe9a0');   // the cab
+    box(nose-20,y+5,18,9,G2);px(c,nose-20,y+5,18,2,G3);px(c,nose-20,y+12,18,2,G1);px(c,nose-15,y+5,1,9,GD);px(c,nose-8,y+5,1,9,GD);   // the boiler
+    box(nose-10,y-2,4,6,'#3a2a24');box(nose-11,y-4,6,2,GD);box(nose-17,y+2,3,2,GD);box(nose-2,y+6,3,7,'#3a2a24');fxDisc(nose+1,y+8,2,'#fffbe0');
+    px(c,nose-32,Y-5,33,2,FXE);wheel(nose-27,4);wheel(nose-18,4);wheel(nose-9,3);wheel(nose-3,3);for(let i=0;i<4;i++)px(c,nose+1+i,Y-4+i,1,4-i,GD);}});
+Object.assign(PFXUND,{pennon(){}});
+Object.assign(PFXDRAW,{helm(){},fence(){},
+  pennon(o,cm,f,u,A){const top=A.Y-(A.lane?38:27),W=11,H=A.lane?36:25,in0=ease(clamp(u/.12,0,1)),v=ease(clamp((u-.1)/.24,0,1))*(u>.86?Math.max(0,(1-u)/.14):1),h=Math.round(H*v),X=A.X;c.globalAlpha=u>.92?(1-u)/.08:1;
+    const w=Math.round((W+2)*in0);
+    if(h>1){px(c,X-W-1,top+2,2*W+3,h+1,FXE);for(let y=0;y<h;y++){const sw=u<.8?Math.round(Math.sin(f.t*7-y*.22)*(y/H)*1.2):0,cut=v>.98&&y>H-7?y-(H-7):0;   // the swallowtail
+        for(const sd of [-1,1]){const a=sd<0?X-W:X+cut,b=sd<0?X-cut:X+W;px(c,a+sw,top+2+y,b-a+1,1,'#c81c28');}px(c,X-W+sw,top+2+y,1,1,'#ffc83a');px(c,X+W+sw,top+2+y,1,1,'#ffc83a');px(c,X-W+1+sw,top+2+y,2,1,'#ee4438');px(c,X+W-3+sw,top+2+y,3,1,'#93101e');}
+      px(c,X-W,top+1+h,2*W+1,1,'#ffc83a');}
+    px(c,X-w-1,top-1,2*w+3,4,FXE);px(c,X-w,top,2*w+1,2,'#ffc83a');px(c,X-w,top,2*w+1,1,'#fff0a8');
+    if(u>.3&&u<.86){const n=f.n;for(let i=0;i<n;i++){const w=clamp((u-.32-i*.06)/.08,0,1);if(w<=0)continue;const g0=n>3?4:6,x=A.X-Math.round((n-1)*g0/2)+i*g0,y=top+6+(n>3&&i%2?3:0),C=w<1?'#ffffff':'#ffd84c';px(c,x,y-2,1,1,C);px(c,x-2,y-1,5,1,C);px(c,x-1,y,3,1,C);px(c,x-1,y+1,1,1,C);px(c,x+1,y+1,1,1,C);}}
+    c.globalAlpha=1;fxGhost(o,fxLook(f.p),A.X,A.Y,null,0,A.lane);tipTxt(String(f.p.v),A.X,A.ty,'#ffe07a','#4a2a08');},train(o,cm,f,u,A){const T=still?.95:f.t;for(const p of f.pins){const v=(T-fxTrainAt(p))/.5;if(v<0||v>=1)continue;const q=cm.proj(p.x,p.y),X=Math.round(q.X),Y=Math.round(q.Y);c.globalAlpha=.8*(v<.2?v/.2:(1-v)/.8);fxGhost(o,fxLook(p),X,Y,v<.18?'#ffffff':'#ffd040',0,A.lane);c.globalAlpha=v>.75?(1-v)/.25:1;tipTxt('x'+f.n,X,Y-(A.lane?28:21)-Math.round(5*ease(Math.min(1,v*2))),'#ffe07a','#4a2a08');}c.globalAlpha=1;},
+  sprig(o,cm,f,u,A){const h=Math.round(7*ease(Math.min(1,u/.3))),X=A.X,Y=A.Y+1;c.globalAlpha=u>.75?(1-u)/.25:1;for(const sd of [-1,1]){const x=X+sd*6;px(c,x-1,Y-h,3,h+1,FXE);px(c,x,Y-h+1,1,h,'#3c9a3a');if(h>3){const l=h>5?3:2;px(c,sd<0?x-l-1:x,Y-h-1,l+2,4,FXE);px(c,sd<0?x-l:x+1,Y-h,l,2,'#8ae05a');px(c,x,Y-h-1,1,1,'#c8ff9a');}}c.globalAlpha=1;},
+  sailor(o,cm,f,u,A){const top=A.Y-(A.lane?17:12),v=clamp(u/.26,0,1),y=top+2-Math.round(18*(1-v*v))+(u>.26&&u<.34?1:0);c.globalAlpha=u<.06?u/.06:u>.85?(1-u)/.15:1;fxPut('sailor',A.X,y,(1-v)*.5*(A.X%2?1:-1));if(u>.26&&u<.5){const w=(u-.26)/.24;c.globalAlpha=1-w;for(const sd of [-1,1]){px(c,A.X+sd*Math.round(7+5*w),y,2,1,'#ffffff');px(c,A.X+sd*Math.round(6+4*w),y-Math.round(3+2*w),1,1,'#ffffff');}}c.globalAlpha=1;},
+  homer(o,cm,f,u,A){const sd=A.X>96?-1:1,hit=.34,L=A.lane?1:.75,hx=A.X+sd*4,hy=A.Y-8*L,a=u<.18?-2.2-.35*ease(u/.18):u<hit+.08?-2.55+3.2*ease((u-.18)/(hit-.1)):.65,bx=hx+sd*Math.cos(a)*10,by=hy+Math.sin(a)*10,cx=A.X+sd*18,cy=A.Y-8*L;
+    if(u<hit){const v=u/hit,y=Math.round(cy-26*4*v*(1-v)*.5-2);if(u>.05){fxDisc(cx,y,3,FXE);fxDisc(cx,y,2,'#ffffff');px(c,cx-1,y-1,1,1,'#e02a2a');px(c,cx+1,y+1,1,1,'#e02a2a');}}   // the ball it tosses up
+    c.globalAlpha=(u<.06?u/.06:1)*(u>.66?Math.max(0,(.8-u)/.14):1);
+    if(u>.2&&u<hit+.06)for(let i=1;i<5;i++){const b=a-i*.24;px(c,Math.round(hx+sd*Math.cos(b)*18),Math.round(hy+Math.sin(b)*18),2,2,i<3?'#fff0d0':'#d8b488');}
+    c.save();c.translate(Math.round(bx),Math.round(by));c.scale(sd,1);c.rotate(a);c.translate(-Math.round(bx),-Math.round(by));fxPut('bat',bx,by);c.restore();c.globalAlpha=1;
+    if(u>hit){const w=(u-hit)/(1-hit);if(w<.28){const z=w/.28;c.globalAlpha=1-z;for(let i=0;i<8;i++){const an=i*.7854+.3;plotLine(c,Math.round(cx+Math.cos(an)*(3+6*z)),Math.round(cy+Math.sin(an)*(3+6*z)),Math.round(cx+Math.cos(an)*(6+10*z)),Math.round(cy+Math.sin(an)*(6+10*z)),i%2?'#ffffff':'#ffd040');}c.globalAlpha=1;}
+      for(let j=5;j>=0;j--){const q=Math.max(0,w*1.15-j*.035),x=Math.round(cx+sd*78*q),y=Math.round(cy-104*q+34*q*q);if(j){c.globalAlpha=.6-j*.1;px(c,x-1,y-1,2,2,'#ffffff');}else{c.globalAlpha=1;fxDisc(x,y,3,FXE);fxDisc(x,y,2,'#ffffff');const r=Math.floor(f.t*20)%2;px(c,x-(r?1:0),y-1,1,1,'#e02a2a');px(c,x+(r?1:0),y+1,1,1,'#e02a2a');}}}c.globalAlpha=1;},
+  worm(o,cm,f,u,A){const sd=f.sd,gx=A.X+sd*11,gy=A.Y-4,F=[-sd,1];
+    if(u<.28){const v=ease(u/.28),x=gx+sd*46*(1-v),y=gy-3-44*(1-v)*(1-v)-Math.sin(v*3.14)*6;c.globalAlpha=Math.min(1,u/.05);fxPut(Math.floor(f.t*14)%2?'birdup':'birddown',x,y,0,F);c.globalAlpha=1;}   // in it comes
+    else if(u<.6){const v=(u-.28)/.32,tug=Math.abs(Math.sin(v*9.42))*3*v,len=Math.round(3+7*v+tug),bx=gx+sd*Math.round(tug*.6),wy=gy-1;px(c,A.X-3,A.Y+1,7,2,'#3a2010');px(c,A.X-2,A.Y,5,1,'#6a4024');   // a tug at the worm, and another
+      for(let i=0;i<=len;i++){const w=i/len,x=Math.round(A.X+(bx-sd*5-A.X)*w),y=Math.round(A.Y+(wy-A.Y)*w-Math.sin(w*3.14)*(3-tug*.7));px(c,x-1,y-1,3,3,FXE);}for(let i=0;i<=len;i++){const w=i/len,x=Math.round(A.X+(bx-sd*5-A.X)*w),y=Math.round(A.Y+(wy-A.Y)*w-Math.sin(w*3.14)*(3-tug*.7));px(c,x,y,1,1,i%3?'#ff9aa8':'#e06a80');}
+      fxPut('birdstand',bx,gy+(tug>1.5?0:1),sd*.09*tug,F);}
+    else if(u<.76){const v=(u-.6)/.16,x=gx+(A.X-gx)*v,y=gy-Math.sin(3.14*v)*15-3*v;fxPut(Math.floor(f.t*18)%2?'birdup':'birddown',x,y,0,F);const wx=Math.round(x-sd*7),wy=Math.round(y+2+Math.sin(f.t*30));px(c,wx-1,wy-1,3,7,FXE);for(let i=0;i<5;i++)px(c,wx+(Math.floor(f.t*20+i)%2?0:sd),wy+i,1,1,'#ff9aa8');}   // got it: a hop onto the spot
+    else{const w=(u-.76)/.24;if(w<.3){c.globalAlpha=1-w/.3;fxGhost(o,fxLook(f.p),A.X,A.Y,'#ffffff',0,A.lane);}c.globalAlpha=1-w;for(let i=0;i<7;i++){const an=-3.14+i*.5236,d=6+11*ease(w);px(c,Math.round(A.X+Math.cos(an)*d),Math.round(A.Y-8+Math.sin(an)*d+5*w*w),2,i%2?2:1,i%3?'#ff8a34':'#8a5e3e');}c.globalAlpha=1;}}});
 const BOTPAGE=/jsdom/i.test(navigator.userAgent||'')||navigator.webdriver===true;   // the bots and the screenshot tools: the end of a game shows at once
 let lastT=0,acc=0,TOASTO='';
 // Resting (26 December, the audit: a phone held while its owner thinks was repainting the lane 60 times a second). While you aim and nothing moves, or a sheet covers the finished game, the lane is painted
@@ -8744,7 +8812,7 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0)*SLOWMO,qd=g.k3||g.mo
   if(g.toastT>0)g.toastT-=dt;
   if((g.toast==='x'||g.toast==='rule')&&g.toastHold){if(sheetUp()||g.mode==='aim'&&g.ready||g.mode==='roll')cardAway();else if(g.toastT<1)g.toastT=1;}   // the score card waits for the next touch (cardAway); READY or a sheet puts it away
   for(const q of g.pops)q.t+=qd;g.pops=g.pops.filter(q=>q.t<popLife(q.v));
-  if(g.fx&&g.fx.length){for(const f of g.fx)f.t+=qd;g.fx=g.fx.filter(f=>f.t<f.dur);}
+  if(g.fx&&g.fx.length){const cov=g.fx.some(f=>f.open)&&nbCovered();for(const f of g.fx)if(!(cov&&f.open))f.t+=qd;g.fx=g.fx.filter(f=>f.t<f.dur);}
   tallyTick(qd);
   {const o=String(g.toast&&g.toastT>0&&!(g.tally&&g.tally.wait&&!g.tally.shown)?Math.min(1,g.toastT*2):0);if(o!==TOASTO||toastEl.style.opacity===''){TOASTO=o;toastEl.style.opacity=o;}const up=cardUp();if(toastEl.classList.contains('tap')!==up)toastEl.classList.toggle('tap',up);}{const hn=cardUp()&&howNew().length>0;if(toastEl.classList.contains('hnew')!==hn)toastEl.classList.toggle('hnew',hn);}
   if(fx){fx.t+=dt;if(!fx.flip&&fx.t>=.9){fx.flip=true;setChrome(fx.to);}
@@ -12855,73 +12923,6 @@ const GODLOSE=(()=>{const LEN=6.05,W=180,DARK=3,LIT=3.3,HERS=4.4;
 /*GODFILMS-END*/</script>
 <style>/*VISIT-CSS*/#visit{position:fixed;inset:0;z-index:290;background:linear-gradient(rgba(10,6,4,.5),rgba(10,6,4,.86) 60%);display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}#visit img{width:256px;height:256px;image-rendering:pixelated;margin:0 0 -4px 6px;animation:visin .42s ease-out both}#visit p{margin:0 10px max(18px,calc(env(safe-area-inset-bottom) + 10px));padding:14px 16px 16px;background:#fdf3d8;border:3px solid #2a160e;border-radius:4px;color:#2a160e;font:500 19px/1.35 Jost,sans-serif;box-shadow:0 4px 0 #1d100a;z-index:1;animation:visp .14s .28s ease-out both}#visit.out{background:none;transition:background .18s}#visit.out img{animation:visout .18s ease-in both}#visit.out p{animation:none;opacity:0}@keyframes visin{0%{transform:translateX(-110%)}60%{transform:translateX(4%)}80%{transform:translateX(-1.5%)}100%{transform:none}}@keyframes visp{from{transform:translateY(10px);opacity:0}}@keyframes visout{to{transform:translateX(-110%)}}@media (prefers-reduced-motion:reduce){#visit img,#visit p,#visit.out img{animation:none}}</style>
 <script>
-// ---------- the seven new pieces' own moments (27 December, for Josh's animation round): one effect each, made from what the piece is. Drawing only ----------
-Object.assign(FXART,{
-  sailor:[['..www..','.wwwww.','wwwwwww','nnnnnnn'],{w:'#ffffff',n:'#2c4a9c'}],
-  bat:[['........wwwwwwwwww.','.......WWWWWWWWWWWW','kkbbbbbWWWWWWWWWWWW','kkbbbbboooooooooooo','........oooooooooo.'],{k:'#2a1a10',b:'#c08a50',w:'#ffe2b0',W:'#eab878',o:'#a8703a'}],
-  birdup:[['.....BB......','.....BBB.....','......BBB.bb.','BB..BBBBBBbkb','.BBBBBBBoooyy','...wwooooo...','....www......'],{B:'#8a5e3e',b:'#5a3a26',k:'#14100e',o:'#ff6a0c',y:'#ffd040',w:'#ffffff'}],
-  birddown:[['.............','..........bb.','BB..BBBBBBbkb','.BBBBBBBoooyy','...BBBoooo...','...BBB.......','....BB.......'],{B:'#8a5e3e',b:'#5a3a26',k:'#14100e',o:'#ff6a0c',y:'#ffd040',w:'#ffffff'}],
-  birdstand:[['.....bbb.','....bbkb.','....boooyy','...Booo..','..BBooo..','.BBBwww..','BB..ww...','....y.y..'].map(r=>r.padEnd(10,'.')),{B:'#8a5e3e',b:'#5a3a26',k:'#14100e',o:'#ff6a0c',y:'#ffd040',w:'#ffffff'}]});
-for(const k of ['helm','sailor','homer','fence','sprig','worm','pennon','train','lamp'])PFXMID.add(k);
-FXSHOW.push('train');FXGROW.push('fence','sprig','helm','sailor');FXBACK.push('worm','pennon');
-{const base=fxMoments;fxMoments=function(fell,left,st,r,burnt0){base(fell,left,st,r,burnt0);g.fx=g.fx||[];const now=p=>st&&st.kept.find(q=>q.item===p.item)||p,grew=p=>{const q=now(p);return q!==p&&q.v>p.v?q:null;};
-  for(const q of r.paid||[]){
-    if(q.rk==='leadoff'&&q.pins[0])fxAdd('homer',{...fxHome(q.pins[0]),pin:fxLook(q.pins[0]),n:NB.leadX,dur:1.6});   // Leadoff: a bat cracks a ball off the first pin touched
-    else if(q.rk==='lastcall'){const n=NB.last[lvOf(q.p.item,'lastcall')]||3,P=q.pins.slice();fxAdd('train',{x:180,y:(rowY(1)+rowY(2))/2,pins:P,n,dur:2});g.fx=g.fx.filter(f=>!(f.k==='tick'&&f.t<=0));   // Last call: the night train crosses the lane and lights every pin still standing
-      P.forEach(p=>fxAdd('lamp',{p,n,t:-fxTrainAt(p),dur:.5}));}}
-  if(!st)return;
-  const row=new Set();for(const F of left)if(isT(F.item,'picket')){const l=lvOf(F.item,'picket'),R=left.filter(q=>q.k===F.k);if(R.length-1<NB.picket[l])continue;   // Picket fence: a fence goes up behind the whole row
-    for(const k of l>2?[F.k,F.k-1]:[F.k]){const P=left.filter(q=>q.k===k).map(grew).filter(Boolean);if(!P.length||row.has(k))continue;row.add(k);fxAdd('fence',{p:now(F),pins:P,t:-.1,dur:1.5});P.forEach((p,i)=>fxAdd('sprig',{p,t:-.4-i*.05,dur:1,tint:1,col:'#a8f07a'}));}}
-  {const C=left.filter(p=>isT(p.item,'captain')).sort((a,b)=>lvOf(b.item,'captain')-lvOf(a.item,'captain'))[0],P=C?left.filter(p=>nbPlain(p.item)).map(grew).filter(Boolean).sort((a,b)=>Math.hypot(a.x-C.x,a.y-C.y)-Math.hypot(b.x-C.x,b.y-C.y)):[];   // Captain: the wheel turns, and a sailor's cap lands on each plain pin
-    if(P.length){fxAdd('helm',{p:now(C),dur:1.45});P.forEach((p,i)=>fxAdd('sailor',{p,t:-.18-i*.05,dur:1.1,tint:1,col:'#a8c4ff'}));}}
-  for(const q of st.fresh){const it=q.item;if(!it||it.duck||q.v<2)continue;
-    if(isT(it,'early')&&it.eb)fxAdd('worm',{p:q,sd:q.x<180?1:-1,t:-.3,dur:1.6});   // Early bird: the robin gets its worm, and is the pin
-    if(isT(it,'banner')&&nbBoss())fxAdd('pennon',{p:q,n:Math.min(5,nbBoss()),t:-.5,dur:1.7});}};}   // Banner: it unrolls behind the pin, a star for each boss beaten
-{const base=pinPose;pinPose=function(p){if(!still&&g.fx)for(const f of g.fx)if(f.k==='worm'&&f.p===p&&f.t<f.dur*.76)return{hide:1};return base(p);};}
-// the train: its nose is at X=-14 when it starts and it is well off the lane at the end
-const TRV=165,fxTrainX=t=>-14+TRV*t,fxTrainAt=p=>Math.max(0,(p.x/2+14)/TRV);
-Object.assign(PFXUND,{
-  helm(o,cm,f,u,A){const X=A.X,Y=A.Y-(A.lane?9:6),R=A.lane?12:9,on=ease(clamp(u/.16,0,1)),off=u>.84?(1-u)/.16:1,a0=still?.2:f.t*2.6+(u>.4?.8*Math.sin(f.t*5):0);c.globalAlpha=off;const r=Math.round(R*on);if(r<3)return;
-    for(let i=0;i<8;i++){const a=a0+i*.7854;for(const [w,cl] of [[1,FXE],[0,i%2?'#c88a4c':'#e0aa68']])for(let d=2;d<=r+4;d++){const x=Math.round(X+Math.cos(a)*d),y=Math.round(Y+Math.sin(a)*d);px(c,x-w,y-w,1+2*w,1+2*w,d>r+1?(w?FXE:'#ffd866'):cl);}}
-    for(const [q,cl] of [[r+1,FXE],[r,'#e0aa68'],[r-1,'#a8703a'],[r-2,FXE]])for(let i=0;i<72;i++){const a=i*.08727;px(c,Math.round(X+Math.cos(a)*q),Math.round(Y+Math.sin(a)*q),1,1,cl);}c.globalAlpha=1;},
-  fence(o,cm,f,u,A){const Q=f.pins.map(p=>cm.proj(p.x,p.y)),x0=Math.round(Math.min(...Q.map(q=>q.X)))-9,x1=Math.round(Math.max(...Q.map(q=>q.X)))+9,Y=Math.round(Q[0].Y),H=A.lane?13:9,mid=A.X,n=Math.floor((x1-x0)/7),off=u>.82?(1-u)/.18:1;c.globalAlpha=Math.min(1,off*1.5);let lo=1e9,hi=-1e9;
-    const P=[];for(let i=0;i<=n;i++){const x=x0+i*7,v=clamp(((still?1:f.t)-Math.abs(x-mid)*.0045)/.16,0,1),h=Math.round(H*(v<1?1.2*ease(v):1)*Math.min(1,off*1.4));if(h<2)continue;P.push([x,h]);lo=Math.min(lo,x);hi=Math.max(hi,x);}
-    if(!P.length)return;for(const ry of [Math.round(H*.66),Math.round(H*.28)])if(P[P.length>>1][1]>ry){px(c,lo-1,Y-ry-1,hi-lo+5,4,FXE);px(c,lo,Y-ry,hi-lo+3,2,'#ccd4e0');}
-    for(const [x,h] of P){px(c,x-1,Y-h+1,5,h+1,FXE);px(c,x,Y-h-1,3,2,FXE);px(c,x,Y-h+1,3,h,'#ffffff');px(c,x+1,Y-h,1,1,'#ffffff');px(c,x+2,Y-h+1,1,h,'#c4ccd8');}c.globalAlpha=1;},
-  pennon(o,cm,f,u,A){const top=A.Y-(A.lane?38:27),W=11,H=A.lane?36:25,in0=ease(clamp(u/.12,0,1)),v=ease(clamp((u-.1)/.24,0,1))*(u>.86?Math.max(0,(1-u)/.14):1),h=Math.round(H*v),X=A.X;c.globalAlpha=u>.92?(1-u)/.08:1;
-    const w=Math.round((W+2)*in0);
-    if(h>1){px(c,X-W-1,top+2,2*W+3,h+1,FXE);for(let y=0;y<h;y++){const sw=u<.8?Math.round(Math.sin(f.t*7-y*.22)*(y/H)*1.2):0,cut=v>.98&&y>H-7?y-(H-7):0;   // the swallowtail
-        for(const sd of [-1,1]){const a=sd<0?X-W:X+cut,b=sd<0?X-cut:X+W;px(c,a+sw,top+2+y,b-a+1,1,'#c81c28');}px(c,X-W+sw,top+2+y,1,1,'#ffc83a');px(c,X+W+sw,top+2+y,1,1,'#ffc83a');px(c,X-W+1+sw,top+2+y,2,1,'#ee4438');px(c,X+W-3+sw,top+2+y,3,1,'#93101e');}
-      px(c,X-W,top+1+h,2*W+1,1,'#ffc83a');}
-    px(c,X-w-1,top-1,2*w+3,4,FXE);px(c,X-w,top,2*w+1,2,'#ffc83a');px(c,X-w,top,2*w+1,1,'#fff0a8');},
-  train(o,cm,f,u,A){const T=still?.95:f.t;const nose=Math.round(fxTrainX(T)),Y=Math.round(cm.proj(180,f.y).Y)+2,bob=Math.floor(T*16)%2;c.globalAlpha=1;const G1='#1e4a2a',G2='#2f6a3c',G3='#4c9a58',GD='#f8c83c';
-    {const a=cm.proj(G.L,f.y),b=cm.proj(G.R,f.y),z=u<.08?u/.08:u>.85?(1-u)/.15:1,x0=Math.round(a.X),x1=Math.round(b.X);c.globalAlpha=.8*z;for(let x=x0;x<x1;x+=5)px(c,x,Y,3,3,'#4a2c18');px(c,x0,Y,x1-x0,1,'#c8ccd4');px(c,x0,Y+2,x1-x0,1,'#8a8e98');c.globalAlpha=1;}   // the track
-    for(let i=0;i<44;i++){c.globalAlpha=.42*(1-i/44);const h=2+Math.round(i*.32);px(c,nose+i,Y-10-(h>>1),1,h,'#fff2b0');}c.globalAlpha=1;   // its lamp ahead
-    for(let i=0;i<7;i++){const v=((T*2.2+i/7)%1),x=nose-9-Math.round(v*34);c.globalAlpha=.75*(1-v);fxPuff(x,Y-21-Math.round(v*9),2+Math.round(3*v),['#f0ece4','#b8b0a8']);}c.globalAlpha=1;
-    const box=(x,y,w,h,cl)=>{px(c,x-1,y-1,w+2,h+2,FXE);px(c,x,y,w,h,cl);},wheel=(x,r)=>{fxDisc(x,Y-r,r,FXE);fxDisc(x,Y-r,r-1,'#c03a2c');const a=T*14;px(c,x+Math.round(Math.cos(a)*(r-1)),Y-r+Math.round(Math.sin(a)*(r-1)),1,1,'#ffd866');};
-    for(const k of [1,0]){const x=nose-66-k*33,y=Y-17+bob;box(x,y,30,13,G2);px(c,x,y,30,2,G3);px(c,x,y+10,30,1,GD);px(c,x,y+11,30,2,G1);box(x-1,y-3,32,2,'#3a2a24');for(let i=0;i<4;i++){px(c,x+2+i*7,y+3,5,5,FXE);px(c,x+2+i*7,y+3,4,5,'#ffe9a0');px(c,x+2+i*7,y+3,4,1,'#fffbe0');}for(const q of [5,12,19,26])wheel(x+q,3);px(c,x+30,Y-7,4,2,FXE);}   // two lit carriages
-    const y=Y-19+bob;box(nose-32,y,11,15,G2);px(c,nose-32,y,11,2,G3);box(nose-34,y-3,15,2,'#3a2a24');px(c,nose-30,y+3,7,5,FXE);px(c,nose-30,y+3,6,5,'#ffe9a0');   // the cab
-    box(nose-20,y+5,18,9,G2);px(c,nose-20,y+5,18,2,G3);px(c,nose-20,y+12,18,2,G1);px(c,nose-15,y+5,1,9,GD);px(c,nose-8,y+5,1,9,GD);   // the boiler
-    box(nose-10,y-2,4,6,'#3a2a24');box(nose-11,y-4,6,2,GD);box(nose-17,y+2,3,2,GD);box(nose-2,y+6,3,7,'#3a2a24');fxDisc(nose+1,y+8,2,'#fffbe0');
-    px(c,nose-32,Y-5,33,2,FXE);wheel(nose-27,4);wheel(nose-18,4);wheel(nose-9,3);wheel(nose-3,3);for(let i=0;i<4;i++)px(c,nose+1+i,Y-4+i,1,4-i,GD);}});
-Object.assign(PFXDRAW,{helm(){},fence(){},pennon(o,cm,f,u,A){const top=A.Y-(A.lane?38:27);if(u<.3||u>.86)return;const n=f.n;for(let i=0;i<n;i++){const w=clamp((u-.32-i*.06)/.08,0,1);if(w<=0)continue;const g0=n>3?4:6,x=A.X-Math.round((n-1)*g0/2)+i*g0,y=top+6+(n>3&&i%2?3:0),C=w<1?'#ffffff':'#ffd84c';px(c,x,y-2,1,1,C);px(c,x-2,y-1,5,1,C);px(c,x-1,y,3,1,C);px(c,x-1,y+1,1,1,C);px(c,x+1,y+1,1,1,C);}},train(){},
-  lamp(o,cm,f,u,A){const v=u<.2?u/.2:(1-u)/.8;c.globalAlpha=.8*v;fxGhost(o,fxLook(f.p),A.X,A.Y,u<.18?'#ffffff':'#ffd040',0,A.lane);c.globalAlpha=u>.75?(1-u)/.25:1;tipTxt('x'+f.n,A.X,A.ty-4-Math.round(5*ease(Math.min(1,u*2))),'#ffe07a','#4a2a08');c.globalAlpha=1;},
-  sprig(o,cm,f,u,A){const h=Math.round(7*ease(Math.min(1,u/.3))),X=A.X,Y=A.Y+1;c.globalAlpha=u>.75?(1-u)/.25:1;for(const sd of [-1,1]){const x=X+sd*6;px(c,x-1,Y-h,3,h+1,FXE);px(c,x,Y-h+1,1,h,'#3c9a3a');if(h>3){const l=h>5?3:2;px(c,sd<0?x-l-1:x,Y-h-1,l+2,4,FXE);px(c,sd<0?x-l:x+1,Y-h,l,2,'#8ae05a');px(c,x,Y-h-1,1,1,'#c8ff9a');}}c.globalAlpha=1;},
-  sailor(o,cm,f,u,A){const top=A.Y-(A.lane?17:12),v=clamp(u/.26,0,1),y=top+2-Math.round(18*(1-v*v))+(u>.26&&u<.34?1:0);c.globalAlpha=u<.06?u/.06:u>.85?(1-u)/.15:1;fxPut('sailor',A.X,y,(1-v)*.5*(A.X%2?1:-1));if(u>.26&&u<.5){const w=(u-.26)/.24;c.globalAlpha=1-w;for(const sd of [-1,1]){px(c,A.X+sd*Math.round(7+5*w),y,2,1,'#ffffff');px(c,A.X+sd*Math.round(6+4*w),y-Math.round(3+2*w),1,1,'#ffffff');}}c.globalAlpha=1;},
-  homer(o,cm,f,u,A){const X=A.X,Y=A.Y-8,hit=.24,sd=X>96?-1:1,fade=u>.82?(1-u)/.18:1;c.globalAlpha=.75*fade;fxGhost(o,f.pin,X,A.Y,u>hit&&u<hit+.07?'#ffffff':null,0,A.lane);
-    const a=u<.13?-2.3-.25*ease(u/.13):u<hit+.07?-2.55+3.25*ease((u-.13)/(hit-.06)):.7,hx=X-sd*15,hy=Y+1,bx=hx+sd*Math.cos(a)*10,by=hy+Math.sin(a)*10;c.globalAlpha=(u<.06?u/.06:1)*(u>.42?Math.max(0,(.54-u)/.12):1);   // the bat, swung about its handle
-    if(u>.12&&u<hit+.05)for(let i=1;i<5;i++){const b=a-i*.22;px(c,Math.round(hx+sd*Math.cos(b)*17),Math.round(hy+Math.sin(b)*17),2,2,i<3?'#fff0d0':'#d8b488');}
-    c.save();c.translate(Math.round(bx),Math.round(by));c.scale(sd,1);c.rotate(a);c.translate(-Math.round(bx),-Math.round(by));fxPut('bat',bx,by);c.restore();c.globalAlpha=1;
-    if(u>hit){const w=(u-hit)/(1-hit);if(w<.3){const z=w/.3;c.globalAlpha=1-z;for(let i=0;i<8;i++){const an=i*.7854+.3;plotLine(c,Math.round(X+Math.cos(an)*(4+8*z)),Math.round(Y+Math.sin(an)*(4+8*z)),Math.round(X+Math.cos(an)*(7+12*z)),Math.round(Y+Math.sin(an)*(7+12*z)),i%2?'#ffffff':'#ffd040');}c.globalAlpha=1;}
-      const at=q=>[X+sd*40*q,Y-96*q+22*q*q];for(let j=5;j>=0;j--){const q=Math.max(0,w*1.1-j*.035),[x,y]=at(q);if(j){c.globalAlpha=.6-j*.1;px(c,Math.round(x)-1,Math.round(y)-1,2,2,'#ffffff');}else{c.globalAlpha=1;const x1=Math.round(x),y1=Math.round(y);fxDisc(x1,y1,3,FXE);fxDisc(x1,y1,2,'#ffffff');const r=Math.floor(f.t*20)%2;px(c,x1-(r?1:0),y1-1,1,1,'#e02a2a');px(c,x1+(r?1:0),y1+1,1,1,'#e02a2a');}}
-      c.globalAlpha=fade;tipTxt('x'+f.n,X,A.ty-5-Math.round(5*ease(Math.min(1,w*3))),'#ffffff','#a01420',2);}c.globalAlpha=1;},
-  worm(o,cm,f,u,A){const sd=f.sd,gx=A.X+sd*11,gy=A.Y-4,F=[-sd,1];
-    if(u<.28){const v=ease(u/.28),x=gx+sd*46*(1-v),y=gy-3-44*(1-v)*(1-v)-Math.sin(v*3.14)*6;c.globalAlpha=Math.min(1,u/.05);fxPut(Math.floor(f.t*14)%2?'birdup':'birddown',x,y,0,F);c.globalAlpha=1;}   // in it comes
-    else if(u<.6){const v=(u-.28)/.32,tug=Math.abs(Math.sin(v*9.42))*3*v,len=Math.round(3+7*v+tug),bx=gx+sd*Math.round(tug*.6),wy=gy-1;px(c,A.X-3,A.Y+1,7,2,'#3a2010');px(c,A.X-2,A.Y,5,1,'#6a4024');   // a tug at the worm, and another
-      for(let i=0;i<=len;i++){const w=i/len,x=Math.round(A.X+(bx-sd*5-A.X)*w),y=Math.round(A.Y+(wy-A.Y)*w-Math.sin(w*3.14)*(3-tug*.7));px(c,x-1,y-1,3,3,FXE);}for(let i=0;i<=len;i++){const w=i/len,x=Math.round(A.X+(bx-sd*5-A.X)*w),y=Math.round(A.Y+(wy-A.Y)*w-Math.sin(w*3.14)*(3-tug*.7));px(c,x,y,1,1,i%3?'#ff9aa8':'#e06a80');}
-      fxPut('birdstand',bx,gy+(tug>1.5?0:1),sd*.09*tug,F);}
-    else if(u<.76){const v=(u-.6)/.16,x=gx+(A.X-gx)*v,y=gy-Math.sin(3.14*v)*15-3*v;fxPut(Math.floor(f.t*18)%2?'birdup':'birddown',x,y,0,F);const wx=Math.round(x-sd*7),wy=Math.round(y+2+Math.sin(f.t*30));px(c,wx-1,wy-1,3,7,FXE);for(let i=0;i<5;i++)px(c,wx+(Math.floor(f.t*20+i)%2?0:sd),wy+i,1,1,'#ff9aa8');}   // got it: a hop onto the spot
-    else{const w=(u-.76)/.24;if(w<.3){c.globalAlpha=1-w/.3;fxGhost(o,fxLook(f.p),A.X,A.Y,'#ffffff',0,A.lane);}c.globalAlpha=1-w;for(let i=0;i<7;i++){const an=-3.14+i*.5236,d=6+11*ease(w);px(c,Math.round(A.X+Math.cos(an)*d),Math.round(A.Y-8+Math.sin(an)*d+5*w*w),2,i%2?2:1,i%3?'#ff8a34':'#8a5e3e');}c.globalAlpha=1;}}});
 // ---------- the backlog pieces' lab: up to three to start with, and where in a run to start. Everything else on the page is the game, with these rules in it ----------
 const BPFROM={game1:{name:'Game 1',gi:0,cash:0,pins:[]},game7:{name:'Game 7',gi:6,cash:14,pins:[['quick',1],['lantern',1],['target',1]]},game13:{name:'Game 13',gi:12,cash:20,pins:[['quick',3],['lantern',2],['target',2],['sleeper',2],['anchor',1]]}};
 const BPHELP='Tap a piece to read it. Every shop has three of the new pins too.',BPALL=NBK.concat('overkill');let LABPICK={pins:[],from:'game1'};

@@ -7,6 +7,8 @@ Last updated 8 December 2026 (the shop is now the Pro shop counter, below). Befo
 ## What the game is now
 **26 December: a computer, and saves.** On a computer the game sits in the middle at a phone's shape and plays with keys or a mouse. Settings has a save code that carries progress and the run between phones, and between the game and friends. The magnifier, the shop and the lane do far less work while nothing happens. `docs/HANDOFF.md`, 26 December.
 
+**27 December: five new pieces.** Picket fence (`picket`), Captain, Banner and Last call (`lastcall`) pins, and the Overkill gear. Leadoff and Early bird are in the file but not sold yet. Rules in `docs/design/backlog-pins/`.
+
 **24 December: eight new pins and three new bosses.** Beacon (`red`), Prospect, Lock-in, Snowball (`regular`), String, House minimum, Caddie, Bulldozer (`push`), 54 pins in all; Rival ball, One way, Head to head (`climb`). Pins that earn a bonus wear a gold outline, and several bonuses on a ball play one after another. The league has them from the night of 25 December (`TN_NEWFROM`); a new player's first run doesn't meet them (`heldBack`). Sleeper, Messenger, Pledge, Handicap and Rotten pins are out (25 December); their lab is in `labs/archive/new-pins/`.
 
 **25 December: the mechanic's visits.** After the first, third and fifth boss she says one line about your own run as you leave the win card, before the prize machine and the shop. Not in a new player's first run or the league. `tools/arrivals/visits.js`.

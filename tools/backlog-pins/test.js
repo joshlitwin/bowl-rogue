@@ -18,11 +18,10 @@ const srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.ur
      {const f=P(0,1,2,'captain'),a=P(-2,1,2),b=P(2,1,2,'rookie'),r=adv([f,a,b]);o.captain=[f,a,b].map(q=>V(r,q));const f2=P(0,1,2,'captain',3),a2=P(-2,1,2),r2=adv([f2,a2]);o.captain3=V(r2,a2);}
      const S=(fell,left)=>{fell.forEach((q,i)=>{q.down=true;q.by=i?'pin':'ball';q.ord=i+1;});const r=scoreAdv(fell,left,{},{});return[r.pts,r.notes.join(', ')];};
      o.lead=S([P(0,1,4),P(2,1,8)],[P(0,0,1,'leadoff')]);o.leadCap=S([P(0,1,16)],[P(0,0,1,'leadoff')]);o.leadCap3=S([P(0,1,16)],[P(0,0,1,'leadoff',3)]);o.leadDown=S([P(0,1,4),P(0,0,1,'leadoff')],[P(2,2,1)]);
-     o.baker=S([P(0,1,4,'baker'),P(2,1,2,'quick'),P(-2,1,2,'quick'),P(1,2,2,'rookie'),P(-1,2,2)],[P(0,0,1)]);o.bakerCap=S([P(0,1,32,'baker'),P(2,1,2,'quick'),P(-2,1,2,'king'),P(1,2,2,'rookie')],[P(0,0,1)]);
      o.early=[0,1,3,9].map(n=>startV(I('early',1,{eb:n})));o.early3=startV(I('early',3,{eb:2}));o.banner=[0,3,6,15].map(n=>{run.game=n;return startV(I('banner',1));});run.game=0;o.plain=startV(I('plain',1));o.head=startV(I('head',3));return o;});
    const eq=(k,v)=>ok(JSON.stringify(R[k])===JSON.stringify(v),k+' '+JSON.stringify(R[k]));
    eq('picket',[8,8,8,4,4]);eq('picket1',[4,4]);eq('picket3',[8,8,8]);eq('captain',[4,6,4]);eq('captain3',10);
-   eq('lead',[20,'Leadoff +8']);eq('leadCap',[28,'Leadoff +12']);eq('leadCap3',[40,'Leadoff +24']);eq('leadDown',[5,'']);eq('baker',[20,'Baker +8']);eq('bakerCap',[102,'Baker +64']);
+   eq('lead',[20,'Leadoff +8']);eq('leadCap',[28,'Leadoff +12']);eq('leadCap3',[40,'Leadoff +24']);eq('leadDown',[5,'']);
    eq('early',[1,3,7,16]);eq('early3',9);eq('banner',[1,4,7,16]);eq('plain',1);eq('head',8);
    // Last call: the last ball short of the target, with it standing; level 3 drops to 2, level 1 turns plain; not when the ball wins or it fell
    const lc=await p.evaluate(()=>{const go=(lv,target,fellIt,frame)=>{run.game=0;run.rack[5]=Object.assign(newItem('lastcall'),{lv});startGame();run.target=target;g.frame=frame===undefined?ballsLeftMax()-1:frame;const L=g.pins.find(q=>q.item===run.rack[5]),o=g.pins.filter(q=>q!==L);g.pins.forEach(q=>q.v=2);g.sim=newSim(g.pins,makePath(180,180,0),1,0);g.sim.done=true;for(const q of fellIt?[L]:o.slice(0,3)){q.down=true;q.by='ball';}const e0=endGame;let won=null;window.__e=0;
