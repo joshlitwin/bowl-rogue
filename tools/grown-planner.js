@@ -17,7 +17,7 @@ function drift(L){const hz=T.speed*(1+T.risk*Math.abs(L[2])/T.bend)*POW[g.power]
 function fellOf(pins){return{fell:pins.filter(p=>p.down),left:pins.filter(p=>!p.down)};}
 // one ball on a copy: score, then (unless the game ends) advance; mirrors resolve()
 function outcome(pins,gut){let {fell,left}=fellOf(pins);const gutN1=(g.gutN||0)+(gut&&!fell.length?1:0);
-  const r=scoreAdv(fell,left,run.gear,{gutter:gut,chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:3-run.tips,saveLeft:0,gutLeft:TUNE.gutterN-(g.gutN||0)});
+  const r=scoreAdv(fell,left,run.gear,{gutter:gut,chain:g.chain||0,ball:g.frame+1,max:ballsLeftMax(),cashLeft:(typeof fareCap==='function'?fareCap():3)-run.tips,saveLeft:0,gutLeft:TUNE.gutterN-(g.gutN||0)});
   let fellB=fell,leftB=left;if(!fell.length&&gut){const gp=left.filter(p=>isT(p.item,'gutter')&&gutN1<=TUNE.gutterN||isT(p.item,'edge'));if(gp.length){gp.forEach(p=>{p.gfall=1;p.down=true;});fellB=gp;leftB=left.filter(p=>!p.gfall);}}
   // a gutter ball costs two frames (its own and the next), one with the Gutter guard or a standing Gutter or Edge pin (19 December: the planner used to count it as one)
   const burn=typeof GUT2!=='undefined'&&GUT2&&!run.gear.guard&&gut&&!fell.length&&g.frame<ballsLeftMax()-1&&!(typeof gutKeep==='function'&&gutKeep(left));

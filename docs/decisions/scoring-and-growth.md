@@ -46,3 +46,4 @@
 - **The red line's cost: try, don't ship** (26 December, 18:09, backlog picks page, `labs/backlog-picks/`): "It feels balanced to me. You can try a bit on costs more as the run goes on, but don't ship just try."
 - **Ordinary games stay as they are** (26 December, 18:09, backlog picks page, `labs/backlog-picks/`): "You already get money for finishing early." No stretch goal.
 - **The aim ring on a pin and the ball past it** (26 December, 21:23, after three of five testers raised it in the v26 round): "Aiming left alone".
+- **Lock-in keeps values, not spots** (26 December, 22:32): "Lock-in makes the pins come back on the same spot that they fell, but I think they should just come back with their own value from the previous game." The best three standing pins start the next game in their usual places at their whole value, up to 32, 48, 64 by level (Holdover's limits; the limits are Claude's call). Until then they kept their spots and half their value, up to 16.

@@ -7,8 +7,8 @@ const load=(html,store)=>new Promise(res=>{const vc=new VirtualConsole(),errs=[]
 const st=n=>({v:1,met:{},beat:Object.fromEntries(['quota','fine','side','pick','early','cold'].slice(0,n).map(k=>[k,1])),lv:{},wins:0,runs:3,tot:{pts:900,pins:200,strikes:3,cash:40},open:0,rec:{game:5,ball:60,run:300},all:false,ps:{},styles:['house']});
 (async()=>{
   // batches as they stood before this change, from the store's point of view: a player from before PROG.had
-  for(const n of [1,3,6]){const a=await load(page,st(n)),was=JSON.parse(a.ev(`JSON.stringify(OPEN0.concat(...OPENWAS.pin.slice(0,${n}).map(x=>x)).concat(...OPENWAS.gear.slice(0,${n})).join(' ').split(' '))`)),now=JSON.parse(a.ev(`JSON.stringify(gate().pin.concat(gate().gear))`));
-    ok(was.every(k=>now.includes(k)),`${n} beaten, an old store: everything it had is still open (${was.length})`);ok(!!a.store().had&&!a.errs.length,`${n} beaten: kept in the store`);
+  for(const n of [1,3,6]){const a=await load(page,st(n)),was=JSON.parse(a.ev(`JSON.stringify(OPEN0.concat(...OPENWAS.pin.slice(0,${n}).map(x=>x)).concat(...OPENWAS.gear.slice(0,${n})).join(' ').split(' '))`)),now=JSON.parse(a.ev(`JSON.stringify(gate().pin.concat(gate().gear))`)),out=JSON.parse(a.ev(`JSON.stringify(Object.keys(PINS).filter(k=>PINS[k].gone))`));   // a retired pin (Edge, Gutter and Bench, 26 December) is the one thing that goes
+    ok(was.every(k=>now.includes(k)!==out.includes(k)),`${n} beaten, an old store: everything it had is still open (${was.length})`);ok(!!a.store().had&&!a.errs.length,`${n} beaten: kept in the store`);
     // the same store on a page with four more cheap pins, which push others into later batches
     const more=page.replace('// powers go in a pin’s three slots','').replace("const PINS={","const PINS={"+['zz1','zz2','zz3','zz4'].map(k=>`${k}:{fam:1,tier:'c',name:'${k} pin',cost:1,text:()=>'x'}`).join(',')+",");
     const b=await load(more,a.store()),aft=JSON.parse(b.ev(`JSON.stringify(gate().pin.concat(gate().gear))`)),plan=JSON.parse(b.ev(`JSON.stringify([].concat(...openPlan().pin.slice(0,${n})))`));

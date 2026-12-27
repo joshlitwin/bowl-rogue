@@ -4,6 +4,17 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 26 December, late: the settled small ones, and Lock-in
+- **When the next friends release is built:** set `TN_OUTFROM` in the game file to the first league night after it. Until then the league keeps Edge, Gutter, Bench, the old Fare and the old Lock-in (`tnOldRules`), so main and friends deal the same night. `tools/release/build.js` warns while it is empty.
+- Retired pins are `gone:1` in `PINS`; a run that holds one keeps it, and a saved shop swaps an unbought one for another of its tier.
+- Fare: `farePay` and `fareCap`. The coin over a Fare on the lane used to show $1 more than it paid; fixed with it.
+- Faster scoring is `quick()`: `qd` in `loop` is the clock for everything after the ball stops, and `egPlay` for the win and run-over cards. Never the needle, the ball or the last game.
+- Last ten runs: `histAdd` from `progCommit`, key `advten-history`, in the save code and in Reset progress. A run left before Game 1 is won isn't kept; one left in the shop says the next game.
+- Backdrops: `labs/first-run-guide/backdrops/`, one file a level, named with its contents; `BDNEED` asks for one, `lk.here` says it is drawn. After changing one, rename it to match, then `node tools/offline/site.js`.
+- New clips `toll-2.mp4` and `lockin-2.mp4`: friends v26 plays its clips from the same folder, so the old two stay until it is rebuilt.
+- Tests: `tools/settled-picks-test.js`, `tools/backdrops-test.js`. `tools/rack-fit-test.js` fails on pair cards at 553 high, before this change too.
+- Lock-in in the bot, three 32s set up on purpose: the next game gains 115, where it was 87 at level 1 and 118 at level 3.
+
 ## 26 December, 21:50: friends v26
 - Built from f38463f. A v25.1 player with a run in progress, three bosses beaten and records opened the same in v26, at the real address with a stand-in Sheet.
 - `tools/release/films-later-test.js` needs the build's folder: `node tools/release/films-later-test.js play`. Without it the page is empty and it says run is not defined.

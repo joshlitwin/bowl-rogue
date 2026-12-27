@@ -92,6 +92,12 @@ need(!/(href|src)="\.\.\/\.\.\/(?!assets\/)/.test(s),'a ../../ link other than .
 need(count(s,"location.href=new URL('../../',location.href).href;")===1,"To the cover's new URL('../../') not found once");
 s=s.replace("location.href=new URL('../../',location.href).href;","location.href=new URL('../',location.href).href;");
 
+// the levels' pictures, a file each (26 December): copied beside the game. Files of older versions stay: they are named with their contents, and a page left open may still ask for one
+const BACKDROPS=[...s.matchAll(/"file":"([\w-]+\.js)"/g)].map(m=>m[1]);
+if(BACKDROPS.length){need(BACKDROPS.length===16&&count(s,"window.BDDIR='../first-run-guide/backdrops/';")===1,'the backdrops are not 16 files in one folder');s=s.replace("window.BDDIR='../first-run-guide/backdrops/';","window.BDDIR='backdrops/';");
+  fs.mkdirSync(path.join(GAME,'backdrops'),{recursive:true});for(const f of BACKDROPS)fs.copyFileSync(path.join(root,'labs/first-run-guide/backdrops',f),path.join(GAME,'backdrops',f));}
+if(!outArg&&/TN_OUTFROM='';/.test(s))console.warn("release build: TN_OUTFROM is still empty in the game file. Set it to the first league night after this release, then build again, or the league keeps Edge, Gutter, Bench and the old Fare for everyone.");
+
 // ---- 3. fonts: the files the game asks Google for (Fugaz One 400; Jost 400, 500, 700), latin and latin-ext like Google's own CSS
 const FAM=[['fugaz-one','Fugaz One',[400]],['jost','Jost',[400,500,700]]];const faces=[];   // each face: [family, weight, the CSS with the path from play/]
 fs.mkdirSync(path.join(OUT,'fonts'),{recursive:true});
@@ -266,7 +272,7 @@ fs.writeFileSync(path.join(GAME,'index.html'),s);fs.writeFileSync(path.join(OUT,
 let commit='unknown',dirty=false;try{commit=execSync('git rev-parse HEAD',{cwd:root}).toString().trim();dirty=!!execSync('git status --porcelain -- '+SRCREL,{cwd:root}).toString().trim();}catch(e){}
 // offline play (26 December): a worker for the cover and the game, kept apart from the main game's
 const walk=(d,r='')=>fs.readdirSync(path.join(OUT,d)).flatMap(f=>fs.statSync(path.join(OUT,d,f)).isDirectory()?walk(d+'/'+f):[d+'/'+f]);
-fs.writeFileSync(path.join(OUT,'sw.js'),require('../offline/site.js').make({pre:'tl-friends-',version,pages:['./','game/'],later:FILMSLATER?['game/'+FILMS]:[],keep:walk('fonts').filter(f=>/\.woff2$/.test(f)).concat(walk('img').filter(f=>/\.png$/.test(f)),['manifest.webmanifest','../assets/icon.svg','../assets/icon-32.png','../assets/icon-180.png','../assets/icon-192.png'])}));
+fs.writeFileSync(path.join(OUT,'sw.js'),require('../offline/site.js').make({pre:'tl-friends-',version,pages:['./','game/'],later:FILMSLATER?['game/'+FILMS]:[],keep:BACKDROPS.map(f=>'game/backdrops/'+f).concat(walk('fonts').filter(f=>/\.woff2$/.test(f)),walk('img').filter(f=>/\.png$/.test(f)),['manifest.webmanifest','../assets/icon.svg','../assets/icon-32.png','../assets/icon-180.png','../assets/icon-192.png'])}));
 const rel={version,source:SRCREL,cover:'tools/release/cover.html',game:'game/',commit,sourceChangedSinceCommit:dirty,built:new Date().toISOString(),url:RELEASE_URL,storagePrefix:PREFIX,feedbackUrl:fb||null,counter:counter||null};
 fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify(rel,null,2)+'\n');
 console.log(`wrote ${path.relative(root,OUT)||OUT}/index.html (the cover, ${Math.round(cover.length/1024)} KB) and game/index.html (${Math.round(s.length/1024)} KB), ${faces.length} font faces, release.json: ${version} from ${commit.slice(0,7)}${dirty?' (game file has uncommitted changes)':''}`);

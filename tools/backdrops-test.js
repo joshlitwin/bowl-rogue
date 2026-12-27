@@ -1,0 +1,25 @@
+// The levels' pictures load level by level (26 December): this level's as the page opens, the next one after the level's first ball, the rest never asked for; the picture shows on the lane; with the files
+// missing the game plays on with the older drawings. Headless Chrome over http.
+// usage: node tools/backdrops-test.js
+const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto'),pp=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer');
+const root=path.join(__dirname,'..'),DIR='labs/first-run-guide/backdrops',wait=ms=>new Promise(r=>setTimeout(r,ms));let bad=0,gone=false,asked=[];const ok=(c,t,x)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+t+(c||x===undefined?'':' '+JSON.stringify(x)));};
+const T={'.html':'text/html','.js':'text/javascript','.json':'application/json','.woff2':'font/woff2','.png':'image/png'};
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);let f=path.join(root,u);if(/\/backdrops\//.test(u)){asked.push(path.basename(u).split('-')[0]);if(gone){r.writeHead(404);return r.end();}}if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){r.writeHead(404);return r.end();}r.setHeader('content-type',T[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(r);}).listen(0);
+(async()=>{
+  const page=fs.readFileSync(path.join(root,'labs/first-run-guide/index.html'),'utf8'),D=JSON.parse(page.match(/window\.BDART=(\{.*?\});window/)[1]),on=fs.readdirSync(path.join(root,DIR));
+  ok(Object.values(D).every(d=>on.includes(d.file))&&on.length===16,'sixteen files, each one there');ok(on.every(f=>f.endsWith('-'+crypto.createHash('sha1').update(fs.readFileSync(path.join(root,DIR,f))).digest('hex').slice(0,8)+'.js')),'each named with its contents');
+  if(fs.existsSync(process.env.FONTS||'/tmp/gamefonts/node_modules/@fontsource')){const O='/tmp/tl-backdrops-friends',v=JSON.parse(fs.readFileSync(path.join(root,'tools/release/changelog.json'),'utf8')).pop().version;fs.rmSync(O,{recursive:true,force:true});require('child_process').execFileSync('node',[path.join(root,'tools/release/build.js'),v,'--out',O],{cwd:root,stdio:'pipe'});const w=fs.readFileSync(O+'/sw.js','utf8');
+    ok(on.every(f=>fs.existsSync(O+'/game/backdrops/'+f)&&w.includes('"game/backdrops/'+f+'"'))&&/BDDIR='backdrops\/'/.test(fs.readFileSync(O+'/game/index.html','utf8')),'a friends build carries all sixteen and keeps them for offline play');}
+  const b=await pp.launch({headless:'new',args:['--no-sandbox']}),U='http://127.0.0.1:'+srv.address().port+'/labs/first-run-guide/?mute=1&fr=off&guide=off&tips=off&frame=off&looks=rain';
+  const open=async()=>{const p=await (await b.createBrowserContext()).newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.setViewport({width:390,height:700});asked=[];await p.goto(U);await wait(1500);return p;};
+  const same=p=>p.evaluate(()=>{const lk=lookOf(THEME[stage]),k=document.createElement('canvas');k.width=180;k.height=68;lk.wall(k.getContext('2d'),0);return lk.here(0);});
+  let p=await open();const looks=await p.evaluate(()=>{$('lenGo').click();return run.looks;});await wait(900);ok(asked.every(a=>a===looks[0]||asked.length<=2)&&asked.includes(looks[0]),'a new run: this level’s picture',{asked,looks});ok(!asked.includes(looks[1]),'  and not the next one’s before the first ball');ok(await same(p),'  it is on the wall');
+  await p.evaluate(()=>{g.frame=1;saveRun('aim');});await wait(600);ok(asked.includes(looks[1]),'after a ball: the next level’s');ok(new Set(asked).size<=3,'  and no others',asked);ok(new Set(asked).size===asked.length,'  each asked for once',asked);
+  await p.screenshot({path:'/tmp/bd-lane.png'});
+  await p.evaluate(()=>{run.game=3;stage=stageOf(3);setChrome(stage);startGame();});await wait(700);ok(await same(p),'level 2 opens with its picture');await p.screenshot({path:'/tmp/bd-lane2.png'});
+  await p.evaluate(()=>{run.game=6;stage=stageOf(6);setChrome(stage);startGame();});await wait(900);ok(await same(p),'a level nobody asked for ahead still gets its own');
+  await p.evaluate(()=>{const L=ARR&&run.looks[2];window.CV=document.createElement('canvas');CV.width=180;CV.height=300;ARR.draw(L,CV.getContext('2d'),1.5,{name:'x',lane:null});});await wait(300);ok(!p.errs.length,'no page errors',p.errs);
+  gone=true;p=await open();await p.evaluate(()=>{$('lenGo').click();});await wait(900);ok(!(await same(p))&&await p.evaluate(()=>g.mode==='aim'&&!document.documentElement.classList.contains('tlwait')),'the files missing: the page still opens, on the older drawing');
+  await wait(3000);const n=asked.length;ok(n<8,'  and it does not ask over and over',n);await p.evaluate(()=>{g.ready=true;g.phase=.25;throwBall();});await wait(5000);ok(await p.evaluate(()=>g.frame>0||g.mode==='over'),'  and a ball scores');
+  gone=false;await wait(26000);await p.evaluate(()=>saveRun('aim'));await wait(900);ok(await same(p),'  back on: the picture comes in with the next ball');ok(!p.errs.length,'no page errors',p.errs);
+  await b.close();srv.close();console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0);})();
