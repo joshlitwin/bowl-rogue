@@ -4,6 +4,14 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 26 December, night: one line per run
+- `runLine` (called by `progCommit`) and `runSend` in the game, `runs` in `tools/league/Code.gs`, how it works in `tools/league/README.md`. It uses the league's Sheet and address, so there is one script to keep. The old script answers these posts with an error and writes nothing, so the game could go out first.
+- `run.ps` counts a run's own offers and purchases beside `PROG.ps`; shop Undo restores it with the rest of the run. A run already going at the update has none and leaves no line.
+- A save code loaded on a second phone part way through a run gives two lines for that run, under two phone numbers.
+- In Settings, Save code and Reset progress now sit side by side, or the friends build ran past a 360x600 screen.
+- A draft line for v26's changelog: "The game now sends how each run went to its maker, without a name. You can turn it off in Settings."
+- The friends build's checks need the fonts at 5.3.1 (the build says so). At 6.0.0 `tools/offline/site-test.js` fails on the friends half with a NetworkError.
+
 ## 26 December, evening: the v26 round and the backlog picks
 - The prize machine paints only when its picture changes (`restKey` in the machine's own script; 58% to 21% busy at a slowed processor). A new thing that moves there at rest has to be added to the key.
 - The friends build's films are now `films-<version>.js`, asked for after load, tried again when they fail or hang; `TL_NEEDFILMS` is what a film waits on (`gfWait` in `tools/god/fight.js`).

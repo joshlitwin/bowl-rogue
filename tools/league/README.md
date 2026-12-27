@@ -12,4 +12,20 @@ To take a score off the board, delete its row. After changing `Code.gs`, use Dep
 - One score a night for each device, and the first one stays. Nights turn over at five in the morning, Toronto time.
 - The game sends a name (ten letters at most), three scores, the build and a random device id. The id stays in the Sheet; the rest is on the board for anyone playing.
 - Scores come from the player's own phone, so someone determined could post a false one. Fine among friends; a public launch would need the server to replay the run.
-- Checks: `node tools/league/test.js`. `node tools/league/server.js 8123` runs the board on this machine.
+
+## One line per run (26 December)
+
+The same script and the same address also take one line for each finished run of the main game, into two more tabs of the Sheet that it makes itself.
+
+- **To switch it on**, on a computer: open the league's Sheet, then Extensions, then Apps Script. Replace everything there with [`Code.gs`](https://raw.githubusercontent.com/joshlitwin/bowl-rogue/main/tools/league/Code.gs) and save. Then Deploy, Manage deployments, the pencil, Version: New version, Deploy. The address stays the same, so nothing in the game changes. Until then the old script turns the lines away and each phone keeps its last 30.
+- **runs**: one row a run. How far it got, whether it was won, lost or left partway, the score and target of its last game, the pins and gear offered, bought and kept, and what the prize machine showed and gave. "Quick growth pin x3" under offered means three offers.
+- **tallies**: what a phone had already counted before this began, a row a piece, sent once.
+- "phone" is a random number made for this and nothing else. It is not the league's id, so a run can't be matched to a name through it. No names are sent.
+- Settings has Share my runs, on unless the player turns it off. Off drops anything waiting.
+- Not sent: the league, the Tutorial, the last game after the league win, and any copy of the game that isn't on joshlitwin.github.io.
+- A run already going when this arrived has no line, because its first shops weren't counted.
+- Checks: `node tools/run-line-test.js`.
+
+## Checks
+
+- The board and the run lines: `node tools/league/test.js`. `node tools/league/server.js 8123` runs the board on this machine.
