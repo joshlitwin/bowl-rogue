@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 27 December, morning: the eight backlog pieces' lab
+- `labs/backlog-pins/`, from `tools/backlog-pins/build.py`; `node tools/backlog-pins/test.js` checks every rule. The bot plays the same rules through `page.py`.
+- A new gear needs an icon in `gicon` itself, not only in the PixelLab pictures: a saved shop is drawn before those load, and a gear with no drawn icon stopped the save from loading and lost the run. The lab lends Overkill the Tip jar's for that moment; it needs its own before it goes in the game.
+
 ## 27 December, after midnight: the bot tests and the Counter pin lab
 - `tools/backlog-tests/` patches a copy of the page in memory; results in `docs/design/bot-tests-2026-12-26.md`. Set `PLAN.gut=false` in any bot test of whole games with `tools/tournament/engine.js`: the planner otherwise aims two or three gutters a game, so older whole-game tables made with it may carry that too.
 - `labs/counter-pin/` is built from the game by `tools/counter-lab/build.py`; `node tools/counter-lab/test.js` checks it. The mark is `g.cmk`, a rack item, so it follows the pin when it comes back. The crest, The Magpies and the card's picture are stand-ins.
