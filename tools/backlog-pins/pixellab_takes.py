@@ -39,13 +39,14 @@ def pin(n):
     x=f'{S.OUT}/r2/{n}-l12.png'
     if os.path.exists(x):os.remove(x)   # nothing uses the 12-wide one
     return a,b
-def gauge(n,coin=False):
+def gauge(n,coin=False,needle=True):
     """every gauge came back with its needle inside the red: rubbed out, and drawn again past the end of it"""
     g=red(n);px=g.load();a,b=(12,17),(23,10);L=math.hypot(b[0]-a[0],b[1]-a[1])
     for y in range(9,20):
         for x in range(11,24):
             c=px[x,y];d=abs((b[0]-a[0])*(a[1]-y)-(a[0]-x)*(b[1]-a[1]))/L
             if d<2.3 and sum(c[:3])<430 and not(c[0]>140 and c[1]<70):px[x,y]=(202,31,25,255) if x>=21 else (228,221,179,255)
+    if not needle:return g   # the pay card turns its own
     d=ImageDraw.Draw(g);K='#0c0201';d.line((13,10,18,21),fill=K,width=2);d.point([(19,22),(19,23)],fill=K);d.rectangle((14,13,16,15),fill=K);d.point((15,14),fill='#c1903f')
     if coin:D.coin(d,22,22)
     os.makedirs(S.OUT+'/gear',exist_ok=True);g.save(f"{S.OUT}/gear/{n}{'-coin' if coin else ''}.png");return g,g
