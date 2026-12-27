@@ -1,8 +1,8 @@
 """The rules of the eight backlog pieces (Josh, 26 December, 18:09: yes, "Need a design round"), as edits on top of the game: Picket fence, Baker, Last call, Captain,
-Leadoff, Early bird and Banner pins, and the Overkill gear. Used by the lab (build.py) and by the bot (bot.js, through page.py), so both play the same rules.
+Leadoff, Early bird and Banner pins, and the Overkill gear. Used by the lab (build.py) and by the bot (bot.js, through page.py), so both play the same rules. Josh kept all but Baker (27 December): its rule is still here for the bot's table, never offered.
 Every edit must match the game's text exactly once. When Josh ships one, its edits go into the game file."""
 import json,os
-KEYS=['picket','baker','lastcall','captain','leadoff','early','banner']
+KEYS=['picket','lastcall','captain','leadoff','early','banner']
 def apply(s):
     def r(a,b):
         nonlocal s
@@ -23,7 +23,7 @@ function nbLast(fell,left,r,gut){const L=left.concat(NB.lastDown?fell:[]).filter
   const it=p.item,q=it.t==='lastcall'?'lv':'lv2';if((it[q]||1)>1)it[q]--;else dropRule(it,'lastcall');run.seen.push('Last call used, +'+n+' in game '+(run.game+1));}
 """)
     before("  // the twelve rares (ported from the game","""  picket:{fam:1,tier:'u',name:'Picket fence pin',cost:7,text:(l=1)=>`While ${NB.picket[l]>1?'two or more other pins stand':'another pin stands'} in its row, every pin in that row grows one extra time each frame.${l>2?' So does the row behind it.':''}`},
-  baker:{fam:1,tier:'u',name:'Baker pin',cost:6,text:(l=1)=>`When it falls, it scores its value again for each different kind of special pin that fell with it, for up to ${NB.baker[l]} extra.`},
+  baker:{gone:1,fam:1,tier:'u',name:'Baker pin',cost:6,text:(l=1)=>`When it falls, it scores its value again for each different kind of special pin that fell with it, for up to ${NB.baker[l]} extra.`},
   captain:{fam:1,tier:'u',name:'Captain pin',cost:6,text:(l=1)=>`While it stands, your plain pins grow ×${2+NB.captain[l]} a frame instead of ×2.`},
   leadoff:{fam:1,tier:'u',name:'Leadoff pin',cost:6,text:(l=1)=>`While it stands, the first pin your ball touches scores three times its value, for up to ${NB.lead[l]} extra.`},
   early:{fam:1,tier:'u',name:'Early bird pin',cost:6,text:(l=1)=>`Each game you win with ${NB.earlyLeft} or more frames left makes it start, and come back, worth ${NB.early[l]} more, up to ${NB.earlyTop[l]}.`},

@@ -11,7 +11,7 @@ def r(a,b,n=1):
     assert s.count(a)==n,'%d matches for: %s'%(s.count(a),a[:120]);s=s.replace(a,b)
 def before(a,b):r(a,b+a)
 r("k.indexOf('advten-')===0&&k.indexOf('advten-grown-')!==0?'advten-grown-'+k.slice(7):k","k.indexOf('advten-')===0&&k.indexOf('advten-bp-')!==0?'advten-bp-'+k.slice(7):k")
-s=re.sub(r'<title>[^<]*</title>','<title>Eight backlog pieces · Temperance Lanes</title>',s,count=1)
+s=re.sub(r'<title>[^<]*</title>','<title>Seven new pieces · Temperance Lanes</title>',s,count=1)
 i=s.index('<head>')+6;s=s[:i]+"""<script>/* the lab: no guide, no tips, the whole shop open */(function(){var q=new URLSearchParams(location.search);['fr','guide','progress','tips'].forEach(function(k){if(!q.has(k))q.set(k,'off');});try{history.replaceState(null,'',location.pathname+'?'+q+location.hash);}catch(e){}})();</script>"""+s[i:]
 i=s.index('<div class="sheet" id="champ"');s=s[:i]+rd(H+'/lab.html').rstrip('\n')+'\n'+s[i:]
 r("function askRun(back){if(!lenPickOn())return newRun();","function askRun(back){if(!lenPickOn())return newRun();if(typeof labOpen!=='function'){addEventListener('load',()=>labOpen());return;}return labOpen();")
