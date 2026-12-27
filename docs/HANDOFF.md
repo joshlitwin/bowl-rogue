@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 27 December, afternoon: the seven new pieces in PixelLab
+- Two sheets, 20 generations, 200 left until 13 January. What was drawn by hand afterwards is in `assets/pixellab/backlog-pins/README.md`.
+- Frames can be read exactly from the review window without downloading: `tools/backlog-pins/readshot.py`.
+
 ## 27 December, morning: the eight backlog pieces' lab
 - `labs/backlog-pins/`, from `tools/backlog-pins/build.py`; `node tools/backlog-pins/test.js` checks every rule. The bot plays the same rules through `page.py`.
 - A new gear needs an icon in `gicon` itself, not only in the PixelLab pictures: a saved shop is drawn before those load, and a gear with no drawn icon stopped the save from loading and lost the run. The lab lends Overkill the Tip jar's for that moment; it needs its own before it goes in the game.

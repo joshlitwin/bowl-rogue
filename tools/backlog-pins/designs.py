@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Looks for the six backlog pins Josh kept and the Overkill gear, round 1 (27 December): three takes each, drawn in code with the pin class every new pin was drawn with
-# (tools/new-pins/ideas.py). Builds labs/backlog-pin-designs/ from designs.html.   python3 tools/backlog-pins/designs.py [SHEET.png]
+# (tools/new-pins/ideas.py). Built labs/backlog-pin-designs/ from designs.html; pixellab_takes.py builds it now.   python3 tools/backlog-pins/designs.py [SHEET.png]
 import sys,os,json,math
 H=os.path.dirname(os.path.abspath(__file__));RT=os.path.abspath(H+'/../..');sys.path.insert(0,RT+'/tools/new-pins')
 import ideas as I
@@ -247,5 +247,4 @@ if __name__=='__main__':
             d.text((x+4,y+4),t.replace('’',"'"),fill='#000');o.append(dict(n=t,b=t in BEST,s=I.url(a),w=a.width,h=a.height,l=I.url(b),g=g))
         D.append(dict(k=k,n=nm,r=r,o=o))
     if len(sys.argv)>1:sh.save(sys.argv[1])
-    os.makedirs(RT+'/labs/backlog-pin-designs',exist_ok=True)
-    open(RT+'/labs/backlog-pin-designs/index.html','w').write(open(H+'/designs.html').read().replace('__DATA__',json.dumps(D,ensure_ascii=False)))
+    # labs/backlog-pin-designs/ now shows round 2, the PixelLab takes (pixellab_takes.py), so nothing is written here
