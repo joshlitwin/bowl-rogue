@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 27 December, 21:00: Kickback, the wallpapers page
+- Kickback's new pay is in `scoreAdv` (`KICKX`, `KICKCAP`), off in the league through `tnOldRules`. Clip `kick-2.mp4`; the old one stays for the league. Check: `node tools/backlog-pins/kick-test.js`.
+- `wallpapers-page` is merged. `tools/wallpapers-test.js` stops at the friends menu until the next friends release. The branch could not be deleted from this session (GitHub answered 403); Josh was told.
+
 ## 27 December, 19:30: Leadoff and Early bird too
 - `open:3` and `open:4`, with their clips. All seven pieces are in, and their labs are off the labs page (still at their addresses).
 

@@ -43,3 +43,4 @@
 - **The god fight goes to friends, hinted at only** (25 December, 12:34): "Yes, but be cryptic when you changelog it. We can say something about upgraded end game experience or something like that." Friends v23. On the opening's number board going from 17 to 18: "I also wonder if people will understand the 17>18 part of it but I'm nervous to change the video because it is SO PERFECT!" The film stays as it is.
 - **Rotten pins is out** (25 December, 15:05): "Others no", with Messenger, Pledge and Handicap.
 - **Counter pin boss** (26 December, 18:09, backlog picks page, `labs/backlog-picks/`): Maybe, "Bot test and lab" (pins score half until the marked pin falls). **Boss rules that add up** above Legend: Maybe. Bumpers, Second wind and Spare bag: left out.
+- **No Counter pin boss** (27 December, 20:25): "No to counter boss". Its lab stays at its address, off the labs page.

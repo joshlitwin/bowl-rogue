@@ -2564,7 +2564,10 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
 const FOULCAP=[0,75,110,150];
 // 23 December (Josh: "put a limit on Crown and Shield"): what each can add on one ball stops here, by level. Crown's own value still scores in full; a Shield's save is all extra (the pin doesn't fall)
 var SHIELDCAP=[0,48,72,96],CROWNCAP=[0,75,110,150];
-const DBLN={'Spare change':'spare','Echo':'echo','Charity':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield','Foul line':'foul','Share':'messenger','Wreath':'wreath','Beacon':'red','Snowball':'regular','House minimum':'house',Leadoff:'leadoff'};   // Doubles: the notes it can repeat, by the pin they name
+const DBLN={'Spare change':'spare','Echo':'echo','Charity':'ringer','Gutter pin':'gutter','Kingpin':'king','Encore':'encore','Crown':'crown','Edge':'edge','Rent':'rent','Bomb':'bomb','Shield':'shield','Foul line':'foul','Share':'messenger','Wreath':'wreath','Beacon':'red','Snowball':'regular','House minimum':'house',Leadoff:'leadoff',Kickback:'kick'};   // Doubles: the notes it can repeat, by the pin they name
+// Kickback (Josh, 26 December: "I think it makes more sense of it enhances the ones IT hits. Maybe it doubles pins it hits? Let's bot test it"; 27 December: "Add kickback change"): the pins it knocks down
+// itself score twice (three, four times) their value. The extra stops at KICKCAP on a ball. The league keeps the old Kickback until TN_OUTFROM (tnOldRules)
+var KICKX=[0,2,3,4],KICKCAP=[0,32,48,64];
 function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const ROT=godF()?fell.filter(p=>!notRot(p)&&!p.gfall):[];if(godF()){fell=fell.filter(notRot);left=left.filter(notRot);}   /* a black pin only pays what it says: a strike is all of yours down */
   const notes=[];let paid=[];let pts=fell.reduce((a,p)=>a+p.v,0);
   const strike=fell.length>0&&(left.length===0||!!(ctx.sweep||gear.backrow)&&left.every(p=>p.k===0)||!!TUNE.shieldStrike&&left.every(p=>p.saved));let cash=0,gutPaid=false;
@@ -2578,6 +2581,8 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const ROT=godF()
     // The extra stops at FOULCAP by level, and a pin Last stand holds on the line no longer grows there (advance)
     {const b=bestOf(left.filter(p=>isT(p.item,'foul')).map(f=>{const red=fell.filter(p=>p.k===LK());return{src:f,pins:red,n:Math.min(FOULCAP[lvOf(f.item,'foul')],red.reduce((x,p)=>x+p.v,0)*(1+lvOf(f.item,'foul')))};}));   // Foul line: standing, the red-line row's fallen pins score three times (four, five); one counts
       if(b&&b.n){pts+=b.n;notes.push('Foul line +'+b.n);paid.push({k:'crowd',p:b.src,n:b.n,pins:b.pins,rk:'foul'});}}
+    if(!tnOldRules()){const lk=p=>Math.min(3,pc(p.byP,'kick')),K=fell.filter(p=>p.byP&&p.byP.item&&pc(p.byP,'kick')).map(p=>({p,l:lk(p),n:p.v*(KICKX[lk(p)]-1)})).sort((a,b)=>b.n-a.n);
+      if(K.length){const n=Math.min(KICKCAP[Math.max(...K.map(o=>o.l))],K.reduce((a,o)=>a+o.n,0));pts+=n;notes.push('Kickback +'+n);paid.push({k:'crowd',p:K[0].p.byP,n,pins:K.map(o=>o.p),rk:'kick'});}}
     {const M=fell.filter(p=>p.byP&&p.byP.item&&isT(p.byP.item,'messenger')&&p.byP.v>p.v).map(p=>({p,n:p.byP.v-p.v,src:p.byP})).sort((a,b)=>b.n-a.n);   // Messenger: pins it knocked down score its value if that's more, up to 3 a ball (4, 5)
       if(M.length){const lim=2+Math.max(...M.map(o=>lvOf(o.src.item,'messenger'))),T=M.slice(0,lim),a=T.reduce((x,o)=>x+o.n,0);pts+=a;notes.push('Share +'+a);paid.push({k:'crowd',p:T[0].src,n:a,pins:T.map(o=>o.p),rk:'messenger'});}}
     {const b=bestOf(left.map(p=>{const c=pc(p,'rent');return{src:p,n:c?Math.max(Math.floor(p.v*c*TUNE.rentX),TUNE.rentMin*c):0};}).filter(o=>o.n>0));   // Rent: half the pin's value (all of it, 1½ times), at least +5 (10, 15); one Rent pin counts
@@ -2607,7 +2612,7 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const ROT=godF()
   if(BOSS&&BOSS.quota&&fell.length<BOSS.quota){pts=0;flat=0;paid=paid.filter(q=>q.k==='fare');if(fell.length)notes.push('Under '+BOSS.quota+' pins');}   // the card shows (+0) with this note, so the rule is seen
   if(BOSS&&BOSS.single&&singleOf()&&pts>fell.reduce((a,p)=>a+p.v,0)){const own=fell.reduce((a,p)=>a+p.v,0),cut=Math.ceil((pts-own)*(1-singleOf()));pts-=cut;notes.push('Single count −'+cut);paid=paid.filter(q=>q.k==='fare');}   /* late: half the bonuses count */
   else if(BOSS&&BOSS.single){const own=fell.reduce((a,p)=>a+p.v,0);if(pts>own){for(let i=0;i<notes.length;i++){const q=/^(.+?) \+(\d+)$/.exec(notes[i]);if(q)notes[i]=q[1]+' ~'+q[2];}notes.push('Single count');}/* 16 December, 23:35 (Josh): what the boss cancelled shows on the card, struck through */pts=Math.min(pts,own);paid=paid.filter(q=>q.k==='fare');
-    for(let i=notes.length-1;i>=0;i--)if(/^(Echo|Charity|Encore|Gutter pin|Rent|Kingpin|Shield|Bomb|Edge|Foul line|Share|Crown|Strike|Late harvest|Beacon|Snowball|House minimum|Leadoff|Doubles: .+?) \+\d+$/.test(notes[i]))notes.splice(i,1);}   // Single count: only the pins' own values
+    for(let i=notes.length-1;i>=0;i--)if(/^(Echo|Charity|Encore|Gutter pin|Rent|Kingpin|Shield|Bomb|Edge|Foul line|Share|Crown|Strike|Late harvest|Beacon|Snowball|House minimum|Leadoff|Kickback|Doubles: .+?) \+\d+$/.test(notes[i]))notes.splice(i,1);}   // Single count: only the pins' own values
   if(BOSS&&BOSS.fine&&!fell.length&&!gutPaid){const fn=Math.max(BOSS.fine,Math.round((typeof run!=='undefined'&&run&&run.target||0)/50)*5);flat-=fn;notes.push('Gutter fine −'+fn);}   // no fine on a gutter ball a Gutter or Edge pin fell on
   if(ROT.length){const n=ROT.reduce((a,p)=>a+p.v,0);flat+=n;notes.push((ROT.length>1?ROT.length+' pins back +':'A pin back +')+n);}
   return{pts,m:1,score:pts+flat,strike,cleared:strike,notes,cash,saved:0,flat,paid};}
@@ -3514,7 +3519,7 @@ const POWERS={
   rent:{s:n=>`standing, +${['','½','all','1½×'][Math.min(3,n)]} its value`,name:'Rent',cost:4,c:['#b48aee','#5a2f8a'],text:n=>`Left standing while others fall, it scores ${['','half','all','1½ times'][Math.min(3,n)]} its value in points, at least +${TUNE.rentMin*Math.min(3,n)}. Crosses the red line free.`,more:''},
   toll:{s:n=>`$${farePay(n)} in the front row`,name:'Fare',cost:3,c:['#ff86aa','#b8406a'],text:n=>`Knock it down in the front row, at the red line, for $${farePay(n)}. Fares pay up to $${fareCap()} a game.`,more:'Level 2 pays $3, level 3 pays $4.'},
   tap:{lab:1,s:n=>`stands, ${untN(n)}+ fall, +1 Mult`,name:'Untouched',cost:5,c:['#f08ad8','#9a3a84'],text:n=>`Left standing when ${untN(n)} or more pins fall, it adds +1 Mult.`,more:'Twice on a pin, 4 or more. Three times, 3 or more.'},
-  kick:{tier:'c',s:n=>['','flies off harder','harder still','hardest'][Math.min(3,n)],name:'Kickback',cost:3,c:['#cce45a','#6a7c16'],text:n=>`When this pin falls, it flies off ${['','harder','much harder','harder still'][Math.min(3,n)]} and knocks pins down more easily.`,more:'More on a pin, harder still.'},
+  kick:{tier:'c',s:n=>['','flies off harder','harder still','hardest'][Math.min(3,n)],name:'Kickback',cost:3,c:['#cce45a','#6a7c16'],text:n=>tnOldRules()?`When this pin falls, it flies off ${['','harder','much harder','harder still'][Math.min(3,n)]} and knocks pins down more easily.`:`When this pin falls, it flies off ${['','harder','much harder','harder still'][Math.min(3,n)]}, and the pins it knocks down score ${['','twice','three times','four times'][Math.min(3,n)]} their value, for up to ${KICKCAP[Math.min(3,n)]} extra a ball.`,more:'More on a pin, harder still.'},
   pull:{s:n=>'falls, neighbours back 2 rows',name:'Pull back',cost:4,c:['#e0a870','#8a5a2a'],text:n=>`When it falls, standing pins ${(n>1?REACH(n):'next to it')} go back two rows.`,more:'More on a pin: reaches further.'}
 };
 // Pair lab: each power (Untouched aside) is a pin whose levels are its old copies: Lantern L2 is two Lanterns on one pin. Crowd and Savings aren't sold
@@ -5844,7 +5849,7 @@ const demoBtn=(R,say,own)=>{const k=R.filter(r=>DEMOS.has(r.k));return k.length?
 let DEMO=null;
 function demoShow(i){const q=DEMO.pins[i],v=$('demoVid'),n=$('demoNote');DEMO.i=i;
   $('demoHead').innerHTML=DEMO.pins.length>1?DEMO.pins.map((p,j)=>`<button type="button" class="dtab${j===i?' on':''}" data-j="${j}" aria-pressed="${j===i}">${short(PINS[p.k].name)}</button>`).join('')+`<h3 id="demoName" hidden>${short(PINS[q.k].name)}</h3>`:`<h3 id="demoName">${short(PINS[q.k].name)}</h3>`;
-  $('demoText').innerHTML=rich(pinText(q.k,q.lv))+(q.lv>1?'<small>The clip shows it at level 1.</small>':'');n.hidden=true;n.innerHTML='';v.src='../../assets/pin-demos/'+(/^(toll|lockin)$/.test(q.k)&&!tnOldRules()?q.k+'-2':q.k)+'.mp4';/* Fare's new pay and Lock-in's new rule have clips of their own: friends v26 still shows the old one */v.muted=true;
+  $('demoText').innerHTML=rich(pinText(q.k,q.lv))+(q.lv>1?'<small>The clip shows it at level 1.</small>':'');n.hidden=true;n.innerHTML='';v.src='../../assets/pin-demos/'+(/^(toll|lockin|kick)$/.test(q.k)&&!tnOldRules()?q.k+'-2':q.k)+'.mp4';/* Fare's new pay and Lock-in's new rule have clips of their own: friends v26 still shows the old one */v.muted=true;
   const p=v.play();if(p&&p.catch)p.catch(e=>{if(DEMO&&DEMO.pins[DEMO.i]===q&&e.name==='NotAllowedError'){n.innerHTML='<button type="button" class="again">Play</button>';n.hidden=false;}});}   // a phone in low power mode won't start a clip by itself
 function demoOpen(spec){DEMO={pins:spec.split(',').map(x=>{const [k,lv]=x.split(':');return{k,lv:+lv};}),i:0,from:document.activeElement};$('demoSheet').hidden=false;demoShow(0);$('demoSheet').focus({preventScroll:true});}
 function demoClose(){if(!DEMO)return;const f=DEMO.from;DEMO=null;$('demoSheet').hidden=true;const v=$('demoVid');v.pause();v.removeAttribute('src');v.load();if(f&&f.isConnected&&f.focus)f.focus({preventScroll:true});}
@@ -6750,7 +6755,7 @@ document.addEventListener('pointerdown',e=>{if(!$('ladder').hidden&&e.target.id!
 $('title').setAttribute('role','button');
 function peekOff(){ballCardOff();if(!PEEK)return;PEEK=null;const el=$('laneInfo');el.hidden=true;el.innerHTML='';}
 
-const NOTEK={Leadoff:'leadoff','Last call':'lastcall',Beacon:'red',Snowball:'regular','House minimum':'house','Spare change':'spare',Wreath:'wreath',Edge:'edge','Foul line':'foul',Share:'messenger',Doubles:'doubles',Relay:'legacy','Re-spot':'respot',Rake:'rake','Piggy bank':'dwood',Echo:'echo',Charity:'ringer',Encore:'encore',Grudge:'grudge',Bumper:'peg',Huddle:'huddle',Survivor:'sleeper',Target:'target',Landslide:'landslide',Fading:'fading',Trophy:'trophy',Pennant:'pennant',Burner:'burner',Rent:'rent',Bomb:'bomb',Crown:'crown',Kingpin:'king',Shield:'shield','Gutter pin':'gutter',Gutter:'gutter',Runaway:'runaway',Fuse:'fuse','Pull back':'pull',Spark:'spark',Fare:'toll',Carry:'carry',Late:'late'};
+const NOTEK={Leadoff:'leadoff',Kickback:'kick','Last call':'lastcall',Beacon:'red',Snowball:'regular','House minimum':'house','Spare change':'spare',Wreath:'wreath',Edge:'edge','Foul line':'foul',Share:'messenger',Doubles:'doubles',Relay:'legacy','Re-spot':'respot',Rake:'rake','Piggy bank':'dwood',Echo:'echo',Charity:'ringer',Encore:'encore',Grudge:'grudge',Bumper:'peg',Huddle:'huddle',Survivor:'sleeper',Target:'target',Landslide:'landslide',Fading:'fading',Trophy:'trophy',Pennant:'pennant',Burner:'burner',Rent:'rent',Bomb:'bomb',Crown:'crown',Kingpin:'king',Shield:'shield','Gutter pin':'gutter',Gutter:'gutter',Runaway:'runaway',Fuse:'fuse','Pull back':'pull',Spark:'spark',Fare:'toll',Carry:'carry',Late:'late'};
 const PAIDK={echo:'echo',ringer:'ringer',gutter:'gutter',rent:'rent',crown:'crown',fare:'toll',spark:'spark',king:'king',shieldpay:'shield'};
 function rulesFired(r,fell,left,st){const all=fell.concat(left,st?st.broke:[]),out=[];
   const srcOf=k=>{if(k==='bomb')return fell.find(p=>p.boom&&pc(p,'bomb'));for(const q of r.paid||[]){const kk=q.k==='xpin'?q.key:PAIDK[q.k];if(kk!==k)continue;const p=q.src||q.p||(q.pins&&q.pins[0]);if(p&&hasR(p.item,k))return p;}
@@ -10715,7 +10720,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='159b9b23f7';
+window.TL_BUILD='7d9406727c';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
