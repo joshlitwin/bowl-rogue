@@ -515,7 +515,7 @@ img.gl.boss.big{width:36px;height:36px}
 #unlockLine .rmap{display:none}#unlockLine .rch{text-decoration:none}
 #unlockLine{min-height:52px;margin:6px 2px 0;font:400 13px/1.25 var(--body);color:var(--dim)}#unlockLine b{color:var(--chalk)}
 /* the last ten runs (26 December): one row a run, ten of them at 360x600 without a scroll */
-#histList{display:grid;gap:3px}#histList[hidden],#histRun[hidden],#histLine[hidden]{display:none}
+#histList{display:grid;gap:3px}.hmoon{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:50%;background:#ffe9ae;box-shadow:inset -2px -2px 0 #e0bc72;vertical-align:-1px}#histList[hidden],#histRun[hidden],#histLine[hidden]{display:none}
 .hrow{display:flex;align-items:center;gap:8px;width:100%;height:38px;min-height:0;padding:0 8px;border:0;border-radius:6px;background:rgba(0,0,0,.25);box-shadow:none;text-align:left;color:var(--chalk)}
 .hrow b{flex:none;width:66px;font:400 15px/1 var(--display);white-space:nowrap}.hrow.won b{color:var(--coin)}.hrow em{flex:1;min-width:0;font:400 13px/1.1 var(--body);font-style:normal;color:var(--dim)}
 .hrow span{flex:none;display:flex;gap:1px}#histList .hrow img{width:13px;height:26px;margin:0;image-rendering:pixelated}
@@ -3384,9 +3384,17 @@ const STAGES=['rec','night','computer','arrival','beacon','palm','sinkhole','lak
 const STAGEQ=(()=>{try{const q=new URLSearchParams(location.search).get('stage');const a=q?q.split(','):[];return a.length&&a.every(s=>STAGES.includes(s))?a:null;}catch(e){return null;}})();
 // the stages of a new run of n levels. Six levels take one of the Palm House and the Sinkhole, from the seed alone (no draw from the run's random stream);
 // ?looks= naming one of them picks it
+// Cherry Beach on a full moon (28 December, Josh's roadmap picks: Yes): a run started on one of the three nights around a real full moon goes to Cherry Beach for its fifth
+// alley, which a six-boss run never reaches otherwise. Nothing announces it. moonOff: days from the full moon nearest a moment, by the mean moon and its five largest
+// corrections, right to about an hour. A night lasts until 5 in the morning, on the phone's own clock. ?moon=1 and ?moon=0 force it. Not for the bots or a player who has yet to beat a boss
+function moonOff(ms){const D=Math.PI/180,jd=ms/864e5+2440587.5,k0=Math.round((jd-2451550.09766)/29.530588861-.5)+.5;let best=99;
+  for(const k of [k0-1,k0,k0+1]){const M=(2.5534+29.1053567*k)*D,Q=(201.5643+385.81693528*k)*D,F=(160.7108+390.67050284*k)*D,
+    t=2451550.09766+29.530588861*k-.40614*Math.sin(Q)+.17302*Math.sin(M)+.01614*Math.sin(2*Q)+.01043*Math.sin(2*F)+.00734*Math.sin(Q-M)-.0008;if(Math.abs(jd-t)<Math.abs(best))best=jd-t;}return best;}
+function moonNight(at){let q=null;try{q=new URLSearchParams(location.search).get('moon');}catch(e){}if(q==='1'||q==='0')return q==='1';if(typeof PROGOFF==='undefined'||PROGOFF||!bossesBeaten())return false;
+  const d=new Date((at||Date.now())-5*3600e3);d.setHours(22,0,0,0);return Math.abs(moonOff(d.getTime()))<=1.5;}
 function levelStages(n,rs){const a=(LVST[n]||LVST[4]).slice();
   if(n===6){let f=[];try{const q=new URLSearchParams(location.search).get('looks');f=q?q.split(','):[];}catch(e){}
-    a[4]=f.includes('sinkhole')&&!f.includes('palm')?6:f.includes('palm')&&!f.includes('sinkhole')?5:hash(rs|0,0x6a1)<.5?5:6;}
+    a[4]=f.includes('sinkhole')&&!f.includes('palm')?6:f.includes('palm')&&!f.includes('sinkhole')?5:hash(rs|0,0x6a1)<.5?5:6;if(!f.length&&moonNight())a[4]=7;}
   if(STAGEQ)STAGEQ.forEach((s,i)=>{if(i<a.length)a[i]=STAGES.indexOf(s);});
   return a;}
 function stageOf(gi){if(run&&run.god19)return'rec';return STAGES[LVS[Math.min(LVS.length-1,Math.floor(gi/3))]];}
@@ -4031,7 +4039,7 @@ function tick(s){stepSim(s,1/240);
 function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;const tnPrev=run;run=null;if(tnOn())setRunLen(3);const tnN=tnOn()?tnNight():'';if(tnN&&typeof tnLeave==='function')tnLeave(tnPrev);const rs=tnN?tnHash(tnN):(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,night:tnN||undefined,n:runNo,diff:!tnN&&diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:tnN?3:L>4?L:undefined,opening:tnN?1:undefined,lv:tnN?[tnHash(tnN+'|alley')%8]:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:tnN?TN_CASH:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0,ps:{}};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();if(run.night){g.mode='over';g.toastT=0;g.toast=null;toastEl.className='toast';rollOffers();saveRun('aim');}}   // the shop is stocked after the first save of the run, so it is saved again: opened, left and opened again, the shelf was empty (Josh, 24 December)
 function tgtOf(i){if(run&&run.god19&&i===run.game)return g&&g.k3?g.k3.base+g.k3.hp:k3Hp(0);if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];const t=D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b,x=(bossOf(i)&&bossOf(i).climb||1);return x===1?t:Math.round(t*x/5)*5;}
-function startGame(){tnDraw('game');run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
+function startGame(){tnDraw('game');if(stageOf(run.game)==='lake'&&!run.staged&&!run.kit&&!PROG.lake&&!PROGOFF){PROG.lake=1;progSave();}/* Cherry Beach's wallpaper is on the wallpapers page once you have bowled there */run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   run.tips=0;
   run.nextLayout=null;run.layoutPaid=0;
   BOSS=bossOf(run.game);if(BOSS&&BOSS.sideBoss)BOSS.side=(run.game+(run.bosses||[]).length)%2?1:-1;else if(BOSS)delete BOSS.side;   // One side: a side each game, the same on reopening
@@ -9063,6 +9071,7 @@ function histAdd(r,won,played){if(PROGOFF||TUT||KIT||tnOn()||r.night)return;
   const gi=r.game+(!won&&!played&&(r===run&&g?g.mode==='over'&&!!r.pay&&total()>=r.target:r.lastWon)?1:0),here=gi===r.game;if(!won&&!played&&!gi)return;
   const h={at:Date.now(),end:won?'won':played?'lost':'left',game:gi,of:(r.len||4)*3,boss:gi%3===2?(r.bosses||[])[Math.floor(gi/3)]||'':'',score:here?Math.round(r===run&&g?total():r.lastT||0):0,target:r.target,diff:r.diff||1,
     rack:r.rack.map(it=>it.t==='plain'&&!it.t2?0:[it.t,it.lv||1].concat(it.t2?[it.t2,it.lv2||1]:[])),gear:Object.keys(r.gear||{}).filter(k=>r.gear[k])};
+  if(Array.isArray(r.lv)&&r.lv.indexOf(7)>=0&&gi>=r.lv.indexOf(7)*3)h.moon=1;   // the run got to Cherry Beach on a full moon
   LSX.setItem(HIST_KEY,JSON.stringify({v:1,runs:[h].concat(histGet()).slice(0,10)}));}
 // the game (a Pin families run) counts records but doesn't show them on Run over or League champions, as before 18 December (open: Josh's 24 November "records shown on run-over")
 const recsShown=r=>!(r&&r.fam&&PINSQ);
@@ -9642,7 +9651,7 @@ const histTop=h=>h.end==='won'?'Won':'Game '+((h.game|0)+1),histBoss=h=>BOSSES[h
 const histHow=h=>h.end==='won'?`You beat all ${Math.round((h.of|0)/3)} bosses.`:h.end==='left'?`You left this run in Game ${(h.game|0)+1}.`:`${histBoss(h)?histBoss(h)+' stopped you':'You ran out of frames'} at ${h.score|0} of ${h.target|0}.`;
 function histRender(){const L=histGet(),h=L[HISTAT],one=!!h;$('histH').textContent=one?histTop(h):'Your last ten runs';$('histList').hidden=one||!L.length;$('histRun').hidden=$('histBack').hidden=$('histWhen').hidden=!one;
   if(!one){$('histLine').textContent=L.length?'':'Your runs will be kept here when they end.';$('histLine').hidden=!!L.length;
-    $('histList').innerHTML=L.map((h,i)=>`<button type="button" class="hrow${h.end==='won'?' won':''}" data-i="${i}" aria-label="${histTop(h)}. ${histHow(h)}"><b>${histTop(h)}</b><em>${h.end==='won'?'':h.end==='left'?'Left':histBoss(h)||(h.score|0)+' / '+(h.target|0)}</em><span>${h.rack.slice(0,10).filter(Array.isArray).map(a=>pinPic(histItem(a))).join('')}</span></button>`).join('');return;}
+    $('histList').innerHTML=L.map((h,i)=>`<button type="button" class="hrow${h.end==='won'?' won':''}" data-i="${i}" aria-label="${histTop(h)}. ${histHow(h)}"><b>${histTop(h)}</b><em>${h.moon?'<i class="hmoon"></i>':''}${h.end==='won'?'':h.end==='left'?'Left':histBoss(h)||(h.score|0)+' / '+(h.target|0)}</em><span>${h.rack.slice(0,10).filter(Array.isArray).map(a=>pinPic(histItem(a))).join('')}</span></button>`).join('');return;}
   let when='';try{when=new Date(h.at).toLocaleDateString(undefined,{day:'numeric',month:'short'});}catch(e){}$('histWhen').textContent=when;$('histWhen').hidden=!when;
   $('histHow').textContent=histHow(h)+(h.diff>1&&DIFFS[h.diff-1]?' The difficulty was '+DIFFS[h.diff-1].name+'.':'');
   $('histPins').innerHTML=h.rack.slice(0,10).map((a,i)=>{const it=histItem(a);return `<button type="button" data-i="${i}" aria-label="${ruleName(it)||'Plain pin'}">${pinPic(it)}</button>`;}).join('');
@@ -10722,7 +10731,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='b4913d8338';
+window.TL_BUILD='7952388652';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

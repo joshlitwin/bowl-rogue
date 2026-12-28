@@ -38,6 +38,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - On a computer the page opens itself in a frame (`TL_FRAME` outside, `TL_OUT` inside; `?frame=off` for the bare page). A link out of the game goes through `(window.TL_OUT||window).location`.
 - Rules that changed since the last friends release stay old in the league until `TN_OUTFROM` is set (`tnOldRules`). `node tools/settled-picks-test.js` covers them, Quiet music, Faster scoring and the last ten runs; `node tools/backdrops-test.js` the backdrops, one file a level in `labs/first-run-guide/backdrops/`.
 - Offline play (26 December): `sw.js` for the main game, `play/sw.js` for friends. `node tools/offline/site-test.js` after touching either, or a page's address, fonts or icons. `docs/design/offline.md` has the off switch. The lab it came from (`labs/offline/`) is settled.
+- Cherry Beach on a full moon (`moonNight`, `?moon=1` or `0`): `node tools/full-moon-test.js`.
 - For layout, screenshot with headless Chrome at both phone sizes and look at the result.
 - Nothing here has automated coverage of real touch input; say so when reporting.
 
