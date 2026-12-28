@@ -21,3 +21,11 @@
 - **The mechanic stops by during a run** (25 December, 15:05, to "Does the mechanic stop by after some wins?"): "Visits yes". After the first, third and fifth boss, as in the arrivals lab. In the main game, and in friends from v24. Claude's calls: not in a new player's first run, which has no arrivals and where she already guides, nor the Tutorial; the pin she praises is the best scorer still on your rack, and with none she doesn't stop by; and one line now says "One more boss and you’ve beaten all six" instead of "the league is yours", since league means the daily league only.
 - **The mechanic comes in while you are still in the alley you won** (25 December, 17:32): "She shows up at the wrong time. She told me the night crew don’t lose in this building when I was already in another building and then the animation was delayed after it". She now comes when you leave the win card, before the prize machine and the shop. The shop leads straight into the next alley's arrival, whose pictures are drawn while she talks.
 - **Keep going after the last game** (26 December, 18:09, backlog picks page, `labs/backlog-picks/`): Yes (an endless set with climbing targets and a furthest-game record). **Your last ten runs**: Yes.
+- **Roadmap ideas, round 1** (28 December, 17:32, roadmap picks page, `labs/roadmap-picks/`; the ideas in full are in `docs/design/roadmap-round-1/IDEAS.md`):
+  - Yes: **a wall of famous shots** ("I'd also love achievements based on different pins, have the team ideate what they could be (e.g. convert 2 prospects in one run)").
+  - Yes: **see who bought what** in the league.
+  - Yes: **the mechanic bowls every night** in the league ("If so, should the mechanic get a name").
+  - Yes: **Cherry Beach on a full moon**.
+  - Maybe: **rematch a boss** ("Needs to be clear rematch isn't another life but just fun").
+  - Maybe: **the five-pin lane out back** ("Fun idea, let's look at it"), so it gets a lab.
+  - No: they kept your pin; start with a rare pin.

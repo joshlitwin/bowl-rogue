@@ -46,3 +46,4 @@
 - **No Counter pin boss** (27 December, 20:25): "No to counter boss". Its lab stays at its address, off the labs page.
 - **After the last game** (28 December, 08:30, `labs/next-picks/`): No to the run going on and to no more shops. Maybe to one game that never ends. Maybe to a boss every game: "Most thematically interesting to me; boss throw down to see if your build can withstand different bosses". Playable at `labs/boss-throwdown/`; not in the game. 13:13: "Skip boss throw down for now".
 - **The boss throwdown is dropped** (28 December, 15:01): "drop the boss throw down". Its lab stays at its address, off the labs page.
+- **Pick your next boss** (28 December, 17:32, roadmap picks page): Maybe, "Maybe instead there is gear that lets you reroll a boss one time". **A current in Bremner Alley**: Maybe, "This would be an optional hard mode setting".
