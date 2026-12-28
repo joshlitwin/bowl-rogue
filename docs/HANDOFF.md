@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 28 December, evening: gear you use, the wall, Dot
+- **Gear:** `g.use` holds the piece that is on with the board as it was, so the button can put it back; the throw spends it (`useSpend`). The board itself moves, so Next, the log and the save need nothing special. Prices are guesses: no bot has played with them.
+- **The wall:** 26 deeds in `WALL`. A leave is kept in `g.leave` as rack places. `PROG.towns` lists the alleys where a boss was beaten.
+- **Fixed on the way:** a league night at Cherry Beach did not keep its wallpaper, because the league saves no progress. It goes through `progKeep` now.
+
 ## 28 December, 20:00: the five-pin lane
 - `labs/five-pin-lane/` is the game with five plain pins and its own saves (`advten-five-…`); `resolve` hands over to `fpDone`. Real spacing is 104 lane units (18 inches). A sweep of 1,160 straight and bent lines cleared all five on 5% at real spacing and 15% at two thirds of it.
 
