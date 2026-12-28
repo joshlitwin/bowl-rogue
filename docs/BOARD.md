@@ -1,14 +1,15 @@
 # Board
-Updated 27 December 2026, 22:00. Only what is true now. Finished lines are deleted.
+Updated 27 December 2026, 23:55. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Do the chat stickers work on his iPhone?** (asked 27 Dec). [Save them here](https://joshlitwin.github.io/bowl-rogue/labs/phone-gifts/). The save button and Add Sticker can only be checked on a real phone. Until he tries it: nothing goes to the testers.
 
+- **How to keep going after the last game, and how gear gets into the prize machine** (asked 27 Dec). [Eight sketches](https://joshlitwin.github.io/bowl-rogue/labs/next-picks/). Suggested: the run goes on with targets up 10% a game; the second and fourth machines are all gear; the shop's case loses its glass. Until he picks: nothing changes in the game.
+
 ## In progress
 
 ## Next
-His answers to the backlog picks, 26 Dec, 18:09; his words are in `docs/decisions/`.
-- **Keep going after the last game**, and ways to put gear in the prize machine, as sketches to pick from.
+- **Build what he picks** from the eight sketches.
 
 ## For later
 - Boss rules that add up above Legend (Maybe, 26 Dec).

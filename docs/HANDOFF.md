@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 27 December, 23:55: sketches for keeping going, and for gear
+- `labs/next-picks/`. The prize machine already takes `kind:'gear'` (it held gear until 11 December), so gear there is mostly `rollPrizes`. The strip of bosses overflows past six, so a run that goes on should start a new row.
+- Points in a whole game at game 18, no boss, 16 games (`tools/next-picks/far.js`), middle game: a won run's rack 2,107; the same with every pin at level 3 2,283; and four gear 2,794. `tools/tournament/evolve.js` at $260 reached 3,061 on average before I stopped it at round 4 of 7. From House's 990, 10% a game passes 2,107 at game 26 and 3,061 at game 30.
+- The league Sheet's runs tab on 27 December: four finished runs, two phones, gear shown 75 times with rerolls, two pieces bought (Overtime, Last stand).
+
 ## 27 December, 22:00: friends v27
 - Built from 757f5e3. `TN_27FROM` and `TN_OUTFROM` are 2026-12-28: the league of the 27th deals the same shops, bosses and cards in v26, v27 and the main game; from the 28th v27 and main deal the new ones. A phone still on v26 that night would deal the old shops.
 - A v26 run in progress, with Kickback, Fare, Lock-in, Edge, Gutter and Bench in the rack, opened the same in v27.
