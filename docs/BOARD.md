@@ -1,10 +1,10 @@
 # Board
-Updated 28 December 2026, 17:45. Only what is true now. Finished lines are deleted.
+Updated 28 December 2026, 19:30. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
+- **Gear you use, famous shots, and a name for the mechanic** (asked 28 Dec). [Open the picks](https://joshlitwin.github.io/bowl-rogue/labs/gear-and-shots-picks/). Suggested: Trade places, Rerack and Rain check first; name her Dot. Until he picks: none of it gets built.
 
 ## In progress
-- **Gear you use, and achievements**: two teams on ideas, then a picks page. Brief in `docs/design/roadmap-round-1/BRIEF-2.md`. A name for the mechanic goes on the same page.
 
 ## Next
 - **The five-pin lane out back**, as a lab to play ("let's look at it", 28 Dec).
