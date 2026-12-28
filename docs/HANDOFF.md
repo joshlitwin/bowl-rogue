@@ -6,7 +6,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 
 ## 27 December, 21:00: Kickback, the wallpapers page
 - Kickback's new pay is in `scoreAdv` (`KICKX`, `KICKCAP`), off in the league through `tnOldRules`. Clip `kick-2.mp4`; the old one stays for the league. Check: `node tools/backlog-pins/kick-test.js`.
-- `wallpapers-page` is merged. `tools/wallpapers-test.js` stops at the friends menu until the next friends release. The branch could not be deleted from this session (GitHub answered 403); Josh was told.
+- `wallpapers-page` is merged. The link then moved from the main menus to the Unlocks page (Josh). It shows only when Unlocks is opened from the main menu, so it never takes a player out of a run. `tools/wallpapers-test.js` fails on the friends button until the next friends release. The branch could not be deleted from this session (GitHub answered 403); Josh was told.
 
 ## 27 December, 19:30: Leadoff and Early bird too
 - `open:3` and `open:4`, with their clips. All seven pieces are in, and their labs are off the labs page (still at their addresses).
