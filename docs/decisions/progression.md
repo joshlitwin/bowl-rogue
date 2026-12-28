@@ -29,3 +29,5 @@
   - Maybe: **rematch a boss** ("Needs to be clear rematch isn't another life but just fun").
   - Maybe: **the five-pin lane out back** ("Fun idea, let's look at it"), so it gets a lab.
   - No: they kept your pin; start with a rare pin.
+- **The wall of famous shots and deeds** (28 December, 18:14, `labs/gear-and-shots-picks/`). Splits: 7-10 split, Big four, Greek church, Baby split. Balls: The Double, Three in a row, The messenger, Strike on a grown lane (One pin did it was left unpicked). Pins: Two strikes of gold, Won in the gutter, Chain reaction, Full glass, Last one standing, Back from the brink, Clean rake, King's ransom, Three under lock, Full bank, Grown turkey, Five at once. Gear, bosses and alleys: Off the line, Bolted strike, Before the bar, First time asking, Full moon strike, Every house in town. **League shots count.**
+- **The mechanic is called Dot** (28 December, 18:14, `labs/gear-and-shots-picks/`).
