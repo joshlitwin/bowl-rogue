@@ -4,6 +4,9 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 27 December, 19:30: Leadoff and Early bird too
+- `open:3` and `open:4`, with their clips. All seven pieces are in, and their labs are off the labs page (still at their addresses).
+
 ## 27 December, evening: five of the seven pieces are in the game
 - Picket fence, Captain, Banner, Last call and Overkill, put in once by `tools/backlog-pins/install.py`. The game file is now the source; `rules.py`, `fx.js` and `build.py` made the lab and won't run on the game again. Leadoff and Early bird are in the file with `gone:1`.
 - They open with the second boss (Captain), third (Picket fence), fourth (Overkill), fifth (Banner) and sixth (Last call). `open:n` now works on gear too. Nothing else changed batch.
