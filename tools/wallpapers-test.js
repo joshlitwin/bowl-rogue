@@ -1,0 +1,17 @@
+// wallpapers/ and the covers' link to it, at both phone sizes. usage: node tools/wallpapers-test.js [shots folder]
+// The friends cover is read from play/, so its link passes only once a release has been built with it. FRIENDS=<folder>/index.html tests a throwaway build (tools/release/build.js --out).
+const pp=require(process.env.PP||'puppeteer'),http=require('http'),fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),O=process.argv[2];
+const T={'.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.svg':'image/svg+xml'};
+const sv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(b||'');});});
+sv.listen(0,async()=>{const U='http://localhost:'+sv.address().port+'/',b=await pp.launch({headless:'new',args:['--no-sandbox']}),wait=t=>new Promise(r=>setTimeout(r,t));let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log(c?'PASS':'FAIL',m);};
+for(const [w,h] of [[390,700],[360,600]]){const p=await b.newPage();p.on('pageerror',e=>ok(0,e.message));p.on('response',r=>{if(r.status()>399&&r.url().includes('wallpapers'))ok(0,r.status()+' '+r.url());});
+ await p.setViewport({width:w,height:h,deviceScaleFactor:2,isMobile:true,hasTouch:true});await p.evaluateOnNewDocument(()=>{navigator.canShare=()=>true;navigator.share=async d=>{window.shared=d.files.map(f=>f.name+' '+f.type+' '+f.size);};});
+ const fit=()=>p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth);
+ await p.goto(U+'wallpapers/?from=friends',{waitUntil:'networkidle0'});ok(await fit(),w+': nothing scrolls');ok(await p.$eval('#home',a=>a.getAttribute('href'))==='../play/',w+': Main menu goes back to the friends release');
+ ok(await p.evaluate(()=>[...document.querySelectorAll('#g img')].filter(i=>i.naturalWidth).length)===18,w+': eighteen pictures');if(O)await p.screenshot({path:O+'/grid-'+w+'.png'});
+ const B=await p.$$('#g button');for(const [i,x] of B.entries()){await x.tap();await p.waitForFunction(()=>document.getElementById('vi').naturalWidth===1290&&document.getElementById('vi').naturalHeight===2796,{timeout:8000});await wait(60);await p.evaluate(()=>{window.shared=null;});await p.tap('#vs');await wait(60);const s=await p.evaluate(()=>window.shared);if(!s||s.length!==1||!/^temperance-lanes-.*\.png image\/png \d{4,}/.test(s[0]))ok(0,w+': picture '+i+' saved '+s);if(i===5&&O)await p.screenshot({path:O+'/view-'+w+'.png'});await p.tap('#vb');}ok(true,w+': every picture opens at full size and saves');
+ for(const [n,u,to] of [['main cover','index.html','wallpapers/'],['friends cover',process.env.FRIENDS||'play/index.html','../wallpapers/?from=friends']]){await p.goto(U+u,{waitUntil:'load'});await p.touchscreen.tap(w/2,h*.4);await wait(4500);ok(await fit(),w+': '+n+' does not scroll');
+  const r=await p.evaluate(()=>[...document.querySelectorAll('.links a')].filter(a=>!a.hidden&&a.offsetWidth).map(a=>{const b=a.getBoundingClientRect();return{t:a.textContent.trim(),l:b.left,r:b.right,y:Math.round(b.top),b:b.bottom};}));ok(r.every(x=>x.l>=0&&x.r<=w&&x.b<=h),w+': '+n+' links are on the screen: '+r.map(x=>x.t+'@'+x.y).join(' '));
+  ok(await p.$eval('#walls',a=>a.getAttribute('href'))===to,w+': '+n+' links to the page');if(O)await p.screenshot({path:O+'/'+n.split(' ')[0]+'-'+w+'.png'});}
+ await p.close();}
+await b.close();sv.close();process.exit(bad?1:0);});

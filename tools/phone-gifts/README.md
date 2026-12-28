@@ -7,4 +7,4 @@ Josh, 27 December 2026: "Pls do wallpapers of each lane and then let's try to ma
 - `stk.py` makes the twelve stickers, 512x512 with a clear background.
 - `test.js` checks the page.
 
-They were written in a scratch folder, so the paths at the top of each file (`/tmp/agency/...`) need pointing at a real folder before a re-run. The finished pictures are in `labs/phone-gifts/`.
+They were written in a scratch folder, so the paths at the top of each file (`/tmp/agency/...`) need pointing at a real folder before a re-run. The finished stickers are in `labs/phone-gifts/stickers/`, and the wallpapers are in `wallpapers/`, the players' page.
