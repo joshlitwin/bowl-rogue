@@ -1,10 +1,10 @@
 # Board
-Updated 28 December 2026, 15:20. Only what is true now. Finished lines are deleted.
+Updated 28 December 2026, 16:00. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
+- **Roadmap ideas, eleven to mark Yes, Maybe or No** (asked 28 Dec). [Open the ideas](https://joshlitwin.github.io/bowl-rogue/labs/roadmap-picks/). Suggested: Rematch a boss first, then See who bought what, Gear you use on the lane and Cherry Beach on a full moon. Until he picks: nothing gets built.
 
 ## In progress
-- **Roadmap ideas, round 1**, for him to mark Yes, Maybe or No. Brief in `docs/design/roadmap-round-1/`.
 
 ## Next
 
