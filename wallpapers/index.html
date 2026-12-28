@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d100a">
+<title>Temperance Lanes wallpapers</title>
+<meta name="description" content="Free phone wallpapers from Temperance Lanes, one for every alley.">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<style>
+@font-face{font-family:"Fugaz One";src:url(../play/fonts/fugaz-one/fugaz-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Jost";src:url(../play/fonts/jost/jost-latin-400-normal.woff2) format("woff2");font-display:swap}
+:root{--ink:#1d100a;--panel:#3a2016;--line:#7a4a30;--chalk:#f3e2b8;--accent:#d86a28;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--ink);color:var(--chalk);font:400 16px/1.35 "Jost",sans-serif;font-synthesis:none}
+main{height:100vh;height:100dvh;max-width:30rem;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2{margin:0;font:400 24px/1.15 "Fugaz One","Jost",sans-serif}h2{font-size:20px}p{margin:0}
+button,.back{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.back{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border:2px solid var(--line);border-radius:10px;background:none;text-decoration:none;white-space:nowrap}
+.grid{flex:1;min-height:0;display:grid;gap:6px;grid-template:repeat(3,minmax(0,1fr))/repeat(6,minmax(0,1fr))}
+.grid button{min-width:0;min-height:0;padding:0;border:0;background:var(--panel);border-radius:4px;overflow:hidden}
+.grid img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+#view{position:fixed;inset:0;background:var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+#vi{flex:1;min-height:0;max-width:100%;object-fit:contain}
+#view div{display:grid;grid-template-columns:auto 1fr;gap:8px;width:100%;max-width:28rem}#view .back{min-height:52px}
+.go{min-height:52px;border:0;border-radius:10px;background:var(--accent);color:#1d100a;font:400 19px/1 "Fugaz One","Jost",sans-serif}
+#say{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--chalk);color:var(--ink);padding:10px 16px;border-radius:8px;width:max-content;max-width:88vw;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Wallpapers</h1><a class="back" id="home" href="../">Main menu</a></header>
+<p>Tap one to see it bigger and save it.</p>
+<div class="grid" id="g"></div>
+</main>
+<div id="view" role="dialog" aria-modal="true" aria-labelledby="vn" hidden><img id="vi" alt=""><h2 id="vn"></h2><div><button type="button" class="back" id="vb">Back</button><button type="button" class="go" id="vs">Save</button></div></div>
+<div id="say" role="status" hidden></div>
+<script>
+// Phone wallpapers for players (27 December 2026). Both covers link here; ?from=friends sends Main menu back to the friends release.
+const $=i=>document.getElementById(i);
+const W=[['roadside-at-dusk','Roadside at dusk'],['the-hall-at-closing','The hall at closing'],['harbord-alley','Harbord Alley'],['riverdale-alley','Riverdale Alley'],['college-alley','College Alley'],['sherbourne-alley','Sherbourne Alley'],['queen-street-alley','Queen Street Alley'],['junction-alley','Junction Alley'],['liberty-alley','Liberty Alley'],['bremner-alley','Bremner Alley'],['leslie-spit-alley','Leslie Spit Alley'],['bluffs-alley','Bluffs Alley'],['downsview-alley','Downsview Alley'],['tower-alley','Tower Alley'],['beacon-alley','Beacon Alley'],['allan-gardens-alley','Allan Gardens Alley'],['lower-bay-alley','Lower Bay Alley'],['cherry-beach-alley','Cherry Beach Alley']];
+if(new URLSearchParams(location.search).get('from')==='friends')$('home').href='../play/';
+const files={};   // fetched when a picture is opened: a phone only shows its share sheet straight from a tap
+const load=k=>files[k]||(files[k]=fetch('full/'+k+'.png').then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>files[k]=new File([b],'temperance-lanes-'+k+'.png',{type:'image/png'})).catch(()=>{delete files[k];return null;}));
+let st=0;function say(t){$('say').textContent=t;$('say').hidden=false;clearTimeout(st);st=setTimeout(()=>$('say').hidden=true,4000);}
+async function save(){
+  const f=files[cur];
+  if(!(f instanceof File)){load(cur);say('The picture is still loading. Try again in a moment.');return;}
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){if(e.name!=='AbortError')say('Hold your finger on the picture to save it.');}return;}
+  const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);
+}
+let cur='',from=null;
+function open(k,n,b){cur=k;from=b;load(k);$('vi').src='full/'+k+'.png';$('vi').alt=n;$('vn').textContent=n;$('view').hidden=false;document.querySelector('main').inert=true;$('vs').focus();}
+function shut(){$('view').hidden=true;document.querySelector('main').inert=false;$('vi').removeAttribute('src');if(from)from.focus();}
+for(const [k,n] of W){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n);const i=new Image();i.src='small/'+k+'.jpg';i.alt='';i.decoding='async';b.append(i);b.onclick=()=>open(k,n,b);$('g').append(b);}
+$('vb').onclick=shut;$('vs').onclick=save;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('view').hidden)shut();});
+</script>
+</body>
+</html>
