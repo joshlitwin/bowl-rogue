@@ -1,0 +1,19 @@
+// ---------- the five-pin lane's lab (28 December): ten goes at five pins, one ball each, with the game's own throw. Everything else on the page is the game ----------
+// Real five-pin stands its pins 18 inches apart in a V, the head pin nearest you. The lane here is 240 across for about 41 inches, so 18 inches is 104. close: two thirds of that
+const FPS={wide:{n:'As in real five-pin',s:1},close:{n:'Closer together',s:.66}},FPT=10;let FPGAP='wide',FPR=[],FPLOG=[];
+try{const k=LSX.getItem('advten-gap');if(FPS[k])FPGAP=k;FPLOG=JSON.parse(LSX.getItem('advten-goes')||'[]')||[];}catch(e){FPLOG=[];}
+function fpPins(){const s=FPS[FPGAP].s;return[[0,2],[-1,1],[1,1],[-2,0],[2,0]].map(([c,r],i)=>{const p=mkPin(0,0,1,run.rack[i]);p.c=c*1.5*s;p.k=3-(2-r)*1.5*s;p.x=180+c*52*s;p.y=230-(2-r)*90*s;return p;});}
+function fpTop(){$('fpTop').innerHTML='The five-pin lane<span>Ball '+Math.min(FPT,FPR.length+1)+' of '+FPT+'</span><b>$'+FPR.reduce((a,b)=>a+b,0)+'</b>';}
+function fpNext(){startGame();g.pins=fpPins();fpTop();setBtn();try{board();}catch(e){}$('fpTop').hidden=false;}
+// the ball is done: count, pay, and the next five
+function fpDone(){const n=g.pins.filter(p=>p.down).length,d=g.pend||{};g.mode='over';g.sim=null;g.trail=[];FPR.push(n);fpTop();FPLOG.push({at:Date.now(),gap:FPGAP,down:n,start:d.start,aim:d.aim,bend:d.bend,needle:d.needle,drift:d.drift});FPLOG=FPLOG.slice(-200);try{LSX.setItem('advten-goes',JSON.stringify(FPLOG));}catch(e){}
+  $('fpSay').innerHTML=n===5?'All five<small>$5 and a rare pin</small>':(n?n+(n===1?' pin':' pins'):'Nothing')+'<small>$'+n+'</small>';$('fpSay').hidden=false;try{if(n===5)SND.last();}catch(e){}
+  setTimeout(()=>{$('fpSay').hidden=true;if(FPR.length<FPT)fpNext();else labOpen(1);},n===5?1900:1300);}
+function fpGap(){$('fpGap').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===FPGAP));}
+function labOpen(end){fpGap();$('fpH').textContent=end?FPR.reduce((a,b)=>a+b,0)+' of '+FPT*5+' pins':'The five-pin lane';$('fpP').textContent=end?(FPR.filter(x=>x===5).length?'You cleared all five '+(FPR.filter(x=>x===5).length===1?'once':FPR.filter(x=>x===5).length+' times')+'.':'You didn’t clear all five this time.'):'You get ten balls here to see if it’s fun. In a run you would get one, after a win. Each pin pays $1, and all five win you a rare pin.';
+  $('fpRes').hidden=!end;$('fpRes').innerHTML=FPR.map(x=>'<i class="'+(x===5?'all':'')+'">'+x+'</i>').join('');$('fpCopy').hidden=!FPLOG.length;$('fpGo').textContent=end?'Ten more':'Start';$('fpSheet').hidden=false;}
+$('fpGap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FPGAP=b.dataset.k;try{LSX.setItem('advten-gap',FPGAP);}catch(x){}fpGap();});
+$('fpGo').addEventListener('click',()=>{FPR=[];$('fpSheet').hidden=true;document.body.classList.add('fp');TIPHOLD=true;newRun(6);TIPHOLD=false;run.five=1;run.done=true;run.game=0;run.bosses=run.bosses||[];stage=stageOf(0);fx=null;setChrome(stage);fpNext();});
+$('fpCopy').addEventListener('click',()=>{const by=k=>{const L=FPLOG.filter(x=>x.gap===k);return L.length?FPS[k].n+': '+L.length+' balls, '+(L.reduce((a,x)=>a+x.down,0)/L.length).toFixed(1)+' pins a ball, all five '+L.filter(x=>x.down===5).length+' times':'';},t=['The five-pin lane',by('wide'),by('close'),''].concat(FPLOG.map(x=>[x.gap,x.down+' down','start '+x.start,'aim '+x.aim,'bend '+x.bend,'needle '+x.needle,'drift '+x.drift].join(' | '))).join('\n'),b=$('fpCopy'),ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy log',1500);};
+  navigator.clipboard.writeText(t).then(ok,()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();if(document.execCommand('copy'))ok();x.remove();});});
+addEventListener('load',()=>{if($('fpSheet').hidden)labOpen();});   // the page always opens on its own card, whatever run it found

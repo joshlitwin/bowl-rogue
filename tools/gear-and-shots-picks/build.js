@@ -43,7 +43,7 @@ const C=Q.map(q=>({id:q.id,n:q.n,g:q.g,t:q.t||'ynm',o:q.o||[],none:'None of thes
 let head=src.slice(0,src.indexOf('<main id="deck">')).replace('Backlog picks ·','Gear and famous shots ·').replace('</style>',`.pics{display:flex;flex-direction:column;gap:8px}.pics.two{flex-direction:row}.pics figure{flex:1;margin:0}.pics{max-width:400px;width:100%;margin:0 auto}
 .crop{position:relative;overflow:hidden;border-radius:8px;background:var(--deep)}.crop img{position:absolute;left:0;width:100%;display:block}
 @media (max-height:640px){.pics{max-width:240px}.pics.two{max-width:260px}figcaption{display:none}.opts button{padding-block:4px}}
-.multi button{min-height:44px;padding-block:3px}@media (max-height:640px){.tag{display:none}.multi{gap:4px}.multi button{font-size:15px;line-height:1.15;padding-block:2px}.multi button span{font-size:13px}}
+.multi button{min-height:44px;padding-block:3px}@media (max-height:640px){.sum ol{font-size:13.5px;line-height:1.3}.sum li{margin-bottom:0}.tag{display:none}.multi{gap:4px}.multi button{font-size:15px;line-height:1.15;padding-block:2px}.multi button span{font-size:13px}}
 </style>`);
 const start=`<main id="deck"><section class="q" aria-label="Start"><div class="c"><h1>Gear and famous shots</h1><p>The ideas you asked for, from two of the teams. None of it is built.</p>${INTRO.join('')}<div class="secs">${G.map((n,g)=>`<button type="button" data-go="${1+Q.findIndex(q=>q.g===g)}" data-g="${g}"><b>${n}</b><span></span></button>`).join('')}</div></div></section>\n`;
 const NOT=/<p class="now"><b>Not on this page<\/b>.*?<\/p>/;const e0=src.lastIndexOf('<section class="q"'),end=src.slice(e0,src.indexOf('<script>',e0)).replace(NOT,'');
