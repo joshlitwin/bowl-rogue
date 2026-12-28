@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 28 December, 09:05: gear in the prize machine, and the boss throwdown
+- `gearPrizes` in the game, called first by `rollPrizes`; run.game 5 and 11 are the second and fourth boss. `node tools/gear-machine-test.js`. A reopened page used to crash on Overkill or Gutter guard in the machine and lose the run (their pictures, `PLG`, come in after `loadRun`); every piece is tested over a reload now.
+- `labs/boss-throwdown/` is built from the game by `python3 tools/boss-throwdown/install.py` (run it again after the game changes), tested by `tools/boss-throwdown/test.js`. It jumps run.game 2, 5, … 17 and wraps; `run.td0` counts. No prize machine in it, own saves, sends nothing to the league Sheet.
+- Gary's log: `docs/playtests/friends/2026-12-28-gary.md`.
+
 ## 27 December, 23:55: sketches for keeping going, and for gear
 - `labs/next-picks/`. The prize machine already takes `kind:'gear'` (it held gear until 11 December), so gear there is mostly `rollPrizes`. The strip of bosses overflows past six, so a run that goes on should start a new row.
 - Points in a whole game at game 18, no boss, 16 games (`tools/next-picks/far.js`), middle game: a won run's rack 2,107; the same with every pin at level 3 2,283; and four gear 2,794. `tools/tournament/evolve.js` at $260 reached 3,061 on average before I stopped it at round 4 of 7. From House's 990, 10% a game passes 2,107 at game 26 and 3,061 at game 30.

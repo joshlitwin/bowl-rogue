@@ -21,7 +21,7 @@ const S={
  async claw1(){await claw([{kind:'pin',t:'runner',lv:2},{kind:'gear',t:'stand'},{kind:'pin',t:'crown',lv:1}],1,'gear-one');},
  async claw2(){await claw([{kind:'gear',t:'headline'},{kind:'gear',t:'night'},{kind:'gear',t:'hothouse'}],1,'gear-all');},
  async claw3(){await claw([{kind:'pin',t:'runner',lv:2},{kind:'pin',t:'glass',lv:1},{kind:'pin',t:'crown',lv:1}],null,'gear-pins');},
- async shop(){await p.evaluate(()=>{hide();newRun(6);hide();rack();run.gear={};run.cash=14;run.game=5;run.rs=4242;rollPins();rollOffers();composeOffers();showShop();});await w(8000);await shot('shop');}};
+ async shop(){await p.evaluate(()=>{hide();newRun(6);hide();rack();run.gear={};run.cash=14;run.game=5;run.rs=4242;run.cash=14;rollPins();rollOffers();composeOffers();showShop();});await w(8000);await shot('shop');}};
 const claw=async(pr,sel,n)=>{await p.evaluate(pr=>{hide();newRun(6);hide();rack();run.gear={};run.cash=14;run.game=5;CL=null;run.claw={prizes:pr,shook:false};showClaw();},pr);for(let i=0;i<40&&await p.evaluate(()=>!CL||CL.mode!=='idle');i++)await w(200);if(sel!==null)await p.evaluate(s=>clawPick(s),sel);await w(900);await shot(n);};
 for(const k of (process.argv[2]||Object.keys(S).join()).split(',')){await load();try{await S[k]();}catch(e){console.log(k,e.message);}}
 await b.close();})();
