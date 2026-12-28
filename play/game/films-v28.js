@@ -2197,9 +2197,9 @@ const ARR=(()=>{
   // f(x,y) returns a '#rrggbb' or null for clear; drawn once into a canvas of w by h
   const paint=(key,w,h,f)=>keep(key,()=>{const k=mk(w,h),q=k.getContext('2d'),im=q.createImageData(w,h),D=im.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=f(x,y);if(!v)continue;const p=rgb(v),i=(y*w+x)*4;D[i]=p[0];D[i+1]=p[1];D[i+2]=p[2];D[i+3]=255;}q.putImageData(im,0,0);return k;});
   // ---- the alley's own backdrop, 180x52 as the game shows it (games 1, 2, 3 of the alley). Glass alleys fill rows 11 to 47, wall alleys rows 0 to 51
-  const wall=(id,n=0)=>keep('w'+id+n,()=>{const k=mk(180,68);try{LOOKS.byId[id].wall(k.getContext('2d'),n);}catch(e){}return k;});
+  const wall=(id,n=0)=>{const k=keep('w'+id+n,()=>{const k=mk(180,68);try{LOOKS.byId[id].wall(k.getContext('2d'),n);}catch(e){}return k;}),L=LOOKS.byId[id];if(L&&L.here&&!L.here(n))delete KEEP['w'+id+n];return k;};   // drawn again until its picture has arrived
   const live=(c,id,n,t,x=0,y=0)=>{c.save();c.translate(x,y);c.drawImage(wall(id,n),0,0);try{const L=LOOKS.byId[id];if(L.live)L.live(c,n,t);}catch(e){}c.restore();};   // moving, as in the game
-  const art=(id,n=0)=>{const D=window.BDART&&BDART[id];if(!D)return null;const im=keep('a'+id+n,()=>{const i=new Image();i.src=D.steps[n];return i;});return im.complete&&im.naturalWidth?im:null;};   // the painting alone, no window posts (180x40 or 180x52)
+  const art=(id,n=0)=>{const D=window.BDART&&BDART[id];if(!D)return null;if(!D.steps[n]){if(window.BDNEED)BDNEED(id);return null;}const im=keep('a'+id+n,()=>{const i=new Image();i.src=D.steps[n];return i;});return im.complete&&im.naturalWidth?im:null;};   // the painting alone, no window posts (180x40 or 180x52)
   const glass=id=>!(window.BDART&&BDART[id]&&BDART[id].region==='wall');
   // the colours of the painting, most used first
   const pal=id=>keep('p'+id,()=>{const i=art(id);if(!i){delete KEEP['p'+id];return['#1c100a','#8a4a1c','#e8a850'];}const k=mk(i.naturalWidth,i.naturalHeight),q=k.getContext('2d');q.drawImage(i,0,0);const D=q.getImageData(0,0,k.width,k.height).data,N={};for(let j=0;j<D.length;j+=4){const h=hex(D[j],D[j+1],D[j+2]);N[h]=(N[h]||0)+1;}return Object.keys(N).sort((a,b)=>N[b]-N[a]);});
