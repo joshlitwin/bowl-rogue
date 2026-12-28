@@ -4,9 +4,15 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 27 December, 22:00: friends v27
+- Built from 757f5e3. `TN_27FROM` and `TN_OUTFROM` are 2026-12-28: the league of the 27th deals the same shops, bosses and cards in v26, v27 and the main game; from the 28th v27 and main deal the new ones. A phone still on v26 that night would deal the old shops.
+- A v26 run in progress, with Kickback, Fare, Lock-in, Edge, Gutter and Bench in the rack, opened the same in v27.
+- The next pieces need their own first night: add a new set and date, don't move these.
+- `play/game/backdrops/` is new: the release's own copy of each level's picture.
+
 ## 27 December, 21:00: Kickback, the wallpapers page
 - Kickback's new pay is in `scoreAdv` (`KICKX`, `KICKCAP`), off in the league through `tnOldRules`. Clip `kick-2.mp4`; the old one stays for the league. Check: `node tools/backlog-pins/kick-test.js`.
-- `wallpapers-page` is merged. The link then moved from the main menus to the Unlocks page (Josh). It shows only when Unlocks is opened from the main menu, so it never takes a player out of a run. `tools/wallpapers-test.js` fails on the friends button until the next friends release. The branch could not be deleted from this session (GitHub answered 403); Josh was told.
+- `wallpapers-page` is merged. The link then moved from the main menus to the Unlocks page (Josh). It shows only when Unlocks is opened from the main menu, so it never takes a player out of a run. The branch could not be deleted from this session (GitHub answered 403); Josh was told.
 
 ## 27 December, 19:30: Leadoff and Early bird too
 - `open:3` and `open:4`, with their clips. All seven pieces are in, and their labs are off the labs page (still at their addresses).
