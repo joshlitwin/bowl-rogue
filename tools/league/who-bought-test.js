@@ -1,0 +1,32 @@
+// Who bought what: plays a league night's shops against a local copy of the board, and checks what is recorded, sent, hidden and shown. Pictures in /tmp/tl-who.
+// usage: node tools/league/who-bought-test.js
+const fs=require('fs'),path=require('path'),pp=require(process.env.PUPPETEER||'/opt/npm-tools/node_modules/puppeteer'),R=path.join(__dirname,'../..'),OUT='/tmp/tl-who/';fs.mkdirSync(OUT,{recursive:true});
+let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+t);},w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await pp.launch({headless:'new',args:['--no-sandbox','--allow-file-access-from-files','--disable-blink-features=AutomationControlled']});
+for(const [W,H] of [[390,700],[360,600]]){const L=require('./server.js')(),n=L.night(0),p=await (await b.createBrowserContext()).newPage();p.on('pageerror',e=>ok(false,e.message));await p.setViewport({width:W,height:H,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ await p.exposeFunction('srv',(m,x)=>String(m==='POST'?L.post(x):L.get(Object.fromEntries(new URL(x).searchParams))));
+ await p.evaluateOnNewDocument(()=>{window.TL_LEAGUE='https://league.test/x';window.fetch=(u,o)=>String(u).includes('league.test')?srv(o&&o.method==='POST'?'POST':'GET',o&&o.body||String(u)).then(t=>new Response(t)):Promise.reject(new Error('off'));if(!localStorage.getItem('advten-grown-progress'))localStorage.setItem('advten-grown-progress',JSON.stringify({v:1,met:{},beat:{quota:1},lv:{},tot:{},rec:{},recs:{},runs:3,wins:0}));});
+ const e=(f,...a)=>p.evaluate(f,...a),open=async()=>{await p.goto('file://'+R+'/labs/first-run-guide/index.html?mute=1&frame=off&tonight=1',{waitUntil:'load'});await w(1500);};
+ const who=()=>e(()=>({hid:document.getElementById('tnWho').hidden,open:!document.getElementById('tnSheet').hidden,rows:document.querySelectorAll('#tnBoard .tr').length,over:document.documentElement.scrollHeight-innerHeight,box:[...document.querySelectorAll('.sheet:not([hidden]) .box')].map(x=>[x.scrollHeight-x.clientHeight,Math.round(x.getBoundingClientRect().bottom-innerHeight),Math.round(x.getBoundingClientRect().top)])}));
+ await open();const S0=await e(()=>run.pinOffers.map(o=>o.t));
+ const mk=(i,name,b,s)=>L.post({night:n,id:'testdevice'+i,name,s,build:b?{r:[['quick',2],0],g:[],b}:{r:[['quick',2],0],g:[]},v:'t'});
+ L.post({night:n,id:'testdevice9',name:'Test Long',s:[900,900,900],v:'t',build:{r:Array(10).fill(['quick',2,'lantern',2]),g:[],b:[[S0[2]],[],[]]}});mk(0,'Test Ada',[[S0[0],S0[1]],[],[]],[400,500,600]);mk(1,'Test Bartho',[[S0[1],S0[4]],[],[]],[300,300,300]);mk(2,'Test Cy',[[S0[1]],[],[]],[200,200,200]);mk(3,'Test Di',[[S0[1],S0[9]],[],[]],[100,100,200]);mk(4,'Test Old',null,[50,60,70]);
+ await open();ok((await who()).open&&(await who()).hid,W+': hidden before your score is in');
+ await e(()=>document.getElementById('tnGo').click());await w(1200);
+ const first=await e(()=>{shopPlacePin(0,0);const a=JSON.stringify(run.tnb);shopUndo();const b=JSON.stringify(run.tnb||null);const c=run.pinOffers.map((o,i)=>[i,o.cost]).sort((x,y)=>x[1]-y[1]).slice(0,3).map(x=>x[0]);c.forEach((i,j)=>shopPlacePin(i,j+1));return{a,b,got:run.tnb[0],want:c.map(i=>run.pinOffers[i].t),sh:run.tnsh[0].length};});
+ ok(/\[\[".+"\],\[\],\[\]\]/.test(first.a)&&!/"/.test(first.b),W+': Undo takes the buy back out');ok(first.got.join()===first.want.join()&&first.sh===10,W+': shop 1, three buys and a shelf of ten');
+ await p.reload({waitUntil:'load'});await w(1200);ok(await e(()=>run.tnb[0].length===3&&run.tnsh[0].length===10),W+': kept over a reload');
+ // the later shops, without bowling: the shop after game 1 and after game 2
+ const later=await e(()=>{const o=[];run.opening=0;for(const g of [0,1]){run.game=g;run.stock=null;run.rs=1;rollOffers();showShop();run.cash=40;const i=run.pinOffers.findIndex(x=>x.cost<30);shopPlacePin(i,5+g);o.push(run.tnb[g+1].length,run.tnsh[g+1].length);}return o.join();});ok(later==='1,10,1,10',W+': shops 2 and 3: '+later);
+ await e(()=>{run.game=2;run.opening=0;run.nsc=[210,220,230];run.tot={pts:660,balls:30,best:90,pins:100,strikes:1};tnLeave(run,true);clearSave();});await open();
+ await e(()=>{document.getElementById('tnNameIn').value='Test Me';document.querySelector('#tnName button').click();});await w(900);
+ const row=L.rows.find(r=>r[3]==='Test Me'),len=row&&row[8].length;ok(row&&JSON.parse(row[8]).b[0].length===3&&!JSON.parse(row[8]).sh,W+': posted with the buys, not the shelves: '+len+' characters');
+ const q=await who();ok(q.open&&q.rows===5&&!q.hid&&q.over<=0&&q.box.every(x=>x[0]<=1&&x[1]<=0&&x[2]>=0),W+': the button on the league sheet, no scrolling '+JSON.stringify(q.box));await p.screenshot({path:OUT+W+'-league.png'});
+ await e(()=>document.querySelector('#tnBoard .tr').click());await w(200);const q1=await who();ok(!!(await e(()=>!document.getElementById('tnBuild').hidden))&&q1.box.every(x=>x[0]<=1&&x[1]<=0&&x[2]>=0),W+': with a build open '+JSON.stringify(q1.box));await p.screenshot({path:OUT+W+'-build.png'});
+ await e(()=>document.querySelector('#tnBoard .tr').click());await w(100);await e(()=>document.querySelector('#tnWho button').click());await w(300);const g=await e(()=>[...document.querySelectorAll('#whoGrid .wp')].map(x=>x.getAttribute('aria-label')));ok(g.length===10&&g.filter(x=>/Test Ada/.test(x)).length===2&&g.some(x=>/You/.test(x)),W+': ten pins with names');await p.screenshot({path:OUT+W+'-who.png'});
+ // the longest rule in the game on the line under the shelf, and every tab
+ const fit=await e(()=>{const o=[],B=[...document.querySelectorAll('#whoGrid .wp')];for(let t=0;t<3;t++){document.querySelectorAll('#whoTabs button')[t].click();for(let i=0;i<10;i++){const x=document.querySelectorAll('#whoGrid .wp')[i];if(!x)continue;x.click();const b=document.querySelector('#whoSheet .box');o.push(Math.max(b.scrollHeight-b.clientHeight,Math.ceil(b.getBoundingClientRect().bottom-innerHeight),-Math.floor(b.getBoundingClientRect().top)));}}document.querySelectorAll('#whoTabs button')[0].click();document.querySelectorAll('#whoGrid .wp')[1].click();if(document.getElementById('whoSheet').hidden||!document.getElementById('tnSheet').hidden)return 999;return Math.max(...o);});ok(fit<=1,W+': every pin of the three shops fits, worst '+fit);await w(200);await p.screenshot({path:OUT+W+'-tap.png'});
+ await e(()=>document.getElementById('whoDone').click());ok((await who()).open,W+': Done goes back to the league');
+ await p.close();}
+await b.close();
+console.log(bad?bad+' FAILED':'ALL PASS');process.exit(bad?1:0);})();

@@ -5601,6 +5601,11 @@ const TN_MIX=['r','r','r','u','u','u','c','c','c','c'];
 // All of it from the night of 23 December, so nobody's shop changed partway through a night
 const TN_FRESH='2026-12-23',TN_OUT=['pennant','furnace','banner','lastcall']/* 27 December: no bosses to beat in the league, and Last call doesn't work there */,TN_OUTLAST=['holdover'];
 const tnFresh=()=>(run&&run.night||tnNight())>=TN_FRESH;
+// Who bought what (28 December, Josh's roadmap picks: Yes): what you buy in each of the night's three shops goes with your score (build.b, a list of pins a shop), and the shelves
+// themselves stay on the phone with the night (sh). Undo takes a buy back out, since it puts the whole run back
+const tnShopAt=()=>run.opening?0:run.game+1;
+function tnBought(k){const B=run.tnb||(run.tnb=[[],[],[]]),i=tnShopAt();if(B[i])B[i].push(k);}
+function tnShelf(){const S=run.tnsh||(run.tnsh=[]),i=tnShopAt();if(i<3&&Array.isArray(run.pinOffers)&&!S[i]){for(let j=0;j<i;j++)if(!S[j])S[j]=[];S[i]=run.pinOffers.slice(0,10).map(o=>o&&o.t).filter(Boolean);}}
 function tnStock(){const at=tnFresh()?(run.opening?'open':'after '+run.game):'';if(!run.stock||(run.stockAt||'')!==at){const rs=run.rs;run.rs=tnHash(run.night+'|stock'+(at&&'|'+at));const no=at?TN_OUT.concat(run.game>=1&&!run.opening?TN_OUTLAST:[]):[],all=Object.keys(PINS).filter(k=>pinSold(k)&&labOn('pin',k)&&!no.includes(k)&&!heldBack(k)),out=[];
     for(const t of TN_MIX){const a=all.filter(k=>PINS[k].tier===t&&!out.includes(k));if(a.length)out.push(a[Math.floor(rng()*a.length)]);}
     run.rs=rs;run.stockAt=at;run.stock=out.sort((a,b)=>PINS[b].cost-PINS[a].cost||(a<b?-1:1));}
@@ -6125,7 +6130,7 @@ function setCash(bump){const t='$'+run.cash;if(CASH.textContent===t)return;CASH.
 function render(anim){renderPieces(anim);warm();drawOv();drawTrophies();setCash(true);header();
   const gt=gate(),rc=rerollAt(run.rerolls),rb=$('shopReroll');rb.hidden=!!(run&&run.night)||!!gt&&!gt.reroll;
   rb.classList.toggle('poor',run.cash<rc);rb.innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>${rc?'$'+rc:'Free'}</b> <i class="nx">next $${rerollAt(run.rerolls+1)}</i></span>`;rb.setAttribute('aria-label',`Reroll the shop, ${rc?'$'+rc:'free'}. The next reroll costs $${rerollAt(run.rerolls+1)}`);
-  $('shopUndo').disabled=!SHOPUNDO;
+  $('shopUndo').disabled=!SHOPUNDO;if(run&&run.night)tnShelf();
   if(!skipAsk){const bo=bossOf(n1());$('shopNext').innerHTML=`<span class="nx">${bo?bossImg(lvlBoss(n1()))+bo.name:kindName(n1())}</span><span class="nr">reach <b>${tgtOf(n1())}</b><i class="tri"></i></span>`;fitLabel($('shopNext').querySelector('.nx'));}}
 const n1=()=>run.game+(run.opening?0:1);
 // a whole new look: lay out again (the size, or which furniture stands, changed), the floor, the window, then the pieces
@@ -6630,7 +6635,7 @@ const replLineP=(it,cost)=>`Or replace ${ruleName(it)} ${netWhy(it,cost)}.`;
 function replPin(i,n){const v=replBack(run.rack[i]);run.rack[i]=newItem('plain');run.cash+=v;if(v)famSold();run.rack[i]=n;return v;}
 function shopPlacePin(oi,i,repl){const o=shopOffer(run.pinOffers,oi),it=run.rack[i];if(!o||!it)return'none';if(o.bought)return'gone';
   const v=repl&&rulesOf(it).length===1&&!hasR(it,o.t)?{verb:'Replace'}:pairVerdict(o.t,it);if(v.bad)return v.bad;if(run.cash+(v.verb==='Replace'||v.verb==='Replace pair'?replBack(it):0)<o.cost)return'cash';   // what the old pin pays back counts, as the button says
-  shopSnap();run.cash-=o.cost;o.bought=true;run.bought=true;pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);const at=' at '+(i+1);
+  shopSnap();run.cash-=o.cost;o.bought=true;run.bought=true;if(run.night)tnBought(o.t);pstat(pkey('pin',o.t),'b');progSave();tipsChanged(i);const at=' at '+(i+1);
   const ol=o.lv||1;if(o.prize){run.prize=null;run.seen.push('placed the prize '+short(o.name)+(ol>1?' L'+ol:''));}
   if(v.verb==='Level up'){if(it.t2===o.t&&it.t!==o.t)it.lv2=Math.min(3,lvOf(it,o.t)+ol);else it.lv=Math.min(3,LVL(it)+ol);if(o.t==='fading')delete it.fu;run.seen.push('levelled '+short(PINS[o.t].name)+(pairOf(it)?' half':'')+' to L'+lvOf(it,o.t)+' $'+o.cost+at);}
   else if(v.verb==='Pair'){it.t2=o.t;it.lv2=ol;run.seen.push('paired '+ruleTag(it)+' $'+o.cost+at);}
@@ -9080,7 +9085,7 @@ const TN_KEY='advten-tonight';
 function tnStore(){try{const d=JSON.parse(LSX.getItem(TN_KEY)||'null');if(d&&d.nights)return d;}catch(e){}return{nights:{}};}
 function tnLeave(r,won){if(!r||!r.night||r.tnDone||!(r.tot&&r.tot.balls))return;r.tnDone=1;const D=tnStore();if(D.nights[r.night])return;
   const S=(r.nsc||[]).slice(0,3).map(x=>Math.round(x)||0);if(!won&&S.length<=r.game)S[r.game]=Math.round(r.tot.pts-S.reduce((a,b)=>a+(b||0),0))||0;   // left partway: what it had
-  D.nights[r.night]={p:S.reduce((a,b)=>a+b,0),s:S,done:!!won,build:{r:r.rack.map(it=>it.t==='plain'&&!it.t2?0:[it.t,it.lv||1].concat(it.t2?[it.t2,it.lv2||1]:[])),g:Object.keys(r.gear||{}).filter(k=>r.gear[k])}};r.tnCount=1;
+  D.nights[r.night]={p:S.reduce((a,b)=>a+b,0),s:S,done:!!won,build:{r:r.rack.map(it=>it.t==='plain'&&!it.t2?0:[it.t,it.lv||1].concat(it.t2?[it.t2,it.lv2||1]:[])),g:Object.keys(r.gear||{}).filter(k=>r.gear[k]),b:r.tnb||[[],[],[]]},sh:r.tnsh};r.tnCount=1;
   const ks=Object.keys(D.nights).sort();while(ks.length>60)delete D.nights[ks.shift()];try{LSX.setItem(TN_KEY,JSON.stringify(D));}catch(e){}}
 // records for a run length: four bosses keep P.rec (as before 3 December); six and eight keep their own in P.recs
 function recOf(P,n){if(!(n>4))return P.rec;P.recs=P.recs||{};return P.recs[n]=Object.assign({game:0,ball:0,run:0},P.recs[n]);}
@@ -10382,6 +10387,11 @@ if(run&&run.looks)BDNEED(run.looks[Math.floor(run.game/3)]);
 #tnBoard .tr{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 12px;background:var(--ink);border:0;border-radius:4px;box-shadow:none;text-align:left;font:500 16px/1 var(--body);letter-spacing:0;color:var(--chalk)}
 #tnBoard .tr i{font:500 14px/1 var(--num);font-style:normal;color:var(--dim)}#tnBoard .tr b{font:500 18px/1 var(--num);color:var(--chalk)}
 #tnBoard .tr.me{box-shadow:inset 0 0 0 2px var(--coin)}#tnBoard .tr.first b{color:var(--coin)}
+#tnSheet .box:has(#tnBuild:not([hidden])) :is(#tnNote,#tnMe,#tnSay){display:none}/* a long build needs their room on a short phone */#tnWho{margin:0}#tnWho[hidden]{display:none}#tnWho button{flex:1 1 auto}
+#whoTabs{display:flex;gap:4px}#whoTabs button{flex:1 1 0;min-width:0;min-height:46px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--ink);border:2px solid transparent;border-radius:6px;box-shadow:none;letter-spacing:0;color:var(--chalk);font:500 15px/1 var(--body)}#whoTabs button small{font:400 12px/1 var(--body);color:var(--dim)}#whoTabs button[aria-pressed=true]{border-color:var(--coin)}
+#whoGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#whoGrid .wp{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:116px;padding:7px 2px 5px;background:var(--ink);border:2px solid transparent;border-radius:6px;box-shadow:none;letter-spacing:0;color:var(--chalk)}#whoGrid .wp img{width:auto;height:56px;margin:0 0 2px;image-rendering:pixelated}#whoGrid .wp.no img{opacity:.38}#whoGrid .wp[aria-pressed=true]{border-color:var(--coin)}
+#whoGrid .wp span{max-width:100%;padding:2px 4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1.1 var(--body);color:var(--chalk)}#whoGrid .wp span.me{background:var(--coin);color:var(--ink)}#whoGrid .wp span.lit{box-shadow:0 0 0 2px var(--chalk)}
+#whoSay{min-height:4.2em;font:400 14px/1.4 var(--body)}
 #tnBoard .msg{padding:9px 12px;background:var(--ink);border-radius:4px;font:400 14px/1.3 var(--body);color:var(--dim)}
 #tnBuild{padding:10px;background:var(--ink);border-radius:6px}#tnBuild[hidden]{display:none}#tnBuild .bt{display:flex;justify-content:space-between;font:500 15px/1.2 var(--body);color:var(--chalk);margin-bottom:8px}#tnBuild .bt small{font:400 13px/1.2 var(--num);color:var(--dim)}
 #tnBuild .bl{font:400 14px/1.4 var(--body);color:var(--chalk)}
@@ -10403,8 +10413,16 @@ if(run&&run.looks)BDNEED(run.looks[Math.floor(run.game/3)]);
   <div id="tnBossRow"></div>
   <div id="tnBoard" hidden></div>
   <div id="tnBuild" hidden></div>
+  <div class="row" id="tnWho" hidden><button type="button">Who bought what</button></div>
   <p class="q" id="tnNote"></p>
   <div class="row"><button id="tnCover" type="button">Main menu</button><button id="tnShare" type="button" hidden>Share</button><button class="main" id="tnGo" type="button"></button></div>
+</div></div>
+<div class="sheet" id="whoSheet" hidden><div class="box">
+  <div class="shead"><h2>Who bought what</h2><b class="chip" id="whoDay"></b></div>
+  <div id="whoTabs" role="group" aria-label="Shops"></div>
+  <div id="whoGrid"></div>
+  <p id="whoSay"></p>
+  <div class="row"><button class="main" id="whoDone" type="button">Done</button></div>
 </div></div>
 <script>
 // Tonight's league: its sheet before the first shop and after the third game, the night's board, and what Share says. The board lives at TL_LEAGUE (tools/league/),
@@ -10435,12 +10453,26 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     el('tnSay').textContent=!w?(Array.isArray(P)?'Nobody bowled this night.':P==='fail'?'This night could not be reached.':'Reading the board.'):(at===0?'You won':w.name+' won')+' with '+num(p)+' points.'+(at>0?' You came '+nth(at+1)+' of '+rows.length+'.':at<0?' You didn’t bowl this night.':rows.length>1?' '+rows[1].name+' was next with '+num(rows[1].p)+'.':'');
     const due=k===owed();if(due&&at<0)el('tnSay').textContent='You finished this night’s league with '+num(R.p)+' points.'+(PB[k]==='load'?' Posting your score.':R.name?' It could not be posted. Tap the night to try again.':' It counts, and you can still post it.');
     const mine=at>=0?rows[at]:R;el('tnMe').hidden=!mine;if(mine)el('tnMe').innerHTML='<span>'+(mine.s||[]).map(num).join(' + ')+'</span><b>'+num(mine.p)+'</b>';el('tnName').hidden=!(due&&!R.name&&at<0);el('tnBossRow').hidden=true;
-    el('tnBoard').hidden=!rows.length;el('tnBoard').innerHTML=lines(rows,at,true);build(rows);
+    el('tnBoard').hidden=!rows.length;el('tnBoard').innerHTML=lines(rows,at,true);build(rows);whoReady(rows,k);
     const near=[];for(let i=1;i<=DAYS;i++){const q=step(tnNight(),-i);if(q>=FIRST&&Array.isArray(past(q))&&past(q)[0])near.push(past(q)[0].name);}const top=near.map(n=>[n,near.filter(x=>x===n).length]).sort((a,b)=>b[1]-a[1])[0];
     el('tnNote').textContent=(rows.length?'Tap a name to see the build.':'')+(top&&top[1]>1?' '+top[0]+' has won '+top[1]+' of the last '+near.length+' nights.':'');
     el('tnShare').hidden=true;el('tnGo').textContent='Back to tonight';};
   const lines=(rows,at,cup)=>rows.map((x,i)=>i).filter(i=>i<SHOW-(at>=SHOW?1:0)||i===at).map(i=>'<button type="button" class="tr'+(rows[i].me?' me':'')+(i===0?' first':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+esc(rows[i].name)+(cup&&i===0?'<img alt="" src="'+cupIcon()+'">':'')+'</span><b>'+num(rows[i].p)+'</b></button>').join('');
   const build=rows=>{const O=el('tnBuild'),x=rows[open];O.hidden=!x;if(x)O.innerHTML='<div class="bt"><span>'+esc(x.name)+'</span><small>'+(x.s||[]).map(num).join(' + ')+'</small></div><div class="bl">'+(esc(buildText(x.build))||(x.build&&x.build.r?'Ten plain pins':'The build wasn’t saved.'))+'</div>';};
+  // the shops of the night on show: the shelf as it stood (kept on this phone if you bowled that night, otherwise the pins somebody bought), and under each pin whoever bought it. Only once your own score is in, like the builds
+  let whoAt=0,whoPin='',whoRows=[],whoK='';
+  const bought=x=>x&&x.build&&Array.isArray(x.build.b)?x.build.b.map(a=>Array.isArray(a)?a.filter(k=>PINS[k]):[]):null;
+  const whoReady=(rows,k)=>{const R=tnStore().nights[k];if(R&&R.build&&!rows.some(x=>x.me))rows=[{me:1,name:'You',build:R.build}].concat(rows);const W=el('tnWho'),n=rows.filter(bought).length;W.hidden=!n||!el('tnBuild').hidden;whoRows=rows;if(whoK!==k){whoK=k;whoAt=0;whoPin='';}};
+  const whoDraw=()=>{const R=tnStore().nights[whoK],kept=R&&Array.isArray(R.sh)?R.sh:[],L=whoRows.filter(bought).map(x=>({n:x.me?'You':x.name,me:x.me,b:bought(x)})),shelf=[0,1,2].map(i=>uniq((kept[i]||[]).filter(k=>PINS[k]).concat(...L.map(x=>x.b[i]||[]))).slice(0,15));
+    const by=(i,k)=>L.map(x=>({n:x.n,me:x.me,c:(x.b[i]||[]).filter(q=>q===k).length})).filter(x=>x.c).sort((a,b)=>(b.me?1:0)-(a.me?1:0));
+    el('whoDay').textContent=day(whoK,{weekday:'short',day:'numeric'}).replace('.','');
+    el('whoTabs').innerHTML=['Shop 1','Shop 2','Shop 3'].map((n,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===whoAt)+'">'+n+'<small>'+(i?'After game '+i:'Before game 1')+'</small></button>').join('');
+    el('whoGrid').innerHTML=shelf[whoAt].map(k=>{const B=by(whoAt,k),few=B.length>3?B.slice(0,2):B;return '<button type="button" class="wp'+(B.length?'':' no')+'" data-k="'+k+'" aria-pressed="'+(k===whoPin)+'" aria-label="'+esc(PINS[k].name)+'. '+(B.length?'Bought by '+esc(B.map(x=>x.n).join(', ')):'Nobody bought it')+'"><img alt="" src="'+bigPin(48,k,[]).cv.toDataURL()+'">'+few.map(x=>'<span class="'+(x.me?'me':'')+'">'+esc(x.n)+'</span>').join('')+(B.length>few.length?'<span>'+(B.length-few.length)+' more</span>':'')+'</button>';}).join('');
+    const B=whoPin?by(whoAt,whoPin):[],and=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0],old=whoRows.filter(x=>!bought(x)).map(x=>x.me?'you':x.name);
+    el('whoSay').innerHTML=whoPin?'<b>'+esc(PINS[whoPin].name)+'</b> '+rich(PINS[whoPin].text(1))+' '+(B.length?esc(and(B.map(x=>x.n)))+' bought it.':'Nobody bought it.'):shelf[whoAt].length?'Tap a pin to see what it does.'+(old.length?' There is nothing here for '+esc(and(old))+', who played an older version.':''):'Nobody bought anything in this shop.';};
+  el('tnWho').addEventListener('click',()=>{whoPin='';whoDraw();el('tnSheet').hidden=true;el('whoSheet').hidden=false;});el('whoDone').addEventListener('click',()=>{el('whoSheet').hidden=true;el('tnSheet').hidden=false;});
+  el('whoTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){whoAt=+b.dataset.i;whoPin='';whoDraw();}});
+  el('whoGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b){whoPin=whoPin===b.dataset.k?'':b.dataset.k;whoDraw();}});
   const text=()=>{const k=run&&run.night||tnNight(),R=tnStore().nights[k];if(!R)return '';const at=board&&board.rows?board.rows.findIndex(x=>x.me):-1;
     return ['Temperance Lanes, tonight’s league',day(k,{weekday:'long',day:'numeric',month:'long'}),num(R.p)+' points'+(at>=0?', number '+(at+1)+' of '+board.rows.length:''),R.s.map(num).join(' + '),LINK].join('\n');};
   window.TN_text=text;
@@ -10467,7 +10499,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     B.hidden=!TL_LEAGUE;const at=rows.findIndex(x=>x.me);
     B.innerHTML=rows.length?lines(rows,at)
       :'<div class="msg">'+(state==='load'?'Reading the board.':state==='fail'?'The board could not be reached. Your score is safe and will be posted next time you open the league.':'Nobody has posted a score tonight.')+'</div>';
-    build(R?rows:[]);
+    build(R?rows:[]);whoReady(R?rows:[],k);
     el('tnNote').textContent=R?(rows.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Everyone gets the same '+(tnFresh()?'shops':'ten pins')+'. Only your first run each night counts, and leaving it early counts too.';
     el('tnShare').hidden=!R;el('tnGo').textContent=R?'Practice':'Start';};
   window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;view=end=null;const o=owed();if(o&&(late===o||kept('late')!==o)){view=o;kept('late',o);}draw();el('tnSheet').hidden=false;load();if(o&&tnStore().nights[o].name)postLate(o);};
@@ -10731,7 +10763,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='7952388652';
+window.TL_BUILD='63f25e1520';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

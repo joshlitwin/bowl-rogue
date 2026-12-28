@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 28 December, 19:00: Cherry Beach on a full moon, and who bought what
+- `moonNight` and `moonOff` in the game: the three nights around a full moon by the phone's clock, a night lasting to 5 in the morning. Only the fifth alley of a six-boss run changes (`levelStages`), it is kept in the run (`run.lv`), and the bots never see it. `PROG.lake` opens the wallpaper; `?moon=1`. `node tools/full-moon-test.js`.
+- League: `tnBought` and `tnShelf` keep each shop's buys and shelf; the buys go in the `build` that is posted (`b`), so the Sheet's script is unchanged. The shelves stay on the phone. Friends on v28 send no buys. `node tools/league/who-bought-test.js`. An open build now hides your score, the line above it and the note, because a long one ran off a 360x600 screen.
+
 ## 28 December, 13:30: friends v28
 - The same game as `main`, no league change. A new release's films file is named by its version; the one before stays.
 
