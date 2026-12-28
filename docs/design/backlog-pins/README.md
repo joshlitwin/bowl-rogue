@@ -44,7 +44,7 @@ Ten-frame games, 32 seeds. The pin is level 1 in game 5, level 2 in game 11, lev
 
 The bot aims better than a person, never misses on purpose and doesn't plan for Baker or Last call. Leadoff is the one most likely to look stronger here than in his hands. No pairs were tested, nor any of the pieces in the league.
 
-Full tables: `pins.txt` (Leadoff there is at 12, 20 and 28), `last-call.txt`. Not handled yet: Last call does nothing in Head to head or the god fight.
+Full tables: `pins.txt` (Leadoff there is at 12, 20 and 28), `last-call.txt`. Last call works under every boss, Head to head included (Josh, 27 December); it does nothing in the god fight.
 
 ## Files
 `tools/backlog-pins/`: `rules.py` (the rules, as edits on the game), `art.py` (stand-in looks), `build.py` (the lab), `test.js`, `page.py` and `bot.js`.

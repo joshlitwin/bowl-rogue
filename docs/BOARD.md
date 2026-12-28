@@ -1,5 +1,5 @@
 # Board
-Updated 27 December 2026, 19:15. Only what is true now. Finished lines are deleted.
+Updated 27 December 2026, 19:31. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Counter pin boss: worth having, and marked how often** (asked 27 Dec). [Play it](https://joshlitwin.github.io/bowl-rogue/labs/counter-pin/). Suggested: a new pin every frame; the bot barely noticed a pin marked once a game. Until he picks: it stays a lab.
