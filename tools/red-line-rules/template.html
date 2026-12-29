@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>At the red line · Temperance Lanes</title>
+<meta name="theme-color" content="#1d100a">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<!-- Built by tools/red-line-rules/build.js from template.html: edit there. Every number comes from the game's own advance(). -->
+<style>
+@font-face{font-family:'Fugaz One';font-weight:400;font-display:swap;src:url(../../play/fonts/fugaz-one/fugaz-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:400;font-display:swap;src:url(../../play/fonts/jost/jost-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:500;font-display:swap;src:url(../../play/fonts/jost/jost-latin-500-normal.woff2) format('woff2')}
+:root{--ink:#1d100a;--panel:#3a2016;--chalk:#f3e2b8;--dim:#c9a878;--accent:#d86a28;--red:#ff6a52;--coin:#ffd866;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--chalk);font:400 16px/1.3 'Jost',sans-serif;font-synthesis:none}
+main{height:100dvh;max-width:430px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+h1,h2,p{margin:0}h1{font:400 21px/1.1 'Fugaz One','Jost',sans-serif}
+header{display:flex;justify-content:space-between;align-items:center}
+a,.link{color:var(--dim);font:400 15px/1 'Jost',sans-serif;background:none;border:0;padding:12px 4px;text-decoration:none;touch-action:manipulation}
+#ans{flex:1;min-height:0;border-top:4px solid #e8452e;background:#2a1710;border-radius:0 0 10px 10px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.lead{color:var(--dim);font-size:15px}
+.row{display:flex;align-items:center;gap:8px;font:400 27px/1.1 'Fugaz One','Jost',sans-serif}.row img{height:30px;width:auto}
+.lose{color:var(--red)}.gain{color:var(--coin)}
+.many .row{font-size:20px}.many .row img{height:22px}
+#ans p.rule{font-weight:500}
+#ans p.fact{color:var(--dim)}
+h2{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid button{min-width:0;height:46px;padding:2px 6px;display:flex;align-items:center;gap:6px;border:2px solid var(--panel);border-radius:8px;background:var(--panel);color:var(--chalk);font:500 14px/1.05 'Jost',sans-serif;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.grid img{flex:none;width:26px;height:32px;object-fit:contain;image-rendering:pixelated}.row img{image-rendering:pixelated}
+.grid button[aria-pressed=true]{border-color:var(--coin);background:#5a3018}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+footer{display:flex;justify-content:space-between;gap:4px}
+#log{position:fixed;inset:0;background:var(--ink);padding:16px;display:flex;flex-direction:column;gap:10px;max-width:430px;margin:0 auto}
+#log textarea{flex:1;resize:none;background:#2a1710;color:var(--chalk);border:2px solid var(--panel);border-radius:8px;padding:10px;font:400 16px/1.35 'Jost',sans-serif}
+#log div{display:flex;gap:8px}#log button{flex:1;height:48px;border:0;border-radius:8px;background:var(--panel);color:var(--chalk);font:500 16px 'Jost',sans-serif}
+@media (max-width:380px){h1{font-size:19px}}
+@media (max-height:640px){main{gap:5px;padding-top:4px}.grid button{height:40px}.grid{gap:4px}h2{margin-bottom:2px}#ans{padding:6px 12px;gap:3px;font-size:15px}.row{font-size:23px}.row img{height:24px}.many .row{font-size:17px}.many .row img{height:18px}.many .lead{display:none}a,.link{padding:8px 4px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>What happens at the red line?</h1><a href="../">Labs</a></header>
+<section id="ans" aria-live="polite"></section>
+<section><h2>Pins</h2><div class="grid" id="gPins"></div></section>
+<section><h2>Gear</h2><div class="grid" id="gGear"></div></section>
+<section><h2>The game you’re in</h2><div class="grid" id="gRack"></div></section>
+<footer><button class="link" id="clear" type="button">Clear</button><button class="link" id="no" type="button">This didn’t answer it</button><button class="link" id="res" type="button">Results</button></footer>
+</main>
+<section id="log" hidden><h1>Results</h1><textarea id="txt" aria-label="Results, with room for your notes"></textarea><div><button id="copy" type="button">Copy</button><button id="shut" type="button">Close</button></div></section>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),I=D.items,KEY='tl-redline-log';
+let S=[],L=[];try{L=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+const keep=()=>{L=L.slice(-200);try{localStorage.setItem(KEY,JSON.stringify(L));}catch(e){}},money=c=>c>0?['lose','You lose '+c]:c<0?['gain','You gain '+-c]:['','You lose nothing'],names=()=>S.map(k=>I[k].n).join(' + ');
+for(const k in I){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed','false');b.innerHTML='<img alt=""><span></span>';b.firstChild.src=I[k].img;b.lastChild.textContent=I[k].n;$(I[k].g==='gear'?'gGear':I[k].g==='rack'?'gRack':'gPins').append(b);b.onclick=()=>pick(k);}
+// three at most, one game at a time: a fourth takes the place of the first
+function pick(k){if(S.includes(k))S=S.filter(x=>x!==k);else{if(I[k].g==='rack')S=S.filter(x=>I[x].g!=='rack');S.push(k);if(S.length>3)S.shift();}draw();if(S.length>1){L.push(names());keep();}}
+function answer(){if(!S.length)return{rows:[['plain',20]],rules:['Pick up to three things you have.'],facts:[]};
+  const A=D.sets[S.slice().sort().join('+')],rows=A.r,one=rows.length===1,f=[],r=rows[0];
+  if(rows.some(r=>r[4]))f.push('It waits on the line for one frame first.');
+  if(one){f.push(S.includes('oneway')?'It’s out for the rest of the game.':r[2]>1?'It comes back worth '+r[2]+'.':'It comes back worth 1'+(r[5]?' and turns plain.':'.'));}else if(S.includes('oneway'))f.push('Each one is out for the rest of the game.');
+  if(r[3])f.push(one?'The Piggy bank gains '+r[3]+'.':'The Piggy bank gains the value of each.');
+  const tail=[];if(one)for(const k in r[6])if(r[6][k]!==r[1])tail.push('If the '+I[k].n+' falls on that ball, '+money(r[6][k])[1].replace('You','you')+'.');
+  return{rows,rules:A.l,facts:[f.join(' ')].concat(tail.length>1?[tail.join(' ')]:tail).filter(Boolean)};}
+function draw(){const a=answer(),el=$('ans');el.textContent='';el.className=a.rows.length>1?'many':'';const p=(c,t)=>{const x=document.createElement('p');x.className=c;x.textContent=t;el.append(x);};
+  const x=a.rows[0][0];p('lead',a.rows.length>1?'Each pin is worth 20 when it crosses.':(x==='plain'?'A pin':'A '+I[x].n)+' worth 20 crosses.');
+  for(const r of a.rows){const m=money(r[1]),d=document.createElement('div');d.className='row '+m[0];if(a.rows.length>1){const i=new Image();i.src=I[r[0]].img;i.alt=I[r[0]].n;d.append(i);}d.append(m[1]);el.append(d);}
+  a.rules.forEach(t=>p('rule',t));a.facts.forEach(t=>p('fact',t));
+  document.querySelectorAll('.grid button').forEach(b=>b.setAttribute('aria-pressed',S.includes(b.dataset.k)));$('no').hidden=!S.length;$('clear').style.visibility=S.length?'':'hidden';$('no').textContent='This didn’t answer it';}
+$('clear').onclick=()=>{S=[];draw();};
+$('no').onclick=()=>{L.push('NOT ANSWERED  '+names());keep();$('no').textContent='Added to Results';};
+$('res').onclick=()=>{$('txt').value='At the red line, results\n'+(L.join('\n')||'Nothing looked up yet.')+'\n\nNotes\n';$('log').hidden=false;};
+$('shut').onclick=()=>{$('log').hidden=true;};
+$('copy').onclick=async()=>{const t=$('txt');try{await navigator.clipboard.writeText(t.value);}catch(e){t.select();document.execCommand('copy');}$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1200);};
+draw();
+</script>
+</body>
+</html>

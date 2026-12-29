@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 28 December, night: the red line lookup
+- `tools/red-line-rules/engine.js` runs the game's own `advance()` for every set of up to three things (359), in the main game and the friends release. `rulings.js` holds the sentences, each with a check on the game's result. `build.js` writes the page, so edit `template.html`, not the page.
+- After a change to a crossing's cost, run `build.js`, then `test.js`. A wrong ruling stops the build. A result the cards don't add up to, with no ruling, fails the test.
+- It covers level 1 pins and a pin worth 20. Levels, growth and scoring aren't in it.
+
 ## 28 December, night: v29, icons, the claw, numbers
 - **v29** went to friends without the four new pieces of gear. **v30**, the same night, has them, plus Unpair's bench gone, the 22 icons, the prize machine's gear, points in the run line and Your run with the bosses. The build deletes older `films-v*.js` when two versions go out in a day: bring them back with `git checkout`.
 - **The claw's jump:** `clawStep` stops the claw by `it.h`, the old drawing's height. `clawDraw` now sets `it.h` from what it draws.
