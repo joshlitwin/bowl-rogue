@@ -115,6 +115,7 @@ body.dusk .ui{transform:translateY(calc(var(--px,2px)*10));opacity:0;pointer-eve
 const P='tl-play-',get=k=>{try{return localStorage.getItem(P+k);}catch(e){return null;}};
 // records: furthest game, best ball, best run total
 try{const G=JSON.parse(get('advten-grown-progress')||'null'),r=G&&G.rec;if(r&&r.game){const e=document.getElementById('rec');
+  for(const k of ['game','ball','run'])r[k]=Number(r[k])||0;   // numbers only: a save code can put anything in the records (29 December)
   e.innerHTML=[['Game',r.game],['Ball',r.ball],['Run',r.run]].map(([l,v])=>`<span><small>${l}</small><b>${v}</b></span>`).join('');
   e.setAttribute('aria-label',`Records: furthest game ${r.game}, best ball ${r.ball}, best run ${r.run}`);e.setAttribute('role','img');e.hidden=false;}}catch(e){}
 // League shows for everyone (22 December): hidden until there was progress, it looked missing on a fresh Home Screen icon, which keeps its own saves
@@ -133,7 +134,8 @@ try{const d=JSON.parse(get('advten-grown-len6-save')||'null');
   if(d&&d.run&&(!d.run.done||/^god/.test(d.screen)||d.run.god19)){const bb=(d=>{const done=['win','shop','claw'].includes(d.screen)||d.run.done?1:0;return Math.floor((d.run.game+done)/3);}),bt=n=>n?`Continue<small>${n} boss${n>1?'es':''} beaten</small>`:'Continue';   // Josh, 20 December: "instead of game 1/18 on the cover which could be intimidating it could say how many bosses were defeated"
   document.getElementById('play').innerHTML=bt(bb(d));
     // New run with a run saved: a second tap confirms, then the game opens with ?new=1 and drops the save
-    const f=document.getElementById('fresh');f.addEventListener('click',e=>{if(!f.classList.contains('ask')){e.preventDefault();f.classList.add('ask');f.textContent='Drop this run?';f.dataset.at=Date.now();}else if(Date.now()-f.dataset.at<600)e.preventDefault();   /* a double tap doesn't drop the run */});}}catch(e){}
+    const okNew=()=>{try{sessionStorage.setItem('tl-new-ok','1');}catch(e){}};   // the game drops a saved run only when a button here said so, never for a bare link (29 December)
+  for(const f of [document.getElementById('fresh'),document.getElementById('tutorial')])f.addEventListener('click',e=>{if(!f.classList.contains('ask')){e.preventDefault();f.classList.add('ask');f.textContent=f.id==='tutorial'?'Drop run?':'Drop this run?';f.dataset.at=Date.now();}else if(Date.now()-f.dataset.at<600)e.preventDefault();   /* a double tap doesn't drop the run */else okNew();});}}catch(e){}
 // What's new (19 December): the lines from tools/release/changelog.json for each version since the one this player last saw here, newest first: this version's lines, and an older version's only whole and if no more than seven lines show in all.
 // Only for someone who has played before (records or a run saved under tl-play-); a first visit just notes the version. Shown once: the version is noted as it shows.
 // A tap anywhere on it closes it; it sits over the records and Play, and never blocks them.

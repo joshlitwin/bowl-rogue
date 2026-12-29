@@ -65,6 +65,7 @@ if(GUIDE){   // since 20 December the guide keeps Grown pins' keys itself (advte
   s=s.replace(FRESH,"fresh=!localStorage.getItem("+JSON.stringify(PREFIX+'advten-grown-progress')+");");   // new: no progress under the release's own keys
   need(count(s,"var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',")===1,'the first-run keys not found');
   s=s.replace("var FR_KEY=FRTUT?'advten-grown-tutfr':'advten-grown-fr',","var FR_KEY=FRTUT?'"+PREFIX+"guide-tutfr':'"+PREFIX+"guide-fr',");   // the same keys as v8 (tl-play-guide-…), so a friend's first run carries on
+  need(count(s,'window.TL_STORE||localStorage')===1,'the check on ?new=1 links');s=s.replace('window.TL_STORE||localStorage','window.TL_STORE');   // it looks for the release's own saved run
   const left=(s.match(/localStorage/g)||[]).length;   // every use left: LSX's one, and the guide's own on tl-play-guide- keys and the fresh test
   need(!/'advten-grown-(tut)?fr'/.test(s),'a first-run key is left unmapped');
   need(count(s,'S=window.localStorage;')===1,"expected LSX's S=window.localStorage;");
@@ -72,7 +73,8 @@ if(GUIDE){   // since 20 December the guide keeps Grown pins' keys itself (advte
 }else{
   need(count(s,'localStorage')===1&&count(s,'S=window.localStorage;')===1,'expected exactly one localStorage use, LSX\'s S=window.localStorage;');
 }
-need(!/sessionStorage|indexedDB|document\.cookie/.test(s),'the game now uses sessionStorage, indexedDB or cookies');
+// one use is allowed: the cover's yes to dropping a run ('tl-new-ok'), read and cleared as the game opens; it holds nothing of the player's
+need(!/sessionStorage|indexedDB|document\.cookie/.test(s.replace(/sessionStorage\.(getItem|removeItem)\('tl-new-ok'\)/g,'')),'the game now uses sessionStorage, indexedDB or cookies');
 s=s.replace('S=window.localStorage;','S=window.TL_STORE;');
 
 // ---- 2. head: title, link-preview tags, icons, manifest, Google Fonts out
@@ -154,6 +156,8 @@ s=s.replace('<meta charset="utf-8">','<meta charset="utf-8">\n'+HEAD);
 
 // ---- 6. the body block: Share, Send notes, the version mark
 const fb=fbArg!==null?fbArg:FEEDBACK_URL,counter=ctArg!==null?ctArg:COUNTER;need(/^[a-z0-9-]*$/.test(counter),'the GoatCounter code is letters, digits and hyphens');
+// Settings says so, since Share my runs doesn't turn the counts off (29 December, security review). The main game counts nothing, so only the release says it
+if(counter){const say='The game’s maker gets how each run went, the pins and gear you saw, and your counts so far. No name is sent, only a random number for this phone.</p>';need(count(s,say)===1,'the line under Share my runs');s=s.replace(say,'The game’s maker gets how each run went and what you saw. No name is sent, only a random number. Visits and a few firsts are always counted.</p>');}
 // Milestone counts (Josh, 21 December: "Analytics plan seems good"). Seven milestones of a new player, each sent once per device, named with the version;
 // no names, no ids, no cookies. Someone who had played before counts once a version as returning, and is left out of the new-player numbers.
 const COUNTS=`

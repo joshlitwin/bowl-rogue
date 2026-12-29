@@ -49,7 +49,7 @@ const STATE=`JSON.stringify({game:run.game,frame:g.frame,total:total(),cash:run.
   await p.screenshot({path:'/tmp/save-carry-continue.png'});
   // C. the Tutorial from that device: a first run of its own
   const before=await p.evaluate(()=>localStorage.getItem('advten-grown-len6-save'));
-  await p.goto(base(),{waitUntil:'load'});await sleep(4300);await p.click('#tutorial');await sleep(2500);
+  await p.goto(base(),{waitUntil:'load'});await sleep(4300);await p.click('#tutorial');await sleep(700);say(await p.evaluate(()=>document.getElementById('tutorial').textContent)==='Drop run?','with a run saved, Tutorial asks first');await p.click('#tutorial');await sleep(2500);
   const tut=await p.evaluate(()=>({on:FR.on,key:FR_KEY,goal:!document.getElementById('frGoal').hidden,game:run.game}));
   say(tut.on&&tut.key==='advten-grown-tutfr'&&tut.game===0,`the Tutorial plays a first run (FR on ${tut.on}, key ${tut.key}, goal screen ${tut.goal}, game ${tut.game+1})`);
   const after=await p.evaluate(()=>localStorage.getItem('advten-grown-len6-save'));const strip=x=>{const d=JSON.parse(x);delete d.at;return JSON.stringify(d);};

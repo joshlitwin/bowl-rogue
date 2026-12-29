@@ -11,6 +11,7 @@ Updated 29 December 2026, 09:00. Only what is true now. Finished lines are delet
 ## Next
 
 ## For later
+- The league before any public link or an itch copy (parked, 29 Dec): the 200 scores a night limit and the scores lost past it, made-up scores and rude names, junk builds, an off switch, and keeping copies of the game off the friends' board.
 - Timeout, as gear (Maybe, 28 Dec).
 - Rematch a boss (Maybe, 28 Dec): it has to read as fun and not another life.
 - A current in Bremner Alley (Maybe, 28 Dec): as an optional hard mode setting.
