@@ -4,6 +4,12 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 28 December, night: v29, icons, the claw, numbers
+- **v29** went to friends without the four new pieces of gear. Not in it, for the next one: Unpair's bench gone, the 22 icons, the prize machine's gear, points in the run line.
+- **The claw's jump:** `clawStep` stops the claw by `it.h`, the old drawing's height. `clawDraw` now sets `it.h` from what it draws.
+- **Points for every pin and pair** ride in the run line's "pins kept" column after ` | points: `, so the Sheet's script did not change.
+- **The numbers dashboard** (https://claude.ai/artifact/3QFzqDsKHDwB7hvhr4Pw5U) reads the league Sheet live, plus two fixed files made by `tools/numbers/build.py`. Its page is `tools/numbers/page.html`.
+
 ## 28 December, evening: gear you use, the wall, Dot
 - **Gear:** `g.use` holds the piece that is on with the board as it was, so the button can put it back; the throw spends it (`useSpend`). The board itself moves, so Next, the log and the save need nothing special. Prices are guesses: no bot has played with them.
 - **The wall:** 26 deeds in `WALL`. A leave is kept in `g.leave` as rack places. `PROG.towns` lists the alleys where a boss was beaten.
