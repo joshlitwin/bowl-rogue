@@ -646,6 +646,7 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 #title{cursor:pointer;padding:6px 4px;margin:-6px -4px}
 .lanepeek{z-index:4;width:max-content;max-width:calc(100% - 20px);padding:6px 10px 7px 8px;pointer-events:none}
 .lanepeek p.now{margin-top:4px;color:var(--coin)}
+p.mix,#shopInfo p.mix{display:flex;align-items:center;gap:7px;margin:6px 0 0;padding-top:5px;border-top:1px solid rgba(255,242,216,.22);color:var(--coin);clear:both}p.mix img,p.mix img.sw{flex:none;width:auto;height:18px;margin:0!important;image-rendering:pixelated}p.mix span{min-width:0}#shopInfo:has(p.mix):has(.demobtn.say:not(.own)){padding-bottom:46px}
 .lanepeek button.hold{pointer-events:auto;display:flex;align-items:center;gap:6px;margin-top:6px;min-height:36px;padding:0 10px;border:2px solid var(--chalk);border-radius:4px;background:var(--ink);color:var(--chalk);font:400 13px/1 var(--display)}
 .lanepeek button.hold.on{background:var(--chalk);color:var(--ink)}
 .lanepeek button.hold span{display:flex;gap:3px}.lanepeek button.hold i{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid currentColor}
@@ -3594,7 +3595,7 @@ const BOSSUI={short:{rule:'The red line is one row closer to the pins. A pin tha
   cold:{rule:gi=>'No pin grows faster than ×'+coldOf(gi)+'.',hard:'fast growers'},
   fine:{rule:'A ball that knocks nothing down costs a tenth of the target, 20 at least.',hard:'gutter balls'},pick:{rule:'After each frame, your most valuable standing pin loses half its value.',hard:'one big pin'},
   early:{rule:'The game ends after frame 8.',hard:'slow plans'},ceil:{rule:gi=>'No pin grows past '+ceilAt(gi)+'.',hard:'big pins'},
-  steep:{rule:'A pin that crosses the red line costs 3 times its value.',hard:'letting pins cross'},single:{rule:gi=>singleOf(gi)?`Bonuses count ${singleOf(gi)>=.75?'three quarters':'half'}. Pins still score their own numbers in full.`:'You score just the numbers on the pins you knock down. No bonuses.',hard:'extra points'},
+  steep:{rule:'A pin that crosses the red line costs 3 times its value. Piggy banks and Parachutes don’t stop it.',hard:'letting pins cross'},single:{rule:gi=>singleOf(gi)?`Bonuses count ${singleOf(gi)>=.75?'three quarters':'half'}. Pins still score their own numbers in full.`:'You score just the numbers on the pins you knock down. No bonuses.',hard:'extra points'},
   shuffle:{rule:'After each frame, the standing pins swap places.',hard:'placement'},side:{rule:'You can only start the ball from one side.',hard:'one throwing line'},
   rival:{rule:'After frames 3, 6 and 9, the other team rolls a ball down the marked strip. Pins it knocks down score nothing.',hard:'big pins left standing'},
   god:{rule:'Everything you score drains its meter. Empty it and its eye opens, for a free throw at it. Hit its eye three times.',hard:''},
@@ -4699,7 +4700,7 @@ const ownLine=p=>{if(!p||p.kind!=='pin')return'';const it=run.rack.find(q=>hasR(
 function clawUI0(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake'),un=!!(C.took&&C.placed&&C.undo);sh.hidden=!!C.took&&!un;sh.textContent=un?'Undo':'New prizes';sh.disabled=un?false:C.shook||CL.mode!=='idle';
   if(C.took){const o=prizeOf(C.took.kind,C.took.t,C.took.lv),place=!C.placed,v=place&&C.sel!=null?clawVerdict(C.took,run.rack[C.sel]):null;
     const go=WORDCHIPS()&&place&&v&&!v.bad;b.innerHTML=!place||go?'Shop<i class="tri r"></i>':v&&!v.bad?(v.verb==='Buy'?'Place':v.verb)+' · free':WORDCHIPS()?'Tap a pin to place it':'Drag it onto a pin';b.disabled=place&&(go||!(v&&!v.bad));   // the pick modes (Josh, 15 December, 07:54): the confirm is on the card, the main button waits   // Josh, 11 December: the button says the prize is free
-    m.innerHTML=prizeInfo(o);if(v&&v.verb==='Level up'){const h=m.querySelector('h3'),q=h&&h.parentNode.querySelector('p'),a=lvOf(run.rack[C.sel],o.t);if(q){h.innerHTML=short(o.name)+` <b class="lvl">L${a} → L${v.to}</b>`;q.innerHTML=lvDiff(o.t,a,v.to);v.line='';}}m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v||place&&WORDCHIPS())m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v?(v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:'')+v.line:ownLine(C.took)||'&nbsp;'}</p>`);   // 16 December, 20:17 (Josh's video): the line and the button keep their room while nothing is picked, so the card doesn't change height and the machine doesn't jump
+    m.innerHTML=place&&(o.kind==='pin'||o.kind==='gear')?withMix(prizeInfo(o),o.kind==='gear'?{gear:o.t}:{it:{t:o.t,lv:o.lv}}):prizeInfo(o);if(v&&v.verb==='Level up'){const h=m.querySelector('h3'),q=h&&h.parentNode.querySelector('p'),a=lvOf(run.rack[C.sel],o.t);if(q){h.innerHTML=short(o.name)+` <b class="lvl">L${a} → L${v.to}</b>`;q.innerHTML=lvDiff(o.t,a,v.to);v.line='';}}m.classList.remove('drag');m.classList.toggle('onped',place&&C.took.kind==='pin');clawDragInit();if(v||place&&WORDCHIPS())m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${v?(v.chip&&!WORDCHIPS()?`<i class="hchip ${v.chip}">${v.tx}</i> `:'')+v.line:!m.querySelector('.mix.same')&&ownLine(C.took)||'&nbsp;'}</p>`);   // 16 December, 20:17 (Josh's video): the line and the button keep their room while nothing is picked, so the card doesn't change height and the machine doesn't jump
     for(const id of['clawPlace','clawRepl']){const k0=$(id);if(k0)k0.hidden=true;}
     if(go){const el=$('clawMap'),h=(el._hit||[]).find(q=>q.i===C.sel);if(h){let k=$('clawPlace');if(!k){k=document.createElement('button');k.type='button';k.id='clawPlace';k.addEventListener('pointerdown',e=>e.stopPropagation());k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});document.body.appendChild(k);}
       let k2=$('clawRepl');if(!k2){k2=document.createElement('button');k2.type='button';k2.id='clawRepl';k2.addEventListener('pointerdown',e=>e.stopPropagation());k2.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel,true);});document.body.appendChild(k2);}
@@ -4707,7 +4708,7 @@ function clawUI0(){const C=run.claw,m=$('clawMsg'),b=$('clawGo'),sh=$('clawShake
       k.style.left=Math.round(Math.max(r.left+4,Math.min(r.right-w-4,r.left+h.x-w/2)))+'px';k.style.top=Math.round(y)+'px';if(two){k2.style.left=k.style.left;k2.style.top=Math.round(parseFloat(k.style.top)+h1+12)+'px';}}}   // 16 December, 20:41: the confirm by the pin, as in the shop
     if(!go&&place&&WORDCHIPS()&&false){const k=document.createElement('button');k.type='button';k.className='tapgo';k.style.visibility='hidden';k.tabIndex=-1;k.textContent='Place · free';m.appendChild(k);}
     if(go&&false){const k=document.createElement('button');k.type='button';k.className='tapgo';k.textContent=(v.verb==='Buy'?'Place':v.verb==='Replace pair'?'Replace':v.verb)+' · free';k.addEventListener('click',e=>{e.stopPropagation();if(run.claw.sel!=null)clawPut(run.claw.sel);});m.appendChild(k);}return;}
-  m.classList.remove('drag','onped');b.textContent=WORDCHIPS()&&CL.sel===null?'Tap a prize':'Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.sel===null?null:CL.items[CL.sel];m.innerHTML=it?prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)):'<p class="cue">Tap a prize to read it.</p>';if(it&&ownLine(it.p))m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${ownLine(it.p)}</p>`);}   // 12 December, 15:41 (Dana grabbed before she had read): no prize is picked until you tap one
+  m.classList.remove('drag','onped');b.textContent=WORDCHIPS()&&CL.sel===null?'Tap a prize':'Grab';b.disabled=CL.sel===null||CL.mode!=='idle';const it=CL.sel===null?null:CL.items[CL.sel];m.innerHTML=it?withMix(prizeInfo(prizeOf(it.p.kind,it.p.t,it.p.lv)),it.p.kind==='gear'?{gear:it.p.t}:{it:{t:it.p.kind==='pin'?it.p.t:'plain',lv:it.p.lv||1}}):'<p class="cue">Tap a prize to read it.</p>';if(it&&!m.querySelector('.mix.same')&&ownLine(it.p))m.querySelector('div').insertAdjacentHTML('beforeend',`<p class="rd">${ownLine(it.p)}</p>`);}   // 12 December, 15:41 (Dana grabbed before she had read): no prize is picked until you tap one
 // the won pin stands on a pedestal in the deck's near corner (Josh, 11 December, 21:41: "it lands on a pedestal and then you drag it where it needs to go").
 // Drag it from there onto your pins: it lands under your finger (the shop's rule), over a pin the chips and the strip say what it does; let go to place it.
 // A tap on a rack pin still picks it, a second tap places it, as before.
@@ -5988,6 +5989,41 @@ const offerText=o=>o.kind==='pow'&&POWERS[o.t]?POWERS[o.t].text(1):o.kind==='pin
 const ballTag=b=>!run.hook?'Ball':run.ball===b?'Ball · in hand':'Ball · on the hook';
 function ballInfo(b,tag){const o=ballOf(b);return `<img class="gear" src="${bicon(b)}" alt=""><div><h3>${o.name}<small>${tag||ballTag(b)}</small></h3><p>${rich(o.text)}</p></div>`;}
 function gearInfo(k){if(k.slice(0,5)==='ball:')return ballInfo(k.slice(5));return `<img class="gear" src="${gicon(k)}" alt=""><div><h3>${GEAR[k].name}<small>Gear</small></h3><p>${rich(GEAR[k].text)}</p></div>`;}
+// ---------- one more line on a card, only when it meets something else you own (29 December, Josh: "let's start building the responsive tips on the cards"; at most one, in the order below).
+// Every line is a pair tools/rules-lookup/sweep.js found and tools/rules-lookup/tips-test.js proves against scoreAdv() and advance(). A new rule goes in both.
+const MIXGROW=['target','burner','sleeper','openf','picket','arrow','split','push'],   // each gives an extra growth, and a pin takes one a frame (gv); Burner's is two
+  MIXSELF=['sleeper','split'],   // these two only grow themselves, so they only meet on one pin
+  MIXONE=['crown','echo','encore','ringer','spare','house','leadoff','red','regular','foul','breakaway','prize','landslide'],   // own two and only the better one counts
+  MIXFREE=['breakaway','dwood'],MIXBACK=['landslide','huddle'],MIXDEAR=['overtime','foul'];
+// o: {it, i} a pin and its place in the rack (no i: one you don't own yet), or {gear}. Returns {k, gear, boss, say}: what it meets, for the picture, and the line
+function mixOf(o){if(typeof run==='undefined'||!run||!run.rack||typeof FR!=='undefined'&&FR.on||o.gear&&!GEAR[o.gear])return null;
+  const me=o.gear?[]:rulesOf(o.it).map(r=>r.k),pins=run.rack.filter((x,j)=>j!==o.i),N=k=>GEAR[k]?GEAR[k].name:short(PINS[k].name),G=k=>!!(run.gear&&run.gear[k])&&k!==o.gear,P=(k,mine)=>pins.some(x=>hasR(x,k))||k!==mine&&me.includes(k);
+  const over=!!g&&g.mode==='over',gi=over?run.game+1:run.game,steep=!!run.bosses&&run.bosses[Math.floor(gi/3)]==='steep',here=steep&&!over&&gi%3===2,first=(L,mine)=>L.find(k=>k!==mine&&P(k,mine));
+  const pin=(k,say)=>({k,say}),gear=(k,say)=>({k,gear:1,say});
+  if(o.gear){const a=o.gear,f=first(MIXFREE),r=P('runaway');let k;
+    if(a==='rush'){if(k=first(MIXGROW))return pin(k,`Your ${N(k)} won’t give an extra growth to pins that advance, because this already does.`);if(P('fuse'))return pin('fuse','Your Fuse won’t double pins that advance, because this already grows them an extra time.');}
+    if(a==='rebound'&&P('respot'))return pin('respot','When your Re-spot goes off, this doesn’t.');
+    if(a==='seedb'&&(k=first(MIXBACK)))return pin(k,`Your ${N(k)} and this don’t add up. Pins come back at whichever is higher.`);
+    if(a==='deepnet'&&f&&!steep)return pin(f,`Your ${N(f)} saves these catches while it stands.`);
+    if(a==='overtime'){if(f&&!steep)return pin(f,`Crossings cost nothing while your ${N(f)} stands, even with this.`);if(r)return pin('runaway','This doesn’t change what your Runaway gains.');}
+    return null;}
+  if(steep&&me.some(k=>MIXFREE.includes(k)))return{k:'steep',boss:1,say:here?'This boss charges you for crossings even while this stands.':'The next boss charges you for crossings even while this stands.'};
+  for(const a of me)if(G('rush')){if(a==='push')return gear('rush','Your Rush already grows pins an extra time, so this only makes them advance an extra row.');
+    if(MIXGROW.includes(a))return gear('rush','Your Rush already grows pins an extra time, so this adds nothing to pins that advance.');if(a==='fuse')return gear('rush','Your Rush already grows pins an extra time, so this won’t double pins that advance.');}
+  for(const a of me)if(MIXONE.includes(a)&&pins.some(x=>hasR(x,a)))return o.i===undefined?{k:a,same:1,say:'Two of these don’t add up, because only the better one counts.'+(run.rack.some(x=>hasR(x,a)&&lvOf(x,a)<3)?' You can level yours up instead.':'')}:pin(a,`You have another ${N(a)}. They don’t add up, and only the better one counts.`);
+  for(const a of me){let k;
+    if(a==='respot'&&G('rebound'))return gear('rebound','When this goes off, your Rebound doesn’t.');
+    if(a!=='burner'&&MIXGROW.includes(a)&&(k=first(MIXGROW.filter(x=>x!=='burner'&&!(MIXSELF.includes(a)&&MIXSELF.includes(x)&&!me.includes(x))),a)))return pin(k,`Your ${N(k)} gives an extra growth too, and a pin can only get one a frame.`);
+    if(MIXBACK.includes(a)){if(G('seedb'))return gear('seedb','Your Seed bag and this don’t add up. Pins come back at whichever is higher.');if(k=first(MIXBACK,a))return pin(k,`Your ${N(k)} and this don’t add up. Pins come back at whichever is higher.`);}
+    if(MIXFREE.includes(a)&&!steep){if(G('overtime'))return gear('overtime','Your Overtime can’t charge you while this stands.');if(P('foul',a))return pin('foul','Your Foul line can’t charge you while this stands.');if(G('deepnet'))return gear('deepnet','Your Catcher’s mitt isn’t used up while this stands.');}
+    if(a==='foul'&&!steep&&(k=first(MIXFREE,a)))return pin(k,`Crossings cost nothing while your ${N(k)} stands, even with this.`);
+    if(a==='runaway'){if(G('overtime'))return gear('overtime','Your Overtime doesn’t change what this gains.');if(P('foul',a))return pin('foul','Your Foul line doesn’t change what this gains.');}}
+  return null;}
+function withMix(h,o){let m=null;try{m=mixOf(o);}catch(e){}const i=h.lastIndexOf('</div>');if(!m||i<0)return h;
+  if(m.same&&/<p class="up">.*?<\/p>/.test(h))return withMix0(h.replace(/<p class="up">.*?<\/p>/,''),m);   // it says the level up line's news too
+  return withMix0(h,m);}
+function withMix0(h,m){const i=h.lastIndexOf('</div>');
+  return h.slice(0,i)+`<p class="mix${m.same?' same':''}">${m.boss?`<img src="${bossIcon(m.k)}" alt="">`:m.gear?`<img src="${gicon(m.k)}" alt="">`:swatch(m.k)}<span>${m.say}</span></p>`+h.slice(i);}
 // a new ball goes on the hook and in hand; the one it replaces (the shop and the prize counter show it first) pays back half its price
 function hookBall(t){const old=run.hook&&run.hook!==t?run.hook:null;if(old){const v=ballBack(old);run.cash+=v;run.seen.push('replaced '+ballOf(old).name+' +$'+v);}
   run.hook=t;run.ball=t;run.ballStock=(run.ballStock||[]).filter(k=>k!==t);applyKit();swapBtn();return old;}
@@ -6543,6 +6579,7 @@ function showCard(d,quiet){reachLight(null);let h='';const it=d.k==='rack'?run.r
   else if(d.k==='gear'){const o=offerOf(d),rp=gearRepl(o.t);h=`${imgH(gearFine(o.t),26,26,2)}<div style="flex:1"><h3>${o.name}<small>$${o.cost}</small></h3><p>${rich(GEAR[o.t].text)}</p>${rp?`<p class="up">Replaces ${GEAR[rp].name}</p>`:''}${!o.bought&&o.cost<=run.cash&&!gearOwned().length?(TAPM()?'<p class="up">Tap it again to buy it.</p>':'<p class="up">Drag it down onto your pins to buy it.</p>'):''}</div>`;   /* 12 December (Walt): how gear is bought, until you own some */}
   else if(d.k==='boss'){const gi=d.i*3+2;bsel=d.i+1;h=bossInfo(run.bosses[d.i],gi).replace(/<\/div>$/,(rainOk(d.i)?`<button type="button" class="rsell rainb"><img alt="" src="${gicon('rain',22)}">Send it away</button>`:'')+'</div>');header();}
   else if(d.k==='cond'){const ck=condFor(n1());if(!ck)return;h=condInfo(ck);}
+  if(d.k==='pin'||d.k==='rack')h=withMix(h,it?{it,i:d.i}:{it:{t:run.pinOffers[d.i].t,lv:1}});else if(d.k==='gear')h=withMix(h,{gear:offerOf(d).t});
   CARD.innerHTML=h+'<button type="button" class="x" aria-label="Close">×</button>';CARD.hidden=false;CARDK={k:d.k,i:d.i};cardSpot(d.k);reachLight(d);
   CARD.querySelector('.x').addEventListener('click',()=>{hideCard();if(TAPS2)tapClear();});
   {const b=CARD.querySelector('.psell');if(b)b.addEventListener('click',()=>{const i=d.i,v=pinSellVal(run.rack[i]);if(shopSellPin(i))return;SND.sell({value:v});DUPE=null;hideCard();render();});}
@@ -6768,7 +6805,7 @@ function showRack1(){const m=$('rackMsg');$('rackCash').textContent='$'+run.cash
   pe.querySelectorAll('.pwchip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;rpw=rpw===k?null:k;rsel=null;rgsel=null;showRack();}));
   drawGear($('rackGear'),k=>{rgsel=rgsel===k?null:k;rsel=null;rpw=null;showRack();},rgsel,true);
   m.className='strip'+(rsel===null&&!rgsel&&!rpw?' tally':'');
-  $('rackSheet').classList.toggle('reading',rsel!==null);m.innerHTML=rsel!==null?pinInfo(rsel):rgsel?gearInfo(rgsel):'<span>Pins double each frame</span><span><i>Strike</i>'+(('back worth 2'))+'</span>';}   // 11 December: shorter, so the Strike label shows at 360 wide too
+  $('rackSheet').classList.toggle('reading',rsel!==null);m.innerHTML=rsel!==null?withMix(pinInfo(rsel),{it:run.rack[rsel],i:rsel}):rgsel?withMix(gearInfo(rgsel),{gear:rgsel}):'<span>Pins double each frame</span><span><i>Strike</i>'+(('back worth 2'))+'</span>';}   // 11 December: shorter, so the Strike label shows at 360 wide too
 function openBuild(){allBtn();RFIT=0;rsel=null;rgsel=null;rpw=null;newAsk=false;$('rackNew').textContent='New run';tipsAsk=false;$('rackTips').textContent='Tips again';$('rackTips').classList.remove('ask');$('rackTips').hidden=TIPS.off;showRack();}
 $('rackBtn').addEventListener('click',openBuild);
 $('clawRack').addEventListener('click',openBuild);   // Josh, 17 December, 09:49: "when you're in the prize machine screen, you should be able to view your rack to remember what you have"
@@ -6813,7 +6850,7 @@ function pinAt(p){const cm=CAM[T.cam],lane=cm.id==='lane';let best=null,bd=1e9;
     if(dx<=6&&p.y>=top&&p.y<=s.Y+4&&dx<bd){bd=dx;best=q;}}return best;}
 function peek(q){if(PEEK!==q)TAPS.lane++;ballCardOff();PEEK=q;const el=$('laneInfo'),cm=CAM[T.cam],s=cm.proj(q.x,q.y),r=cv.getBoundingClientRect(),st=el.parentNode.getBoundingClientRect(),k=r.width/LW;
   const sp=pc(q,'spark')+(isT(q.item,'spark')?1:0),live=sp&&(isT(q.item,'spark')&&!q.b||pc(q,'spark')>(q.b||0));
-  let ht=gfRot(q)?gfCard(q):itemInfo(q.item,30,`<small>worth ${q.v}</small>`);if(sp){const i=ht.lastIndexOf("</div>");ht=ht.slice(0,i)+`<p class="now">${live?'Spark is live. Knock it down this frame.':'Spark is spent until it’s knocked down and comes back.'}</p>`+ht.slice(i);}
+  let ht=gfRot(q)?gfCard(q):withMix(itemInfo(q.item,30,`<small>worth ${q.v}</small>`),{it:q.item,i:run.rack.indexOf(q.item)});if(sp){const i=ht.lastIndexOf("</div>");ht=ht.slice(0,i)+`<p class="now">${live?'Spark is live. Knock it down this frame.':'Spark is spent until it’s knocked down and comes back.'}</p>`+ht.slice(i);}
   if(run.gear.wedges&&ptOf(q).step!==0&&g.frame<ballsLeftMax()-1){const i=ht.lastIndexOf("</div>");ht=ht.slice(0,i)+`<button class="hold${q.hold?' on':''}" type="button" aria-label="${q.hold?'Held: tap to take the wedge back':'Hold this pin for one frame'}, ${g.holds} left">${q.hold?'Held':'Hold'}<span>${'<i></i>'.repeat(g.holds)}</span></button>`+ht.slice(i);}
   el.innerHTML=ht+"<i class=\"arw\"></i>";el.hidden=false;
   {const hb=el.querySelector('.hold');if(hb)hb.addEventListener('click',e=>{e.stopPropagation();if(q.hold){q.hold=false;g.holds++;}else if(g.holds>0){q.hold=true;g.holds--;}else return;saveRun('aim');peek(q);});}
@@ -9893,9 +9930,9 @@ ov.addEventListener('pointerdown',e=>{if(!Z||Z.dir<0||e.target.closest('.zinfo')
   try{ov.setPointerCapture(e.pointerId);}catch(_){ }e.preventDefault();});
 ov.addEventListener('pointermove',e=>{if(!ZD||e.pointerId!==ZD.id||g.mode!=='aim')return;if(Math.hypot(e.clientX-ZD.x,e.clientY-ZD.y)>6)ZD.moved=true;if(!ZD.moved)return;
   const dx=(lanePt(e).x-ZD.x0)/ZD.k;if(ZD.which==='ball'){const sr=startRange();g.sx=clamp(ZD.v0+dx,sr[0],sr[1]);}else if(ZD.which==='aim')g.ex=clamp(ZD.v0+dx,G.L+8,G.R-8);else g.bx=ZD.v0+dx;fixBend();if(Z)Z.aimed=1;});
-let ZH=null;const zOff=()=>{if(ZH){ZH=null;ov.querySelector('.zinfo').hidden=true;}};ov.addEventListener('pointerdown',zOff,true);ov.addEventListener('pointerleave',zOff);ov.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||!Z||Z.dir<0||g.mode!=='aim'||e.target.closest('.zinfo'))return;const pin=pinAt(lanePt(e)),inf=ov.querySelector('.zinfo');if(pin===ZH)return;if(!ZH&&!inf.hidden)return;if(!pin){zOff();return;}ZH=pin;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;});   // the mouse at rest on a pin (26 December)
+let ZH=null;const zOff=()=>{if(ZH){ZH=null;ov.querySelector('.zinfo').hidden=true;}};ov.addEventListener('pointerdown',zOff,true);ov.addEventListener('pointerleave',zOff);ov.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||!Z||Z.dir<0||g.mode!=='aim'||e.target.closest('.zinfo'))return;const pin=pinAt(lanePt(e)),inf=ov.querySelector('.zinfo');if(pin===ZH)return;if(!ZH&&!inf.hidden)return;if(!pin){zOff();return;}ZH=pin;inf.innerHTML=withMix(itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`),{it:pin.item,i:run.rack.indexOf(pin.item)});inf.hidden=false;});   // the mouse at rest on a pin (26 December)
 ['pointerup','pointercancel'].forEach(n=>ov.addEventListener(n,e=>{if(!ZD||e.pointerId!==ZD.id)return;const d=ZD;ZD=null;if(n!=='pointerup'||d.moved||performance.now()-d.t>600||!Z)return;
-  const inf=ov.querySelector('.zinfo'),pin=pinAt(lanePt(e));if(pin){Z.taps++;inf.innerHTML=itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`);inf.hidden=false;}else inf.hidden=true;}));
+  const inf=ov.querySelector('.zinfo'),pin=pinAt(lanePt(e));if(pin){Z.taps++;inf.innerHTML=withMix(itemInfo(pin.item,30,`<small>worth ${pin.v}</small>`),{it:pin.item,i:run.rack.indexOf(pin.item)});inf.hidden=false;}else inf.hidden=true;}));
 ov.addEventListener('click',e=>{if(e.target.closest('.zinfo'))ov.querySelector('.zinfo').hidden=true;});
 // every frame: the glide, the live picture, and the camera following the pins if they change; the button shows only while aiming
 // where the lane is changes only with its size or the stage's, so the button is placed then, and when it comes back, not on every frame (26 December)
@@ -10914,7 +10951,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='a19df0d563';
+window.TL_BUILD='2f041a5b7a';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

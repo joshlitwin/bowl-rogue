@@ -2,7 +2,7 @@
 
 28 December 2026. Players can look up how two or three things combine instead of asking Josh. It needs no AI, and the game itself stays uncluttered.
 
-Only the first stage is agreed and built. Each later stage waits for Josh's yes. What is waiting on him now is on [the board](../../BOARD.md).
+On 29 December Josh moved the tips on cards ahead of the page for friends, with the surprises found first. Stages 1 to 3 are built. Stage 4 waits for his yes. What is waiting on him now is on [the board](../../BOARD.md).
 
 ## What stays true throughout
 - The lookup is a web page. The game gets no rules screen.
@@ -15,37 +15,29 @@ Only the first stage is agreed and built. Each later stage waits for Josh's yes.
 
 **Move on when** a few real questions have been answered with the link alone. If people still ask Josh, find out why before building more.
 
-## 2. Find the surprises in the rest of the game
-Run every pair of pins, gear and bosses through the game and list the results the cards wouldn't lead you to expect. Do it one subject at a time, in this order.
+## 2. Find the surprises in the rest of the game (built)
+`tools/rules-lookup/sweep.js` compares every pair of the pins, gear, bosses and game conditions it covers, 90 things in all. [What it found](SURPRISES.md) lists the ones a player should be told. It can't see what depends on pins hitting each other, on money, or on more than one frame, so those pairs are still unchecked.
 
-1. **Scoring**, meaning what a ball pays when bonuses meet (Doubles, Echo, Share, Foul line, Headliner).
-2. **Coming back**, meaning what a fallen pin is worth when it returns (Twin, Rebound, Seed bag, Bare rack).
-3. **Growing**, meaning how extra growth, faster growth and limits combine (Lantern, Hothouse, Cold lane, Low ceiling).
-4. **Advancing**, meaning who moves and when (Slow, Rush, Brake, Lucky).
+**Josh decides** which surprises are intended. A rule he doesn't want gets fixed instead of explained.
 
-The lab had it easy, because a crossing has one cost. Scoring and growing depend on where pins stand, so each needs a few fixed board setups. This is the largest stage and the least certain.
+## 3. One line on a card, only when it matters (built, main game)
+If two things you own have a surprising result, the card you open gets one extra sentence. There is never more than one, and none in the first run.
 
-**Josh decides** which surprises are intended and which are bugs. The bugs get fixed instead of explained.
+**Josh decides** after playing with it whether friends get it. If it feels cluttered, trim the list or drop it.
 
-**Move on when** each subject has a short list of rulings he has read.
-
-## 3. One page for friends
+## 4. One page for friends
 - One lookup for everything, picked by picture and name. With this many pieces the picker needs a new layout to avoid scrolling.
 - Each answer gets its own link, so Josh can text the exact one.
 - "This didn't answer it" sends the combination to the league Sheet. In the lab it only goes to the Results log on that phone.
+- It takes its rulings from the tips and the surprises already found.
 - It matches the friends release, not the main game, because the two can have different rules.
 
 **Josh decides** when friends get it, and where the link goes.
 
 **Move on when** the Sheet shows which combinations people really look up.
 
-## 4. One line on a card, only when it matters
-If you own two things with a surprising result, the card you open gets one extra sentence. This is only for the few combinations people look up most. It uses the same rulings, so nothing is written twice.
-
-**Josh decides** after seeing it on a real card at phone size. If it feels cluttered, this stage is dropped and the web page is enough.
-
 ## Upkeep
-A new pin, gear or boss joins the lookup when it joins the game. From stage 3 on, the ruling checks run before every friends release.
+A new pin, gear or boss joins the lookup when it joins the game. The ruling checks and the tip checks run before every friends release.
 
 ## Left out on purpose
 - **Typed questions.** They need AI, or a search that often misses.

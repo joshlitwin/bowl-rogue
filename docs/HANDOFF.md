@@ -4,6 +4,12 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 29 December, morning: tips on cards
+- `mixOf` in the game picks the one line, `withMix` puts it on the card (shop, rack view, lane, prize machine). Nothing is saved and no rule changed (the game trace is the same).
+- `tools/rules-lookup/sweep.js` looks for pairs where one thing stops, flips or multiplies the other. `tips-test.js` proves each line on random balls and checks the cards at both sizes. It takes `GAME=play/game/index.html` once friends have the tips.
+- On random racks a card carries a tip 1 to 11% of the time, more as the rack fills.
+- The sweep can't see what depends on pins hitting each other (Bomb, Shield, Kickback's knock), money, or more than one frame.
+
 ## 29 December, morning: Gary's notes
 - The league's practice score was drawn over when the board loaded; `prac` keeps it until the next practice starts. In friends v31, with what changed a crossing's price (`why` from `advance`, kept on the frame as `cw`).
 - His log is in `docs/playtests/friends/`. `tools/numbers/build.py` reads it from there, so the dashboard's log file has his v29 runs.
