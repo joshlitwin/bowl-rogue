@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 29 December, morning: Gary's notes
+- The league's practice score was drawn over when the board loaded; `prac` keeps it until the next practice starts. In the main game, not in friends v30.
+- His log is in `docs/playtests/friends/`. `tools/numbers/build.py` reads it from there, so the dashboard's log file has his v29 runs.
+
 ## 28 December, night: the red line lookup
 - `tools/red-line-rules/engine.js` runs the game's own `advance()` for every set of up to three things (359), in the main game and the friends release. `rulings.js` holds the sentences, each with a check on the game's result. `build.js` writes the page, so edit `template.html`, not the page.
 - After a change to a crossing's cost, run `build.js`, then `test.js`. A wrong ruling stops the build. A result the cards don't add up to, with no ruling, fails the test.

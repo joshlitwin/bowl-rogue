@@ -42,7 +42,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - The wall of famous shots (`WALL`, `wallBall` in `resolve`, `wallGame` in `endGame`): `node tools/wall-test.js`. The league saves nothing to `advten-progress` except through `progKeep`.
 - **Dot** (the mechanic, named 28 December) bowls every league night: her nights are worked out ahead by `node tools/league/dot.js` (balance planner with a careless ball now and then) and sit between `/*DOT-NIGHTS*/` markers, 29 December to 7 April. After a change to the league's pins, shops or rules run `node tools/league/dot.js --check`, and do her nights again from tomorrow (`--from`) if shelves moved. `node tools/league/dot-test.js`.
 - Every pin needs its small icon (`tools/pin-icons/icons.py --install`, `node tools/pin-icons/test.js`). Gear in the prize machine: `node tools/gear-claw-test.js`. Balance of gear you use and every boss: `tools/gear-you-use/balance.js`. The numbers dashboard: `tools/numbers/`.
-- Who bought what in the league (`tnBought`): `node tools/league/who-bought-test.js`.
+- Who bought what in the league (`tnBought`): `node tools/league/who-bought-test.js`. A practice run's score: `node tools/league/practice-test.js`.
 - Cherry Beach on a full moon (`moonNight`, `?moon=1` or `0`): `node tools/full-moon-test.js`.
 - For layout, screenshot with headless Chrome at both phone sizes and look at the result.
 - Nothing here has automated coverage of real touch input; say so when reporting.

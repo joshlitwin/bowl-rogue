@@ -10640,7 +10640,7 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     call({night:k,id:me(),name:R.name,s:R.s,build:R.build,v:window.TL_VERSION||'live'},k).then(d=>{if(!d||!Array.isArray(d.rows))throw 0;PB[k]=d.rows;mark(k,{sent:1});}).catch(()=>{PB[k]='fail';}).then(draw);};
   const draw=()=>{el('tnSheet').querySelector('h2').textContent=view?'League':'Tonight’s league';strip();if(view)return drawPast(view);const k=tnNight(),R=tnStore().nights[k],B=el('tnBoard'),rows=board&&board.rows||[],bk=run.bosses[0];
     el('tnDay').textContent=day(k,{weekday:'short',day:'numeric'}).replace('.','');
-    el('tnSay').textContent=R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.')+vsDot(k,R.p):'You have $'+TN_CASH+' and ten pins to choose from. Build your rack, then bowl three whole games. '+(tnFresh()?'A shop with new pins opens':'The same shop is open')+' between games, and your three scores add up.';
+    el('tnSay').textContent=R&&prac&&prac.k===k?'That practice run scored '+num(prac.p)+'. Your score for tonight stays the same.':R?(R.done?'That is your score for tonight.':'You left early, so this is your score for tonight.')+vsDot(k,R.p):'You have $'+TN_CASH+' and ten pins to choose from. Build your rack, then bowl three whole games. '+(tnFresh()?'A shop with new pins opens':'The same shop is open')+' between games, and your three scores add up.';
     el('tnMe').hidden=!R;if(R)el('tnMe').innerHTML='<span>'+R.s.map(num).join(' + ')+'</span><b>'+num(R.p)+'</b>';
     el('tnName').hidden=!(R&&!R.name&&TL_LEAGUE);
     el('tnBossRow').hidden=!!R;if(!R)el('tnBossRow').innerHTML=bossImg(bk,'big')+'<span><b>'+esc(BOSSES[bk].name)+'</b>'+bossText(bk)+'</span>';
@@ -10650,10 +10650,10 @@ window.TL_LEAGUE=window.TL_LEAGUE===undefined?'https://script.google.com/macros/
     el('tnNote').textContent=R?(M.length?'Tap a name to see the build. A new league starts at 5 in the morning.':'A new league starts at 5 in the morning.'):'Everyone gets the same '+(tnFresh()?'shops':'ten pins')+'. Only your first run each night counts, and leaving it early counts too.';
     el('tnShare').hidden=!R;el('tnGo').textContent=R?'Practice':'Start';};
   window.tnOpen=()=>{const k=tnNight();if(!run||run.night!==k||run.end||run.tnDone)newRun();['over','champ','win','shop','menuSheet'].forEach(i=>el(i).hidden=true);open=-1;view=end=null;const o=owed();if(o&&(late===o||kept('late')!==o)){view=o;kept('late',o);}draw();el('tnSheet').hidden=false;load();if(o&&tnStore().nights[o].name)postLate(o);};
-  let late=null;
+  let late=null,prac=null;   // prac: the practice run just finished. draw() writes it, so the board arriving a moment later doesn't put the night's own line back over it (29 December, Gary: "it only shows the first one")
   window.tnEnd=()=>{clearSave();if(run.tnCount){late=run.night;tnOpen();late=null;return;}   // practice: its score, beside the one that counted
-    const p=run.nsc.reduce((a,b)=>a+b,0),s=run.nsc.map(num).join(' + ');tnOpen();el('tnSay').textContent='That practice run scored '+num(p)+'. Your score for tonight stays the same.';void s;};
-  el('tnGo').addEventListener('click',()=>{if(view){view=null;end=null;open=-1;draw();return;}if(run.night!==tnNight()){tnOpen();return;}el('tnSheet').hidden=true;showShop();});
+    prac={k:run.night,p:run.nsc.reduce((a,b)=>a+b,0)};tnOpen();};
+  el('tnGo').addEventListener('click',()=>{if(view){view=null;end=null;open=-1;draw();return;}if(run.night!==tnNight()){tnOpen();return;}prac=null;el('tnSheet').hidden=true;showShop();});
   el('tnDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open=-1;if(b.dataset.go){end=step(end,5*b.dataset.go);if(end<step(FIRST,4))end=step(FIRST,4);if(end>tnNight())end=tnNight();}else{view=b.dataset.k===tnNight()?null:b.dataset.k;if(view&&PB[view]==='fail'){PB[view]=null;if(view===owed()&&tnStore().nights[view].name)postLate(view);else pull(view);}}draw();});el('tnShare').addEventListener('click',e=>share(e.currentTarget));
   el('tnCover').addEventListener('click',()=>{(window.TL_OUT||window).location.href=LINK;});
   el('tnBoard').addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;const i=+b.dataset.i;open=open===i?-1:i;draw();});
@@ -10910,7 +10910,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='9d20f1be45';
+window.TL_BUILD='01f29d81c5';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
