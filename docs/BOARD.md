@@ -1,8 +1,7 @@
 # Board
-Updated 28 December 2026, 23:30. Only what is true now. Finished lines are deleted.
+Updated 28 December 2026, 23:35. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **The five-pin lane, to play** (asked 28 Dec). [Bowl ten balls](https://joshlitwin.github.io/bowl-rogue/labs/five-pin-lane/). The question is whether one ball at five pins is fun by itself, and which spacing. Suggested: Closer together, since real spacing clears about 5% of lines and closer about 15% (computed, not played). Until he answers: it stays a lab.
 
 ## In progress
 
