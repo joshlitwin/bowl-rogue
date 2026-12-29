@@ -2,6 +2,8 @@
 
 A planning bot (`tools/gear-you-use/balance.js`), not people. It throws better than most players, plays four fixed racks, and uses each piece on a set frame. Gains are a share of the game's target.
 
+After it (Josh, 28 December, 23:04): Rerack went to $4, Coin heater to $7, and Cold lane stayed. The prices below are the ones tested.
+
 ## Gear
 96 games a line, levels 2, 4 and 6. Without gear the bot reaches the target in 31% of games.
 

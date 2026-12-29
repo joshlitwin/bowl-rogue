@@ -5,7 +5,7 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
 ## 28 December, night: v29, icons, the claw, numbers
-- **v29** went to friends without the four new pieces of gear. Not in it, for the next one: Unpair's bench gone, the 22 icons, the prize machine's gear, points in the run line.
+- **v29** went to friends without the four new pieces of gear. **v30**, the same night, has them, plus Unpair's bench gone, the 22 icons, the prize machine's gear, points in the run line and Your run with the bosses. The build deletes older `films-v*.js` when two versions go out in a day: bring them back with `git checkout`.
 - **The claw's jump:** `clawStep` stops the claw by `it.h`, the old drawing's height. `clawDraw` now sets `it.h` from what it draws.
 - **Points for every pin and pair** ride in the run line's "pins kept" column after ` | points: `, so the Sheet's script did not change.
 - **The numbers dashboard** (https://claude.ai/artifact/3QFzqDsKHDwB7hvhr4Pw5U) reads the league Sheet live, plus two fixed files made by `tools/numbers/build.py`. Its page is `tools/numbers/page.html`.
