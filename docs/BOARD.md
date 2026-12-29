@@ -9,6 +9,10 @@ Updated 29 December 2026, 09:00. Only what is true now. Finished lines are delet
 ## In progress
 
 ## Next
+- **In the next friends release, whichever chat builds it** (Josh, 29 Dec: "leave it somewhere that it goes through on the next publish"). The safety fixes are in the game, the friends cover and `tools/release/build.js`, so a normal build carries them. Friends v31 doesn't have them. When building:
+  - add this line to the version's What's new: "The Tutorial button now asks before it drops a run you have going."
+  - after the build, run `node tools/new-link-test.js release`. It must pass on `play/`.
+  - then delete this item.
 
 ## For later
 - The league before any public link or an itch copy (parked, 29 Dec): the 200 scores a night limit and the scores lost past it, made-up scores and rude names, junk builds, an off switch, and keeping copies of the game off the friends' board.
