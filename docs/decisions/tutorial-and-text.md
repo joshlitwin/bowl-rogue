@@ -75,3 +75,5 @@
 - **The card says what changed a crossing's price** (29 December, 07:22, from Gary's "850 turn but then -208"): "sure" to "Overtime ×2" beside the −208. Also the Foul line ×3, Steep toll ×3, and the two that halve it. On the ball's card, a tapped frame and the Game recap. `node tools/cost-why-test.js`.
 - **Friends v31** (29 December, 07:22): "yes" to sending the practice fix; the line above went with it.
 - **Tips on cards when two things you own meet** (29 December, 07:26): "Yes and let's start building the responsive tips on the cards", then "finding the surprises first I suppose". The Yes is to the Steep toll's card saying "Piggy banks and Parachutes don't stop it." Built the same morning in the main game: at most one line on a card, none in the first run (`mixOf`; `docs/design/rules-lookup/SURPRISES.md`).
+- **Dot's first line stays** (29 December, 08:18): "Dot keep", so she still opens with "Hi, I'm Dot."
+- **The red line lookup goes to Gary and Adam** (29 December, 08:18): "I'll share with Gary and Adam". It stays a lab until they have tried it.

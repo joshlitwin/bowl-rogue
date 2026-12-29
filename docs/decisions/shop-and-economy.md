@@ -72,3 +72,4 @@
 - **Unpair's bench leaves the shop** (28 December, 22:09): "We can take unpair out of the shop as an icon because it's on the card and that's the only way people really interact with it". Unpair stays on a pair's card.
 - **Gear in the prize machine is smaller** (28 December, 22:17): "Gear is a bit too big in the prize machine… doesn’t look right", and 22:18 "the animation in gear prize machine is a bit janky". It is drawn as fine as the pins, narrower than the gap between stands, and the claw carries it without a jump (`node tools/gear-claw-test.js`).
 - **Rerack is $4 and Coin heater $7, and the new gear goes to friends** (28 December, 23:04): "sure" to the prices (were $6 and $5), "yeah" to sending friends a version with the four pieces and the night's fixes. That is v30.
+- **Wedges stays in the shop** (29 December, 08:18): "Wedged keeps". It was already sold at $5 when he gave it a Maybe as new gear.
