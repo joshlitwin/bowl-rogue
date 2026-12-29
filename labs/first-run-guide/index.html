@@ -655,7 +655,7 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 #title{cursor:pointer;padding:6px 4px;margin:-6px -4px}
 .lanepeek{z-index:4;width:max-content;max-width:calc(100% - 20px);padding:6px 10px 7px 8px;pointer-events:none}
 .lanepeek p.now{margin-top:4px;color:var(--coin)}
-p.mix,#shopInfo p.mix{display:flex;align-items:center;gap:7px;margin:6px 0 0;padding-top:5px;border-top:1px solid rgba(255,242,216,.22);color:var(--coin);clear:both}p.mix img,p.mix img.sw{flex:none;width:auto;height:18px;margin:0!important;image-rendering:pixelated}p.mix span{min-width:0}#shopInfo:has(p.mix):has(.demobtn.say:not(.own)){padding-bottom:46px}
+p.mix,#shopInfo p.mix{display:flex;align-items:center;gap:7px;margin:6px 0 0;padding-top:5px;border-top:1px solid rgba(255,242,216,.22);color:var(--coin);clear:both}p.mix img,p.mix img.sw{flex:none;width:auto;height:18px;margin:0!important;image-rendering:pixelated}p.mix span{min-width:0}#shopInfo:has(p.mix,p.up):has(.demobtn.say:not(.own)){padding-bottom:46px}/* the level up line too (29 December): Watch it work covered it on thirty pins */
 .lanepeek button.hold{pointer-events:auto;display:flex;align-items:center;gap:6px;margin-top:6px;min-height:36px;padding:0 10px;border:2px solid var(--chalk);border-radius:4px;background:var(--ink);color:var(--chalk);font:400 13px/1 var(--display)}
 .lanepeek button.hold.on{background:var(--chalk);color:var(--ink)}
 .lanepeek button.hold span{display:flex;gap:3px}.lanepeek button.hold i{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid currentColor}
@@ -2423,11 +2423,11 @@ const pennant=(p,pins)=>{const n=penN();return n&&pins.some(q=>!q.down&&isT(q.it
 const pinY=p=>rowY(p.k)+(p.stand?30:0);
 const growthOf=(p,pins)=>{const t=ptOf(p),up=pins.filter(q=>!q.down&&!q.broke);let x=gxOf(p)+pc(p,'quick')+(t.fixed?0:lantern(p,up)+pennant(p,up)+nbCapt(p,up));if(BOSS&&BOSS.cold)x=Math.min(x,coldOf());if(BOSS&&BOSS.flat&&x>2)x-=1;return x;};   // a pin's Growth before the game's rules (the Growth lane tip)
 // Rush (gear): a pin that advanced this ball grows a second time. "Grows once more" (Target, Burner, Sleeper, Open frame): one extra growth however many ask (a pin grows at most twice a frame),
-// except Burner's, which is two extra growths since 19 December (xg2: three growths that frame)
+// except Burner's, which is two extra growths since 19 December (xg2: three growths that frame). With Rush a pin takes whichever is higher (29 December, Josh: "Give pins the higher one")
 // A pin that came back worth more than 1 only doubles on its first frame back (the Head start guard)
 // Forfeit's step is for a pin's one growth a frame; an extra growth (Rush, Burner, Target, Sleeper, Open frame) goes at the pin's own speed (`again`, 21 December: with Burner it ran away)
 let G2=null;   // pins that grew twice this frame (12 December, Theo: Fuse counts as a growth, so it skips them)
-const gv=(p,k,gear,ctx,lx,stand)=>{const again=ctx&&ctx.forf?Object.assign({},ctx,{forf:0}):ctx;let v=grow(p,k,gear,lx,ctx);const v1=v,rushed=!!(ctx&&ctx.rush&&(k>p.k||stand));if(rushed)v=grow(Object.assign({},p,{v}),k,gear,lx,again);
+const gv=(p,k,gear,ctx,lx,stand)=>{const again=ctx&&ctx.forf?Object.assign({},ctx,{forf:0}):ctx;let v=grow(p,k,gear,lx,ctx);const v1=v,rushed=!!(ctx&&ctx.rush&&(k>p.k||stand));if(rushed){v=grow(Object.assign({},p,{v}),k,gear,lx,again);if(ctx.xg2&&ctx.xg2.has(p)){if(v>p.v)p._g1=v;v=grow(Object.assign({},p,{v}),k,gear,lx,again);}}
   else if(ctx&&ctx.xg&&ctx.xg.has(p)){if(v>p.v)p._g1=v;v=grow(Object.assign({},p,{v}),k,gear,lx,again);if(ctx.xg2&&ctx.xg2.has(p))v=grow(Object.assign({},p,{v}),k,gear,lx,again);}
   if(G2&&v>v1&&v1>p.v)G2.add(p.item);
   return v;};   // Josh, 11 December: the ×2 limit on a returned pin's first growth is off (?rb=on); the cap of 8 on return worth stays
@@ -2547,8 +2547,8 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   let slide=0;if(fell.length>=6){const S=fell.filter(p=>isT(p.item,'landslide')&&!p.gfall);if(S.length)slide=1+Math.max(...S.map(p=>lvOf(p.item,'landslide')));}   // Landslide: falls with 5 or more others: they all come back worth 2 (3, 4)
   const BK=kept.filter(p=>isT(p.item,'breakaway')),bkCap=BK.length?4+4*Math.max(...BK.map(p=>lvOf(p.item,'breakaway'))):0;   // Breakaway: crossings come back worth half, up to 8 (12, 16)
   const seedW=strike&&ctx.sseed&&false?ctx.sseed:0;   // the strike seeds the board: its pins come back worth 2 (Strike night: 3, 12 December 17:22)
-  for(const p of fresh){if(p.rsp){p.v=Math.min(TUNE.retPass,p.v);p.rb=p.v>1;continue;}   // 12 December (Theo): Re-spot's pins come back worth at most 16, like every pass-on rule
-  let w=p.v;
+  for(const p of fresh){const rs=p.rsp?Math.min(TUNE.retPass,p.v):0;if(rs&&respotOld()){p.v=rs;p.rb=p.v>1;continue;}   // 12 December (Theo): Re-spot's pins come back worth at most 16, like every pass-on rule
+  let w=rs?startV(p.item):p.v;   // since 29 December a pin Re-spot brings back takes the higher of Re-spot's value and what the strike would have given it (Josh: "Let the higher value count")
     if(slide&&fellBy.has(p.item))w=Math.max(w,retW(p.item,slide));
     if(seedW)w=Math.max(w,retW(p.item,seedW));
     if(cond()==='fresh')w=Math.max(w,retW(p.item,2));
@@ -2557,9 +2557,9 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
     let pass=0;
     if(isT(p.item,'twin')){const b=fell.filter(q=>q.item!==p.item).reduce((a,q)=>Math.max(a,q.v),0);pass=Math.max(pass,Math.min(4+4*lvOf(p.item,'twin'),b>>1));}   // Twin: half the best pin that fell with it, up to 8 (12, 16)
     if(bkCap&&brokeBy.has(p.item))pass=Math.max(pass,Math.min(bkCap,brokeBy.get(p.item).v>>1));
-    if(strike&&gear.rebound&&!rsp&&fellBy.has(p.item))pass=Math.max(pass,Math.min(TUNE.retPass,fellBy.get(p.item).v>>1));
+    if(strike&&gear.rebound&&fellBy.has(p.item))pass=Math.max(pass,Math.min(TUNE.retPass,fellBy.get(p.item).v>>1));
     if(pass>w)w=Math.min(TUNE.retPass,pass+(p.item.leg||0));
-    if(strike&&ctx.sseed)w=Math.min(TUNE.retPass,w*ctx.sseed);   // ?strike=double: the whole rack grows once as it comes back (twice on Strike night)
+    if(strike&&ctx.sseed)w=Math.min(TUNE.retPass,w*ctx.sseed);if(rs>w)w=rs;   // ?strike=double: the whole rack grows once as it comes back (twice on Strike night)
     p.v=w;p.rb=w>1;}
   if(K3&&rivaled.length)for(const p of fresh){const o=rivaled.find(q=>q.item===p.item);if(o){p.v=Math.max(p.v,o.v>>1);p.rb=p.v>1;}}   // its ball leaves a pin half its worth
   let bared=0;if(BOSS&&BOSS.bare)for(const p of fresh){if(p.v>1)bared++;p.v=1;p.rb=false;}   // Bare rack
@@ -3458,6 +3458,8 @@ const heldBack=(k,boss)=>!boss&&NEW27.has(k)?typeof run!=='undefined'&&!!run&&(r
 // TN_OUTFROM is the first night after it ('2026-12-29'), as TN_NEWFROM was
 const OUT26=new Set(['edge','gutter','bench']),TN_OUTFROM='2026-12-28';
 const tnOldRules=()=>typeof run!=='undefined'&&!!run&&!!run.night&&!(TN_OUTFROM&&run.night>=TN_OUTFROM);
+// Re-spot's higher value (29 December) starts in the league on the first night after the friends release that has it (v32), as TN_OUTFROM did
+const TN_RESPOTFROM='2026-12-30',respotOld=()=>typeof run!=='undefined'&&!!run&&!!run.night&&run.night<TN_RESPOTFROM;
 const stillIn=k=>OUT26.has(k)&&tnOldRules();
 // a Fare pin knocked down in the front row: $2, $3, $4 by level, up to $4 a game (until 26 December $1, $2, $3, up to $3)
 const farePay=n=>n>0?Math.min(3,n)+(tnOldRules()?0:1):0,fareCap=()=>tnOldRules()?3:4;
@@ -3536,7 +3538,7 @@ const PINS={
   doubles:{fam:1,tier:'r',name:'Doubles pin',cost:9,text:(l=1)=>`Knock it down and it repeats the best ${l>1?l+' bonuses other pins':'bonus another pin'} gave you that ball, up to ${TUNE.dblCap[Math.min(3,l)]}${l>1?' each':''}.`},   // Josh, 19 December: rare pins' bonuses too, each repeat up to 48 (72, 96)
   channel:{fam:1,tier:'u',name:'Lucky pin',cost:5,text:(l=1)=>(`While it’s up, your first ${l>1?'two total misses':'total miss'} each game ${l>1?'are':'is'} forgiven. Pins grow but don’t move up.${l>2?' On those, pins in the front row go back a row.':''}`)},
   dwood:{fam:1,tier:'r',name:'Piggy bank pin',cost:8,text:(l=1)=>`While it stands, pins that cross the red line cost nothing and add ${['','their value','twice their value','three times their value'][l]} to this one, up to 128.`},   // Josh, 19 December: rare $8 again (uncommon $6 for the morning) and its crossings are free, as under Parachute
-  respot:{fam:1,tier:'u',name:'Re-spot pin',cost:6,text:(l=1)=>`${l>2?'Twice':'Once'} a game, when it falls in a strike, every pin goes back to its starting spot ${l>1?'and keeps its value':'at half its value'} (up to 16).`},
+  respot:{fam:1,tier:'u',name:'Re-spot pin',cost:6,text:(l=1)=>`${l>2?'Twice':'Once'} a game, when it falls in a strike, every pin goes back to its starting spot ${l>1?'and keeps its value':'at half its value'}, up to 16${respotOld()?'':', or at what a strike would give it if that’s more'}.`},
   legacy:{fam:1,tier:'r',name:'Relay pin',cost:8,text:(l=1)=>`When it falls, pins knocked down ${l>1?REACH(l):'next to it'} are worth 1 more for the rest of the run (2 more at most).`},
   messenger:{fam:1,tier:'r',name:'Share pin',cost:8,text:(l=1)=>`When it knocks other pins down, they score its value if that’s higher than theirs. Up to ${2+l} pins a frame.`},
   foul:{fam:1,tier:'r',name:'Foul line pin',cost:9,text:(l=1)=>`While it stands, pins you knock down in the front row score ${['','triple','four times','five times'][l]}, for up to ${FOULCAP[l]} extra a ball. Pins that cross the red line cost triple.`},
@@ -6010,19 +6012,18 @@ function mixOf(o){if(typeof run==='undefined'||!run||!run.rack||typeof FR!=='und
   const over=!!g&&g.mode==='over',gi=over?run.game+1:run.game,steep=!!run.bosses&&run.bosses[Math.floor(gi/3)]==='steep',here=steep&&!over&&gi%3===2,first=(L,mine)=>L.find(k=>k!==mine&&P(k,mine));
   const pin=(k,say)=>({k,say}),gear=(k,say)=>({k,gear:1,say});
   if(o.gear){const a=o.gear,f=first(MIXFREE),r=P('runaway');let k;
-    if(a==='rush'){if(k=first(MIXGROW))return pin(k,`Your ${N(k)} won’t give an extra growth to pins that advance, because this already does.`);if(P('fuse'))return pin('fuse','Your Fuse won’t double pins that advance, because this already grows them an extra time.');}
-    if(a==='rebound'&&P('respot'))return pin('respot','When your Re-spot goes off, this doesn’t.');
+    if(a==='rush'){if(k=first(MIXGROW.filter(x=>x!=='burner')))return pin(k,`Your ${N(k)} won’t give an extra growth to pins that advance, because this already does.`);if(P('fuse'))return pin('fuse','Your Fuse won’t double pins that advance, because this already grows them an extra time.');}
     if(a==='seedb'&&(k=first(MIXBACK)))return pin(k,`Your ${N(k)} and this don’t add up. Pins come back at whichever is higher.`);
     if(a==='deepnet'&&f&&!steep)return pin(f,`Your ${N(f)} saves these catches while it stands.`);
     if(a==='overtime'){if(f&&!steep)return pin(f,`Crossings cost nothing while your ${N(f)} stands, even with this.`);if(r)return pin('runaway','This doesn’t change what your Runaway gains.');}
     return null;}
   if(steep&&me.some(k=>MIXFREE.includes(k)))return{k:'steep',boss:1,say:here?'This boss charges you for crossings even while this stands.':'The next boss charges you for crossings even while this stands.'};
-  for(const a of me)if(G('rush')){if(a==='push')return gear('rush','Your Rush already grows pins an extra time, so this only makes them advance an extra row.');
+  for(const a of me)if(G('rush')&&!me.includes('burner')){   // Burner still helps with Rush, so its card and a pair with it say nothing
+    if(a==='push')return gear('rush','Your Rush already grows pins an extra time, so this only makes them advance an extra row.');
     if(MIXGROW.includes(a))return gear('rush','Your Rush already grows pins an extra time, so this adds nothing to pins that advance.');if(a==='fuse')return gear('rush','Your Rush already grows pins an extra time, so this won’t double pins that advance.');}
   for(const a of me)if(MIXONE.includes(a)&&pins.some(x=>hasR(x,a)))return o.i===undefined?{k:a,same:1,say:'Two of these don’t add up, because only the better one counts.'+(run.rack.some(x=>hasR(x,a)&&lvOf(x,a)<3)?' You can level yours up instead.':'')}:pin(a,`You have another ${N(a)}. They don’t add up, and only the better one counts.`);
   for(const a of me){let k;
-    if(a==='respot'&&G('rebound'))return gear('rebound','When this goes off, your Rebound doesn’t.');
-    if(a!=='burner'&&MIXGROW.includes(a)&&(k=first(MIXGROW.filter(x=>x!=='burner'&&!(MIXSELF.includes(a)&&MIXSELF.includes(x)&&!me.includes(x))),a)))return pin(k,`Your ${N(k)} gives an extra growth too, and a pin can only get one a frame.`);
+    if(a!=='burner'&&MIXGROW.includes(a)&&(k=first(MIXGROW.filter(x=>x!=='burner'&&!(MIXSELF.includes(a)&&MIXSELF.includes(x)&&!me.includes(x))),a)))return pin(k,`Your ${N(k)} and this don’t add up. A pin that gets both still grows only twice a frame.`);
     if(MIXBACK.includes(a)){if(G('seedb'))return gear('seedb','Your Seed bag and this don’t add up. Pins come back at whichever is higher.');if(k=first(MIXBACK,a))return pin(k,`Your ${N(k)} and this don’t add up. Pins come back at whichever is higher.`);}
     if(MIXFREE.includes(a)&&!steep){if(G('overtime'))return gear('overtime','Your Overtime can’t charge you while this stands.');if(P('foul',a))return pin('foul','Your Foul line can’t charge you while this stands.');if(G('deepnet'))return gear('deepnet','Your Catcher’s mitt isn’t used up while this stands.');}
     if(a==='foul'&&!steep&&(k=first(MIXFREE,a)))return pin(k,`Crossings cost nothing while your ${N(k)} stands, even with this.`);
@@ -10961,7 +10962,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='0b6f7fd7ba';
+window.TL_BUILD='ca856a5c82';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

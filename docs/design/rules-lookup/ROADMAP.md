@@ -2,7 +2,7 @@
 
 28 December 2026. Players can look up how two or three things combine instead of asking Josh. It needs no AI, and the game itself stays uncluttered.
 
-On 29 December Josh moved the tips on cards ahead of the page for friends, with the surprises found first. Stages 1 to 3 are built. Stage 4 waits for his yes. What is waiting on him now is on [the board](../../BOARD.md).
+On 29 December Josh moved the tips on cards ahead of the page for friends, with the surprises found first. Stages 1 to 3 are built, and friends have the tips since v32. That evening he said of the red line lookup "ya it's good", so stage 4 is next. What is waiting on him now is on [the board](../../BOARD.md).
 
 ## What stays true throughout
 - The lookup is a web page. The game gets no rules screen.
@@ -20,7 +20,7 @@ On 29 December Josh moved the tips on cards ahead of the page for friends, with 
 
 **Josh decides** which surprises are intended. A rule he doesn't want gets fixed instead of explained.
 
-## 3. One line on a card, only when it matters (built, main game)
+## 3. One line on a card, only when it matters (built, friends v32)
 If two things you own have a surprising result, the card you open gets one extra sentence. There is never more than one, and none in the first run.
 
 **Josh decides** after playing with it whether friends get it. If it feels cluttered, trim the list or drop it.

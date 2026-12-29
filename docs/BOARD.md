@@ -1,18 +1,13 @@
 # Board
-Updated 29 December 2026, 09:00. Only what is true now. Finished lines are deleted.
+Updated 29 December 2026, 18:30. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **What Gary and Adam make of the red line lookup** (he is sharing it, 29 Dec). [The page](https://joshlitwin.github.io/bowl-rogue/labs/red-line-rules/). The question is whether it answers a rules question faster than asking Josh does. Until they have tried it: it stays a lab, and the [rest of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md) waits.
-- **Tip lines, and three rules behind them** (asked 29 Dec). [Weigh in on each one](https://joshlitwin.github.io/bowl-rogue/labs/tip-lines/), then paste the picks back. Suggested: keep the limit of two growths a frame, stop Rush making Burner weaker, and let the higher of Re-spot and Rebound count. Until he answers: today's lines and rules stay.
-- **The tips on cards, for friends** (asked 29 Dec). They are in [the main game](https://joshlitwin.github.io/bowl-rogue/labs/first-run-guide/). Suggested: play a run with them first. Until he answers: friends v31 stays without them.
+- **Private source, and the privacy note** (asked 29 Dec). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/design/private-source.md) and [the note's draft](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/marketing/privacy-note-draft.md). He picks a contact address and a quiet hour. Suggested: before the game goes beyond friends. Until he answers: the repo stays public and no note is shown.
 
 ## In progress
 
 ## Next
-- **In the next friends release, whichever chat builds it** (Josh, 29 Dec: "leave it somewhere that it goes through on the next publish"). The safety fixes are in the game, the friends cover and `tools/release/build.js`, so a normal build carries them. Friends v31 doesn't have them. When building:
-  - add this line to the version's What's new: "The Tutorial button now asks before it drops a run you have going."
-  - after the build, run `node tools/new-link-test.js release`. It must pass on `play/`.
-  - then delete this item.
+- **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it.
 
 ## For later
 - The league before any public link or an itch copy (parked, 29 Dec): the 200 scores a night limit and the scores lost past it, made-up scores and rude names, junk builds, an off switch, and keeping copies of the game off the friends' board.
