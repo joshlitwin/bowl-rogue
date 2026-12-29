@@ -2,9 +2,9 @@
 28 December 2026. Digest of two reports. Nothing here was played, bot-tested or tried by touch. Prices and limits are guesses.
 
 ## Gear, for whoever builds it
-- **One spot by the lane.** Brake's 46px button, right of THROW. With one piece it works as Brake does; with two or three it shows the last used and opens a row of pictures. At 360 wide a button each won't fit. One piece a frame, three lane pieces owned at most (Brake counts; Rain check and Special order live in the shop). Nothing is spent until the throw.
+- **One spot by the lane.** Brake's 46px button, right of THROW. With one piece it works as Brake does; with two or three it shows the last used and opens a row of pictures. At 360 wide a button each won't fit. One piece a frame. As built (28 December) there is no limit on how many you own: all four fit in the list at 360x600. Nothing is spent until the throw.
 - **Tapping pins:** usable pins light up, THROW dims, a tap picks the pin instead of opening its card. Biggest unknown: whether a finger can pick a small back-row pin. Test on Josh's phone before any art.
-- **Growth pieces do nothing on a game's last ball**, as Brake is off there.
+- **Brake is off on a game's last ball.** Coin heater isn't: it grows the pins before the throw, so the last ball is its strongest use. No bot has priced that yet.
 - **Trade places** ($7): bot it with Tall and Foul line first; a 16 sent to the back row can grow several more frames. The shop's rack swap already uses the words.
 - **Rerack** ($6): pins keep their row and the usual spacing. Re-spot is the near neighbour.
 - **Rain check** ($5): changes one entry in `run.bosses`; clears Undo and saves at once; never a boss already in the run; the first boss draws from the four milder ones.

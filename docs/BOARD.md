@@ -16,3 +16,4 @@ Updated 28 December 2026, 20:15. Only what is true now. Finished lines are delet
 - One game that never ends, after the last game (Maybe, 28 Dec).
 - Boss rules that add up above Legend (Maybe, 26 Dec).
 - The Quick growth price and gear, once friends' runs have come in to the league Sheet's runs tab (from v26 on).
+- Dot's league nights run out after 7 April 2027. Before then, or when the league's pins change, run `node tools/league/dot.js` again.

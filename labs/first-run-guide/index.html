@@ -4061,7 +4061,7 @@ function tick(s){stepSim(s,1/240);
 function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;const tnPrev=run;run=null;if(tnOn())setRunLen(3);const tnN=tnOn()?tnNight():'';if(tnN&&typeof tnLeave==='function')tnLeave(tnPrev);const rs=tnN?tnHash(tnN):(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,night:tnN||undefined,n:runNo,diff:!tnN&&diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:tnN?3:L>4?L:undefined,opening:tnN?1:undefined,lv:tnN?[tnHash(tnN+'|alley')%8]:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:tnN?TN_CASH:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0,ps:{}};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();if(run.night){g.mode='over';g.toastT=0;g.toast=null;toastEl.className='toast';rollOffers();saveRun('aim');}}   // the shop is stocked after the first save of the run, so it is saved again: opened, left and opened again, the shelf was empty (Josh, 24 December)
 function tgtOf(i){if(run&&run.god19&&i===run.game)return g&&g.k3?g.k3.base+g.k3.hp:k3Hp(0);if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];const t=D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b,x=(bossOf(i)&&bossOf(i).climb||1);return x===1?t:Math.round(t*x/5)*5;}
-function startGame(){tnDraw('game');if(stageOf(run.game)==='lake'&&!run.staged&&(!run.kit||run.night)&&!PROG.lake&&!PROGOFF){PROG.lake=1;progKeep();}/* Cherry Beach's wallpaper is on the wallpapers page once you have bowled there */run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
+function startGame(){tnDraw('game');if(!TIPHOLD&&typeof wallLate==='function')wallLate();if(stageOf(run.game)==='lake'&&!run.staged&&(!run.kit||run.night)&&!PROG.lake&&!PROGOFF){PROG.lake=1;progKeep();}/* Cherry Beach's wallpaper is on the wallpapers page once you have bowled there */run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
   run.tips=0;
   run.nextLayout=null;run.layoutPaid=0;
   BOSS=bossOf(run.game);if(BOSS&&BOSS.sideBoss)BOSS.side=(run.game+(run.bosses||[]).length)%2?1:-1;else if(BOSS)delete BOSS.side;   // One side: a side each game, the same on reopening
@@ -4281,7 +4281,9 @@ const USEG=['brake','trade','rerack','heater'];
 const useOwned=()=>run&&run.gear&&g?USEG.filter(k=>run.gear[k]&&(k==='brake'||!godF())):[],useSpent=k=>k==='brake'?!!g.brakeUsed:!!(g.used&&g.used[k]),useNow=()=>g.brake?'brake':g.use?g.use.k:'',heatCost=()=>3*((run.heat||0)+1);
 const useUp=()=>g.pins.filter(p=>!p.down&&!p.gone&&!p.broke);
 // what one more growth makes each standing pin worth (the pin's own speed and limit, the boss's and the gear's)
-function useGrown(){const up=useUp(),lit=new Map(up.map(p=>[p,lantern(p,up)+pennant(p,up)+nbCapt(p,up)])),ctx=Object.assign(ruleCtx(false),{ballNo:g.frame+1,forf:0});ctx.tall=famTall(up);return up.map(p=>[p,Math.max(p.v,grow(p,p.k,run.gear,lit.get(p),ctx))]);}
+function useGrown(){const up=useUp(),lit=new Map(up.map(p=>[p,lantern(p,up)+pennant(p,up)+nbCapt(p,up)])),ctx=Object.assign(ruleCtx(false),{ballNo:g.frame+1,forf:0});ctx.tall=famTall(up);
+  const PF=up.filter(p=>isT(p.item,'prize'));if(PF.length)ctx.prize=Math.min(32*Math.max(...PF.map(p=>lvOf(p.item,'prize'))),8*Math.floor(Math.max(0,run.cash)/5));   // Prize fund's limit, on the money you hold before you pay
+  return up.map(p=>[p,Math.max(p.v,grow(p,p.k,run.gear,lit.get(p),ctx))]);}
 // Rerack: each row slides to the middle, two columns between pins, clear of the boss's posts, moving as little as it can
 function useRacked(){const out=new Map(),posts=BOSS&&BOSS.posts||[];for(let k=0;k<=LK();k++)for(const st of [false,true]){const R=useUp().filter(p=>p.k===k&&!!p.stand===st).sort((a,b)=>a.c-b.c),n=R.length;if(!n)continue;let best=null,bs=1e9;
     const go=(i,from,cs)=>{if(i===n){const s=cs.reduce((a,c,j)=>a+Math.abs(c)*10+Math.abs(c-R[j].c),0)+Math.abs(cs.reduce((a,c)=>a+c,0))*4;if(s<bs){bs=s;best=cs.slice();}return;}
@@ -4307,7 +4309,7 @@ function usePick(p){const cm=CAM[T.cam],lane=cm.id==='lane';let b=null,bd=17;for
   g.use.was=useSnap();const [x,y]=P.map(j=>g.pins[j]);[x.c,y.c]=[y.c,x.c];[x.k,y.k]=[y.k,x.k];[x.stand,y.stand]=[y.stand,x.stand];useSlide();useDone();}
 const usePicking=()=>!!(g&&g.mode==='aim'&&g.use&&g.use.k==='trade'&&!g.use.was);
 // the throw: what is on is spent
-function useSpend(){useLand();useRow(false);if(g.use&&g.use.was){const k=g.use.k;(g.used=g.used||{})[k]=1;if(k==='heater')run.heat=(run.heat||0)+1;g.useNote=GEAR[k].name+' used'+(k==='heater'?' for $'+g.use.paid:'');}g.use=null;useSay();}
+function useSpend(){useLand();useRow(false);if(g.use&&g.use.was){const k=g.use.k;(g.used=g.used||{})[k]=1;if(k==='heater')run.heat=(run.heat||0)+1;if(k!=='heater')g.leave=null;/* pins you moved together are no split any more */g.useNote=GEAR[k].name+' used'+(k==='heater'?' for $'+g.use.paid:'');}g.use=null;useSay();}
 function useSay(){const e=$('useSay');if(!e)return;const on=usePicking();e.hidden=!on;if(on)e.textContent=g.use.pick.length?'Now tap the pin it trades with.':'Tap two pins to trade their places.';}
 function useRow(on){const e=$('useRow');if(!e)return;if(!on){if(!e.hidden){e.hidden=true;brakeBtn();}return;}
   e.innerHTML=useOwned().map(k=>{const now=useNow()===k,why=now?'':useWhy(k);return `<button type="button" data-k="${k}" class="${now?'on':why?'no':''}"><img alt="" src="${gicon(k,33)}"><span>${GEAR[k].name}<small>${now?'Take it off':why||(k==='heater'?'$'+heatCost():'Once a game')}</small></span></button>`;}).join('');e.hidden=false;brakeBtn();}
@@ -4322,8 +4324,8 @@ document.addEventListener('pointerdown',e=>{if(!$('useRow').hidden&&!e.target.cl
 // a ring under each pin you can pick for Trade places, gold under the one you have
 function drawUse(cm){if(!usePicking())return;const lane=cm.id==='lane';g.pins.forEach((q,i)=>{if(q.down||q.gone||q.item&&q.item.duck)return;const s=cm.proj(q.x,q.y),on=g.use.pick.includes(i);ringPx(c,Math.round(s.X),Math.round(s.Y)+(lane?0:0),lane?9:8,lane?4:7,on?'#ffd34d':'#f3e2b8');if(on)ringPx(c,Math.round(s.X),Math.round(s.Y),lane?10:9,lane?5:8,'#ffd34d');});}
 // Rain check (his boss reroll): once a run, in the shop, the next boss's card sends it away. It clears Undo and is saved at once, so there is no peeking
-const rainAt=()=>Math.floor((run.game+1)/3),rainOk=L=>!!(run.gear&&run.gear.rain&&!run.rained&&!run.night&&!run.god19&&L===rainAt()&&L<run.bosses.length);
-function shopRain(){const L=rainAt();if(!rainOk(L))return'none';const pool=(L?Object.keys(BOSSES).filter(k=>!heldBack(k,1)&&!BOSSES[k].god):BOSSL1).filter(k=>!run.bosses.includes(k));if(!pool.length)return'none';const was=run.bosses[L],to=pool[Math.floor(rng()*pool.length)];SHOPUNDO=null;run.bosses[L]=to;run.rained=1;run.seen.push('Rain check: '+BOSSES[was].name+' to '+BOSSES[to].name);shopDone();return null;}
+const rainAt=()=>Math.floor((run.game+1)/3),rainPool=L=>{const all=Object.keys(BOSSES).filter(k=>!heldBack(k,1)&&!BOSSES[k].god&&!run.bosses.includes(k)),mild=all.filter(k=>BOSSL1.includes(k));return L||!mild.length?all:mild;},rainOk=L=>!!(run.gear&&run.gear.rain&&!run.rained&&!run.night&&!run.god19&&L===rainAt()&&L<run.bosses.length);
+function shopRain(){const L=rainAt();if(!rainOk(L))return'none';const pool=rainPool(L);if(!pool.length)return'none';const was=run.bosses[L],to=pool[Math.floor(rng()*pool.length)];SHOPUNDO=null;run.bosses[L]=to;run.rained=1;run.seen.push('Rain check: '+BOSSES[was].name+' to '+BOSSES[to].name);shopDone();return null;}
 $('swap').addEventListener('click',()=>{if(!run.hook||g.mode!=='aim')return;run.ball=run.ball==='house'?run.hook:'house';applyKit();if(g.ready){g.ready=false;}setBtn();saveRun('aim');});   // the choice survives closing the game
 // the next ball, before you throw: while you hold the button (never a toggle) the lane shows where the pins you leave standing will be and what they will be worth,
 // with any that would cross the red line shown past it at their cost. It runs the real advance on a copy (the ball in hand, holds and gear included).
@@ -9252,7 +9254,7 @@ function loadRun(){let d=null;try{d=JSON.parse(LSX.getItem(SAVE)||'null');}catch
     if(d.boss&&BOSS){BOSS.tent=d.boss.tent;BOSS.posts=d.boss.posts;BOSS.sign=(d.boss.posts||[]).find(o=>o.sign)||null;}
     const q=d.g;if(q.k3){g.k3=q.k3;g.k3.born=-1e6;run.target=tgtOf(run.game);k3Posts();setTimeout(k3Back,500);}Object.assign(g,{pw:q.pw||0,hitEye:!!q.hitEye,holds:q.holds===undefined?3:q.holds,frames:q.frames,frame:q.frame,chain:q.chain,netUsed:q.netUsed,homeUsed:!!q.homeUsed,tollUsed:q.tollUsed||0,seedUsed:q.seedUsed||0,misses:q.misses||0,heldM:q.heldM||0,saved:q.saved||0,brakeUsed:q.brakeUsed,brake:!!q.brake&&!!run.gear.brake&&!q.brakeUsed,used:q.used||{},useAt:q.useAt,useNote:q.useNote||'',leave:q.leave||null,breaks:q.breaks,rackBalls:q.rackBalls,sx:q.sx,ex:q.ex,bend:q.bend,bx:(q.sx+q.ex)/2+q.bend/2,left:q.left,lastLine:q.lastLine,gutN:q.gutN||0,open:q.open||0,respotUsed:q.respotUsed||0,burnt:new Set((q.burnt||[]).map(i=>run.rack[i]).filter(Boolean)),rake1:new Set((q.rake1||[]).map(i=>run.rack[i]).filter(Boolean))});
     if(g.frame>0||(g.frames[0]&&g.frames[0].balls&&g.frames[0].balls.length)){g.toastT=0;g.toast=null;}   // reopened mid-game: no game-start card over the lane
-    g.pins=q.pins.filter(o=>o.duck||o.rot||run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,o.rot?gfBlack(o.was):o.duck?{t:'plain',duck:1,lv:1,pw:[]}:run.rack[o.i],o.stand,{shield:o.shield,w:o.w,b:o.b,wk:o.wk||0});p.cracked=o.cracked;p.hold=!!o.hold;p.rb=!!o.rb;if(o.red)p.red=1;return p;});if(q.use&&run.gear[q.use.k]&&(!q.use.was||q.use.was.length===g.pins.length))g.use=q.use;climbSet();
+    g.pins=q.pins.filter(o=>o.duck||o.rot||run.rack[o.i]).map(o=>{const p=mkPin(o.c,o.k,o.v,o.rot?gfBlack(o.was):o.duck?{t:'plain',duck:1,lv:1,pw:[]}:run.rack[o.i],o.stand,{shield:o.shield,w:o.w,b:o.b,wk:o.wk||0});p.cracked=o.cracked;p.hold=!!o.hold;p.rb=!!o.rb;if(o.red)p.red=1;return p;});if(q.use&&run.gear[q.use.k]&&(!q.use.was||q.use.was.length===g.pins.length))g.use=q.use;useSay();climbSet();
     pending=null;pick=null;sel=null;gsel=null;board();strip();topBar();hint();setBtn();
     if(d.screen==='win'||d.screen==='shop'||d.screen==='claw'){g.mode='over';g.toastT=0;if(d.screen==='win')showWin();else if(d.screen==='claw'&&run.claw&&!run.claw.done)showClaw();else showShop();}
     else if(d.screen==='godopen'){g.mode='over';saveRun('godopen');/* startGame above has just saved the lane: leaving again before the page is up lost the league win */g.toastT=0;if(document.readyState==='complete')gfOpen();else addEventListener('load',()=>gfOpen());}   // closed during the opening: it plays again
@@ -9740,7 +9742,7 @@ const WALL=[
   {id:'town',n:'Every house in town',d:'Beat a boss in every alley a run can take you to.',ic:'town'}];
 const wallOn=()=>!!run&&!TUT&&!run.staged&&!run.lvl&&(!run.kit||!!run.night)&&(!PROGOFF||!!window.WALLTEST);
 // what the league may keep in your progress: these few things and nothing else of its run
-function progKeep(){if(!tnOn()){progSave();return;}if(TUT)return;try{const d=JSON.parse(LSX.getItem(PROG_KEY)||'null');if(!d||d.v!==1)return;for(const k of ['wall','lake','towns'])if(PROG[k])d[k]=PROG[k];LSX.setItem(PROG_KEY,JSON.stringify(d));}catch(e){}}
+function progKeep(){if(!tnOn()){progSave();return;}if(TUT)return;try{let d=JSON.parse(LSX.getItem(PROG_KEY)||'null');if(!d||d.v!==1)d=PROG0();/* after Reset progress */for(const k of ['wall','lake','towns','wallQ'])if(PROG[k])d[k]=PROG[k];LSX.setItem(PROG_KEY,JSON.stringify(d));}catch(e){}}
 function wallGot(id){if(!wallOn())return;const W=PROG.wall||(PROG.wall={});if(W[id])return;W[id]=Date.now();progKeep();wallCall(WALL.find(w=>w.id===id));}
 // one ball, once it has scored: called from resolve before the frame moves on. st is null on a game's last ball, net is what the ball came to
 function wallBall(fell,left,r,st,gut,net){if(!wallOn()||godF())return;try{
@@ -9759,9 +9761,11 @@ function wallBall(fell,left,r,st,gut,net){if(!wallOn()||godF())return;try{
 function wallGame(won){if(!wallOn())return;try{if(run.rack.filter(it=>it.lk&&it.lk.v>=32).length>=3)wallGot('lock');if(!won||!BOSS)return;if(g.lcUsed)wallGot('call');if(BOSS.sweep&&g.frame<(BOSS.sweepAt||5))wallGot('bar');
   const lk=lookOf(THEME[stageOf(run.game)]);if(lk&&lk.id){const T=PROG.towns||(PROG.towns={});if(!T[lk.id]){T[lk.id]=1;progKeep();}if(townAll().every(k=>T[k]))wallGot('town');}}catch(e){console.error(e);}}
 const townAll=()=>Object.keys(LOOKS.byId).filter(k=>k!=='lake');
-// the call: a sign over the top of the screen for two and a half seconds, one after another. During a new player's guided first run it only goes on the wall
+// the call: a sign over the top of the screen for two and a half seconds, one after another. What a new player does in the guided first run goes on the wall, and is called in the first game after it (wallLate)
 const WCQ=[];let WCT=0;
-function wallCall(w){if(!w||BOTPAGE||typeof guideOn==='function'&&guideOn()||typeof frRun1==='function'&&frRun1())return;WCQ.push(w);if(!WCT)wallNext();}
+const wallHush=()=>typeof guideOn==='function'&&guideOn()||typeof frRun1==='function'&&frRun1();
+function wallCall(w){if(!w||BOTPAGE)return;if(wallHush()){(PROG.wallQ=PROG.wallQ||[]).push(w.id);progKeep();return;}WCQ.push(w);if(!WCT)wallNext();}
+function wallLate(){if(!PROG.wallQ||!PROG.wallQ.length||BOTPAGE||wallHush())return;const Q=PROG.wallQ;delete PROG.wallQ;progSave();setTimeout(()=>Q.forEach(id=>wallCall(WALL.find(w=>w.id===id))),2600);}
 function wallNext(){const e=$('shotCall'),w=WCQ.shift();if(!w){e.hidden=true;WCT=0;return;}e.innerHTML=`${wallPic(w)}<span>${w.n}</span>`;e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');try{SND.levelUp();}catch(_){}WCT=setTimeout(wallNext,2600);}
 const wallNeeds=w=>w.pin&&w.pin!=='bomb'?['pin',w.pin]:w.pin?['pin','bomb']:w.gear?['gear',w.gear]:null;
 const wallShut=w=>{const q=wallNeeds(w);if(!q||PROGOFF)return false;const o=openNow();return!(q[0]==='pin'?o.pin:o.gear).includes(q[1]);};
@@ -9891,7 +9895,7 @@ btn.addEventListener('click',e=>{e.stopPropagation();if(Z&&Z.dir>0)close('button
 // ring or handle under the finger exactly as on the lane, only finer, since the view is bigger; a tap on a pin reads it, a tap elsewhere puts
 // the card away. The view stays until the ✕ or the throw.
 let ZD=null;const lanePt=e=>{const r=zc.getBoundingClientRect(),v=view();return{x:v.x+(e.clientX-r.left)/r.width*v.w,y:v.y+(e.clientY-r.top)/r.height*v.h};};
-ov.addEventListener('pointerdown',e=>{if(!Z||Z.dir<0||e.target.closest('.zinfo'))return;if(g.mode!=='aim')return;const p=lanePt(e),cm=CAM[T.cam],which=cm.band(p.y);
+ov.addEventListener('pointerdown',e=>{if(!Z||Z.dir<0||e.target.closest('.zinfo'))return;if(g.mode!=='aim')return;if(usePicking()){usePick(lanePt(e));e.preventDefault();return;}const p=lanePt(e),cm=CAM[T.cam],which=cm.band(p.y);
   if(g.ready){g.ready=false;setBtn();}g.keep=null;tap0=null;
   ZD={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,which,x0:p.x,v0:which==='ball'?g.sx:which==='aim'?g.ex:g.bx,k:cm.proj(180,HY[which]).k};
   try{ov.setPointerCapture(e.pointerId);}catch(_){ }e.preventDefault();});
@@ -10916,7 +10920,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='121219aaa6';
+window.TL_BUILD='064f5b36e4';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
