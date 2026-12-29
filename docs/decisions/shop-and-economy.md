@@ -69,3 +69,4 @@
 - **Gear you use on the lane** (28 December, 17:32, roadmap picks page): Yes, "Let's ideas on a bunch of stuff". So a round of ideas first, with his boss reroll in it.
 - **Gear you use, the picks** (28 December, 18:14, `labs/gear-and-shots-picks/`): Yes to **Trade places**, **Rerack**, **Rain check** (his boss reroll) and **Coin heater**. Maybe: Timeout, Wedges. No: Twine, Insurance, Loaner, Special order. Rules, limits and prices: `docs/design/roadmap-round-1/GEAR-AND-SHOTS.md`.
 - **The new gear is balance tested before friends get it** (28 December, 21:08): "Can you run balance testing on the new gear? For friends, ship everything except the new gear which needs to be tested." v29 went out without it.
+- **Unpair's bench leaves the shop** (28 December, 22:09): "We can take unpair out of the shop as an icon because it's on the card and that's the only way people really interact with it". Unpair stays on a pair's card.
