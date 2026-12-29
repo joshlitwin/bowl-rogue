@@ -625,6 +625,7 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 .wnote{margin:0;text-align:center;font-size:13px;line-height:16px;color:var(--chalk)}
 .pinfo.callout img.gear{flex:none;width:33px;height:33px;image-rendering:pixelated}
 /* the run's twelve targets, opened from the game dots at the top: a level a row, its boss last */
+.why{color:var(--dim);font-size:.8em;font-weight:500;white-space:nowrap}
 /* Your run (28 December, Josh: "It shows you the scores, but not the bosses which are way more important"): a row a boss, its crest, name and rule, with the three targets small at the side */
 #ladder{position:fixed;z-index:6;left:50%;transform:translateX(-50%);width:min(100vw - 12px,440px);box-sizing:border-box;padding:4px 10px;background:var(--ink);color:var(--chalk);border:2px solid var(--chalk);border-radius:8px;box-shadow:0 4px 0 rgba(0,0,0,.5);overflow:hidden}
 #ladder[hidden]{display:none}
@@ -2575,7 +2576,9 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
       for(let k=0;k<=LK();k++)for(let c=-3;c<=3;c++){if(((c+k)%2+2)%2!==pv)continue;const dd=RD(colX(c)-colX(d.c),rowY(k)-rowY(d.k));if(dd>0&&dd<=130)cand.push({c,k,dd:dd+((rnd||rng)()*6)});}
       /* 17 December (Josh: "the little duck pins behave a little bit weird"): only spots on the rack's own lattice (the Duckpin's row-and-column parity), so none stands between two columns or off the end of a row */cand.sort((a,b)=>a.dd-b.dd);for(const sp of cand){if(n<=0)break;const x=colX(sp.c),y=rowY(sp.k);
       if(!blockers(kept.concat(fresh)).every(b=>RD(b.x-x,b.y-y)>=40))continue;const q=mkPin(sp.c,sp.k,1,{t:'plain',duck:1,lv:1,pw:[]});q.duck=1;kept.push(q);n--;room--;}}}}
-  return{pins:kept.concat(fresh),kept,fresh,broke,swept,rivaled,pushed,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,fedTo,plates,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0,foulX:foulX&&costs.some(c=>c>0)};}
+  return{pins:kept.concat(fresh),kept,fresh,broke,swept,rivaled,pushed,bcut,bared,heldMiss:!hit&&(chanHold||!!ctx.brake),netUsed,homeUsed:home,tollUsed,picked,shuffled,fused,pulled:pulled.size,bank:0,fed,fedTo,plates,raked,respot:rsp,kspot:pre.length>0,xg:xg.size,costs:ADV.BREACH?costs:broke.map(()=>0),cost:ADV.BREACH?costs.reduce((a,b)=>a+b,0):0,foulX:foulX&&costs.some(c=>c>0),
+    // what changed the price of this ball's crossings, for its card (29 December, from Gary's "850 turn but then -208")
+    why:costs.some(c=>c>0)?[gear.overtime&&'Overtime ×2',foulX&&'Foul line ×3',BOSS&&BOSS.steep&&BOSS.name+' ×'+BOSS.steep,cond()==='soft'&&'Soft line ×½',BOSS&&BOSS.halfCross&&'Short line ×½'].filter(Boolean).join(', '):''};}
 // what one ball is worth (Grown pins: no Mult): the worth of the pins it knocks down, plus what pins add. One of each pin counts on a ball (bestOf)
 // Misses (Josh's pick, 12 December: "Again this is a try it"): a ball that knocks nothing down advances the board two rows (it still grows once). ?miss=grow keeps
 // 11 December's one row (saved in advten-miss; ?miss=two goes back).
@@ -4266,7 +4269,7 @@ document.addEventListener('pointerup',e=>{const c=CARDTAP;CARDTAP=null;if(!c)ret
 // a frame box shows its ball's card (the box counts pins; the card, points); ball 1's box before it is thrown says what its X×4 means; the score bar says where the game stands
 $('board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c||!g)return;peekOff();const i=[...$('board').children].indexOf(c),f=g.frames[i];if(!f)return;
   if(f.balls.length){const sc=f.sc??f.balls.reduce((a,b)=>a+b,0),x=f.marks.includes('X'),n=f.marks[0]==='X'?'every pin':f.marks[0]==='-'?'no pins':plural(+f.marks[0],'pin');
-    g.toast='x';toastEl0().className='toast';toastEl0().innerHTML=cardHtml({strike:x,score:sc,pts:f.pt||0,m:f.m,notes:f.nt,cost:f.cs||0,swept:f.sw||0},`Frame ${i+1} · ${n}`);if(isH2H())h2hCard(toastEl0(),i,i+1+(g.frames[i+1]&&g.frames[i+1].burn?1:0));g.toastT=1.5;g.toastHold=true;return;}
+    g.toast='x';toastEl0().className='toast';toastEl0().innerHTML=cardHtml({strike:x,score:sc,pts:f.pt||0,m:f.m,notes:f.nt,cost:f.cs||0,why:f.cw||'',swept:f.sw||0},`Frame ${i+1} · ${n}`);if(isH2H())h2hCard(toastEl0(),i,i+1+(g.frames[i+1]&&g.frames[i+1].burn?1:0));g.toastT=1.5;g.toastHold=true;return;}
   if(c.classList.contains('fresh')){ruleToast(c.dataset.x,freshLine(true),true);return;}
   ruleToast(`Frame ${i+1}`,'Each box shows the points you got that frame. An underline is a strike.',true);});
 $('goal').addEventListener('click',e=>{if(e.target.closest('button')||!g)return;peekOff();const t=total(),left=Math.max(0,ballsLeftMax()-g.frames.filter(f=>f.balls.length).length);
@@ -4387,12 +4390,13 @@ function chip(n){const w=n.split(' '),k=NK[w[0]],v=/^[+×]/.test(w[w.length-1])?
 const CHIPW={lv:'level up',pr:'pair',rp:'replaces both'},CHIPV={lv:'Level up',pr:'Pair',rp:'Replace'};
 let DROPFINGER=(true);
 const TAPM=()=>true,WORDCHIPS=()=>true;
+const costWhy=o=>o.cost>0&&o.why?` <span class="why">${o.why}</span>`:'';
 function ballBreak(o){const P=[];if(o.nPins){P.push(`<span>${o.nPins===1?'1 pin':o.nPins+' pins'} <b>${o.pinSum}</b></span>`);}
   for(const n of (o.notes||[]).slice(0,o.nScore==null?99:o.nScore)){{const c=/^(.+?) ~(\d+)$/.exec(n);if(c){P.push(`<span class="cut">${BOSS?bossImg(lvlBoss(run.game)):''}<s>${c[1]} +${c[2]}</s></span>`);continue;}}const q=/^(.+?) ([+−-])(\$?)(\d+)$/.exec(n);if(!q||q[3])continue;P.push(`<span>${q[1]} <b${q[2]==='+'?'':' class="neg"'}>${q[2]==='+'?'+':'−'}${q[4]}</b></span>`);}
   for(const n of (o.notes||[]))if(/^(Gutter guard: frame kept|Gutter pin: frame kept|Edge: frame kept|Rake|Spare change fell)$/.test(n))P.push(`<span class="ev">${n}</span>`);   /* round 5 picks: what fired, said */
   const shown=new Set((o.notes||[]).slice(0,o.nScore==null?99:o.nScore));   /* 17 December (Sol): Gutter fine was listed twice */
   for(const n of (o.notes||[]))if((/^Gutter fine −\d+$/.test(n)&&!shown.has(n))||/^Under \d+ pins$/.test(n))P.push(`<span>${n.replace(/(−\d+)$/,'<b class="neg">$1</b>')}</span>`);
-  if(o.cost>0)P.push(`<span>red line${o.foulX?' ×3':''} <b class="neg">−${o.cost}</b></span>`);   /* 17 December (Sol): Foul line's ×3 shows */else if(o.cost<0)P.push(`<span>red line <b>+${-o.cost}</b></span>`);
+  if(o.cost>0)P.push(`<span>red line <b class="neg">−${o.cost}</b>${costWhy(o)}</span>`);   /* 17 December (Sol): Foul line's ×3 shows; 29 December: everything that changed the price */else if(o.cost<0)P.push(`<span>red line <b>+${-o.cost}</b></span>`);
   if(o.cost&&o.score!=null){const n=o.score-o.cost;P.push(`<span>= <b${n<0?' class="neg"':''}>${n<0?'−'+(-n):n}</b></span>`);}   // 12 December (Dana): what the ball really got, after the red line
   return P.length>1||o.cost||P.some(x=>x.startsWith('<span class="ev">'))?`<p class="bd">${P.join('')}</p>`:'';}
 const TMULT=/^(.+?) \+(\d+) (?:more )?Mult$/,TX2=/^(.+?) ×2 Mult$/,TPTS=/^(.+?) \+(\d+)$/;
@@ -4402,7 +4406,7 @@ function tallyHtml(o){const keep=tallyKeep(o);
   return (o.strike?'<em>X</em>':'')+`<b class="one" aria-label="${o.score}"><span class="tp" style="min-width:${String(o.score).length}ch">${o.start||0}</span></b>`+ballBreak(o)+`<p class="nt tall" style="display:none">${(o.notes||[]).map(n=>`<span>${n}</span>`).join('')}</p>`+(o.swept?'<p><span class="neg">Swept</span></p>':'');
   return (o.strike?'<em>X</em>':'')+`<b class="one" aria-label="${o.score}"><span class="tp" style="min-width:${String(o.score).length}ch">${o.start||0}</span></b>`
     +(keep.length?`<p class="nt">${keep.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+`<p class="nt tall" style="display:none">${(o.notes||[]).map(n=>`<span>${n}</span>`).join('')}</p>`
-    +(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'');}
+    +(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>${costWhy(o)}`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'');}
 // where a note's piece is on the lane, in lane units: its pin (a fallen one first), else the middle of the fallen pins
 function tallyKey(name){const pk=Object.keys(POWERS).find(k=>POWERS[k].name===name);if(pk)return pk;return Object.keys(PINS).find(k=>short(PINS[k].name)===name)||null;}
 function tallySpot(name,fell){const all=g.pins||[],pick=f=>fell.find(f)||all.find(f);let p=null;const k=tallyKey(name);
@@ -4453,7 +4457,7 @@ function tallyDone(){const T0=g&&g.tally;if(!T0)return;const b=toastEl0().queryS
   if(b){const tp=b.querySelector('.tp');if(tp&&tp.textContent!==String(T0.score))tp.textContent=T0.score;if(!b.classList.contains('done'))b.classList.add('done');}   /* tallyTick comes here on every frame once the card has gone: written only when it differs, or the win card, the shop and the prize machine are laid out 60 times a second under it (26 December) */
   for(const f of T0.fl){f.gone=f.in=f.popped=true;}T0.shown=true;if(!T0.landed){T0.landed=true;goalBar(total());}}
 function cardHtml(o,lb){if((o.nPins!=null))return (o.strike?'<em>X</em>':'')+`<strong>${o.score-(o.cost||0)<0?'−'+(-(o.score-(o.cost||0))):'+'+(o.score-(o.cost||0))}</strong>`+ballBreak(o)+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');
-  return (o.strike?'<em>X</em>':'')+`<strong>${o.score<0?'−'+(-o.score):'+'+o.score}</strong>`+(o.pv&&o.pv.length?`<b class="eq">${o.pv.map(v=>`<span class="pt">${v}</span>`).join('')}</b>`:'')+((o.notes||[]).length?`<p class="nt">${o.notes.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');}
+  return (o.strike?'<em>X</em>':'')+`<strong>${o.score<0?'−'+(-o.score):'+'+o.score}</strong>`+(o.pv&&o.pv.length?`<b class="eq">${o.pv.map(v=>`<span class="pt">${v}</span>`).join('')}</b>`:'')+((o.notes||[]).length?`<p class="nt">${o.notes.map(n=>`<span class="pt">${n}</span>`).join('')}</p>`:'')+(o.cost?`<p>${o.cost>0?`<span class="neg">−${o.cost}</span>${costWhy(o)}`:`<span class="pt">+${-o.cost}</span>`}</p>`:'')+(o.swept?'<p><span class="neg">Swept</span></p>':'')+(lb?`<i class="bn">${lb}</i>`:'');}
 let RVB=null;
 function redPick(P){for(const p of P)delete p.red;if(!P.some(p=>!p.broke&&!p.down&&isT(p.item,'red')))return;const O=P.filter(p=>!p.broke&&!p.down&&notRot(p)&&!isT(p.item,'red')&&!(p.item&&p.item.duck));if(O.length)O[Math.floor(rng()*O.length)].red=1;}
 const rekey=p=>{p.P=famP(p.item);p.kind=kindOf(p.item);};
@@ -4481,10 +4485,10 @@ function resolve(){if(g.k3){if(g.k3.free)return k3Blow();k3Mark();}const useNote
   wallBall(fell,left,r,st,gut0,net);
   {const T=runTot();T.pts+=net;T.pins+=fell.length;T.strikes+=r.strike?1:0;T.best=Math.max(T.best,net);T.balls++;}
   if(burn&&g.frames[g.frame+1])g.frames[g.frame+1].burn=1;   // the gutter's second frame, crossed out
-  const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();f.pt=r.pts;f.sc=r.score;f.cs=cost;f.sw=st?st.swept.length:0;f.pv=fell.map(p=>p.v).sort((a,b)=>b-a);   /* round 5: the fallen pins' values, for the Game recap's frame card */   // the multiplier and the trigger notes ride with the ball, for the Game recap; points, score, cost and sweep too, so a tapped box can show its card
+  const f=g.frames[g.frame];f.balls.push(net);f.marks.push(r.strike?'X':fell.length?String(fell.length):'-');f.m=r.m;f.nt=r.notes.slice();f.pt=r.pts;f.sc=r.score;f.cs=cost;f.cw=st&&st.why||'';f.sw=st?st.swept.length:0;f.pv=fell.map(p=>p.v).sort((a,b)=>b-a);   /* round 5: the fallen pins' values, for the Game recap's frame card */   // the multiplier and the trigger notes ride with the ball, for the Game recap; points, score, cost and sweep too, so a tapped box can show its card
   const head=g.sim.ball.gutter&&!fell.length?'Gutter':r.strike?'Strike!':fell.length?'':'Nothing';   // a ball that scores and then rolls off the lane isn't a gutter ball
   g.toast=r.score||cost||r.notes.some(n=>/^Under \d+ pins$/.test(n))?'x':null;toastEl.className='toast ball';   // a ball under Pin quota shows its +0 card (round 4: Bev's one-pin ball showed nothing)
-  {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,foulX:!!(st&&st.foulX),swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall&&notRot(p)).length,pinSum:fell.filter(p=>!p.gfall&&notRot(p)).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=(o.pts>0)?tallyHtml(o):cardHtml(o);g.tally=(o.pts>0)?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
+  {const o={strike:r.strike,score:r.score,pts:r.pts,m:1,nScore:r.nScore,notes:r.notes.filter(n=>!/: (now plain|plain again)$/.test(n)),cost,why:st&&st.why||'',swept:st?st.swept.length:0,nPins:fell.filter(p=>!p.gfall&&notRot(p)).length,pinSum:fell.filter(p=>!p.gfall&&notRot(p)).reduce((a,p)=>a+p.v,0)};o.start=live0;$('toast').innerHTML=(o.pts>0)?tallyHtml(o):cardHtml(o);g.tally=(o.pts>0)?tallyPlan(r,fell,still?null:hold0,live0):null;}   // 6 December (Josh's pick from labs/score-card-study/): Tally on the lane
   g.toastT=(cost?2.2:1.5)+(g.tally?g.tally.end:0);sndResolve(r,st,net);g.toastHold=!!g.toast;
   g.burnNow=burn;if(burn){const T=$('toast');let gn=0;try{gn=+(LSX.getItem('advten-gutline')||0);if(gn<2)LSX.setItem('advten-gutline',gn+1);}catch(_){}T.innerHTML='<span class="gut2" aria-label="Gutter: two frames"><i></i><i class="x"></i></span>'+(FR.on?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(gn<1?FR_W.gutter:FR_W.gutterAgain)+'</span></p>':gn<2?'<p class="gutl fh">'+frHostImg('gutter')+'<span class="gtx">'+frMark(TIPW.gutter2)+'</span></p>':'')+(g.toast?T.innerHTML:'');g.toast='x';toastEl.className='toast ball';g.toastT=Math.max(g.toastT,1.8);g.toastHold=true;try{SND.deny();}catch(_){}if(g.frames[g.frame+1])g.frames[g.frame+1].burnAt=performance.now();}   // 16 December, 22:34 (Josh: "some reaction to tossing a Gutter that makes the lost frame a bit more obvious"): no words, two frame boxes, the second struck   // the card stays until the next touch (5 December playtest: it faded in 1.5 s)
   if(isH2H()){if(!g.toast&&!burn)$('toast').innerHTML='';h2hCard($('toast'),g.frame,last?ballsLeftMax():g.frame+(burn?2:1),!!g.tally);g.toast='x';g.toastT=Math.max(g.toastT,2);g.toastHold=true;}   // Head to head: every throw shows both
@@ -4544,7 +4548,7 @@ function egPlay(root,fin,more){egStop();const Q=sel=>[...root.querySelectorAll(s
   root._egEnd=S?0:(typeof performance!=='undefined'?performance.now():0)+endT/Q2;}   // 12 December, 15:41: when the last count lands (winTallying)
 function egSkip(root){if(root&&root._eg)egPlay(root,true);}   // one tap ends it
 // the game's balls, from the score sheet: one entry per ball thrown
-function gameBalls(){const out=[];g.frames.forEach(f=>{if(f.balls.length)out.push({n:f.balls.reduce((a,b)=>a+b,0),x:f.marks.includes('X')?1:0,m:f.m||1,nt:(f.nt||[]).slice(),pt:f.pt,sc:f.sc,cs:f.cs||0,sw:f.sw||0,pv:f.pv?f.pv.slice():undefined,k:f.marks[0]==='X'?(f.pv?f.pv.length:null):/^\d+$/.test(f.marks[0]||'')?+f.marks[0]:0});});return out;}   // round 5: points, score, costs and the pins' values ride along, so the recap's frames open their score cards (older saves have only n, x, m, nt)
+function gameBalls(){const out=[];g.frames.forEach(f=>{if(f.balls.length)out.push({n:f.balls.reduce((a,b)=>a+b,0),x:f.marks.includes('X')?1:0,m:f.m||1,nt:(f.nt||[]).slice(),pt:f.pt,sc:f.sc,cs:f.cs||0,cw:f.cw||'',sw:f.sw||0,pv:f.pv?f.pv.slice():undefined,k:f.marks[0]==='X'?(f.pv?f.pv.length:null):/^\d+$/.test(f.marks[0]||'')?+f.marks[0]:0});});return out;}   // round 5: points, score, costs and the pins' values ride along, so the recap's frames open their score cards (older saves have only n, x, m, nt)
 // the pieces that did the work: a piece counts if its own trigger note fired on a ball that scored. Ranked by the points of the balls it fired on, three at most.
 // Notes that take points away (a boss's rule), cash notes and anything with no piece behind it are left out; a piece with no note is never guessed at.
 const WORK={Rent:'rent',Crowd:'crowd','Strike night':'cond:strike',Harvest:'gear:harvest','Harvest bell':'gear:harvest','Lane bell':'gear:bell',Chain:'gear:chain','Strike chain':'gear:chain','Full front':'gear:front','Close strike':'gear:front',Untouched:'pow:tap','Row sweep':'gear:frontline','Gap pair':'gear:split',Crown:'pin:crown',Spark:'spark','Late harvest':'cond:late',Kingpin:'pin:king',
@@ -4619,7 +4623,7 @@ function recapFrame(i){const S=$('winSheet'),x=run.pay&&run.pay.balls&&run.pay.b
     pts=x.pt!=null?x.pt:0,sc=x.sc!=null?x.sc:x.n+(x.cs||0),
     pv=x.pv&&x.pv.length?`<p class="pv"><span class="pl">Pins</span>${x.pv.join(' + ')}${x.pv.length>1?' = '+x.pv.reduce((a,b)=>a+b,0):''}</p>`:'';
   const c=document.createElement('div');c.className='toast rcard';c.id='recapCard';c.setAttribute('role','dialog');c.setAttribute('aria-label',lb+': '+x.n);
-  c.innerHTML=cardHtml({strike:!!x.x,score:sc,pts,m:x.m||1,notes:x.nt,cost:x.cs||0,swept:x.sw||0},lb)+pv+(x.cs?`<p class="net"><span class="pl">Frame</span>${x.n<0?'−'+(-x.n):'+'+x.n}</p>`:'');
+  c.innerHTML=cardHtml({strike:!!x.x,score:sc,pts,m:x.m||1,notes:x.nt,cost:x.cs||0,why:x.cw||'',swept:x.sw||0},lb)+pv+(x.cs?`<p class="net"><span class="pl">Frame</span>${x.n<0?'−'+(-x.n):'+'+x.n}</p>`:'');
   $('win').appendChild(c);{const F=S.querySelector('.frames').getBoundingClientRect(),h=c.offsetHeight,w=c.offsetWidth,up=F.top-8,dn=innerHeight-F.bottom-8;c.style.transform='none';
     c.style.left=Math.round(Math.max(4,(innerWidth-w)/2))+'px';c.style.top=Math.round(h<=up?F.top-6-h:h<=dn?F.bottom+6:Math.max(4,F.top-6-h))+'px';}   // fixed on the screen, above the frames (the score line under it) or below them, so the tapped frame stays in view
   S.querySelectorAll('.fr.on').forEach(e=>e.classList.remove('on'));const fr=S.querySelector(`.fr[data-i="${i}"]`);if(fr)fr.classList.add('on');
@@ -10910,7 +10914,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='01f29d81c5';
+window.TL_BUILD='a19df0d563';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

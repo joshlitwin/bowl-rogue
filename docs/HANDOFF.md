@@ -5,7 +5,7 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
 ## 29 December, morning: Gary's notes
-- The league's practice score was drawn over when the board loaded; `prac` keeps it until the next practice starts. In the main game, not in friends v30.
+- The league's practice score was drawn over when the board loaded; `prac` keeps it until the next practice starts. In friends v31, with what changed a crossing's price (`why` from `advance`, kept on the frame as `cw`).
 - His log is in `docs/playtests/friends/`. `tools/numbers/build.py` reads it from there, so the dashboard's log file has his v29 runs.
 
 ## 28 December, night: the red line lookup
