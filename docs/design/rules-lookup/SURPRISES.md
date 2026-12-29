@@ -2,9 +2,12 @@
 
 29 December 2026. Pairs where one thing stops or changes what the other does, and the cards alone don't say so. Each one was checked on random balls through the game's own rules (`tools/rules-lookup/tips-test.js`).
 
-## Two questions for Josh
+## Three questions for Josh
+They are on the [Tip lines](https://joshlitwin.github.io/bowl-rogue/labs/tip-lines/) page, to answer there.
 1. **Rush cancels extra growth.** A pin can only grow one extra time a frame, and Rush already uses that up for every pin that advances. So with Rush, these pins add no growth to pins that advance: Arrow, Split, Picket fence, Target, Survivor, Open frame, Bulldozer and Burner. A Fuse won't double those pins either. The code does this on purpose, to stop growth running away, but no card said so. Suggested: keep it.
 2. **Re-spot can be worse than Rebound alone.** With both, on the strike where Re-spot goes off, Rebound does nothing. Pins also miss the doubling a strike normally gives them, so they usually come back worth less than with Rebound by itself. Suggested: look at letting the higher of the two count.
+
+3. **Rush makes Burner weaker.** On the frame Burner goes off, a pin worth 1 that it reaches grows to 8. With Rush it only grows to 4. Suggested: let the higher count.
 
 ## What the cards now say when you own both
 | You own | What happens |
