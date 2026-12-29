@@ -40,6 +40,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - Offline play (26 December): `sw.js` for the main game, `play/sw.js` for friends. `node tools/offline/site-test.js` after touching either, or a page's address, fonts or icons. `docs/design/offline.md` has the off switch. The lab it came from (`labs/offline/`) is settled.
 - Gear you use on the lane (`USEG`, `useTap`, one button for all of it) and Rain check (`shopRain`): `node tools/gear-you-use/test.js`; the pictures are `tools/gear-you-use/icons.py`. A new piece of gear needs a stand-in in `GSTAND`, or a saved run that owns it is lost on opening.
 - The wall of famous shots (`WALL`, `wallBall` in `resolve`, `wallGame` in `endGame`): `node tools/wall-test.js`. The league saves nothing to `advten-progress` except through `progKeep`.
+- **Dot** (the mechanic, named 28 December) bowls every league night: her nights are worked out ahead by `node tools/league/dot.js` (balance planner with a careless ball now and then) and sit between `/*DOT-NIGHTS*/` markers, 29 December to 7 April. After a change to the league's pins, shops or rules run `node tools/league/dot.js --check`, and do her nights again from tomorrow (`--from`) if shelves moved. `node tools/league/dot-test.js`.
 - Who bought what in the league (`tnBought`): `node tools/league/who-bought-test.js`.
 - Cherry Beach on a full moon (`moonNight`, `?moon=1` or `0`): `node tools/full-moon-test.js`.
 - For layout, screenshot with headless Chrome at both phone sizes and look at the result.

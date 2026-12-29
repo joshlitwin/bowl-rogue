@@ -1,11 +1,11 @@
 # Board
-Updated 28 December 2026, 18:20. Only what is true now. Finished lines are deleted.
+Updated 28 December 2026, 20:15. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
+- **Friends release v29?** The gear you use, the wall, Dot, Cherry Beach on a full moon and Who bought what are on `main` only. Until he says so: friends stay on v28, see no Dot, and their buys don't show.
 - **The five-pin lane, to play** (asked 28 Dec). [Bowl ten balls](https://joshlitwin.github.io/bowl-rogue/labs/five-pin-lane/). The question is whether one ball at five pins is fun by itself, and which spacing. Suggested: Closer together, since real spacing clears about 5% of lines and closer about 15% (computed, not played). Until he answers: it stays a lab.
 
 ## In progress
-- **Four pieces of gear you use** (Trade places, Rerack, Rain check, Coin heater), then **the wall of famous shots**, then **Dot in the league**, each on `main` when its checks pass.
 
 ## Next
 

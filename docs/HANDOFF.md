@@ -7,6 +7,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 ## 28 December, evening: gear you use, the wall, Dot
 - **Gear:** `g.use` holds the piece that is on with the board as it was, so the button can put it back; the throw spends it (`useSpend`). The board itself moves, so Next, the log and the save need nothing special. Prices are guesses: no bot has played with them.
 - **The wall:** 26 deeds in `WALL`. A leave is kept in `g.leave` as rack places. `PROG.towns` lists the alleys where a boss was beaten.
+- **Dot in the league:** friends' eighteen real nights so far have a middle of 1,133; hers is 1,073, a tenth under 755 and a tenth over 1,541. She has no number, never wins a night and isn't sent to the Sheet. The main game only until the next friends release. When a league pin gets a new first night, her nights after it need doing again.
 - **Fixed on the way:** a league night at Cherry Beach did not keep its wallpaper, because the league saves no progress. It goes through `progKeep` now.
 
 ## 28 December, 20:00: the five-pin lane
