@@ -11,7 +11,7 @@ const Q=[rule('r-limit','A pin grows at most twice a frame','Rush, Arrow and oth
  ...T.map(t=>Object.assign({},t,{h:now[t.id+'-h'],o:[['new','New line'],['now','Today’s line'],['none','No tip']]}))];
 for(const q of T)if(/:/.test(q.line+(q.back||[]).join('')))throw new Error('colon in '+q.id);
 const esc=s=>s.replace(/&/g,'&amp;'),body=q=>q.nums?`<p class="rule">${q.rule}</p><div class="nums">${q.nums.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('')}</div><p>${q.more}</p><p class="lean">${q.lean}</p>`
- :`<div class="pics"><img src="img/${q.id}.png" alt="${esc(q.line)}" style="aspect-ratio:1/${q.h}"></div>${q.back?`<p class="back"><b>${q.back[0]==='In the boss’s game'?q.back[0]:'On '+q.back[0]+'’s own card'}</b> ${q.back[1]}</p>`:''}<p class="back"><b>Today</b> ${now[q.id]}</p><p class="fact">${q.fact}</p>`;
+ :`<div class="pics"><img src="img/${q.id}.jpg" alt="${esc(q.line)}" style="aspect-ratio:1/${q.h}"></div>${q.back?`<p class="back"><b>${q.back[0]==='In the boss’s game'?q.back[0]:'On '+q.back[0]+'’s own card'}</b> ${q.back[1]}</p>`:''}<p class="back"><b>Today</b> ${now[q.id]}</p><p class="fact">${q.fact}</p>`;
 const card=(q,i)=>`<section class="q" aria-label="${q.n}"><div class="c"><span class="tag">${G[q.g]} · ${i+1} of ${Q.length}</span>
 <div class="head"><h2>${q.n}</h2></div>
 ${body(q)}
