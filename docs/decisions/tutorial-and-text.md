@@ -90,3 +90,4 @@
   - The view from above: "I don’t actually use this feature. I would be fine to remove it." Her line is out, and so is the button (13:00 the same day, `look-and-art.md`).
   - Choosing gear: "you should mention that each alley has different gear for sale", and both can be bought (`shop-and-economy.md`).
   - The gear button: "Instead of staying “don’t advance” let’s be clearer (grow without moving forward)". On Brake's card too. His words here win over the "use advance" rule.
+- **Dot's lessons are settled** (30 December, 18:43): "Dot stuff looks good", on the eight reworded screens, "perk" included. Off the labs page; the page stays at its address.
