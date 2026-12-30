@@ -1,5 +1,5 @@
 # Board
-Updated 29 December 2026, 18:30. Only what is true now. Finished lines are deleted.
+Updated 29 December 2026, 19:35. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **A contact address for the privacy note** (asked 29 Dec). He approved [the words](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/marketing/privacy-note-draft.md) that evening. Suggested: a new alias, not his personal or KOHO email. Until he picks one: no note is shown.
