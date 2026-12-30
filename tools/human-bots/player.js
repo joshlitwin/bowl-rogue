@@ -5,8 +5,8 @@
 // In code: require('./player.js').load({level}).then(P=>...)   P.ev runs code in the page; pickLine and shopTurn are the two choices.
 const {JSDOM,VirtualConsole}=require('jsdom'),fs=require('fs'),path=require('path');const HERE=__dirname+'/',WD=process.env.WEIGHTS||HERE;
 const TN=['points','pins','crossing cost','win','nothing','value about to cross','lookahead of the bot','value left standing','strike','near last','straight','edge'];
-function load({level='regular',shopper}={}){return new Promise(ok=>{const LV=JSON.parse(fs.readFileSync(HERE+'levels.json')),L=LV[level==='planner'?'regular':level];if(!L)throw new Error('no level '+level);const LS=LV[shopper||'']||L;
- const w=JSON.parse(fs.readFileSync(WD+'/weights.json')).all.map((x,i)=>x*(TN[i] in L.throw?L.throw[TN[i]]:1)),sw=JSON.parse(fs.readFileSync(WD+'/shop-weights.json'));
+function load({level='regular',shopper,shopw}={}){return new Promise(ok=>{const LV=JSON.parse(fs.readFileSync(HERE+'levels.json')),L=LV[level==='planner'?'regular':level];if(!L)throw new Error('no level '+level);const LS=LV[shopper||'']||L;
+ const w=JSON.parse(fs.readFileSync(WD+'/weights.json')).all.map((x,i)=>x*(TN[i] in L.throw?L.throw[TN[i]]:1)),sw=JSON.parse(fs.readFileSync(shopw||WD+'/shop-weights.json'));
  const vc=new VirtualConsole(),errs=[];vc.on('jsdomError',e=>{if(!/Not implemented/.test(e.message))errs.push(e.message)});
  const W=new JSDOM(fs.readFileSync(process.env.PAGE||HERE+'../../labs/first-run-guide/index.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/first-run-guide/?mute=1&fr=off'+(process.env.QS||''),
   beforeParse(w){w.fetch=()=>new Promise(()=>{});let a=1;w.__reseed=n=>{a=0x2f6b1d+n*7919;};w.Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};w.requestAnimationFrame=()=>0;w.cancelAnimationFrame=()=>{};}}).window,ev=s=>W.eval(s);

@@ -1,9 +1,10 @@
 // The bots on past league nights: that night's money and shelves, on the friends release people played it on.
 // usage: PAGE=that release's play/game/index.html QS='&tonight=1' node tools/human-bots/league.js LEVEL NIGHT TRIES OUT.jsonl [FIRST]     SHELVES=1 prints the three shelves only
 //        HUMAN=human.json … LEVEL NIGHT TRIES OUT.jsonl     the night's last game only, with each person's own final rack
+// It shops as people do in the league (shop-weights-league.json); SHOPW=file uses other weights: shop-weights.json for the main game's, or leaguefit.py's with the night left out
 // LEVEL: beginner, regular, expert, or planner (the old bot's throwing). SHOPPER=expert gives any of them another level's shopping
 const {load}=require('./player.js'),fs=require('fs');const [,,level,night,N,OUT,F]=process.argv;
-load({level,shopper:process.env.SHOPPER}).then(P=>{const ev=P.ev;ev(`window.NIGHT='${night}';tnNight=()=>NIGHT;if(typeof replBack==='undefined')window.replBack=()=>0;`);
+load({level,shopper:process.env.SHOPPER,shopw:process.env.SHOPW||__dirname+'/shop-weights-league.json'}).then(P=>{const ev=P.ev;ev(`window.NIGHT='${night}';tnNight=()=>NIGHT;if(typeof replBack==='undefined')window.replBack=()=>0;`);
  // every frame is played in the league, so no line is worth more for reaching the target
  ev('{const p0=pickLine;pickLine=function(){const t=run.target;run.target=1e9;try{return p0();}finally{run.target=t;}};}');
  if(process.env.SHELVES){ev('__reseed(1);newRun()');const o=[];for(const [op,gm] of [[1,0],[0,0],[0,1]]){ev(`run.opening=${op};run.game=${gm};run.stock=null;rollOffers()`);o.push(ev('run.pinOffers.map(x=>x.t).join(" ")'));}console.log(JSON.stringify(o));process.exit(0);}

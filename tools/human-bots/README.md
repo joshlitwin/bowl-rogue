@@ -58,6 +58,21 @@ Josh: "Can any of them playing on the real set beat our human scores?" Every bot
 - Given a person's rack, the regular bowls the last game as well as they did. With its own rack it scores 341. So its league shopping is the gap: 0.9 pairs a rack against people's 2.6, for about the same money.
 - The shopping was learned in the main game, not the league. Some of the throwing was learned from logs that include a few of these league games.
 
+### With shopping learned from the league (30 December, "Sure try it")
+`leagueshop.js` works out which of the night's three shops each pin in a posted rack came from (20 of 21 racks, about 270 choices). `leaguefit.py` starts from the main game's shopping and moves toward them. Each night below was played with weights that never saw that night. Same nights, 20 tries each.
+
+| | Middle score | Beats a given person | Tops the night | Mean night, against the main game's shopping |
+|---|---|---|---|---|
+| People | 1,110 | | | |
+| Beginner | 481 | 2% | 0% | +14 |
+| Regular | 966 | 40% | 8% | +114, better on 7 of 8 |
+| Expert | 1,178 | 62% | 28% | +174, better on 8 of 8 |
+| Old planner, with the regular's shopping | 1,242 | 69% | 49% | +122, better on 7 of 8 |
+
+Racks now have 2.2 pairs (people 2.6, before 0.9). `league.js` uses `shop-weights-league.json`, fitted on all eight nights, so to test on one of those nights again, pass `SHOPW=` with that night left out. The main game's shopping is unchanged. The people whose racks it learned from are the ones it is measured against, on other nights.
+
+To refit with new nights: `leagueshop.js` for each night, then `python3 tools/human-bots/leaguefit.py DIR`.
+
 ## Limits
 - Three people, all fairly good, and nearly all the Open games are Gary's. No beginner is in the logs.
 - It knocks down more pins a ball than people (5.5 against 4.8 on Club) and carries more gear.
