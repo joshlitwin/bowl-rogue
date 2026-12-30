@@ -1,8 +1,8 @@
 # Board
-Updated 29 December 2026, 19:35. Only what is true now. Finished lines are deleted.
+Updated 29 December 2026, 21:30. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **A time for making the source private** (asked 29 Dec). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). He asked what it needs from him and was told; it needs his yes, his clicks on GitHub and no other chat working. Until then: the repo stays public.
+- **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
 ## In progress
 
