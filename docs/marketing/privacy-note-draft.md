@@ -1,6 +1,6 @@
 # Privacy note, draft for Josh (29 December 2026)
 
-Not on any page yet. CONTACT is his to choose, and he approves the words.
+Settled. He approved the words and chose openchannelgames@gmail.com the same evening. It is live as `privacy/index.html`, which is the copy to edit.
 
 > Temperance Lanes keeps your progress on your own device.
 >

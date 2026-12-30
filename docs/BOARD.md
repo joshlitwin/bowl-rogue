@@ -2,12 +2,12 @@
 Updated 29 December 2026, 19:35. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **A contact address for the privacy note** (asked 29 Dec). He approved [the words](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/marketing/privacy-note-draft.md) that evening. Suggested: a new alias, not his personal or KOHO email. Until he picks one: no note is shown.
-- **A time for making the source private** (asked 29 Dec). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/design/private-source.md). He asked what it needs from him and was told; it needs his yes, his clicks on GitHub and no other chat working. Until then: the repo stays public.
+- **A time for making the source private** (asked 29 Dec). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). He asked what it needs from him and was told; it needs his yes, his clicks on GitHub and no other chat working. Until then: the repo stays public.
 
 ## In progress
 
 ## Next
+- **In the next friends release:** the Privacy link in Settings comes along by itself (the note is at `privacy/`). Add "The privacy note is linked in Settings." to its What's new.
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it.
 
 ## For later

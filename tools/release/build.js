@@ -89,7 +89,7 @@ s=s.replace(/<link rel="manifest" href="[^"]*">/,'<link rel="manifest" href="../
 s=s.replace(/<style id="ownfonts?">[\s\S]*?<\/style>\n?/g,'');   // the main game reads these same files from play/fonts/; the release names its own below
 s=s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n?/g,'');
 need(!/fonts\.(googleapis|gstatic)\.com/.test(s),'a Google Fonts reference is left');
-need(!/(href|src)="\.\.\/\.\.\/(?!assets\/)/.test(s),'a ../../ link other than ../../assets/ is left in the markup');
+need(!/(href|src)="\.\.\/\.\.\/(?!assets\/|privacy\/")/.test(s),'a ../../ link other than ../../assets/ and ../../privacy/ is left in the markup');
 // the menu's To the cover: the release's own cover (play/), one folder up, not the live cover two up
 need(count(s,"location.href=new URL('../../',location.href).href;")===1,"To the cover's new URL('../../') not found once");
 s=s.replace("location.href=new URL('../../',location.href).href;","location.href=new URL('../',location.href).href;");
@@ -157,7 +157,7 @@ s=s.replace('<meta charset="utf-8">','<meta charset="utf-8">\n'+HEAD);
 // ---- 6. the body block: Share, Send notes, the version mark
 const fb=fbArg!==null?fbArg:FEEDBACK_URL,counter=ctArg!==null?ctArg:COUNTER;need(/^[a-z0-9-]*$/.test(counter),'the GoatCounter code is letters, digits and hyphens');
 // Settings says so, since Share my runs doesn't turn the counts off (29 December, security review). The main game counts nothing, so only the release says it
-if(counter){const say='The game’s maker gets how each run went, the pins and gear you saw, and your counts so far. No name is sent, only a random number for this phone.</p>';need(count(s,say)===1,'the line under Share my runs');s=s.replace(say,'The game’s maker gets how each run went and what you saw. No name is sent, only a random number. Visits and a few firsts are always counted.</p>');}
+if(counter){const say='The game’s maker gets how each run went, the pins and gear you saw, and your counts so far. No name is sent, only a random number for this phone.';need(count(s,say)===1,'the line under Share my runs');s=s.replace(say,'The game’s maker gets how each run went and what you saw. No name is sent, only a random number. Visits and a few firsts are always counted.');}
 // Milestone counts (Josh, 21 December: "Analytics plan seems good"). Seven milestones of a new player, each sent once per device, named with the version;
 // no names, no ids, no cookies. Someone who had played before counts once a version as returning, and is left out of the new-player numbers.
 const COUNTS=`

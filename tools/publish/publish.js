@@ -4,7 +4,7 @@
 // It copies only what is listed in SITE plus the files outside those folders that their pages load. It stops, before writing, if a private file would go out,
 // if something looks like a key, or if a page shows a friend's name. --names-ok lets those through (credits, say).
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),R=path.join(__dirname,'../..');
-const SITE=['index.html','sw.js','assets','game','labs','play','play-preview','wallpapers'];            // whole folders and files that go out
+const SITE=['index.html','sw.js','assets','game','labs','play','play-preview','wallpapers','privacy'];            // whole folders and files that go out
 const NEVER=/^(docs|\.claude|node_modules|\.github)\/|(^|\/)(CLAUDE\.md|\.env[^/]*|package(-lock)?\.json)$|\.(md|gs|py|sh|csv|zip|gz)$/;   // never go out, wherever they are
 const KEYS=/-----BEGIN [A-Z ]*PRIVATE KEY|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_\w{20,}|\bsk-[A-Za-z0-9_-]{24,}|\bAKIA[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{35}\b|\bxox[abp]-[\w-]{10,}|\bsb_secret_\w+/;
 const args=process.argv.slice(2),flag=n=>args.includes(n),OUT=args.find(a=>!a.startsWith('--'));if(!OUT){console.log('usage: node tools/publish/publish.js OUT [--check] [--names-ok]');process.exit(1);}
