@@ -17,7 +17,7 @@ The old planner bowls better than people and with other habits: straight lines, 
 ```
 node tools/human-bots/player.js runs regular 40 /tmp/L-regular.jsonl 100          whole runs, about 20 s each; QS='&diff=2' for Club, 3 Open
 node tools/human-bots/player.js racks regular OUT.jsonl RACKS.json 3              one game for each rack; PAGE=copy.html for a changed game
-python3 tools/human-bots/bossracks.py balls.json RACKS.json sweep gn.json         the racks people brought, against one boss (or mix)
+python3 tools/human-bots/bossracks.py balls.json RACKS.json sweep tools/human-bots/gn.json        the racks people brought, against one boss (or mix)
 python3 tools/human-bots/bosstable.py OUT.jsonl …                                 share won
 DIFF=2 python3 tools/human-bots/levels.py /tmp/hb/balls.json L-regular.jsonl      whole runs beside people's at the same difficulty
 ```

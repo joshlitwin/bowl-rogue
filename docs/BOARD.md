@@ -1,14 +1,13 @@
 # Board
-Updated 30 December 2026, 07:51. Only what is true now. Finished lines are deleted.
+Updated 30 December 2026, 08:50. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Dot's three new lines** (drafts, 30 Dec). [Play the Tutorial](https://joshlitwin.github.io/bowl-rogue/labs/first-run-guide/?tutorial=1&new=1): losing and waiting come in Game 2, the view from above in Game 4. Keep, reword or drop each? Next, if he wants more: gear, and a game's own rule (Strike night and the like). Until he answers: the drafts are in the main game, not in friends.
-- **The Polar Bears' new rule** (asked 29 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: Deep freeze, the only one easier than Cold lane in the bot test. Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
+- **The Polar Bears' new rule** (asked 29 Dec, new numbers 30 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: choose between Deep freeze (kindest to new players) and Black ice (closest to an ordinary boss); Cold snap is about as hard as Cold lane was. [The rerun](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/polar-bear.md). Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
 - **Open frame's look, round 3** (asked 30 Dec). [Four new looks beside today's](https://joshlitwin.github.io/bowl-rogue/labs/last-round-designs-3/), then paste the picks. Suggested: the sunflower, the easiest to read on the lane, and flowers fit a pin that makes others grow. Until he answers: it keeps today's art.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
 ## In progress
-- **Bots that play like people**. Branch `human-bots`, `tools/human-bots/`. He said to go ahead on 30 Dec with a beginner assumed for now. Left to do: shopping, three skill levels, the Polar Bears rerun.
 
 ## Next
 - **Gear animations** with the PixelLab credits left (about 160, until 13 January), as a lab: Overtime, Last stand, Rush, Brake and Hothouse first. When the credits are used, remind him to cancel the plan ("When we finish the pixellab credits, we can cancel the plan", 29 Dec).
@@ -16,6 +15,7 @@ Updated 30 December 2026, 07:51. Only what is true now. Finished lines are delet
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later
+- Logs from two or three newer players, so the beginner bot stops being a guess (he said he'll work on it later, 30 Dec).
 - Sharing with strangers for feedback (he said yes to listing it, 29 Dec): watched sessions, then itch.io, then Reddit. [Where, and what to do first](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/wider-sharing.md). After the source switch.
 - Steam Early Access (to consider, 29 Dec): the phone game stays first. [What it would take](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/steam.md). If yes, Next Fest registration closes 25 April.
 - **Sign in with Google, as a lab** (he said yes, not urgent, 29 Dec, 22:50). After the source switch. Optional, in Settings, so saves follow the player between devices. The lab is only a sign-in button and one saved number, tried in Safari and from his iPhone's home screen icon, where Google sign-in may not work. He makes the Firebase project. `tools/publish/publish.js` stops on Firebase's public web key, and the privacy note needs new words he approves.
