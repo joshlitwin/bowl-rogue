@@ -1,17 +1,16 @@
 # Board
-Updated 30 December 2026, 09:06. Only what is true now. Finished lines are deleted.
+Updated 30 December 2026, 09:19. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Dot's lessons, all of them** (30 Dec). [Page through every screen, or play it](https://joshlitwin.github.io/bowl-rogue/labs/dot-lessons/), with its own save, then paste the answers. New lines to judge: losing, waiting, the view from above, a game's own rule, gear (two) and the gear button. Until he answers: the drafts are in the main game, not in friends.
 - **The Polar Bears' new rule** (asked 29 Dec, new numbers 30 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: choose between Deep freeze (kindest to new players) and Black ice (closest to an ordinary boss); Cold snap is about as hard as Cold lane was. [The rerun](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/polar-bear.md). Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
-- **Open frame's look, round 3** (asked 30 Dec). [Four new looks beside today's](https://joshlitwin.github.io/bowl-rogue/labs/last-round-designs-3/), then paste the picks. Suggested: the sunflower, the easiest to read on the lane, and flowers fit a pin that makes others grow. Until he answers: it keeps today's art.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
 ## In progress
 
 ## Next
 - **Gear animations** with the PixelLab credits left (about 160, until 13 January), as a lab: Overtime, Last stand, Rush, Brake and Hothouse first. When the credits are used, remind him to cancel the plan ("When we finish the pixellab credits, we can cancel the plan", 29 Dec).
-- **In the next friends release:** Dot's tips coming back after the first run, her corrected lines, and the new ones he keeps (30 Dec). set `TN_COLDOUT` to the night after it, so the league drops Cold lane too. Also the new looks for Piggy bank, Fare, Encore, Twin, Kingpin, Spare change and four pieces of gear (add a What's new line), and the Privacy link in Settings comes along by itself (the note is at `privacy/`). Add "The privacy note is linked in Settings." to its What's new.
+- **In the next friends release:** Dot's tips coming back after the first run, her corrected lines, and the new ones he keeps (30 Dec). set `TN_COLDOUT` to the night after it, so the league drops Cold lane too. Also the new looks for Piggy bank, Fare, Encore, Twin, Kingpin, Spare change, Open frame and four pieces of gear (add a What's new line), and the Privacy link in Settings comes along by itself (the note is at `privacy/`). Add "The privacy note is linked in Settings." to its What's new.
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later

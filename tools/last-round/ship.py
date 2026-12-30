@@ -3,7 +3,7 @@
 Run looks.py first, then node tools/version-stamp.js.   usage: python3 tools/last-round/ship.py dwood=piggy-bank trade=trade-arrows ..."""
 import sys,os,re,json
 H=os.path.dirname(os.path.abspath(__file__));RT=os.path.abspath(H+'/../..');sys.path[:0]=[H]
-import looks as K
+import looks as K,open3 as O
 from PIL import Image
 CH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 def pin(im):
@@ -27,8 +27,8 @@ gp=RT+'/labs/first-run-guide/index.html';s=open(gp,encoding='utf8').read();sp=RT
 D=json.JSONDecoder()
 for a in sys.argv[1:]:
     k,n=a.split('=')
-    if n in K.LANE:
-        e=K.R.make(n,n);a_,b=K.pin(n);v={'shop':pin(a_),'l9':pin(b),'bhw':e['bhw']};i=s.index('window.PINART=')+14;P,z=D.raw_decode(s,i);assert k in P
+    if n in K.LANE or n in O.LANE:   # round 3's are drawn on the plain pin, so they stand as wide as it does
+        e=K.R.make(n,n) if n in K.LANE else ship['plain'];a_,b=(K if n in K.LANE else O).pin(n);v={'shop':pin(a_),'l9':pin(b),'bhw':e['bhw']};i=s.index('window.PINART=')+14;P,z=D.raw_decode(s,i);assert k in P
         P[k]=v;s=s[:i]+J(P)+s[z:]
         if k in ship:ship[k]=v
         print(k,n,'shop',v['shop']['w'],'x',v['shop']['h'],'bhw',v['bhw'])

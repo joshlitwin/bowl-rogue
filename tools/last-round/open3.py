@@ -2,7 +2,7 @@
 # Open frame, round 3 (30 December: "One more round for open frame"). Four ideas drawn in code on the game's own blank pin, shop (18x42) and lane (9x18), each
 # with one big shape, no holes. Writes labs/last-round-designs-3/ and the two sprites a pin where ship.py looks.   python3 tools/last-round/open3.py [SHEET.png]
 import sys,os,json,math
-sys.argv,ARGV=[sys.argv[0]],sys.argv
+ARGV=sys.argv
 import looks as K
 from PIL import Image
 I=K.I;r=I.ramp;hx=I.hx;C=I.C
