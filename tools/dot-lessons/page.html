@@ -25,24 +25,24 @@ textarea{flex:1;min-height:80px;width:100%;resize:none;background:var(--card);co
 <div id="s"><img id="im" alt=""></div>
 <footer><button class="nav" id="bk" type="button">Back</button><button id="keep" type="button">Keep</button><button id="rew" type="button">Reword</button><button id="drop" type="button">Drop</button><button class="nav main" id="nx" type="button">Next</button></footer></div>
 <div class="sheet" id="menu"><h1>Dot’s lessons</h1><p>Every screen where Dot teaches, in the order a new player meets them.</p>
-<div class="row"><button class="main" id="go" type="button">Page through all</button><button id="gonew" type="button">New and fixed only</button></div>
+<div class="row"><button class="main" id="gonew" type="button">What changed</button><button id="go" type="button">All screens</button></div>
 <h2 style="font-size:20px">Play it yourself</h2><div class="col"><a class="b" href="../dot-lessons-play/?from=start">From the very start</a><a class="b" href="../dot-lessons-play/?from=rule">Shop after the first boss, then Game 4</a><a class="b" href="../dot-lessons-play/?from=second">A second run’s first shop, with gear</a><a class="b" href="../dot-lessons-play/?from=use">A game with gear you use by hand</a></div>
 <p class="dim">These use their own save, so your run isn’t touched.</p><div class="row" style="margin-top:auto"><button id="grd" type="button">Jump to a screen</button><button id="lg" type="button">Your answers</button></div></div>
-<div class="sheet" id="jump" hidden><h2>Jump to a screen</h2><p class="dim">Gold is new, green is put right, filled is answered.</p><div id="grid"></div><button id="jx" type="button">Close</button></div>
+<div class="sheet" id="jump" hidden><h2>Jump to a screen</h2><p class="dim">Green has changed since you answered, filled is answered.</p><div id="grid"></div><button id="jx" type="button">Close</button></div>
 <div class="sheet" id="note" hidden><h2 id="nt"></h2><p class="dim">What should change? You can leave this empty.</p><textarea id="ta" aria-label="What should change"></textarea><button class="main" id="nd" type="button">Done</button></div>
 <div class="sheet" id="log" hidden><h2>Your answers</h2><textarea id="lt" readonly aria-label="Your answers"></textarea><div class="row"><button id="lx" type="button">Close</button><button class="main" id="cp" type="button">Copy</button></div></div>
 <script>
-const P=/*PAGES*/[],$=i=>document.getElementById(i),K='tl-dot-lessons';let S={at:0,a:{},n:{}},only=false,noteFor=null;try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){}
+const P=/*PAGES*/[],$=i=>document.getElementById(i),K='tl-dot-lessons-2';let S={at:0,a:{},n:{}},only=false,noteFor=null;try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){}
 const key=p=>p.i.slice(3).replace('.webp','')+' '+p.w,save=()=>{try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}},step=d=>{let j=S.at+d;while(only&&P[j]&&!P[j].m)j+=d;return P[j]?j:-1;};
-function show(){S.at=Math.max(0,Math.min(P.length-1,S.at));const p=P[S.at];$('t').textContent=p.t;if(p.m){const e=document.createElement('span');e.className='tag'+(p.m==='fixed'?' f':'');e.textContent=p.m==='fixed'?'Put right':'New';$('t').append(e);}$('w').textContent=p.w;$('n').textContent=(S.at+1)+' of '+P.length;
+function show(){S.at=Math.max(0,Math.min(P.length-1,S.at));const p=P[S.at];$('t').textContent=p.t;if(p.m){const e=document.createElement('span');e.className='tag'+(p.m==='fixed'?' f':'');e.textContent=p.m==='fixed'?'Changed':'New';$('t').append(e);}$('w').textContent=p.w;$('n').textContent=(S.at+1)+' of '+P.length;
   $('im').src='img/'+p.i;$('im').alt=p.t+'. '+p.w;$('bk').disabled=step(-1)<0;$('nx').textContent=step(1)<0?'Finish':'Next';for(const [b,v] of [['keep','Keep'],['rew','Reword'],['drop','Drop']])$(b).setAttribute('aria-pressed',String(S.a[key(p)]===v));for(const d of [1,-1]){const j=step(d);if(j>=0)new Image().src='img/'+P[j].i;}save();}
 function next(d){const j=step(d);if(j<0){if(d>0)log();return;}S.at=j;show();}
 function sheet(id){for(const s of ['menu','jump','note','log'])$(s).hidden=s!==id;}
 function mark(v){const k=key(P[S.at]);S.a[k]=S.a[k]===v?undefined:v;show();if(v==='Reword'&&S.a[k]){noteFor=k;$('nt').textContent=P[S.at].t;$('ta').value=S.n[k]||'';sheet('note');$('ta').focus();}}
 function log(){$('lt').value='Dot’s lessons\n'+(P.map((p,i)=>S.a[key(p)]?(i+1)+'. '+p.t+' ('+p.w+') · '+S.a[key(p)]+(S.a[key(p)]==='Reword'&&S.n[key(p)]?' · '+S.n[key(p)]:''):'').filter(Boolean).join('\n')||'Nothing marked yet.');sheet('log');}
 $('bk').onclick=()=>next(-1);$('nx').onclick=()=>next(1);$('keep').onclick=()=>mark('Keep');$('rew').onclick=()=>mark('Reword');$('drop').onclick=()=>mark('Drop');$('all').onclick=()=>sheet('menu');
-$('go').onclick=()=>{only=false;sheet();show();};$('gonew').onclick=()=>{only=true;if(!P[S.at].m)S.at=P.findIndex(p=>p.m);sheet();show();};
-$('go').textContent=S.at?'Carry on at '+(S.at+1):'Page through all';
+$('go').onclick=()=>{only=false;sheet();show();};$('gonew').onclick=()=>{only=true;S.at=P.findIndex(p=>p.m);sheet();show();};
+$('go').textContent=S.at?'All, from '+(S.at+1):'All screens';
 $('grd').onclick=()=>{$('grid').innerHTML='';P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className=(p.m==='new'?'n ':p.m?'f ':'')+(S.a[key(p)]?'d ':'')+(i===S.at?'c':'');b.setAttribute('aria-label',(i+1)+', '+p.t);b.onclick=()=>{only=false;S.at=i;sheet();show();};$('grid').append(b);});sheet('jump');};
 $('jx').onclick=()=>sheet('menu');$('lg').onclick=log;$('lx').onclick=()=>sheet('menu');$('nd').onclick=()=>{S.n[noteFor]=$('ta').value.trim();save();sheet();show();};
 $('cp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText($('lt').value);ok=true;}catch(e){$('lt').select();try{ok=document.execCommand('copy');}catch(_){}}$('cp').textContent=ok?'Copied':'Select and copy';setTimeout(()=>$('cp').textContent='Copy',1500);};

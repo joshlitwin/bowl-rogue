@@ -7,21 +7,20 @@ from PIL import Image
 R=os.path.dirname(os.path.abspath(__file__))+'/../..';O=R+'/labs/dot-lessons/img';os.makedirs(O,exist_ok=True)
 for f in glob.glob(O+'/*.webp'):os.remove(f)
 A,B,C='/tmp/shA/390x700/','/tmp/shB/390x700/','/tmp/shC/390x700/';X,T='/tmp/shX/','/tmp/dot-teaches/390-'
-# file, where, what it teaches, mark (new: a draft from today; fixed: a line put right today), start point to play it from
+# file, where, what it teaches, mark (fixed: changed since he last answered), start point to play it from
 P=[(A+'*-goal0',"Before Game 1","Hello from Dot",'',''),(A+'*-goal1',"Before Game 1","The target",'',''),
 (A+'*-ready',"Game 1, first ball","The ring and READY",'',''),(A+'*-throw',"Game 1, first ball","THROW in the green",'',''),
 (A+'*-adv1',"Game 1, after the first ball","One ball a frame",'',''),(A+'*-adv2',"Game 1, after the first ball","Where pins go",'fixed',''),(A+'*-adv2b',"Game 1, after the first ball","Doubling",'',''),(A+'*-adv3',"Game 1, second ball","Hit the bigger ones",'',''),
 (A+'*-keep',"Game 1, third ball","Keep going",'',''),(A+'*-bend',"Game 1, third ball","The diamond",'',''),(A+'*-gutline',"Game 1","What a gutter costs",'',''),(A+'*-ownit',"Game 1","Over to you",'',''),(B+'*-ownit',"Game 1, if you're behind","The way back",'',''),
 (A+'*-redline',"The first pin about to cross","The red line",'',''),(A+'*-redline2',"The same ball","Why it matters",'',''),(B+'*-redout',"If the pin crossed","What it cost",'',''),(C+'*-redout',"If you hit it","What you saved",'',''),
-(C+'*-gutter-card',"Any gutter ball","The gutter card",'',''),(T+'fine',"A gutter against Gutter fine","The gutter card, that boss",'fixed',''),(T+'strike',"The first strike, any game","What a strike does",'fixed',''),(B+'*-run-over',"If you lose the first run","Run over",'',''),
-(A+'*-win1',"Game 1 won","Pay",'',''),(A+'*-win2',"Game 1 won","Pay for frames left",'fixed',''),(A+'*-win3',"Game 1 won","The total",'',''),
+(C+'*-gutter-card',"Any gutter ball","The gutter card",'',''),(T+'fine',"A gutter against Gutter fine","The gutter card, that boss",'',''),(T+'strike',"The first strike, any game","What a strike does",'',''),(B+'*-run-over',"If you lose the first run","Run over",'',''),
+(A+'*-win1',"Game 1 won","Pay",'',''),(A+'*-win2',"Game 1 won","Pay for frames left",'',''),(A+'*-win3',"Game 1 won","The total",'',''),
 (A+'*-shopwhy',"First shop","Why there's a shop",'',''),(A+'*-buy',"First shop","Buy Quick growth",'',''),(A+'*-drop-buy',"First shop","Tap Place",'',''),(A+'*-pin1',"First shop","How pins grow",'',''),(A+'*-pin2',"First shop","How pins move",'',''),(A+'*-pin3',"First shop","Another, or go",'',''),
-(A+'*-start',"Game 2, first ball","Move the ball",'',''),(A+'*-losing',"Game 2","Losing",'new',''),(A+'*-zoom',"Game 2","The magnifier",'',''),(A+'*-peek',"Game 2","The preview button",'',''),(A+'*-peek2',"Game 2, usually","Waiting",'new',''),(A+'*-edge',"A pin by the gutter","How to reach it",'',''),
+(A+'*-start',"Game 2, first ball","Move the ball",'',''),(A+'*-losing',"Game 2","Losing",'',''),(A+'*-zoom',"Game 2","The magnifier",'',''),(A+'*-peek',"Game 2","The preview button",'',''),(A+'*-peek2',"Game 2, usually","Waiting",'',''),(A+'*-edge',"A pin by the gutter","How to reach it",'',''),
 (A+'*-boss1',"Game 2 won","What a boss is",'',''),(A+'*-boss2',"Game 2 won","This boss's rule",'',''),(A+'*-boss3',"Game 2 won","How to win the run",'',''),(A+'*-bossPin',"Shop before the boss","A pin that helps",'fixed',''),(A+'*-bossGo',"Shop before the boss","Off you go",'',''),
-(A+'*-cheer',"First boss beaten","Well done",'',''),(A+'*-winBoss',"First boss beaten","To the prize machine",'',''),(A+'*-claw1',"Prize machine","What it is",'fixed',''),(A+'*-claw2',"Prize machine","Pick one",'',''),('/tmp/shD/390x700/*-claw3',"Prize machine","Place it",'',''),
-(A+'*-rule',"Shop after the boss","A game with its own rule",'new','rule'),(A+'*-rule-card',"Shop after the boss","The badge's card",'new','rule'),(A+'*-level',"Shop after the boss","Level up Quick growth",'fixed','rule'),(C+'*-level',"Shop after the boss","Level up Slow",'fixed','rule'),(A+'*-pair',"Shop after the boss","Pairing",'','rule'),
-(T+'above',"Game 4","The view from above",'new','rule'),
-(T+'gear1',"Second run, first shop","Gear",'new','second'),(T+'gear2',"Second run, first shop","Choosing gear",'new','second'),(X+'gearcard',"Second run, first shop","A piece of gear's card",'','second'),(T+'gearuse',"First gear you use by hand","The gear button",'new','use')]
+(A+'*-cheer',"First boss beaten","Well done",'',''),(A+'*-winBoss',"First boss beaten","To the prize machine",'',''),(A+'*-claw1',"Prize machine","What it is",'',''),(A+'*-claw2',"Prize machine","Pick one",'',''),('/tmp/shD/390x700/*-claw3',"Prize machine","Place it",'',''),
+(A+'*-rule',"Shop after the boss","A game with its own rule",'fixed','rule'),(A+'*-rule-card',"Shop after the boss","The badge's card",'','rule'),(A+'*-level',"Shop after the boss","Level up Quick growth",'fixed','rule'),(C+'*-level',"Shop after the boss","Level up Slow",'fixed','rule'),(A+'*-pair',"Shop after the boss","Pairing",'fixed','rule'),
+(T+'gear1',"Second run, first shop","Gear",'','second'),(T+'gear2',"Second run, first shop","Choosing gear",'fixed','second'),(X+'gearcard',"Second run, first shop","A piece of gear's card",'','second'),(T+'gearuse',"First gear you use by hand","The gear button",'fixed','use')]
 out=[]
 for i,(f,w,t,m,s) in enumerate(P):
     g=sorted(q for q in glob.glob(f+'.png'))

@@ -9,6 +9,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 - The waiting line (`peek2`) shows only for pins that cross on the frame after next: no Slow, Anchor, Shield, Runner or pairs with them, no gear, none at their limit.
 - `FR_LATER` lists the lines that outlive the guide (`guideLater`, `guideUp`), and `frOld` stops them after five runs. A new late lesson goes in `GS`, in `FR_LATER`, and out of `GNEED`.
 - The cover's Tutorial shares the run's save (it asks before dropping one). To play a lesson without touching a run, use `labs/dot-lessons-play/?from=start|rule|second|use`.
+- `{/}` in one of Dot's lines is a small gap between two parts (`frMark`). Level up and pair light only the two pins they talk about (`lv.el`, `pr.el`).
 - `frBossRead` makes a tap on Shop read on through the boss lines. `node tools/dot-teaches-test.js` covers all of it.
 
 ## 29 December, night: Cold lane out, new looks
