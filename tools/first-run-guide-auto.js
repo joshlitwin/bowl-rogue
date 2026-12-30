@@ -70,6 +70,7 @@ for(const [W,H] of sizes){const tag=W+'x'+H,dir=path.join(OUT,tag);fs.rmSync(dir
       await sleep(200);continue;}
     if(process.env.DEBUG&&st.shop&&st.game===2)console.log('   dbgshop',await e(()=>{const pr=GS.find(x=>x.id==='pair');return JSON.stringify({cur:GD.cur,done:GD.done.filter(x=>/pair|level/.test(x)),gShop:gShop(),boss:!!bossOf(run.game+1),at:pr.at(),req:pr.req,late:pr.late(),el:!!pr.el(),offers:run.pinOffers.map(o=>o.t+(o.bought?'*':'')+o.cost),cash:run.cash,rack:run.rack.map(it=>it.t+(it.t2?'+'+it.t2:'')+(it.lv||''))});}));
     if(st.shop){const k='shop'+st.game;if(!sheets.has(k)){await sleep(900);sheets.add(k);await shot(k);continue;}
+      if(st.cur==='rule'){await click(mid(await R('#shopCond')));await sleep(700);await shot('rule-card');await e(()=>$('shopInfo').querySelector('.x').click());await sleep(700);continue;}   // the badge for a game with its own rule
       let hand=st.cur?await e(c=>{const s=GS.find(x=>x.id===c);return s&&s.hand?s.hand():null;},st.cur):null;
       if(!hand&&st.cur==='pin3'&&process.env.BUYALL)hand=await e(()=>{const j=run.pinOffers.findIndex(o=>o&&!o.bought&&o.cost<=run.cash);return j>=0?gDrag(j,gPlain()):null;});   // BUYALL=1: takes the first shop's second pin too
       if(hand&&hand.length===2){const before=st.cash;await drag(hand[0],hand[1]);await sleep(300);await shot('drop-'+st.cur);const pb=await placeBtn();await sleep(500);

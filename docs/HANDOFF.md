@@ -7,6 +7,8 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 ## 30 December: Dot after the first run
 - `FR.on` stays on for good for anyone who came in by the guide. Ask `frRun1()` for "is this the first run". `FR.told` marks, once, what the guide taught, so later tips don't repeat it.
 - The waiting line (`peek2`) shows only for pins that cross on the frame after next: no Slow, Anchor, Shield, Runner or pairs with them, no gear, none at their limit.
+- `FR_LATER` lists the lines that outlive the guide (`guideLater`, `guideUp`), and `frOld` stops them after five runs. A new late lesson goes in `GS`, in `FR_LATER`, and out of `GNEED`.
+- The cover's Tutorial shares the run's save (it asks before dropping one). To play a lesson without touching a run, use `labs/dot-lessons-play/?from=start|rule|second|use`.
 - `frBossRead` makes a tap on Shop read on through the boss lines. `node tools/dot-teaches-test.js` covers all of it.
 
 ## 29 December, night: Cold lane out, new looks
