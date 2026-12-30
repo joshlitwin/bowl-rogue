@@ -1,25 +1,62 @@
-# Bots that play like people: first test (29 December 2026)
+# Bots that play like people (29 and 30 December 2026)
 
-Nothing here is in the game. It asks why the bots play differently from people, using the 1,629 balls in the saved logs (Josh 488, Gary 800, Adam 341).
+Josh, 29 December: "the bots are much worse than humans at playing (and seem to play differently). I'd love to create a skill or framework for them to play more like how humans play (across a range of skill levels)." 30 December: no beginner logs yet, so "let's assume for now".
 
-**Replay.** Each logged board is rebuilt in today's game and the logged line is thrown again. The pins that fall match exactly on 77% of balls and within one pin on 92%.
+## Which player for which question
 
-**Same rack, same boss, whole game (192 games, bot plays each twice)**
+| Question | Player |
+|---|---|
+| Is this boss, pin or price fair for people who know the game? | `regular` |
+| Will a new player hit a wall here? | `beginner`, and say it is assumed |
+| Does this stay a challenge for someone very good? | `expert`, and say it is partly assumed |
+| What is the most points a build can make? Is there an exploit? | the old planner (`tools/tournament/`, `tools/gear-you-use/balance.js`) |
 
-| | Won | Balls in a won game | Balls that knock nothing down |
-|---|---|---|---|
-| People | 93% | 7.1 | about 1% |
-| Planner (`tools/grown-planner.js`) | 97% | 5.6 | 7.6% |
-| Human-choice player, as fitted | 85% | 7.3 | 2.0% |
+The old planner bowls better than people and with other habits: straight lines, misses on purpose. Its boss tests also use racks about half as strong as people's. Don't use it to say how often people would win.
 
-**On the same boards** the planner throws a straight line 77% of the time (people 11%), starts at the edge of the lane 55% (people 10%), and knocks down 0 or 1 pin 32% (people 16%).
+## Commands
+```
+node tools/human-bots/player.js runs regular 40 /tmp/L-regular.jsonl 100          whole runs, about 20 s each; QS='&diff=2' for Club, 3 Open
+node tools/human-bots/player.js racks regular OUT.jsonl RACKS.json 3              one game for each rack; PAGE=copy.html for a changed game
+python3 tools/human-bots/bossracks.py balls.json RACKS.json sweep gn.json         the racks people brought, against one boss (or mix)
+python3 tools/human-bots/bosstable.py OUT.jsonl …                                 share won
+DIFF=2 python3 tools/human-bots/levels.py /tmp/hb/balls.json L-regular.jsonl      whole runs beside people's at the same difficulty
+```
+Compare a change with the same racks and seeds with and without it, and give the margin. `gn.json` maps gear names to keys and lists the bosses under `bosses`.
 
-**Racks.** People at game 15 have 10 special pins, 7 of them pairs, 24 levels in all. The boss test's racks for that game have 5 or 6 pins and about half the levels. Whole runs with the planner throwing and the game trace's simple shopping (20 runs) never pair, never buy gear, hold $44 by game 15, and win none.
+## Where the behaviour comes from
+- **Throwing** (`policy.js`, `weights.json`, fitted by `fit.py`): what makes a person pick one line over the others, from 1,629 logged balls (Gary 800, Josh 488, Adam 341). On runs left out of the fit, the person's real line ranks above 93% of the others.
+- **Shopping** (`shop.js`, `shop-weights.json`, fitted by `shopfit.py`): 480 choices in 169 shop visits, replayed through the game's own shop (162 end on the exact rack in the log). On runs left out, the first guess is the person's exact move 57% of the time.
+- **Skill** (`levels.json`): how careful each choice is, how much it knows about which pins are good, and how much it sets up later balls.
 
-**The model.** `fit.py` learns which line a person picks from what each line would do (points on offer, crossing cost, what is left standing and so on). On runs left out of the fit, the person's real line ranks above 93% of the other lines (87% without the line-shape habits; the planner's own value gives 80%).
+The beginner follows Josh's description: weak at buying pins with a plan, at pairing, and at setting up balls. It ignores which pins are good, pairs and levels less, and throws for the points in front of it.
 
-**Skill.** `SHARP` makes the choice looser or sharper. 49 of the games, twice each: .4 wins 56%, 1 wins 84%, 2.5 wins 95%.
+## How close it is
+Share of games won once reached. People's numbers are small samples.
 
-Limits: three people, all fairly good. No beginner is in the logs. Shopping isn't modelled yet. Games left partway are not counted. The human-choice player was fitted on the same logs its whole games start from.
+| | 1-3 | 4-6 | 7-9 | 10-12 | 13-15 | 16-18 | Beats all six |
+|---|---|---|---|---|---|---|---|
+| People, Club (101 games) | 100% | 92% | 94% | 93% | 89% | 83% | about 19%, worked out |
+| Regular, Club (36 runs) | 99% | 95% | 96% | 96% | 90% | 85% | 25% |
+| People, Open (46 games) | 100% | 100% | 83% | 100% | 80% | 100% | about 25%, worked out |
+| Regular, Open (30 runs) | 98% | 94% | 91% | 82% | 68% | 80% | 3% |
+| Beginner, House (40 runs) | 87% | 74% | 85% | 79% | 50% | - | 0% |
+| Expert, House (40 runs) | 100% | 97% | 97% | 98% | 99% | 98% | 72% |
 
-Run, from the repo root: `mkdir -p /tmp/hb; python3 tools/human-bots/prep.py`, then `cd /tmp/hb` and `node …/feat.js 0 2 f0.json`, `node …/feat.js 1 2 f1.json`, `python3 …/an.py`, `python3 …/fit.py`; `node …/play.js 0 2 plan0.json` (add `WT=…/weights.json` for the human-choice player, `SHARP=`), `python3 …/cmp.py plan`; `node …/runs.js 10 r0.txt`, `python3 …/racks.py`.
+Club was used to set how careful the regular is; Open was not. On Open it falls behind people late in a run. Racks match people's on Club: game 9, 7.7 special pins, 2.7 pairs, 12.6 levels (people 8.2, 3.3, 15.0).
+
+## Limits
+- Three people, all fairly good, and nearly all the Open games are Gary's. No beginner is in the logs.
+- It knocks down more pins a ball than people (5.5 against 4.8 on Club) and carries more gear.
+- It doesn't move pins to better spots, sell or unpair, and puts a new pin on any plain spot.
+- Gear used by hand (Brake, Trade places) is never used. The whole shop is open, unlike a real first run.
+
+## When new logs arrive
+Save them in `docs/playtests/friends/` or `josh/`, add the person's name to `prep.py`, then:
+```
+mkdir -p /tmp/hb; python3 tools/human-bots/prep.py
+(cd /tmp/hb; R=…/tools/human-bots; node $R/feat.js 0 2 f0.json; node $R/feat.js 1 2 f1.json; python3 $R/fit.py; cp w.json $R/weights.json)
+node tools/human-bots/shoplog.js /tmp/hb/balls.json /tmp/hb/shops.json; python3 tools/human-bots/shopfit.py /tmp/hb/shops.json tools/human-bots/shop-weights.json
+```
+Then run `levels.py` again. With logs from new players, fit the beginner to them and drop the assumption.
+
+The first study (29 December) is `an.py`, `play.js` and `cmp.py`: with people's own racks the planner won 97% of 192 games and the people 93%.
