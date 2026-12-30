@@ -91,3 +91,4 @@
 - **Friends v27** (27 December, 21:29): "Let’s release to friends". The seven new pieces, Kickback, Fare and Lock-in's new rules, Edge, Gutter and Bench out, Faster scoring, Quiet music, the last ten runs and the wallpapers, with the five What's new lines he had seen. The league changes from the night of 28 December. 
 - **Friends v28** (28 December, 13:13): "ship v27 to friends". v27 had gone out the night before, so the day's changes went as v28: gear in the prize machine, the open gear case and Unpair's bench. Friends stays at v28 until he says.
 - **Chat stickers dropped** (28 December, 15:01): "We can drop the chair stickers" ("chair" is chat). The wallpapers stay.
+- **The privacy note's words are approved** (29 December, 18:38): "5 is good", on the draft in `docs/marketing/privacy-note-draft.md` (branch `publish-split`). The contact address is still his to pick, so it isn't on any page.

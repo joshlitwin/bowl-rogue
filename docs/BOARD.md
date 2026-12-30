@@ -2,7 +2,8 @@
 Updated 29 December 2026, 18:30. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Private source, and the privacy note** (asked 29 Dec). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/design/private-source.md) and [the note's draft](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/marketing/privacy-note-draft.md). He picks a contact address and a quiet hour. Suggested: before the game goes beyond friends. Until he answers: the repo stays public and no note is shown.
+- **A contact address for the privacy note** (asked 29 Dec). He approved [the words](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/marketing/privacy-note-draft.md) that evening. Suggested: a new alias, not his personal or KOHO email. Until he picks one: no note is shown.
+- **A time for making the source private** (asked 29 Dec). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/publish-split/docs/design/private-source.md). He asked what it needs from him and was told; it needs his yes, his clicks on GitHub and no other chat working. Until then: the repo stays public.
 
 ## In progress
 
