@@ -1618,8 +1618,9 @@ const FR_W={   // third pass (Josh, 19 December, 15:09): "Wordy and clear beats 
   gear2:'Tap a piece to read what it does. You can only take one of these two.',
   gear2One:'Tap it to read what it does.',
   gearStay:' It’ll be here until the next alley, so you can save up.',
-  gearLast:' The next alley will have something new.',
-  gearUse:'Tap this button to use your NAME. TEXT',
+  gearLast:' The choice can change at the next alley.',
+  gearUse:'Tap this button to use NAME. TEXT',
+  gearUseMany:'This button is for the gear you use yourself. Tap it, then pick a piece.',
   above:'Tap this button to see the lane from above. It’s easier to line up a throw from there. Tap it again to come back.',
   place:'Now tap VERB to buy it. The pin isn’t yours until you do.',   // a pin dropped on the rack and waiting (a friend: the drag line came after he had already dragged)
   lost:'That one got away. Next time, let a few pins grow and knock them down before they reach the line.',   // Josh, 20 December: the first run's Run over
@@ -8975,7 +8976,7 @@ const sheetUp=()=>['demoSheet','win','shop','rackSheet','menuSheet','log','intro
 // a lane moment: one at a time, at most one per ball, never during the roll; o.draw paints on the lane, o.line is the one short line,
 // o.slow slows the advance animation, o.aim ends it when the board is back to aiming, o.dur ends it on its own (0: never; the throw ends it).
 function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;
-  if(k==='strike'&&FR.on&&guideUp()&&!gDone('strike'))return false;   // her own strike line is coming
+  if(k==='strike'&&FR.on&&guideUp()&&!gDone('strike')){if(!o.draw)return false;o=Object.assign({},o,{line:''});}   // her own strike line is coming: the drawing on the pins stays, the words are hers
   if(FR.on&&!frRun1()&&GD&&GD.cur&&guideUp())return false;   // her box is up: the tip waits for another ball instead of being used up behind it
   if(frRun1()){if(['controls','worth','growth','cap','onlane'].includes(k)||k==='strike'&&!o.draw)return false;o=Object.assign({},o,{line:''});}   // first run (Josh, 19 December): the guide says the few things that matter   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
   TIP=Object.assign({k,t:0,dur:2},o);tipKey=ballKey();tipMark(k);if(TIP.start)TIP.start();tipLine(TIP.line);return true;}
@@ -9482,6 +9483,7 @@ function guideLoad(){if(!FR.on||GQ==='off'||KIT||(TIPS.off&&GQ!=='on'))return;  
   let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(GUIDE_KEY)||'null');}catch(e){}
   if(!d){let fresh=GQ==='on'||TUT;try{fresh=fresh||TQ.get('tips')===null&&!LSX.getItem('advten-progress')&&!LSX.getItem(SAVE)&&!Object.keys(TIPS.seen).length;}catch(e){}if(!fresh)return;}
   GD={done:d&&Array.isArray(d.done)?d.done:[],over:!!(d&&d.over),cur:null,away:0,txt:'',m:d&&d.m&&typeof d.m==='object'?d.m:{}};if(d&&d.pin&&PINS[d.pin])gSetPin(d.pin);
+  if(GD.over){if(TIPS.seen.strike&&!gDone('strike'))GD.done.push('strike:late');if(!gDone('rule'))GD.done.push('rule:late');}   // the guide was over before these lines existed: that player has met both
   if(!CO)CO={over:true,i:0,log:[],placedId:null,handAt:null};   // the walkthrough's box placement (coachPlace) keeps its last spot and hand here; the walkthrough itself stays off
   document.body.classList.toggle('coaching',guideOn());guideSave();}
 function guideEnd(skipped){if(!GD||GD.over)return;GD.over=true;if(skipped)GD.done.push('skipped');GD.cur=null;guideSave();$('coach').hidden=true;$('coach').querySelector('.cblock').hidden=true;document.body.classList.remove('coaching');
@@ -9632,7 +9634,8 @@ const GS=[
   const strike={id:'strike',seq:true,open:true,dock:laneDock,done:'next',hold:.6,at:()=>GD.cur==='strike'?gStep()||aimFree():gStep()&&gX()&&!gutUp()&&g.step.pins.some(p=>p.fresh),
       el:()=>gPins(g.step?g.step.pins:coachStanding()),
       // what they come back worth is this game's own number (3 on Strike night); a boss that sends them back at 1 leaves that part out
-      on:()=>{M().skV=Math.min(...(g.step?g.step.pins:[]).filter(p=>p.fresh).map(p=>p.v));},say:()=>M().skV>1&&M().skV<99?FR_W.strike.replace('{v:2}','{v:'+M().skV+'}'):FR_W.strike.replace(/, and now they all.*$/,'.')};
+      on:()=>{const V=(g.step?g.step.pins:[]).filter(p=>p.fresh).map(p=>p.v),lo=V.length?Math.min(...V):0;M().skV=lo<2?0:lo===Math.max(...V)?lo:-1;},   // -1: they differ (a Head start, Rebound)
+      say:()=>M().skV>0?FR_W.strike.replace('{v:2}','{v:'+M().skV+'}'):M().skV<0?FR_W.strike.replace('worth {v:2}, not 1','worth more'):FR_W.strike.replace(/, and now they all.*$/,'.')};
   // moving the ball (the START handle): Game 2's first ball, unless the ball has been moved already (M().moved, frTick)
   const start={id:'start',open:true,dock:laneDock,late:()=>run.game>1||!!M().moved&&GD.cur!=='start'||run.game===1&&TN()>1,at:()=>GD.cur==='start'?aimFree():run.game===1&&gLane()&&!gutUp()&&TN()<=1&&!!HPOS.ball,
       first:()=>Math.abs(g.sx-GD.v0)<=4,el:()=>GD.cur==='start'&&!start.first()?elR('throw'):HPOS.ball&&laneR(HPOS.ball.X,HPOS.ball.Y,HPOS.ball.r+8),on:()=>{GD.v0=g.sx;},say:FR_W.start,
@@ -9693,10 +9696,10 @@ const GS=[
     gearDock=(ch,H)=>{const b=gearBox();return b?Math.round(Math.min(b.t+b.h+8,H-ch-8)):shopDock(ch,H);},
     gearAt=()=>gShop()&&frShown('gear')&&!!gearBox(),
     gear1={id:'gear1',seq:true,open:true,dock:gearDock,done:'next',late:()=>frOld()||Object.values(run.gear||{}).some(Boolean),at:gearAt,el:gearBox,say:FR_W.gear1},
-    gear2={id:'gear2',seq:true,open:true,req:['gear1'],dock:gearDock,done:'next',late:()=>frOld()||Object.values(run.gear||{}).some(Boolean)||gDone('gear1')&&GD.cur!=='gear1'&&stay(),at:gearAt,el:gearBox,
+    gear2={id:'gear2',seq:true,open:true,req:['gear1'],dock:gearDock,done:'next',late:()=>frOld()||Object.values(run.gear||{}).some(Boolean),at:gearAt,el:gearBox,
       say:()=>(run.gearOffer&&run.gearOffer2?FR_W.gear2:FR_W.gear2One)+(lvOfGame(run.game+2)===lvOfGame(run.game+1)?FR_W.gearStay:FR_W.gearLast)},
     gearUse={id:'gearUse',open:true,other:true,dock:laneDock,late:()=>frOld(),at:()=>GD.cur==='gearUse'?aimFree():!frRun1()&&aimFree()&&!gutUp()&&gLane()&&!!elR('brake')&&!$('brake').disabled,el:()=>elR('brake'),done:()=>!!useNow()||!$('useRow').hidden||g.ready||g.mode!=='aim',
-      say:()=>{const k=useOwned().find(k=>!useSpent(k)&&!useWhy(k))||useOwned()[0];return k?FR_W.gearUse.replace('NAME',GEAR[k].name).replace('TEXT',GEAR[k].text):'';}},
+      say:()=>{const O=useOwned(),k=O[0];if(O.length>1)return FR_W.gearUseMany;return k?FR_W.gearUse.replace('NAME',GEAR[k].name).replace('TEXT',GEAR[k].text):'';}},
     // the first run's Run over: one line from her
     lost={id:'lost',open:true,done:'next',late:()=>!frRun1(),at:()=>onSheet('over')&&frRun1(),dock:()=>6,say:FR_W.lost};   /* no ring: a ring on the title kept her box below it, over the score */   // at the top of the screen, over the frame boxes: the Run over card's own buttons (New run, Share) stay clear (v8 check: it covered Share)
   GS.length=0;GS.push(ready,thr,strike,adv1,adv2,adv2b,red,red2,redout,edge,adv3,keep,gutline,ownit,start,losing,bend,above,peek,peek2,lost,
@@ -11011,7 +11014,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='4aee2bf360';
+window.TL_BUILD='6b30fd10f6';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
