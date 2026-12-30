@@ -6,7 +6,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 
 ## 29 December, night: Cold lane out, new looks
 - `coldOut` holds Cold lane back through `heldBack`. `tools/gear-you-use/balance.js` takes `PAGE` and `BEAR` now, so it can test a changed copy of the game.
-- `tools/last-round/ship.py key=look …` puts a pick in PINART or PLG. Refilm a pin's card clip after (`tools/pin-demos/film.js`) under a new name, since friends' older builds read the same folder: Piggy bank's is `dwood-2.mp4`, Fare's `toll-3.mp4`.
+- `tools/last-round/ship.py key=look …` puts a pick in PINART or PLG. Refilm a pin's card clip after (`tools/pin-demos/film.js`) under a new name, since friends' older builds read the same folder: Piggy bank's is `dwood-2.mp4`, Fare's `toll-3.mp4`. Encore, Twin, Kingpin and Spare change (round 2) are `encore-2.mp4` and so on. Twin's small icon is still the cherries.
 
 ## 29 December, evening: two rules, tips for friends, v32
 - `gv` lets Burner's extra growths (`xg2`) go past Rush. In `advance`, a pin with `rsp` now runs through the same return rules as any other and takes the higher. The old Re-spot and Burner are kept in the league before `TN_RESPOTFROM`; Dot's nights were not redone (one has a Re-spot, 22 January).
