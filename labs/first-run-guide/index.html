@@ -3441,7 +3441,7 @@ const VIEW=VIEWS.rack;   // the build view's name: one line, used for its headin
 // the tutorial and the walkthrough keep the first seven and their old level-1 four, so their fixed seed still draws the run the walkthrough was written for (Pin quota first)
 const BOSS7=['short','sweep','bolted','tentacle','quota','flat','cold'];
 function pickBosses(){const fixed=TUT,pool=fixed?BOSS7:Object.keys(BOSSES).filter(k=>!heldBack(k,1)&&!BOSSES[k].god),n=TARGETS.length/3,a=fixed?['tentacle','quota','fine']:run.night?pool.slice():BOSSL1.slice(),first=a[Math.floor(rng()*a.length)],out=[first];let rest=pool.filter(k=>k!==first);
-  while(out.length<n){if(!rest.length)rest=pool.filter(k=>!out.slice(-3).includes(k));out.push(rest.splice(Math.floor(rng()*rest.length),1)[0]);}return out;}   // a run never meets a boss twice while the pool lasts (fifteen; the tutorial's seven)
+  while(out.length<n){if(!rest.length)rest=pool.filter(k=>!out.slice(-3).includes(k));out.push(rest.splice(Math.floor(rng()*rest.length),1)[0]);}return fixed?out.map(k=>k==='cold'?'steep':k):out;}   // a run never meets a boss twice while the pool lasts (fifteen; the tutorial's seven)
 const kindOf3=gi=>KINDS[gi%3],bossOf=gi=>gi%3===2?BOSSES[run.bosses[Math.floor(gi/3)]]:null;
 // values: the headpin 5, the 2 and 3 pins 3, the rest 2 (the five-pin colours and values, so the art and pins carry over)
 const SLOTV=SPOTS.map(p=>p.v),SLOTN=['1 pin (headpin)','2 pin','3 pin','4 pin','5 pin','6 pin','7 pin','8 pin','9 pin','10 pin'],ADJ=[[1,2],[0,2,3,4],[0,1,4,5],[1,4,6,7],[1,2,3,5,7,8],[2,4,8,9],[3,7],[3,4,6,8],[4,5,7,9],[5,8]];
@@ -3453,7 +3453,10 @@ var NP={redX:[0,3,4,5],redCap:[0,40,60,80],prospect:[0,4,3,3],lockCap:[0,16,24,3
 const NEW24=new Set(['red','prospect','lockin','regular','string','house','caddie','push','rival','oneway','climb']),TN_NEWFROM='2026-12-25';
 // The same for the pieces of 27 December: TN_27FROM is the first night after the friends release that has them
 const NEW27=new Set(['picket','captain','leadoff','early','banner','lastcall']),TN_27FROM='2026-12-28';
-const heldBack=(k,boss)=>!boss&&NEW27.has(k)?typeof run!=='undefined'&&!!run&&(run.night?!(TN_27FROM&&run.night>=TN_27FROM):typeof frRun1==='function'&&frRun1()):NEW24.has(k)&&typeof run!=='undefined'&&!!run&&(run.night?!(TN_NEWFROM&&run.night>=TN_NEWFROM):typeof frRun1==='function'&&frRun1());
+// Cold lane is out (29 December, Josh: "I think we should remove Cold Lane ... It seems too punishing"). A run that has it already keeps it. The league deals it until the friends release has this too:
+// then TN_COLDOUT is the first night after that release, as TN_OUTFROM was
+const TN_COLDOUT='',coldOut=()=>!(typeof run!=='undefined'&&run&&run.night)||!!(TN_COLDOUT&&run.night>=TN_COLDOUT);
+const heldBack=(k,boss)=>boss&&k==='cold'?coldOut():!boss&&NEW27.has(k)?typeof run!=='undefined'&&!!run&&(run.night?!(TN_27FROM&&run.night>=TN_27FROM):typeof frRun1==='function'&&frRun1()):NEW24.has(k)&&typeof run!=='undefined'&&!!run&&(run.night?!(TN_NEWFROM&&run.night>=TN_NEWFROM):typeof frRun1==='function'&&frRun1());
 // Out of the main game since 26 December (Josh: "Gutter pins never seem worth it. I would retire both honestly"; Edge and Bench on the same page), and Fare pays more ("Pay more").
 // The league keeps the old three and the old Fare until the friends release has this too: every phone must deal the same shops and pay the same on the same night. When that release goes out,
 // TN_OUTFROM is the first night after it ('2026-12-29'), as TN_NEWFROM was
@@ -10963,7 +10966,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='f83662e9ac';
+window.TL_BUILD='0d88ee306b';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

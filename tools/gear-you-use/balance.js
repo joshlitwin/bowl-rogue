@@ -4,7 +4,7 @@
 //        node tools/gear-you-use/balance.js --bosses OUT.json SEEDS        every boss at real targets, for Rain check
 const fs=require('fs'),path=require('path'),{JSDOM,VirtualConsole}=require('jsdom');const BM=process.argv[2]==='--bosses';if(BM)process.argv.splice(2,1);const OUT=process.argv[2],N=+process.argv[3]||8,CONDS=(process.argv[4]||'base').split(',');
 const vc=new VirtualConsole(),errs=[];vc.on('jsdomError',e=>{if(!/Not implemented/.test(e.message))errs.push(e.message);});
-const W=new JSDOM(fs.readFileSync(path.join(__dirname,'../../labs/first-run-guide/index.html'),'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.fetch=()=>new Promise(()=>{});},url:'https://x.test/labs/first-run-guide/'}).window,ev=s=>W.eval(s);
+const W=new JSDOM(fs.readFileSync((process.env.PAGE||path.join(__dirname,'../../labs/first-run-guide/index.html')),'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.fetch=()=>new Promise(()=>{});},url:'https://x.test/labs/first-run-guide/?bear='+(process.env.BEAR||'')}).window,ev=s=>W.eval(s);
 // four sorts of build, light, middling and full, with nothing that only pays with luck
 const R={growers:{2:[[4,'lantern',1],[7,'quick',1]],4:[[4,'lantern',2,'quick',1],[7,'glass',1,'quick',1],[8,'tall',1],[3,'arrow',1]],6:[[4,'lantern',3,'tall',1],[7,'glass',2,'quick',2],[8,'tall',2,'quick',1],[3,'arrow',2],[5,'plate',1]]},
  neighbours:{2:[[4,'echo',1],[7,'bomb',1]],4:[[4,'echo',2],[7,'bomb',1,'huddle',1],[8,'ringer',1],[1,'target',1]],6:[[4,'echo',3,'lantern',1],[7,'bomb',2,'huddle',2],[8,'ringer',2],[1,'target',2],[3,'encore',1]]},

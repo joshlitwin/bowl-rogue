@@ -1,7 +1,8 @@
 # Board
-Updated 29 December 2026, 22:20. Only what is true now. Finished lines are deleted.
+Updated 29 December 2026, 22:35. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
+- **The Polar Bears' new rule** (asked 29 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: Deep freeze, the only one easier than Cold lane in the bot test. Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
 - **New looks, round 2, for five pins** (asked 29 Dec). [Pick on the page](https://joshlitwin.github.io/bowl-rogue/labs/last-round-designs-2/), then paste the picks back. Suggested: closed curtains, brighter peas, open book, narrow trim king, slot machine. Until he answers: those five keep today's art.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
@@ -9,7 +10,7 @@ Updated 29 December 2026, 22:20. Only what is true now. Finished lines are delet
 
 ## Next
 - **Gear animations** with the PixelLab credits left (about 160, until 13 January), as a lab: Overtime, Last stand, Rush, Brake and Hothouse first. When the credits are used, remind him to cancel the plan ("When we finish the pixellab credits, we can cancel the plan", 29 Dec).
-- **In the next friends release:** the new looks for Piggy bank, Fare and four pieces of gear (add a What's new line), and the Privacy link in Settings comes along by itself (the note is at `privacy/`). Add "The privacy note is linked in Settings." to its What's new.
+- **In the next friends release:** set `TN_COLDOUT` to the night after it, so the league drops Cold lane too. Also the new looks for Piggy bank, Fare and four pieces of gear (add a What's new line), and the Privacy link in Settings comes along by itself (the note is at `privacy/`). Add "The privacy note is linked in Settings." to its What's new.
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later
