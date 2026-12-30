@@ -94,3 +94,4 @@
 - **The privacy note's words are approved** (29 December, 18:38): "5 is good", on the draft in `docs/marketing/privacy-note-draft.md` (branch `publish-split`). The contact address is still his to pick, so it isn't on any page.
 - **The privacy contact is openchannelgames@gmail.com** (29 December, 20:58): "openchannelgames@gmail.com is now live for privacy". The note is at `privacy/`, linked from Settings in the main game, and in friends with the next release. The same message: name.com's security settings are on.
 - **No tester merch** (29 December, 21:31): "tester merch no". The deck and the print files stay where they are; nothing gets ordered.
+- **Steam, to consider** (29 December, 22:59): "It's definitely built as a mobile game first but let's consider this. Pls add to the roadmap." On the board under For later; what it would take is in [`design/steam.md`](../design/steam.md). Nothing agreed beyond that.
