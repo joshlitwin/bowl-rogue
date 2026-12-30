@@ -1,5 +1,5 @@
 # Board
-Updated 29 December 2026, 22:50. Only what is true now. Finished lines are deleted.
+Updated 29 December 2026, 23:00. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **The Polar Bears' new rule** (asked 29 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: Deep freeze, the only one easier than Cold lane in the bot test. Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
