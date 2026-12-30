@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 30 December: Dot after the first run
+- `FR.on` stays on for good for anyone who came in by the guide. Ask `frRun1()` for "is this the first run". `FR.told` marks, once, what the guide taught, so later tips don't repeat it.
+- The waiting line (`peek2`) shows only for pins that cross on the frame after next: no Slow, Anchor, Shield, Runner or pairs with them, no gear, none at their limit.
+- `frBossRead` makes a tap on Shop read on through the boss lines. `node tools/dot-teaches-test.js` covers all of it.
+
 ## 29 December, night: Cold lane out, new looks
 - `coldOut` holds Cold lane back through `heldBack`. `tools/gear-you-use/balance.js` takes `PAGE` and `BEAR` now, so it can test a changed copy of the game.
 - `tools/last-round/ship.py key=look …` puts a pick in PINART or PLG. Refilm a pin's card clip after (`tools/pin-demos/film.js`) under a new name, since friends' older builds read the same folder: Piggy bank's is `dwood-2.mp4`, Fare's `toll-3.mp4`. Encore, Twin, Kingpin and Spare change (round 2) are `encore-2.mp4` and so on. Twin's small icon is still the cherries.

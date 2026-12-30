@@ -8967,6 +8967,7 @@ const sheetUp=()=>['demoSheet','win','shop','rackSheet','menuSheet','log','intro
 // a lane moment: one at a time, at most one per ball, never during the roll; o.draw paints on the lane, o.line is the one short line,
 // o.slow slows the advance animation, o.aim ends it when the board is back to aiming, o.dur ends it on its own (0: never; the throw ends it).
 function moment(k,o){if(tipSeen(k)||TIP||!g||tipKey===ballKey())return false;
+  if(FR.on&&!frRun1()&&guideOn()&&GD.cur)return false;   // her box is up: the tip waits for another ball instead of being used up behind it
   if(frRun1()){if(['controls','worth','growth','cap','onlane'].includes(k)||k==='strike'&&!o.draw)return false;o=Object.assign({},o,{line:''});}   // first run (Josh, 19 December): the guide says the few things that matter   // resolve() calls it as the ball settles, just before the advance; tipTick ends any moment once a ball rolls
   TIP=Object.assign({k,t:0,dur:2},o);tipKey=ballKey();tipMark(k);if(TIP.start)TIP.start();tipLine(TIP.line);return true;}
 function tipLine(s){const el=$('tipLine');el.textContent=s||'';if(s){const f=document.createElement('i');f.className='thost';f.setAttribute('aria-hidden','true');f.setAttribute('style',frHostMini('tip',s));el.prepend(f);}el.hidden=!s;if(s){const w=cv.getBoundingClientRect().width;if(w){const z=$('zoomBtn'),zr=z&&!z.hidden?z.getBoundingClientRect():null,cr=cv.getBoundingClientRect(),sr=el.parentElement.getBoundingClientRect();
@@ -9472,7 +9473,7 @@ function guideLoad(){if(!FR.on||GQ==='off'||KIT||(TIPS.off&&GQ!=='on'))return;  
   document.body.classList.toggle('coaching',guideOn());guideSave();}
 function guideEnd(skipped){if(!GD||GD.over)return;GD.over=true;if(skipped)GD.done.push('skipped');GD.cur=null;guideSave();$('coach').hidden=true;$('coach').querySelector('.cblock').hidden=true;document.body.classList.remove('coaching');
   if(typeof LOG!=='undefined'&&TIPLOG)TIPLOG.push(skipped?'guide-skipped':'guide-done');tipsShop();}
-const gMark=(s,how)=>{if(s.free||gDone(s.id))return;GD.done.push(how?s.id+':'+how:s.id);if(!how)for(const k of s.tip||[])tipMark(k);if(TIPLOG)TIPLOG.push('guide:'+s.id+(how?':'+how:''));guideSave();};
+const gMark=(s,how)=>{if(s.free||gDone(s.id))return;GD.done.push(how?s.id+':'+how:s.id);if(!how&&FR.told&&['level','pair'].includes(s.id))tipMark('sh:'+s.id);if(!how)for(const k of s.tip||[])tipMark(k);if(TIPLOG)TIPLOG.push('guide:'+s.id+(how?':'+how:''));guideSave();};
 // what the steps look at
 const gLane=()=>inAim()&&!g.ready&&!(g.toast&&g.toastT>0&&g.toast!=='x'),gStep=()=>!!g&&g.mode==='step'&&!!g.step&&!sheetUp(),
   gLast=()=>g.frames[g.frame-1]||null,gX=()=>{const f=gLast();return!!f&&f.marks[0]==='X';};
@@ -9661,8 +9662,8 @@ const GS=[
     nearPins=()=>coachStanding().filter(p=>p.k===LK()-1&&p.v>1),
     peek={id:'peek',open:true,dock:laneDock,late:()=>run.game>=2,at:()=>{if(GD.cur==='peek')return aimFree();const ok=run.game===1&&gDone('start')&&aimFree()&&!gutUp()&&gLane()&&nearPins().length>0;if(ok&&frHide('next'))frReveal('next');return ok&&!$('next').hidden;},
       el:()=>[elR('next')].concat(nearPins().map(pinSpot)).filter(Boolean),hand:()=>{const r=elR('next');return r&&[[r.l+r.w/2,r.t+r.h/2]];},other:true,on:()=>{M().peekF=g.frame;},done:()=>{if(NHOLD)M().peeked=1;return NHOLD||g.mode!=='aim';},say:FR_W.peek},
-    // waiting: a pin that will be at the red line next frame, worth more, and still there to hit (the preview's own numbers, so never a Runner or a pin at its limit)
-    ripe=()=>{let P=null;try{P=preview();}catch(e){}if(!P)return [];const out=(P.broke||[]).map(q=>q.item);return nearPins().filter(p=>{const q=(P.kept||[]).find(q=>q.item===p.item);return q&&!out.includes(p.item)&&q.v>p.v&&q.k===LK();});},
+    // waiting: a pin that will be at the red line next frame, worth more, and still there to hit (the preview's own numbers, so never a Runner or a pin at its limit). Only pins that then cross on the next frame: a Slow pin stays longer, and gear can hold pins, so no line for those
+    ripe=()=>{let P=null;try{P=preview();}catch(e){}if(!P||Object.values(run.gear||{}).some(Boolean))return [];const out=(P.broke||[]).map(q=>q.item);return nearPins().filter(p=>{if(!rulesOf(p.item).every(u=>['quick','lantern','head','bomb','kick','glass'].includes(u.k)))return false;const q=(P.kept||[]).find(q=>q.item===p.item);return q&&!out.includes(p.item)&&q.v>p.v&&q.k===LK();});},
     peek2={id:'peek2',open:true,dock:laneDock,req:['peek'],late:()=>run.game>=4,at:()=>run.game>=1&&run.game<4&&aimFree()&&!gutUp()&&!NHOLD&&gLane()&&ripe().length>0,
       el:()=>ripe().map(pinSpot),done:goLane,say:()=>ripe().length>1?FR_W.peek2:FR_W.peek2One},
     // what losing does: Game 2, once the ball's line is done
@@ -9709,7 +9710,10 @@ function guideStep(){if(!guideOn()||!run||!g)return;if(['lenSheet','elsewhere','
   if(s.done==='next'&&!coachSheet()&&gLane())GD.readAt=bk;   // 12 December (Kai): one read box a ball on the lane (frame 4 had three in a row)
   GD.cur=s.id;GD.away=0;GD.shownT=now;if(s.on)s.on();if(FR.on)gMark(s);guideShow(s);}   // first run: a line shows once per player, ever (third pass; Dana saw the growth line five times)
 // 30 December: Shop tapped on the Game 2 win card before her boss lines are read turns to the next one instead of leaving (Dana left before the first and never heard what a boss is)
-function frBossRead(){if(!guideOn()||!FR.on||!run||run.game!==1||gDone('boss3')||!bossOf(run.game+1))return false;if(['boss1','boss2'].includes(GD.cur)){guideNext();return true;}if(GD.cur==='boss3')return false;const t=performance.now();if(!frBossRead.t)frBossRead.t=t;return t-frBossRead.t<2000;}   // never a dead button: two seconds with no line up and Shop leaves
+function frBossRead(){if(!guideOn()||!FR.on||!run||run.game!==1||gDone('boss3')&&GD.cur!=='boss3'||!bossOf(run.game+1))return false;const t=performance.now();
+  if(['boss1','boss2','boss3'].includes(GD.cur)){frBossRead.t=0;if(t-(GD.shownT||0)<600)return true;if(GD.cur==='boss3')return false;guideNext();}   // a double tap never turns past a line that has only just come up
+  GD.touch=0;guideStep();if(['boss1','boss2','boss3'].includes(GD.cur)){frBossRead.t=0;return true;}
+  if(!frBossRead.t)frBossRead.t=t;return t-frBossRead.t<2000;}   // never a dead button: two seconds with no line up and Shop leaves
 function guideNext(){if(!guideOn()||!GD.cur)return;const s=GS.find(x=>x.id===GD.cur);if(!s||s.done!=='next')return;gMark(s);GD.cur=null;guideHide();}
 $('coach').querySelector('.cnext').addEventListener('click',e=>{e.stopPropagation();guideNext();});
 // eighth pass (Josh, 22:02): in the first run a tap anywhere on a box with Next moves on, not just on the button. ?next=bar puts Next in a bar along the box's foot (the pick is kept, under tl-frnext: a tl-guide- key would make a new device look played)
@@ -10980,7 +10984,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='244052a5da';
+window.TL_BUILD='eb02ec248b';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
