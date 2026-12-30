@@ -1,5 +1,6 @@
 // The short films on the pin cards (Josh, 23 December: "pin demos for all pins ... a small video"). Each is the game itself, playing a real ball or two on a board set up so the pin
 // does its job: real physics, scoring, advance and effects, filmed frame by frame with the trailer's stopped clock (marketing/trailer/v1/lib.js). Nothing is drawn over it.
+// Since 29 December the game plays Fare's film as toll-3.mp4 and Piggy bank's as dwood-2.mp4 (new looks; the older ones stay for friends up to v32).
 // Fare's and Lock-in's films go into the game as toll-2.mp4 and lockin-2.mp4 (26 December, their new rules; the old two stay for the league and friends v26): rename it after filming.
 // usage: node tools/pin-demos/film.js [pin,pin]   OUT=dir for the mp4s (default assets/pin-demos)   KEEP=dir keeps the frames
 process.env.SNAP=process.env.SNAP||require('path').join(__dirname,'../..');

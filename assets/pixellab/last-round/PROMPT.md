@@ -48,3 +48,27 @@ Pixel art game item icon, one object, centred, filling the canvas. Bold and chun
 
 ## After
 Frames read with `tools/backlog-pins/readshot.py`, reduced to 16 colours, sprites and a picks page beside today's art. Nothing goes in the game before his picks.
+
+## Round 2, sheet 3: the pins that need another go
+Josh's marks on `labs/last-round-designs/`, 29 December, 21:50. Same settings, shared description and style image as sheet 1.
+
+| Slot | Name | Words for the item |
+|---|---|---|
+| 0 | `encore2-purple` | a bowling pin painted as closed theatre curtains: rich royal purple velvet in wide folds covering the whole belly, parted only a little in the middle to show one thin bright yellow line of light, thick gold trim across the bottom, gold cord at the neck |
+| 1 | `encore2-swag` | a bowling pin painted as a theatre stage: rich purple velvet curtains, a scalloped gold fringe across the chest, a narrow gap in the middle with a small bright spotlight circle on the floor |
+| 2 | `encore2-roses` | a rich royal purple bowling pin, with three big red roses with green leaves in a bunch on the belly, tied with one gold ribbon |
+| 3 | `twin2-peas` | a bowling pin painted as an open pea pod: very dark green pod at both sides, two huge round bright lime peas side by side one above the other filling the belly, each with one white highlight, pale yellow green inside |
+| 4 | `twin2-popsicle` | a bowling pin painted as a twin ice pop: bright orange, one deep groove straight down the middle making two matching halves, white frosty shine on each half, two pale wooden sticks at the base |
+| 5 | `open2-frame` | a deep teal bowling pin, with one big thick square gold picture frame on the belly, empty inside with plain cream showing |
+| 6 | `open2-book` | a dark red bowling pin, with one big open book on the belly: two wide white pages, thick black line down the middle, red ribbon |
+| 7 | `open2-oyster` | a dark slate blue bowling pin, with one big open oyster shell on the belly, pale pink inside, one huge round white pearl in the middle |
+| 8 | `open2-parasol` | a bowling pin painted as a big open beach parasol seen from above, filling the belly: six wide wedges in turn bright white and bright turquoise, small gold knob in the centre |
+| 9 | `king2-crown` | a bowling pin painted as a king: the whole head is one very big shiny gold crown with five tall points and red jewels, face with brown beard at the neck, royal red robe, one narrow white fur strip with black spots down the middle of the belly |
+| 10 | `king2-collar` | a bowling pin painted as a king: the whole head is one very big shiny gold crown with three tall points, small face, narrow white fur collar with black spots at the shoulders only, plain royal red robe with one big gold medallion |
+| 11 | `spare2-meter` | a bowling pin painted as an old parking meter: rounded silver head with a glass window showing a red flag, dark blue neck, dark blue belly with one big silver coin slot plate |
+| 12 | `spare2-stack` | a bowling pin painted as one tall stack of silver coins from base to neck, thick ridged edges, each coin clearly separate, two copper coins in the stack |
+| 13 | `spare2-slots` | a bowling pin painted as a slot machine: chrome head, bright red belly, one wide white window with three big symbols, a red cherry, a gold bell and a blue seven sided gem |
+| 14 | `spare2-tyre` | a bowling pin painted sky blue, with one big black car tyre on the belly seen from the side, thick white wall ring and a shiny chrome hubcap |
+| 15 | `spare2-till` | a bowling pin painted as an old brass cash register: ornate brass body, round keys in two rows on the belly, one white pop up tab on the head, an open drawer at the base |
+
+**Watch for:** the purple curtain against Kingpin's old green and Holdover, the pearl against Re-spot, the parasol against Twin, the slot machine against Beacon, the till against Collection plate.

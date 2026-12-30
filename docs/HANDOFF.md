@@ -4,6 +4,9 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 29 December, night: new looks
+- `tools/last-round/ship.py key=look …` puts a pick in PINART or PLG. Refilm a pin's card clip after (`tools/pin-demos/film.js`) under a new name, since friends' older builds read the same folder: Piggy bank's is `dwood-2.mp4`, Fare's `toll-3.mp4`.
+
 ## 29 December, evening: two rules, tips for friends, v32
 - `gv` lets Burner's extra growths (`xg2`) go past Rush. In `advance`, a pin with `rsp` now runs through the same return rules as any other and takes the higher. The old Re-spot and Burner are kept in the league before `TN_RESPOTFROM`; Dot's nights were not redone (one has a Re-spot, 22 January).
 - Watch it work covered the "Tap your … to level it up" line on about thirty pins' shop cards; the card now leaves room under it.
