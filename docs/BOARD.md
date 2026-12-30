@@ -1,13 +1,14 @@
 # Board
-Updated 29 December 2026, 23:30. Only what is true now. Finished lines are deleted.
+Updated 30 December 2026, 07:25. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **What Dot should teach next, and five lines to correct** (asked 29 Dec). [The audit and the five players](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/playtests/2026-12-29-tutorial-check/SUMMARY.md). Suggested: fix the tips that never come back after the guide and the wrong lines first, then add lines for waiting, the view from above and losing. Until he answers: the guide stays as it is.
 - **The Polar Bears' new rule** (asked 29 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: Deep freeze, the only one easier than Cold lane in the bot test. Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
-- **Open frame's look** (asked 29 Dec). He said Maybe to the open parasol and No to the other three. [See it beside today's](https://joshlitwin.github.io/bowl-rogue/labs/last-round-designs-2/). Yes to the parasol, another round, or leave it? Until he answers: it keeps today's art.
+- **Open frame's look, round 3** (asked 30 Dec). [Four new looks beside today's](https://joshlitwin.github.io/bowl-rogue/labs/last-round-designs-3/), then paste the picks. Suggested: the sunflower, the easiest to read on the lane, and flowers fit a pin that makes others grow. Until he answers: it keeps today's art.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
 ## In progress
+- **Bots that play like people**. Branch `human-bots`, `tools/human-bots/`. He said to go ahead on 30 Dec with a beginner assumed for now. Left to do: shopping, three skill levels, the Polar Bears rerun.
 
 ## Next
 - **Gear animations** with the PixelLab credits left (about 160, until 13 January), as a lab: Overtime, Last stand, Rush, Brake and Hothouse first. When the credits are used, remind him to cancel the plan ("When we finish the pixellab credits, we can cancel the plan", 29 Dec).
