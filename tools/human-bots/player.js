@@ -15,6 +15,8 @@ function load({level='regular',shopper,shopw}={}){return new Promise(ok=>{const 
   ev(pl);ev(fs.readFileSync(HERE+'shop.js','utf8'));ev('saveRun=()=>{};');
   const feat=fs.readFileSync(HERE+'feat.js','utf8'),i=feat.indexOf('ev(`window.feats'),j=feat.indexOf('`);',i);ev(feat.slice(i+4,j));
   if(level!=='planner'){ev(`window.setup=()=>{};window.__r={who:'p'};window.__w={p:${JSON.stringify(w)}};window.SHARP=${L.sharp};`);ev(fs.readFileSync(HERE+'policy.js','utf8'));ev('{const st=startGame;startGame=function(){PREV=null;return st.apply(this,arguments)}}');}
+  // Head to head shows the other team's score so far; what has to be matched is their score at the end, and a player knows it
+  ev("{const p0=pickLine;pickLine=function(){if(typeof BOSS==='undefined'||!BOSS||!BOSS.climb||typeof climbAt==='undefined')return p0();const t=run.target;run.target=climbAt(99);try{return p0();}finally{run.target=t;}};}");
   const add=Object.fromEntries(Object.entries(LS.shop.add));
   ev(`window.SW=${JSON.stringify(sw)};window.SL=${JSON.stringify({...LS.shop,add})};SW.w=SW.w.map((x,i)=>x+(SL.add[SHF[i]]||0));
   window.shopU=a=>shopVec(a).reduce((s,v,i)=>s+v*SW.w[i],0)+SL.know*((a.k<5&&SW.pin[a.t]||0)+(a.k===2&&SW.onto[a.p]||0));

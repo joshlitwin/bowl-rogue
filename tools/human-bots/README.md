@@ -23,6 +23,8 @@ DIFF=2 python3 tools/human-bots/levels.py /tmp/hb/balls.json L-regular.jsonl    
 ```
 Compare a change with the same racks and seeds with and without it, and give the margin. `gn.json` maps gear names to keys and lists the bosses under `bosses`.
 
+A balance round (30 December, [results](../../docs/design/balance-2026-12-30/README.md)): `balance.js` tries every boss, game rule, pin and piece of gear on given racks with and without it, `balancetable.py` compares them on the same racks and seeds, `runtable.py` sums up whole runs by difficulty. A piece that does nothing in one game must read exactly 0; if it doesn't, the comparison isn't paired.
+
 ## Where the behaviour comes from
 - **Throwing** (`policy.js`, `weights.json`, fitted by `fit.py`): what makes a person pick one line over the others, from 1,629 logged balls (Gary 800, Josh 488, Adam 341). On runs left out of the fit, the person's real line ranks above 93% of the others.
 - **Shopping** (`shop.js`, `shop-weights.json`, fitted by `shopfit.py`): 480 choices in 169 shop visits, replayed through the game's own shop (162 end on the exact rack in the log). On runs left out, the first guess is the person's exact move 57% of the time.
