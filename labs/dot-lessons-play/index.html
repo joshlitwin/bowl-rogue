@@ -1587,7 +1587,7 @@ const FR_W={   // third pass (Josh, 19 December, 15:09): "Wordy and clear beats 
   throw:'Tap THROW while the needle is inside the green part of the bar. If you want to aim again first, tap the × next to it.',   // the way back: Josh, 23 December, after a friend didn't know there was one
   // after the first ball that leaves pins standing ("The message that shows up after you knock down your first pins is critical!!!"): three boxes, one idea each
   adv1:'Here, we bowl a bit differently. You get one ball each frame, not two.',
-  adv2:'Pins you knock down come back near the back. Pins you miss move one row closer to you each frame.',   // Josh, 20 December: where knocked pins go, said in Game 1 (it was Game 2's "home" line)
+  adv2:'Pins you knock down come back at the back, if there is room. Pins you miss advance one row toward you each frame.',   // Josh, 20 December: where knocked pins go, said in Game 1 (it was Game 2's "home" line)
   adv2b:'Each frame they stay, their {v:value} doubles. That’s why these are worth {v:N} now.',
   adv2bOne:'Each frame it stays, its {v:value} doubles. That’s why this one is worth {v:N} now.',
   adv3One:'Throw again and try to hit the pin that’s worth {v:N} now.',
@@ -5727,7 +5727,7 @@ function rollOffers(){if(run.night)return tnStock();const gt=gate();if(run.game%
   if(run.gearOffer&&run.gearOffer.lv!==lvOfGame(run.game+1)){const was=gearOffers().map(o=>o.t),neu=gear.filter(k=>!was.includes(k));if(neu.length)gear.splice(0,gear.length,...neu);}   // a new alley has different gear, as Dot says
   if(!run.gearOffer||run.gearOffer.lv!==lvOfGame(run.game+1))run.gearOffer=gear.length?(k=>({kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false,lv:lvOfGame(run.game+1)}))(labPick(gear,'gear',false,.6)):null;
   // 12 December (Josh's pick): level 1's cabinet holds two pieces of gear; buying one sold out both until 30 December (Josh: "You can buy both if you want")
-  if(lvOfGame(run.game+1)===0&&run.gearOffer&&true){if(!run.gearOffer2||run.gearOffer2.lv!==0){const g2=gear.filter(k=>k!==run.gearOffer.t);run.gearOffer2=g2.length?(k=>({kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false,lv:0}))(labPick(g2,'gear',false,.6)):null;}}
+  if(lvOfGame(run.game+1)===0&&run.gearOffer&&true){if(!run.gearOffer2||run.gearOffer2.lv!==0){const swap=[['livewood','deadwood'],['net','deepnet']].find(p=>p.includes(run.gearOffer.t))||[],g2=gear.filter(k=>k!==run.gearOffer.t&&!swap.includes(k));   /* both can be bought, so never two where one replaces the other */run.gearOffer2=g2.length?(k=>({kind:'gear',t:k,name:GEAR[k].name,text:GEAR[k].text,cost:GEAR[k].cost,bought:false,lv:0}))(labPick(g2,'gear',false,.6)):null;}}
   else run.gearOffer2=null;
   if(typeof frHide==='function'&&frHide('gear')){run.gearOffer=null;run.gearOffer2=null;}   // first run: the glass case opens after the first boss
   
@@ -6813,8 +6813,8 @@ function shopUndo(){const u=SHOPUNDO;if(!u)return'none';SHOPUNDO=null;const r=JS
 function rollShelf(){const gt=gate();
   
   
-  for(const o of run.ballOffers.filter(o=>!o.bought).concat(run.gearOffer&&!run.gearOffer.bought?[run.gearOffer]:[]))pstat(pkey(o.kind,o.t),'o');
-  run.seen.push('reroll: balls: '+(run.ballOffers.map(o=>o.name+' $'+o.cost).join('; ')||'none')+' | gear: '+(run.gearOffer?run.gearOffer.name+' $'+run.gearOffer.cost:'none'));}
+  for(const o of run.ballOffers.concat(gearOffers()).filter(o=>!o.bought))pstat(pkey(o.kind,o.t),'o');
+  run.seen.push('reroll: balls: '+(run.ballOffers.map(o=>o.name+' $'+o.cost).join('; ')||'none')+' | gear: '+(gearOffers().map(o=>o.name+' $'+o.cost).join('; ')||'none'));}
 // your build: the ten as a flat triangle, back row on top and the headpin nearest, as on the lane; each pin's three slots stacked beside it like its neck bands
 // below, every power you hold with its count, then your ball and gear. Tap a pin, a power or a piece of gear for its rule; a power lights the pins that hold it
 let rsel=null,rgsel=null,rpw=null;
@@ -9655,9 +9655,10 @@ const GS=[
     claw3={id:'claw3',open:true,late:()=>run.game>2||!!run.claw&&(!!run.claw.placed||!!run.claw.done),at:()=>onSheet('claw')&&!!run.claw&&!!run.claw.took&&!run.claw.placed&&!$('clawDeck').hidden,
       el:()=>elR('clawDeck'),done:()=>!onSheet('claw')||!!run.claw.placed,say:()=>gPlain()>=0?FR_W.claw3:FR_W.claw3On};
   // the shop after the first boss: level up (the Slow pin first, frLvPair), then pair (Quick growth onto Slow), each with the hand from the shelf to your pin
-  const lvTo=o=>o?run.rack.findIndex(it=>it.t===o.t&&!it.t2&&!pairVerdict(o.t,it).bad&&!!pairVerdict(o.t,it).gold):-1;
-  const lvOffer=()=>{const lp=frLvPair();if(lp){const j=gOffer(o=>o.t===lp.lv);if(j>=0)return j;}return frLvOffer();};   // your Slow first ("the slow upgrade is a great one"), so Quick growth is left on the shelf to pair onto it
-  lv.say=()=>{const o=run.pinOffers[lvOffer()];if(!o)return '';const i=lvTo(o),L=i>=0?LVL(run.rack[i]):1;   // the Slow and Quick growth lines say level 2: only for a pin at level 1 (Priya's Slow was level 2 already)
+  const lvCan=(o,it)=>{const v=pairVerdict(o.t,it);return !v.bad&&!!v.gold;};
+  const lvTo=o=>{if(!o)return -1;const i=run.rack.findIndex(it=>!it.t2&&lvCan(o,it));return i>=0?i:run.rack.findIndex(it=>lvCan(o,it));};   // the pin on its own first, else the half of a pair
+  const lvOffer=()=>{const lp=frLvPair();if(lp){const j=gOffer(o=>o.t===lp.lv);if(j>=0&&lvTo(run.pinOffers[j])>=0)return j;}return frLvOffer();};   // your Slow first ("the slow upgrade is a great one"), so Quick growth is left on the shelf to pair onto it
+  lv.say=()=>{const o=run.pinOffers[lvOffer()];if(!o)return '';const i=lvTo(o),L=i>=0?lvOf(run.rack[i],o.t):1;   // the Slow and Quick growth lines say level 2: only for a pin at level 1 (Priya's Slow was level 2 already)
     if(L===1&&o.t==='slow'&&i>=0)return FR_W.levelSlow;if(L===1&&o.t==='quick'&&i>=0)return FR_W.levelQuick;return FR_W.level.replace('NAME',PINS[o.t].name).replace('TEXT',frLv2(o.t,L+1));};
   lv.hand=()=>{const j=lvOffer(),i=lvTo(run.pinOffers[j]);return j>=0&&i>=0?gDrag(j,i):null;};
   const prPick=()=>{const lp=frLvPair();if(lp){const j=gOffer(o=>o.t===lp.pr);if(j>=0)return{j,i:lp.at,qs:lp.lv==='slow'?'QS':'SQ'};}const j=frPairOffer();if(j<0)return null;const o=run.pinOffers[j];
@@ -11014,7 +11015,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='f1f41d4a1e';
+window.TL_BUILD='43c89aa827';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

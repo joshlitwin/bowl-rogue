@@ -1,5 +1,5 @@
 # Board
-Updated 30 December 2026, 09:19. Only what is true now. Finished lines are deleted.
+Updated 30 December 2026, 11:54. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **The view from above, keep or take out?** (asked 30 Dec). "I don't actually use this feature. I would be fine to remove it." All five playtesters said it made aiming much easier. Suggested: keep the button, with no line from Dot. Until he answers: that is how it is.
