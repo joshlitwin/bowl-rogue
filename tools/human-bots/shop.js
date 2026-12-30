@@ -10,7 +10,7 @@ window.shopActs=()=>{const A=[],R=run.rack,P=R.filter(it=>!rulesOf(it).length).l
    if(v.verb==='Pair'){if(cash>=o.cost)add(2,{...b,i,p:it.t,lv:LVL(it)});if(cash+replBack(it)>=o.cost)add(3,{...b,i,p:it.t,lv:LVL(it),repl:1});return;}
    if(cash+replBack(it)>=o.cost)add(3,{...b,i,p:it.t,lv:LVL(it)+(it.lv2||1)});});});
  for(const o of gearOffers())if(o&&!o.bought&&cash>=o.cost)add(4,{go:o,t:'gear:'+o.t,cost:o.cost});
- const rc=rerollAt(run.rerolls||0);if(cash>=rc)add(5,{cost:rc,lv:run.rerolls||0});add(6,{});
+ const rc=rerollAt(run.rerolls||0);if(cash>=rc&&!run.night)add(5,{cost:rc,lv:run.rerolls||0});add(6,{});
  for(let a=0;a<10;a++)for(let b=0;b<10;b++)if(a!==b){const m=rackMerge(a,b);if(!m)continue;if(m.verb==='Level up')add(7,{i:b,a,lv:m.to,t:m.k});else if(a<b)add(8,{i:b,a,t:R[a].t,p:R[b].t,lv:R[a].lv||1});}
  return A;};
 // numbers for one action; shopfit.py learns one weight for each, plus a small one for each pin's name and each pin paired onto

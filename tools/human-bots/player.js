@@ -5,7 +5,7 @@
 // In code: require('./player.js').load({level}).then(P=>...)   P.ev runs code in the page; pickLine and shopTurn are the two choices.
 const {JSDOM,VirtualConsole}=require('jsdom'),fs=require('fs'),path=require('path');const HERE=__dirname+'/',WD=process.env.WEIGHTS||HERE;
 const TN=['points','pins','crossing cost','win','nothing','value about to cross','lookahead of the bot','value left standing','strike','near last','straight','edge'];
-function load({level='regular'}={}){return new Promise(ok=>{const LV=JSON.parse(fs.readFileSync(HERE+'levels.json')),L=LV[level==='planner'?'regular':level];if(!L)throw new Error('no level '+level);
+function load({level='regular',shopper}={}){return new Promise(ok=>{const LV=JSON.parse(fs.readFileSync(HERE+'levels.json')),L=LV[level==='planner'?'regular':level];if(!L)throw new Error('no level '+level);const LS=LV[shopper||'']||L;
  const w=JSON.parse(fs.readFileSync(WD+'/weights.json')).all.map((x,i)=>x*(TN[i] in L.throw?L.throw[TN[i]]:1)),sw=JSON.parse(fs.readFileSync(WD+'/shop-weights.json'));
  const vc=new VirtualConsole(),errs=[];vc.on('jsdomError',e=>{if(!/Not implemented/.test(e.message))errs.push(e.message)});
  const W=new JSDOM(fs.readFileSync(process.env.PAGE||HERE+'../../labs/first-run-guide/index.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/labs/first-run-guide/?mute=1&fr=off'+(process.env.QS||''),
@@ -15,8 +15,8 @@ function load({level='regular'}={}){return new Promise(ok=>{const LV=JSON.parse(
   ev(pl);ev(fs.readFileSync(HERE+'shop.js','utf8'));ev('saveRun=()=>{};');
   const feat=fs.readFileSync(HERE+'feat.js','utf8'),i=feat.indexOf('ev(`window.feats'),j=feat.indexOf('`);',i);ev(feat.slice(i+4,j));
   if(level!=='planner'){ev(`window.setup=()=>{};window.__r={who:'p'};window.__w={p:${JSON.stringify(w)}};window.SHARP=${L.sharp};`);ev(fs.readFileSync(HERE+'policy.js','utf8'));ev('{const st=startGame;startGame=function(){PREV=null;return st.apply(this,arguments)}}');}
-  const add=Object.fromEntries(Object.entries(L.shop.add));
-  ev(`window.SW=${JSON.stringify(sw)};window.SL=${JSON.stringify({...L.shop,add})};SW.w=SW.w.map((x,i)=>x+(SL.add[SHF[i]]||0));
+  const add=Object.fromEntries(Object.entries(LS.shop.add));
+  ev(`window.SW=${JSON.stringify(sw)};window.SL=${JSON.stringify({...LS.shop,add})};SW.w=SW.w.map((x,i)=>x+(SL.add[SHF[i]]||0));
   window.shopU=a=>shopVec(a).reduce((s,v,i)=>s+v*SW.w[i],0)+SL.know*((a.k<5&&SW.pin[a.t]||0)+(a.k===2&&SW.onto[a.p]||0));
   window.soft=(A,f,sh)=>{const Z=A.map(a=>f(a)*sh),m=Math.max(...Z),P=Z.map(z=>Math.exp(z-m)),t=P.reduce((a,b)=>a+b,0);let q=Math.random()*t,i=0;while(i<P.length-1&&(q-=P[i])>0)i++;return A[i];};
   // first which piece and what to do with it, then which pin it goes on: sharpening the first choice must not count each possible partner as a separate, weaker idea

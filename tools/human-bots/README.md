@@ -44,6 +44,20 @@ Share of games won once reached. People's numbers are small samples.
 
 Club was used to set how careful the regular is; Open was not. On Open it falls behind people late in a run. Racks match people's on Club: game 9, 7.7 special pins, 2.7 pairs, 12.6 levels (people 8.2, 3.3, 15.0).
 
+## On past league nights (30 December)
+Josh: "Can any of them playing on the real set beat our human scores?" Every bot bowled the eight nights from 22 to 29 December 20 times each, with that night's money and shelves, on the friends release people had (`league.js`, `leaguetable.py`). All 21 builds people posted fit the rebuilt shelves. People: 22 scores by four players.
+
+| | Middle score | Beats a given person | Tops the night | Last game, bowled with the person's own rack |
+|---|---|---|---|---|
+| People | 1,110 | | | 434 |
+| Beginner | 474 | 2% | 0% | 268 |
+| Regular | 872 | 24% | 2% | 449 |
+| Expert | 994 | 38% | 12% | 516 |
+| Old planner, with the regular's shopping | 1,179 | 52% | 32% | 569 |
+
+- Given a person's rack, the regular bowls the last game as well as they did. With its own rack it scores 341. So its league shopping is the gap: 0.9 pairs a rack against people's 2.6, for about the same money.
+- The shopping was learned in the main game, not the league. Some of the throwing was learned from logs that include a few of these league games.
+
 ## Limits
 - Three people, all fairly good, and nearly all the Open games are Gary's. No beginner is in the logs.
 - It knocks down more pins a ball than people (5.5 against 4.8 on Club) and carries more gear.
