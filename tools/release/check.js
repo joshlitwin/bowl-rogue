@@ -127,8 +127,11 @@ async function leaveShop(p){   // the shop's Game N button (#shopNext); a second
     say(/^Continue( ?\d+ boss(es)? beaten)?$/.test(btn)&&!c.scroll?'PASS':'FAIL',`cover with a run saved (save keys: ${key}): Play says "${btn}", ${c.scroll?'SCROLLS':'no scroll'}. ${f}`);
     await tap(p,'#fresh');await wait(500);const ask=await p.evaluate(()=>[document.getElementById('fresh').textContent,location.pathname]);
     say(ask[0]==='Drop this run?'&&ask[1].endsWith('/play-test/')?'PASS':'FAIL',`New run with a run saved first asks: "${ask[0]}" (still on ${ask[1]})`);
-    await p.goto(base()+'play-test/game/?tutorial=1&new=1&diff=5&debug=1',{waitUntil:'load'});await wait(1500);
-    say(/\/play-test\/game\/\?tutorial=1$/.test(p.url())?'PASS':'FAIL','the cover\'s Tutorial link: ?tutorial=1 kept, ?new=1 taken off by the game, everything else dropped: '+p.url());
+    // 29 December: a bare link never drops a saved run, it opens it and asks; only the cover's button, tapped again after it asks, starts the Tutorial
+    await p.goto(base()+'play-test/game/?tutorial=1&new=1&diff=5&debug=1',{waitUntil:'load'});await wait(1500);const kept=await p.evaluate(()=>Object.keys(localStorage).some(k=>/len6-save$/.test(k)));
+    say(/\/play-test\/game\/$/.test(p.url())&&kept?'PASS':'FAIL','a bare Tutorial link with a run saved keeps the run, and drops every other parameter: '+p.url());
+    await p.goto(base()+'play-test/',{waitUntil:'load'});await wait(1500);await tap(p,'#tutorial');await wait(900);const askT=await p.evaluate(()=>document.getElementById('tutorial').textContent);await tap(p,'#tutorial');await wait(3000);
+    const tut=await p.evaluate(()=>typeof FR!=='undefined'&&FR.on&&frRun1());say(askT==='Drop run?'&&/\/play-test\/game\/\?tutorial=1$/.test(p.url())&&tut?'PASS':'FAIL',`the cover's Tutorial asks first ("${askT}"), then plays the first run: ${p.url()}`);
     say(log.errors.length||log.console.length?'FAIL':'PASS',`cover with a run saved: page errors ${log.errors.length}, console errors ${log.console.length} ${[...log.errors,...log.console].join(' | ')}`);
     await b.close();}
 

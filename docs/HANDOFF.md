@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 30 December, 15:23: friends v33
+- Dropping Cold lane reshuffles the league's bosses, so 33 nights from 31 December on have another boss than v32 deals. A friend who hasn't reloaded by then plays a different boss that night. Dot's nights from 31 December were played again (middle about 1,075, as before). `dot.js --check` looks only at shelves and would not have said so: after a change to which bosses come, do her nights again.
+- `dot.js` for 98 nights takes over ten minutes. Four at once with `--from` and `--out`, then merged, took seven and a half.
+- The release check's Tutorial line expected a bare link to drop a saved run. Since 29 December only the cover's button does, after asking; the check now taps it. The build needs the two fonts in `/tmp/gamefonts` (its error says how).
+
 ## 30 December, afternoon: one view
 - The view from above is out: `CAM.top`, `topFit`, the button, its guide step and the god fight's switch back to the lane. `T.cam` stays and is always `lane`, so the logs keep their column. The small `lane?a:b` choices in the drawing code are left; their second halves never run.
 - The old choice (`pinrun-cam`) is ignored, not deleted: older labs on the same site still read it.
