@@ -11,7 +11,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - Settled labs are in `labs/archive/<name>/`; each old address `labs/<name>/` is a short page that opens it (Grown pins, first-run-quiet and first-run-ladder open the game). `node tools/archive-lab.js name` archives one. The Mult game (`labs/advancing-ten-pin/`) and the PixelLab host labs (`labs/host-*`) stay where they are.
 - `game/index.html` is Five-Pin Run, the first game. Labs are separate single files; they do not share code.
 - Each page is one self-contained HTML file: no build step, no bundler. Nothing loads from another site: the main game and the cover read their fonts from `play/fonts/`. The friends build puts the films in `films-<version>.js` and keeps the version before's.
-- Inside each page the physics sits between `//SIM-START` and `//SIM-END` in flat lane units. Cameras (`CAM.lane`, `CAM.top`) only project lane units to the 180x300 canvas.
+- Inside each page the physics sits between `//SIM-START` and `//SIM-END` in flat lane units. The camera (`CAM.lane`; the view from above went on 30 December, older labs still have `CAM.top`) only projects lane units to the 180x300 canvas.
 
 ## Rules Josh has set
 - Do not change the throw's feel (handles, READY/THROW, needle, green zone, ball speed) unless he asks.
@@ -34,7 +34,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - The moving cover (21 December) is `assets/cover/alive.js`, inlined into `index.html` and `tools/release/cover.html`: edit it there, run `node tools/cover-sync.js`, then `node tools/cover-alive-test.js`.
 - `tools/audit/measure.py` (26 December) times each screen; run it before and after anything that touches a loop. Checks from that day: `node tools/save-code-test.js`, `tools/stay-awake-test.js`, `tools/touch-targets-test.js`, `tools/desktop-test.js`, `tools/home-note-test.js`, `tools/league-retry-test.js`, `tools/claw-reload-test.js` (the prize machine after a reload).
 - One line per run (26 December): `runLine` and `runSend` in the game, `runs` in `tools/league/Code.gs`; how it works is in `tools/league/README.md`. A new way for a run to end has to go through `progCommit`, or it leaves no line. `node tools/run-line-test.js` after touching any of it.
-- The view from above: `topFit`; `node tools/top-view-test.js` after touching the lane's fit, the cameras, the magnifier's button or `swatch`.
+- The small picture beside a pin's rule (`swatch`): `node tools/small-picture-test.js`.
 - The lane rests at 15 frames a second while you aim and nothing moves (`laneLive`). A new thing that moves on the lane by itself has to be added there or it stutters. Never write a style, class or `hidden` every frame: write it when it changes.
 - On a computer the page opens itself in a frame (`TL_FRAME` outside, `TL_OUT` inside; `?frame=off` for the bare page). A link out of the game goes through `(window.TL_OUT||window).location`.
 - Rules that changed since the last friends release stay old in the league until `TN_OUTFROM` is set (`tnOldRules`). `node tools/settled-picks-test.js` covers them, Quiet music, Faster scoring and the last ten runs; `node tools/backdrops-test.js` the backdrops, one file a level in `labs/first-run-guide/backdrops/`.

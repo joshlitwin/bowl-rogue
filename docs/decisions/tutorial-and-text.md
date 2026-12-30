@@ -87,6 +87,6 @@
   - The pin for the boss: "Good just needs a bit more spacing - bit block of text". Split in three with a gap (`{/}` in a line), and Kickback's part is shorter.
   - A game with its own rule: "The “rule” we mention here is actually a benefit. We should have different name for that." Now a perk ("Game 4 has a perk called Soft line"). The word is Claude's.
   - Level up: "Should highlight only the growth pin so it’s clear what the pronouns are referring to". Only the new pin and the one it goes on are lit, and she says "the new one" and "the one in your rack". Pairing is lit the same way.
-  - The view from above: "I don’t actually use this feature. I would be fine to remove it." Her line is out. The button is still there until he decides (board).
+  - The view from above: "I don’t actually use this feature. I would be fine to remove it." Her line is out, and so is the button (13:00 the same day, `look-and-art.md`).
   - Choosing gear: "you should mention that each alley has different gear for sale", and both can be bought (`shop-and-economy.md`).
   - The gear button: "Instead of staying “don’t advance” let’s be clearer (grow without moving forward)". On Brake's card too. His words here win over the "use advance" rule.

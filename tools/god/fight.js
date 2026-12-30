@@ -64,9 +64,9 @@ function gfOpen1(){const go=()=>{$('champ').hidden=true;$('over').hidden=true;ru
 // it follows any league win: not the nightly league, a build attempt or the bots
 const gfNext=()=>!BOTPAGE&&!run.night&&!run.kit&&!run.lvl&&!run.god19&&(typeof GODCUT!=='undefined'||!!window.TL_NEEDFILMS)&&!/[?&]god=off/.test(location.search);
 // ---- the god's health, where the score bar is in other games ----
-let GHP=null,GCAM=null;   // the fight is only drawn in the lane view; the top view comes back after it
-function gfBar(){gfCutWarm();const on=godF()&&!!run&&!!run.god19;if(document.body.classList.contains('gf')!==on)document.body.classList.toggle('gf',on);if(on&&T.cam!=='lane'){GCAM=T.cam;T.cam='lane';drag=null;topBar();}
-  if(!on){document.body.classList.remove('gf3');if(GCAM){T.cam=GCAM;GCAM=null;topBar();}return;}if(!GHP){const el=document.querySelector('.goal');if(!el)return;const d=document.createElement('div');d.id='godhp';d.innerHTML='<i><u></u><s></s></i><b></b>';d.setAttribute('role','img');el.appendChild(d);GHP={d,u:d.querySelector('u'),s:d.querySelector('s'),b:d.querySelector('b'),v:null};}
+let GHP=null;
+function gfBar(){gfCutWarm();const on=godF()&&!!run&&!!run.god19;if(document.body.classList.contains('gf')!==on)document.body.classList.toggle('gf',on);
+  if(!on){document.body.classList.remove('gf3');return;}if(!GHP){const el=document.querySelector('.goal');if(!el)return;const d=document.createElement('div');d.id='godhp';d.innerHTML='<i><u></u><s></s></i><b></b>';d.setAttribute('role','img');el.appendChild(d);GHP={d,u:d.querySelector('u'),s:d.querySelector('s'),b:d.querySelector('b'),v:null};}
   if(document.body.classList.contains('gf3')!==!!(g.pw||g.gath))document.body.classList.toggle('gf3',!!(g.pw||g.gath));
   if(!g.k3)return;const HP=g.k3.hp,left=g.k3.free||g.k3.hits>=3?0:k3Left();k3Board();if(left===GHP.v)return;GHP.v=left;const w=clamp(left/HP*100,0,100)+'%';GHP.s.style.width=w;GHP.u.style.width=w;GHP.b.textContent=left;GHP.d.setAttribute('aria-label','The god has '+left+' of '+HP+' left');}
 const K3HP=[90,200,220],K3ACT=['stare','stones','ball'],K3AGAIN=.5;   // the three meters, their attacks, and how much of a meter a miss gives back

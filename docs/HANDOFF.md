@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 30 December, afternoon: one view
+- The view from above is out: `CAM.top`, `topFit`, the button, its guide step and the god fight's switch back to the lane. `T.cam` stays and is always `lane`, so the logs keep their column. The small `lane?a:b` choices in the drawing code are left; their second halves never run.
+- The old choice (`pinrun-cam`) is ignored, not deleted: older labs on the same site still read it.
+- `tools/god/install.py` re-encodes the god's pictures on a machine with another Pillow. If only `K3POSE` changed, put the old line back.
+
 ## 30 December: Dot after the first run
 - `FR.on` stays on for good for anyone who came in by the guide. Ask `frRun1()` for "is this the first run". `FR.told` marks, once, what the guide taught, so later tips don't repeat it.
 - The waiting line (`peek2`) shows only for pins that cross on the frame after next: no Slow, Anchor, Shield, Runner or pairs with them, no gear, none at their limit.
