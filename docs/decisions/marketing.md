@@ -93,3 +93,4 @@
 - **Chat stickers dropped** (28 December, 15:01): "We can drop the chair stickers" ("chair" is chat). The wallpapers stay.
 - **The privacy note's words are approved** (29 December, 18:38): "5 is good", on the draft in `docs/marketing/privacy-note-draft.md` (branch `publish-split`). The contact address is still his to pick, so it isn't on any page.
 - **The privacy contact is openchannelgames@gmail.com** (29 December, 20:58): "openchannelgames@gmail.com is now live for privacy". The note is at `privacy/`, linked from Settings in the main game, and in friends with the next release. The same message: name.com's security settings are on.
+- **No tester merch** (29 December, 21:31): "tester merch no". The deck and the print files stay where they are; nothing gets ordered.

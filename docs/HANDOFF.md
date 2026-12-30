@@ -12,7 +12,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 ## 29 December: safety fixes
 - `?new=1` with a run under way opens that run with the Menu asking (`TL_ASKNEW`, the small script at the top of the game). The covers' New run and Tutorial ask, then leave `tl-new-ok` in sessionStorage, which the game uses up. `node tools/new-link-test.js`, and `DIR=<a release build> node tools/new-link-test.js release`.
 - The friends build rewrites the line under Share my runs (`tools/release/build.js`). It is as long as the 360x600 Settings can hold.
-- Failing before this work too: `tools/league/who-bought-test.js`, the league sheet scrolls a little with the buys button showing.
+- `tools/league/who-bought-test.js` failed here because it still counted five rows on the board, from before Dot was on it. The sheet never scrolled. Put right that evening.
 
 ## 29 December, morning: tips on cards
 - `mixOf` in the game picks the one line, `withMix` puts it on the card (shop, rack view, lane, prize machine). Nothing is saved and no rule changed (the game trace is the same).
