@@ -52,7 +52,7 @@ function gfFilm(F,then,begin){if(!F||BOTPAGE||GFNOCUT){then();return;}const host
 // 26 December: in the friends build the films come in a file of their own, so each film waits a moment for it and is left out if it never comes. The main game has them in the page: nothing waits
 const gfWait=then=>window.TL_NEEDFILMS?TL_NEEDFILMS(then):then();
 function gfAfter(won){gfMusic(0);g.mode='over';saveRun('godend');gfWait(()=>gfAfter1(won));}
-function gfAfter1(won){gfFilm(typeof GODEND==='undefined'||typeof GODLOSE==='undefined'?null:won?GODEND:GODLOSE,()=>{gfMusic(0);gfBack();run.gfw=won?1:0;showChamp();});}
+function gfAfter1(won){gfFilm(typeof GODEND==='undefined'||typeof GODLOSE==='undefined'?null:won?GODEND:GODLOSE,()=>{gfMusic(0);gfBack();run.gfw=won?1:0;if(won&&!run.k3try)wallGot('god');showChamp();});}
 function gfBack(){if(run.b18)run.bosses[run.bosses.length-1]=run.b18;if(run.end18)run.end=run.end18;if(run.tot18)run.tot=run.tot18;run.top=run.top18;}
 // the champions card says how it went
 function gfCardLine(){let e=$('champGod');const h=$('champ').querySelector('.chHead'),w=run&&run.gfw,t=h.querySelector('h2'),k=h.querySelector('.lb');t.textContent=w===1?'The god sleeps':champName(run);k.textContent=w===1?champName(run):'Temperance Lanes';/* beaten, the title you won stands over it */if(w===undefined){if(e)e.remove();return;}if(!e){e=document.createElement('p');e.id='champGod';h.appendChild(e);}

@@ -7,6 +7,7 @@ Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history
 ## 30 December, afternoon: one view
 - The view from above is out: `CAM.top`, `topFit`, the button, its guide step and the god fight's switch back to the lane. `T.cam` stays and is always `lane`, so the logs keep their column. The small `lane?a:b` choices in the drawing code are left; their second halves never run.
 - The old choice (`pinrun-cam`) is ignored, not deleted: older labs on the same site still read it.
+- Beating the god the first time earns its famous shot again. The line was only in the game, so the install on 29 December wiped it; it is in `tools/god/fight.js` now. Run `node tools/wall-test.js` after an install.
 - `tools/god/install.py` re-encodes the god's pictures on a machine with another Pillow. If only `K3POSE` changed, put the old line back.
 
 ## 30 December: Dot after the first run
