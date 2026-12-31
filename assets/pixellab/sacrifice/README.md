@@ -6,9 +6,9 @@ From [`PROMPT.md`](PROMPT.md), in Josh's Chrome on pixellab.ai. About 160 credit
 |---|---|---|---|
 | Coach, 48 px, 16 frames | `fd6b5357-926b-4579-823b-5c07f590a917` | `../new-pins/ref/bell-48.png` | 10 |
 | Gear, 32 px, 64 frames, not used: every frame is a copy of the brake lever | not noted | `../gear-set/reduced/brake.png` | 10 |
-| Gear again, 32 px, 64 frames, eight for each idea | not read yet | `../last-round/reduced/rerack-triangle.png` | 10 |
+| Gear again, 32 px, 64 frames, eight for each idea | `09c46a4c-15b0-466e-a8a1-0b39427dfa23` | `../last-round/reduced/rerack-triangle.png` | 10 |
 
-All three are still there: nothing was kept, dismissed or deleted. The gear sheet finished after Josh's Chrome had disconnected; one frame was seen (`09c46a4c-15b0-466e-a8a1-0b39427dfa23`, a pin in a spotlight on a red stage). In that sheet slots 40-47 are the bench and 48-55 are two pins with a dashed outline between them, in place of the rack and the first bench in `PROMPT.md`.
+All three are still there: nothing was kept, dismissed or deleted. Kept from the second gear sheet: slots 1 (spotlight), 11 (lit sign), 24 (ring bell), 32 (lane), 41 (bench), 56 (shoes). The lit sign is close to Headliner's. The lamps were too dark and thin, and the dashed pin came back as a solid white one. In that sheet slots 40-47 are the bench and 48-55 are two pins with a dashed outline between them, in place of the rack and the first bench in `PROMPT.md`.
 
 - `raw/`: exact. The review window's page gives each frame as text with a checksum, and `tools/sacrifice-art/readtext.py` turns it back into a PNG (much quicker than the screenshots `tools/backlog-pins/readshot.py` needs). `reduced/`: 16 colours. `today/`: the game's art that day.
 - `sprites/r2/`: shop and 9x18 lane sprites, the lane ones redrawn by hand (`LANE` in `tools/sacrifice-art/looks.py`).

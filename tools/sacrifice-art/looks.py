@@ -17,8 +17,8 @@ K.LANE.update({
  'cap-whistle':(lambda x,y,l:C(SKN,l) if y<6 else C(GRY,l),{1:'..rrr..',2:'..rrr..',3:'..rrrRR',6:'..r.r..',7:'.r...r.',8:'..r.r..',9:'..YYYYy',10:'.YYyygG',11:'.YyygG.',12:'.NGGGN.',13:'..NNN..'}),
  'cardigan':(lambda x,y,l:C(SKN,l) if y<6 else C(MUS,l),{1:'..wFw..',2:'..wFw..',3:'..www..',4:'..FFF..',6:'..FFF..',7:'...F...',8:'...C...',9:'...m...',10:'...C...',11:'...m...',12:'...C...',13:'...m...',14:'...C...'})})
 COACH=[('Orange with a whistle','whistle-orange'),('Cream with a whistle','whistle-cream'),('Clipboard','playbook-clip'),('Green tracksuit','tracksuit-green'),('Cap and whistle','cap-whistle'),('Old coach','cardigan')]
-GEAR=[('event','Main event','Your best pin that falls scores again for each pin that is out.',[]),('shorthand','Short-handed','Every pin that falls scores more for each pin that is out.',[])]   # (name, file in reduced/), once the gear sheet is read
-BEST={'cap-whistle'}
+GEAR=[('event','Main event','Your best pin that falls scores again for each pin that is out.',[('Spotlight','event-spot'),('Lit sign','event-marquee'),('Ring bell','event-bell')]),('shorthand','Short-handed','Every pin that falls scores more for each pin that is out.',[('Bench','short-bench'),('Lane with a gap','short-lane'),('Empty shoes','short-shoes')])]   # (name, file in reduced/)
+BEST={'cap-whistle','event-spot','short-bench'}
 CLIP=[('coach','Coach animation','It blows its whistle twice and walks off the lane. Pins that come back worth more jump up with a plus.'),
  ('event','Main event animation','The lights go down and a spotlight finds the best pin, which scores again.'),
  ('shorthand','Short-handed animation','The pins that are out stand beside the lane and throw a coin to each pin that fell.')]
@@ -46,6 +46,7 @@ def page():
     i=h.index("h+=rw('pk'");e=h.index("</textarea>'}",i)+len("</textarea>'");h=h[:e]+'}'+h[e:]
     sub("A.innerHTML=h;","A.innerHTML=h;[].forEach.call(A.querySelectorAll('video'),function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){v.controls=true})});")
     sub("small{font-size:12px",".vd{flex:0 1 auto;min-height:0;display:flex;justify-content:center;margin:8px 0}.vd video{image-rendering:pixelated;width:min(100%,50dvh);aspect-ratio:10/9;border-radius:8px;background:#0d0705}.pv{gap:8px;margin-bottom:10px}small{font-size:12px")
+    sub('1.75','2.5',3);sub('.gs{height:96px}','.gs{height:120px}')
     os.makedirs(RT+'/labs/sacrifice-designs/clips',exist_ok=True);open(RT+'/labs/sacrifice-designs/index.html','w',encoding='utf8').write(h);print(len(D),'cards')
 if __name__=='__main__':
     sh=[]
