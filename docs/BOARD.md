@@ -1,5 +1,5 @@
 # Board
-Updated 30 December 2026, 22:39. Only what is true now. Finished lines are deleted.
+Updated 31 December 2026, 09:00. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Burner and Heavy pins, round 2** (asked 30 Dec): two bot tested ideas each. [Pick, then copy the results](https://joshlitwin.github.io/bowl-rogue/labs/balance-picks-2/). Suggested answers are marked. Until he answers: both stay as they are.
@@ -13,7 +13,7 @@ Updated 30 December 2026, 22:39. Only what is true now. Finished lines are delet
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later
-- With the next friends release: set `TN_PICKSFROM` to the first league night after it, and do Dot’s nights again from that night (Re-spot and Turkey leave the shelves).
+- With the next friends release: set `TN_PICKSFROM` to the first league night after it, and do Dot’s nights again from that night (Re-spot and Turkey leave the shelves). The same date brings the league Gary’s two fixes of 31 December, a shielded Target and the Fare limit.
 - Rake staying in the game, a bigger Runaway, and Bolted rack bolting the best pin (Maybes, 30 Dec).
 - Logs from two or three newer players, so the beginner bot stops being a guess (he said he'll work on it later, 30 Dec).
 - Sharing with strangers for feedback (he said yes to listing it, 29 Dec): watched sessions, then itch.io, then Reddit. [Where, and what to do first](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/wider-sharing.md). After the source switch.

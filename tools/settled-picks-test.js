@@ -7,9 +7,10 @@ const U='file://'+path.join(__dirname,'../labs/first-run-guide/index.html')+'?mu
   const open=async q=>{await p.goto(U+(q||''));await wait(1300);await p.evaluate(()=>{if(!$('lenSheet').hidden)$('lenGo').click();});};
   await open();
   let r=await p.evaluate(()=>{const S=new Set();for(let i=0;i<600;i++){run.rs=i*7919;rollPins();(run.pinOffers||[]).forEach(o=>o&&S.add(o.t));rollPrizes().forEach(o=>S.add(o.t||o));}return[...S];});ok(r.length>40&&!r.some(k=>/^(edge|gutter|bench)$/.test(k)),'600 shops and prize machines: no Edge, Gutter or Bench',r);
-  const fare=()=>p.evaluate(()=>[1,2,3].map(l=>{const it=newItem('toll');it.lv=l;const q=mkPin(0,LK(),1,it,false);return scoreAdv([q],[],{}, {cashLeft:fareCap()}).cash;}).concat(fareCap(),PINS.toll.text(1)));
-  r=await fare();ok(r.slice(0,4).join()==='2,3,4,4'&&/for \$2\. Fares pay up to \$4/.test(r[4]),'Fare pays $2, $3, $4, up to $4 a game',r);
-  await p.evaluate(()=>{run.night='2026-12-27';});r=await fare();ok(r.slice(0,4).join()==='1,2,3,3','  in the league, still $1, $2, $3',r);
+  const fare=()=>p.evaluate(()=>[1,2,3].map(l=>{const it=newItem('toll');it.lv=l;run.rack[0]=it;const q=mkPin(0,LK(),1,it,false);return scoreAdv([q],[],{}, {cashLeft:fareCap()}).cash;}).concat([1,2,3].map(l=>{run.rack[0]=Object.assign(newItem('toll'),{lv:l});return fareCap();}),[1,2,3].map(l=>PINS.toll.text(l)),(()=>{run.rack[0]=Object.assign(newItem('anchor'),{t2:'toll',lv2:2});run.rack[1]=newItem('toll');return fareCap();})()));
+  r=await fare();ok(r.slice(0,6).join()==='2,3,4,4,6,8'&&/for \$2\. Fares pay up to \$4/.test(r[6])&&/for \$3\. Fares pay up to \$6/.test(r[7])&&/for \$4\. Fares pay up to \$8/.test(r[8])&&r[9]===6,'Fare pays $2, $3, $4, up to $4, $6, $8 a game, the best Fare setting it (paired too)',r);
+  await p.evaluate(()=>{run.night='2026-12-27';});r=await fare();ok(r.slice(0,6).join()==='1,2,3,3,3,3','  in the league before 28 December, $1, $2, $3',r);
+  await p.evaluate(()=>{run.night='2026-12-31';});r=await fare();ok(r.slice(0,6).join()==='2,3,4,4,4,4'&&/up to \$4/.test(r[8]),'  in the league now, $4 at every level',r);await p.evaluate(()=>{run.night='2026-12-27';});
   r=await p.evaluate(()=>['edge','gutter','bench'].map(k=>pinSold(k)&&labOn('pin',k)));ok(r.every(Boolean),'  and the league still sells the three',r);
   // music
   await open();const mus=()=>p.evaluate(()=>{$('sndMus').click();return[$('sndMus').querySelector('b').textContent,JSON.parse(LSX.getItem('advten-sound')).music,SND.vol.music];});

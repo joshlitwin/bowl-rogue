@@ -2501,6 +2501,8 @@ function refill(pins,items,rnd){rnd=rnd||rng;const out=[];
         if(ok){put=mkPin(c,k,startV(item),item);break;}}}}
     if(put)out.push(put);}
   return out;}
+// Target: the ones the ball hit first. One whose Shield held counts too (31 December, Gary: the card says "hits"); the league waits for the next friends release
+const targetHit=(fell,left)=>fell.filter(p=>p.by==='ball'&&p.ord===1).concat(picksOld()?[]:left.filter(p=>p.saved&&p.first)).filter(p=>isT(p.item,'target'));
 // the step after a ball: returns the next board and what broke through
 function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo});const gear=ctx.gear||{},kept=[],broke=[];G2=new Set();BCUT=BOSS&&(BOSS.cold||BOSS.flat||BOSS.ceil)?new Set():null;let swept=[];const hit=!!ctx.assumeHit||fell.some(p=>!p.gfall);   // hit: the ball knocked pins down (a Gutter or Edge pin that fell to a gutter ball doesn't count)
   const strike0=ctx.strike!==undefined?ctx.strike:left.length===0&&fell.length>0;
@@ -2511,7 +2513,7 @@ function advance(left,fell,rnd,ballNo,ctx){ctx=Object.assign({},ctx||{},{ballNo}
   {const PF=left.filter(p=>isT(p.item,'prize'));if(PF.length&&typeof run!=='undefined'&&run){const l=Math.max(...PF.map(p=>lvOf(p.item,'prize')));ctx.prize=Math.min(32*l,8*Math.floor(Math.max(0,run.cash)/prizePer()));}}   // Prize fund: +8 a $5, up to +32 (64, 96)
   // grows once more: Target (the ball knocks it down first), Burner (the first time it falls in a game), Sleeper (left standing when pins fall), Open frame (each frame that isn't a strike)
   const xg=new Set();
-  for(const t of fell)if(isT(t.item,'target')&&t.by==='ball'&&t.ord===1)for(const q of left)if(spotNear(t,q,REACHU(lvOf(t.item,'target'))))xg.add(q);
+  for(const t of targetHit(fell,left))for(const q of left)if(spotNear(t,q,REACHU(lvOf(t.item,'target'))))xg.add(q);
   const xg2=new Set();for(const b of fell)if(isT(b.item,'burner')&&!b.gfall&&!(ctx.burnt0&&ctx.burnt0.has(b.item))){const l=lvOf(b.item,'burner')+TUNE.burnReach;for(const q of left){const by=spotNear(b,q,REACHU(l+1));if(by||l>=3){xg.add(q);if(by&&TUNE.burnX>1)xg2.add(q);}}}   // 21 December (Josh: "Yes to the changes"): at level 3 the second extra growth stays in the wide ring; the rest of the rack gets one
   if(hit)for(const q of left)if(isT(q.item,'sleeper'))xg.add(q);
   if(!strike0)for(const o of left.concat(fell))if(isT(o.item,'openf'))for(const q of left)if(spotNear(o,q,REACHU(lvOf(o.item,'openf'))))xg.add(q);
@@ -2654,7 +2656,7 @@ function scoreAdv(fell,left,gear,ctx){gear=gear||{};ctx=ctx||{};const ROT=godF()
     }   // ?strike=twice: every pin counts twice
   if(cond()==='late'&&ctx.ball>=6){   // 12 December (Josh's pick): from frame 6 (was 8)
   const L=fell.filter(p=>p.v>=16),a=L.reduce((x,p)=>x+p.v,0);if(a){pts+=a;notes.push('Late harvest +'+a);paid.push({k:'late',pins:L,n:a});}}   // Late harvest: from frame 8, pins worth 16 or more count twice
-  {let room=ctx.cashLeft===undefined?1e9:Math.max(0,ctx.cashLeft);   // cashLeft: what is left of the game's $4 (resolve passes it); a Fare shows and pays only that
+  {let room=ctx.cashLeft===undefined?1e9:Math.max(0,ctx.cashLeft);   // cashLeft: what is left of the game's fares (resolve passes it); a Fare shows and pays only that
     for(const p of fell){const n=farePay(pc(p,'toll'));if(n&&p.k===LK()){const a=Math.min(n,room);room-=a;if(a){cash+=a;notes.push('Fare +$'+a);paid.push({k:'fare',p,n:a});}}}}
   {const D=fell.filter(p=>isT(p.item,'doubles')&&!p.gfall);if(D.length&&!(BOSS&&BOSS.single&&(picksOld()||!singleOf()))){const l=Math.max(...D.map(p=>lvOf(p.item,'doubles'))),cap=TUNE.dblCap[l]||Infinity,c=[];   // Doubles: the best bonus another pin paid that ball pays again, rare pins' too, up to a cap (Josh, 19 December: "change doubles reward caps and the include rares"; until then only common and uncommon pins, with no cap)
       for(const nt of notes){const q=/^(.+?) \+(\d+)$/.exec(nt),t=q&&DBLN[q[1]];if(t&&PINS[t]&&(TUNE.dblRare||['c','u'].includes(PINS[t].tier||'c'))&&!c.some(o=>o.t===t))c.push({t,nm:q[1],n:Math.min(cap,+q[2])});}
@@ -3490,8 +3492,10 @@ const prizePer=()=>picksOld()?5:4;
 const SHARECAP=[0,48,96,144];   // Share's extra stops here (30 December: with Mirror it gave 84% more points a game without a limit, 41% with it, and 39% before)
 const OUT30=new Set(['respot','turkey']),TN_PICKSFROM='',picksOld=()=>typeof run!=='undefined'&&!!run&&!!run.night&&!(TN_PICKSFROM&&run.night>=TN_PICKSFROM);
 const stillIn=k=>OUT26.has(k)&&tnOldRules()||OUT30.has(k)&&picksOld();
-// a Fare pin knocked down in the front row: $2, $3, $4 by level, up to $4 a game (until 26 December $1, $2, $3, up to $3)
-const farePay=n=>n>0?Math.min(3,n)+(tnOldRules()?0:1):0,fareCap=()=>tnOldRules()?3:4;
+// a Fare pin knocked down in the front row: $2, $3, $4 by level, up to two full fares a game, $4, $6, $8 by the best Fare in the rack (31 December, Gary: a level up only got you to the same $4 sooner;
+// $4 at every level in the league until TN_PICKSFROM; until 26 December $1, $2, $3, up to $3)
+const farePay=n=>n>0?Math.min(3,n)+(tnOldRules()?0:1):0,fareLv=()=>typeof run!=='undefined'&&run&&run.rack?Math.max(1,...run.rack.map(it=>famP(it).toll||0)):1,
+  fareCap=n=>tnOldRules()?3:picksOld()?4:2*farePay(n||fareLv());
 // ---------- the backlog pieces of 27 December (Josh's picks; docs/design/backlog-pins/). Numbers by level, in one place ----------
 var NB={picket:[0,2,1,1],captain:[0,1,2,3],leadX:3,lead:[0,12,18,24],last:[0,3,3,3],lastDown:1,early:[0,2,3,4],earlyTop:[0,16,16,16],earlyLeft:3,banner:[0,3,4,5],bannerTop:[0,16,16,16],over:10,overMax:3};
 const nbBest=(L,k)=>L.reduce((a,p)=>p.item&&isT(p.item,k)?Math.max(a,lvOf(p.item,k)):a,0);
@@ -3587,7 +3591,7 @@ const POWERS={
   shield:{s:n=>`stands through ${n} hit${n>1?'s':''}`,name:'Shield',cost:4,c:['#f0f4fa','#8e98aa'],text:n=>`The first ${n>1?n+' times':'time'} it is hit, it stays standing and scores three times its value, up to ${SHIELDCAP[Math.min(3,n)]}. The next hit knocks it down, and it comes back with ${n>1?'new shields':'a new shield'}.`,more:'Level 2 takes 2 hits, level 3 takes 3.'},
   bomb:{s:n=>['','knocks neighbours down','wider','widest'][Math.min(3,n)],name:'Bomb',cost:5,c:['#4a4a56','#16161c'],text:n=>`When it falls, pins ${(n>1?REACH(n):'next to it')} fall too${n>1?' and count 1½ times their value':''}.`,more:'More on a pin: reaches further.'},
   rent:{s:n=>`standing, +${['','½','all','1½×'][Math.min(3,n)]} its value`,name:'Rent',cost:4,c:['#b48aee','#5a2f8a'],text:n=>`Left standing while others fall, it scores ${['','half','all','1½ times'][Math.min(3,n)]} its value in points, at least +${TUNE.rentMin*Math.min(3,n)}. Crosses the red line free.`,more:''},
-  toll:{s:n=>`$${farePay(n)} in the front row`,name:'Fare',cost:3,c:['#ff86aa','#b8406a'],text:n=>`Knock it down in the front row, at the red line, for $${farePay(n)}. Fares pay up to $${fareCap()} a game.`,more:'Level 2 pays $3, level 3 pays $4.'},
+  toll:{s:n=>`$${farePay(n)} in the front row`,name:'Fare',cost:3,c:['#ff86aa','#b8406a'],text:n=>`Knock it down in the front row, at the red line, for $${farePay(n)}. Fares pay up to $${fareCap(n)} a game.`,more:'Level 2 pays $3, up to $6 a game. Level 3 pays $4, up to $8.'},
   tap:{lab:1,s:n=>`stands, ${untN(n)}+ fall, +1 Mult`,name:'Untouched',cost:5,c:['#f08ad8','#9a3a84'],text:n=>`Left standing when ${untN(n)} or more pins fall, it adds +1 Mult.`,more:'Twice on a pin, 4 or more. Three times, 3 or more.'},
   kick:{tier:'c',s:n=>['','flies off harder','harder still','hardest'][Math.min(3,n)],name:'Kickback',cost:3,c:['#cce45a','#6a7c16'],text:n=>tnOldRules()?`When this pin falls, it flies off ${['','harder','much harder','harder still'][Math.min(3,n)]} and knocks pins down more easily.`:`When this pin falls, it flies off ${['','harder','much harder','harder still'][Math.min(3,n)]}, and the pins it knocks down score ${['','twice','three times','four times'][Math.min(3,n)]} their value, for up to ${KICKCAP[Math.min(3,n)]} extra a ball.`,more:'More on a pin, harder still.'},
   pull:{s:n=>'falls, neighbours back 2 rows',name:'Pull back',cost:4,c:['#e0a870','#8a5a2a'],text:n=>`When it falls, standing pins ${(n>1?REACH(n):'next to it')} go back two rows.`,more:'More on a pin: reaches further.'}
@@ -4085,7 +4089,7 @@ function ballsLeftMax(){return (BOSS&&BOSS.balls||FRAMES)+(run&&run.gear&&run.ge
 // one step of the lane, plus pins that act when they fall
 // one step of a roll, then what falling sets off.
 // Shield: a pin with a shield left that is knocked down (by the ball, a pin or a Bomb) stands back on its spot and the shield drops by one; for the rest of that
-// ball nothing knocks it down (p.guard: the ball rolls on past it, pins bounce off it, a Bomb misses it), so one ball takes one shield at most.
+// ball nothing knocks it down (p.first: the ball hit it before anything else, for Target; p.guard: the ball rolls on past it, pins bounce off it, a Bomb misses it), so one ball takes one shield at most.
 // Bomb: reach measured from the spot it stood on (1, 1½, 2 spaces); it leaves bolted pins, Pegged pins (only the ball knocks those down) and a Shield already hit this ball.
 // s.ev collects what happened, for the lane to show (fxRoll); nothing here reads it back.
 function tick(s){stepSim(s,1/240);
@@ -4093,10 +4097,10 @@ function tick(s){stepSim(s,1/240);
     if(U.length){s.done=false;s.strU=U;s.strAt=s.t+.2;simEv(s,'string',S[0],{pins:U});}}}
   if(s.strU){if(s.t<s.strAt)s.done=false;else{s.done=false;for(const q of s.strU){q.by='string';q.ord=s.ord=(s.ord||0)+1;q.down=true;q.vx=0;q.vy=-60;}s.strU=null;}}   // a fifth of a second for the thread to reach them, then the pull
   for(const p of s.pins){
-  if(p.down&&!p.seen&&p.shield>0){p.shield--;p.cracked=true;p.hitNow=1;p.saved=1;p.guard=s;p.down=false;p.inert=false;p.vx=p.vy=0;p.age=0;p.x=colX(p.c);p.y=pinY(p);simEv(s,'shield',p,{left:p.shield});delete p.by;delete p.blast;continue;}
+  if(p.down&&!p.seen&&p.shield>0){p.shield--;p.cracked=true;p.hitNow=1;p.saved=1;p.guard=s;if(p.by==='ball'&&p.ord===1)p.first=1;p.down=false;p.inert=false;p.vx=p.vy=0;p.age=0;p.x=colX(p.c);p.y=pinY(p);simEv(s,'shield',p,{left:p.shield});delete p.by;delete p.blast;continue;}
   if(p.down&&!p.seen){p.seen=true;const ox=colX(p.c),oy=pinY(p);
     if(sparkLive(p)&&(s.sparks=(s.sparks||0)+1)<=1){p.sparked=1;simEv(s,'spark',p);}   // one Spark counts on a ball (5 December: was two): a second shows nothing
-    {const n=farePay(pc(p,'toll'));if(n&&p.k===LK()){const a=Math.max(0,Math.min(n,fareCap()-(run&&run.tips||0)-(s.fare||0)));s.fare=(s.fare||0)+a;if(a)simEv(s,'fare',p,{n:a});}}   // the coin shows what is left of the game's $4
+    {const n=farePay(pc(p,'toll'));if(n&&p.k===LK()){const a=Math.max(0,Math.min(n,fareCap()-(run&&run.tips||0)-(s.fare||0)));s.fare=(s.fare||0)+a;if(a)simEv(s,'fare',p,{n:a});}}   // the coin shows what is left of the game's fares
     if(isT(p.item,'glass')&&p.by==='pin'&&!p.blast)simEv(s,'glass',p);
     const bn=pc(p,'bomb')+(isT(p.item,'bomb')?1:0);if(bn){const reach=REACHU(bn),hit=[],id=s.bombs=(s.bombs||0)+1;   // reach 1, 1½, 2 spaces by copies, as every pin (5 December: was 1, 1⅓, 1⅔); id: which Bomb, so one Bomb's blast counts on the score
       for(const q of s.pins){if(!q.down&&!q.bolt&&q.guard!==s&&!(q.item&&isT(q.item,'peg'))&&RD(q.x-ox,q.y-oy)<=reach){p.boom=(p.boom||0)+1;q.by='pin';q.blast=id;q.bsrc=p;q.bx=bn;q.ord=s.ord=(s.ord||0)+1;q.down=true;const dx=q.x-ox,dy=q.y-oy,d=Math.hypot(dx,dy)||1;q.vx=dx/d*160;q.vy=dy/d*160;hit.push(q);}}
@@ -8535,7 +8539,7 @@ function fxMoments(fell,left,st,r,burnt0){const now=p=>st&&st.kept.find(q=>q.ite
   if(!st)return;
   g.fx=(g.fx||[]).filter(f=>!(f.k==='quick'&&f.col==='#ffd866'));   // the shared gold arrow: each pin that grows others shows its own effect now
   for(const b of hits)if(isT(b.item,'burner')&&!burnt0.has(b.item)){const l=lvOf(b.item,'burner')+TUNE.burnReach;for(const p of left){const q=grew(p);if(q&&(l>=3||spotNear(b,p,REACHU(l+1))))fxAdd('burn',{from:fxHome(b),p:q,dur:1.05,seed:q.x});}}   // Burner: fire runs along the floor to each pin it grows, and they burn
-  for(const b of hits)if(isT(b.item,'target')&&b.by==='ball'&&b.ord===1)left.filter(p=>spotNear(b,p,REACHU(lvOf(b.item,'target')))).forEach((p,i)=>{const q=grew(p);if(q)fxAdd('dart',{from:fxHome(b),p:q,t:-i*.07,dur:.95});});   // Target: darts fly from where it fell and stick in the pins it grows
+  for(const b of targetHit(hits,left))left.filter(p=>spotNear(b,p,REACHU(lvOf(b.item,'target')))).forEach((p,i)=>{const q=grew(p);if(q)fxAdd('dart',{from:fxHome(b),p:q,t:-i*.07,dur:.95});});   // Target: darts fly from where it stood and stick in the pins it grows
   for(const a of left)if(isT(a.item,'arrow')){const w=lvOf(a.item,'arrow')-1,C=[...new Set(left.filter(q=>q!==a&&Math.abs(q.c-a.c)<=w&&grew(q)).map(q=>q.c))];for(const c0 of C)fxAdd('arrow',{x:colX(c0),y:pinY(a),dur:.85});}   // Arrow: an arrow shoots down the column through the pins it grows
   for(const q of left)if(isT(q.item,'split')&&grew(q)&&left.filter(o=>o!==q&&spotNear(q,o)).length<=lvOf(q.item,'split')-1)fxAdd('split',{p:now(q),pose:1,t:-.1,dur:.75});   // Split: it splits down the middle and snaps back together
   if(hits.length)for(const q of left)if(isT(q.item,'sleeper')&&grew(q))fxAdd('rock',{p:now(q),pose:1,dur:.95});   // Survivor: it rocks, rights itself and stands firm
@@ -11024,7 +11028,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='b6712b0b9f';
+window.TL_BUILD='8cf8343756';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

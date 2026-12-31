@@ -4,6 +4,11 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 31 December: Gary's two finds, Target with Shield and the Fare limit
+- `targetHit` picks the Targets the ball hit first, for the growth and for the darts. A Shield that holds clears `by`, so `tick` marks the pin `first` before that.
+- `fareCap(n)` is two fares at level `n`, or at the best Fare in the rack (`fareLv`) with no `n`. Both changes wait in the league on `picksOld`.
+- `node tools/target-shield-test.js` rolls real balls at both; `tools/settled-picks-test.js` has the Fare numbers and the league's.
+
 ## 30 December, late: Dot plays by the players' rule in game 2
 - The shop after game 1 draws game 2's own rule (`condFor`) while the game number is still 0; `dot.js` drew it after the number moved on, so she had another rule than everyone else on 73 nights of 100 (Late harvest on 30 December, worth 190; players had Soft line). `dot.js` now draws it where the shop does. Her nights from 1 January were played again (middle of all 100 about 1,119); 29 to 31 December are as they were.
 - A night played with the new script keeps that rule as `c`, and `--check` compares it with the players' rule.
