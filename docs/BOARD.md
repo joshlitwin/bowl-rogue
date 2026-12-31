@@ -1,14 +1,16 @@
 # Board
-Updated 31 December 2026, 15:07. Only what is true now. Finished lines are deleted.
+Updated 31 December 2026, 17:00. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
+- **Looks for Coach, and the animations for Coach, Main event and Short-handed** (asked 31 Dec). [Pick them](https://joshlitwin.github.io/bowl-rogue/labs/sacrifice-designs/), then paste the results. Suggested: the coach with the red cap and whistle, because it reads as a coach in the shop and on the lane. Until he picks: the game keeps the hand-drawn art and has no animation for the three.
 - **The Polar Bears' new rule** (asked 29 Dec, new numbers 30 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: choose between Deep freeze (kindest to new players) and Black ice (closest to an ordinary boss); Cold snap is about as hard as Cold lane was. [The rerun](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/polar-bear.md). Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
 ## In progress
+- **PixelLab looks for Main event and Short-handed**. The sheet is made and waiting in his Chrome on pixellab.ai (ids in `assets/pixellab/sacrifice/README.md`). Left to do: read the frames once Chrome is reachable, put two or three looks for each in `GEAR` in `tools/sacrifice-art/looks.py`, run it with `--page`.
 
 ## Next
-- **Gear animations** with the PixelLab credits left (about 160, until 13 January), as a lab: Overtime, Last stand, Rush, Brake and Hothouse first. When the credits are used, remind him to cancel the plan ("When we finish the pixellab credits, we can cancel the plan", 29 Dec).
+- **Gear animations** with the PixelLab credits left (about 130, until 13 January), as a lab: Overtime, Last stand, Rush, Brake and Hothouse first. When the credits are used, remind him to cancel the plan ("When we finish the pixellab credits, we can cancel the plan", 29 Dec).
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later

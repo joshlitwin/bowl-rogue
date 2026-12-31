@@ -22,6 +22,7 @@ const S={
  red:[['red'],[-2,1,4],{far:1}],prospect:[['stand','stand'],[0,2,4],{few:1,b:2,rs:81,hold:60}],lockin:[['stand','next'],[-1,1,8],{drop:[[-2,1]],hold:66}],regular:[['fall','fall'],[0,1,1],{few:1,rg:6}],string:[['string'],[1,2,8],{extra:[[-3,3,32]]}],house:[['stand'],[-1,2,4],{nv:1}],
  caddie:[['caddie'],[-3,1,2],{few:1,extra:[[2,1,32]],drop:[[2,1]]}],push:[['push'],[1,2,8]],
  // named only (key@name): two bonuses on one ball for the gold outline, and many at once, to look for clutter
+ 'plain@event':[['fall'],[0,3,16],{gear:'event',out:['burner','forfeit'],hold:60}],'plain@shorthand':[['fall'],[0,3,16],{gear:'shorthand',out:['burner','forfeit'],hold:60}],   // gear that pays for pins that are out (31 December): the two that are out are named in out
  'house@bonus':[['bonus'],[-1,2,4],{nv:1,with:['regular',[1,2]],wrg:9}],
  'house@pile':[['pile'],[-3,2,8],{more:[['regular',[0,2],4],['push',[1,1],4],['string',[2,2],2],['red',[-3,0],2],['caddie',[3,0],2],['doubles',[-1,1],2]],hold:66,keep:1,ten:1}]};
 const NEW={   // still in the pins lab
@@ -41,7 +42,7 @@ const only=(process.argv[2]||'').split(',').filter(Boolean),bad=[];
     const mk=(c,kk,v,t)=>mkPin(c,kk,v,newItem(t||'plain')),sub=mk(...pos,k);for(const f of ['xp','rk','pl','rg','eb'])if(o[f])sub.item[f]=o[f];if(o.b)sub.b=o.b;
     g.pins=[sub].concat(o.with?[mk(o.with[1][0],o.with[1][1],8,o.with[0])]:[],(o.more||[]).map(m=>mk(m[1][0],m[1][1],m[2],m[0])),P0.map(q=>mk(q[0],q[1],o.nv&&q[2]>=2?o.nv:q[2])));run.rack=g.pins.map(q=>q.item).slice(0,10);while(run.rack.length<10)run.rack.push(newItem('plain'));
     if(o.ten)g.pins.length=10;window.SUB=sub.item;if(o.wrg)g.pins[1].item.rg=o.wrg;if(o.more){g.pins.forEach(q=>delete q.red);g.pins.find(q=>q.item.t==='regular').red=1;g.pins.find(q=>q.item.t==='regular').item.rg=8;}if(k==='red'){g.pins.forEach(q=>delete q.red);g.pins.filter(q=>q.v===8).pop().red=1;}
-    g.mode='hold';fxAdd('spot',{p:sub,t:0,dur:1.2,tint:1,col:'#fff2b0'});},k,pos,Object.assign({need:seq[0],FEW},o),R);
+    if(o.gear){run.gear={[o.gear]:1};g.burnt=new Set(o.out.map(t=>newItem(t)));}g.mode='hold';if(!o.gear)fxAdd('spot',{p:sub,t:0,dur:1.2,tint:1,col:'#fff2b0'});},k,pos,Object.assign({need:seq[0],FEW},o),R);
    const D=(process.env.KEEP||'/tmp/pin-demos')+'/'+id;fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});let n=0,fail='';
    const snap=async()=>{const im=await p.evaluate((X,Y,W,H)=>{const s=document.getElementById('lane'),c=window.__c||(window.__c=Object.assign(document.createElement('canvas'),{width:W,height:H}));c.getContext('2d').drawImage(s,X,Y,W,H,0,0,W,H);return c.toDataURL('image/png').slice(22);},X,Y,W,H);fs.writeFileSync(D+'/f'+String(n++).padStart(4,'0')+'.png',Buffer.from(im,'base64'));};
    const hold=async f=>{for(let i=0;i<f;i++){await L.steps(p,2);await snap();}};
