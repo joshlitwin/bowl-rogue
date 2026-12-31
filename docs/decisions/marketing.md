@@ -96,3 +96,4 @@
 - **No tester merch** (29 December, 21:31): "tester merch no". The deck and the print files stay where they are; nothing gets ordered.
 - **Steam, to consider** (29 December, 22:59): "It's definitely built as a mobile game first but let's consider this. Pls add to the roadmap." On the board under For later; what it would take is in [`design/steam.md`](../design/steam.md). Nothing agreed beyond that.
 - **Sharing with strangers for feedback, on the board** (29 December, 23:05): "Yeah sure", to listing it next to Steam. Watched sessions, itch.io and Reddit are in [`design/wider-sharing.md`](../design/wider-sharing.md). The order there is a suggestion; nothing gets posted or built until he says.
+- **Friends v34** (31 December, 09:04): "Please Push the friends update, including the board's step for Re-spot and Turkey and replaying Dot's nights".

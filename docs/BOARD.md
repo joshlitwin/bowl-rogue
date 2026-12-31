@@ -1,5 +1,5 @@
 # Board
-Updated 31 December 2026, 09:00. Only what is true now. Finished lines are deleted.
+Updated 31 December 2026, 09:43. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **Burner and Heavy pins, round 2** (asked 30 Dec): two bot tested ideas each. [Pick, then copy the results](https://joshlitwin.github.io/bowl-rogue/labs/balance-picks-2/). Suggested answers are marked. Until he answers: both stay as they are.
@@ -7,13 +7,13 @@ Updated 31 December 2026, 09:00. Only what is true now. Finished lines are delet
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
 ## In progress
+- **Sacrifice pins, a picks page** (he said yes on 31 Dec, 08:43): ideas that make a smaller rack pay, bot tested alone and with Burner, Rake and Forfeit. The trials are running; nothing is in the repo yet.
 
 ## Next
 - **Gear animations** with the PixelLab credits left (about 160, until 13 January), as a lab: Overtime, Last stand, Rush, Brake and Hothouse first. When the credits are used, remind him to cancel the plan ("When we finish the pixellab credits, we can cancel the plan", 29 Dec).
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later
-- With the next friends release: set `TN_PICKSFROM` to the first league night after it, and do Dot’s nights again from that night (Re-spot and Turkey leave the shelves). The same date brings the league Gary’s two fixes of 31 December, a shielded Target and the Fare limit.
 - Rake staying in the game, a bigger Runaway, and Bolted rack bolting the best pin (Maybes, 30 Dec).
 - Logs from two or three newer players, so the beginner bot stops being a guess (he said he'll work on it later, 30 Dec).
 - Sharing with strangers for feedback (he said yes to listing it, 29 Dec): watched sessions, then itch.io, then Reddit. [Where, and what to do first](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/wider-sharing.md). After the source switch.

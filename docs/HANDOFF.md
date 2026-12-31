@@ -4,6 +4,12 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 31 December, 09:43: friends v34
+- `TN_PICKSFROM` is 1 January 2027, so the league has the balance picks and Gary's two fixes from that night. Dot's nights from 1 January were played again (middle of all 100 about 1,108); none has a Re-spot or Turkey. A friend who hasn't reloaded by then still plays the old rules that night.
+- Two at once with `--from` and `--out` took nine and a half minutes for 97 nights.
+- The build knew one link to the cover and ten `localStorage` uses. Exit tutorial added a second link (it would have sent friends to the main game's cover) and the guide's restart one more use, on the guide's own key. Both are in `build.js` now.
+- `held-gear-test.js` says the league deals differently from the version before: that is meant from 1 January. 31 December deals the same in both.
+
 ## 31 December: Gary's two finds, Target with Shield and the Fare limit
 - `targetHit` picks the Targets the ball hit first, for the growth and for the darts. A Shield that holds clears `by`, so `tick` marks the pin `first` before that.
 - `fareCap(n)` is two fares at level `n`, or at the best Fare in the rack (`fareLv`) with no `n`. Both changes wait in the league on `picksOld`.

@@ -69,7 +69,7 @@ if(GUIDE){   // since 20 December the guide keeps Grown pins' keys itself (advte
   const left=(s.match(/localStorage/g)||[]).length;   // every use left: LSX's one, and the guide's own on tl-play-guide- keys and the fresh test
   need(!/'advten-grown-(tut)?fr'/.test(s),'a first-run key is left unmapped');
   need(count(s,'S=window.localStorage;')===1,"expected LSX's S=window.localStorage;");
-  need(left<=10,'more localStorage uses than the guide had ('+left+')');
+  need(left<=11,'more localStorage uses than the guide had ('+left+')');
 }else{
   need(count(s,'localStorage')===1&&count(s,'S=window.localStorage;')===1,'expected exactly one localStorage use, LSX\'s S=window.localStorage;');
 }
@@ -91,8 +91,9 @@ s=s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\n?/g,'');
 need(!/fonts\.(googleapis|gstatic)\.com/.test(s),'a Google Fonts reference is left');
 need(!/(href|src)="\.\.\/\.\.\/(?!assets\/|privacy\/")/.test(s),'a ../../ link other than ../../assets/ and ../../privacy/ is left in the markup');
 // the menu's To the cover: the release's own cover (play/), one folder up, not the live cover two up
-need(count(s,"location.href=new URL('../../',location.href).href;")===1,"To the cover's new URL('../../') not found once");
-s=s.replace("location.href=new URL('../../',location.href).href;","location.href=new URL('../',location.href).href;");
+// (two of them since 31 December: the menu's, and the Tutorial's Exit tutorial)
+need(count(s,"location.href=new URL('../../',location.href).href;")===2,"the two links to the cover, new URL('../../'), not found");
+s=s.split("location.href=new URL('../../',location.href).href;").join("location.href=new URL('../',location.href).href;");
 
 // the levels' pictures, a file each (26 December): copied beside the game. Files of older versions stay: they are named with their contents, and a page left open may still ask for one
 const BACKDROPS=[...s.matchAll(/"file":"([\w-]+\.js)"/g)].map(m=>m[1]);
