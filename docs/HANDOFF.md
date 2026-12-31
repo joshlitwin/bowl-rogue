@@ -4,6 +4,12 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 30 December, night: Settings, Exit tutorial, difficulty
+- `GD.wait` means the guide starts with the next new run (`guideArm`, then `guideFresh` in `guideLoop`); `GD.again` marks such a replay, so it doesn't use the Tutorial's fixed seed or stop the late lines. A phone with no guide gets a first-run record with everything shown and `r1:0`, so `frRun1()` is false.
+- `setChrome` keeps `?settings=1` on the usual colours. `diffSay` gives the difficulty's words. `tutExit` leaves the Tutorial: the run stays as Continue once a ball is bowled, and is cleared before that.
+- "I’ve played before" on the welcome is now only in a real first run; in the Tutorial the link is Exit tutorial and changes nothing else.
+- `node tools/settings-and-exit-test.js` covers all of it.
+
 ## 30 December, 15:23: friends v33
 - Dropping Cold lane reshuffles the league's bosses, so 33 nights from 31 December on have another boss than v32 deals. A friend who hasn't reloaded by then plays a different boss that night. Dot's nights from 31 December were played again (middle about 1,075, as before). `dot.js --check` looks only at shelves and would not have said so: after a change to which bosses come, do her nights again.
 - `dot.js` for 98 nights takes over ten minutes. Four at once with `--from` and `--out`, then merged, took seven and a half.

@@ -154,6 +154,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .hud{display:flex;gap:6px;padding:max(20px,calc(env(safe-area-inset-top) + 10px)) 10px 0;align-items:stretch}
 /* the build view's button: a rack of ten seen from above, its name under it */
 #rackBtn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:54px;height:46px;padding:3px 0 0;background:var(--panel);border:2px solid var(--dim);border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.45)}
+/* the Tutorial's way out (Josh, 30 December): in Game 1 it sits where the rack button comes later, above the guide's lock; from Game 2 it is in the Menu */
+#tutExit{position:absolute;z-index:51;width:54px;height:46px;min-height:0;padding:0 2px;background:var(--panel);color:var(--chalk);border:2px solid var(--dim);border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.45);font:500 12px/1.1 var(--body);white-space:normal}
+#tutExit[hidden],body:not(.fr-h-rack) #tutExit,body:has(.sheet:not([hidden])) #tutExit{display:none}
 #rackBtn img{display:block;width:30px;height:24px;image-rendering:pixelated}
 #rackBtn span{font:500 9px/1 var(--num);letter-spacing:.02em;color:var(--dim);text-transform:uppercase;white-space:nowrap}
 #rackBtn:active{transform:translateY(1px)}
@@ -637,6 +640,7 @@ img.bp{flex:none;width:auto;height:52px;image-rendering:pixelated}
 #ladder[hidden]{display:none}
 #ladder .lv{display:grid;grid-template-columns:40px 1fr auto;gap:0 10px;align-items:center;padding:7px 6px;margin:0 -6px;border-top:2px solid #3a2418}
 #ladder .lv:first-child{border-top:0}
+#ladder .df{padding:5px 0 4px;font:500 14px/1.1 var(--body);color:var(--dim)}#ladder.tight .df{padding:2px 0;font-size:12px}#menuDiff{font:500 15px/1.1 var(--body);color:var(--dim)}#menuDiff[hidden]{display:none}
 #ladder .lv img{width:36px;height:36px;image-rendering:pixelated;display:block}
 #ladder h3{margin:0;font:400 17px/1.1 var(--display)}
 #ladder p{margin:3px 0 0;font-size:13.5px;line-height:1.22;color:#d9c7a0}
@@ -1730,19 +1734,19 @@ function frGoalTick(){const el=document.getElementById('frGoal');if(!el||FR.seen
   document.getElementById('frGoalHi').innerHTML=frMark(FR_W.welcome.replace('ALLEY',al));
   document.getElementById('frGoalP').innerHTML=frMark(FR_W.lead);
   document.getElementById('frGoalT').innerHTML=frMark(FR_W.goal.replace(/\bT\b/,run.target).replace(/\bB\b/,ballsLeftMax()));
-  document.getElementById('frGoalOff').textContent=FR_W.goalOff;FRGI=0;frGoalStep();el.hidden=false;}
+  document.getElementById('frGoalOff').textContent=FRTUT?'Exit tutorial':FR_W.goalOff;FRGI=0;frGoalStep();el.hidden=false;}
 function frGoalStep(){const el=document.getElementById('frGoal');frHostSet(document.getElementById('frGoalHost'),FRGI?'goal':'welcome');el.querySelectorAll('.frst').forEach((d,i)=>{d.hidden=i!==FRGI;});el.querySelectorAll('.frdots i').forEach((d,i)=>d.classList.toggle('on',i===FRGI));
   document.getElementById('frGoalGo').firstChild.textContent=FRGI<FRGN-1?FR_W.goalNext:FR_W.goalGo;
   const off=document.getElementById('frGoalOff');off.hidden=!FR.on;   /* 22 December: on every first run, her lines on or not: after opening the Tutorial and leaving it, Play had a first run without the link */off.style.visibility=FRGI===0?'':'hidden';}   // on the second step the link keeps its room, so the box doesn't change size
 function frGoalGo(){const el=document.getElementById('frGoal');if(!el||el.hidden)return;if(FRGI<FRGN-1){FRGI++;frGoalStep();return;}
   el.hidden=true;frReveal('goalscreen');if(g&&g.toast&&g.toast!=='x')g.toastT=0;}   // the game's own opening card says the target again: the screen just said it
-function frGoalOff(){const el=document.getElementById('frGoal');if(!el||el.hidden)return;el.hidden=true;frReveal('goalscreen');if(g&&g.toast&&g.toast!=='x')g.toastT=0;
+function frGoalOff(){const el=document.getElementById('frGoal');if(!el||el.hidden)return;if(FRTUT){tutExit();return;}   /* the Tutorial: back to the main menu, nothing else changes (Josh, 30 December) */
+  el.hidden=true;frReveal('goalscreen');if(g&&g.toast&&g.toast!=='x')g.toastT=0;
   if(typeof guideEnd==='function')guideEnd(true);
   // 22 December (Josh: "you still get the limited game (that only has 2 pins in the first shop for example), but you should just get a regular seeded game based on the pins you have unlocked"):
-  // the whole first run goes, not only her lines: nothing hidden, no first-time tips, and a new run with its own seed, the usual targets and a shop from what is unlocked. From the Tutorial, the main game
-  try{localStorage.setItem(FR_KEY.replace('tutfr','fr'),JSON.stringify({on:false,top:99,seen:[],started:true}));}catch(e){}
+  // the whole first run goes, not only her lines: nothing hidden, no first-time tips, and a new run with its own seed, the usual targets and a shop from what is unlocked.
+  try{localStorage.setItem(FR_KEY,JSON.stringify({on:false,top:99,seen:[],started:true}));}catch(e){}
   if(typeof TIPW!=='undefined'&&!TIPS.off){for(const k in TIPW)TIPS.seen[k]=1;tipsSave();}
-  if(FRTUT){try{localStorage.removeItem(FR_KEY);}catch(e){}const q=new URLSearchParams(location.search);q.delete('tutorial');q.set('new','1');location.href=location.pathname+'?'+q;return;}   // new=1: the Tutorial keeps its run in the same save, and no ball of it has been bowled
   Object.assign(FR,{on:false,top:99,seen:[],started:true});newRun();}
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalOff'))frGoalOff();});
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#frGoalGo'))frGoalGo();});
@@ -1760,7 +1764,7 @@ var FRMO=null;try{FRMO=new MutationObserver(frLook);const at={attributes:true,at
 <div class="sheet" id="frGoal" hidden><div class="box"><img id="frGoalHost" alt=""><div class="frst"><h2 id="frGoalHi"></h2></div><div class="frst frst2" hidden><p id="frGoalP"></p><h2 id="frGoalT"></h2></div><div class="frdots" aria-hidden="true"><i></i><i></i></div><div class="row"><button class="main" id="frGoalGo" type="button">Next<i class="tri r"></i></button></div><button id="frGoalOff" type="button" hidden></button></div></div>
 <div class="sheet" id="frCheer" hidden><div class="box"><img id="frCheerHost" alt=""><h2 id="frCheerT"></h2><p id="frCheerP"></p><div class="row"><button class="main" id="frCheerGo" type="button"></button></div></div></div>
 <div class="hud">
-  <button id="rackBtn" type="button"><img alt=""><span></span></button>
+  <button id="tutExit" type="button" hidden>Exit tutorial</button><button id="rackBtn" type="button"><img alt=""><span></span></button>
   <div class="hudR">
     <div class="meta"><h1 id="title"></h1><b id="cash">$0</b></div>
     <div class="board" id="board"></div>
@@ -1854,7 +1858,7 @@ var FRMO=null;try{FRMO=new MutationObserver(frLook);const at={attributes:true,at
   <div class="row"><button id="rackMenu" type="button">Menu</button><button id="rackLog" type="button">Log</button><button id="rackNew" type="button" hidden>New run</button><button class="main" id="rackClose" type="button">Done</button></div>
 </div></div>
 <div class="sheet" id="menuSheet" hidden><div class="box">
-  <div class="shead"><h2 id="menuH">Menu</h2></div>
+  <div class="shead"><h2 id="menuH">Menu</h2><span id="menuDiff" hidden></span></div>
   <div class="sndopts"><button id="sndFx" type="button" aria-pressed="true"><i></i><span>Sound</span><b>On</b></button><button id="sndMus" type="button" aria-pressed="true"><i></i><span>Music</span><b>On</b></button><button id="paceTgl" type="button" aria-pressed="false"><i></i><span>Faster scoring</span><b>Off</b></button><button id="guideTgl" type="button" aria-pressed="true" hidden><i></i><span>Guide</span><b>On</b></button></div>
   <div class="sndopts" id="runsRow" hidden><button id="runsTgl" type="button" aria-pressed="true" aria-describedby="runsSay"><i></i><span>Share my runs</span><b>On</b></button><p id="runsSay">The game’s maker gets how each run went, the pins and gear you saw, and your counts so far. No name is sent, only a random number for this phone. <a href="../../privacy/" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p></div>
   <div class="row"><button id="menuNew" type="button">New run</button><button id="menuCover" type="button">Main menu</button></div>
@@ -3419,6 +3423,7 @@ const DIFFS=[{k:1,name:'House',step:0},{k:2,name:'Club',step:.08},{k:3,name:'Ope
 const DIFF_KEY='advten-diff';
 function diffNow(){let d=1;try{const q=new URLSearchParams(location.search).get('diff');if(q&&DIFFS[+q-1])LSX.setItem(DIFF_KEY,q);d=+(LSX.getItem(DIFF_KEY)||1);}catch(e){}return DIFFS[d-1]?d:1;}
 const diffOf=r=>DIFFS[((r&&r.diff)||1)-1]||DIFFS[0];
+const diffSay=()=>run&&!run.night&&!KIT&&!TUT&&!PAGEQ&&!frRun1()?diffOf(run).name+' difficulty':'';   // the run's difficulty, on the boss card and in the Menu (Josh, 30 December: "weird that you can't see what level you're currently playing on"); a first run hasn't met the choice yet
 const champName=r=>diffOf(r).name+' champion';   // the title for beating every boss, by difficulty (Josh, 25 December, 13:51: "CLUB champion or HOUSE champion, depending on the level beaten"); League is only the daily one
 // a level's target multiplier. 17 December, 15:32 (Josh: "Lower it"): Legend's last level grows only a step of .02 past the level before (six bosses: ×2.3, not ×2.6; game 18 asks 2,280, not 2,575)
 function diffMul(D,l,nl){if(D.k===5&&l>0&&l===nl-1)return 1+D.step*(l-1)+.02;return 1+D.step*l;}
@@ -4018,7 +4023,7 @@ const $=id=>document.getElementById(id);
 // ---------- stage (the hall's look) ----------
 let stage='rec',fx=null;
 const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function setChrome(s){document.body.dataset.stage=s;if(typeof sndMusic==='function'&&SND.ctx&&SND.band.on){const sg=SND.band.songs[s];if(sg)SND.band.setSong(sg);}}   // a new look brings its song in at the next bar
+function setChrome(s){if(PAGEQ==='settings')s='rec';/* Settings from the main menu has one look, whatever alley the saved run is in (Josh, 30 December) */document.body.dataset.stage=s;if(typeof sndMusic==='function'&&SND.ctx&&SND.band.on){const sg=SND.band.songs[s];if(sg)SND.band.setSong(sg);}}   // a new look brings its song in at the next bar
 function startFx(to){if(fx||to===stage)return;fx={from:stage,to,t:still?.5:0,flip:false};}
 
 // ---------- the run: the rack is the build ----------
@@ -4097,7 +4102,7 @@ function tick(s){stepSim(s,1/240);
       for(const q of s.pins){if(!q.down&&!q.bolt&&q.guard!==s&&!(q.item&&isT(q.item,'peg'))&&RD(q.x-ox,q.y-oy)<=reach){p.boom=(p.boom||0)+1;q.by='pin';q.blast=id;q.bsrc=p;q.bx=bn;q.ord=s.ord=(s.ord||0)+1;q.down=true;const dx=q.x-ox,dy=q.y-oy,d=Math.hypot(dx,dy)||1;q.vx=dx/d*160;q.vy=dy/d*160;hit.push(q);}}
       simEv(s,'bomb',p,{x:ox,y:oy,reach,hit});}}}}
 // what one ball is worth: points from the pins that fell, times Mult
-function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;const tnPrev=run;run=null;if(tnOn())setRunLen(3);const tnN=tnOn()?tnNight():'';if(tnN&&typeof tnLeave==='function')tnLeave(tnPrev);const rs=tnN?tnHash(tnN):(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
+function newRun(n){if(typeof n!=='number')n=undefined;const L=setRunLen((PINSQ&&!n)||typeof KIT!=='undefined'&&KIT?LENQ:TUT?(new URLSearchParams(location.search).has('len')?LENQ:6):n||LENQ);/* 14 December, 21:47 (Josh: "the default game seems to be four bosses again but it should be six"): the Tutorial run is six bosses too */if(run&&!run.done&&run.tot&&run.tot.balls)progCommit(run,false);runNo++;const tnPrev=run;run=null;if(tnOn())setRunLen(3);const tnN=tnOn()?tnNight():'';if(tnN&&typeof tnLeave==='function')tnLeave(tnPrev);const rs=tnN?tnHash(tnN):(TUT||typeof GD!=='undefined'&&guideOn()&&!GD.done.length&&!GD.again)&&TUTSEED!==null&&!(typeof KIT!=='undefined'&&KIT)?TUTSEED:(Math.random()*4294967296)>>>0;   // the walkthrough plays one fixed run
   run={rs,night:tnN||undefined,n:runNo,diff:!tnN&&diffNow()>1?diffNow():undefined,anchor:(undefined),fam:PINSQ||!TUT&&!(typeof KIT!=='undefined'&&KIT&&!KITS[KIT].normal)?1:undefined,len:tnN?3:L>4?L:undefined,opening:tnN?1:undefined,lv:tnN?[tnHash(tnN+'|alley')%8]:levelStages(L,rs),staged:STAGEQ?1:undefined,game:0,target:TARGETS[0],cash:tnN?TN_CASH:0,hook:null,rack:[0,1,2,3,4,5,6,7,8,9].map(()=>newItem('plain')),layout:'standard',seen:[],ballStock:[],nextLayout:null,layoutOpts:[],layoutPaid:0,gear:{},ball:'house',bosses:[],offers:[],rerolls:0,thrown:false,tips:0,ps:{}};LVS=run.lv;run.bosses=pickBosses();run.looks=pickLooks(rs);run.p0=pipSrc(PROG);runTot();if(typeof KIT!=='undefined'&&KIT)kitApply(run,KIT);applyKit();stage=stageOf(0);fx=null;setChrome(stage);startGame();if(run.night){g.mode='over';g.toastT=0;g.toast=null;toastEl.className='toast';rollOffers();saveRun('aim');}}   // the shop is stocked after the first save of the run, so it is saved again: opened, left and opened again, the shelf was empty (Josh, 24 December)
 function tgtOf(i){if(run&&run.god19&&i===run.game)return g&&g.k3?g.k3.base+g.k3.hp:k3Hp(0);if(i===0&&frT1())return frT1();const D=diffOf(run),b=TARGETS[i];const t=D.step?Math.round(b*diffMul(D,Math.floor(i/3),Math.floor(TARGETS.length/3))/5)*5:b,x=(bossOf(i)&&bossOf(i).climb||1);return x===1?t:Math.round(t*x/5)*5;}
 function startGame(){tnDraw('game');if(!TIPHOLD&&typeof wallLate==='function')wallLate();if(stageOf(run.game)==='lake'&&!run.staged&&(!run.kit||run.night)&&!PROG.lake&&!PROGOFF){PROG.lake=1;progKeep();}/* Cherry Beach's wallpaper is on the wallpapers page once you have bowled there */run.target=tgtOf(run.game);if(typeof BRAKEHOLD!=='undefined')BRAKEHOLD=performance.now()+700;if(!TIPHOLD)run.rack.forEach(it=>{delete it.rk;});   // Rookie: its worth is for this game (a reopened game keeps it)
@@ -4246,6 +4251,8 @@ $('throw').addEventListener('click',throwBall);
 // Menu (9 December): the Sound and Music switches (saved in advten-sound) and the way back to the cover
 $('rackMenu').addEventListener('click',()=>{$('rackSheet').hidden=true;openMenu();});
 const toCover=()=>{if(g&&g.mode==='aim')saveRun('aim');(window.TL_OUT||window).location.href=new URL('../../',location.href).href;};
+const tutExit=()=>{if(run&&!(run.tot&&run.tot.balls)){clearSave();(window.TL_OUT||window).location.href=new URL('../../',location.href).href;}else toCover();};   // the run stays as Continue once a ball is bowled; before that there is nothing to keep
+if(TUT){$('tutExit').hidden=false;$('tutExit').addEventListener('click',tutExit);$('menuCover').textContent='Exit tutorial';}
 for(const id of['menuCover','overMenu','champMenu'])$(id).addEventListener('click',toCover);   // a finished run goes back to the main menu too (Josh, 24 December)
 $('menuDone').addEventListener('click',()=>$('menuSheet').hidden=true);
 function sndBtns(){[['sndFx','fx'],['sndMus','music']].forEach(([id,k])=>{const b=$(id);b.setAttribute('aria-pressed',SNDSET[k]?'true':'false');b.querySelector('b').textContent=SNDSET[k]==='quiet'?'Quiet':SNDSET[k]?'On':'Off';});paceBtn();}
@@ -6882,7 +6889,7 @@ function peek(q){if(PEEK!==q)TAPS.lane++;ballCardOff();PEEK=q;const el=$('laneIn
   el.style.left=left+'px';el.style.top=(below?Ybot+12:Ytop-12-h)+'px';const a=el.querySelector('.arw');a.className='arw '+(below?'up':'dn');a.style.left=(X-left)+'px';}
 function ladder(){const el=$('ladder');if(!el.hidden){el.hidden=true;return;}
   const now=Math.floor(run.game/3);
-  el.innerHTML=Array.from({length:TARGETS.length/3},(_,L)=>L).map(L=>{const k=run.bosses[L];return `<div class="lv${L<now?' won':L===now?' now':''}">${bossImg(k,'big')}<div><h3>${BOSSES[k].name}</h3><p>${bossText(k)}</p></div><div class="tg">${[0,1,2].map(j=>{const i=L*3+j;return `<b class="${i<run.game?'won':i===run.game?'cur':''}${j===2?' boss':''}">${tgtOf(i)}</b>`;}).join('')}</div></div>`;}).join('');
+  const df=diffSay();el.innerHTML=(df?`<div class="df">${df}</div>`:'')+Array.from({length:TARGETS.length/3},(_,L)=>L).map(L=>{const k=run.bosses[L];return `<div class="lv${L<now?' won':L===now?' now':''}">${bossImg(k,'big')}<div><h3>${BOSSES[k].name}</h3><p>${bossText(k)}</p></div><div class="tg">${[0,1,2].map(j=>{const i=L*3+j;return `<b class="${i<run.game?'won':i===run.game?'cur':''}${j===2?' boss':''}">${tgtOf(i)}</b>`;}).join('')}</div></div>`;}).join('');
   el.classList.remove('tight');el.style.top='0';el.hidden=false;
   // under the bar it opens from, or higher when the rows are tall; smaller words only when they still don't fit
   const H=innerHeight,y=Math.round($('title').getBoundingClientRect().bottom)+8;if(el.offsetHeight>H-12)el.classList.add('tight');el.style.top=Math.max(6,Math.min(y,H-6-el.offsetHeight))+'px';}
@@ -9327,7 +9334,7 @@ let shopNewAsk=false;
 // 12 December, 15:41 (Josh: New run out of the shop, into the Menu; Walt: "New run right beside Undo makes me nervous"): the shop's button opens the Menu,
 // and New run lives there (and no longer on the Rack sheet), with the same second-tap confirm
 function menuNewOff(){shopNewAsk=false;const b=$('menuNew');b.textContent='New run';b.classList.remove('ask');b.style.fontSize='';}
-function openMenu(){menuNewOff();$('menuSheet').hidden=false;sndBtns();runsBtn();if(typeof guideBtn==='function')guideBtn();}
+function openMenu(){menuNewOff();{const d=diffSay(),e=$('menuDiff');e.textContent=d;e.hidden=!d;}$('menuSheet').hidden=false;sndBtns();runsBtn();if(typeof guideBtn==='function')guideBtn();}
 $('shopMenu').addEventListener('click',()=>{if(COUNTER.held&&COUNTER.held())return;openMenu();});
 $('menuNew').addEventListener('click',e=>{const b=e.currentTarget;if(!shopNewAsk){shopNewAsk=true;b.textContent='Drop this run?';b.classList.add('ask');fitLabel(b);return;}menuNewOff();
   $('menuSheet').hidden=true;$('rackSheet').hidden=true;if(lenPickOn())askRun(true);else{$('shop').hidden=true;newRun();}});
@@ -9472,18 +9479,18 @@ for(const k in GUIDEW)GUIDEW[k]=GUIDEW[k].replace(/(ball|frame) (?=[\dN])/g,'$1�
 const gDone=id=>!!GD&&GD.done.includes(id)||!!GD&&GD.done.includes(id+':late');
 function guideOn(){return!!GD&&!GD.over;}
 // 30 December: gear, a game's own rule and a first strike can come after the guide is over, so these lines outlive it, for a player's first few runs (Josh, 19 December: "No matter when your first strike comes")
-const FR_LATER=['strike','rule','gear1','gear2','gearUse'],frOld=()=>!!run&&FR.r1!=null&&run.n-FR.r1>4;
+const FR_LATER=['strike','rule','gear1','gear2','gearUse'],frOld=()=>!!run&&!(GD&&GD.again)&&FR.r1!=null&&run.n-FR.r1>4;
 function guideLater(){return FR.on&&!!GD&&GD.over&&!!run&&!run.night&&!frOld()&&!TIPS.off&&!GD.done.some(x=>x==='skipped')&&(FR_LATER.includes(GD.cur)||FR_LATER.some(k=>!gDone(k)));}
 const guideUp=()=>guideOn()||guideLater();
-function guideSave(){if(!GD)return;try{LSX.setItem(GUIDE_KEY,JSON.stringify({done:GD.done,over:GD.over,pin:GPIN,m:GD.m||{}}));}catch(e){}}
+function guideSave(){if(!GD)return;try{LSX.setItem(GUIDE_KEY,JSON.stringify({done:GD.done,over:GD.over,pin:GPIN,m:GD.m||{},wait:GD.wait?1:undefined,again:GD.again?1:undefined}));}catch(e){}}
 function guideLoad(){if(!FR.on||GQ==='off'||KIT||(TIPS.off&&GQ!=='on'))return;   /* 20 December (cleanup): the guide is the first run's; the old walkthrough is gone */
   let d=null;if(!(TUT&&TQ.get('new')==='1'))try{d=JSON.parse(LSX.getItem(GUIDE_KEY)||'null');}catch(e){}
   if(!d){let fresh=GQ==='on'||TUT;try{fresh=fresh||TQ.get('tips')===null&&!LSX.getItem('advten-progress')&&!LSX.getItem(SAVE)&&!Object.keys(TIPS.seen).length;}catch(e){}if(!fresh)return;}
-  GD={done:d&&Array.isArray(d.done)?d.done:[],over:!!(d&&d.over),cur:null,away:0,txt:'',m:d&&d.m&&typeof d.m==='object'?d.m:{}};if(d&&d.pin&&PINS[d.pin])gSetPin(d.pin);
+  GD={done:d&&Array.isArray(d.done)?d.done:[],over:!!(d&&d.over),cur:null,away:0,txt:'',m:d&&d.m&&typeof d.m==='object'?d.m:{},wait:d&&d.wait?1:0,again:d&&d.again?1:0};if(d&&d.pin&&PINS[d.pin])gSetPin(d.pin);
   if(GD.over){if(TIPS.seen.strike&&!gDone('strike'))GD.done.push('strike:late');if(!gDone('rule'))GD.done.push('rule:late');}   // the guide was over before these lines existed: that player has met both
   if(!CO)CO={over:true,i:0,log:[],placedId:null,handAt:null};   // the walkthrough's box placement (coachPlace) keeps its last spot and hand here; the walkthrough itself stays off
   document.body.classList.toggle('coaching',guideOn());guideSave();}
-function guideEnd(skipped){if(!GD||GD.over)return;GD.over=true;if(skipped)GD.done.push('skipped');GD.cur=null;guideSave();$('coach').hidden=true;$('coach').querySelector('.cblock').hidden=true;document.body.classList.remove('coaching');
+function guideEnd(skipped){if(!GD||GD.over)return;GD.over=true;GD.again=0;if(skipped)GD.done.push('skipped');GD.cur=null;guideSave();$('coach').hidden=true;$('coach').querySelector('.cblock').hidden=true;document.body.classList.remove('coaching');
   if(typeof LOG!=='undefined'&&TIPLOG)TIPLOG.push(skipped?'guide-skipped':'guide-done');tipsShop();}
 const gMark=(s,how)=>{if(s.free||gDone(s.id))return;GD.done.push(how?s.id+':'+how:s.id);if(!how&&FR.told&&['level','pair'].includes(s.id))tipMark('sh:'+s.id);if(!how)for(const k of s.tip||[])tipMark(k);if(TIPLOG)TIPLOG.push('guide:'+s.id+(how?':'+how:''));guideSave();};
 // what the steps look at
@@ -9749,16 +9756,23 @@ $('coach').querySelector('.ccap').addEventListener('click',e=>{if(!FR.on||!e.cur
 
 $('coach').querySelector('.cskip').addEventListener('click',e=>{e.stopPropagation();guideEnd(true);});
 // sixth pass (Josh, 20:13: "it turned off the tutorial altogether ... and it won't let me reset it"): the menu's Guide switch, beside Sound and Music. Off
-// ends the guide as Skip did; On brings back the lines not yet shown (each line still shows once). Shown once a guide exists, until it has finished by itself
-function guideBtn(){const b=$('guideTgl');if(!b)return;b.hidden=!GD||GD.over&&!GD.done.includes('skipped');const on=guideOn();b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('b').textContent=on?'On':'Off';}
+// ends the guide as Skip did; On brings back the lines not yet shown (each line still shows once)
+function guideBtn(){const b=$('guideTgl');if(!b)return;b.hidden=!!KIT||!!(run&&run.night);const w=!!GD&&!!GD.wait,on=guideOn()||w;b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('b').textContent=w?'Next run':on?'On':'Off';}
+// 30 December (Josh and Gary had different Settings: the switch went away once the guide had finished, and never came for a phone that had played before it): it is always there. On after
+// the guide has finished, or with none on this phone, plays it again from the start in the next new run, Game 1 (at once when no ball is bowled yet); every pin, gear and record stays as it is
+function guideArm(){if(!GD)GD={done:[],over:true,cur:null,away:0,txt:'',m:{},again:0};GD.wait=1;if(!CO)CO={over:true,i:0,log:[],placedId:null,handAt:null};
+  try{const d=JSON.parse(localStorage.getItem(FR_KEY)||'null');if(!d||!d.on){const f={on:true,top:99,seen:FR_KEYS.concat('gear','goalscreen','cheer'),started:true,r1:0,told:1};localStorage.setItem(FR_KEY,JSON.stringify(f));if(!PAGEQ&&!(run&&run.night))Object.assign(FR,f);}}catch(e){}   // the lines need the first run's switch on, with nothing hidden and no first run
+  guideSave();if(TIPLOG)TIPLOG.push('guide-again');}
+function guideFresh(){if(!GD||!GD.wait||PAGEQ||!FR.on||!run||run.night||run.done||run.game!==0||!g||g.frame!==0||g.frames[0].balls.length||g.mode!=='aim')return;
+  GD={done:[],over:false,cur:null,away:0,txt:'',m:{},wait:0,again:1};gSetPin('slow');document.body.classList.add('coaching');guideSave();}
 function guideBack(){if(!GD||!GD.over)return;GD.over=false;GD.done=GD.done.filter(x=>x!=='skipped');GD.cur=null;GD.txt='';guideSave();document.body.classList.add('coaching');if(TIPLOG)TIPLOG.push('guide-on');}
-$('guideTgl').addEventListener('click',()=>{if(guideOn())guideEnd(true);else guideBack();guideBtn();});
+$('guideTgl').addEventListener('click',()=>{if(GD&&GD.wait){GD.wait=0;guideSave();}else if(guideOn())guideEnd(true);else if(GD&&GD.done.includes('skipped')&&!(run&&run.game>=6))guideBack();else guideArm();guideBtn();});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(GD)GD.down=false;},true));
 function guideNudge(){const c=$('coach').querySelector('.ccap');if(c&&c.animate&&!$('coach').hidden)c.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:220});}   // 12 December (Kai, Rio): a pin the guide won't let you lift nudges the box
 $('coach').querySelector('.cblock').addEventListener('pointerdown',()=>{const c=$('coach').querySelector('.ccap');if(c&&c.animate)c.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:220});});   // 12 December (Theo): a blocked touch nudges the box, so the lock isn't silent
 document.addEventListener('pointerdown',()=>{if(!guideUp())return;GD.touch=performance.now();GD.down=true;},true);
 guideLoad();
-let GLAST=true;(function guideLoop(){try{if(GD&&run&&(guideUp()||GLAST)){GLAST=guideUp();if(!GLAST)guideHide();guideStep();document.body.classList.toggle('linenext',lineNext());document.body.classList.toggle('tossnow',tossNow());document.body.classList.toggle('wayback',guideOn()&&GD.cur==='throw'&&!$('coach').hidden);$('shopNext').classList.toggle('cpulse',guideOn()&&$('coach').hidden&&run.game<=1&&!$('shop').hidden&&gDone('buy'));}}catch(e){console.error(e);}requestAnimationFrame(guideLoop);})();
+let GLAST=true;(function guideLoop(){try{guideFresh();if(GD&&run&&(guideUp()||GLAST)){GLAST=guideUp();if(!GLAST)guideHide();guideStep();document.body.classList.toggle('linenext',lineNext());document.body.classList.toggle('tossnow',tossNow());document.body.classList.toggle('wayback',guideOn()&&GD.cur==='throw'&&!$('coach').hidden);$('shopNext').classList.toggle('cpulse',guideOn()&&$('coach').hidden&&run.game<=1&&!$('shop').hidden&&gDone('buy'));}}catch(e){console.error(e);}requestAnimationFrame(guideLoop);})();
 // ?memo=back: Your rack opens on coming back to a run
 function memoBack(){}
 // the New run sheet (the run length from 3 December to 18 December; now the difficulty and the ball): the main game asks at the start of every run; the lab, the walkthrough, a build attempt, ?len= and the bots don't
@@ -11010,7 +11024,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='51fe4eba5b';
+window.TL_BUILD='9bde2eb2a6';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

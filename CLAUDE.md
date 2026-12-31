@@ -46,6 +46,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - Tips on cards when two things you own meet (`mixOf`, 29 December): `node tools/rules-lookup/tips-test.js` after changing what a pin, gear or boss does; `tools/rules-lookup/sweep.js` finds new pairs. The red line lookup page is `tools/red-line-rules/`.
 - Who bought what in the league (`tnBought`): `node tools/league/who-bought-test.js`. A practice run's score: `node tools/league/practice-test.js`.
 - Dot's guide lines and her tips after the first run (`FR_W`, `FR.told`, `frBossRead`): `node tools/dot-teaches-test.js` and `npm run first-run`. Run `python3 tools/dot-lessons/build.py` first (the copy that test and `labs/dot-lessons/` play from).
+- Settings, the Guide switch, Exit tutorial and the difficulty's name: `node tools/settings-and-exit-test.js`.
 - Cherry Beach on a full moon (`moonNight`, `?moon=1` or `0`): `node tools/full-moon-test.js`.
 - For layout, screenshot with headless Chrome at both phone sizes and look at the result.
 - Nothing here has automated coverage of real touch input; say so when reporting.
