@@ -4,6 +4,12 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 30 December, late: Dot plays by the players' rule in game 2
+- The shop after game 1 draws game 2's own rule (`condFor`) while the game number is still 0; `dot.js` drew it after the number moved on, so she had another rule than everyone else on 73 nights of 100 (Late harvest on 30 December, worth 190; players had Soft line). `dot.js` now draws it where the shop does. Her nights from 1 January were played again (middle of all 100 about 1,119); 29 to 31 December are as they were.
+- A night played with the new script keeps that rule as `c`, and `--check` compares it with the players' rule.
+- A night can come out a few points different in game 3 depending on which nights the script played before it (11 February: 302 to 330). Same rule, same buys; the cause wasn't looked for.
+- The friends release still has the old nights until the next one is built.
+
 ## 30 December, night: Settings, Exit tutorial, difficulty
 - `GD.wait` means the guide starts with the next new run (`guideArm`, then `guideFresh` in `guideLoop`); `GD.again` marks such a replay, so it doesn't use the Tutorial's fixed seed or stop the late lines. A phone with no guide gets a first-run record with everything shown and `r1:0`, so `frRun1()` is false.
 - `setChrome` keeps `?settings=1` on the usual colours. `diffSay` gives the difficulty's words. `tutExit` leaves the Tutorial: the run stays as Continue once a ball is bowled, and is cleared before that.

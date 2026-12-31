@@ -31,3 +31,4 @@
   - No: they kept your pin; start with a rare pin.
 - **The wall of famous shots and deeds** (28 December, 18:14, `labs/gear-and-shots-picks/`). Splits: 7-10 split, Big four, Greek church, Baby split. Balls: The Double, Three in a row, The messenger, Strike on a grown lane (One pin did it was left unpicked). Pins: Two strikes of gold, Won in the gutter, Chain reaction, Full glass, Last one standing, Back from the brink, Clean rake, King's ransom, Three under lock, Full bank, Grown turkey, Five at once. Gear, bosses and alleys: Off the line, Bolted strike, Before the bar, First time asking, Full moon strike, Every house in town. **League shots count.**
 - **The mechanic is called Dot** (28 December, 18:14, `labs/gear-and-shots-picks/`).
+- **Dot's nights played again by the players' rule** (30 December, 23:03): "Yes", to fixing her script and replaying her nights from 1 January on main, with the friends release left until he says so.
