@@ -19,11 +19,7 @@ def sub(a,b):
     assert s.count(a)==1,(s.count(a),a);s=s.replace(a,b)
 i=s.index('window.PINART=')+14;P,z=json.JSONDecoder().raw_decode(s,i);S=RT+'/assets/pixellab/sacrifice/sprites/r2/'+LOOK
 P['coach']={'shop':enc(Image.open(S+'-shop.png')),'l9':enc(Image.open(S+'-l9.png')),'bhw':P['coach']['bhw']};s=s[:i]+json.dumps(P,separators=(',',':'),ensure_ascii=False)+s[z:]
-sub("notes.push('Short-handed +'+n);paid.push({k:'crowd',p:L[0],n,pins:L});","notes.push('Short-handed +'+n);paid.push({k:'crowd',p:L[0],n,pins:L,rk:'shorthand'});")
-sub("notes.push('Main event +'+n);paid.push({k:'crowd',p:b.src,n,pins:[]});","notes.push('Main event +'+n);paid.push({k:'crowd',p:b.src,n,pins:[],rk:'event'});")
-sub("nbMoments(leftB,st,r);\n","nbMoments(leftB,st,r);sacMoments(fellB,leftB,st,r);\n")
-# after the last of the older drawing tables
-fx=open(H+'/fx.js',encoding='utf8').read();j=s.index("Object.assign(PFXUND,{pennon(){}});");j=s.index('c.globalAlpha=1;}}});',j)+len('c.globalAlpha=1;}}});');s=s[:j]+'\n'+fx+s[j:]
+sub('let COACHFX=false;','let COACHFX=true;')   # the rest is in the game since the picks (install.py)
 os.makedirs(D+'/labs/first-run-guide',exist_ok=True)
 for n in os.listdir(RT):
     if n not in('labs','.git') and not os.path.lexists(D+'/'+n):os.symlink(RT+'/'+n,D+'/'+n)

@@ -22,13 +22,14 @@ BEST={'cap-whistle','event-spot','short-bench'}
 CLIP=[('coach','Coach animation','It blows its whistle twice and walks off the lane. Pins that come back worth more jump up with a plus.'),
  ('event','Main event animation','The lights go down and a spotlight finds the best pin, which scores again.'),
  ('shorthand','Short-handed animation','The pins that are out stand beside the lane and throw a coin to each pin that fell.')]
-def page():
+def page(OUT='sacrifice-designs',KEY='tl-sacrifice-designs-1',TITLE='Coach, Main event and Short-handed',SETS=None,GEAR=GEAR,CLIP=CLIP,BEST=BEST,pin=None,ONLANE=None):
+    pin=pin or K.pin;SETS=SETS or (('Coach',COACH[:3]),('Coach, three more',COACH[3:]))
     import json
     U=K.I.url;t,tl=(Image.open(f'{PL}/today/coach{z}.png').convert('RGBA') for z in('','-l9'));D=[]
-    for j,(n,L) in enumerate((('Coach',COACH[:3]),('Coach, three more',COACH[3:]))):
+    for j,(n,L) in enumerate(SETS):
         o=[]
-        for nm,f in L:a,b=K.pin(f);o.append(dict(n=nm,b=f in BEST,s=U(a),w=a.width,h=a.height,l=U(b)))
-        D.append(dict(k='coach'+str(j),n=n,r='Once it is out for the game, pins that fall come back worth more.',q=U(t),qw=t.width,qh=t.height,ql=U(tl),o=o))
+        for nm,f in L:a,b=pin(f);o.append(dict(n=nm,b=f in BEST,s=U(a),w=a.width,h=a.height,l=U(b),**({'t':U(Image.open(f'{ONLANE}/{f}.png').convert('RGBA'))} if ONLANE else {})))
+        D.append(dict(**({'qt':U(Image.open(ONLANE+'/today.png').convert('RGBA'))} if ONLANE else {}),k='coach'+str(j),n=n,r='Once it is out for the game, pins that fall come back worth more.',q=U(t),qw=t.width,qh=t.height,ql=U(tl),o=o))
     for k,n,r_,L in GEAR:
         if not L:continue
         q=Image.open(f'{PL}/today/{k}.png');D.append(dict(k=k,n=n,r=r_,g=1,q=U(q),qw=32,qh=32,o=[dict(n=nm,b=f in BEST,s=U(Image.open(f'{PL}/reduced/{f}.png').convert('RGBA')),w=32,h=32) for nm,f in L]))
@@ -37,7 +38,7 @@ def page():
     def sub(a,b,n=1):
         nonlocal h
         assert h.count(a)==n,(h.count(a),a);h=h.replace(a,b)
-    sub('tl-last-round-designs-1','tl-sacrifice-designs-1');sub('New looks, the last PixelLab round','Coach, Main event and Short-handed',2)
+    sub('tl-last-round-designs-1',KEY);sub('New looks, the last PixelLab round',TITLE,2)
     sub('__DATA__',json.dumps(D,ensure_ascii=False))
     sub("var l=d.o.filter(","if(d.m)return S[d.k+'|Animation']==v?v:'';var l=d.o.filter(")
     sub("return '<img alt=\"\" src=\"'+x.l+'\" width=\"18\" height=\"36\">'","return '<img alt=\"\" src=\"'+x.l+'\" width=\"18\" height=\"36\">'")
@@ -46,8 +47,11 @@ def page():
     i=h.index("h+=rw('pk'");e=h.index("</textarea>'}",i)+len("</textarea>'");h=h[:e]+'}'+h[e:]
     sub("A.innerHTML=h;","A.innerHTML=h;[].forEach.call(A.querySelectorAll('video'),function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){v.controls=true})});")
     sub("small{font-size:12px",".vd{flex:0 1 auto;min-height:0;display:flex;justify-content:center;margin:8px 0}.vd video{image-rendering:pixelated;width:min(100%,50dvh);aspect-ratio:10/9;border-radius:8px;background:#0d0705}.pv{gap:8px;margin-bottom:10px}small{font-size:12px")
+    if ONLANE:   # each one standing on the real lane, in place of the first plain chip
+        sub("if(!d.g)['w','v','d'].forEach","if(d.qt)h+=rw('tl','<img alt=\"Today on the lane\" src=\"'+d.qt+'\">',function(x){return '<img alt=\"'+x.n+' on the lane\" src=\"'+x.t+'\">'},d);if(!d.g)(d.qt?['d']:['w','v','d']).forEach")
+        sub('.vd{flex','.ln .c{height:39px!important}@media (max-height:640px){.ln.d{display:none!important}}.tl{gap:3px;margin:0 0 3px}.tl img{display:block;width:100%;height:auto;image-rendering:pixelated}.vd{flex')
     sub('1.75','2.5',3);sub('.gs{height:96px}','.gs{height:120px}')
-    os.makedirs(RT+'/labs/sacrifice-designs/clips',exist_ok=True);open(RT+'/labs/sacrifice-designs/index.html','w',encoding='utf8').write(h);print(len(D),'cards')
+    os.makedirs(RT+'/labs/'+OUT+'/clips',exist_ok=True);open(RT+'/labs/'+OUT+'/index.html','w',encoding='utf8').write(h);print(len(D),'cards')
 if __name__=='__main__':
     sh=[]
     t=[Image.open(f'{PL}/today/coach{z}.png').convert('RGBA') for z in('','-l9')]
