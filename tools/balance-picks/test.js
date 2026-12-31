@@ -30,5 +30,5 @@ x=S([['doubles',4],['crown',16],...n(5,2)],[['plain',1]]);ok('Doubles repeats Cr
 x=S([['messenger',33],['messenger',32,3],...n(8,1)],[['plain',1]]);ok('two Shares: the one that pays most',x.notes.includes('Share +144'),x);
 x=JSON.parse(ev(`(()=>{const o={rack:['wreath','plain','messenger'].map(k=>newItem(k))};run.rack=o.rack.concat(Array.from({length:7},()=>newItem('plain')));return JSON.stringify(['wreath','messenger'].map(k=>{const m=mixOf({it:newItem(k)});return m&&m.say}))})()`));ok('a second Wreath or Share says it adds nothing',x.every(q=>/don’t add up/.test(q||'')),x);
 ok('Gutter guard $3',ev("GEAR.guard.cost")===3);ok('no Turkey deed',ev("!WALL.some(w=>w.id==='turk')"));
-ev("run.night='2026-12-31'");all(true);
+ev("run.night='2026-12-31'");all(true);ev("run.night='2027-01-01'");all(false);
 console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0);},900);
