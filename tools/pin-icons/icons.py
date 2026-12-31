@@ -123,6 +123,11 @@ def _banner():
 @icon
 def _lastcall():
     im,d=new();d.rectangle([14,2,17,5],fill='#c98a1c');d.pieslice([7,4,24,30],180,360,fill='#e8a81c');d.polygon([(7,16),(24,16),(28,24),(3,24)],fill='#e8a81c');d.polygon([(21,10),(24,16),(28,24),(23,24)],fill='#b87a10');d.line([(10,11),(8,20)],fill='#ffe894',width=2);d.rectangle([3,24,28,25],fill='#b87a10');d.ellipse([13,25,18,30],fill='#8a5526');return im
+@icon
+def _coach():   # a whistle on a red cord (31 December)
+    im,d=new();d.line([(4,3),(9,9),(13,12)],fill='#dc3a34',width=2);d.line([(27,3),(21,8),(15,12)],fill='#b41c20',width=2)
+    d.ellipse([4,13,20,29],fill='#b87a14');d.ellipse([4,13,18,27],fill='#f2b830');d.rectangle([12,13,29,19],fill='#f2b830');d.line([(12,13),(29,13)],fill='#ffe48a');d.line([(14,19),(29,19)],fill='#b87a14');d.rectangle([17,13,20,16],fill='#4a2c0c')
+    d.ellipse([8,17,15,24],fill='#6a4410');d.ellipse([9,18,13,22],fill='#c98a1c');d.arc([5,14,17,26],150,260,fill='#fff0b0');return im
 def url(im):
     b=io.BytesIO();im.save(b,'PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
 P={k:outline(f()) for k,f in A.items()}

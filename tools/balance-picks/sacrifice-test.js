@@ -1,0 +1,32 @@
+// The sacrifice pieces and Heavy pins (31 December, labs/balance-picks-2/), proved on scoreAdv(), famAfter() and advance().   node tools/balance-picks/sacrifice-test.js
+const {JSDOM,VirtualConsole}=require('jsdom'),fs=require('fs'),vc=new VirtualConsole();let bad=0;vc.on('jsdomError',e=>{if(!/Not implemented/.test(e.message)){bad++;console.log('ERR',e.message);}});
+const W=new JSDOM(fs.readFileSync(__dirname+'/../../labs/first-run-guide/index.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.fetch=()=>new Promise(()=>{})},url:'https://x.test/labs/first-run-guide/?mute=1&fr=off'}).window,ev=s=>W.eval(s);
+setTimeout(()=>{const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x));};
+ev(`saveRun=()=>{};newRun(6);run.gear={};BOSS=null;window.P=spec=>spec.map(([t,v,l,by],i)=>{const it=newItem(t||'plain');it.lv=l||1;const p=mkPin((i%4)*2-3,Math.floor(i/4),v,it);p.down=true;p.by=by||'ball';p.ord=i+1;return p});
+window.GO=(outs,f,l,gear,game)=>{run.game=game||0;run.gear=gear||{};g.mode='play';g.burnt=new Set(P(outs).map(p=>p.item));g.rake1=new Set();const F=P(f),L=P(l);L.forEach(p=>p.down=false);g.pins=F.concat(L);const r=scoreAdv(F,L,run.gear,{ball:3});const q={pts:r.pts,notes:r.notes.slice()};const r10=new Set(g.rake1);famAfter(F,r);let s=7;const st=advance(L,F,()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},3,Object.assign(ruleCtx(r.strike),{gear:run.gear,burnt0:new Set(),rake1:r10,brake:false,rush:false}));
+ q.back=st.fresh.map(p=>p.v);q.out=g.burnt.size;return JSON.stringify(q)};`);
+const G=(o,f,l,g,n)=>JSON.parse(ev(`GO(${JSON.stringify(o)},${JSON.stringify(f)},${JSON.stringify(l)},${JSON.stringify(g||{})},${n||0})`)),n=(k,v,by)=>Array.from({length:k},()=>['plain',v,1,by||'ball']),one=[['plain',1]];let x;
+x=G([],[['coach',3],...n(3,2)],one);ok('Coach falls: it is out, the others come back worth 2',x.out===1&&x.back.length===3&&x.back.every(v=>v===2),x);
+x=G([['coach',1]],n(3,2),one);ok('and still do on later balls',x.back.every(v=>v===2),x);
+x=G([['coach',1],['burner',1]],n(3,2),one);ok('two pins out: worth 3',x.back.every(v=>v===3),x);
+x=G([['coach',1],['burner',1]],[['rake',1],...n(3,2)],one);ok('a third falling now counts too: worth 4',x.back.every(v=>v===4),x);
+x=G([['coach',1,2],['burner',1]],n(3,2),one);ok('level 2: 2 for each, worth 5',x.back.every(v=>v===5),x);
+x=G([['burner',1]],n(3,2),one);ok('no Coach out: worth 1',x.back.every(v=>v===1),x);
+x=G([],[['plain',3],...n(2,2)],[['coach',1]]);ok('a standing Coach does nothing yet',x.back.every(v=>v===1),x);
+x=G([['coach',1]],[['rake',2,3],...n(2,2)],one);ok('a level 3 Rake that stays in doesn’t count',x.out===1&&x.back.every(v=>v===2),x);
+x=G([['coach',1,3],['burner',1],['rake',1],['forfeit',1]],n(8,32),one,{rebound:1});ok('with Rebound, nothing comes back past 16',x.back.every(v=>v===16),x);
+x=G([],n(3,5),one,{event:1});ok('Main event with no pin out: nothing',x.pts===15,x);
+x=G([['burner',1]],[['plain',9],...n(2,5)],one,{event:1});ok('one out: the best pin again',x.pts===28&&x.notes.includes('Main event +9'),x);
+x=G([['burner',1],['rake',1]],[['plain',9],...n(2,5)],one,{event:1});ok('two out: twice more',x.notes.includes('Main event +18'),x);
+x=G([['burner',1],['rake',1]],[['plain',30],...n(2,5)],one,{event:1});ok('it stops at 32',x.notes.includes('Main event +32'),x);
+x=G([],[['burner',9],...n(2,5)],one,{event:1});ok('a pin leaving on this ball doesn’t count yet',!x.notes.some(q=>/Main event/.test(q)),x);
+for(const [gm,p] of [[0,2],[3,3],[17,7]]){x=G([['burner',1]],n(4,5),one,{shorthand:1},gm);ok('Short-handed in game '+(gm+1)+': '+p+' a pin',x.notes.includes('Short-handed +'+4*p)&&x.pts===20+4*p,x);
+ x=G([],[...n(3,5),...n(2,5,'pin')],one,{deadwood:1},gm);ok('Heavy pins in game '+(gm+1)+': '+p+' for each pin the ball hit',x.notes.includes('Heavy pins +'+3*p),x);
+ x=G([],[...n(3,5),...n(2,5,'pin')],one,{livewood:1},gm);ok('Light pins in game '+(gm+1)+': '+p+' for each pin a pin hit',x.notes.includes('Light pins +'+2*p),x);}
+x=G([['burner',1],['rake',1]],n(4,5),one,{shorthand:1});ok('Short-handed with two out: twice as much',x.notes.includes('Short-handed +16'),x);
+ev("BOSS=BOSSES.single;run.bosses=['single','quota','fine','side','pick','bare']");x=G([['burner',1]],[['plain',10],...n(3,5)],one,{event:1,shorthand:1},2);ok('Single count halves both',x.pts===25+Math.ceil((10+8)/2)||x.pts===25+Math.floor((10+8)/2),x);ev('BOSS=null');
+ok('the shop says next game’s number',/scores 3 more/.test(ev("run.game=2;g.mode='over';GEAR.shorthand.text"))&&/scores 2 more/.test(ev("run.game=1;GEAR.deadwood.text")),ev("GEAR.shorthand.text"));
+ok('Coach is sold, but not in the league yet',ev("run.night=null;pinSold('coach')")&&!ev("run.night='2027-01-05';pinSold('coach')"));ev('run.night=null');
+ok('the tip names the pin that starts it',/your Forfeit is out/.test(ev("run.rack[2]=newItem('forfeit');(mixOf({gear:'event'})||{}).say")||''),ev("JSON.stringify(mixOf({gear:'event'}))"));
+ok('both open for a new player in time',ev("[1,2,3,4,5,6].some(n=>openNow(n).pin.includes('coach'))&&['event','shorthand'].every(k=>openNow(6).gear.includes(k))"),ev("JSON.stringify(openPlan())"));
+console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0);},900);

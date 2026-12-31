@@ -54,3 +54,30 @@ everything total  +71 ±20 n 68 out 4.0
 - Prices on the page are guesses from pieces that measure about the same. They weren't tested.
 
 The ideas are in `tools/balance-picks/sacrifice/ideas.patch` (Coach is called `mentor` there), and the runners are beside it.
+
+## Is 2 points enough? (31 December, afternoon)
+
+Josh: "Is 2 more meaningful at all?" and "Is 2 points meaningful?" In the saved games, the pins that fall are worth about 3 each in games 1 to 6 (796 balls), 10 in games 7 to 12 (517) and 26 in games 13 to 18 (303). The same racks as above, split into games 6 to 10 (early) and 13 to 18 (late), about 76 games each. "rising" is 2 in the first level and 1 more each level. Short-handed is measured against the same pins without it.
+
+```
+short 2 with burner early +10 ±8 points 50 base 500 | short 2 with burner late +7 ±2 points 84 base 1284 | short 2 with burner all +7 ±3 points 66 base 892 | 
+short 3 with burner early +19 ±11 points 95 base 500 | short 3 with burner late +7 ±4 points 93 base 1284 | short 3 with burner all +11 ±4 points 94 base 892 | 
+short 4 with burner early +25 ±9 points 125 base 500 | short 4 with burner late +7 ±5 points 88 base 1284 | short 4 with burner all +12 ±4 points 107 base 892 | 
+short 2 rising with burner early +21 ±10 points 106 base 500 | short 2 rising with burner late +10 ±7 points 128 base 1284 | short 2 rising with burner all +13 ±6 points 116 base 892 | 
+short 2 with forfeit early +16 ±10 points 82 base 500 | short 2 with forfeit late +3 ±5 points 34 base 1284 | short 2 with forfeit all +7 ±5 points 59 base 892 | 
+short 3 with forfeit early +23 ±12 points 113 base 500 | short 3 with forfeit late +5 ±5 points 66 base 1284 | short 3 with forfeit all +10 ±5 points 91 base 892 | 
+short 4 with forfeit early +28 ±12 points 140 base 500 | short 4 with forfeit late +9 ±5 points 114 base 1284 | short 4 with forfeit all +14 ±5 points 128 base 892 | 
+short 2 rising with forfeit early +28 ±10 points 140 base 500 | short 2 rising with forfeit late +12 ±8 points 154 base 1284 | short 2 rising with forfeit all +16 ±6 points 147 base 892 | 
+coach_L2 early +52 ±19 points 261 base 500 | coach_L2 late +7 ±11 points 84 base 1284 | coach_L2 all +20 ±10 points 177 base 892 | 
+coach_L3 early +72 ±18 points 360 base 500 | coach_L3 late +18 ±12 points 228 base 1284 | coach_L3 all +33 ±10 points 298 base 892 | 
+forfeit+coach early +45 ±15 points 226 base 500 | forfeit+coach late +9 ±10 points 115 base 1284 | forfeit+coach all +20 ±8 points 177 base 892 | 
+forfeit+coach_L2 early +78 ±18 points 392 base 500 | forfeit+coach_L2 late +17 ±13 points 213 base 1284 | forfeit+coach_L2 all +35 ±11 points 313 base 892 | 
+forfeit+coach_L3 early +114 ±25 points 571 base 500 | forfeit+coach_L3 late +20 ±11 points 254 base 1284 | forfeit+coach_L3 all +48 ±13 points 430 base 892 | 
+Heavy pins, no points early +4 ±11 points 21 base 500 | hv0 late +2 ±7 points 20 base 1284 | hv0 all +2 ±6 points 21 base 892 | 
+Heavy pins, flat 2 early +17 ±10 points 87 base 500 | hv2 late +9 ±7 points 118 base 1284 | hv2 all +11 ±6 points 102 base 892 | 
+Heavy pins, 2 rising early +22 ±10 points 108 base 500 | hvL late +12 ±7 points 154 base 1284 | hvL all +15 ±6 points 131 base 892 | 
+Light pins, flat 2 early +12 ±11 points 62 base 500 | lv2 late +2 ±6 points 28 base 1284 | lv2 all +5 ±5 points 45 base 892 | 
+Light pins, 2 rising early +30 ±15 points 149 base 500 | lvL late +8 ±5 points 100 base 1284 | lvL all +14 ±6 points 125 base 892 | 
+```
+
+A flat 3 or 4 mostly makes the early games stronger. Rising is steadier late, so that is what went in. The Coach rows are its levels 2 and 3 (`coach_L2`, `coach_L3`): a level 3 Coach with Forfeit is the strongest pair measured so far, and takes three Coach pins to build. These trials ran before returning pins were held to 16 with Coach, which only matters with Rebound or many pins out.

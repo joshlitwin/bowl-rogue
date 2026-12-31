@@ -23,7 +23,7 @@ function outcome(pins,gut){let {fell,left}=fellOf(pins);const gutN1=(g.gutN||0)+
   const burn=typeof GUT2!=='undefined'&&GUT2&&!run.gear.guard&&gut&&!fell.length&&g.frame<ballsLeftMax()-1&&!(typeof gutKeep==='function'&&gutKeep(left));
   const o={score:r.score,cost:0,net:r.score,r,fell,left,gut,strike:r.strike,burn};const sofar=total()+r.score;
   if(g.frame+(burn?1:0)>=ballsLeftMax()-1||run.target>0&&sofar>=run.target){o.last=true;o.win=sofar>=run.target;return o;}
-  const b0=g.burnt,burnt0=new Set(g.burnt||[]);g.burnt=new Set(burnt0);for(const p of fell)if(OUTK.some(k=>isT(p.item,k))&&!p.gfall)g.burnt.add(p.item);
+  const b0=g.burnt,burnt0=new Set(g.burnt||[]);g.burnt=new Set(burnt0);for(const p of fell)if(OUTK.some(k=>isT(p.item,k))&&!rakeBack(p.item,g.rake1)&&!p.gfall)g.burnt.add(p.item);
   const ctx=Object.assign(ruleCtx(r.strike),{burnt0,burn});let st;try{st=_adv(leftB,fellB,lrnd(),g.frame+1,ctx);}finally{o.burnt=g.burnt;g.burnt=b0;}
   o.st=st;o.cost=st.cost;o.net=r.score-st.cost;if(run.target>0&&total()+o.net>=run.target){o.last=true;o.win=true;}return o;}
 function simLine(L,dx){const pins=cpPins(g.pins);const s=newSim(pins,makePath(L[0],L[1]+(dx||0),L[2]),1,L[2]/90);let k=0;while(!s.done&&k++<3000)tick(s);return outcome(pins,!!(s.ball&&s.ball.gutter));}
@@ -43,7 +43,7 @@ function stepAs(P,ballNo,burnt,how,misses){const b0=g.burnt;g.burnt=new Set(burn
   else if(how==='front'){const lk=LK();fell=C.filter(p=>p.k===lk);if(!fell.length&&C.length){const f=C.reduce((a,p)=>p.k>a.k||p.k===a.k&&p.v<a.v?p:a);fell=[f];}}
   if(how!=='miss'&&!fell.length)return null;fell.forEach(p=>p.down=true);const left=C.filter(p=>!p.down);
   const r=fell.length?scoreAdv(fell,left,run.gear,{chain:0,ball:ballNo,max:ballsLeftMax()}):{score:0};
-  for(const p of fell)if(OUTK.some(k=>isT(p.item,k)))g.burnt.add(p.item);
+  for(const p of fell)if(OUTK.some(k=>isT(p.item,k))&&!rakeBack(p.item,g.rake1))g.burnt.add(p.item);
   const st=_adv(left,fell,lrnd(),ballNo,Object.assign(ctx,{forf:forfN()}));return{P:st.pins,gain:r.score-st.cost,burnt:g.burnt,misses:misses+(fell.length?0:1)};}finally{g.burnt=b0;}}
 // what a board left after this ball is worth to the plan: the best of harvesting it after t more balls (t = 0 … balls left − 1), each ball meanwhile played
 // by one policy (front, king, miss); a harvest takes the share PLAN.f of the board. Reaching the target sooner is worth more.
