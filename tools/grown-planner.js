@@ -31,8 +31,8 @@ function simLine(L,dx){const pins=cpPins(g.pins);const s=newSim(pins,makePath(L[
 function boardV(P,ballNo){let v=0;const lk=LK(),F=P.filter(p=>isT(p.item,'foul')),fx=F.length?1+Math.max(...F.map(p=>lvOf(p.item,'foul'))):1;
   for(const p of P)v+=p.v*(fx>1&&p.k===lk&&!isT(p.item,'foul')?fx:1);
   if(P.some(p=>isT(p.item,'encore')&&ballNo>=8-lvOf(p.item,'encore')))v*=1.5;
-  for(const p of P){if(isT(p.item,'crown')&&p.v>=16)v+=.35*p.v*(1+lvOf(p.item,'crown'));
-    if(isT(p.item,'messenger'))v+=.5*P.filter(q=>q.v<p.v).slice(0,2+lvOf(p.item,'messenger')).reduce((a,q)=>a+p.v-q.v,0);
+  for(const p of P){if(isT(p.item,'crown'))v+=picksOld()?p.v>=16?.35*p.v*(1+lvOf(p.item,'crown')):0:.35*Math.min(CROWNCAP[lvOf(p.item,'crown')],Math.max(...P.map(q=>q.v))*lvOf(p.item,'crown'));
+    if(isT(p.item,'messenger'))v+=.5*(picksOld()?P.filter(q=>q.v<p.v).slice(0,2+lvOf(p.item,'messenger')).reduce((a,q)=>a+p.v-q.v,0):Math.min(SHARECAP[lvOf(p.item,'messenger')],P.filter(q=>q.v<p.v).reduce((a,q)=>a+p.v-q.v,0)));
     if(isT(p.item,'bomb'))v+=.5*.5*P.filter(q=>q!==p&&famReach(p,q,'bomb')).reduce((a,q)=>a+q.v,0);}
   return v;}
 // one later ball without physics, by a fixed policy: 'front' takes the red-line row (the exposed pins that would cross; else the frontmost pin), 'king' a lone

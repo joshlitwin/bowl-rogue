@@ -2,6 +2,7 @@
 // does its job: real physics, scoring, advance and effects, filmed frame by frame with the trailer's stopped clock (marketing/trailer/v1/lib.js). Nothing is drawn over it.
 // Since 29 December the game plays Fare's film as toll-3.mp4 and Piggy bank's, Encore's, Twin's, Kingpin's, Spare change's and Open frame's as dwood-2.mp4, encore-2.mp4 and so on (new looks; the older ones stay for friends up to v32).
 // Fare's and Lock-in's films go into the game as toll-2.mp4 and lockin-2.mp4 (26 December, their new rules; the old two stay for the league and friends v26): rename it after filming.
+// Crown's and Share's new rules (30 December) are crown-2.mp4 and messenger-2.mp4 in the same way.
 // usage: node tools/pin-demos/film.js [pin,pin]   OUT=dir for the mp4s (default assets/pin-demos)   KEEP=dir keeps the frames
 process.env.SNAP=process.env.SNAP||require('path').join(__dirname,'../..');
 const fs=require('fs'),path=require('path'),{execFileSync,spawn}=require('child_process'),L=require('../../marketing/trailer/v1/lib.js');
@@ -12,7 +13,7 @@ const FEW=[[-3,0,1],[-1,0,1],[1,0,1],[3,0,1],[-2,1,1],[0,1,1],[2,1,1]];   // for
 const S={
  slow:[['stand','stand'],[0,1,1],{few:1}],anchor:[['stand','stand'],[0,1,1],{few:1}],bench:[['stand','stand','stand','stand'],[0,1,1],{few:1,frame:1}],quick:[['stand','stand','fall'],[0,1,1],{few:1}],runner:[['stand','fall'],[0,0,1],{few:1,drop:[[0,1]]}],fading:[['stand','fall'],[0,1,1],{few:1}],glass:[['stand','stand','touch'],[0,1,1],{few:1}],
  split:[['stand','stand','fall'],[-3,2,1],{few:1,drop:[[-2,1],[-3,0]]}],sleeper:[['stand','stand','fall'],[0,1,1],{few:1}],shield:[['shield','fall'],[1,2,8]],
- bomb:[['fall'],[1,2,8]],huddle:[['stand'],[0,1,4]],crown:[['strike'],[0,1,16]],toll:[['fall'],[0,4,8]],king:[['alone'],[3,0,8]],mirror:[['near'],[0,1,1]],twin:[['with16'],[1,2,2]],echo:[['echo'],[1,2,8]],encore:[['fall'],[1,2,8],{frame:7}],ringer:[['charity'],[1,2,8]],
+ bomb:[['fall'],[1,2,8]],huddle:[['stand'],[0,1,4]],crown:[['strike'],[0,1,4]],toll:[['fall'],[0,4,8]],king:[['alone'],[3,0,8]],mirror:[['near'],[0,1,1]],twin:[['with16'],[1,2,2]],echo:[['echo'],[1,2,8]],encore:[['fall'],[1,2,8],{frame:7}],ringer:[['charity'],[1,2,8]],
  runaway:[['standcross'],[-2,4,16]],tall:[['near'],[0,1,8],{nv:32}],veteran:[['fall'],[0,1,1],{few:1}],pennant:[['near'],[-1,2,4],{boss:2}],fuse:[['standcross'],[-2,4,16]],burner:[['fall'],[1,2,8]],gutter:[['gutter'],[-1,2,8]],target:[['fall1'],[1,2,8]],landslide:[['big'],[0,1,4]],
  holdover:[['stand','next'],[0,1,8],{few:1}],spare:[['twos'],[-2,1,8]],wreath:[['only'],[-3,0,4]],arrow:[['stand'],[-2,1,4],{extra:[[-2,3,8]],col:1}],plate:[['stand'],[-1,2,8]],duckpin:[['fall'],[1,2,8]],turkey:[['strike','strike'],[0,1,4]],breakaway:[['othercross'],[-1,2,8]],
  prize:[['stand'],[-2,1,32],{cash:20,nv:32}],forfeit:[['fall'],[1,2,8]],doubles:[['twosD'],[1,2,8],{with:['spare',[-2,1]]}],channel:[['miss'],[1,2,8],{drop:[[-3,0],[-1,0],[-2,1],[-1,2]]}],dwood:[['othercross'],[-1,2,8]],respot:[['strike'],[0,1,4]],legacy:[['fall'],[1,2,8]],

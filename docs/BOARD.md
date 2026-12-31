@@ -1,8 +1,8 @@
 # Board
-Updated 30 December 2026, 19:18. Only what is true now. Finished lines are deleted.
+Updated 30 December 2026, 22:39. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Balance picks** (asked 30 Dec): four bosses, ten pins and three pieces of gear, each idea bot tested. [Pick, then copy the results](https://joshlitwin.github.io/bowl-rogue/labs/balance-picks/). Suggested answers are marked on the page. Until he answers: every rule and price stays as it is.
+- **Burner and Heavy pins, round 2** (asked 30 Dec): two bot tested ideas each. [Pick, then copy the results](https://joshlitwin.github.io/bowl-rogue/labs/balance-picks-2/). Suggested answers are marked. Until he answers: both stay as they are.
 - **The Polar Bears' new rule** (asked 29 Dec, new numbers 30 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: choose between Deep freeze (kindest to new players) and Black ice (closest to an ordinary boss); Cold snap is about as hard as Cold lane was. [The rerun](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/polar-bear.md). Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
@@ -13,6 +13,8 @@ Updated 30 December 2026, 19:18. Only what is true now. Finished lines are delet
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later
+- With the next friends release: set `TN_PICKSFROM` to the first league night after it, and do Dot’s nights again from that night (Re-spot and Turkey leave the shelves).
+- Rake staying in the game, a bigger Runaway, and Bolted rack bolting the best pin (Maybes, 30 Dec).
 - Logs from two or three newer players, so the beginner bot stops being a guess (he said he'll work on it later, 30 Dec).
 - Sharing with strangers for feedback (he said yes to listing it, 29 Dec): watched sessions, then itch.io, then Reddit. [Where, and what to do first](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/wider-sharing.md). After the source switch.
 - Steam Early Access (to consider, 29 Dec): the phone game stays first. [What it would take](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/steam.md). If yes, Next Fest registration closes 25 April.
