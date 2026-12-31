@@ -1,9 +1,8 @@
 # Board
-Updated 30 December 2026, 18:43. Only what is true now. Finished lines are deleted.
+Updated 30 December 2026, 19:18. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Gentler Single count and Early close** (asked 30 Dec). [The balance round](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/balance-2026-12-30/README.md). Suggested: Yes to Single count paying half the bonuses from the start (won 73%, then 86%), and leave Early close at frame 8. Until he answers: both stay as they are.
-- **What to do with the strike pins** (asked 30 Dec): Crown, Re-spot, Turkey and the Rebound gear. Only 2.9% of real balls clear the lane, and nobody buys them. Suggested: a design round for new rules, since a looser Crown barely helped. Until he answers: they stay.
+- **Balance picks** (asked 30 Dec): four bosses, ten pins and three pieces of gear, each idea bot tested. [Pick, then copy the results](https://joshlitwin.github.io/bowl-rogue/labs/balance-picks/). Suggested answers are marked on the page. Until he answers: every rule and price stays as it is.
 - **The Polar Bears' new rule** (asked 29 Dec, new numbers 30 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: choose between Deep freeze (kindest to new players) and Black ice (closest to an ordinary boss); Cold snap is about as hard as Cold lane was. [The rerun](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/polar-bear.md). Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
