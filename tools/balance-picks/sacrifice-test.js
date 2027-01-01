@@ -26,7 +26,7 @@ for(const [gm,p] of [[0,2],[3,3],[17,7]]){x=G([['burner',1]],n(4,5),one,{shortha
 x=G([['burner',1],['rake',1]],n(4,5),one,{shorthand:1});ok('Short-handed with two out: twice as much',x.notes.includes('Short-handed +16'),x);
 ev("BOSS=BOSSES.single;run.bosses=['single','quota','fine','side','pick','bare']");x=G([['burner',1]],[['plain',10],...n(3,5)],one,{event:1,shorthand:1},2);ok('Single count halves both',x.pts===25+Math.ceil((10+8)/2)||x.pts===25+Math.floor((10+8)/2),x);ev('BOSS=null');
 ok('the shop says next game’s number',/scores 3 more/.test(ev("run.game=2;g.mode='over';GEAR.shorthand.text"))&&/scores 2 more/.test(ev("run.game=1;GEAR.deadwood.text")),ev("GEAR.shorthand.text"));
-ok('Coach is sold, but not in the league yet',ev("run.night=null;pinSold('coach')")&&!ev("run.night='2027-01-05';pinSold('coach')"));ev('run.night=null');
+ok('Coach is sold, and in the league from 2 January',ev("run.night=null;pinSold('coach')")&&!ev("run.night='2027-01-01';pinSold('coach')")&&ev("run.night='2027-01-02';pinSold('coach')"));ev('run.night=null');
 ok('the tip names the pin that starts it',/your Forfeit is out/.test(ev("run.rack[2]=newItem('forfeit');(mixOf({gear:'event'})||{}).say")||''),ev("JSON.stringify(mixOf({gear:'event'}))"));
 ok('both open for a new player in time',ev("[1,2,3,4,5,6].some(n=>openNow(n).pin.includes('coach'))&&['event','shorthand'].every(k=>openNow(6).gear.includes(k))"),ev("JSON.stringify(openPlan())"));
 console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0);},900);

@@ -1,5 +1,5 @@
 # Board
-Updated 31 December 2026, 23:05. Only what is true now. Finished lines are deleted.
+Updated 1 January 2027, 00:10. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
 - **The Polar Bears' new rule** (asked 29 Dec, new numbers 30 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: choose between Deep freeze (kindest to new players) and Black ice (closest to an ordinary boss); Cold snap is about as hard as Cold lane was. [The rerun](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/polar-bear.md). Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
@@ -12,7 +12,6 @@ Updated 31 December 2026, 23:05. Only what is true now. Finished lines are delet
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later
-- Friends v35 (Coach, Main event, Short-handed, and points that rise for Light and Heavy pins) is ready to build when he says so. With it: set `TN_COACHFROM` to the first league night after it, and run `node tools/league/dot.js --check` (do Dot’s nights again from that night if it names any).
 - Rake staying in the game, a bigger Runaway, and Bolted rack bolting the best pin (Maybes, 30 Dec).
 - Logs from two or three newer players, so the beginner bot stops being a guess (he said he'll work on it later, 30 Dec).
 - Sharing with strangers for feedback (he said yes to listing it, 29 Dec): watched sessions, then itch.io, then Reddit. [Where, and what to do first](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/wider-sharing.md). After the source switch.

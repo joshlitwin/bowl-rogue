@@ -4,6 +4,12 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 31 December, near midnight: friends v35
+- Coach, Main event, Short-handed and the rising points for Light and Heavy pins. `TN_COACHFROM` is 2 January 2027, not the 1st: it went out around midnight, and a phone still on v34 would have dealt another shop on the 1st. Dot's 96 nights from the 2nd were played again (middle of all 100 about 1,131). She never buys Coach; it is on sale on 13 of January's 30 nights from then.
+- `dot.js --out` writes the nights before `--from` too. Merge each part by its own range, or the old nights overwrite the new ones (`--check` caught it).
+- `build.js` drops the films of every version but the one in `play/release.json`. Building the same version twice therefore loses the last release's films: put `play/` back with `git checkout -- play && git clean -fdq play` before a second build.
+- `held-gear-test.js` says the league deals differently: meant from 2 January. 31 December and 1 January deal the same in both.
+
 ## 31 December, 09:43: friends v34
 - `TN_PICKSFROM` is 1 January 2027, so the league has the balance picks and Gary's two fixes from that night. Dot's nights from 1 January were played again (middle of all 100 about 1,108); none has a Re-spot or Turkey. A friend who hasn't reloaded by then still plays the old rules that night.
 - Two at once with `--from` and `--out` took nine and a half minutes for 97 nights.
