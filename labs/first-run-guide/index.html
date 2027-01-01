@@ -8607,7 +8607,7 @@ function fxConduct(before){const L=(g.fx||[]).filter(f=>!before.has(f)),out=new 
   g.fxBusy=busy;   // and no gold ring behind each big number
   if(busy){const n={},back=[];for(const f of L.filter(f=>f.p&&!out.has(f)).sort((a,b)=>(b.p.v||0)-(a.p.v||0))){const B=FXBACK.includes(f.k)&&!['duckhop','dust'].includes(f.k);if(!B&&!FXGROW.includes(f.k))continue;
     if(B&&!back.includes(f.k)){if(back.length>2){out.add(f);continue;}back.push(f.k);}n[f.k]=(n[f.k]||0)+1;if(n[f.k]>2)out.add(f);}}
-  g.fx=g.fx.filter(f=>!out.has(f));}
+  g.fx=g.fx.filter(f=>!out.has(f));for(const f of g.fx)if(f.k==='mainev'&&!before.has(f))f.calm=kinds.size>1;}   // Main event's lights stay gentle for its whole length when the ball sets off anything else
 function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='worm'&&f.p===p&&f.t<f.dur*.76)return{hide:1};for(const f of g.fx)if(f.k==='snowroll'&&f.np===p&&f.t<f.dur*.72)return{hide:1};   // Snowball comes back out of its snowball
   for(const f of g.fx)if(f.k==='encore'&&f.fresh&&f.t<f.dur*.8&&f.t>-.05&&f.fresh.includes(p))return{hide:1};   // the new rack waits until the roses are down
   for(const f of g.fx){if(!f.pose||f.p!==p)continue;if(f.t<0){if(f.k==='duckhop'||f.k==='twin')return{hide:1};continue;}if(f.k==='twin'){if(f.t<f.dur*.58)return{hide:1};continue;}const u=clamp(f.t/f.dur,0,1),k=f.k;
@@ -8954,7 +8954,7 @@ function sacMoments(fell,left,st,r){g.fx=g.fx||[];const real=fell.filter(p=>!p.g
     else if(q.rk==='shorthand'){own(q);const O=[...outItems([],g.rake1)].slice(0,4);if(O.length)fxAdd('sideline',{x:180,y:rowY(1),out:O.map(it=>({kind:it.t,item:it})),pins:q.pins.map(fxHome),n:q.n/q.pins.length,dur:1.9});}}}   // Short-handed: the pins that are out stand beside the lane and throw a coin to each pin that fell
 Object.assign(PFXUND,{
   mainev(o,cm,f,u,A){const v=u<.14?ease(u/.14):u>.84?(1-u)/.16:1,sw=u<.3?1-ease(u/.3):0,X=A.X+Math.round(34*sw*(A.X<96?1:-1)),Y=A.Y;
-    const calm=g.fxBusy||g.fx.some(q=>q!==f&&FXSHOW.includes(q.k));c.globalAlpha=(calm?.22:.55)*v;px(c,0,58,180,242,'#0c0614');   // the lights go down, only a little when the ball has other shows (Josh: it might be too dramatic in combination)
+    const calm=f.calm||g.fxBusy||g.fx.some(q=>q!==f&&FXSHOW.includes(q.k));c.globalAlpha=(calm?.22:.55)*v;px(c,0,58,180,242,'#0c0614');   // the lights go down, only a little when the ball sets off anything else (Josh, 31 December, 22:56: "Gentler lights" on all five mixes); fxConduct sets calm
     c.globalAlpha=.3*v;for(let y=8;y<=Y;y++){const w=Math.round(3+11*(y-8)/Math.max(1,Y-8));px(c,X-w,y,2*w+1,1,'#fff2b0');}
     for(const [R,a,cl] of [[16,.45,'#ffd866'],[13,.75,'#fff2b0']]){c.globalAlpha=a*v;for(let i=-5;i<=5;i++){const w=Math.round(R*Math.sqrt(Math.max(0,1-(i/5.6)**2)));px(c,X-w,Y+i,2*w+1,1,cl);}}c.globalAlpha=1;},
   tweet(o,cm,f,u,A){},sideline(){}});
@@ -11081,7 +11081,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='d9ba023389';
+window.TL_BUILD='a401901287';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

@@ -1,8 +1,7 @@
 # Board
-Updated 31 December 2026, 23:10. Only what is true now. Finished lines are deleted.
+Updated 31 December 2026, 23:05. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Main event's lights when other pins go off on the same ball** (asked 31 Dec, late evening). [Watch the five mixes](https://joshlitwin.github.io/bowl-rogue/labs/main-event-mixes/), then paste the results. Suggested: gentler lights, because with Coach the dark lane hides the whistle and the pins that come back. Until he picks: the lane still goes nearly fully dark with Coach, Encore, Burner or Forfeit. Friends v35 (Coach, Main event, Short-handed) waits for his word.
 - **The Polar Bears' new rule** (asked 29 Dec, new numbers 30 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: choose between Deep freeze (kindest to new players) and Black ice (closest to an ordinary boss); Cold snap is about as hard as Cold lane was. [The rerun](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/polar-bear.md). Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
@@ -13,7 +12,7 @@ Updated 31 December 2026, 23:10. Only what is true now. Finished lines are delet
 - **One lookup page for friends** ([stage 4 of the roadmap](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/rules-lookup/ROADMAP.md)). He said the red line lookup is good on 29 Dec. He decides when friends get it. "lookup sure" (29 Dec, 21:31). After the source switch.
 
 ## For later
-- With the next friends release: set `TN_COACHFROM` to the first league night after it, and run `node tools/league/dot.js --check` (do Dot’s nights again from that night if it names any).
+- Friends v35 (Coach, Main event, Short-handed, and points that rise for Light and Heavy pins) is ready to build when he says so. With it: set `TN_COACHFROM` to the first league night after it, and run `node tools/league/dot.js --check` (do Dot’s nights again from that night if it names any).
 - Rake staying in the game, a bigger Runaway, and Bolted rack bolting the best pin (Maybes, 30 Dec).
 - Logs from two or three newer players, so the beginner bot stops being a guess (he said he'll work on it later, 30 Dec).
 - Sharing with strangers for feedback (he said yes to listing it, 29 Dec): watched sessions, then itch.io, then Reddit. [Where, and what to do first](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/wider-sharing.md). After the source switch.

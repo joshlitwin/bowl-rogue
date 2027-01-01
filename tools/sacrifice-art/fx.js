@@ -13,7 +13,7 @@ function sacMoments(fell,left,st,r){g.fx=g.fx||[];const real=fell.filter(p=>!p.g
     else if(q.rk==='shorthand'){own(q);const O=[...outItems([],g.rake1)].slice(0,4);if(O.length)fxAdd('sideline',{x:180,y:rowY(1),out:O.map(it=>({kind:it.t,item:it})),pins:q.pins.map(fxHome),n:q.n/q.pins.length,dur:1.9});}}}   // Short-handed: the pins that are out stand beside the lane and throw a coin to each pin that fell
 Object.assign(PFXUND,{
   mainev(o,cm,f,u,A){const v=u<.14?ease(u/.14):u>.84?(1-u)/.16:1,sw=u<.3?1-ease(u/.3):0,X=A.X+Math.round(34*sw*(A.X<96?1:-1)),Y=A.Y;
-    const calm=g.fxBusy||g.fx.some(q=>q!==f&&FXSHOW.includes(q.k));c.globalAlpha=(calm?.22:.55)*v;px(c,0,58,180,242,'#0c0614');   // the lights go down, only a little when the ball has other shows (Josh: it might be too dramatic in combination)
+    const calm=f.calm||g.fxBusy||g.fx.some(q=>q!==f&&FXSHOW.includes(q.k));c.globalAlpha=(calm?.22:.55)*v;px(c,0,58,180,242,'#0c0614');   // the lights go down, only a little when the ball sets off anything else (Josh, 31 December, 22:56: "Gentler lights" on all five mixes); fxConduct sets calm
     c.globalAlpha=.3*v;for(let y=8;y<=Y;y++){const w=Math.round(3+11*(y-8)/Math.max(1,Y-8));px(c,X-w,y,2*w+1,1,'#fff2b0');}
     for(const [R,a,cl] of [[16,.45,'#ffd866'],[13,.75,'#fff2b0']]){c.globalAlpha=a*v;for(let i=-5;i<=5;i++){const w=Math.round(R*Math.sqrt(Math.max(0,1-(i/5.6)**2)));px(c,X-w,Y+i,2*w+1,1,cl);}}c.globalAlpha=1;},
   tweet(o,cm,f,u,A){},sideline(){}});
