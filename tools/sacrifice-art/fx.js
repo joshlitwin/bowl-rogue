@@ -1,13 +1,12 @@
-// ---------- the pieces that pay for pins that are out (31 December, Josh's Yes the same evening to Main event's and Short-handed's; Coach's wait for round 2): one effect each, made from what the piece is. Drawing only ----------
+// ---------- the pieces that pay for pins that are out (31 December, Josh's Yes the same evening to Main event's and Short-handed's; to Coach's at 19:50): one effect each, made from what the piece is. Drawing only ----------
 Object.assign(FXART,{
   whistle:[['.wyyyyyyy','wYYYYYYYo','wYkkYyooo','yYkkYo...','.yYYyo...','..ooo....'],{w:'#fff6c8',y:'#ffd040',Y:'#ffc020',o:'#a86c10',k:'#2a1a10'}]});
 for(const k of ['tweet','mainev','sideline','perk'])PFXMID.add(k);
 FXSHOW.push('mainev','sideline');FXBACK.push('perk');
-let COACHFX=false;   // Coach's own effects, on in the lab only until he picks
 const SIDE=[[139,100],[41,100],[146,116],[34,116]];   // where the pins that are out stand, beside the lane
 function sacMoments(fell,left,st,r){g.fx=g.fx||[];const real=fell.filter(p=>!p.gfall),out=[...outItems(fell,g.rake1)];
-  if(COACHFX)for(const p of real)if(isT(p.item,'coach'))fxAdd('tweet',{x:p.x,y:p.y,ang:p.ang,pin:fxLook(p),sd:p.x<180?-1:1,dur:2});   // Coach: it gets up right where it fell, two blasts on its whistle, then it walks off the lane, out for the game
-  if(COACHFX&&st&&out.some(it=>isT(it,'coach')))st.fresh.filter(q=>q.v>1).forEach((q,i)=>fxAdd('perk',{p:q,pose:1,t:-.75-(i%5)*.07,dur:.8,tint:1,col:'#ffd040'}));   // and while it is out, each pin that comes back worth more jumps to attention
+  for(const p of real)if(isT(p.item,'coach'))fxAdd('tweet',{x:p.x,y:p.y,ang:p.ang,pin:fxLook(p),sd:p.x<180?-1:1,dur:2});   // Coach: it gets up right where it fell, two blasts on its whistle, then it walks off the lane, out for the game
+  if(st&&out.some(it=>isT(it,'coach')))st.fresh.filter(q=>q.v>1).forEach((q,i)=>fxAdd('perk',{p:q,pose:1,t:-.75-(i%5)*.07,dur:.8,tint:1,col:'#ffd040'}));   // and while it is out, each pin that comes back worth more jumps to attention
   const own=q=>{g.fx=g.fx.filter(f=>!(f.t<=0&&(f.k==='crowd'&&f.s==='+'+q.n||f.k==='earn'&&f.src===q.p||f.k==='tick'&&q.pins.length)));};
   for(const q of r.paid||[]){
     if(q.rk==='event'){own(q);{const T=g.tally&&g.tally.fl.find(o=>o.pop&&o.nt&&o.nt.startsWith('Main event'));if(T)Object.assign(T.pop,fxHome(q.p));}fxAdd('mainev',{...fxHome(q.p),pin:fxLook(q.p),n:q.n,dur:1.7});}   // Main event: the lights go down and a spotlight finds the best pin

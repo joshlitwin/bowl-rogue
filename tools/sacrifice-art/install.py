@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Puts Josh's picks from labs/sacrifice-designs/ in the game (31 December, 17:55): the Spotlight and Bench pictures, and the Main event and Short-handed animations from fx.js. Safe to run again.
-Coach's own (its effects and look) wait for round 2: fx.js keeps them, and its hook only runs them when COACHFX is true (lab.py sets it).
+Coach's effects are in since his Yes at 19:50, and its look is COACH below (coach3.py draws it).
 usage: python3 tools/sacrifice-art/install.py, then node tools/version-stamp.js"""
 import json,os,re
+COACH='tracksuit-moustache'
 from PIL import Image
 H=os.path.dirname(os.path.abspath(__file__));RT=os.path.abspath(H+'/../..');GP=RT+'/labs/first-run-guide/index.html';s=open(GP,encoding='utf8').read()
 def gear(n):
@@ -15,6 +16,16 @@ def gear(n):
     return{'w':32,'h':32,'p':p,'s':q}
 A,Z='/*GEAR-31DEC*/','/*GEAR-31DEC-END*/';i,j=s.index(A),s.index(Z)
 s=s[:i]+A+'Object.assign(PLG,'+json.dumps({'event':gear('event-spot'),'shorthand':gear('short-bench')},separators=(',',':'))+');'+s[j:]
+CH='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+def pin(z):
+    im=Image.open(f'{RT}/assets/pixellab/sacrifice/sprites/r2/{COACH}-{z}.png').convert('RGBA');pal=[];d=''
+    for r,g,b,a in im.getdata():
+        h='%02x%02x%02x'%(r,g,b)
+        if a<40:d+='0';continue
+        if h not in pal:pal.append(h)
+        d+=CH[pal.index(h)+1]
+    return{'w':im.width,'h':im.height,'p':pal,'d':d}
+i=s.index('window.PINART=')+14;P,z=json.JSONDecoder().raw_decode(s,i);P['coach']={'shop':pin('shop'),'l9':pin('l9'),'bhw':P['captain']['bhw']};s=s[:i]+json.dumps(P,separators=(',',':'),ensure_ascii=False)+s[z:]
 def sub(a,b):
     global s
     if b in s:return

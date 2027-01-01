@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A copy of the game with the three animations in fx.js and a PixelLab Coach, for filming (nothing here goes in the game before Josh's picks).
+"""A copy of the game with another look for Coach (a name in assets/pixellab/sacrifice/sprites/r2), for filming.
 usage: python3 tools/sacrifice-art/lab.py DIR [coach look]     then SNAP=DIR OUT=... node tools/pin-demos/film.js coach,plain@event,plain@shorthand"""
 import json,os,sys
 from PIL import Image
@@ -19,7 +19,6 @@ def sub(a,b):
     assert s.count(a)==1,(s.count(a),a);s=s.replace(a,b)
 i=s.index('window.PINART=')+14;P,z=json.JSONDecoder().raw_decode(s,i);S=RT+'/assets/pixellab/sacrifice/sprites/r2/'+LOOK
 P['coach']={'shop':enc(Image.open(S+'-shop.png')),'l9':enc(Image.open(S+'-l9.png')),'bhw':P['coach']['bhw']};s=s[:i]+json.dumps(P,separators=(',',':'),ensure_ascii=False)+s[z:]
-sub('let COACHFX=false;','let COACHFX=true;')   # the rest is in the game since the picks (install.py)
 os.makedirs(D+'/labs/first-run-guide',exist_ok=True)
 for n in os.listdir(RT):
     if n not in('labs','.git') and not os.path.lexists(D+'/'+n):os.symlink(RT+'/'+n,D+'/'+n)

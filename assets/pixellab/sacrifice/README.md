@@ -18,4 +18,4 @@ All of them are still there: nothing was kept, dismissed or deleted. Kept from t
 - `sprites/r2/`: shop and 9x18 lane sprites, the lane ones redrawn by hand (`LANE` in `tools/sacrifice-art/looks.py`).
 - Left out: the playbook chalkboard (Arrow is a chalkboard), the stopwatch and medal (Fare's taxi, Pennant), and the varsity jacket, headset, hoodie, towel, pinstripe, argyle and red tracksuit.
 - Past the pin's outline at shop size: the green tracksuit's and the old coach's sleeves, and the cap.
-- Animations: `tools/sacrifice-art/fx.js`. `lab.py DIR` makes a copy of the game with them, and `SNAP=DIR OUT=... node tools/pin-demos/film.js coach,plain@event,plain@shorthand` films it. Main event's and Short-handed's are in the game since 31 December (`install.py`); Coach's waits behind `COACHFX`.
+- Animations: `tools/sacrifice-art/fx.js`. `lab.py DIR` makes a copy of the game with them, and `SNAP=DIR OUT=... node tools/pin-demos/film.js coach,plain@event,plain@shorthand` films it. Main event's and Short-handed's are in the game since 31 December (`install.py`); Coach's since the same evening. Coach's look in the game is drawn by hand in `coach3.py`, not by PixelLab.

@@ -1,8 +1,8 @@
 # Board
-Updated 31 December 2026, 18:45. Only what is true now. Finished lines are deleted.
+Updated 31 December 2026, 20:20. Only what is true now. Finished lines are deleted.
 
 ## Waiting on Josh
-- **Coach, round 2: its look and its animation** (asked 31 Dec, evening). [Pick them](https://joshlitwin.github.io/bowl-rogue/labs/sacrifice-designs-2/), then paste the results. Suggested: the stopwatch, because its round dial is the easiest to tell from the other pins on the lane. Until he picks: Coach keeps today's look and has no animation of its own.
+- **Coach's redrawn tracksuit** (asked 31 Dec, evening). [Pick one](https://joshlitwin.github.io/bowl-rogue/labs/sacrifice-designs-3/), then paste the results. Suggested: the cap and moustache, because the white cap shows up best on the lane. Until he picks: the cap and moustache is in the main game.
 - **The Polar Bears' new rule** (asked 29 Dec, new numbers 30 Dec). [Play the three](https://joshlitwin.github.io/bowl-rogue/labs/polar-bear/), then paste the log. Suggested: choose between Deep freeze (kindest to new players) and Black ice (closest to an ordinary boss); Cold snap is about as hard as Cold lane was. [The rerun](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/polar-bear.md). Until he answers: new runs have neither Cold lane nor a Polar Bears boss.
 - **Making the source private** (he said yes on 29 Dec and will do it on 30 Dec, once nobody is playing). [The switch, step by step](https://github.com/joshlitwin/bowl-rogue/blob/main/docs/design/private-source.md). Nothing is switched yet. The public copy passed its checks on 29 Dec; make it and the backup again first. His first clicks are Unpublish site, the rename to `bowl-rogue-src`, and checking Claude's GitHub app can reach it. He makes the new repo only after the clones point at the new name.
 
