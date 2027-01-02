@@ -98,3 +98,4 @@
 - **Sharing with strangers for feedback, on the board** (29 December, 23:05): "Yeah sure", to listing it next to Steam. Watched sessions, itch.io and Reddit are in [`design/wider-sharing.md`](../design/wider-sharing.md). The order there is a suggestion; nothing gets posted or built until he says.
 - **Friends v34** (31 December, 09:04): "Please Push the friends update, including the board's step for Re-spot and Turkey and replaying Dot's nights".
 - **Friends v35** (31 December, 23:18): "Yes" to building and publishing it. Coach, Main event, Short-handed, and points that rise for Light and Heavy pins. Coach joins the league on 2 January.
+- **Friends v36** (2 January, 07:03): "Sure thanks", to publishing it with the two quiet animations and the shop button's fix. The league is the same as v35's.

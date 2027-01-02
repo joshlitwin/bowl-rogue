@@ -4,6 +4,9 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 2 January, morning: friends v36
+- Both quiet animations and the shop button. No rule or league change, so Dot's nights stand.
+
 ## 1 January, late: the shop's "Leave with nothing?" and a quiet Main event
 - The question stuck once asked: `render()` left the label alone while `skipAsk` was on, and only `show()` cleared it. So it stayed while her line taught pairing, and after a pair was bought. Any touch outside the button now takes it back, and so does buying. Friends v35 still has it.
 - Main event is out of `FXSHOW`; `fxConduct` leaves it out of what makes a ball crowded.
