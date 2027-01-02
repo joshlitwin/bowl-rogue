@@ -6297,7 +6297,8 @@ function render(anim){renderPieces(anim);warm();drawOv();drawTrophies();setCash(
   const gt=gate(),rc=rerollAt(run.rerolls),rb=$('shopReroll');rb.hidden=!!(run&&run.night)||!!gt&&!gt.reroll;
   rb.classList.toggle('poor',run.cash<rc);rb.innerHTML=`<span><i class="ro">⟳</i> Reroll</span><span><b>${rc?'$'+rc:'Free'}</b> <i class="nx">next $${rerollAt(run.rerolls+1)}</i></span>`;rb.setAttribute('aria-label',`Reroll the shop, ${rc?'$'+rc:'free'}. The next reroll costs $${rerollAt(run.rerolls+1)}`);
   $('shopUndo').disabled=!SHOPUNDO;if(run&&run.night)tnShelf();
-  if(!skipAsk){const bo=bossOf(n1());$('shopNext').innerHTML=`<span class="nx">${bo?bossImg(lvlBoss(n1()))+bo.name:kindName(n1())}</span><span class="nr">reach <b>${tgtOf(n1())}</b><i class="tri"></i></span>`;fitLabel($('shopNext').querySelector('.nx'));}}
+  if(skipAsk&&run.bought)skipAsk=false;nextLabel();}
+function nextLabel(){if(!skipAsk){const bo=bossOf(n1());$('shopNext').innerHTML=`<span class="nx">${bo?bossImg(lvlBoss(n1()))+bo.name:kindName(n1())}</span><span class="nr">reach <b>${tgtOf(n1())}</b><i class="tri"></i></span>`;fitLabel($('shopNext').querySelector('.nx'));}}
 const n1=()=>run.game+(run.opening?0:1);
 // a whole new look: lay out again (the size, or which furniture stands, changed), the floor, the window, then the pieces
 function full(anim){const K=kit(),key=[BX.clientWidth,BX.clientHeight,K.gear,K.balls,!K.gear&&!!run&&run.rack.some(it=>rulesOf(it).length>1),!!(run&&run.gearOffer2),(run&&run.pinOffers||[]).filter((o,i)=>i<5&&o).length].join();   /* 17 December (Josh's screenshot): the cabinet's width follows the second gear offer; the key missed it, so a shop that gained one drew both in a one-wide case */if(key!==LKEY||!L){LKEY=key;layout();place();ROOMKEY='';}
@@ -6713,6 +6714,8 @@ $('shopUndo').addEventListener('click',()=>{unpOff();if(ANIM)ANIM.finish();if(sh
 $('shopReroll').addEventListener('click',()=>{if(UNP){unpOff();hideCard();}if(ANIM)ANIM.finish();if(typeof TAPS2!=='undefined'&&TAPS2&&TAPS2.sel.k!=='rack'){tapClear();hideCard();}/* 17 December (Dana, round 5): a pending drop of a shop piece goes with the reroll; it used to stay on the spot and Place bought whatever had moved into that shelf slot */const why=shopReroll();if(why==='cash'){NOTE.poor++;SND.deny();CASH.classList.add('poor');setTimeout(()=>CASH.classList.remove('poor'),200);return;}if(why)return;SND.reroll();hideCard();DUPE=null;render(true);tipsShop();});
 // 23 December (the first friend; Josh: "Yes to asking"): a pin dropped on your rack but not placed yet went without a word when you left for the next game. The next-game
 // button now asks once, over the bottom buttons: Buy places it (and stays, so it can be seen and undone), Leave it goes on without it. A pin you can't pay for isn't asked about.
+// "Leave with nothing?" is asked once the button is tapped with nothing bought; a touch anywhere else takes the question back (Josh, 1 January: the button still said it while her line taught pairing)
+document.addEventListener('pointerdown',e=>{if(skipAsk&&!SH.hidden&&!(e.target.closest&&e.target.closest('#shopNext,#buyAsk'))){skipAsk=false;nextLabel();}},true);
 const buyWait=()=>{if(!TAPS2||TAPS2.sel.k!=='pin'||typeof TAPS2.at!=='number')return null;const o=run.pinOffers[TAPS2.sel.i],t=o&&!o.bought&&judgeFor(TAPS2.sel,TAPS2.at);return t&&!t.bad?{o,t}:null;};
 function buyAsk(w){const b=$('buyAsk');b.querySelector('span').textContent='Buy '+PINS[w.o.t].name.replace(/ pin$/i,'')+' first?';$('buyYes').textContent='Buy · $'+w.o.cost;$('scFoot').classList.add('asking');b.hidden=false;fitLabel(b.querySelector('span'));}
 function buyAskOff(){const b=$('buyAsk');if(!b||b.hidden)return;b.hidden=true;$('scFoot').classList.remove('asking');}
@@ -11076,7 +11079,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='d159e06db9';
+window.TL_BUILD='87c9d3bd93';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};

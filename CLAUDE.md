@@ -47,6 +47,7 @@ Then read the file in `docs/decisions/` for the area you are working on: Josh's 
 - Pins that leave for the game and the pieces that pay for it (`OUTK`, `outItems`, Coach, Main event, Short-handed, 31 December), and the points Light and Heavy pins give (`lvPts`): `node tools/balance-picks/sacrifice-test.js`. A new pin stays out of the league until `TN_COACHFROM` (`NEW31`) is set. Pictures and effects: `tools/sacrifice-art/install.py` (edit `fx.js` there, not in the game).
 - Who bought what in the league (`tnBought`): `node tools/league/who-bought-test.js`. A practice run's score: `node tools/league/practice-test.js`.
 - Dot's guide lines and her tips after the first run (`FR_W`, `FR.told`, `frBossRead`): `node tools/dot-teaches-test.js` and `npm run first-run`. Run `python3 tools/dot-lessons/build.py` first (the copy that test and `labs/dot-lessons/` play from).
+- The shop's "Leave with nothing?" (`skipAsk`, `nextLabel`): `node tools/leave-button-test.js`.
 - Settings, the Guide switch, Exit tutorial and the difficulty's name: `node tools/settings-and-exit-test.js`.
 - Cherry Beach on a full moon (`moonNight`, `?moon=1` or `0`): `node tools/full-moon-test.js`.
 - For layout, screenshot with headless Chrome at both phone sizes and look at the result.

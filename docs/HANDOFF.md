@@ -4,6 +4,10 @@ Short dated notes on how and why recent work was done, newest first. What is ope
 
 Notes up to 22 December 2026 are in [`history/HANDOFF-to-2026-12-22.md`](history/HANDOFF-to-2026-12-22.md). The older ones since then are in [`history/HANDOFF-23-to-25-December-2026.md`](history/HANDOFF-23-to-25-December-2026.md).
 
+## 1 January, late: the shop's "Leave with nothing?" and a quiet Main event
+- The question stuck once asked: `render()` left the label alone while `skipAsk` was on, and only `show()` cleared it. So it stayed while her line taught pairing, and after a pair was bought. Any touch outside the button now takes it back, and so does buying. Friends v35 still has it.
+- Main event is out of `FXSHOW`; `fxConduct` leaves it out of what makes a ball crowded.
+
 ## 31 December, near midnight: friends v35
 - Coach, Main event, Short-handed and the rising points for Light and Heavy pins. `TN_COACHFROM` is 2 January 2027, not the 1st: it went out around midnight, and a phone still on v34 would have dealt another shop on the 1st. Dot's 96 nights from the 2nd were played again (middle of all 100 about 1,131). She never buys Coach; it is on sale on 13 of January's 30 nights from then.
 - `dot.js --out` writes the nights before `--from` too. Merge each part by its own range, or the old nights overwrite the new ones (`--check` caught it).
