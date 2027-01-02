@@ -33,7 +33,7 @@ def sub(a,b):
 sub("notes.push('Short-handed +'+n);paid.push({k:'crowd',p:L[0],n,pins:L});","notes.push('Short-handed +'+n);paid.push({k:'crowd',p:L[0],n,pins:L,rk:'shorthand'});")
 sub("notes.push('Main event +'+n);paid.push({k:'crowd',p:b.src,n,pins:[]});","notes.push('Main event +'+n);paid.push({k:'crowd',p:b.src,n,pins:[],rk:'event'});")
 sub("nbMoments(leftB,st,r);\n","nbMoments(leftB,st,r);sacMoments(fellB,leftB,st,r);\n")
-sub("  g.fx=g.fx.filter(f=>!out.has(f));}\nfunction pinPose","  g.fx=g.fx.filter(f=>!out.has(f));for(const f of g.fx)if(f.k==='mainev'&&!before.has(f))f.calm=kinds.size>1;}   // Main event's lights stay gentle for its whole length when the ball sets off anything else\nfunction pinPose")
+sub("'cadrun','earn'].includes(f.k))","'cadrun','earn','mainev'].includes(f.k))")   # Main event's pool of light is small, so it doesn't make a ball count as crowded
 B,E='/*SAC-FX*/','/*SAC-FX-END*/';fx=B+'\n'+open(H+'/fx.js',encoding='utf8').read().rstrip()+'\n'+E
 if B in s:s=s[:s.index(B)]+fx+s[s.index(E)+len(E):]
 else:

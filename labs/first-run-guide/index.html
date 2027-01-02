@@ -8590,10 +8590,10 @@ function fxConduct(before){const L=(g.fx||[]).filter(f=>!before.has(f)),out=new 
   // the shows: at most two a ball, one after the other
   const lock=FXLOCK.slice(0,2).some(has),shows=FXSHOW.filter(has),keep=shows.slice(0,lock?1:2);
   for(const f of L){if(FXSHOW.includes(f.k)&&!keep.includes(f.k))out.add(f);if(f.k==='splash'&&!keep.includes('water'))out.add(f);if(f.k==='dust'&&(lock||!keep.includes('rocks')||has('encore')))out.add(f);}
-  const kinds=new Set(L.filter(f=>!out.has(f)&&!['crowd','tick','blink','shatter','lineflash','mitt','wave','splash','dust','hop','cadrun','earn'].includes(f.k)).map(f=>f.k)),busy=kinds.size>3,first=keep[0],lead=lock?.6:first==='encore'?.55:first&&busy?.45:0;
+  const kinds=new Set(L.filter(f=>!out.has(f)&&!['crowd','tick','blink','shatter','lineflash','mitt','wave','splash','dust','hop','cadrun','earn','mainev'].includes(f.k)).map(f=>f.k)),busy=kinds.size>3,first=keep[0],lead=lock?.6:first==='encore'?.55:first&&busy?.45:0;
   const G=busy||lead?(lock&&first!=='encore'?0:lead):0,B=G+(busy?.3:0)+(lead&&!busy?.15:0);
   for(const f of L){if(out.has(f))continue;let d=0;
-    if(FXSHOW.includes(f.k))d=lock?.6:f.k===first?0:first==='mainev'?1.2:.7;
+    if(FXSHOW.includes(f.k))d=lock?.6:f.k===first?0:first==='encore'?.7:.7;
     else if(f.k==='dust')d=first==='rocks'?0:.6;
     else if(f.k==='royal')d=lock&&!first?.45:lock?1.1:first==='encore'?.7:0;
     else if(f.k==='crowd'||f.k==='wave'||f.k==='splash')d=0;
@@ -8607,7 +8607,7 @@ function fxConduct(before){const L=(g.fx||[]).filter(f=>!before.has(f)),out=new 
   g.fxBusy=busy;   // and no gold ring behind each big number
   if(busy){const n={},back=[];for(const f of L.filter(f=>f.p&&!out.has(f)).sort((a,b)=>(b.p.v||0)-(a.p.v||0))){const B=FXBACK.includes(f.k)&&!['duckhop','dust'].includes(f.k);if(!B&&!FXGROW.includes(f.k))continue;
     if(B&&!back.includes(f.k)){if(back.length>2){out.add(f);continue;}back.push(f.k);}n[f.k]=(n[f.k]||0)+1;if(n[f.k]>2)out.add(f);}}
-  g.fx=g.fx.filter(f=>!out.has(f));for(const f of g.fx)if(f.k==='mainev'&&!before.has(f))f.calm=kinds.size>1;}   // Main event's lights stay gentle for its whole length when the ball sets off anything else
+  g.fx=g.fx.filter(f=>!out.has(f));}
 function pinPose(p){if(still||!g.fx)return null;for(const f of g.fx)if(f.k==='worm'&&f.p===p&&f.t<f.dur*.76)return{hide:1};for(const f of g.fx)if(f.k==='snowroll'&&f.np===p&&f.t<f.dur*.72)return{hide:1};   // Snowball comes back out of its snowball
   for(const f of g.fx)if(f.k==='encore'&&f.fresh&&f.t<f.dur*.8&&f.t>-.05&&f.fresh.includes(p))return{hide:1};   // the new rack waits until the roses are down
   for(const f of g.fx){if(!f.pose||f.p!==p)continue;if(f.t<0){if(f.k==='duckhop'||f.k==='twin')return{hide:1};continue;}if(f.k==='twin'){if(f.t<f.dur*.58)return{hide:1};continue;}const u=clamp(f.t/f.dur,0,1),k=f.k;
@@ -8943,25 +8943,20 @@ Object.assign(PFXDRAW,{helm(){},fence(){},
 Object.assign(FXART,{
   whistle:[['.wyyyyyyy','wYYYYYYYo','wYkkYyooo','yYkkYo...','.yYYyo...','..ooo....'],{w:'#fff6c8',y:'#ffd040',Y:'#ffc020',o:'#a86c10',k:'#2a1a10'}]});
 for(const k of ['tweet','mainev','sideline','perk'])PFXMID.add(k);
-FXSHOW.push('mainev','sideline');FXBACK.push('perk');
+FXSHOW.push('sideline');FXBACK.push('perk');
 const SIDE=[[139,100],[41,100],[146,116],[34,116]];   // where the pins that are out stand, beside the lane
 function sacMoments(fell,left,st,r){g.fx=g.fx||[];const real=fell.filter(p=>!p.gfall),out=[...outItems(fell,g.rake1)];
   for(const p of real)if(isT(p.item,'coach'))fxAdd('tweet',{x:p.x,y:p.y,ang:p.ang,pin:fxLook(p),sd:p.x<180?-1:1,dur:2});   // Coach: it gets up right where it fell, two blasts on its whistle, then it walks off the lane, out for the game
   if(st&&out.some(it=>isT(it,'coach')))st.fresh.filter(q=>q.v>1).forEach((q,i)=>fxAdd('perk',{p:q,pose:1,t:-.75-(i%5)*.07,dur:.8,tint:1,col:'#ffd040'}));   // and while it is out, each pin that comes back worth more jumps to attention
   const own=q=>{g.fx=g.fx.filter(f=>!(f.t<=0&&(f.k==='crowd'&&f.s==='+'+q.n||f.k==='earn'&&f.src===q.p||f.k==='tick'&&q.pins.length)));};
   for(const q of r.paid||[]){
-    if(q.rk==='event'){own(q);{const T=g.tally&&g.tally.fl.find(o=>o.pop&&o.nt&&o.nt.startsWith('Main event'));if(T)Object.assign(T.pop,fxHome(q.p));}fxAdd('mainev',{...fxHome(q.p),pin:fxLook(q.p),n:q.n,dur:1.7});}   // Main event: the lights go down and a spotlight finds the best pin
+    if(q.rk==='event'){const T=g.tally&&g.tally.fl.find(o=>o.pop&&o.nt&&o.nt.startsWith('Main event'));if(T){Object.assign(T.pop,fxHome(q.p));g.fx=g.fx.filter(f=>!(f.t<=0&&f.k==='crowd'&&f.s==='+'+q.n));}fxAdd('mainev',{...fxHome(q.p),dur:.7});}   // Main event: a small pool of light where the best pin stood, its gold outline and its number, like every other bonus. It pays on nearly every ball once a pin is out, so no show (Josh, 1 January: "we need a way less prominent animation")
     else if(q.rk==='shorthand'){own(q);const O=[...outItems([],g.rake1)].slice(0,4);if(O.length)fxAdd('sideline',{x:180,y:rowY(1),out:O.map(it=>({kind:it.t,item:it})),pins:q.pins.map(fxHome),n:q.n/q.pins.length,dur:1.9});}}}   // Short-handed: the pins that are out stand beside the lane and throw a coin to each pin that fell
 Object.assign(PFXUND,{
-  mainev(o,cm,f,u,A){const v=u<.14?ease(u/.14):u>.84?(1-u)/.16:1,sw=u<.3?1-ease(u/.3):0,X=A.X+Math.round(34*sw*(A.X<96?1:-1)),Y=A.Y;
-    const calm=f.calm||g.fxBusy||g.fx.some(q=>q!==f&&FXSHOW.includes(q.k));c.globalAlpha=(calm?.22:.55)*v;px(c,0,58,180,242,'#0c0614');   // the lights go down, only a little when the ball sets off anything else (Josh, 31 December, 22:56: "Gentler lights" on all five mixes); fxConduct sets calm
-    c.globalAlpha=.3*v;for(let y=8;y<=Y;y++){const w=Math.round(3+11*(y-8)/Math.max(1,Y-8));px(c,X-w,y,2*w+1,1,'#fff2b0');}
-    for(const [R,a,cl] of [[16,.45,'#ffd866'],[13,.75,'#fff2b0']]){c.globalAlpha=a*v;for(let i=-5;i<=5;i++){const w=Math.round(R*Math.sqrt(Math.max(0,1-(i/5.6)**2)));px(c,X-w,Y+i,2*w+1,1,cl);}}c.globalAlpha=1;},
+  mainev(o,cm,f,u,A){const v=u<.15?u/.15:u>.5?(1-u)/.5:1;for(const [R,a,cl] of [[11,.3,'#ffd866'],[8,.5,'#fff2b0']]){c.globalAlpha=a*v;for(let i=-3;i<=3;i++){const w=Math.round(R*Math.sqrt(Math.max(0,1-(i/3.6)**2)));px(c,A.X-w,A.Y+i,2*w+1,1,cl);}}c.globalAlpha=1;},
   tweet(o,cm,f,u,A){},sideline(){}});
 Object.assign(PFXDRAW,{
-  mainev(o,cm,f,u,A){if(u<.2)return;const w=clamp((u-.2)/.12,0,1),off=u>.84?(1-u)/.16:1,X=A.X,Y=A.Y;c.globalAlpha=off;
-    const up=u<.44?Math.round(5*Math.sin(Math.PI*clamp((u-.24)/.2,0,1))):0;fxGhost(o,f.pin,X,Y-up,w<1?'#ffffff':null,0,A.lane);   // it stands there again and takes a bow
-    if(u>.34&&u<.62){const z=(u-.34)/.28;c.globalAlpha=1-z;for(let i=0;i<8;i++){const an=i*.7854+.39,d=13+12*ease(z);px(c,Math.round(X+Math.cos(an)*d),Math.round(Y-9+Math.sin(an)*d*.8),2,2,i%2?'#ffd040':'#fff6d0');}}c.globalAlpha=1;},
+  mainev(){},
   tweet(o,cm,f,u0,A){const sd=f.sd,Y=A.Y,lie=Math.cos(f.ang||0)<0?-1:1,UP=.2;if(u0<UP){const z=ease(clamp((u0-.04)/(UP-.04),0,1));fxGhost(o,f.pin,A.X,Y+Math.round(-3*Math.sin(Math.PI*z)),null,lie*1.571*(1-z),A.lane);return;}   // lying where it fell, it tips back up on its foot
     const u=(u0-UP)/(1-UP),go=clamp((u-.56)/.44,0,1),X=A.X+Math.round(sd*52*go),b=[[.1,.26],[.32,.5]].find(q=>u>=q[0]&&u<q[1]),bob=go?-Math.round(Math.abs(Math.sin(go*15.7))*3):0;
     c.globalAlpha=go>.75?(1-go)/.25:1;if(!go)px(c,X-4,Y,9,2,'rgba(30,16,8,.45)');
@@ -11081,7 +11076,7 @@ const SAVECODE=(()=>{
 // TL_BUILD here (tools/version-stamp.js writes it, and version.json beside this file) or TL_VERSION in the friends release (play/release.json). When the
 // site has another one, a button shows on the win card (once the mechanic has finished there) and in the Menu, never on the lane. A tap fetches the page fresh and reloads; the win card and
 // the shop are saved, so the run carries on.
-window.TL_BUILD='c471a00616';
+window.TL_BUILD='d159e06db9';
 (function(){if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
   const mine=window.TL_VERSION||window.TL_BUILD,url=window.TL_VERSION?'../release.json':'version.json',$id=i=>document.getElementById(i);let ready=false,last=0,busy=false;
   const go=()=>{if(busy)return;busy=true;const again=()=>location.reload();fetch(location.href,{cache:'reload'}).then(again,()=>{busy=false;});};
